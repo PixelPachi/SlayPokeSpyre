@@ -156,6 +156,7 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
       case 'consomme-aura': parts.push(`Consomme <b>${e.amount}</b> Aura (requis).`); break;
       case 'metronome': parts.push('Joue l’effet d’une de tes cartes au hasard.'); break;
       case 'pouvoir': parts.push(POWER_INFO[e.power].text(e.amount)); break;
+      case 'declenche-poison': parts.push('Le <b>Poison</b> de chaque ennemi agit tout de suite (sans diminuer).'); break;
       case 'purge': parts.push('Retire tous tes statuts négatifs.'); break;
       case 'ajoute-pioche': parts.push(`Ajoute <b>${e.count}</b> ${e.id === 'can-ame' ? `<b>Âme${e.count > 1 ? 's' : ''}</b>` : e.id} à ta pioche.`); break;
       case 'pioche-spectre': parts.push(`Pioche <b>${e.count}</b> carte${e.count > 1 ? 's' : ''}. Chaque Âme ou carte Spectre piochée : gagne <b>${e.block}</b> Protection.`); break;

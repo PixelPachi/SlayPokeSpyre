@@ -96,6 +96,7 @@ export type Effect =
   | { kind: 'protection-par-statut'; status: StatusId; mult: number } // Protection = statut de la cible × mult
   | { kind: 'protection-aura'; per: number } // Protection +1 par tranche de « per » Aura (l'Aura n'est pas consommée)
   | { kind: 'protection-par-soi'; status: StatusId; mult: number } // Protection = ton propre statut × mult (Rage)
+  | { kind: 'declenche-poison' } // le Poison de chaque ennemi agit tout de suite
   | { kind: 'purge' } // le lanceur perd tous ses statuts négatifs
   | { kind: 'perd-statut'; status: StatusId } // le lanceur perd tout ce statut (consomme la Rage / l'Élan)
   | { kind: 'pioche-par-soi'; status: StatusId; per: number } // pioche 1 carte par tranche de « per » points de ton statut

@@ -84,6 +84,9 @@ export const SKIN_CARDS: CardDef[] = [
   ...skin('duo', 'duo', 'nectar', [
     NP('dard-venin', 'Dard Venin', 'poison', 'attaque', 'depart', 1, 'ennemi', [dmg(3), st('poison', 2)], { effects: [dmg(4), st('poison', 3)] }),
     PF('voile-nacre', 'Voile Nacré', 'fee', 'technique', 'depart', 1, 'soi', [prot(5), heal(1)], { effects: [prot(8), heal(2)] }),
+    PF('doux-parfum', 'Doux Parfum', 'fee', 'technique', 'depart', 0, 'soi', [heal(1), draw(1)], { effects: [heal(2), draw(1)] }),
+    NP('puredpois', 'Purédpois', 'poison', 'attaque', 'depart', 1, 'tous', [dmg(1), st('poison', 2, 'tous')], { effects: [dmg(2), st('poison', 3, 'tous')] }),
+    { ...duo('decharge-relais', 'Décharge Relais', 'poison', 'attaque', 'depart', 0, 'tous', [{ kind: 'declenche-poison' }], {}, ['epuisee']), special: true },
     PF('aromatherapie', 'Aromathérapie', 'plante', 'technique', 'commune', 1, 'soi', [purge, { kind: 'decouverte', pool: 'aromates', count: 3 }], { effects: [purge, { kind: 'decouverte', pool: 'aromates', count: 3, upgraded: true }] }),
     PF('voeu-nacre', 'Vœu Nacré', 'fee', 'technique', 'commune', 1, 'soi', [heal(3), prot(3)], { effects: [heal(5), prot(5)] }),
     PF('garde-feerique', 'Garde Féerique', 'fee', 'technique', 'commune', 1, 'soi', [prot(6), st('epine', 2, 'soi')], { effects: [prot(9), st('epine', 3, 'soi')] }),

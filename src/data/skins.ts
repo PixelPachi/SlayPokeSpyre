@@ -117,11 +117,13 @@ export const SKINS: Record<CharacterId, SkinDef[]> = {
   mew: [shinyPassive('Mirage : garde l’accès aux cartes de tous les personnages ; les cartes créées pendant le combat ont 1 chance sur 4 d’arriver déjà chromatiques.'), primordial('Mew', [151])],
   duo: [shinyPassive('Pôles Inversés : Posipi donne la Protection et le coût réduit, Négapi les dégâts bonus ; une Surcharge donne 5 Étincelles.'), primordial('Posipi et Négapi', [311, 312, 9311]), {
     id: 'nectar', name: 'Nectar et Venin', stat: 'bosses', goal: 1, bosses: [], kills: { type: 'poison', goal: 15 }, dex: [311, 312], types: ['fee', 'poison'],
-    goalText: 'Mettre K.O. 15 Pokémon de type Poison en jouant Posipi et Négapi. Posipi devient Fée (soins, Protection, soutien) et Négapi Poison (Poison cumulatif). Leur deck de départ change (Dard Venin et Voile Nacré), la Fiole Nectar-Venin remplace la Pile Synchro, et le Relais soigne (Posipi) ou empoisonne (Négapi).',
-    talent: { name: 'Nectar et Venin', text: 'Posipi est de type Fée, Négapi de type Poison. Relais : Posipi arrive en soignant 3 PV, Négapi arrive en infligeant 2 Poison à tous les ennemis. Les bonus Plus et Moins restent les mêmes.' },
+    goalText: 'Mettre K.O. 15 Pokémon de type Poison en jouant Posipi et Négapi. Posipi devient Fée (soins, Protection, soutien) et Négapi Poison (Poison cumulatif). Pas de bonus Plus et Moins. Leur deck de départ change (Dard Venin, Voile Nacré, Doux Parfum, Purédpois), ils peuvent apprendre les cartes Fée et Poison, la Fiole Nectar-Venin remplace la Pile Synchro, et le Relais soigne (Posipi) ou empoisonne (Négapi).',
+    talent: { name: 'Nectar et Venin', text: 'Posipi est de type Fée, Négapi de type Poison (pas de bonus Plus et Moins). Relais : Posipi arrive en soignant 3 PV, Négapi arrive en infligeant 2 Poison à tous les ennemis, et une Décharge Relais rejoint ta main (le Poison de chaque ennemi agit tout de suite).' },
+    perks: ['Peut apprendre les cartes Fée (jouées par Posipi) et Poison (jouées par Négapi).'],
     relic: 'fiole-nectar',
-    deck: ['duo-dard-venin', 'duo-dard-venin', 'duo-dard-venin', 'duo-dard-venin', 'duo-voile-nacre', 'duo-voile-nacre', 'duo-voile-nacre', 'duo-voile-nacre', 'duo-coup-main', 'duo-etincelle'],
-    cards: ['duo-dard-venin', 'duo-voile-nacre'],
+    deck: ['duo-dard-venin', 'duo-dard-venin', 'duo-dard-venin', 'duo-dard-venin', 'duo-voile-nacre', 'duo-voile-nacre', 'duo-voile-nacre', 'duo-voile-nacre', 'duo-doux-parfum', 'duo-puredpois'],
+    typeCards: ['fee', 'poison'],
+    cards: ['duo-dard-venin', 'duo-voile-nacre', 'duo-doux-parfum', 'duo-puredpois', 'duo-decharge-relais'],
   }],
   quelorior: [shinyPassive('Chef-d’œuvre : +2 Étincelles par copie de Gribouille ; une copie faite par une carte chromatique est améliorée pour la run.'), primordial('Quelorior', [235]), {
     id: 'flambeur', name: 'Flambeur', stat: 'maxMoney', goal: 500, maxMoney: 500, dex: [235],

@@ -464,7 +464,7 @@ export class CombatView {
     }
     return renderCard(d, {
       uid: card.uid,
-      classes: `${playable ? 'playable' : 'unplayable'} ${this.selected === card.uid ? 'selected' : ''} ${eff} ${c.duo && d.duoSide && d.duoSide !== c.duo.front && playable ? 'duo-relay' : ''} ${c.chromaCharm && (c.player.statuses.etincelle ?? 0) >= 5 && playable ? 'chroma-next' : ''}`,
+      classes: `${playable ? 'playable' : 'unplayable'} ${this.selected === card.uid ? 'selected' : ''} ${eff} ${c.duo && d.duoSide && d.duoSide !== c.duo.front && playable ? `duo-relay ${c.nectar ? `relay-${d.duoSide}` : ''}` : ''} ${c.chromaCharm && (c.player.statuses.etincelle ?? 0) >= 5 && playable ? 'chroma-next' : ''}`,
       style: `--rot:${(i - mid) * 4}deg;--lift:${Math.abs(i - mid) * 6}px`,
       text: cardText(d, dmg, base && base.kind === 'degats' ? base.amount : null),
       stab: c.player.types.includes(d.pokeType),
@@ -613,6 +613,7 @@ export class CombatView {
         case 'duo-swap':
           this.duoSlideAt = Date.now();
           playCry(`audio/cri-${ev.front === 'posipi' ? 311 : 312}.ogg`, 0.35);
+          if (this.combat.nectar && !ev.ko) this.nectarBurst(ev.front);
           break;
         case 'energy':
           this.floatEnergy(`${ev.delta > 0 ? '+' : '−'}${Math.abs(ev.delta)} PA`, ev.reason, ev.delta > 0);
@@ -694,6 +695,24 @@ export class CombatView {
   }
 
   private lastEnemyCard = 0;
+
+  /** Nectar et Venin : le Relais répand des points roses (Posipi) et violets (Négapi). */
+  private nectarBurst(front: 'posipi' | 'negapi'): void {
+    const el = this.root.querySelector<HTMLElement>('.fighter.player');
+    if (!el) return;
+    const r = el.getBoundingClientRect(), fr = this.fx.getBoundingClientRect();
+    const cx = r.left - fr.left + r.width / 2, cy = r.top - fr.top + r.height / 2;
+    for (let i = 0; i < 26; i++) {
+      const dot = document.createElement('i');
+      dot.className = `nectar-dot ${i % 2 ? 'pink' : 'violet'} ${front}`;
+      const a = Math.random() * Math.PI * 2, d = 60 + Math.random() * 110;
+      dot.style.left = `${cx}px`; dot.style.top = `${cy}px`;
+      dot.style.setProperty('--dx', `${Math.cos(a) * d}px`); dot.style.setProperty('--dy', `${Math.sin(a) * d - 30}px`);
+      dot.style.animationDelay = `${Math.random() * 0.15}s`;
+      this.fx.appendChild(dot);
+      setTimeout(() => dot.remove(), 1200);
+    }
+  }
 
   /** Une carte rejoint ton deck ou une pile : elle apparaît au centre puis glisse vers sa place. */
   private addedQueue = 0;

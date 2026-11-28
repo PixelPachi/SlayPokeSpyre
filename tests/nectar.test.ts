@@ -25,3 +25,24 @@ it('Nectar et Venin : deck, Fiole, types par côté, Relais qui empoisonne et so
     } else expect(c.player.types).toEqual(['fee']);
   }
 });
+
+it('Nectar et Venin : pas de Plus/Moins, Relais crée une Décharge Relais qui fait agir le Poison', () => {
+  const run = new Run('NV2', 'duo');
+  run.applySkin('nectar', skinDef('duo', 'nectar'));
+  expect(run.deck.some((c) => c.defId === 'duo-coup-main' || c.defId === 'duo-etincelle')).toBe(false);
+  const c = new Combat({ character: 'duo', skin: 'nectar', deck: run.deck, enemies: ['rattata'], seed: 'NV2', relics: run.relics } as never);
+  const e = c.enemies[0]; e.hp = e.maxHp = 999; c.player.energy = 10;
+  const front = c.duo!.front;
+  const card = c.hand.find((x) => x.defId === (front === 'posipi' ? 'duo-dard-venin' : 'duo-voile-nacre'))
+    ?? c.hand.find((x) => x.defId === (front === 'posipi' ? 'duo-puredpois' : 'duo-doux-parfum'));
+  if (!card) return;
+  c.play(card.uid, e.uid);
+  expect(c.duo!.plus).toBe(0);
+  const dr = c.hand.find((x) => x.defId === 'duo-decharge-relais')!;
+  expect(dr).toBeTruthy();
+  e.statuses.poison = 6;
+  const hp = e.hp;
+  c.play(dr.uid);
+  expect(hp - e.hp).toBe(6);
+  expect(e.statuses.poison).toBe(6);
+});

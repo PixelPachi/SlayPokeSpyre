@@ -439,6 +439,11 @@ export class Combat {
     if (this.nectar) {
       if (to === 'posipi') this.healPlayer(3);
       else for (const e of this.aliveEnemies()) this.addStatus(e, e.uid, 'poison', 2 + (this.has('fiole-nectar') ? 1 : 0));
+      // Décharge Relais : une carte qui fait agir tout de suite le Poison des ennemis (une seule en main)
+      if (!this.hand.some((x) => x.defId === 'duo-decharge-relais')) {
+        const card: Card = { uid: this.nextTempUid++, defId: 'duo-decharge-relais', upgraded: false };
+        if (this.hand.length < MAX_HAND) { this.hand.push(card); this.events.push({ type: 'card-added', def: cardDef('duo-decharge-relais'), to: 'main' }); }
+      }
       return;
     }
     // Entrée en scène : Posipi lance 2 dégâts à un ennemi au hasard, Négapi gagne 3 Protection
@@ -453,6 +458,8 @@ export class Combat {
     const side = d.duoSide!;
     const both = this.duoBoth();
     if (side === 'posipi') D.posipiTurn++;
+    // Nectar et Venin : pas de bonus Plus / Moins ni de Surcharge
+    if (this.nectar) { D.seq.push(side); return; }
     // Pôles Inversés (chromatiques) : Posipi donne la Protection et le coût réduit, Négapi les dégâts bonus
     const role = this.shinySkin ? this.duoOther(side) : side;
     if (role === 'posipi') {
@@ -507,7 +514,7 @@ export class Combat {
     if (this.has('roulette')) b += 2 * Math.floor((this.moneyStart + this.moneyGained) / 100);
     if (this.has('loupe') && d.target === 'tous') b += 2;
     // Plus (Posipi) : la prochaine carte Négapi frappe plus fort
-    if (this.duo && d.duoSide === (this.shinySkin ? 'posipi' : 'negapi') && this.duoBoth()) b += this.duo.plus;
+    if (this.duo && !this.nectar && d.duoSide === (this.shinySkin ? 'posipi' : 'negapi') && this.duoBoth()) b += this.duo.plus;
     if (this.fused) b += this.fusedPlus;
     const gem = GEMS[d.pokeType];
     if (gem && this.has(gem) && !this.gemsUsed.has(d.pokeType)) b += 5;
@@ -540,6 +547,8 @@ export class Combat {
     if (d.category === 'attaque' && d.pokeType === 'normal' && this.has('pierre-dure')) return { ...d, pokeType: 'roche' };
     // Peau Féerique : les attaques Normal deviennent Fée
     if (d.category === 'attaque' && d.pokeType === 'normal' && this.pixilate) return { ...d, pokeType: 'fee' };
+    // Nectar et Venin : les cartes Fée apprises sont jouées par Posipi, les cartes Poison par Négapi
+    if (this.nectar && !d.duoSide && d.character !== 'duo' && (d.pokeType === 'fee' || d.pokeType === 'poison')) return { ...d, duoSide: d.pokeType === 'fee' ? 'posipi' : 'negapi' };
     return d;
   }
 
@@ -599,7 +608,7 @@ export class Combat {
     // Encens Bizarre (Mew) : la première capacité d'un autre Pokémon de chaque tour coûte 1 PA de moins
     if (cost > 0 && this.has('encens-bizarre') && !this.oddUsed && d.character !== 'mew' && d.character !== 'normal') cost -= 1;
     // Moins (Négapi) : la prochaine carte Posipi à 2 PA ou plus coûte moins cher
-    if (this.duo && d.duoSide === (this.shinySkin ? 'negapi' : 'posipi') && d.cost >= 2 && this.duo.minus > 0 && this.duoBoth()) cost -= this.duo.minus;
+    if (this.duo && !this.nectar && d.duoSide === (this.shinySkin ? 'negapi' : 'posipi') && d.cost >= 2 && this.duo.minus > 0 && this.duoBoth()) cost -= this.duo.minus;
     if (this.fused && d.cost >= 2 && this.fusedMinus > 0) cost -= this.fusedMinus;
     // Créativité (Mew) : les cartes créées pendant le combat coûtent 1 PA de moins
     if (this.player.powers['creation-reduite'] && card.uid >= 100000) cost -= this.player.powers['creation-reduite'];
@@ -1639,6 +1648,12 @@ export class Combat {
       case 'protection-par-soi': {
         const n = (p.statuses[eff.status] ?? 0) * eff.mult;
         if (n > 0) this.gainBlock(p, 'player', n);
+        return;
+      }
+      case 'declenche-poison': {
+        // Le Poison de chaque ennemi agit tout de suite (sans diminuer)
+        for (const e of this.aliveEnemies()) { const v = e.statuses.poison ?? 0; if (v > 0) this.dealDamage(e, e.uid, v, 'normal'); }
+        this.checkEnd();
         return;
       }
       case 'purge':
