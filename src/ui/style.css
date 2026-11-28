@@ -1859,3 +1859,14 @@ img.sprite, .roster img { image-rendering: pixelated; }
 .tb-talent:hover { background: rgba(255, 215, 110, .26); }
 /* Pinceau (Gemini, haute définition) : rendu lissé plutôt que pixelisé */
 .relic-icon[data-relic="pinceau"], img[src*="items/pinceau"] { image-rendering: auto; }
+
+/* Survol d'une intention ennemie : la carte qu'il va utiliser */
+.intent.has-card { position: relative; cursor: help; }
+.intent .intent-card { display: none; position: absolute; top: -20px; right: calc(100% + 14px); width: 150px; z-index: 80; pointer-events: none; text-align: center; }
+.intent.has-card:hover { z-index: 90; }
+.fighter.enemy:has(.intent.has-card:hover) { z-index: 60; }
+.intent.has-card:hover .intent-card { display: block; animation: intentCardIn .15s ease-out; }
+.intent .intent-card .card { width: 150px; margin: 0 auto; }
+.intent .intent-card .sig { display: inline-block; margin-bottom: 4px; padding: 1px 8px; border-radius: 999px; background: #b71c1c; color: #fff; font-size: 11px; font-weight: 700; }
+@keyframes intentCardIn { from { opacity: 0; transform: translateX(8px); } }
+.intent .intent-card .card-cost, .enemy-card .card-cost { display: none !important; }

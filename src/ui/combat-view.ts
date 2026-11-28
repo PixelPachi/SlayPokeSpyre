@@ -428,9 +428,16 @@ export class CombatView {
     // Miroir Originel : on voit à l'avance quelle carte de ton deck Arceus va copier
     const mirrors = [m, ...(e.extraIntents ?? [])].filter((x) => x.mirrorOf).map((x) => this.combat.mirrorDef(x.mirrorOf!, !!x.mirrorUp));
     if (mirrors.length) tip = `<b>Miroir Originel</b> : Arceus va jouer ${mirrors.map((d) => `<b>${esc(d.name)}</b>`).join(' puis ')}, avec les mêmes effets que tes cartes.`;
+    // Survol de l'intention : la carte qu'il va utiliser
+    let hover = '';
+    if (!mirrors.length && m.intent !== 'recharge') {
+      const { def, text } = this.enemyMoveCard(m, dmg ?? 0);
+      hover = `<div class="intent-card">${m.signature ? '<span class="sig">Capacité exclusive</span>' : ''}${renderCard(def, { classes: `no-cost ${m.signature ? 'signature' : ''}`, text })}</div>`;
+    }
     return `${mirrors.length ? `<div class="mirror-preview n${mirrors.length}" data-tip="${tip}"><small>Va jouer tes cartes</small><div class="mp-row">${mirrors.map((d) => `<div class="mp-card">${renderCard({ ...d, enchants: undefined, enchant: undefined }, { classes: 'no-cost' })}</div>`).join('')}</div></div>` : ''}
-      <div class="intent intent-${m.intent}" data-tip="${tip}" style="--tc:${color}">
+      <div class="intent intent-${m.intent} ${hover ? 'has-card' : ''}" ${hover ? '' : `data-tip="${tip}"`} style="--tc:${color}">
         ${iconImg(`intent-${m.intent}`, 'intent-ico') || INTENT_ICONS[m.intent]}<span>${label}</span>${m.randomType && m.pokeType ? `<em class="intent-type" style="background:${color}">${TYPE_LABELS[m.pokeType]}</em>` : ''}
+        ${hover}
       </div>`;
   }
 
@@ -649,27 +656,10 @@ export class CombatView {
     }
     if (!queued) this.enemyCardFreeAt = now + 1300;
     const e = this.combat.enemy(uid);
-    const effects: Effect[] = m.damage !== undefined ? [{ kind: 'degats', amount: dmg, hits: m.hits, drain: m.drain }] : [];
-    if (m.recoil) effects.push({ kind: 'perte-pv', amount: m.recoil });
-    if (m.playerStatus) effects.push({ kind: 'statut', status: m.playerStatus.status, stacks: m.playerStatus.stacks, on: 'cible' });
-    if (m.selfStatus) effects.push({ kind: 'statut', status: m.selfStatus.status, stacks: m.selfStatus.stacks, on: 'soi' });
-    if (m.block) effects.push({ kind: 'protection', amount: m.block });
-    if (m.heal) effects.push({ kind: 'soin', amount: m.heal });
-    // Miroir Originel : la carte copiée garde le cadre et l'illustration de TA carte
-    const orig = m.mirrorOf ? this.combat.mirrorDef(m.mirrorOf, !!m.mirrorUp) : null;
-    const def: CardDef = orig
-      ? { ...orig, id: `miroir-${orig.id}`, artName: orig.artName ?? orig.name.replace(/\+$/, ''), enchants: undefined, enchant: undefined }
-      : { id: `ennemi-${m.id}`, name: m.name, character: 'normal', pokeType: m.pokeType ?? 'normal', category: 'attaque', rarity: 'depart', cost: 0, target: 'ennemi', effects, upgrade: {} };
+    const { def, text, orig } = this.enemyMoveCard(m, dmg);
     this.fx.querySelector('.enemy-card')?.remove();
     const box = document.createElement('div');
     box.className = 'enemy-card';
-    const extra: string[] = [];
-    if (m.pierce) extra.push('<b>Ignore ta Protection.</b>');
-    if (m.perMoney) extra.push(`(${m.perMoney} dégâts par tranche de 10 ₽ que tu as)`);
-    if (m.addCards) extra.push(`Ajoute ${m.addCards.count} <b>${esc(cardDef(m.addCards.id).name)}</b> à ta ${m.addCards.to === 'main' ? 'main' : m.addCards.to === 'defausse' ? 'défausse' : 'pioche'}.`);
-    if (m.discard) extra.push(`Défausse ${m.discard} de tes cartes au hasard.`);
-    if (m.summon) extra.push('Appelle une ouvrière en renfort.');
-    const text = [cardText(def, null, null), ...extra].filter(Boolean).join(' ');
     box.innerHTML = orig
       ? `<div class="enemy-card-who"><span class="sig mirror">Miroir Originel</span>${esc(e?.name ?? '')} utilise TA carte !</div>${renderCard(def, { classes: 'no-cost mirror-card' })}`
       : `<div class="enemy-card-who">${m.signature ? '<span class="sig">Capacité exclusive</span>' : ''}${esc(e?.name ?? '')} utilise</div>${renderCard(def, { classes: `no-cost ${m.signature ? 'signature' : ''}`, text })}`;
@@ -677,6 +667,30 @@ export class CombatView {
     this.fx.appendChild(box);
     this.lastEnemyCard = performance.now();
     setTimeout(() => box.remove(), 1500);
+  }
+
+  /** La carte d'une capacité ennemie (affichée quand il l'utilise, et au survol de son intention). */
+  private enemyMoveCard(m: EnemyMove, dmg: number): { def: CardDef; text: string; orig: CardDef | null } {
+    const effects: Effect[] = m.damage !== undefined ? [{ kind: 'degats', amount: dmg, hits: m.hits, drain: m.drain }] : [];
+    if (m.recoil) effects.push({ kind: 'perte-pv', amount: m.recoil });
+    if (m.playerStatus) effects.push({ kind: 'statut', status: m.playerStatus.status, stacks: m.playerStatus.stacks, on: 'cible' });
+    if (m.selfStatus) effects.push({ kind: 'statut', status: m.selfStatus.status, stacks: m.selfStatus.stacks, on: 'soi' });
+    if (m.block) effects.push({ kind: 'protection', amount: m.block });
+    if (m.heal) effects.push({ kind: 'soin', amount: m.heal });
+    if (m.meteo) effects.push({ kind: 'meteo', id: m.meteo, turns: 5 } as Effect);
+    // Miroir Originel : la carte copiée garde le cadre et l'illustration de TA carte
+    const orig = m.mirrorOf ? this.combat.mirrorDef(m.mirrorOf, !!m.mirrorUp) : null;
+    const def: CardDef = orig
+      ? { ...orig, id: `miroir-${orig.id}`, artName: orig.artName ?? orig.name.replace(/\+$/, ''), enchants: undefined, enchant: undefined }
+      : { id: `ennemi-${m.id}`, name: m.name, character: 'normal', pokeType: m.pokeType ?? 'normal', category: 'attaque', rarity: 'depart', cost: 0, target: 'ennemi', effects, upgrade: {} };
+    const extra: string[] = [];
+    if (m.pierce) extra.push('<b>Ignore ta Protection.</b>');
+    if (m.perMoney) extra.push(`(${m.perMoney} dégâts par tranche de 10 ₽ que tu as)`);
+    if (m.addCards) extra.push(`Ajoute ${m.addCards.count} <b>${esc(cardDef(m.addCards.id).name)}</b> à ta ${m.addCards.to === 'main' ? 'main' : m.addCards.to === 'defausse' ? 'défausse' : 'pioche'}.`);
+    if (m.discard) extra.push(`Défausse ${m.discard} de tes cartes au hasard.`);
+    if (m.summon) extra.push('Appelle une ouvrière en renfort.');
+    const text = [cardText(def, null, null), ...extra].filter(Boolean).join(' ');
+    return { def, text, orig };
   }
 
   private lastEnemyCard = 0;
