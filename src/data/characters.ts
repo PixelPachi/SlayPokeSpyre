@@ -43,7 +43,8 @@ export const CHARACTERS: Record<CharacterId, CharacterDef> = {
   quelorior: {
     id: 'quelorior', name: 'Quelorior', dex: [235], types: ['normal'], maxHp: 72,
     talent: { name: 'Technicien', text: 'Les attaques copiées avec Gribouille infligent 25 % de dégâts en plus.' },
-    starterDeck: ['ruse', 'ruse', 'ruse', 'ruse', 'abri', 'abri', 'abri', 'abri', 'quel-gribouille', 'quel-gribouille'],
+    starterRelic: 'pinceau',
+    starterDeck: Array(6).fill('quel-gribouille'),
   },
   duo: {
     id: 'duo', name: 'Posipi & Négapi', dex: [311, 312], types: ['electrik'], maxHp: 80,

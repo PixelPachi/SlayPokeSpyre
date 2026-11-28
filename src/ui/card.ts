@@ -53,7 +53,7 @@ export function renderCard(d: CardDef, o: CardRenderOptions = {}): string {
   }
   const orb = d.character === 'duo' ? orbUrl(`duo-${d.duoFusion ? 'fusion' : d.duoSide ?? 'both'}`) : orbUrl(d.character);
   return `
-    <div class="card ${d.character === 'duo' ? `duo-card duo-${d.duoFusion ? 'fusion' : d.duoSide ?? 'both'}` : ''} ${d.enchant ? `enchanted ench-${ENCHANTS[d.enchant]?.rarity ?? 'commun'}` : ''} rarity-${d.rarity} ${d.chroma ? 'chroma-card' : ''} ${frame ? 'has-frame' : ''} ${enemy ? 'enemy-move-card' : ''} ${o.classes ?? ''}" ${o.uid !== undefined ? `data-uid="${o.uid}"` : ''}
+    <div class="card ${d.character === 'duo' ? `duo-card duo-${d.duoFusion ? 'fusion' : d.duoSide ?? 'both'}` : ''} ${d.enchant ? `enchanted ench-${ENCHANTS[d.enchant]?.rarity ?? 'commun'}` : ''} rarity-${d.rarity} ${d.chroma ? 'chroma-card' : ''} ${frame ? 'has-frame' : ''} ${enemy ? 'enemy-move-card' : ''} ${d.id.includes('copie:') ? 'copy-card' : ''} ${o.classes ?? ''}" ${o.uid !== undefined ? `data-uid="${o.uid}"` : ''}
          style="--tc:${CHARACTER_COLORS[d.character]};--type:${TYPE_COLORS[d.pokeType]};${frame ? `--frame:url('${frame}');` : ''}${o.style ?? ''}">
       <div class="card-inner">
         <div class="card-window">

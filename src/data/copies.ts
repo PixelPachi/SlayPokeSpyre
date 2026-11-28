@@ -1,17 +1,11 @@
 // Gribouille (Quelorior) : une capacité ennemie copiée devient une carte du deck, jusqu'à la fin de la run.
 // Identifiant : « copie:<id de l'ennemi>:<id de la capacité> ».
-import type { CardDef, Effect, EnemyMove } from '../core/model';
+import type { CardDef, Effect } from '../core/model';
 import { ENEMY_DEFS } from './enemies';
 
 export const COPY_PREFIX = 'copie:';
 export const copyId = (enemyId: string, moveId: string): string => `${COPY_PREFIX}${enemyId}:${moveId}`;
 export const isCopy = (defId: string): boolean => defId.includes(COPY_PREFIX);
-
-/** Valeur approximative d'une capacité, pour fixer le coût de la carte copiée. */
-function moveValue(m: EnemyMove): number {
-  return (m.damage ?? 0) * (m.hits ?? 1) + (m.block ?? 0) * 0.8 + (m.heal ?? 0) * 0.8
-    + Math.abs(m.playerStatus?.stacks ?? 0) * 3 + Math.max(0, m.selfStatus?.stacks ?? 0) * 3;
-}
 
 export function copyDef(defId: string, upgraded: boolean): CardDef | undefined {
   const [enemyId, moveId] = defId.slice(COPY_PREFIX.length).split(':');
@@ -26,12 +20,12 @@ export function copyDef(defId: string, upgraded: boolean): CardDef | undefined {
   if (m.block) effects.push({ kind: 'protection', amount: up(m.block) });
   if (m.heal) effects.push({ kind: 'soin', amount: up(m.heal) });
   if (!effects.length) effects.push({ kind: 'protection', amount: up(5) });
-  const v = moveValue(m);
   const offensive = m.damage !== undefined || !!m.playerStatus;
   return {
     id: defId, name: `${m.name}${upgraded ? '+' : ''}`, character: 'normal', pokeType: m.pokeType ?? 'normal',
     category: m.damage !== undefined ? 'attaque' : 'technique', rarity: 'commune',
-    cost: v <= 7 ? 0 : v <= 14 ? 1 : v <= 24 ? 2 : 3,
+    // Coût fixe : 1 PA, 2 PA pour une capacité signature d'ennemi
+    cost: m.signature ? 2 : 1,
     target: offensive ? 'ennemi' : 'soi', effects, upgrade: {}, artName: m.name, copiedFrom: ENEMY_DEFS[enemyId]!.name,
   };
 }

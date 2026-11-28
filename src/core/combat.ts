@@ -309,6 +309,7 @@ export class Combat {
     const bossRelics = ['orbe-adamant', 'orbe-platine', 'orbe-perle', 'orbe-toxique', 'orbe-flamme', 'cendre-sacree'].filter((id) => this.has(id));
     this.player.maxEnergy = Math.min(5, this.player.maxEnergy + bossRelics.length); // 5 PA au maximum
     if (this.fused) this.player.maxEnergy += 1; // Multipi : 1 PA de plus à chaque tour
+    if (this.has('pinceau')) this.player.maxEnergy = Math.min(3, this.player.maxEnergy); // Pinceau : 3 PA au maximum
     this.player.energy = this.player.maxEnergy;
     if (this.has('orbe-adamant')) for (const e of this.enemies) this.addStatus(e, e.uid, 'attaque', 1);
     if (this.has('orbe-toxique')) this.addStatus(this.player, 'player', 'poison', 4);
@@ -992,6 +993,8 @@ export class Combat {
       this.events.push({ type: 'hp-loss', target: 'player', amount: Math.min(2, this.player.hp), source: 'carte' });
       this.applyHpLoss(this.player, 'player', 2);
     }
+    // Pinceau (Quelorior) : sans Protection en fin de tour, il en gagne 5
+    if (this.has('pinceau') && this.player.block <= 0) this.relicFired('pinceau', () => this.gainBlock(this.player, 'player', 5));
     const fam = this.player.familiar;
     if (fam && fam.hp > 0) this.familiarAttack((fam.mega ? 2 : 1) + (this.player.powers['amour-filial'] ?? 0));
     if ((this.phase as string) === 'victoire') return; // le Bébé a gagné le combat
@@ -2134,6 +2137,7 @@ export class Combat {
   private changeEnergy(delta: number, reason: string): void {
     const before = this.player.energy;
     this.player.energy = Math.max(0, before + delta);
+    if (delta > 0 && this.has('pinceau')) this.player.energy = Math.min(Math.max(3, before), this.player.energy); // Pinceau : jamais plus de 3 PA
     const real = this.player.energy - before;
     if (real) this.events.push({ type: 'energy', delta: real, reason });
   }

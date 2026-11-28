@@ -47,6 +47,8 @@ const RELICS: RelicDef[] = [
     text: 'Étincelles (5 au plus) : +1 par tour, +1 par carte à 0 PA, +2 par ennemi vaincu. À 5, ta prochaine carte devient chromatique : ses dégâts, sa Protection, sa pioche, ses soins et ses statuts sont doublés. Cartes chromatiques 2× plus fréquentes en récompense et en boutique. Pokémon chromatiques 3× plus fréquents.' },
   { id: 'pile-synchro', name: 'Pile Synchro', sprite: 'cell-battery', rarity: 'depart', owner: 'duo',
     text: 'Si tu joues Posipi → Négapi → Posipi dans un tour, les deux gagnent 1 Attaque ; Négapi → Posipi → Négapi, ils gagnent 1 Défense (une fois chacun par tour).' },
+  { id: 'pinceau', name: 'Pinceau', sprite: 'pinceau', rarity: 'depart', owner: 'quelorior',
+    text: 'Tu ne peux jamais avoir plus de 3 PA. À la fin de ton tour, si tu n’as pas de Protection, gagne 5 Protection.' },
   { id: 'charbon', name: 'Charbon', sprite: 'charcoal', rarity: 'depart', owner: 'caninos',
     text: 'La Brûlure que tu poses inflige 1 dégât de plus par tour.' },
 

@@ -6,6 +6,7 @@ import { cardDef } from '../src/data/cards';
 import { cardText } from '../src/ui/labels';
 import { Run } from '../src/core/run';
 import { ENEMY_DEFS } from '../src/data/enemies';
+import { copyId } from '../src/data/copies';
 
 const mk = (ids: string[]) => {
   const c = new Combat({ character: 'quelorior', deck: makeDeck(CHARACTERS.quelorior.starterDeck), enemies: ['rattatac'], seed: 'QUEL', relics: [] });
@@ -15,12 +16,22 @@ const mk = (ids: string[]) => {
 };
 
 describe('Quelorior', () => {
-  it('deck de départ : 4 Ruse, 4 Abri, 2 Gribouille', () => {
+  it('deck de départ : seulement des Gribouille, et le Pinceau', () => {
     const d = CHARACTERS.quelorior.starterDeck;
-    expect(d.filter((x) => x === 'ruse')).toHaveLength(4);
-    expect(d.filter((x) => x === 'abri')).toHaveLength(4);
-    expect(d.filter((x) => x === 'quel-gribouille')).toHaveLength(2);
+    expect(d.every((x) => x === 'quel-gribouille')).toBe(true);
+    expect(CHARACTERS.quelorior.starterRelic).toBe('pinceau');
     expect(cardDef('quel-gribouille').cost).toBe(0);
+  });
+  it('copies : 1 PA, 2 PA pour une capacité signature ; Pinceau : 3 PA au plus et 5 Protection sans bouclier', () => {
+    const sig = Object.entries(ENEMY_DEFS).flatMap(([id, e]) => e.moves.filter((m) => m.signature).map((m) => copyId(id, m.id)))[0];
+    const norm = Object.entries(ENEMY_DEFS).flatMap(([id, e]) => e.moves.filter((m) => !m.signature).map((m) => copyId(id, m.id)))[0];
+    expect(cardDef(sig).cost).toBe(2);
+    expect(cardDef(norm).cost).toBe(1);
+    const c = new Combat({ character: 'quelorior', deck: [1, 2, 3, 4, 5, 6].map((uid) => ({ uid, defId: 'quel-gribouille', upgraded: false })), enemies: ['rattata'], seed: 'PIN', relics: ['pinceau', 'orbe-adamant'] } as never);
+    expect(c.player.maxEnergy).toBe(3);
+    c.player.block = 0;
+    c.endPlayerTurn();
+    expect(c.player.block).toBe(5);
   });
   it('Gribouille copie la capacité préparée par la cible', () => {
     const c = mk(['quel-gribouille']);
