@@ -168,3 +168,11 @@ it('Frotte-Frimousse : chaque Relais inflige 4 dégâts à tous les ennemis', ()
   c.play(back.uid, c.enemies[0].uid);
   expect(999 - c.enemies[1].hp).toBeGreaterThanOrEqual(4);
 });
+
+it('Duo : perdre des PV dans un événement les retire à parts égales aux deux', () => {
+  const run = new Run('DUOHP', 'duo');
+  run.duoHp = { posipi: 40, negapi: 40 }; run.hp = 80;
+  run.hp -= Math.floor(run.hp / 2); // « perd la moitié de tes PV »
+  run.syncDuo();
+  expect(run.duoHp).toEqual({ posipi: 20, negapi: 20 });
+});

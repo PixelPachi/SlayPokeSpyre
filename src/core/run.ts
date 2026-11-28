@@ -445,7 +445,14 @@ export class Run {
         d[s] += g; delta -= g;
       }
     } else if (delta < 0) {
-      for (const s of sides) { const l = Math.min(-delta, Math.max(0, d[s] - 1)); d[s] -= l; delta += l; }
+      // La perte est partagée à parts égales entre les deux (chacun garde au moins 1 PV), pas tout sur Posipi
+      let loss = -delta;
+      for (let guard = 0; loss > 0 && guard < 10; guard++) {
+        const alive = sides.filter((x) => d[x] > 1);
+        if (!alive.length) break;
+        const share = Math.ceil(loss / alive.length);
+        for (const x of alive) { const l = Math.min(share, d[x] - 1, loss); d[x] -= l; loss -= l; }
+      }
     }
     for (const s of sides) d[s] = Math.min(max, Math.max(0, d[s]));
     this.hp = d.posipi + d.negapi;
