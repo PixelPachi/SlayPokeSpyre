@@ -27,7 +27,7 @@ describe('Quelorior', () => {
     const norm = Object.entries(ENEMY_DEFS).flatMap(([id, e]) => e.moves.filter((m) => !m.signature).map((m) => copyId(id, m.id)))[0];
     expect(cardDef(sig).cost).toBe(2);
     expect(cardDef(norm).cost).toBe(1);
-    const c = new Combat({ character: 'quelorior', deck: [1, 2, 3, 4, 5, 6].map((uid) => ({ uid, defId: 'quel-gribouille', upgraded: false })), enemies: ['rattata'], seed: 'PIN', relics: ['pinceau', 'orbe-adamant'] } as never);
+    const c = new Combat({ character: 'quelorior', deck: [1, 2].map((uid) => ({ uid, defId: 'quel-gribouille', upgraded: false })), enemies: ['rattata'], seed: 'PIN', relics: ['pinceau', 'orbe-adamant'] } as never);
     expect(c.player.maxEnergy).toBe(3);
     c.player.block = 0;
     c.endPlayerTurn();

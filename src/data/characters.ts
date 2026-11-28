@@ -44,7 +44,7 @@ export const CHARACTERS: Record<CharacterId, CharacterDef> = {
     id: 'quelorior', name: 'Quelorior', dex: [235], types: ['normal'], maxHp: 72,
     talent: { name: 'Technicien', text: 'Les attaques copiées avec Gribouille infligent 25 % de dégâts en plus.' },
     starterRelic: 'pinceau',
-    starterDeck: Array(6).fill('quel-gribouille'),
+    starterDeck: ['quel-gribouille', 'quel-gribouille'],
   },
   duo: {
     id: 'duo', name: 'Posipi & Négapi', dex: [311, 312], types: ['electrik'], maxHp: 80,

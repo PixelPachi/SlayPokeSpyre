@@ -1852,3 +1852,5 @@ img.sprite, .roster img { image-rendering: pixelated; }
 /* Talent du Pokémon dans la barre du haut (survol : son effet) */
 .tb-talent { font-size: 12px; padding: 2px 9px; border-radius: 999px; background: rgba(255, 215, 110, .14); border: 1px solid rgba(255, 215, 110, .45); color: #ffe39a; cursor: help; white-space: nowrap; }
 .tb-talent:hover { background: rgba(255, 215, 110, .26); }
+/* Pinceau (Gemini, haute définition) : rendu lissé plutôt que pixelisé */
+.relic-icon[data-relic="pinceau"], img[src*="items/pinceau"] { image-rendering: auto; }
