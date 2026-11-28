@@ -407,6 +407,10 @@ export class Run {
     return h;
   }
 
+  /** Pointeau ADN : il n'est trouvable que dans environ 1 run sur 3 (tiré une fois par run). */
+  dnaRoll: boolean | null = null;
+  get dnaLuck(): boolean { return (this.dnaRoll ??= this.rng.next() < 0.33); }
+
   /** Duo fusionné (Pointeau ADN) : Multipi. */
   duoFused = false;
 
@@ -424,6 +428,8 @@ export class Run {
     const n = Math.max(atk.length, def.length);
     const fused = Array.from({ length: n }, (_, i) => ({ uid: (atk[i] ?? def[i]).uid, defId: 'duo-fusion-eclair', upgraded: !!(atk[i]?.upgraded || def[i]?.upgraded) }));
     this.deck = [...this.deck.filter((c) => c.defId !== 'duo-eclair' && c.defId !== 'duo-bouclier'), ...fused];
+    // Frotte-Frimousse devient Surtension, la carte signature de Multipi
+    for (const c of this.deck) if (c.defId === 'duo-frotte-frimousse') c.defId = 'duo-surtension';
   }
 
   /** Duo : PV de Posipi et Négapi (0 = K.O.), et qui porte chaque objet tenu. */
@@ -583,6 +589,7 @@ export class Run {
       .filter((r) => !(r.id === 'kangourexite' && this.character === 'kangourex' && this.skin && this.skin !== 'shiny'))
       .filter((r) => (r.shared && (this.sharedRelics ?? []).includes(r.id)) || r.rarity !== 'depart' && r.rarity !== 'gardien' && r.rarity !== 'quete' && (r.owner === 'commun' || (r.owner === this.character && (r.free || this.unlockedRelics.includes(r.id)))))
       .filter((r) => !this.relics.includes(r.id))
+      .filter((r) => r.id !== 'pointeau-adn' || this.dnaLuck)
       .map((r) => r.id);
   }
 

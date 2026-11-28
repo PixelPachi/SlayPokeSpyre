@@ -14,6 +14,7 @@ const N = side('negapi');
 
 export const DUO_CARDS: CardDef[] = [
   // ——— Carte signature full art (bénédiction de Célébi) ———
+  { ...c('surtension', 'Surtension', 'electrik', 'talent', 'rare', 2, 'soi', [power('surtension', 1)], { cost: 1 }), fullArt: true, special: true, duoFusion: true },
   { ...c('frotte-frimousse', 'Frotte-Frimousse', 'electrik', 'talent', 'rare', 2, 'soi', [power('frotte-frimousse', 4)], { cost: 1 }), fullArt: true, special: true },
   // ——— Départ ———
   { ...P('eclair', 'Éclair Plus', 'electrik', 'attaque', 'depart', 1, 'ennemi', [dmg(6)], { effects: [dmg(9)] }), artName: 'Éclair' },

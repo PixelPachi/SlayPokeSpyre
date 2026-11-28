@@ -34,7 +34,7 @@ export function renderCard(d: CardDef, o: CardRenderOptions = {}): string {
   // Full art : l'illustration remplit toute la carte, nom en haut et texte en bas sur un dégradé
   const full = d.fullArt && !enemy ? fullArtUrl(d.id) : undefined;
   if (full) {
-    const orbF = orbUrl(d.character);
+    const orbF = orbUrl(d.character === 'duo' ? `duo-${d.duoFusion ? 'fusion' : d.duoSide ?? 'both'}` : d.character);
     return `
     <div class="card full-art ${d.chroma ? 'chroma-card' : ''} ${d.enchant ? `enchanted ench-${ENCHANTS[d.enchant]?.rarity ?? 'commun'}` : ''} rarity-${d.rarity} ${o.classes ?? ''}" ${o.uid !== undefined ? `data-uid="${o.uid}"` : ''}
          style="--tc:${CHARACTER_COLORS[d.character]};--type:${TYPE_COLORS[d.pokeType]};${o.style ?? ''}">

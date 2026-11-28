@@ -19,7 +19,7 @@ const SPECS: Record<string, Spec> = {
     moves: [{ id: 'corne-titanesque', name: 'Corne Titanesque', weight: 25, intent: 'attaque', pokeType: 'insecte', damage: 18, pierce: true, signature: true }],
   },
   charmillon: {
-    gimmick: { id: 'ailes', name: 'Ailes Envoûtantes', text: 'Si tu joues 5 cartes ou plus dans un tour, tu subis 1 Confusion.' },
+    gimmick: { id: 'ailes', name: 'Ailes Envoûtantes', text: 'Si tu joues 4 cartes ou plus dans un tour, tu subis 2 Confusion.' },
     moves: [{ id: 'poudre-ecailles', name: 'Poudre d\'Écailles', weight: 30, intent: 'handicap', pokeType: 'insecte', signature: true,
       addCards: { id: 'g-ecaille-poudreuse', count: 2, to: 'main' }, playerStatus: { status: 'paralysie', stacks: 1 } }],
   },

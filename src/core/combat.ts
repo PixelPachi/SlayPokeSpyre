@@ -826,7 +826,7 @@ export class Combat {
 
     const paid = this.costOf(card);
     // Coût X : les valeurs de la carte sont multipliées par les PA dépensés
-    let xd = d.xCost ? scaleX(d, paid) : d;
+    let xd = d.xCost ? scaleX(d, paid + (this.player.powers['surtension'] ?? 0)) : d; // Surtension (Multipi) : X + 1
     // Skin chromatique : à 5 Étincelles (ou carte créée déjà chromatique par Mew), la carte devient chromatique
     this.chromaPlaying = false;
     if (this.chromaCharm && !d.keywords?.includes('injouable') && (this.chromaUids.has(card.uid) || (this.player.statuses.etincelle ?? 0) >= 5)) {
@@ -981,7 +981,7 @@ export class Combat {
     const fam = this.player.familiar;
     if (fam && fam.hp > 0) this.familiarAttack((fam.mega ? 2 : 1) + (this.player.powers['amour-filial'] ?? 0));
     if ((this.phase as string) === 'victoire') return; // le Bébé a gagné le combat
-    if (this.cardsThisTurn >= 5 && this.bossAlive('ailes')) this.addStatus(this.player, 'player', 'confusion', 1);
+    if (this.cardsThisTurn >= 4 && this.bossAlive('ailes')) this.addStatus(this.player, 'player', 'confusion', 2);
     if (this.player.energy > 0 && this.bossAlive('sol-brulant')) this.addStatus(this.player, 'player', 'brulure', this.player.energy);
     if ((this.player.statuses.elan ?? 0) > 0) {
       // Élan : la Protection du prochain tour vaut l'Élan de ce tour, puis l'Élan est divisé par deux
@@ -1287,7 +1287,10 @@ export class Combat {
       this.events.push({ type: 'player-move', name: 'Énergie illimitée !' });
     }
     this.handDraw = true;
-    this.draw(HAND_SIZE - (this.has('orbe-platine') ? 1 : 0) + (this.turn === 1 && this.has('pierre-ovale') ? 1 : 0));
+    // Écaille Poudreuse (Charmillon) : tant qu'elle encombre ta main, tu ne pioches que 3 cartes
+    const scales = this.hand.some((c) => c.defId === 'g-ecaille-poudreuse');
+    this.draw(scales ? 3 : HAND_SIZE - (this.has('orbe-platine') ? 1 : 0) + (this.turn === 1 && this.has('pierre-ovale') ? 1 : 0));
+    if (scales) this.events.push({ type: 'player-move', name: 'Écaille Poudreuse : tu ne pioches que 3 cartes' });
     this.handDraw = false;
     this.gainSpark(1);
     this.fireTrames('debut-tour');

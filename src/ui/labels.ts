@@ -56,6 +56,7 @@ export const POWER_INFO: Record<PowerId, { label: string; text: (n: number) => s
   'plus-synchro': { label: 'Plus Synchro', text: (n) => `Chaque carte Posipi donne ${n} dégâts de plus à la prochaine carte Négapi.` },
   'moins-synchro': { label: 'Moins Synchro', text: (n) => `Chaque carte Négapi donne ${n} Protection de plus.` },
   'eclat-absolu': { label: 'Éclat Absolu', text: (n) => `Chaque carte jouée te donne ${n} Étincelle${n > 1 ? 's' : ''} de plus.` },
+  surtension: { label: 'Surtension', text: (n) => `Tes cartes X agissent comme si X valait ${n > 1 ? `${n} de plus` : '1 de plus'}.` },
   'frotte-frimousse': { label: 'Frotte-Frimousse', text: (n) => `Chaque Relais inflige ${n} dégâts à tous les ennemis.` },
   'coeur-aura': { label: 'Cœur d’Aura', text: () => 'Quand ton Aura est consommée, elle ne retombe qu’à moitié.' },
   'pioche-visible': { label: 'Œil Spectral', text: () => 'Tu vois ta pioche dans l’ordre.' },
@@ -238,11 +239,12 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
   if (d.onDraw) {
     const t = d.onDraw.map((e) => e.kind === 'statut' ? `tu subis ${e.stacks} ${STATUS_INFO[e.status].label}` : e.kind === 'pa' ? `tu perds ${-e.amount} PA` : e.kind === 'perte-pv' ? `tu perds <b class="down">${e.amount}</b> PV` : '').filter(Boolean);
     const kind = d.id.startsWith('g-') ? 'Carte de gardien' : 'Malédiction';
-    parts.push(t.length ? `${kind}. Quand tu la pioches, ${t.join(' et ')}.` : `${kind}. Encombre ta main.`);
+    parts.push(t.length ? `${kind}. Quand tu la pioches, ${t.join(' et ')}.` : d.id === 'g-ecaille-poudreuse' ? `${kind}.` : `${kind}. Encombre ta main.`);
   }
   if (d.requires?.block) parts.push('<i>Jouable seulement avec de la Protection.</i>');
   if (d.requires?.asleep) parts.push('<i>Jouable seulement endormi.</i>');
   if (d.requires?.aura && !d.effects.some((e) => e.kind === 'consomme-aura')) parts.push(`<i>Demande ${d.requires.aura} Aura.</i>`);
+  if (d.id === 'g-ecaille-poudreuse') parts.push('Tant qu’elle encombre ta main au début de ton tour, tu ne pioches que <b>3</b> cartes.');
   if (d.id === 'voeu-brise') parts.push('Malédiction. À la fin de ton tour, si elle est dans ta main : perds <b class="down">2</b> PV.');
   for (const k of d.keywords ?? []) parts.push(`<i>${KEYWORD_LABELS[k]}.</i>`);
   if (d.xCost) parts.push('<i>Coût X : × les PA dépensés.</i>');

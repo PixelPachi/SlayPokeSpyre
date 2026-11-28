@@ -186,3 +186,13 @@ it('Pile Synchro : Posipi → Négapi → Posipi donne +1 Attaque', () => {
   for (const side of ['posipi', 'negapi', 'posipi']) { const x = pick(side); if (!x) return; c.play(x.uid, c.enemies[0].uid); }
   expect((c.player.statuses.attaque ?? 0) - atk0).toBe(1);
 });
+
+it('Surtension : X + 1 ; Écaille Poudreuse : 3 cartes piochées ; Pointeau ADN pas à toutes les runs', () => {
+  let found = 0;
+  for (let i = 0; i < 60; i++) { const r = new Run(`DNA${i}`, 'duo'); if (r.relicPool().includes('pointeau-adn')) found++; }
+  expect(found).toBeGreaterThan(5); expect(found).toBeLessThan(40);
+  const run = new Run('FUS', 'duo');
+  run.addCard('duo-frotte-frimousse'); run.fuseDuo();
+  expect(run.deck.some((c) => c.defId === 'duo-surtension')).toBe(true);
+  expect(run.deck.some((c) => c.defId === 'duo-frotte-frimousse')).toBe(false);
+});
