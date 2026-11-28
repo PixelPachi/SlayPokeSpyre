@@ -49,6 +49,8 @@ const RELICS: RelicDef[] = [
     text: 'Si tu joues Posipi → Négapi → Posipi dans un tour, les deux gagnent 1 Attaque ; Négapi → Posipi → Négapi, ils gagnent 1 Défense (une fois chacun par tour).' },
   { id: 'pinceau', name: 'Pinceau', sprite: 'pinceau', rarity: 'depart', owner: 'quelorior',
     text: 'Tu ne peux jamais avoir plus de 3 PA. À la fin de ton tour, si tu n’as pas de Protection, gagne 5 Protection.' },
+  { id: 'fiole-nectar', name: 'Fiole Nectar-Venin', sprite: 'fiole-nectar', rarity: 'depart', owner: 'duo',
+    text: 'Le Poison que tu infliges est augmenté de 1. Quand un ennemi empoisonné est vaincu, le duo récupère 3 PV.' },
   { id: 'charbon', name: 'Charbon', sprite: 'charcoal', rarity: 'depart', owner: 'caninos',
     text: 'La Brûlure que tu poses inflige 1 dégât de plus par tour.' },
 

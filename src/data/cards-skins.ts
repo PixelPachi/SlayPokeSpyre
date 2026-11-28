@@ -1,7 +1,8 @@
 // Cartes de skin : 4 communes liées à la mécanique du skin + 1 talent légendaire.
 // Proposées uniquement quand on joue avec ce skin (champ `skin`).
 import type { CardDef, CharacterId, Effect } from '../core/model';
-import { bebeAtk, bebeProt, cardMaker, dmg, draw, multi, power, prot, smult, st } from './card-kit';
+import { bebeAtk, bebeProt, cardMaker, dmg, draw, heal, multi, power, prot, smult, st } from './card-kit';
+import type { CardMaker } from './card-kit';
 
 const aura = (amount: number): Effect => ({ kind: 'aura', amount });
 
@@ -14,6 +15,11 @@ const rio = cardMaker('riolu', 'rio');
 const vip = cardMaker('vipelierre', 'vip');
 const kan = cardMaker('kangourex', 'kan');
 const can = cardMaker('caninos', 'can');
+const duo = cardMaker('duo', 'duo');
+const duoSide = (s: 'posipi' | 'negapi'): CardMaker => (...a) => ({ ...duo(...a), duoSide: s });
+const PF = duoSide('posipi');
+const NP = duoSide('negapi');
+const purge: Effect = { kind: 'purge' };
 
 export const SKIN_CARDS: CardDef[] = [
   // ——— Riolu Cramoisi : l'Aura devient de la Brûlure ———
@@ -73,5 +79,16 @@ export const SKIN_CARDS: CardDef[] = [
     can('roc-boulet', 'Roc-Boulet', 'roche', 'attaque', 'commune', 2, 'tous', [dmg(9, { recul: 4 })], { effects: [dmg(12, { recul: 4 })] }),
     can('carapace-roc', 'Carapace de Roc', 'roche', 'technique', 'commune', 1, 'soi', [prot(6), st('defense', 1, 'soi')], { effects: [prot(9), st('defense', 1, 'soi')] }),
     can('avalanche', 'Avalanche', 'roche', 'talent', 'legendaire', 3, 'soi', [power('avalanche', 3)], { cost: 2, keywords: ['innee'] }),
+  ]),
+  // ——— Posipi & Négapi Nectar et Venin : Posipi (Fée) soutient, Négapi (Poison) empoisonne ———
+  ...skin('duo', 'duo', 'nectar', [
+    NP('dard-venin', 'Dard Venin', 'poison', 'attaque', 'depart', 1, 'ennemi', [dmg(3), st('poison', 2)], { effects: [dmg(4), st('poison', 3)] }),
+    PF('voile-nacre', 'Voile Nacré', 'fee', 'technique', 'depart', 1, 'soi', [prot(5), heal(1)], { effects: [prot(8), heal(2)] }),
+    PF('aromatherapie', 'Aromathérapie', 'plante', 'technique', 'commune', 1, 'soi', [purge, prot(4)], { effects: [purge, prot(7)] }),
+    PF('voeu-nacre', 'Vœu Nacré', 'fee', 'technique', 'commune', 1, 'soi', [heal(3), prot(3)], { effects: [heal(5), prot(5)] }),
+    PF('garde-feerique', 'Garde Féerique', 'fee', 'technique', 'commune', 1, 'soi', [prot(6), st('epine', 2, 'soi')], { effects: [prot(9), st('epine', 3, 'soi')] }),
+    NP('toxine', 'Toxine', 'poison', 'technique', 'commune', 1, 'ennemi', [st('poison', 5)], { effects: [st('poison', 7)] }),
+    NP('choc-venin', 'Choc Venin', 'poison', 'attaque', 'commune', 1, 'ennemi', [dmg(4, { parStatut: 'poison', parStatutX: 1 })], { effects: [dmg(6, { parStatut: 'poison', parStatutX: 1 })] }),
+    duo('venin-corrosif', 'Venin Corrosif', 'poison', 'talent', 'legendaire', 3, 'soi', [power('venin-corrosif', 2)], { cost: 2 }),
   ]),
 ];

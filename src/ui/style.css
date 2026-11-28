@@ -1879,3 +1879,4 @@ img.sprite, .roster img { image-rendering: pixelated; }
 .shop-hero.duo-a { left: 31%; }
 .shop-hero.duo-b { left: 42%; bottom: 8%; animation-delay: .12s; }
 @keyframes duo-enter { from { opacity: 0; translate: -120px 0; } to { opacity: 1; translate: 0 0; } }
+.relic-icon[data-relic="fiole-nectar"], img[src*="items/fiole-nectar"] { image-rendering: auto; }

@@ -115,7 +115,14 @@ export const SKINS: Record<CharacterId, SkinDef[]> = {
     evolutions: [{ act: 2, dex: 59, name: 'Arcanin d’Hisui', types: ['feu', 'roche'], hp: 12 }],
   }],
   mew: [shinyPassive('Mirage : garde l’accès aux cartes de tous les personnages ; les cartes créées pendant le combat ont 1 chance sur 4 d’arriver déjà chromatiques.'), primordial('Mew', [151])],
-  duo: [shinyPassive('Pôles Inversés : Posipi donne la Protection et le coût réduit, Négapi les dégâts bonus ; une Surcharge donne 5 Étincelles.'), primordial('Posipi et Négapi', [311, 312])],
+  duo: [shinyPassive('Pôles Inversés : Posipi donne la Protection et le coût réduit, Négapi les dégâts bonus ; une Surcharge donne 5 Étincelles.'), primordial('Posipi et Négapi', [311, 312, 9311]), {
+    id: 'nectar', name: 'Nectar et Venin', stat: 'bosses', goal: 1, bosses: [], kills: { type: 'poison', goal: 15 }, dex: [311, 312], types: ['fee', 'poison'],
+    goalText: 'Mettre K.O. 15 Pokémon de type Poison en jouant Posipi et Négapi. Posipi devient Fée (soins, Protection, soutien) et Négapi Poison (Poison cumulatif). Leur deck de départ change (Dard Venin et Voile Nacré), la Fiole Nectar-Venin remplace la Pile Synchro, et le Relais soigne (Posipi) ou empoisonne (Négapi).',
+    talent: { name: 'Nectar et Venin', text: 'Posipi est de type Fée, Négapi de type Poison. Relais : Posipi arrive en soignant 3 PV, Négapi arrive en infligeant 2 Poison à tous les ennemis. Les bonus Plus et Moins restent les mêmes.' },
+    relic: 'fiole-nectar',
+    deck: ['duo-dard-venin', 'duo-dard-venin', 'duo-dard-venin', 'duo-dard-venin', 'duo-voile-nacre', 'duo-voile-nacre', 'duo-voile-nacre', 'duo-voile-nacre', 'duo-coup-main', 'duo-etincelle'],
+    cards: ['duo-dard-venin', 'duo-voile-nacre'],
+  }],
   quelorior: [shinyPassive('Chef-d’œuvre : +2 Étincelles par copie de Gribouille ; une copie faite par une carte chromatique est améliorée pour la run.'), primordial('Quelorior', [235]), {
     id: 'flambeur', name: 'Flambeur', stat: 'maxMoney', goal: 500, maxMoney: 500, dex: [235],
     goalText: 'Avoir 500 Pokédollars en réserve pendant une run avec Quelorior. Son deck de départ devient 4 Jackpot (3 dégâts, +5 ₽), 4 Abri, ses Gribouilles et Atout, la Roulette remplace son objet de départ (+2 dégâts par tranche de 100 ₽) et il a −50 % au Marché Kecleon.',

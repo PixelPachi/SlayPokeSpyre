@@ -300,6 +300,8 @@ export class Combat {
     if (ch.id === 'riolu' && !this.pixilate && !this.shinySkin) this.gainAura(3);
     this.soulDog = ch.id === 'caninos' && opts.skin === 'lanterne';
     this.oceanBaby = ch.id === 'kangourex' && opts.skin === 'oceanique';
+    this.nectar = ch.id === 'duo' && opts.skin === 'nectar';
+    if (this.nectar && this.duo) this.duoForm();
     this.weaver = ch.id === 'vipelierre' && opts.skin === 'tisserand';
     this.moneyStart = opts.money ?? 0;
     // Intimidation (Caninos) ; le Chien de la Lanterne a Feu des Âmes à la place
@@ -414,6 +416,7 @@ export class Combat {
     const f = this.duo!.front;
     this.player.name = f === 'posipi' ? 'Posipi' : 'Négapi';
     this.player.dex = f === 'posipi' ? 311 : 312;
+    if (this.nectar) this.player.types = f === 'posipi' ? ['fee'] : ['poison'];
   }
   private duoSwap(reason: 'relais' | 'ko'): void {
     const d = this.duo!;
@@ -432,6 +435,12 @@ export class Combat {
     if (reason === 'relais' && this.has('aimant')) this.relicFired('aimant', () => this.gainBlock(this.player, 'player', 3)); // Aimant
     this.events.push({ type: 'duo-swap', front: to, ko: reason === 'ko' });
     if (reason === 'ko') return;
+    // Nectar et Venin : Posipi arrive en soignant, Négapi en empoisonnant tous les ennemis
+    if (this.nectar) {
+      if (to === 'posipi') this.healPlayer(3);
+      else for (const e of this.aliveEnemies()) this.addStatus(e, e.uid, 'poison', 2 + (this.has('fiole-nectar') ? 1 : 0));
+      return;
+    }
     // Entrée en scène : Posipi lance 2 dégâts à un ennemi au hasard, Négapi gagne 3 Protection
     if (to === 'posipi') {
       const alive = this.aliveEnemies();
@@ -773,6 +782,8 @@ export class Combat {
   soulDog = false;
   /** Gardien Océanique : les attaques du Bébé sont de type Eau. */
   oceanBaby = false;
+  /** Nectar et Venin : Posipi Fée (soins), Négapi Poison. */
+  nectar = false;
   /** Skin Tisserand de Soie Astrale (Vipélierre) : une carte peut porter plusieurs enchantements. */
   weaver = false;
   /** Pokédollars gagnés pendant le combat (Jackpot). */
@@ -1305,6 +1316,12 @@ export class Combat {
       this.events.push({ type: 'player-move', name: 'Étourdi : tu passes ce tour…' });
     }
     const pw = this.player.powers;
+    // Venin Corrosif : le Poison des ennemis s'aggrave, le duo se soigne
+    if (pw['venin-corrosif']) {
+      const poisoned = this.aliveEnemies().filter((e) => (e.statuses.poison ?? 0) > 0);
+      for (const e of poisoned) this.addStatus(e, e.uid, 'poison', pw['venin-corrosif']);
+      if (poisoned.length) this.healPlayer(poisoned.length);
+    }
     if (pw.plenitude) this.gainAura(pw.plenitude);
     if (pw['champ-herbu']) this.healPlayer(pw['champ-herbu']);
     if (pw.racines) this.gainBlock(this.player, 'player', pw.racines);
@@ -1497,6 +1514,7 @@ export class Combat {
           let n = eff.stacks;
           // Pic Venin (Vipélierre) : chaque statut infligé à un ennemi en inflige 1 de plus
           if (who !== 'player' && this.has('pic-venin')) n += n > 0 ? 1 : -1;
+          if (who !== 'player' && eff.status === 'poison' && n > 0 && this.has('fiole-nectar')) n += 1; // Fiole Nectar-Venin
           this.addStatus(f, who, eff.status, n);
         }
         return;
@@ -1623,6 +1641,9 @@ export class Combat {
         if (n > 0) this.gainBlock(p, 'player', n);
         return;
       }
+      case 'purge':
+        for (const s of BAD_STATUSES) { const v = p.statuses[s] ?? 0; if (v > 0) { delete p.statuses[s]; this.events.push({ type: 'status', target: 'player', status: s, stacks: -v }); } }
+        return;
       case 'perd-statut': {
         const v = p.statuses[eff.status] ?? 0;
         if (v) { delete p.statuses[eff.status]; this.events.push({ type: 'status', target: 'player', status: eff.status, stacks: -v }); }
@@ -2298,6 +2319,8 @@ export class Combat {
       f.hp = 0;
       this.events.push({ type: 'ko', target: who });
       if (typeof who === 'number') this.gainSpark(2);
+      // Fiole Nectar-Venin : un ennemi empoisonné vaincu soigne le duo
+      if (typeof who === 'number' && (f.statuses.poison ?? 0) > 0 && this.has('fiole-nectar') && this.player.hp > 0) this.relicFired('fiole-nectar', () => this.healPlayer(3));
       this.checkEnd();
     } else if (typeof who === 'number') this.checkPhase(f as EnemyState);
   }
