@@ -135,5 +135,6 @@ function withStatusTips(html: string): string {
 }
 
 /** Cartes légendaires : coins dorés en filigrane, gemme au sommet et reflet qui passe. */
-const LEGEND_CORNER = '<svg viewBox="0 0 40 40"><path d="M2 38V14C2 7 7 2 14 2h24" fill="none" stroke="#fff3b0" stroke-width="2.4"/><path d="M6 38V16c0-6 4-10 10-10h22" fill="none" stroke="#c98a1a" stroke-width="1.6"/><path d="M2 14c6 0 10 2 12 6M14 2c0 6 2 10 6 12" fill="none" stroke="#ffd76a" stroke-width="1.4"/><circle cx="12" cy="12" r="3.4" fill="#ff5d8f" stroke="#fff3b0" stroke-width="1.2"/></svg>';
+// Rare / légendaire : filigrane doré discret (fins coins ciselés, petit losange), sans clignotement
+const LEGEND_CORNER = '<svg viewBox="0 0 40 40"><path d="M3 30V12Q3 3 12 3h18" fill="none" stroke="#f6dc8c" stroke-width="1.6"/><path d="M7 26V13q0-6 6-6h13" fill="none" stroke="#b8862c" stroke-width="1"/><path d="M3 3l3.2 3.2" stroke="#f6dc8c" stroke-width="1.2"/><rect x="1.2" y="1.2" width="4" height="4" transform="rotate(45 3.2 3.2)" fill="#fff1bf" stroke="#9a6b1c" stroke-width=".6"/></svg>';
 const LEGEND_DECO = `<div class="legend-deco"><i class="tl">${LEGEND_CORNER}</i><i class="tr">${LEGEND_CORNER}</i><i class="bl">${LEGEND_CORNER}</i><i class="br">${LEGEND_CORNER}</i><b class="gem"></b><span class="shine"></span></div>`;

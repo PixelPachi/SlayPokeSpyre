@@ -118,6 +118,7 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
         if (e.champ) parts.push(`Double si le <b>${e.champ === 'champ-herbu' ? 'Champ Herbu' : e.champ}</b> est actif.`);
         if (e.drain) parts.push('Récupère la moitié des dégâts infligés.');
         if (e.contreStatut) parts.push('Double si la cible a un statut.');
+        if (e.contre) parts.push(`Double si la cible a ${STATUS_INFO[e.contre].label}.`);
         if (e.parStatut) parts.push(`+${e.parStatutX ?? 1} par ${STATUS_INFO[e.parStatut].label} sur la cible.`);
         // En combat, le nombre affiché compte déjà le bonus du Bébé
         if (e.siBebe && dmg === null) parts.push(`+${e.siBebe} si le Bébé est debout.`);
@@ -220,7 +221,7 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
           // Valeur brute affichée (Contestation inverse l'effet en combat pour Vipélierre)
           parts.push(`${s} ${signed(e.stacks)}.`);
         } else if (e.on === 'soi') parts.push(['confusion', 'peur', 'paralysie', 'poison', 'brulure', 'sommeil', 'ligote'].includes(e.status) ? `Tu subis ${e.stacks} ${s}.` : `Gagne ${e.stacks} ${s}.`);
-        else parts.push(`Applique <b>${e.stacks}</b> ${s}${e.on === 'tous' ? ' à tous les ennemis' : ''}.`);
+        else parts.push(`${e.si ? `Si la cible a ${STATUS_INFO[e.si].label} : applique` : 'Applique'} <b>${e.stacks}</b> ${s}${e.on === 'tous' ? ' à tous les ennemis' : ''}.`);
         break;
       }
       case 'baie-aleatoire': parts.push(`Gagne <b>${e.count}</b> baie${e.count > 1 ? 's' : ''} au hasard.`); break;

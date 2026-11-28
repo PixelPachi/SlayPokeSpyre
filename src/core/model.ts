@@ -50,6 +50,7 @@ export type Effect =
       drain?: boolean; // soigne de la moitié des dégâts infligés
       facade?: boolean; // dégâts doublés si le lanceur a Brûlure, Poison ou Paralysie
       revanche?: boolean; // dégâts doublés si le lanceur a perdu des PV au dernier tour ennemi
+      contre?: StatusId; // dégâts doublés si la cible a ce statut (Vent Féerique : Attraction)
       contreStatut?: boolean; // dégâts doublés si la cible a un statut (Poison, Brûlure, Paralysie, Peur, Confusion…)
       parStatut?: StatusId; // + parStatutX dégâts par point de ce statut sur la cible
       parStatutX?: number;
@@ -68,7 +69,7 @@ export type Effect =
       parSoiX?: number;
     }
   | { kind: 'protection'; amount: number }
-  | { kind: 'statut'; status: StatusId; stacks: number; on: 'cible' | 'soi' | 'tous' }
+  | { kind: 'statut'; status: StatusId; stacks: number; on: 'cible' | 'soi' | 'tous'; si?: StatusId } // si : seulement si la cible a ce statut
   | { kind: 'pioche'; amount: number }
   | { kind: 'pa'; amount: number }
   | { kind: 'perte-pv'; amount: number } // se blesse soi-même (donne de l'Aura à Riolu)

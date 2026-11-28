@@ -8,12 +8,20 @@ import { relicDef } from '../data/relics';
 import { asset } from './util';
 import { renderCard } from './card';
 import { esc } from './util';
+import { CHARACTERS } from '../data/characters';
+import { skinDef } from '../data/skins';
+
+/** Talent (passif) du Pokémon joué, en tenant compte du skin (et des shiny). */
+export function talentOf(run: Run): { name: string; text: string } {
+  return skinDef(run.character, run.skin)?.talent ?? CHARACTERS[run.character].talent;
+}
 
 export function topbar(run: Run, label: string, hp = run.hp, duo?: { posipi: number; negapi: number; max: number }): string {
   if (!duo && run.duoHp && hp === run.hp) { run.syncDuo(); duo = { ...run.duoHp, max: run.duoMax }; }
   return `
     <div class="topbar">
       <span class="tb-name">${esc(run.form.name)}</span>
+      <span class="tb-talent" data-tip="<b>Talent — ${esc(talentOf(run).name)}</b><br>${esc(talentOf(run).text)}">✦ ${esc(talentOf(run).name)}</span>
       ${duo ? `<span class="tb-hp" data-tip="Points de vie de Posipi et Négapi (0 = K.O. jusqu’au prochain Centre Pokémon, soin d’événement ou acte)">Posipi ${duo.posipi}/${duo.max} · Négapi ${duo.negapi}/${duo.max}</span>` : `<span class="tb-hp" data-tip="Points de vie">PV ${hp}/${run.maxHp}</span>`}
       <span class="tb-money" data-tip="Pokédollars : à dépenser au Marché Kecleon">${run.money} ₽</span>
       <span class="tb-zone">${esc(label)}</span>

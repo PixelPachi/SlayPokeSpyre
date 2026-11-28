@@ -18,7 +18,7 @@ const can = cardMaker('caninos', 'can');
 export const SKIN_CARDS: CardDef[] = [
   // ——— Riolu Cramoisi : l'Aura devient de la Brûlure ———
   ...skin('riolu', 'rio', 'magma', [
-    rio('poing-braise', 'Poing Braise', 'feu', 'attaque', 'commune', 1, 'ennemi', [dmg(5), aura(2)], { effects: [dmg(7), aura(3)] }),
+    rio('poing-braise', 'Poing Braise', 'feu', 'attaque', 'commune', 1, 'ennemi', [dmg(5), { kind: 'detonation', status: 'brulure', per: 2 }], { effects: [dmg(8), { kind: 'detonation', status: 'brulure', per: 2 }] }),
     rio('aura-ardente', 'Aura Ardente', 'feu', 'technique', 'commune', 1, 'soi', [prot(5), aura(3)], { effects: [prot(7), aura(4)] }),
     rio('nitrocharge', 'Nitrocharge', 'feu', 'attaque', 'commune', 1, 'ennemi', [dmg(6), st('brulure', 2)], { effects: [dmg(8), st('brulure', 3)] }),
     rio('roue-de-feu', 'Roue de Feu', 'feu', 'attaque', 'commune', 1, 'tous', [dmg(3), st('brulure', 1, 'tous')], { effects: [dmg(5), st('brulure', 2, 'tous')] }),
@@ -26,9 +26,9 @@ export const SKIN_CARDS: CardDef[] = [
   ]),
   // ——— Lucario Féerique : attaques Fée et Attraction ———
   ...skin('riolu', 'rio', 'feerique', [
-    rio('vent-feerique', 'Vent Féerique', 'fee', 'attaque', 'commune', 1, 'ennemi', [dmg(7)], { effects: [dmg(10)] }),
+    rio('vent-feerique', 'Vent Féerique', 'fee', 'attaque', 'commune', 1, 'ennemi', [dmg(5, { contre: 'attraction' })], { effects: [dmg(7, { contre: 'attraction' })] }),
     rio('bisou', 'Bisou', 'fee', 'technique', 'commune', 1, 'ennemi', [st('attraction', 2), prot(3)], { effects: [st('attraction', 3), prot(5)] }),
-    rio('doux-baiser', 'Doux Baiser', 'fee', 'attaque', 'commune', 1, 'ennemi', [multi(3, 2)], { effects: [multi(4, 2)] }),
+    rio('doux-baiser', 'Doux Baiser', 'fee', 'attaque', 'commune', 1, 'ennemi', [multi(3, 2), { kind: 'statut', status: 'confusion', stacks: 4, on: 'cible', si: 'attraction' }], { effects: [multi(4, 2), { kind: 'statut', status: 'confusion', stacks: 4, on: 'cible', si: 'attraction' }] }),
     rio('voile-rose', 'Voile Rose', 'fee', 'technique', 'commune', 1, 'soi', [prot(7), aura(1)], { effects: [prot(10), aura(1)] }),
     rio('charme-celeste', 'Charme Céleste', 'fee', 'talent', 'legendaire', 3, 'soi', [power('charme-celeste', 1)], { cost: 2 }),
   ]),

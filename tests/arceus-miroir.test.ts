@@ -31,3 +31,16 @@ it('la Protection gagnée par une attaque copiée reste pendant ton tour', () =>
   expect(c.phase).toBe('joueur');
   expect(e.block).toBeGreaterThan(0);
 });
+
+it('Vent Féerique double contre Attraction, Doux Baiser confond une cible sous Attraction', () => {
+  const run = (id: string, attr: boolean) => {
+    const c = new Combat({ character: 'riolu', deck: Array.from({ length: 6 }, (_, i) => ({ uid: i + 1, defId: id, upgraded: false })), enemies: ['rattata'], seed: 'FEE', relics: [] } as never);
+    const e = c.enemies[0]; e.hp = e.maxHp = 999; c.player.aura = 0;
+    if (attr) e.statuses.attraction = 2;
+    c.play(c.hand[0].uid, e.uid);
+    return { lost: 999 - e.hp, conf: e.statuses.confusion ?? 0 };
+  };
+  expect(run('rio-vent-feerique', true).lost).toBe(2 * run('rio-vent-feerique', false).lost);
+  expect(run('rio-doux-baiser', true).conf).toBe(4);
+  expect(run('rio-doux-baiser', false).conf).toBe(0);
+});

@@ -897,9 +897,8 @@ img.sprite, .roster img { image-rendering: pixelated; }
 .card.rarity-rare .card-tint { --rt: #ffb300; }
 .card.rarity-legendaire .card-tint { --rt: #ffb300; }
 /* Cartes légendaires : halo doré pulsant + liseré arc-en-ciel autour du cadre */
-.card.rarity-rare, .card.rarity-legendaire { animation: legendGlow 1.6s ease-in-out infinite; }
-.card.rarity-rare .card-inner::after, .card.rarity-legendaire .card-inner::after { content: ''; position: absolute; inset: -3px; border-radius: 12px; z-index: 4; pointer-events: none; padding: 3px;
-  background: conic-gradient(from var(--la, 0deg), #ffd76a, #ff3cac, #3cf0ff, #b46cff, #ffd76a); animation: legendSpin 4s linear infinite;
+.card.rarity-rare .card-inner::after, .card.rarity-legendaire .card-inner::after { content: ''; position: absolute; inset: -2px; border-radius: 11px; z-index: 4; pointer-events: none; padding: 2px;
+  background: linear-gradient(160deg, #fff4c4, #d9a63e 30%, #8a5f18 50%, #e8c063 72%, #fff1bf);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
 @property --la { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
 @keyframes legendSpin { to { --la: 360deg; } }
@@ -1164,7 +1163,7 @@ img.sprite, .roster img { image-rendering: pixelated; }
 /* Enchantement épique : violet */
 .card.enchanted.ench-epique { filter: drop-shadow(0 0 8px #a35cff) drop-shadow(0 0 3px #d9b8ff); }
 .card.enchanted.ench-epique::after { content: '◆'; color: #d9b8ff; text-shadow: 0 0 8px #a35cff, 0 1px 0 #000; }
-.card.enchanted.ench-legendaire { animation: legendGlow 1.6s ease-in-out infinite; }
+.card.enchanted.ench-legendaire { box-shadow: 0 0 0 1.5px #e2b04a, 0 0 10px #ffb30055; }
 .card.enchanted.ench-legendaire::after { content: '★'; color: #ffd76a; font-size: 22px; text-shadow: 0 0 10px #ffb300, 0 1px 0 #000; }
 @keyframes legendGlow { 0%, 100% { filter: drop-shadow(0 0 8px #ffb300) drop-shadow(0 0 2px #fff3b0); } 50% { filter: drop-shadow(0 0 16px #ffd76a) drop-shadow(0 0 4px #fff); } }
 .ench-tag.rare { color: #9fd6ff; }
@@ -1550,18 +1549,18 @@ img.sprite, .roster img { image-rendering: pixelated; }
 @keyframes superEff { 50% { box-shadow: 0 0 0 3px #fff3a8, 0 0 26px 8px #ffd84add, 0 0 44px #fff3a8cc; } }
 /* ——— Contour des cartes légendaires ——— */
 .legend-deco { position: absolute; inset: 0; pointer-events: none; z-index: 5; border-radius: inherit; overflow: hidden; }
-.legend-deco i { position: absolute; width: 24%; aspect-ratio: 1; filter: drop-shadow(0 0 3px #ffb300); }
+.legend-deco i { position: absolute; width: 19%; aspect-ratio: 1; filter: drop-shadow(0 1px 1px #0008); }
 .legend-deco i svg { width: 100%; height: 100%; display: block; }
-.legend-deco .tl { top: 12%; left: 2%; }
-.legend-deco .tr { top: 12%; right: 2%; transform: scaleX(-1); }
-.legend-deco .bl { bottom: 1.5%; left: 2%; transform: scaleY(-1); }
-.legend-deco .br { bottom: 1.5%; right: 2%; transform: scale(-1, -1); }
-.legend-deco .gem { position: absolute; bottom: -1%; left: 50%; width: 16px; height: 16px; transform: translateX(-50%) rotate(45deg);
-  background: radial-gradient(circle at 35% 30%, #fff, #ff8fc0 40%, #b0185a); border: 2px solid #ffe08a; box-shadow: 0 0 10px #ff6fa8; }
+.legend-deco .tl { top: 13%; left: 3%; }
+.legend-deco .tr { top: 13%; right: 3%; transform: scaleX(-1); }
+.legend-deco .bl { bottom: 2%; left: 3%; transform: scaleY(-1); }
+.legend-deco .br { bottom: 2%; right: 3%; transform: scale(-1, -1); }
+.legend-deco .gem { position: absolute; bottom: 0; left: 50%; width: 9px; height: 9px; transform: translateX(-50%) rotate(45deg);
+  background: linear-gradient(135deg, #fff6d0, #e2b04a 45%, #8f621b); border: 1px solid #5a3a10; box-shadow: 0 0 4px #ffd76a88; }
 .legend-deco .shine { position: absolute; top: -40%; left: -60%; width: 40%; height: 180%; transform: rotate(20deg);
-  background: linear-gradient(90deg, #fff0, #fff6d066, #fff0); animation: legendShine 3.2s ease-in-out infinite; }
-@keyframes legendShine { 0%, 55% { left: -60%; } 100% { left: 130%; } }
-.card.rarity-rare, .card.rarity-legendaire { box-shadow: 0 0 0 2px #ffd76a, 0 0 18px #ffb300aa; }
+  background: linear-gradient(90deg, #fff0, #fff6d026, #fff0); animation: legendShine 11s ease-in-out infinite; }
+@keyframes legendShine { 0%, 82% { left: -60%; } 100% { left: 130%; } }
+.card.rarity-rare, .card.rarity-legendaire { box-shadow: 0 0 10px #ffb30040; }
 .card.rarity-legendaire .card-banner { --rb: #e8b93a; }
 /* ——— Animations : rayons, projectiles, pousses de Vampigraine, Zzz ——— */
 .vfx-beam { position: absolute; height: 16px; margin-top: -8px; transform-origin: 0 50%; pointer-events: none; z-index: 30; border-radius: 10px;
@@ -1802,7 +1801,7 @@ img.sprite, .roster img { image-rendering: pixelated; }
 .card.full-art .card-text { top: auto; bottom: 8px; height: 56px; left: 8px; right: 8px; background: none; text-shadow: 0 1px 2px #000, 0 0 6px #000; }
 .card.full-art .card-cost { left: -3px; top: -2px; width: 33px; height: 33px; font-size: 20px; }
 .card.full-art .card-cost.has-orb { left: -5px; top: -4px; width: 37px; height: 37px; }
-.card.full-art.rarity-rare, .card.full-art.rarity-legendaire { animation: legendGlow 1.6s ease-in-out infinite; }
+.card.full-art.rarity-rare, .card.full-art.rarity-legendaire { box-shadow: 0 0 0 1.5px #e2b04a, 0 0 10px #ffb30040; }
 
 /* Célébi (début de l'acte 2) : l'illustration en plein écran */
 .celebi-scene { background-size: cover; background-position: center; }
@@ -1849,3 +1848,7 @@ img.sprite, .roster img { image-rendering: pixelated; }
 .duo-box.negapi { background: rgba(90, 131, 238, 0.28); border: 2px solid rgba(90, 131, 238, 0.75); }
 .duo-box.shared { background: rgba(10, 14, 22, 0.55); border: 1px solid rgba(255, 255, 255, 0.12); }
 .duo-box-empty { color: #ffffff55; font-style: normal; font-weight: 900; margin: 0 auto; }
+
+/* Talent du Pokémon dans la barre du haut (survol : son effet) */
+.tb-talent { font-size: 12px; padding: 2px 9px; border-radius: 999px; background: rgba(255, 215, 110, .14); border: 1px solid rgba(255, 215, 110, .45); color: #ffe39a; cursor: help; white-space: nowrap; }
+.tb-talent:hover { background: rgba(255, 215, 110, .26); }

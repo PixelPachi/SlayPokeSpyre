@@ -649,6 +649,7 @@ export class Combat {
     const target = targetUid !== undefined ? this.enemy(targetUid) : undefined;
     const hit = d.effects.find((e): e is Extract<Effect, { kind: 'degats' }> => e.kind === 'degats');
     if (hit?.contreStatut && target && hasAnyStatus(target)) base += hit.amount;
+    if (hit?.contre && target && (target.statuses[hit.contre] ?? 0) > 0) base += hit.amount;
     if (hit?.parStatut && target) base += (target.statuses[hit.parStatut] ?? 0) * (hit.parStatutX ?? 1);
     if (hit) base += this.babyBonus(hit);
     if (!target) {
@@ -1187,7 +1188,7 @@ export class Combat {
       else if (eff.kind === 'protection-cible') block += this.player.block;
       else if (eff.kind === 'protection-aura' || eff.kind === 'aura-protection' || eff.kind === 'protection-par-bebe' || eff.kind === 'protection-pv-bebe' || eff.kind === 'bebe-protection') block += 8;
       else if (eff.kind === 'soin') heal += eff.amount;
-      else if (eff.kind === 'statut' && eff.on !== 'soi' && !playerStatus) playerStatus = { status: eff.status, stacks: eff.stacks };
+      else if (eff.kind === 'statut' && eff.on !== 'soi' && !eff.si && !playerStatus) playerStatus = { status: eff.status, stacks: eff.stacks };
       else if (eff.kind === 'statut' && eff.on === 'soi' && !selfStatus) selfStatus = { status: eff.status, stacks: eff.stacks };
     }
     const base = { id: `miroir-${d.id}`, name: d.name, weight: 0, pokeType: d.pokeType, signature: true, mirrorOf: card.defId, mirrorUp: card.upgraded,
@@ -1437,7 +1438,7 @@ export class Combat {
           if (eff.noAura) this.cardAuraUsed = true;
           else bonus = this.auraFor(d, targets);
           for (const t of targets) {
-            let b = eff.contreStatut && hasAnyStatus(t) ? base * 2 : base;
+            let b = (eff.contreStatut && hasAnyStatus(t)) || (eff.contre && (t.statuses[eff.contre] ?? 0) > 0) ? base * 2 : base;
             if (eff.parStatut) b += (t.statuses[eff.parStatut] ?? 0) * (eff.parStatutX ?? 1);
             b += this.babyBonus(eff);
             if (eff.recul && t.block > 0) recoil = true;
@@ -1486,6 +1487,7 @@ export class Combat {
           : eff.on === 'tous' ? this.aliveEnemies().map((e) => [e, e.uid] as [Fighter, Who])
           : target ? [[target, target.uid]] : [];
         for (const [f, who] of list) {
+          if (eff.si && (f.statuses[eff.si] ?? 0) <= 0) continue;
           let n = eff.stacks;
           // Pic Venin (Vipélierre) : chaque statut infligé à un ennemi en inflige 1 de plus
           if (who !== 'player' && this.has('pic-venin')) n += n > 0 ? 1 : -1;
