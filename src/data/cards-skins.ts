@@ -53,7 +53,7 @@ export const SKIN_CARDS: CardDef[] = [
     kan('bulles-marines', 'Bulles Marines', 'eau', 'attaque', 'commune', 1, 'tous', [dmg(4), bebeProt(2)], { effects: [dmg(6), bebeProt(3)] }),
     kan('aqua-queue', 'Aqua-Queue', 'eau', 'attaque', 'commune', 0, 'ennemi', [dmg(3), bebeAtk(1)], { effects: [dmg(5), bebeAtk(1)] }),
     kan('vague-protectrice', 'Vague Protectrice', 'eau', 'technique', 'commune', 1, 'soi', [prot(5), bebeProt(5)], { effects: [prot(7), bebeProt(7)] }),
-    kan('deferlante', 'Déferlante', 'eau', 'attaque', 'commune', 1, 'ennemi', [multi(2, 3), bebeProt(2)], { effects: [multi(3, 3), bebeProt(3)] }),
+    kan('deferlante', 'Déferlante', 'eau', 'attaque', 'commune', 1, 'ennemi', [bebeAtk(3), bebeProt(2)], { effects: [bebeAtk(3), bebeProt(4)] }),
     kan('maree-protectrice', 'Marée Protectrice', 'eau', 'talent', 'legendaire', 3, 'soi', [power('maree-protectrice', 1)], { cost: 2 }),
   ]),
   // ——— Caninos Chien de la Lanterne : la pioche brûle les ennemis ———
@@ -62,16 +62,16 @@ export const SKIN_CARDS: CardDef[] = [
     can('appel-des-ames', 'Appel des Âmes', 'spectre', 'technique', 'commune', 1, 'soi', [{ kind: 'pioche-ame', count: 3, dmg: 5 }], { effects: [{ kind: 'pioche-ame', count: 3, dmg: 8 }] }),
     // Talent (commun) : voir sa pioche dans l'ordre, et choisir la carte du dessus ce tour
     can('oeil-spectral', 'Œil Spectral', 'spectre', 'talent', 'commune', 1, 'soi', [power('pioche-visible', 1), { kind: 'choix-dessus' }], { cost: 0 }),
-    can('ombre-errante', 'Ombre Errante', 'spectre', 'attaque', 'commune', 1, 'ennemi', [dmg(5), draw(1)], { effects: [dmg(7), draw(1)] }),
-    can('voile-spectral', 'Voile Spectral', 'spectre', 'technique', 'commune', 1, 'soi', [prot(5), draw(1)], { effects: [prot(8), draw(1)] }),
-    can('bucher-des-ames', 'Bûcher des Âmes', 'spectre', 'talent', 'legendaire', 3, 'soi', [power('bucher-ames', 2)], { cost: 2 }),
+    can('ombre-errante', 'Ombre Errante', 'spectre', 'attaque', 'commune', 1, 'ennemi', [dmg(5), { kind: 'ajoute-pioche', id: 'can-ame', count: 3 }], { effects: [dmg(7), { kind: 'ajoute-pioche', id: 'can-ame', count: 3 }] }),
+    can('voile-spectral', 'Voile Spectral', 'spectre', 'technique', 'commune', 0, 'soi', [{ kind: 'pioche-spectre', count: 1, block: 5 }], { effects: [{ kind: 'pioche-spectre', count: 2, block: 5 }] }),
+    can('bucher-des-ames', 'Bûcher des Âmes', 'spectre', 'talent', 'legendaire', 2, 'soi', [power('bucher-ames', 2)], { effects: [power('bucher-ames', 5)] }),
   ]),
   // ——— Caninos d'Hisui : Roche et contrecoup sans danger (Tête de Roc) ———
   ...skin('caninos', 'can', 'hisui', [
     can('fracass-roc', 'Fracass’Roc', 'roche', 'attaque', 'commune', 1, 'ennemi', [dmg(9, { recul: 3 })], { effects: [dmg(12, { recul: 3 })] }),
-    can('eboulis', 'Éboulis', 'roche', 'attaque', 'commune', 1, 'ennemi', [multi(3, 3)], { effects: [multi(4, 3)] }),
+    can('eboulis', 'Éboulis', 'roche', 'attaque', 'commune', 2, 'ennemi', [multi(3, 3), st('peur', 3)], { effects: [multi(4, 3), st('peur', 3)] }),
     can('roc-boulet', 'Roc-Boulet', 'roche', 'attaque', 'commune', 2, 'tous', [dmg(9, { recul: 4 })], { effects: [dmg(12, { recul: 4 })] }),
     can('carapace-roc', 'Carapace de Roc', 'roche', 'technique', 'commune', 1, 'soi', [prot(6), st('defense', 1, 'soi')], { effects: [prot(9), st('defense', 1, 'soi')] }),
-    can('avalanche', 'Avalanche', 'roche', 'talent', 'legendaire', 3, 'soi', [power('avalanche', 3)], { cost: 2 }),
+    can('avalanche', 'Avalanche', 'roche', 'talent', 'legendaire', 3, 'soi', [power('avalanche', 3)], { cost: 2, keywords: ['innee'] }),
   ]),
 ];

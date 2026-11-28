@@ -298,6 +298,7 @@ export class Combat {
     this.shinySkin = opts.skin === 'shiny';
     if (ch.id === 'riolu' && !this.pixilate && !this.shinySkin) this.gainAura(3);
     this.soulDog = ch.id === 'caninos' && opts.skin === 'lanterne';
+    this.oceanBaby = ch.id === 'kangourex' && opts.skin === 'oceanique';
     this.weaver = ch.id === 'vipelierre' && opts.skin === 'tisserand';
     this.moneyStart = opts.money ?? 0;
     // Intimidation (Caninos) ; le Chien de la Lanterne a Feu des Âmes à la place
@@ -768,6 +769,8 @@ export class Combat {
   alchemist = false;
   /** Skin Chien de la Lanterne (Caninos) : chaque pioche pendant son tour inflige 12 dégâts à tous les ennemis. */
   soulDog = false;
+  /** Gardien Océanique : les attaques du Bébé sont de type Eau. */
+  oceanBaby = false;
   /** Skin Tisserand de Soie Astrale (Vipélierre) : une carte peut porter plusieurs enchantements. */
   weaver = false;
   /** Pokédollars gagnés pendant le combat (Jackpot). */
@@ -1309,7 +1312,6 @@ export class Combat {
     // Talents légendaires de skin
     if (pw['coeur-magma']) { this.gainAura(2 * pw['coeur-magma']); for (const e of this.aliveEnemies()) this.addStatus(e, e.uid, 'brulure', 2 * pw['coeur-magma']); }
     if (pw['charme-celeste']) for (const e of this.aliveEnemies()) this.addStatus(e, e.uid, 'attraction', pw['charme-celeste']);
-    if (pw['maree-protectrice']) { this.gainBlock(this.player, 'player', 4 * pw['maree-protectrice']); if (this.player.familiar && this.player.familiar.hp > 0) this.player.familiar.block += 4 * pw['maree-protectrice']; }
     if (pw.souvenir) this.resolve({ kind: 'ajoute-carte', from: 'tous', count: pw.souvenir }, cardDef('abri'), undefined);
     if (pw.telekinesie) this.draw(pw.telekinesie);
     if (pw['lire-esprit'] && this.player.aura >= 30) {
@@ -1534,6 +1536,18 @@ export class Combat {
         this.healPlayer(eff.amount);
         return;
       case 'double-tisse': this.doubleWoven++; return;
+      case 'ajoute-pioche':
+        this.addBossCards(eff.id, eff.count, 'pioche');
+        return;
+      case 'pioche-spectre': {
+        const before = new Set(this.hand.map((c) => c.uid));
+        this.draw(eff.count);
+        for (const c of this.hand.filter((x) => !before.has(x.uid))) {
+          const cd = this.def(c);
+          if (cd.pokeType === 'spectre' || c.defId === 'can-ame') this.gainBlock(p, 'player', eff.block + (p.statuses.defense ?? 0));
+        }
+        return;
+      }
       case 'pioche-ame': {
         const before = new Set(this.hand.map((c) => c.uid));
         this.draw(eff.count);
@@ -1929,17 +1943,23 @@ export class Combat {
   private familiarAttack(times: number, target?: EnemyState, status?: StatusId, stacks?: number): void {
     const f = this.player.familiar;
     if (!f || f.hp <= 0) return;
+    const type = this.oceanBaby ? 'eau' : 'normal';
+    // Marée Protectrice : le Bébé frappe toutes les cibles
+    const wide = !!this.player.powers['maree-protectrice'];
     for (let i = 0; i < times; i++) {
       const alive = this.aliveEnemies();
       if (!alive.length) return;
-      const t = target && target.hp > 0 ? target : this.rng.pick(alive);
-      const baby = { ...BABY_FIGHTER, statuses: { attaque: this.player.statuses.attaque ?? 0 } };
-      const { amount, effectiveness } = computeDamage(f.power, baby, t, 'normal');
+      const targets = wide ? alive : [target && target.hp > 0 ? target : this.rng.pick(alive)];
+      const baby = { ...BABY_FIGHTER, types: this.oceanBaby ? ['eau' as const] : BABY_FIGHTER.types, statuses: { attaque: this.player.statuses.attaque ?? 0 } };
       this.events.push({ type: 'player-move', name: 'Le Bébé attaque !' });
       this.babyHits++;
       if (this.shinySkin) this.moneyGained += 3; // Bébé Porte-Bonheur
-      this.dealDamage(t, t.uid, amount, effectiveness);
-      if (status && stacks && t.hp > 0) this.addStatus(t, t.uid, status, stacks);
+      for (const t of targets) {
+        if (t.hp <= 0) continue;
+        const { amount, effectiveness } = computeDamage(f.power, baby, t, type);
+        this.dealDamage(t, t.uid, amount, effectiveness);
+        if (status && stacks && t.hp > 0) this.addStatus(t, t.uid, status, stacks);
+      }
       this.checkEnd();
     }
   }
@@ -2178,6 +2198,12 @@ export class Combat {
     n = Math.max(0, Math.floor(n));
     f.block += n;
     this.events.push({ type: 'block', target: who, amount: n });
+    // Marée Protectrice : la Protection que tu gagnes va aussi au Bébé
+    const fam = this.player.familiar;
+    if (who === 'player' && n > 0 && this.player.powers['maree-protectrice'] && fam && fam.hp > 0) {
+      fam.block += n;
+      this.events.push({ type: 'block', target: 'bebe', amount: n });
+    }
   }
 
   private dealDamage(f: Fighter, who: Who, amount: number, effectiveness: Effectiveness): void {

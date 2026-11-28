@@ -65,7 +65,7 @@ export const POWER_INFO: Record<PowerId, { label: string; text: (n: number) => s
   'charme-celeste': { label: 'Charme Céleste', text: (n) => `Au début de chaque tour, inflige ${n} Attraction à tous les ennemis.` },
   'pierre-philosophale': { label: 'Pierre Philosophale', text: () => 'Le Poison des ennemis ne diminue plus.' },
   'trame-destin': { label: 'Trame du Destin', text: (n) => `Au début de chaque tour, enchante ${n > 1 ? `${n} cartes` : 'une carte'} de ta main pour la run.` },
-  'maree-protectrice': { label: 'Marée Protectrice', text: (n) => `Au début de chaque tour, toi et le Bébé gagnez ${4 * n} Protection.` },
+  'maree-protectrice': { label: 'Marée Protectrice', text: () => 'Chaque fois que tu gagnes de la Protection, le Bébé en gagne autant. Le Bébé attaque toutes les cibles.' },
   'bucher-ames': { label: 'Bûcher des Âmes', text: (n) => `Feu des Âmes inflige ${n} dégâts de plus.` },
   avalanche: { label: 'Avalanche', text: (n) => `Chaque attaque Roche que tu joues inflige aussi ${n} dégâts à tous les ennemis.` },
   'elan-persistant': { label: 'Vitesse Éternelle', text: () => 'Ton Élan ne se divise plus par deux à la fin du tour.' },
@@ -155,6 +155,8 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
       case 'consomme-aura': parts.push(`Consomme <b>${e.amount}</b> Aura (requis).`); break;
       case 'metronome': parts.push('Joue l’effet d’une de tes cartes au hasard.'); break;
       case 'pouvoir': parts.push(POWER_INFO[e.power].text(e.amount)); break;
+      case 'ajoute-pioche': parts.push(`Ajoute <b>${e.count}</b> ${e.id === 'can-ame' ? `<b>Âme${e.count > 1 ? 's' : ''}</b>` : e.id} à ta pioche.`); break;
+      case 'pioche-spectre': parts.push(`Pioche <b>${e.count}</b> carte${e.count > 1 ? 's' : ''}. Chaque Âme ou carte Spectre piochée : gagne <b>${e.block}</b> Protection.`); break;
       case 'pioche-ame': parts.push(`Pioche ${e.count} cartes. Si tu pioches une <b>Âme</b>, inflige ${e.dmg} dégâts à tous les ennemis.`); break;
       case 'choix-dessus': parts.push('Ce tour, choisis une carte de ta pioche à mettre au-dessus.'); break;
       case 'degats-differes': parts.push(`Inflige ${e.amount} dégâts au début de ton prochain tour.`); break;

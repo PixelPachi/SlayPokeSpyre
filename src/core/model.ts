@@ -118,6 +118,8 @@ export type Effect =
   | { kind: 'multiplie-statut'; status: StatusId; mult: number } // multiplie le statut de la cible (Catalyse)
   | { kind: 'recharge'; amount: number } // au prochain tour, X PA de moins
   | { kind: 'trame'; trigger: string; fx: string[] } // Nœud Destin + : talent qui déclenche deux effets
+  | { kind: 'ajoute-pioche'; id: string; count: number } // mélange des exemplaires d'une carte dans ta pioche (pour ce combat)
+  | { kind: 'pioche-spectre'; count: number; block: number } // pioche ; chaque Âme ou carte Spectre piochée donne de la Protection
   | { kind: 'pioche-ame'; count: number; dmg: number } // pioche ; si une Âme arrive, dégâts à tous les ennemis
   | { kind: 'choix-dessus' } // choisis une carte de ta pioche à mettre au-dessus
   | { kind: 'degats-differes'; amount: number } // Prescience : dégâts au début de ton prochain tour
