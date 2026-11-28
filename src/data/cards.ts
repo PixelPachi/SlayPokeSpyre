@@ -117,7 +117,7 @@ const bossCard = (id: string, name: string, pokeType: CardDef['pokeType'], onDra
 CARDS.push(
   bossCard('g-dard-venimeux', 'Dard Venimeux', 'poison', [{ kind: 'statut', status: 'poison', stacks: 2, on: 'soi' }]),
   bossCard('g-ecaille-poudreuse', 'Écaille Poudreuse', 'insecte', []),
-  bossCard('g-reve-lourd', 'Rêve Lourd', 'fee', [{ kind: 'pa', amount: -1 }]),
+  { ...bossCard('g-reve-lourd', 'Rêve Lourd', 'fee', [{ kind: 'pa', amount: -1 }]), keywords: ['injouable'] }, // pas Éphémère : il reste dans le deck
   bossCard('g-cendres', 'Cendres', 'feu', [{ kind: 'statut', status: 'brulure', stacks: 2, on: 'soi' }]),
   bossCard('g-electrocution', 'Électrocution', 'electrik', [{ kind: 'perte-pv', amount: 4 }]),
   bossCard('g-felure-temporelle', 'Fêlure Temporelle', 'dragon', [{ kind: 'pa', amount: -1 }]),
