@@ -218,6 +218,7 @@ export class Combat {
   private firstAttackDone = false;
   /** PA gardés pour le tour suivant (Glace Éternelle). */
   private savedEnergy = 0;
+  private weaknessPolicyUsed = false;
   /** Attaques jouées pendant le combat (Chaîne Pouvoir). */
   private attacksTotal = 0;
   private boss = false;
@@ -346,8 +347,8 @@ export class Combat {
     this.startPlayerTurn();
     if (this.has('veste-combat')) this.relicFired('veste-combat', () => this.gainBlock(this.player, 'player', 10));
     // Carton Rouge, Boule Fumée, Assurance Échec : le combat commence par un coup d'éclat
-    if (this.has('carton-rouge')) this.relicFired('carton-rouge', () => { for (const e of this.aliveEnemies()) this.dealDamage(e, e.uid, 9, 'normal'); this.checkEnd(); });
-    if (this.has('boule-fumee')) this.relicFired('boule-fumee', () => { for (const e of this.aliveEnemies()) this.addStatus(e, e.uid, 'poison', 4); });
+    if (this.has('carton-rouge')) this.relicFired('carton-rouge', () => { for (const e of this.aliveEnemies()) this.dealDamage(e, e.uid, 5, 'normal'); this.checkEnd(); });
+    if (this.has('boule-fumee')) this.relicFired('boule-fumee', () => { for (const e of this.aliveEnemies()) this.addStatus(e, e.uid, 'poison', 2); });
     if (this.has('assurance-echec')) this.relicFired('assurance-echec', () => { for (const e of this.aliveEnemies()) this.addStatus(e, e.uid, 'defense', -1); });
     if (this.has('vive-griffe')) { this.handDraw = true; this.relicFired('vive-griffe', () => this.draw(2)); this.handDraw = false; }
     if (this.has('cuillere-tordue')) this.relicFired('cuillere-tordue', () => this.changeEnergy(1, 'Cuillère Tordue'));
@@ -1140,6 +1141,11 @@ export class Combat {
         this.player.block -= hidden;
         this.dealDamage(this.player, 'player', amount, effectiveness);
         this.player.block += hidden;
+        // Vulné-Assurance : une attaque super efficace subie donne Attaque +3 (une fois par combat)
+        if (effectiveness === 'super' && !this.weaknessPolicyUsed && this.has('vulne-assurance') && this.player.hp > 0) {
+          this.weaknessPolicyUsed = true;
+          this.relicFired('vulne-assurance', () => this.addStatus(this.player, 'player', 'attaque', 3));
+        }
         dealt += amount;
         // Épine : l'attaquant se pique à chaque coup
         const thorns = this.player.statuses.epine ?? 0;

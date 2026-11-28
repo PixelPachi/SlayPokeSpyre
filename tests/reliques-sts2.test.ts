@@ -9,8 +9,8 @@ const mk = (relics: string[], id = 'griffe') => new Combat({ character: 'caninos
 it('Carton Rouge, Boule Fumée, Assurance Échec agissent au début du combat', () => {
   const c = new Combat({ character: 'caninos', deck: deck('griffe'), enemies: ['kicklee'], seed: 'STS', relics: ['carton-rouge', 'boule-fumee', 'assurance-echec'] } as never);
   const e = c.enemies[0];
-  expect(e.hp).toBe(e.maxHp - 9);
-  expect(e.statuses.poison).toBe(4);
+  expect(e.hp).toBe(e.maxHp - 5);
+  expect(e.statuses.poison).toBe(2);
   expect(e.statuses.defense).toBe(-1);
 });
 
