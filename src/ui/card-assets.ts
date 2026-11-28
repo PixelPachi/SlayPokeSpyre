@@ -37,7 +37,11 @@ export function artSlug(name: string): string {
 }
 
 /** Fichier du cadre : un par personnage, « neutre » pour les cartes que tout le monde peut apprendre. */
+let cardSkin: string | undefined;
+/** Skin de la run en cours qui change les cadres et les orbes (Nectar et Venin : rose nacré / violet-vert toxique). */
+export function setCardSkin(skin: string | undefined): void { cardSkin = skin; }
 export function frameFile(character: string): string {
+  if (cardSkin === 'nectar' && (character === 'duo' || ['duo-posipi', 'duo-negapi', 'duo-both'].includes(character))) return `duo-nectar-${character === 'duo' ? 'both' : character.slice(4)}`;
   if (character === 'duo') return 'duo-both';
   if (character === 'chroma') return 'chroma';
   return character === 'normal' || character === 'quelorior' ? 'neutre' : character;

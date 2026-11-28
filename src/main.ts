@@ -21,6 +21,7 @@ import { ENEMY_DEFS } from './data/enemies';
 import { BERRY_DEFS, poisonedBerry } from './data/berries';
 import type { EventFight } from './data/events';
 import { berrySlots, relicTrayHtml } from './ui/run-ui';
+import { setCardSkin } from './ui/card-assets';
 import { setStatusAlias } from './ui/labels';
 
 const stage = document.getElementById('stage')!;
@@ -94,6 +95,7 @@ stage.addEventListener('click', (ev) => {
 /** Textes des cartes selon le skin équipé (Alchimiste : la Vampigraine s'affiche comme du Poison). */
 function syncSkinLabels(run: Run): void {
   setStatusAlias(run.character === 'vipelierre' && run.skin === 'alchimiste' ? { vampigraine: 'poison' } : {});
+  setCardSkin(run.character === 'duo' && run.skin === 'nectar' ? 'nectar' : undefined);
 }
 
 let view: CombatView | null = null;
