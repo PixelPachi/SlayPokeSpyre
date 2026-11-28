@@ -70,3 +70,11 @@ describe('Quelorior', () => {
     for (const id of ids) expect(['normal', 'quelorior']).toContain(cardDef(id).character);
   });
 });
+
+describe('Quelorior : signatures copiées renforcées', () => {
+  it('Poudre d’Écailles copiée inflige plus de Paralysie que celle du boss', () => {
+    const d = cardDef(copyId('charmillon', 'poudre-ecailles'));
+    const st = d.effects.find((e) => e.kind === 'statut') as { stacks: number };
+    expect(st.stacks).toBe(3);
+  });
+});

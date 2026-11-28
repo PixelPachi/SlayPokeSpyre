@@ -11,12 +11,15 @@ export function copyDef(defId: string, upgraded: boolean): CardDef | undefined {
   const [enemyId, moveId] = defId.slice(COPY_PREFIX.length).split(':');
   const m = ENEMY_DEFS[enemyId]?.moves.find((x) => x.id === moveId);
   if (!m) return undefined;
-  const up = (n: number) => (upgraded ? Math.ceil(n * 1.3) : n);
+  // Capacité signature copiée par Quelorior : plus forte, pour valoir ses 2 PA (l'ennemi, lui, garde la sienne telle quelle)
+  const sig = !!m.signature;
+  const up = (n: number) => { const v = sig ? Math.ceil(n * 1.5) : n; return upgraded ? Math.ceil(v * 1.3) : v; };
+  const stk = (n: number) => { const s = sig ? n + Math.sign(n) * Math.max(2, Math.ceil(Math.abs(n) / 2)) : n; return s + (upgraded && s > 0 ? 1 : 0); };
   const effects: Effect[] = [];
   if (m.damage !== undefined) effects.push({ kind: 'degats', amount: up(m.damage), hits: m.hits, drain: m.drain });
   if (m.recoil) effects.push({ kind: 'perte-pv', amount: m.recoil });
-  if (m.playerStatus) effects.push({ kind: 'statut', status: m.playerStatus.status, stacks: m.playerStatus.stacks + (upgraded && m.playerStatus.stacks > 0 ? 1 : 0), on: 'cible' });
-  if (m.selfStatus) effects.push({ kind: 'statut', status: m.selfStatus.status, stacks: m.selfStatus.stacks + (upgraded && m.selfStatus.stacks > 0 ? 1 : 0), on: 'soi' });
+  if (m.playerStatus) effects.push({ kind: 'statut', status: m.playerStatus.status, stacks: stk(m.playerStatus.stacks), on: 'cible' });
+  if (m.selfStatus) effects.push({ kind: 'statut', status: m.selfStatus.status, stacks: stk(m.selfStatus.stacks), on: 'soi' });
   if (m.block) effects.push({ kind: 'protection', amount: up(m.block) });
   if (m.heal) effects.push({ kind: 'soin', amount: up(m.heal) });
   if (!effects.length) effects.push({ kind: 'protection', amount: up(5) });
