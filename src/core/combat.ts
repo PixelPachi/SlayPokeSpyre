@@ -14,6 +14,7 @@ import '../data/boss-gimmicks';
 import '../data/enemy-fixes';
 import '../data/balance';
 import '../data/weather-moves';
+import '../data/elite-signatures';
 import { FIELD_TURNS, TERRAINS, WEATHER, isWeather, type TerrainId, type WeatherId } from './weather';
 import { BAD_STATUSES, type BerryFx } from '../data/berries';
 import { trameFx } from '../data/tissage';

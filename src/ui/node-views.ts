@@ -51,7 +51,8 @@ export function renderReward(
   if (o.relicChoices?.length) loot.push({ kind: 'relics', taken: false });
   // Baies : celle du butin + celles trouvées sans place pendant le combat (Don Naturel…)
   for (const b of [...(o.berry ? [o.berry] : []), ...run.pendingBerries.splice(0)]) loot.push({ kind: 'berry', taken: false, berry: b });
-  if (o.cards.length) loot.push({ kind: 'cards', taken: false });
+  // Quelorior n'apprend pas de cartes : il ne fait que copier (Gribouille)
+  if (o.cards.length && !run.noCardGain) loot.push({ kind: 'cards', taken: false });
   // Pokémon chromatique vaincu : une des capacités proposées est déjà améliorée
   const upIdx = o.shinyUp ? o.cards.findIndex((id) => Object.keys(cardDef(id).upgrade ?? {}).length > 0) : -1;
   const row = (l: typeof loot[number]): string => {
@@ -248,7 +249,7 @@ export function renderShop(root: HTMLElement, run: Run, done: Done, onAttack?: (
   const shiny = run.rng.next() < SHINY_CHANCE;
   // Kecleon chromatique : moitié prix ; Flambeur : encore -50 %
   const price = (p: number) => Math.floor(p * (shiny ? 0.5 : 1) * (run.gambler ? 0.5 : 1));
-  const offers = [...run.cardChoices('boutique', 5), ...run.neutralChoices(2)].map((id) => ({ id, price: price(cardPrice(id)), sold: false }));
+  const offers = (run.noCardGain ? [] : [...run.cardChoices('boutique', 5), ...run.neutralChoices(2)]).map((id) => ({ id, price: price(cardPrice(id)), sold: false }));
   const items = run.rollRelics(2).map((id) => ({ id, price: price(relicPrice(id)), sold: false }));
   const berries = Array.from({ length: 3 }, () => run.rollBerry()).map((id) => ({ id, price: price(berryPrice(id)), sold: false }));
   let pickedItem: number | null = null;

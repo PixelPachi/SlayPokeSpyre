@@ -7,6 +7,7 @@ import type { Form, Card, CardDef, CharacterId, DuoSide } from './model';
 export const runHooks: { relicPicked?: (run: Run, id: string) => void } = {};
 import { Rng } from './rng';
 import { BERRIES, MAX_BERRIES } from '../data/berries';
+import { isCopy } from '../data/copies';
 import { allCards, cardDef, chromaId, ENCHANTS, enchantId, neutralPool, rewardPool, rollEnchant } from '../data/cards';
 import { CHARACTERS } from '../data/characters';
 import { type ZoneDef, ZONES, zonesOfAct } from '../data/zones';
@@ -160,10 +161,12 @@ export class Run {
   applySkin(skin: string | undefined, def?: { deck?: string[]; relic?: string; firstCard?: string; extraCards?: string[] }): void {
     this.skin = skin;
     const ch = CHARACTERS[this.character];
+    this.building = true;
     if (def?.deck?.length) { this.deck = []; for (const id of def.deck) this.addCard(id); }
     if (def?.relic) this.relics = [def.relic, ...this.relics.filter((r) => r !== ch.starterRelic)];
     if (def?.firstCard && this.deck.length) this.deck[0] = { ...this.deck[0], defId: def.firstCard, upgraded: false };
     for (const id of def?.extraCards ?? []) this.addCard(id);
+    this.building = false;
     // Skin chromatique : le Charme Chroma remplace l'objet de départ
     if (skin === 'shiny') this.relics = ['charme-chroma', ...this.relics.filter((r) => r !== 'charme-chroma' && r !== (def?.relic ?? ch.starterRelic))];
   }
@@ -178,7 +181,9 @@ export class Run {
     this.character = character;
     const ch = CHARACTERS[character];
     this.hp = this.maxHp = ch.maxHp;
+    this.building = true;
     for (const id of ch.starterDeck) this.addCard(id);
+    this.building = false;
     if (ch.starterRelic) this.relics.push(ch.starterRelic);
     if (character === 'duo') this.duoHp = { posipi: ch.maxHp / 2, negapi: ch.maxHp / 2 };
     this.zone = this.rng.pick(zonesOfAct(this.act));
@@ -385,8 +390,23 @@ export class Run {
     return k;
   }
 
-  addCard(defId: string, upgraded = false): Card {
+  /** Quelorior ne gagne pas de nouvelles cartes : seulement ses copies (Gribouille) et des doubles de ses cartes. */
+  get noCardGain(): boolean { return this.character === 'quelorior'; }
+
+  /** Cette carte peut-elle rejoindre le deck ? (Quelorior : copies, doubles de ses cartes et malédictions seulement) */
+  canGainCard(defId: string): boolean {
+    if (!this.noCardGain || this.building) return true;
+    if (isCopy(defId) || this.deck.some((c) => c.defId === defId)) return true;
+    const d = cardDef(defId);
+    return d.category === 'statut' || (d.rarity as string) === 'malediction';
+  }
+
+  /** Construction du deck de départ (aucune restriction). */
+  private building = false;
+
+  addCard(defId: string, upgraded = false, force = false): Card {
     const c = { uid: this.nextUid++, defId, upgraded };
+    if (!force && !this.canGainCard(defId)) return c; // refusée : n'entre pas dans le deck
     this.deck.push(c);
     return c;
   }

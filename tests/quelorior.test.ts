@@ -78,3 +78,20 @@ describe('Quelorior : signatures copiées renforcées', () => {
     expect(st.stacks).toBe(3);
   });
 });
+
+describe('Quelorior : pas de nouvelles cartes', () => {
+  it('refuse les nouvelles cartes, accepte copies et doubles ; copies -Attaque/-Défense épuisées', () => {
+    const run = new Run('NOC', 'quelorior');
+    const n = run.deck.length;
+    run.addCard('griffe');
+    expect(run.deck.length).toBe(n);
+    run.addCard('quel-gribouille');
+    expect(run.deck.length).toBe(n + 1);
+    const id = Object.entries(ENEMY_DEFS).flatMap(([eid, e]) => e.moves.filter((m) => m.playerStatus?.status === 'attaque' && m.playerStatus.stacks < 0).map((m) => copyId(eid, m.id)))[0];
+    run.addCard(id);
+    expect(run.deck.length).toBe(n + 2);
+    expect(cardDef(id).keywords).toContain('epuisee');
+    expect(run.noCardGain).toBe(true);
+    expect(new Run('NOC', 'riolu').noCardGain).toBe(false);
+  });
+});

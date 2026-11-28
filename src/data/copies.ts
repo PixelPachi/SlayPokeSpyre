@@ -29,6 +29,8 @@ export function copyDef(defId: string, upgraded: boolean): CardDef | undefined {
     category: m.damage !== undefined ? 'attaque' : 'technique', rarity: 'commune',
     // Coût fixe : 1 PA, 2 PA pour une capacité signature d'ennemi
     cost: m.signature ? 2 : 1,
+    // Une copie qui baisse l'Attaque ou la Défense de la cible s'épuise (trop forte en boucle)
+    keywords: m.playerStatus && (m.playerStatus.status === 'attaque' || m.playerStatus.status === 'defense') && m.playerStatus.stacks < 0 ? ['epuisee'] : undefined,
     target: offensive ? 'ennemi' : 'soi', effects, upgrade: {}, artName: m.name, copiedFrom: ENEMY_DEFS[enemyId]!.name,
   };
 }
