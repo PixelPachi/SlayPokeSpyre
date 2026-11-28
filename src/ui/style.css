@@ -1831,12 +1831,13 @@ img.sprite, .roster img { image-rendering: pixelated; }
 .type-pick:hover { transform: scale(1.08); box-shadow: 0 0 14px var(--tc); }
 .card.full-art .card-text { font-size: 11px; line-height: 1.15; }
 
-/* Compteur d'Étincelles (Charme Chroma) */
-.spark-counter { display: inline-flex; align-items: center; gap: 2px; padding: 2px 7px; border-radius: 10px; background: rgba(20, 18, 8, 0.82); border: 2px solid #8a7330; }
-.sc-star { width: 15px; height: 15px; fill: #3b3424; stroke: #8a7330; stroke-width: 1.4; }
-.sc-star.on { fill: #ffd84a; stroke: #fff3b0; filter: drop-shadow(0 0 3px #ffd84a); }
-.sc-extra { margin-left: 3px; color: #ffe066; font: 900 12px 'Nunito', sans-serif; }
-.spark-counter.full { border-color: transparent; background: linear-gradient(#1a1408, #1a1408) padding-box, linear-gradient(90deg, #ff4d4d, #ffd84a, #4dff88, #4dafff, #c44dff, #ff4d4d) border-box; background-size: 100% 100%, 300% 100%; animation: scBorder 2s linear infinite; }
-.spark-counter.full .sc-star.on { animation: scStar 2s linear infinite; animation-delay: calc(var(--i) * -0.4s); }
-@keyframes scBorder { to { background-position: 0 0, 300% 0; } }
-@keyframes scStar { 0% { fill: #ff6b6b; } 20% { fill: #ffd84a; } 40% { fill: #6dff8f; } 60% { fill: #6dc3ff; } 80% { fill: #d06dff; } 100% { fill: #ff6b6b; } }
+/* Compteur d'Étincelles (Charme Chroma) : orbe Gemini, 5 étoiles noires en arc qui se remplissent */
+.spark-orb { position: absolute; left: 4px; bottom: 184px; width: 76px; height: 76px; z-index: 6; background: var(--orb) center / contain no-repeat; filter: drop-shadow(0 3px 6px #000a); }
+.spark-orb.with-aura { left: 4px; }
+.spark-orb .sc-star-on { position: absolute; width: 15%; transform: translate(-50%, -50%); filter: drop-shadow(0 0 3px #ffe9a0); animation: scPop .35s ease-out; }
+.spark-orb .spark-num { position: absolute; left: 0; right: 0; top: 44%; text-align: center; font-family: "Lilita One", sans-serif; font-size: 23px; color: #fff; text-shadow: 0 2px 0 #6b4a10, 0 0 6px #000; }
+@keyframes scPop { 0% { transform: translate(-50%, -50%) scale(2); opacity: 0; } }
+.spark-orb.full { animation: scHalo 2s linear infinite; }
+.spark-orb.full .sc-star-on { animation: scHue 2s linear infinite; animation-delay: calc(var(--i) * -0.4s); }
+@keyframes scHalo { 0% { filter: drop-shadow(0 0 10px #ff4d4d); } 25% { filter: drop-shadow(0 0 10px #ffd84a); } 50% { filter: drop-shadow(0 0 10px #4dff88); } 75% { filter: drop-shadow(0 0 10px #4dafff); } 100% { filter: drop-shadow(0 0 10px #ff4d4d); } }
+@keyframes scHue { from { filter: hue-rotate(0deg) drop-shadow(0 0 3px #fff); } to { filter: hue-rotate(360deg) drop-shadow(0 0 3px #fff); } }

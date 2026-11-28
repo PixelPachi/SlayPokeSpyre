@@ -267,6 +267,7 @@ export class CombatView {
         <div class="energy ${orbUrl(c.fused ? 'duo-fusion' : p.character) ? 'has-orb' : ''} ${p.energy === 0 ? 'empty' : ''}" ${orbUrl(c.fused ? 'duo-fusion' : p.character) ? `style="--orb:url('${orbUrl(c.fused ? 'duo-fusion' : p.character)}')"` : ''} data-tip="Points d'Action (PA) : ${p.energy} sur ${p.maxEnergy}. Chaque carte coûte des PA ; ils se rechargent à chaque tour.">
           <span class="energy-num">${p.energy}</span>
         </div>
+        ${c.chromaCharm ? this.sparkCounter() : ''}
         ${p.character === 'riolu' || p.character === 'mew' ? `<div class="aura-counter ${p.aura >= 25 ? 'high' : ''} ${p.aura !== this.lastAura ? 'bump' : ''}" data-tip="<b>Aura : ${p.aura}</b><br>${this.combat.crimson ? 'Cramoisi : ta prochaine attaque inflige autant de Brûlure que d’Aura à sa cible (l’Aura est alors consommée). Seules Aurasphère et les cartes d’Aura s’en servent pour les dégâts.' : 'Chaque point d’Aura ajoute 1 dégât à ta prochaine attaque (l’Aura est alors consommée).'} Tu en gagnes en jouant certaines cartes et en perdant des PV.">
           ${iconImg('aura', 'aura-ico')}<span class="aura-num">${p.aura}</span><small>Aura</small>
         </div>` : ''}
@@ -362,12 +363,6 @@ export class CombatView {
       }
       if (this.combat.player.freeTurn) items.push('<span class="status free" data-tip="Lire-Esprit : tes cartes coûtent 0 PA ce tour.">0 PA !</span>');
     }
-    // Compteur d'Étincelles (Charme Chroma) : 5 étoiles qui s'allument, arc-en-ciel quand la prochaine carte est chromatique
-    if (isPlayer && this.combat.chromaCharm) {
-      const n = f.statuses.etincelle ?? 0;
-      const star = (on: boolean, i: number) => `<svg class="sc-star ${on ? 'on' : ''}" style="--i:${i}" viewBox="0 0 24 24"><path d="M12 1.5l2.9 6.9 7.4.6-5.6 4.9 1.7 7.3L12 17.3 5.6 21.2l1.7-7.3L1.7 9l7.4-.6z"/></svg>`;
-      items.push(`<span class="spark-counter ${n >= 5 ? 'full' : ''}" data-tip="<b>Étincelles ${n}/5</b><br>${esc(STATUS_INFO.etincelle.text(n))}">${Array.from({ length: 5 }, (_, i) => star(i < n, i)).join('')}${n > 5 ? `<b class="sc-extra">+${n - 5}</b>` : ''}</span>`);
-    }
     for (const [k, v] of Object.entries(f.statuses) as [StatusId, number][]) {
       if (!v || (k === 'etincelle' && isPlayer && this.combat.chromaCharm)) continue;
       const info = STATUS_INFO[k];
@@ -379,6 +374,15 @@ export class CombatView {
         <span class="fname">${esc(f.name)}</span>${this.typeBadges(f.types)}
       </div>
       <div class="statuses">${items.join('')}</div>`;
+  }
+
+  /** Compteur d'Étincelles (Charme Chroma), près des PA : une orbe avec 5 étoiles noires en arc qui se remplissent. */
+  private sparkCounter(): string {
+    const n = Math.min(5, this.combat.player.statuses.etincelle ?? 0);
+    const POS: [number, number][] = [[17.7, 30.4], [32.6, 17.3], [50, 12.5], [68.5, 17.3], [82, 30.4]];
+    const star = iconUrl('etoile-pleine');
+    const stars = POS.map(([x, y], i) => i < n ? `<img class="sc-star-on" style="left:${x}%;top:${y}%;--i:${i}" src="${star}" alt="">` : '').join('');
+    return `<div class="spark-orb ${n >= 5 ? 'full' : ''} ${this.combat.player.character === 'riolu' || this.combat.player.character === 'mew' ? 'with-aura' : ''}" style="--orb:url('${iconUrl('orbe-etincelle')}')" data-tip="<b>Étincelles : ${n}/5</b><br>${esc(STATUS_INFO.etincelle.text(n))} Tu ne peux pas en avoir plus de 5 : consomme-les pour en gagner d'autres.">${stars}<span class="spark-num">${n}</span></div>`;
   }
 
   private enemyHtml(e: EnemyState, targeting: boolean): string {

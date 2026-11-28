@@ -363,8 +363,11 @@ export class Combat {
   /** Skin chromatique : gagne des Étincelles (à 5, la prochaine carte est chromatique). */
   private gainSpark(n: number): void {
     if (!this.chromaCharm || n <= 0) return;
-    this.player.statuses.etincelle = Math.min(9, (this.player.statuses.etincelle ?? 0) + n);
-    this.events.push({ type: 'status', target: 'player', status: 'etincelle', stacks: n });
+    // 5 Étincelles au plus : il faut les consommer (carte chromatique) pour en gagner d'autres
+    const before = this.player.statuses.etincelle ?? 0;
+    this.player.statuses.etincelle = Math.min(5, before + n);
+    const got = this.player.statuses.etincelle - before;
+    if (got > 0) this.events.push({ type: 'status', target: 'player', status: 'etincelle', stacks: got });
   }
 
   /** Carte chromatique : valeurs doublées, plus l'effet propre au Pokémon. */
