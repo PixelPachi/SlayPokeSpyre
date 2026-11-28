@@ -9,7 +9,15 @@ import { asset } from './util';
 import { renderCard } from './card';
 import { esc } from './util';
 import { CHARACTERS } from '../data/characters';
-import { skinDef } from '../data/skins';
+import { skinDef, skinSprite } from '../data/skins';
+
+/** Sprites du héros pour les scènes (Posipi et Négapi ensemble tant qu'ils ne sont pas fusionnés). */
+export function heroImgs(run: Run, cls: string): string {
+  if (run.character === 'duo' && !run.duoFused) {
+    return [311, 312].map((dex, i) => `<img class="${cls} duo-hero ${i ? 'duo-b' : 'duo-a'}" src="${asset(skinSprite(dex, run.skin))}" alt="">`).join('');
+  }
+  return `<img class="${cls}" src="${asset(skinSprite(run.form.dex, run.skin))}" alt="">`;
+}
 
 /** Talent (passif) du Pokémon joué, en tenant compte du skin (et des shiny). */
 export function talentOf(run: Run): { name: string; text: string } {

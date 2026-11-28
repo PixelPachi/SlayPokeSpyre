@@ -23,7 +23,7 @@ import { ENCHANTS } from '../data/cards';
 import { MAX_BERRIES, berryPrice } from '../data/berries';
 import { TYPE_LABELS } from '../core/types';
 import { SHINY_CHANCE } from '../core/combat';
-import { openDeckOverlay, relicCard, relicIcon, relicTrayHtml, topbar, berryIcon, berrySlots } from './run-ui';
+import { heroImgs, openDeckOverlay, relicCard, relicIcon, relicTrayHtml, topbar, berryIcon, berrySlots } from './run-ui';
 import { relicDef } from '../data/relics';
 import { BERRY_DEFS } from '../data/berries';
 import { relicPrice } from '../data/relics';
@@ -300,7 +300,7 @@ export function renderShop(root: HTMLElement, run: Run, done: Done, onAttack?: (
         </button>
       </div>`;
     root.innerHTML = shell(run, 'Marché Kecleon', shopScene({
-      keeper: looted ? '' : asset(`sprites/pokemon/${shiny ? 'shiny' : 'front'}/352.png`), bg: 'backgrounds/marche-kecleon.jpg', hero: asset(skinSprite(run.form.dex, run.skin)),
+      keeper: looted ? '' : asset(`sprites/pokemon/${shiny ? 'shiny' : 'front'}/352.png`), bg: 'backgrounds/marche-kecleon.jpg', heroHtml: heroImgs(run, 'shop-hero'),
       bubble: looted ? 'Kecleon a pris la fuite… Les étals sont à toi (clique dessus).' : shiny ? '★ Kecleon chromatique ! Tout est à moitié prix. Clique sur moi !' : 'Bienvenue ! Clique sur moi pour voir mes articles !',
       title: looted ? 'Marché Kecleon… pillé !' : 'Marché Kecleon',
       actions: `${onAttack && !looted ? '<button class="btn danger attack-kecleon">Attaquer Kecleon</button>' : ''}<button class="btn primary leave">Quitter le marché</button>`,
@@ -398,7 +398,7 @@ export function renderShop(root: HTMLElement, run: Run, done: Done, onAttack?: (
 }
 
 /** Place du marché : décor d'échoppe, le marchand à droite (on clique dessus pour ouvrir le tapis d'articles). */
-export function shopScene(o: { keeper: string; keeperCls?: string; bubble: string; title: string; actions: string; carpet: string; theme?: string; bg?: string; hero?: string }): string {
+export function shopScene(o: { keeper: string; keeperCls?: string; bubble: string; title: string; actions: string; carpet: string; theme?: string; bg?: string; hero?: string; heroHtml?: string }): string {
   return `
     <div class="shop-scene ${o.theme ?? ''} ${o.bg ? 'has-bg' : ''}" ${o.bg ? `style="background-image:url('${asset(o.bg)}')"` : ''}>
       <svg class="shop-decor" viewBox="0 0 1280 640" preserveAspectRatio="xMidYMax slice">
@@ -432,7 +432,7 @@ export function shopScene(o: { keeper: string; keeperCls?: string; bubble: strin
       </svg>
       <div class="shop-title"><h1 class="node-title">${o.title}</h1></div>
       <div class="shop-stall" title="Voir les articles"></div>
-      ${o.hero ? `<img class="shop-hero" src="${o.hero}" alt="">` : ''}
+      ${o.heroHtml ?? (o.hero ? `<img class="shop-hero" src="${o.hero}" alt="">` : '')}
       ${o.keeper ? `<button class="shop-keeper ${o.keeperCls ?? ''}"><img src="${o.keeper}" alt=""><span class="shop-bubble">${o.bubble}</span></button>` : `<p class="shop-bubble alone">${o.bubble}</p>`}
       <div class="shop-scene-actions">${o.actions}</div>
       ${o.carpet ? `<div class="carpet-wrap"><div class="carpet painted" style="background-image:url('${asset(o.theme === 'dark' ? 'illustrations/tapis-marche-noir.webp' : 'illustrations/tapis-kecleon.webp')}')">${o.carpet}</div></div>` : ''}
@@ -521,7 +521,7 @@ export function renderEvent(root: HTMLElement, run: Run, done: Done, forcedId?: 
     root.innerHTML = `<div class="node-screen welcome">${topbar(run, run.zone.name)}
       <div class="welcome-scene" style="background-image:url('${asset(run.zone.background)}');${fr ? `background-size:${fr[0]}px auto;background-position:center ${fr[1]}px` : ''}">
         <div class="weather weather-${run.zone.weather}">${weatherParticles(run.zone.weather)}</div>
-        <img class="welcome-hero" src="${asset(skinSprite(run.form.dex, run.skin))}" alt="">
+        ${heroImgs(run, 'welcome-hero')}
         <div class="welcome-guild">${ev.images.map((im, i) => `<img class="welcome-npc n${i}" src="${asset(im)}" alt="">`).join('')}</div>
         <div class="welcome-dialog"><b>${esc(title)}</b><p class="event-text">${esc(text)}</p></div>
         <div class="event-choices welcome-choices">

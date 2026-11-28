@@ -1870,3 +1870,12 @@ img.sprite, .roster img { image-rendering: pixelated; }
 .intent .intent-card .sig { display: inline-block; margin-bottom: 4px; padding: 1px 8px; border-radius: 999px; background: #b71c1c; color: #fff; font-size: 11px; font-weight: 700; }
 @keyframes intentCardIn { from { opacity: 0; transform: translateX(8px); } }
 .intent .intent-card .card-cost, .enemy-card .card-cost { display: none !important; }
+
+/* Duo : Posipi et Négapi entrent ensemble dans les scènes (boutiques, accueil de la Guilde…) */
+.welcome-hero.duo-hero, .shop-hero.duo-hero { width: 240px; height: 240px; }
+.welcome-hero.duo-a { left: 40px; top: 200px; }
+.welcome-hero.duo-b { left: 210px; top: 190px; }
+.shop-hero.duo-hero { animation: duo-enter 0.6s ease-out both; }
+.shop-hero.duo-a { left: 31%; }
+.shop-hero.duo-b { left: 42%; bottom: 8%; animation-delay: .12s; }
+@keyframes duo-enter { from { opacity: 0; translate: -120px 0; } to { opacity: 1; translate: 0 0; } }
