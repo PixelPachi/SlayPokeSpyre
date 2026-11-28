@@ -23,7 +23,7 @@ import { ENCHANTS } from '../data/cards';
 import { MAX_BERRIES, berryPrice } from '../data/berries';
 import { TYPE_LABELS } from '../core/types';
 import { SHINY_CHANCE } from '../core/combat';
-import { openDeckOverlay, relicCard, relicIcon, topbar, berryIcon, berrySlots } from './run-ui';
+import { openDeckOverlay, relicCard, relicIcon, relicTrayHtml, topbar, berryIcon, berrySlots } from './run-ui';
 import { relicDef } from '../data/relics';
 import { BERRY_DEFS } from '../data/berries';
 import { relicPrice } from '../data/relics';
@@ -460,7 +460,7 @@ export function renderEvent(root: HTMLElement, run: Run, done: Done, forcedId?: 
     root.querySelector('.tb-money')!.textContent = `${run.money} ₽`;
     root.querySelector('.tb-deck')!.textContent = `Deck ${run.deck.length}`;
     root.querySelectorAll('.tb-berries').forEach((el) => (el.innerHTML = berrySlots(run)));
-    root.querySelectorAll('.tb-relics').forEach((el) => (el.innerHTML = run.relics.map((id) => relicIcon(id)).join('')));
+    root.querySelectorAll('.tb-relics').forEach((el) => (el.innerHTML = relicTrayHtml(run)));
   };
   const showResult = (text: string) => {
     // Cartes ajoutées, transformées ou enchantées par l'événement : on les montre

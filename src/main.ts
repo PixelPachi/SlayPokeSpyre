@@ -20,7 +20,7 @@ import { expBreakdown } from './data/unlocks';
 import { ENEMY_DEFS } from './data/enemies';
 import { BERRY_DEFS, poisonedBerry } from './data/berries';
 import type { EventFight } from './data/events';
-import { berrySlots } from './ui/run-ui';
+import { berrySlots, relicTrayHtml } from './ui/run-ui';
 import { setStatusAlias } from './ui/labels';
 
 const stage = document.getElementById('stage')!;
@@ -45,6 +45,7 @@ runHooks.relicPicked = (run, id) => {
   box.querySelectorAll<HTMLElement>('[data-s]').forEach((b) => b.addEventListener('click', () => {
     run.relicOwner[id] = b.dataset.s as 'posipi' | 'negapi';
     box.remove();
+    document.querySelectorAll('.tb-relics').forEach((el) => (el.innerHTML = relicTrayHtml(run)));
   }));
 };
 fitStage(stage);

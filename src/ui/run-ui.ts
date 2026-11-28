@@ -24,7 +24,16 @@ export function topbar(run: Run, label: string, hp = run.hp, duo?: { posipi: num
       <button class="tb-sound" data-tip="Régler le son">${soundIcon()}</button>
       <button class="tb-menu" data-tip="Menu : sauvegarder et quitter">☰</button>
     </div>
-    <div class="tb-relics relic-tray">${run.relics.map((id) => relicIcon(id)).join('')}</div>`;
+    <div class="tb-relics relic-tray ${run.duoHp && !run.duoFused ? 'duo-tray' : ''}">${relicTrayHtml(run)}</div>`;
+}
+
+/** Objets tenus de la barre du haut. Duo : deux boîtes, rouge pour Posipi et bleue pour Négapi (les objets sans porteur agissent pour les deux). */
+export function relicTrayHtml(run: Run): string {
+  if (!run.duoHp || run.duoFused) return run.relics.map((id) => relicIcon(id)).join('');
+  const own = (s?: string) => run.relics.filter((id) => run.relicOwner[id] === s);
+  const shared = run.relics.filter((id) => !run.relicOwner[id]);
+  const box = (side: 'posipi' | 'negapi', label: string) => `<span class="duo-box ${side}" data-tip="Objets tenus par ${label} (ils n'agissent que quand ${label} est en première ligne)">${own(side).map((id) => relicIcon(id)).join('') || '<i class="duo-box-empty">—</i>'}</span>`;
+  return `${shared.length ? `<span class="duo-box shared" data-tip="Objets sans porteur : ils agissent pour les deux">${shared.map((id) => relicIcon(id)).join('')}</span>` : ''}${box('posipi', 'Posipi')}${box('negapi', 'Négapi')}`;
 }
 
 /** Les 3 emplacements de baies (cliquer une baie : voir son effet ou la jeter). */

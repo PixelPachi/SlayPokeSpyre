@@ -1841,3 +1841,11 @@ img.sprite, .roster img { image-rendering: pixelated; }
 .spark-orb.full .sc-star-on { animation: scHue 2s linear infinite; animation-delay: calc(var(--i) * -0.4s); }
 @keyframes scHalo { 0% { filter: drop-shadow(0 0 10px #ff4d4d); } 25% { filter: drop-shadow(0 0 10px #ffd84a); } 50% { filter: drop-shadow(0 0 10px #4dff88); } 75% { filter: drop-shadow(0 0 10px #4dafff); } 100% { filter: drop-shadow(0 0 10px #ff4d4d); } }
 @keyframes scHue { from { filter: hue-rotate(0deg) drop-shadow(0 0 3px #fff); } to { filter: hue-rotate(360deg) drop-shadow(0 0 3px #fff); } }
+
+/* Duo : objets tenus séparés en deux boîtes (rouge Posipi, bleu Négapi) */
+.relic-tray.duo-tray { background: none; border: none; padding: 0; gap: 6px; flex-wrap: nowrap; align-items: stretch; }
+.duo-box { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-width: 42px; min-height: 42px; padding: 4px 6px; border-radius: 10px; }
+.duo-box.posipi { background: rgba(222, 74, 65, 0.28); border: 2px solid rgba(222, 74, 65, 0.75); }
+.duo-box.negapi { background: rgba(90, 131, 238, 0.28); border: 2px solid rgba(90, 131, 238, 0.75); }
+.duo-box.shared { background: rgba(10, 14, 22, 0.55); border: 1px solid rgba(255, 255, 255, 0.12); }
+.duo-box-empty { color: #ffffff55; font-style: normal; font-weight: 900; margin: 0 auto; }
