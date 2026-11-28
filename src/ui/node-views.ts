@@ -125,6 +125,7 @@ export function renderReward(
     (layer ?? root.querySelector('.node-screen')!).appendChild(box);
   };
   const openCards = (l: typeof loot[number]) => {
+    if (o.cards.some((id) => id.includes('chroma:'))) sfx('shiny'); // une carte chromatique est proposée
     const box = document.createElement('div');
     box.className = 'card-choice';
     box.innerHTML = `<div class="card-choice-title">Choisis une capacité</div>
@@ -250,6 +251,7 @@ export function renderShop(root: HTMLElement, run: Run, done: Done, onAttack?: (
   // Kecleon chromatique : moitié prix ; Flambeur : encore -50 %
   const price = (p: number) => Math.floor(p * (shiny ? 0.5 : 1) * (run.gambler ? 0.5 : 1));
   const offers = (run.noCardGain ? [] : [...run.cardChoices('boutique', 5), ...run.neutralChoices(2)]).map((id) => ({ id, price: price(cardPrice(id)), sold: false }));
+  if (offers.some((x) => x.id.includes('chroma:'))) setTimeout(() => sfx('shiny'), 400); // une carte chromatique en vitrine
   const items = run.rollRelics(2).map((id) => ({ id, price: price(relicPrice(id)), sold: false }));
   const berries = Array.from({ length: 3 }, () => run.rollBerry()).map((id) => ({ id, price: price(berryPrice(id)), sold: false }));
   let pickedItem: number | null = null;

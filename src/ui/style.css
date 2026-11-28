@@ -1888,3 +1888,7 @@ img.sprite, .roster img { image-rendering: pixelated; }
 .nectar-dot.pink { background: radial-gradient(circle, #fff 0 25%, #ff7ec0 60%, #ff7ec000 100%); box-shadow: 0 0 8px #ff9ad0; }
 .nectar-dot.violet { background: radial-gradient(circle, #f0d9ff 0 25%, #9b3fd6 60%, #9b3fd600 100%); box-shadow: 0 0 8px #b46cff; }
 @keyframes nectarDot { from { transform: translate(0, 0) scale(.4); opacity: 1; } to { transform: translate(var(--dx), var(--dy)) scale(1.1); opacity: 0; } }
+
+/* Carte chromatique : petite étoile avec infobulle */
+.card .card-chroma-tip { position: absolute; top: 26px; left: 4px; z-index: 9; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; cursor: help;
+  background: conic-gradient(#ff5f6d, #ffc371, #f9f871, #7cffcb, #4facfe, #b06ab3, #ff5f6d); box-shadow: 0 0 6px #fff8, 0 1px 2px #000a; }

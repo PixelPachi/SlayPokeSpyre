@@ -180,10 +180,12 @@ export function playableCharacters(s: SaveData): CharacterId[] {
   return ['riolu', ...(s.characters ?? []).filter((c) => c !== 'riolu')];
 }
 
-/** Débloque les personnages : gardien de l'acte 1 → Vipélierre, acte 2 → Kangourex, sommet atteint → Caninos, Dialga Primal apaisé → Mew. */
+/** Débloque les personnages : gardien de l'acte 1 → Vipélierre, la tour gagnée avec Riolu, Vipélierre et Caninos → Posipi & Négapi, acte 2 → Kangourex, sommet atteint → Caninos, Dialga Primal apaisé → Mew. */
 export function unlockCharacters(s: SaveData, bosses: number, victory: boolean, arceus = false): CharacterId[] {
   const want: CharacterId[] = [];
-  if (bosses >= 1) want.push('vipelierre', 'duo');
+  if (bosses >= 1) want.push('vipelierre');
+  // Posipi & Négapi : avoir gagné la tour (apaisé Dialga Primal) avec Riolu, Vipélierre et Caninos
+  if ((['riolu', 'vipelierre', 'caninos'] as CharacterId[]).every((c) => beatenBosses(s, c).includes('dialga-primal'))) want.push('duo');
   if (bosses >= 2) want.push('kangourex');
   if (bosses >= 3) want.push('caninos'); // atteindre le sommet
   if (victory) want.push('mew'); // apaiser Dialga Primal

@@ -34,7 +34,7 @@ const UNLOCK_TEXT: Record<CharacterId, string> = {
   caninos: 'Atteindre le sommet de la tour',
   mew: '???',
   quelorior: '???',
-  duo: "Battre le gardien de l'acte 1",
+  duo: 'Gagner la Tour du Temps (apaiser Dialga Primal) avec Riolu, Vipélierre et Caninos',
 };
 
 export function renderSelect(root: HTMLElement, save: SaveData, onStart: (c: CharacterId) => void, onBack?: () => void): void {

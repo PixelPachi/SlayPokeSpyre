@@ -101,7 +101,8 @@ export type CombatEvent =
   | { type: 'break'; target: Who }
   | { type: 'relic'; id: string }
   | { type: 'power'; power: PowerId; amount: number }
-  | { type: 'ko'; target: Who };
+  | { type: 'ko'; target: Who }
+  | { type: 'chroma' };
 
 /** Repères de l'historique en plus des événements. */
 export type LogMark = { type: 'play'; name: string; target?: string } | { type: 'turn'; who: 'joueur' | 'ennemi' };
@@ -864,6 +865,7 @@ export class Combat {
       xd = this.chromaTransform(xd);
       this.events.push({ type: 'player-move', name: `✨ ${d.name} chromatique !` });
     }
+    if (this.chromaPlaying || d.chroma) this.events.push({ type: 'chroma' });
     // Fil Astral / Toile Onirique : la prochaine carte tissée / enchantée frappe deux fois plus fort
     if (this.doubleWoven > 0 && card.defId.includes('tissage:')) { this.doubleWoven--; xd = scaleX(xd, 2, true); this.events.push({ type: 'player-move', name: 'Fil Astral : valeurs doublées !' }); }
     else if (this.doubleEnchanted > 0 && (d.enchant || d.enchants?.length)) { this.doubleEnchanted--; xd = scaleX(xd, 2, true); this.events.push({ type: 'player-move', name: 'Toile Onirique : valeurs doublées !' }); }

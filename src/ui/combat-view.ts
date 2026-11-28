@@ -610,6 +610,9 @@ export class CombatView {
         case 'card-added':
           this.showAddedCard(ev.def, ev.to, ev.count);
           break;
+        case 'chroma':
+          sfx('shiny');
+          break;
         case 'duo-swap':
           this.duoSlideAt = Date.now();
           playCry(`audio/cri-${ev.front === 'posipi' ? 311 : 312}.ogg`, 0.35);
