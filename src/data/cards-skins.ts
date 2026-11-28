@@ -84,11 +84,11 @@ export const SKIN_CARDS: CardDef[] = [
   ...skin('duo', 'duo', 'nectar', [
     NP('dard-venin', 'Dard Venin', 'poison', 'attaque', 'depart', 1, 'ennemi', [dmg(3), st('poison', 2)], { effects: [dmg(4), st('poison', 3)] }),
     PF('voile-nacre', 'Voile Nacré', 'fee', 'technique', 'depart', 1, 'soi', [prot(5), heal(1)], { effects: [prot(8), heal(2)] }),
-    PF('aromatherapie', 'Aromathérapie', 'plante', 'technique', 'commune', 1, 'soi', [purge, prot(4)], { effects: [purge, prot(7)] }),
+    PF('aromatherapie', 'Aromathérapie', 'plante', 'technique', 'commune', 1, 'soi', [purge, { kind: 'decouverte', pool: 'aromates', count: 3 }], { effects: [purge, { kind: 'decouverte', pool: 'aromates', count: 3, upgraded: true }] }),
     PF('voeu-nacre', 'Vœu Nacré', 'fee', 'technique', 'commune', 1, 'soi', [heal(3), prot(3)], { effects: [heal(5), prot(5)] }),
     PF('garde-feerique', 'Garde Féerique', 'fee', 'technique', 'commune', 1, 'soi', [prot(6), st('epine', 2, 'soi')], { effects: [prot(9), st('epine', 3, 'soi')] }),
     NP('toxine', 'Toxine', 'poison', 'technique', 'commune', 1, 'ennemi', [st('poison', 5)], { effects: [st('poison', 7)] }),
-    NP('choc-venin', 'Choc Venin', 'poison', 'attaque', 'commune', 1, 'ennemi', [dmg(4, { parStatut: 'poison', parStatutX: 1 })], { effects: [dmg(6, { parStatut: 'poison', parStatutX: 1 })] }),
+    NP('choc-venin', 'Choc Venin', 'poison', 'attaque', 'commune', 1, 'ennemi', [dmg(2, { parStatut: 'poison', parStatutX: 1 })], { effects: [dmg(4, { parStatut: 'poison', parStatutX: 1 })] }),
     duo('venin-corrosif', 'Venin Corrosif', 'poison', 'talent', 'legendaire', 3, 'soi', [power('venin-corrosif', 2)], { cost: 2 }),
   ]),
 ];
