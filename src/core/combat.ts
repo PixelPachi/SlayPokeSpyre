@@ -216,6 +216,10 @@ export class Combat {
   private oddUsed = false;
   private cardsThisTurn = 0;
   private firstAttackDone = false;
+  /** PA gardés pour le tour suivant (Glace Éternelle). */
+  private savedEnergy = 0;
+  /** Attaques jouées pendant le combat (Chaîne Pouvoir). */
+  private attacksTotal = 0;
   private boss = false;
   /** Photocopie : nombre de prochaines cartes jouées deux fois. */
   doubleNext = 0;
@@ -341,6 +345,10 @@ export class Combat {
     for (const e of this.enemies) this.rollIntent(e);
     this.startPlayerTurn();
     if (this.has('veste-combat')) this.relicFired('veste-combat', () => this.gainBlock(this.player, 'player', 10));
+    // Carton Rouge, Boule Fumée, Assurance Échec : le combat commence par un coup d'éclat
+    if (this.has('carton-rouge')) this.relicFired('carton-rouge', () => { for (const e of this.aliveEnemies()) this.dealDamage(e, e.uid, 9, 'normal'); this.checkEnd(); });
+    if (this.has('boule-fumee')) this.relicFired('boule-fumee', () => { for (const e of this.aliveEnemies()) this.addStatus(e, e.uid, 'poison', 4); });
+    if (this.has('assurance-echec')) this.relicFired('assurance-echec', () => { for (const e of this.aliveEnemies()) this.addStatus(e, e.uid, 'defense', -1); });
     if (this.has('vive-griffe')) { this.handDraw = true; this.relicFired('vive-griffe', () => this.draw(2)); this.handDraw = false; }
     if (this.has('cuillere-tordue')) this.relicFired('cuillere-tordue', () => this.changeEnergy(1, 'Cuillère Tordue'));
     if (this.has('pierrallegee')) this.relicFired('pierrallegee', () => this.addStatus(this.player, 'player', 'elan', 5));
@@ -496,6 +504,11 @@ export class Combat {
   /** Bonus fixes des objets sur une attaque. */
   private relicFlat(d: CardDef): number {
     let b = 0;
+    if (d.category === 'attaque') {
+      if (this.has('energie-booster') && !this.firstAttackDone) b += 8; // Énergie Booster : première attaque du combat
+      if (this.has('bonbon-rage') && this.player.hp * 2 <= this.player.maxHp) b += 3; // Bonbon Rage
+      if (this.has('chaine-pouvoir') && this.attacksTotal % 6 === 5) b += 12; // Chaîne Pouvoir : 6e attaque
+    }
     if (this.player.powers.zenith && d.pokeType === 'feu') b += this.player.powers.zenith;
     if (this.player.powers['zenith-plante'] && d.pokeType === 'plante') b += this.player.powers['zenith-plante'];
     if (this.has('plaque-poing') && d.pokeType === 'combat') b += 2;
@@ -964,6 +977,8 @@ export class Combat {
     }
     if (d.category === 'technique') {
       this.techsThisTurn++;
+      // Amulette Claire : la 3e technique du tour blesse tous les ennemis
+      if (this.techsThisTurn === 3 && this.has('amulette-claire') && this.phase === 'joueur') this.relicFired('amulette-claire', () => { for (const e of this.aliveEnemies()) this.dealDamage(e, e.uid, 5, 'normal'); this.checkEnd(); });
       if (this.has('encens-pur') && this.phase === 'joueur') this.relicFired('encens-pur', () => this.gainAura(2, true));
       if (this.techsThisTurn >= 3 && this.has('spray-gorge') && !this.sprayUsed && this.phase === 'joueur') {
         this.sprayUsed = true;
@@ -986,7 +1001,13 @@ export class Combat {
         for (const v of victims) if (this.rng.next() < 0.2) this.relicFired('roche-royale', () => this.addStatus(v, v.uid, 'peur', 1));
       }
       this.attacksThisTurn++;
+      this.attacksTotal++;
       this.firstAttackDone = true;
+      // Dé Pipé : la 3e attaque du tour frappe aussi un ennemi au hasard
+      if (this.attacksThisTurn === 3 && this.has('de-pipe') && this.phase === 'joueur') {
+        const alive = this.aliveEnemies();
+        if (alive.length) this.relicFired('de-pipe', () => { const e = this.rng.pick(alive); this.dealDamage(e, e.uid, 6, 'normal'); this.checkEnd(); });
+      }
       if (this.has('orbe-vie') && this.phase === 'joueur') this.relicFired('orbe-vie', () => this.loseHp(this.player, 'player', 1, 'carte'));
     }
 
@@ -1000,6 +1021,9 @@ export class Combat {
 
   endPlayerTurn(): void {
     if (this.phase !== 'joueur') return;
+    this.savedEnergy = Math.min(3, this.player.energy);
+    // Pierre Lune : à la fin du 7e tour, 52 dégâts à tous les ennemis
+    if (this.turn === 7 && this.has('pierre-lune')) { this.relicFired('pierre-lune', () => { for (const e of this.aliveEnemies()) this.dealDamage(e, e.uid, 52, 'normal'); }); this.checkEnd(); if ((this.phase as string) !== 'joueur') return; }
     this.fireTrames('fin-tour');
     if ((this.phase as string) !== 'joueur') return;
     this.endTurnRequested = false;
@@ -1279,6 +1303,12 @@ export class Combat {
     const fam0 = this.player.familiar;
     if (this.has('encens-doux') && fam0 && fam0.hp > 0 && fam0.hp < fam0.maxHp) { fam0.hp = Math.min(fam0.maxHp, fam0.hp + 2); this.relicFired('encens-doux'); }
     this.player.energy = this.player.maxEnergy;
+    // Glace Éternelle : les PA gardés du tour précédent
+    if (this.savedEnergy > 0 && this.has('glace-eternelle')) { this.player.energy += this.savedEnergy; this.relicFired('glace-eternelle'); }
+    this.savedEnergy = 0;
+    // Lichen Lumineux : 3 dégâts à tous à chaque tour ; Pare-Effet : 14 Protection au 2e tour
+    if (this.has('lichen-lumineux')) this.relicFired('lichen-lumineux', () => { for (const e of this.aliveEnemies()) this.dealDamage(e, e.uid, 3, 'normal'); this.checkEnd(); });
+    if (this.turn === 2 && this.has('pare-effet')) this.relicFired('pare-effet', () => this.gainBlock(this.player, 'player', 14));
     if (this.player.statuses.tenace) {
       delete this.player.statuses.tenace;
       this.events.push({ type: 'status', target: 'player', status: 'tenace', stacks: -1 });
@@ -1383,6 +1413,8 @@ export class Combat {
         if (this.discardPile.length === 0) return;
         this.drawPile = this.rng.shuffle(this.discardPile);
         this.discardPile = [];
+        // Sac Éjection : chaque mélange de la pioche fait piocher 1 carte de plus
+        if (this.has('sac-ejection')) { this.relicFired('sac-ejection'); n++; }
       }
       const card = this.drawPile.pop()!;
       this.hand.push(card);
@@ -2336,6 +2368,8 @@ export class Combat {
       f.hp = 0;
       this.events.push({ type: 'ko', target: who });
       if (typeof who === 'number') this.gainSpark(2);
+      // Maxi Pépite : un K.O. rend 1 PA et fait piocher 1 carte
+      if (typeof who === 'number' && this.has('maxi-pepite') && this.phase === 'joueur') this.relicFired('maxi-pepite', () => { this.changeEnergy(1, 'Maxi Pépite'); this.draw(1); });
       // Fiole Nectar-Venin : un ennemi empoisonné vaincu soigne le duo
       if (typeof who === 'number' && (f.statuses.poison ?? 0) > 0 && this.has('fiole-nectar') && this.player.hp > 0) this.relicFired('fiole-nectar', () => this.healPlayer(3));
       this.checkEnd();

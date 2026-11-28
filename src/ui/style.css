@@ -1892,3 +1892,4 @@ img.sprite, .roster img { image-rendering: pixelated; }
 /* Carte chromatique : petite étoile avec infobulle */
 .card .card-chroma-tip { position: absolute; top: 26px; left: 4px; z-index: 9; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; cursor: help;
   background: conic-gradient(#ff5f6d, #ffc371, #f9f871, #7cffcb, #4facfe, #b06ab3, #ff5f6d); box-shadow: 0 0 6px #fff8, 0 1px 2px #000a; }
+.relic-icon[data-relic="de-pipe"], .relic-icon[data-relic="amulette-claire"], .relic-icon[data-relic="energie-booster"], .relic-icon[data-relic="sac-ejection"], .relic-icon[data-relic="assurance-echec"] { image-rendering: auto; }

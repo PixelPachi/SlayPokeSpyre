@@ -653,6 +653,11 @@ export class Run {
   addRelic(id: string): void {
     if (this.relics.includes(id)) return;
     this.relics.push(id);
+    // PV Plus : +14 PV max (7 pour chacun du Duo)
+    if (id === 'pv-plus') {
+      if (this.duoHp) { this.maxHp += 14; this.hp += 14; this.duoHp.posipi += 7; this.duoHp.negapi += 7; }
+      else { this.maxHp += 14; this.hp += 14; }
+    }
     // Duo : chaque objet tenu a un porteur, choisi à la récupération (Posipi par défaut)
     // (les objets de quête comme les Rouages ne se portent pas)
     if (this.duoHp && allRelics().find((r) => r.id === id)?.rarity !== 'quete') { this.relicOwner[id] = 'posipi'; runHooks.relicPicked?.(this, id); }
