@@ -600,9 +600,20 @@ export function renderEvent(root: HTMLElement, run: Run, done: Done, forcedId?: 
 }
 
 /** Trésor : une Poké Ball qui contient un objet tenu et quelques Pokédollars. */
+/** Butin d'un trésor : le Rouage du Temps en premier (si débloqué), sinon au hasard un objet, une carte, beaucoup de ₽ ou 2 baies. */
+export function treasureLoot(run: Run, big = false): { money: number; cards: string[]; relic?: string; berry?: string } {
+  if (run.cogsUnlocked && !run.relics.includes('rouage-temps')) return { money: 0, cards: [], relic: 'rouage-temps' };
+  const kinds: ('objet' | 'carte' | 'argent' | 'baies')[] = run.noCardGain ? ['objet', 'argent', 'baies'] : ['objet', 'carte', 'argent', 'baies'];
+  const k = run.rng.pick(kinds);
+  if (k === 'objet') return { money: 0, cards: [], relic: run.rollRelics(1)[0] };
+  if (k === 'carte') return { money: 0, cards: run.cardChoices(big ? 'elite' : 'combat', 3) };
+  if (k === 'argent') return { money: big ? run.rng.int(110, 170) : run.rng.int(70, 120), cards: [] };
+  run.pendingBerries.push(run.rollBerry());
+  return { money: 0, cards: [], berry: run.rollBerry() };
+}
+
 export function renderTreasure(root: HTMLElement, run: Run, done: Done): void {
-  const relic = run.rollRelics(1)[0];
-  renderReward(root, run, { money: run.rng.int(20, 40), cards: [], relic, title: 'Une Poké Ball scintillante !', label: 'Trésor' }, done);
+  renderReward(root, run, { ...treasureLoot(run), title: 'Une Poké Ball scintillante !', label: 'Trésor' }, done);
 }
 
 /** Fin de run : défaite ou gardien vaincu, avec l'EXP gagnée et les cartes débloquées. */

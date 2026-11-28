@@ -4,7 +4,7 @@ import { cardPrice } from '../core/run';
 import { CURSES, ENCHANTS, canFuse, cardDef, enchantId, fusionId, rollEnchant } from '../data/cards';
 import { CHARACTERS } from '../data/characters';
 import { renderCard } from './card';
-import { bindDeck, nameCreatedCard, renderReward, shell, shopScene } from './node-views';
+import { bindDeck, nameCreatedCard, renderReward, shell, shopScene, treasureLoot } from './node-views';
 import { heroImgs, openDeckOverlay, topbar } from './run-ui';
 import { asset, esc } from './util';
 import { sfx } from '../audio/audio';
@@ -41,15 +41,12 @@ export function renderChest(root: HTMLElement, run: Run, done: Done): void {
     window.setTimeout(() => openChest(), 1100);
   });
   const openChest = () => {
-    const money = run.rng.int(big ? 60 : 25, big ? 110 : 55);
-    const withRelic = big || run.rng.next() < 0.5;
-    const cog = run.cogsUnlocked && !run.relics.includes('rouage-temps');
     // 1 chance sur 4 : le coffre était piégé, une malédiction rejoint ton deck
     const curse = run.rng.next() < 0.25 ? run.rng.pick(CURSES) : undefined;
     if (curse) run.addCard(curse);
     renderReward(root, run, {
-      // Premier coffre ouvert : le Rouage du Temps (si Dialga a été apaisé avec 3 Pokémon)
-      money, cards: [], relic: cog ? 'rouage-temps' : withRelic ? run.rollRelics(1)[0] : undefined, berry: withRelic || cog ? undefined : run.rollBerry(),
+      // Premier coffre (Rouages débloqués) : le Rouage du Temps ; sinon un objet, une carte, des ₽ ou 2 baies
+      ...treasureLoot(run, big),
       title: big ? 'Un gros trésor !' : 'Le coffre s’ouvre…', label: 'Coffre mystère',
     }, done);
     if (curse) root.querySelector('h1')?.insertAdjacentHTML('afterend', `<div class="curse-warning">Le coffre était maudit ! <b>${cardDef(curse).name}</b> rejoint ton deck.</div>`);
