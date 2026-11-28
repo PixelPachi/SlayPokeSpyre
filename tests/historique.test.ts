@@ -196,3 +196,14 @@ it('Surtension : X + 1 ; Écaille Poudreuse : 3 cartes piochées ; Pointeau ADN 
   expect(run.deck.some((c) => c.defId === 'duo-surtension')).toBe(true);
   expect(run.deck.some((c) => c.defId === 'duo-frotte-frimousse')).toBe(false);
 });
+
+it('Pile Synchro marche aussi pour Multipi (Posipi → Négapi → Posipi = +1 Attaque)', () => {
+  const ids = ['duo-coup-main', 'duo-etincelle'];
+  const deck = Array.from({ length: 10 }, (_, i) => ({ uid: i + 1, defId: ids[i % 2], upgraded: false }));
+  const c = new Combat({ character: 'duo', deck, enemies: ['rattata'], seed: 'MPS', relics: ['pile-synchro'], duoFused: true } as never);
+  c.enemies[0].hp = c.enemies[0].maxHp = 999; c.player.energy = 10;
+  const pick = (side: string) => c.hand.find((x) => c.def(x).duoSide === side);
+  const atk0 = c.player.statuses.attaque ?? 0;
+  for (const side of ['posipi', 'negapi', 'posipi']) { const x = pick(side); if (!x) return; c.play(x.uid, c.enemies[0].uid); }
+  expect((c.player.statuses.attaque ?? 0) - atk0).toBe(1);
+});

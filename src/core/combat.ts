@@ -351,6 +351,7 @@ export class Combat {
   /** Combo Griffe : exemplaires de cette carte dans tout le deck (main, pioche, défausse, épuisées). */
   private playingCard: Card | null = null;
   private pileAtk = false;
+  private fusedSeq: string[] = [];
   private pileDef = false;
   /** Évite qu'un objet qui pose un statut se redéclenche lui-même (Graine Herbe, Croc Rasoir). */
   private spreading = false;
@@ -894,6 +895,13 @@ export class Combat {
     this.chromaPlaying = false;
     // Multipi : chaque carte donne +2 dégâts à la suivante (Plus), +2 Protection et −1 PA à la prochaine carte à 2 PA ou plus (Moins)
     if (this.fused && this.phase === 'joueur') {
+      // Pile Synchro (Multipi) : l'enchaînement de cartes Posipi / Négapi donne toujours son bonus
+      if (d.duoSide && this.relics.has('pile-synchro')) {
+        this.fusedSeq.push(d.duoSide);
+        const last = this.fusedSeq.slice(-3).join(',');
+        if (last === 'posipi,negapi,posipi' && !this.pileAtk) { this.pileAtk = true; this.relicFired('pile-synchro', () => this.addStatus(this.player, 'player', 'attaque', 1)); }
+        if (last === 'negapi,posipi,negapi' && !this.pileDef) { this.pileDef = true; this.relicFired('pile-synchro', () => this.addStatus(this.player, 'player', 'defense', 1)); }
+      }
       if (d.cost >= 2) this.fusedMinus = 0;
       this.fusedPlus = 2 + (this.player.powers['plus-synchro'] ?? 0);
       this.gainBlock(this.player, 'player', 2 + (this.player.powers['moins-synchro'] ?? 0));
@@ -1202,7 +1210,8 @@ export class Combat {
     // Prescience : les dégâts annoncés tombent maintenant
     for (const x of this.delayed.splice(0)) { const e = this.enemy(x.uid); if (e && e.hp > 0) { this.events.push({ type: 'player-move', name: 'Prescience !' }); this.dealDamage(e, e.uid, x.amount, 'normal'); } }
     if (this.aliveEnemies().length === 0) this.checkEnd();
-    if (this.duo) { this.duo.seq = []; this.duo.surged = false; this.duo.posipiTurn = 0; this.pileAtk = false; this.pileDef = false; }
+    if (this.duo) { this.duo.seq = []; this.duo.surged = false; this.duo.posipiTurn = 0; }
+    this.pileAtk = false; this.pileDef = false; this.fusedSeq = [];
     if (this.tempEpine) { this.player.statuses.epine = Math.max(0, (this.player.statuses.epine ?? 0) - this.tempEpine); this.tempEpine = 0; }
     if (this.player.familiar) this.player.familiar.block = 0;
     // Corail (Gardien Océanique) : le Bébé se protège à chaque tour
