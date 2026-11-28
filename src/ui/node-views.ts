@@ -511,7 +511,7 @@ export function renderEvent(root: HTMLElement, run: Run, done: Done, forcedId?: 
       <div class="welcome-scene celebi-scene" style="background-image:url('${asset(ev.image)}')">
         <div class="welcome-dialog"><b>${esc(title)}</b><p class="event-text">${esc(text)}</p></div>
         <div class="event-choices welcome-choices celebi-choices">
-          ${choices.map((c, i) => `<button class="choice" data-i="${i}" ${(c.available?.(run) ?? true) ? '' : 'disabled'}><b>${esc(c.label)}</b><span>${esc(c.detail)}</span></button>`).join('')}
+          ${choices.map((c, i) => `<button class="choice" data-i="${i}" ${choiceOk(c, run) ? '' : 'disabled'}><b>${esc(c.label)}</b><span>${esc(c.detail)}</span></button>`).join('')}
         </div>
       </div></div>`;
   } else
@@ -525,7 +525,7 @@ export function renderEvent(root: HTMLElement, run: Run, done: Done, forcedId?: 
         <div class="welcome-guild">${ev.images.map((im, i) => `<img class="welcome-npc n${i}" src="${asset(im)}" alt="">`).join('')}</div>
         <div class="welcome-dialog"><b>${esc(title)}</b><p class="event-text">${esc(text)}</p></div>
         <div class="event-choices welcome-choices">
-          ${choices.map((c, i) => `<button class="choice" data-i="${i}" ${(c.available?.(run) ?? true) ? '' : 'disabled'}><b>${esc(c.label)}</b><span>${esc(c.detail)}</span></button>`).join('')}
+          ${choices.map((c, i) => `<button class="choice" data-i="${i}" ${choiceOk(c, run) ? '' : 'disabled'}><b>${esc(c.label)}</b><span>${esc(c.detail)}</span></button>`).join('')}
         </div>
       </div></div>`;
   } else root.innerHTML = shell(run, 'Événement', `
@@ -536,7 +536,7 @@ export function renderEvent(root: HTMLElement, run: Run, done: Done, forcedId?: 
         <p class="event-text">${esc(text)}</p>
         <div class="event-choices">
           ${choices.map((c, i) => {
-            const ok = c.available?.(run) ?? true;
+            const ok = choiceOk(c, run);
             return `<button class="choice" data-i="${i}" ${ok ? '' : 'disabled'}><b>${esc(c.label)}</b><span>${esc(c.detail)}</span></button>`;
           }).join('')}
         </div>
@@ -851,4 +851,11 @@ export function nameCreatedCard(box: HTMLElement, run: Run, uid: number, done: (
     box.querySelector('.name-ok')!.addEventListener('click', () => done());
   };
   draw();
+}
+
+/** Choix d'événement possible ? Quelorior ne peut pas gagner ni transformer de cartes (seulement en dupliquer). */
+function choiceOk(c: { available?: (r: Run) => boolean; detail: string }, run: Run): boolean {
+  if (!(c.available?.(run) ?? true)) return false;
+  if (run.noCardGain && !/dupli|duel|combat contre/i.test(c.detail) && /(gagne|ajoute)[^.·]*carte|carte rare|transforme|deviennent des cartes|au hasard : ₽, objet, carte/i.test(c.detail)) return false;
+  return true;
 }

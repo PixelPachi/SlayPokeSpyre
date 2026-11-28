@@ -682,7 +682,7 @@ export class CombatView {
     const orig = m.mirrorOf ? this.combat.mirrorDef(m.mirrorOf, !!m.mirrorUp) : null;
     const def: CardDef = orig
       ? { ...orig, id: `miroir-${orig.id}`, artName: orig.artName ?? orig.name.replace(/\+$/, ''), enchants: undefined, enchant: undefined }
-      : { id: `ennemi-${m.id}`, name: m.name, character: 'normal', pokeType: m.pokeType ?? 'normal', category: 'attaque', rarity: 'depart', cost: 0, target: 'ennemi', effects, upgrade: {} };
+      : { id: `ennemi-${m.id}`, name: m.name, character: 'normal', pokeType: m.pokeType ?? 'normal', category: m.damage !== undefined ? 'attaque' : 'technique', rarity: 'depart', cost: 0, target: 'ennemi', effects, upgrade: {} };
     const extra: string[] = [];
     if (m.pierce) extra.push('<b>Ignore ta Protection.</b>');
     if (m.perMoney) extra.push(`(${m.perMoney} dégâts par tranche de 10 ₽ que tu as)`);
