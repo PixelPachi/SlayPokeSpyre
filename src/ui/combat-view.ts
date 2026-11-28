@@ -426,7 +426,7 @@ export class CombatView {
     if (mate) { tip = tip.replace('gagne', `donne à ${mate.name}`).replace('récupère', `soigne ${mate.name} de`).replace('se renforce', `renforce ${mate.name}`); label = `${label} → ${mate.name}`; }
     const color = m.pokeType ? TYPE_COLORS[m.pokeType] : '#888';
     // Miroir Originel : on voit à l'avance quelle carte de ton deck Arceus va copier
-    const mirrors = [m, ...(e.extraIntents ?? [])].filter((x) => x.mirrorOf).map((x) => this.combat.def({ uid: -1, defId: x.mirrorOf!, upgraded: !!x.mirrorUp }));
+    const mirrors = [m, ...(e.extraIntents ?? [])].filter((x) => x.mirrorOf).map((x) => this.combat.mirrorDef(x.mirrorOf!, !!x.mirrorUp));
     if (mirrors.length) tip = `<b>Miroir Originel</b> : Arceus va jouer ${mirrors.map((d) => `<b>${esc(d.name)}</b>`).join(' puis ')}, avec les mêmes effets que tes cartes.`;
     return `${mirrors.length ? `<div class="mirror-preview n${mirrors.length}" data-tip="${tip}"><small>Va jouer tes cartes</small><div class="mp-row">${mirrors.map((d) => `<div class="mp-card">${renderCard({ ...d, enchants: undefined, enchant: undefined }, { classes: 'no-cost' })}</div>`).join('')}</div></div>` : ''}
       <div class="intent intent-${m.intent}" data-tip="${tip}" style="--tc:${color}">
@@ -656,7 +656,7 @@ export class CombatView {
     if (m.block) effects.push({ kind: 'protection', amount: m.block });
     if (m.heal) effects.push({ kind: 'soin', amount: m.heal });
     // Miroir Originel : la carte copiée garde le cadre et l'illustration de TA carte
-    const orig = m.mirrorOf ? this.combat.def({ uid: -1, defId: m.mirrorOf, upgraded: !!m.mirrorUp }) : null;
+    const orig = m.mirrorOf ? this.combat.mirrorDef(m.mirrorOf, !!m.mirrorUp) : null;
     const def: CardDef = orig
       ? { ...orig, id: `miroir-${orig.id}`, artName: orig.artName ?? orig.name.replace(/\+$/, ''), enchants: undefined, enchant: undefined }
       : { id: `ennemi-${m.id}`, name: m.name, character: 'normal', pokeType: m.pokeType ?? 'normal', category: 'attaque', rarity: 'depart', cost: 0, target: 'ennemi', effects, upgrade: {} };

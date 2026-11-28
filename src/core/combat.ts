@@ -151,6 +151,8 @@ const TYPE_NAMES: Record<string, string> = { normal: 'Normal', feu: 'Feu', eau: 
 /** Gemmes : la première attaque de ce type à chaque tour inflige 5 dégâts de plus. */
 const GEMS: Partial<Record<PokeType, string>> = { combat: 'gemme-combat', plante: 'gemme-plante', normal: 'gemme-normal', feu: 'gemme-feu', psy: 'gemme-psy' };
 
+/** Arceus (Miroir Originel) joue tes cartes X comme si X valait 2. */
+const MIRROR_X = 2;
 const DOTS: StatusId[] = ['poison', 'brulure', 'vampigraine'];
 const DURATIONS: StatusId[] = ['paralysie', 'peur', 'attraction'];
 /** Confusion : disparaît deux tours (du porteur) après avoir été infligée. */
@@ -1145,25 +1147,45 @@ export class Combat {
     // Jugement prend le type de la plaque actuelle d'Arceus
     if (e.step % 4 === 0) return { ...def.moves.find((m) => m.id === 'jugement')!, pokeType: e.types[0] ?? 'normal' };
     // Il joue deux de tes cartes, avec exactement leurs effets (version améliorée comprise)
-    const pool = [...this.hand, ...this.drawPile, ...this.discardPile, ...this.exhaustPile];
-    if (!pool.length) return def.moves[0];
+    const all = [...this.hand, ...this.drawPile, ...this.discardPile, ...this.exhaustPile];
+    if (!all.length) return def.moves[0];
+    // Il évite les cartes qui ne lui servent à rien (pioche, PA, effets réservés au joueur…)
+    const useful = all.filter((c) => this.mirrorUseful(this.cardAsMove(c, e, false)));
+    const pool = useful.length ? useful : all;
     const a = this.rng.pick(pool);
     const rest = pool.filter((c) => c !== a);
     const b = rest.length ? this.rng.pick(rest) : null;
-    if (b) e.extraIntents = [this.cardAsMove(b)];
-    return this.cardAsMove(a);
+    if (b) e.extraIntents = [this.cardAsMove(b, e)];
+    return this.cardAsMove(a, e);
   }
 
-  /** Une carte du joueur jouée par Arceus : mêmes valeurs que la carte (améliorée ou non). */
-  private cardAsMove(card: Card): EnemyMove {
-    const d = this.def(card);
+  /** Une carte copiée a-t-elle un vrai effet entre les mains d'Arceus ? */
+  private mirrorUseful(m: EnemyMove): boolean {
+    return (m.damage ?? 0) > 0 || !!m.playerStatus || (m.block ?? 0) > 0 || (m.heal ?? 0) > 0 || !!m.selfStatus;
+  }
+
+  /** La carte telle qu'Arceus la joue : une carte X est jouée avec X = 2. */
+  mirrorDef(defId: string, upgraded: boolean): CardDef {
+    const d = this.def({ uid: -1, defId, upgraded });
+    return d.xCost ? { ...scaleX(d, MIRROR_X), xCost: false, cost: MIRROR_X, artName: d.artName ?? d.name.replace(/\+$/, ''), name: `${d.name} (X=${MIRROR_X})` } : d;
+  }
+
+  /** Une carte du joueur jouée par Arceus : mêmes valeurs que la carte (améliorée ou non), X = 2 pour les cartes X. */
+  private cardAsMove(card: Card, e?: EnemyState, filler = true): EnemyMove {
+    const d = this.mirrorDef(card.defId, card.upgraded);
     let damage = 0, hits = 1, block = 0, heal = 0;
     let playerStatus: EnemyMove['playerStatus'];
     let selfStatus: EnemyMove['selfStatus'];
+    const own = (s: StatusId) => e?.statuses[s] ?? 0;
     for (const eff of d.effects) {
       if (eff.kind === 'degats') { damage += eff.amount + (eff.parProtection ? block : 0); hits = Math.max(hits, eff.hitsMax ? this.rng.int(eff.hits ?? 1, eff.hitsMax) : eff.hits ?? 1); }
       else if (eff.kind === 'degats-aura' || eff.kind === 'degats-pv-perdus' || eff.kind === 'concentration' || eff.kind === 'lance-soleil') damage += 'amount' in eff && typeof eff.amount === 'number' ? eff.amount : 12;
       else if (eff.kind === 'protection') block += eff.amount;
+      // Protections calculées : Arceus s'en sert aussi, à partir de son propre état
+      else if (eff.kind === 'protection-par-soi') block += own(eff.status) * eff.mult;
+      else if (eff.kind === 'protection-par-statut') block += (this.player.statuses[eff.status] ?? 0) * eff.mult;
+      else if (eff.kind === 'protection-cible') block += this.player.block;
+      else if (eff.kind === 'protection-aura' || eff.kind === 'aura-protection' || eff.kind === 'protection-par-bebe' || eff.kind === 'protection-pv-bebe' || eff.kind === 'bebe-protection') block += 8;
       else if (eff.kind === 'soin') heal += eff.amount;
       else if (eff.kind === 'statut' && eff.on !== 'soi' && !playerStatus) playerStatus = { status: eff.status, stacks: eff.stacks };
       else if (eff.kind === 'statut' && eff.on === 'soi' && !selfStatus) selfStatus = { status: eff.status, stacks: eff.stacks };
@@ -1173,7 +1195,7 @@ export class Combat {
     if (damage > 0) return { ...base, intent: 'attaque', damage: Math.round(damage / 1), hits };
     if (playerStatus) return { ...base, intent: 'handicap' };
     if (block && !selfStatus) return { ...base, intent: 'defense' };
-    return { ...base, intent: 'boost', selfStatus: selfStatus ?? (block ? undefined : { status: 'attaque', stacks: 1 }) };
+    return { ...base, intent: 'boost', selfStatus: selfStatus ?? (block || heal || !filler ? undefined : { status: 'attaque', stacks: 1 }) };
   }
 
   private rollIntent(e: EnemyState): void {
