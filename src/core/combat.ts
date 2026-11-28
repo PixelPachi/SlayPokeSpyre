@@ -311,7 +311,6 @@ export class Combat {
     if (this.has('orbe-toxique')) this.addStatus(this.player, 'player', 'poison', 4);
     if (this.has('orbe-flamme')) this.addStatus(this.player, 'player', 'brulure', 2);
     // Pile Synchro (Duo) : chaque combat commence sur un Champ Électrifié
-    if (this.has('pile-synchro')) this.relicFired('pile-synchro', () => this.setField('champ-electrifie'));
     if (this.has('lunettes-sages')) this.relicFired('lunettes-sages', () => this.gainAura(5, true));
     if (this.has('herbe-blanche')) this.relicFired('herbe-blanche', () => {
       this.addStatus(this.player, 'player', 'attaque', -1);
@@ -351,6 +350,8 @@ export class Combat {
 
   /** Combo Griffe : exemplaires de cette carte dans tout le deck (main, pioche, défausse, épuisées). */
   private playingCard: Card | null = null;
+  private pileAtk = false;
+  private pileDef = false;
   /** Évite qu'un objet qui pose un statut se redéclenche lui-même (Graine Herbe, Croc Rasoir). */
   private spreading = false;
   copiesOf(d: CardDef): number {
@@ -447,6 +448,12 @@ export class Combat {
       if (both) { this.gainBlock(this.player, 'player', 2 + (this.player.powers['moins-synchro'] ?? 0) + (this.has('graine-electrik') ? 1 : 0)); D.minus += 1; }
     }
     D.seq.push(side);
+    // Pile Synchro : Posipi → Négapi → Posipi donne +1 Attaque, Négapi → Posipi → Négapi +1 Défense (une fois chacun par tour)
+    if (this.relics.has('pile-synchro')) {
+      const last = D.seq.slice(-3).join(',');
+      if (last === 'posipi,negapi,posipi' && !this.pileAtk) { this.pileAtk = true; this.relicFired('pile-synchro', () => this.addStatus(this.player, 'player', 'attaque', 1)); }
+      if (last === 'negapi,posipi,negapi' && !this.pileDef) { this.pileDef = true; this.relicFired('pile-synchro', () => this.addStatus(this.player, 'player', 'defense', 1)); }
+    }
     const surge = this.has('balle-lumiere') ? ['posipi,negapi,posipi', 'negapi,posipi,negapi'].includes(D.seq.slice(-3).join(',')) : D.seq.slice(-4).join(',') === 'posipi,negapi,posipi,negapi';
     if (!D.surged && both && surge) {
       D.surged = true;
@@ -1195,7 +1202,7 @@ export class Combat {
     // Prescience : les dégâts annoncés tombent maintenant
     for (const x of this.delayed.splice(0)) { const e = this.enemy(x.uid); if (e && e.hp > 0) { this.events.push({ type: 'player-move', name: 'Prescience !' }); this.dealDamage(e, e.uid, x.amount, 'normal'); } }
     if (this.aliveEnemies().length === 0) this.checkEnd();
-    if (this.duo) { this.duo.seq = []; this.duo.surged = false; this.duo.posipiTurn = 0; }
+    if (this.duo) { this.duo.seq = []; this.duo.surged = false; this.duo.posipiTurn = 0; this.pileAtk = false; this.pileDef = false; }
     if (this.tempEpine) { this.player.statuses.epine = Math.max(0, (this.player.statuses.epine ?? 0) - this.tempEpine); this.tempEpine = 0; }
     if (this.player.familiar) this.player.familiar.block = 0;
     // Corail (Gardien Océanique) : le Bébé se protège à chaque tour

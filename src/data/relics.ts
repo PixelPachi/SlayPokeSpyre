@@ -46,7 +46,7 @@ const RELICS: RelicDef[] = [
   { id: 'charme-chroma', name: 'Charme Chroma', sprite: 'shiny-charm', rarity: 'rare', owner: 'commun', free: true,
     text: 'Étincelles (5 au plus) : +1 par tour, +1 par carte à 0 PA, +2 par ennemi vaincu. À 5, ta prochaine carte devient chromatique : ses dégâts, sa Protection, sa pioche, ses soins et ses statuts sont doublés. Cartes chromatiques 2× plus fréquentes en récompense et en boutique. Pokémon chromatiques 3× plus fréquents.' },
   { id: 'pile-synchro', name: 'Pile Synchro', sprite: 'cell-battery', rarity: 'depart', owner: 'duo',
-    text: 'Chaque combat commence sur un Champ Électrifié.' },
+    text: 'Si tu joues Posipi → Négapi → Posipi dans un tour, les deux gagnent 1 Attaque ; Négapi → Posipi → Négapi, ils gagnent 1 Défense (une fois chacun par tour).' },
   { id: 'charbon', name: 'Charbon', sprite: 'charcoal', rarity: 'depart', owner: 'caninos',
     text: 'La Brûlure que tu poses inflige 1 dégât de plus par tour.' },
 

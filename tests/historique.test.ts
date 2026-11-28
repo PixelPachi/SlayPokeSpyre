@@ -176,3 +176,13 @@ it('Duo : perdre des PV dans un événement les retire à parts égales aux deux
   run.syncDuo();
   expect(run.duoHp).toEqual({ posipi: 20, negapi: 20 });
 });
+
+it('Pile Synchro : Posipi → Négapi → Posipi donne +1 Attaque', () => {
+  const deck = Array.from({ length: 10 }, (_, i) => ({ uid: i + 1, defId: i % 2 ? 'duo-bouclier' : 'duo-eclair', upgraded: false }));
+  const c = new Combat({ character: 'duo', deck, enemies: ['rattata'], seed: 'PS', relics: ['pile-synchro'] } as never);
+  c.enemies[0].hp = c.enemies[0].maxHp = 999; c.player.energy = 10;
+  const pick = (side: string) => c.hand.find((x) => c.def(x).duoSide === side);
+  const atk0 = c.player.statuses.attaque ?? 0;
+  for (const side of ['posipi', 'negapi', 'posipi']) { const x = pick(side); if (!x) return; c.play(x.uid, c.enemies[0].uid); }
+  expect((c.player.statuses.attaque ?? 0) - atk0).toBe(1);
+});
