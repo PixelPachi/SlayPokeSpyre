@@ -534,6 +534,7 @@ export class Run {
         names.add(c.name); own = [...own, c];
       }
     }
+    if (kind !== 'boutique' && this.relics.includes('cle-de-voute')) count = Math.min(count, 2); // Clé de Voûte
     // Skin Chromatique : les cartes chromatiques communes à tous les Pokémon
     if (this.skin === 'shiny') own = [...own, ...allCards().filter((c) => c.skin === 'shiny' && c.character === 'normal')];
     const out: string[] = [];
@@ -607,6 +608,7 @@ export class Run {
   moneyReward(type: 'combat' | 'elite' | 'boss', shinies: number): number {
     const [a, b] = type === 'boss' ? [95, 105] : type === 'elite' ? [25, 35] : [10, 20];
     const base = this.rng.int(a, b) * (shinies > 0 ? 2 : 1);
+    if (this.relics.includes('relique-or')) return 0; // Relique Or
     return this.relics.includes('piece-rune') ? Math.floor(base * 1.5) : base;
   }
 

@@ -86,3 +86,15 @@ it('Orbe Adrénaline : la première carte à 1 PA du tour est gratuite', () => {
   c.play(c.hand[0].uid);
   expect(c.player.energy).toBe(2);
 });
+
+it('nouveaux objets de gardien : Ralentiqueue, Encens Plein', () => {
+  const a = new Combat({ character: 'mime', deck: Array.from({ length: 8 }, (_, i) => ({ uid: i + 1, defId: 'abri', upgraded: false })), enemies: ['kicklee'], seed: 'RQ', relics: ['ralentiqueue'] } as never);
+  expect(a.player.maxEnergy).toBe(4);
+  expect(a.player.energy).toBe(1);
+  const b = mk(Array.from({ length: 10 }, () => 'mime-bouclier'), ['encens-plein']);
+  b.c.hand.push(...b.c.drawPile.splice(0));
+  for (let i = 0; i < 7; i++) if (b.c.hand[0]) b.c.play(b.c.hand[0].uid);
+  expect(b.c.hand.length).toBe(4);
+  expect(b.c.hand.length).toBeGreaterThan(0);
+  expect(b.c.canPlay(b.c.hand[0])).toBe(false);
+});

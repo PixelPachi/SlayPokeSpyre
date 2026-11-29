@@ -337,7 +337,7 @@ export class Combat {
     if (ch.id === 'caninos' && !this.soulDog && !this.rockHead && !this.shinySkin) for (const e of this.enemies) this.addStatus(e, e.uid, 'attaque', -1);
 
     // Reliques de gardien : +1 PA par tour chacune, avec leur contrepartie
-    const bossRelics = ['orbe-adamant', 'orbe-platine', 'orbe-perle', 'orbe-toxique', 'orbe-flamme', 'cendre-sacree'].filter((id) => this.has(id));
+    const bossRelics = ['orbe-adamant', 'orbe-platine', 'orbe-perle', 'orbe-toxique', 'orbe-flamme', 'cendre-sacree', 'relique-or', 'cle-de-voute', 'encens-plein', 'ralentiqueue'].filter((id) => this.has(id));
     this.player.maxEnergy = Math.min(5, this.player.maxEnergy + bossRelics.length); // 5 PA au maximum
     if (this.fused) this.player.maxEnergy += 1; // Multipi : 1 PA de plus à chaque tour
     if (this.has('pinceau')) this.player.maxEnergy = Math.min(3, this.player.maxEnergy); // Pinceau : 3 PA au maximum
@@ -681,6 +681,7 @@ export class Combat {
     // Court-Circuit : les cartes du partenaire K.O. sont injouables
     if (this.duo && d.duoSide && !this.duoSideAlive(d.duoSide)) return false;
     if (d.requires?.block && this.player.block < d.requires.block) return false;
+    if (this.has('encens-plein') && this.cardsThisTurn >= 6) return false; // Encens Plein
     if (d.requires?.mur && !this.player.statuses['mur-protection'] && !this.player.statuses['mur-lumiere']) return false;
     if (d.requires?.aura && this.player.aura < d.requires.aura) return false;
     if (d.requires?.notBoss && this.boss) return false;
@@ -1369,6 +1370,7 @@ export class Combat {
     const fam0 = this.player.familiar;
     if (this.has('encens-doux') && fam0 && fam0.hp > 0 && fam0.hp < fam0.maxHp) { fam0.hp = Math.min(fam0.maxHp, fam0.hp + 2); this.relicFired('encens-doux'); }
     this.player.energy = this.player.maxEnergy;
+    if (this.turn === 1 && this.has('ralentiqueue')) this.relicFired('ralentiqueue', () => { this.player.energy = 1; }); // Ralentiqueue
     // Glace Éternelle : les PA gardés du tour précédent
     if (this.savedEnergy > 0 && this.has('glace-eternelle')) { this.player.energy += this.savedEnergy; this.relicFired('glace-eternelle'); }
     this.savedEnergy = 0;
