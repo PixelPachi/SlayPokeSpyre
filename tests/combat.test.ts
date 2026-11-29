@@ -515,7 +515,7 @@ describe('acte 2', async () => {
     expect(run.pos).toBeNull();
     expect(run.floor).toBe(16);
     expect(run.available()).toEqual([]); // Célébi d'abord (premier nœud de l'acte 2)
-    run.celebiDone = true;
+    run.celebiDone = true; run.lacsDone = true;
     expect(run.available()).toEqual(run.map[0]);
     expect(run.encounter('boss')).toEqual([run.zone.boss]);
   });

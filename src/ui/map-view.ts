@@ -1,4 +1,5 @@
 // Carte de l'acte, façon Slay the Spire : on monte de nœud en nœud jusqu'au gardien.
+import { LAC_GUIDES, type LacGuide } from '../data/events-lacs';
 import { BOSS_ROW, MAP_COLS, MAP_ROWS, type MapNode, type NodeType, type Run } from '../core/run';
 import { ENEMY_DEFS } from '../data/enemies';
 import { openDeckOverlay, topbar } from './run-ui';
@@ -42,7 +43,7 @@ export function nodeIcon(type: NodeType, bossDex = 15): string {
 
 export function renderMap(root: HTMLElement, run: Run, onPick: (row: number, col: number) => void, onStart?: () => void): void {
   ROWS = run.map.length || MAP_ROWS;
-  START = run.act === 1 || run.act === 2 ? ROW_H + 20 : 0; // Guilde (acte 1), Célébi (acte 2)
+  START = run.act <= 3 ? ROW_H + 20 : 0; // Guilde (acte 1), Célébi (acte 2)
   HEIGHT = BOTTOM + START + (ROWS - 1) * ROW_H + BOSS_GAP + 150;
   BOSS_POS = { x: LEFT + ((MAP_COLS - 1) / 2) * COL_W, y: HEIGHT - BOTTOM - START - (ROWS - 1) * ROW_H - BOSS_GAP };
   const zone = run.zone;
@@ -86,8 +87,8 @@ export function renderMap(root: HTMLElement, run: Run, onPick: (row: number, col
     return `<button class="${cls}" style="left:${p.x}px;top:${p.y}px" data-row="${n.row}" data-col="${n.col}"
               data-tip="<b>${NODE_INFO[n.type].label}</b><br>${NODE_INFO[n.type].text}">${nodeIcon(n.type)}</button>`;
   });
-  if (START) nodes.unshift(`<button class="map-node node-start ${run.act === 2 ? 'celebi-start' : ''} ${run.needsWelcome ? 'available' : 'visited'}" style="left:${startPos.x}px;top:${startPos.y}px" data-start="1"
-      data-tip="${run.act === 2 ? "<b>Célébi</b><br>Célébi traverse le temps pour t'aider à calmer Dialga." : "<b>La Guilde de Grodoudou</b><br>Grodoudou et Pijako t'accueillent et te proposent leur aide avant l'ascension."}"><img src="${asset(`sprites/pokemon/${run.act === 2 ? "shiny/251" : "front/40"}.png`)}" alt=""></button>`);
+  if (START) nodes.unshift(`<button class="map-node node-start ${run.act === 2 ? 'celebi-start' : run.act === 3 ? 'celebi-start lacs-start' : ''} ${run.needsWelcome ? 'available' : 'visited'}" style="left:${startPos.x}px;top:${startPos.y}px" data-start="1"
+      data-tip="${run.act === 3 ? "<b>Les gardiens des lacs</b><br>Créhelf, Créfollet et Créfadet t'attendent au bord d'un lac." : run.act === 2 ? "<b>Célébi</b><br>Célébi traverse le temps pour t'aider à calmer Dialga." : "<b>La Guilde de Grodoudou</b><br>Grodoudou et Pijako t'accueillent et te proposent leur aide avant l'ascension."}"><img src="${asset(`sprites/pokemon/${run.act === 3 ? `front/${LAC_GUIDES[(run.lacGuide ?? 'crefollet') as LacGuide].dex}` : run.act === 2 ? "shiny/251" : "front/40"}.png`)}" alt=""></button>`);
   const bossAvail = avail === 'boss';
   nodes.push(`<button class="map-node node-boss ${bossAvail ? 'available' : ''}" style="left:${BOSS_POS.x}px;top:${BOSS_POS.y}px"
       data-row="${BOSS_ROW}" data-col="0" data-tip="<b>Gardien${bossIds.length > 1 ? "s" : ""} : ${bossName}</b><br>Le boss de la zone ${zone.name}.">${boss.look === 'primal' ? `<img src="${asset('sprites/pokemon/dialga-primal.png')}" alt="">` : bossIds.length > 1 ? `<span class="duo-boss">${bossIds.map((id) => `<img src="${asset(`sprites/pokemon/front/${ENEMY_DEFS[id].dex}.png`)}" alt="">`).join('')}</span>` : nodeIcon('boss', boss.dex)}</button>`);

@@ -73,7 +73,7 @@ export class CombatView {
   constructor(
     private root: HTMLElement,
     private run: Run,
-    private opts: { seed: string; enemies: string[]; label: string; enemyPower?: number; boss?: boolean; oneHp?: boolean },
+    private opts: { seed: string; enemies: string[]; label: string; enemyPower?: number; boss?: boolean; elite?: boolean; oneHp?: boolean },
     private onEnd: (r: CombatResult) => void,
   ) {
     run.syncDuo();
@@ -81,7 +81,7 @@ export class CombatView {
       duoHp: run.duoHp ?? undefined, relicOwner: run.relicOwner, duoFused: run.duoFused,
       character: run.character, deck: run.deck, enemies: opts.enemies, seed: opts.seed,
       hp: run.hp, maxHp: run.maxHp, relics: run.relics,
-      form: run.form, act: run.act, money: run.money, familiarBonus: (run.act - 1) * 3, enemyPower: opts.enemyPower, boss: opts.boss, skin: run.skin, oneHp: opts.oneHp,
+      form: run.form, act: run.act, money: run.money, familiarBonus: (run.act - 1) * 3, enemyPower: opts.enemyPower, boss: opts.boss, elite: opts.elite, skin: run.skin, oneHp: opts.oneHp,
     });
     // Test : ?meteo=neige,champ-herbu installe une météo / un champ dès le début
     for (const id of (new URLSearchParams(location.search).get('meteo') ?? '').split(',').filter(Boolean)) this.combat.setField(id as never);

@@ -139,6 +139,8 @@ export interface CombatOptions {
   act?: number;
   /** Combat contre un gardien (Hurlement ne fait pas fuir, le Gel ne fait pas passer le tour). */
   boss?: boolean;
+  /** Combat contre un Pokémon dominant. */
+  elite?: boolean;
   /** Pokédollars au début du combat (Roulette du Flambeur). */
   money?: number;
   /** Skin équipé (le skin primordial ajoute le type Dragon). */
@@ -340,6 +342,9 @@ export class Combat {
     if (this.has('bandeau-muscle')) this.relicFired('bandeau-muscle', () => this.addStatus(this.player, 'player', 'attaque', 1));
     if (this.has('bracelet-macho')) this.relicFired('bracelet-macho', () => { this.addStatus(this.player, 'player', 'attaque', 2); this.addStatus(this.player, 'player', 'defense', -1); });
     if (this.has('poke-poupee')) this.relicFired('poke-poupee', () => this.addStatus(this.player, 'player', 'clone', 5));
+    if (opts.elite && this.has('rune-sort')) this.relicFired('rune-sort', () => {
+      for (const e of this.enemies) { const n = Math.floor(e.hp * 0.25); e.hp -= n; this.events.push({ type: 'damage', target: e.uid, amount: n, blocked: 0, effectiveness: 'normal' }); }
+    });
     if (this.has('lunettes-noires')) this.relicFired('lunettes-noires', () => { for (const e of this.enemies) this.addStatus(e, e.uid, 'defense', -1); });
     if (mega) this.relicFired(mega.stone, () => {
       this.events.push({ type: 'player-move', name: `${ch.name} méga-évolue !` });
@@ -841,6 +846,7 @@ export class Combat {
   /** Dégâts par coup annoncés par l'intention d'un ennemi. */
   previewIntentDamage(e: EnemyState): number | null {
     if (e.intent.damage === undefined) return null;
+    if (this.chained(e)) return 0; // retenu par les Chaînes Rouges
     const extra = this.moveBonus(e, e.intent);
     return computeDamage(e.intent.damage + extra, e, this.player, e.intent.pokeType ?? 'normal').amount;
   }
@@ -1088,7 +1094,9 @@ export class Combat {
       delete e.statuses.gel;
       this.events.push({ type: 'status', target: uid, status: 'gel', stacks: -3 });
     }
-    if (frozen && !this.boss) {
+    if (this.chained(e)) {
+      this.relicFired('chaines-rouges', () => this.events.push({ type: 'enemy-move', uid, name: 'Entravé par les Chaînes Rouges !' }));
+    } else if (frozen && !this.boss) {
       this.events.push({ type: 'enemy-move', uid, name: 'Gelé !' });
     } else if ((e.statuses.attraction ?? 0) > 0 && this.rng.next() < 1 / 3) {
       // Attraction : sous le charme, il en oublie d'agir
@@ -2266,6 +2274,9 @@ export class Combat {
   }
 
   private ceintureBonus = false; // vrai pendant un gain d'Aura venant d'une perte de PV
+
+  /** Dialga Primal retenu par les Chaînes Rouges (ses 2 premiers tours). */
+  chained(e: EnemyState): boolean { return e.defId === 'dialga-primal' && this.turn <= 2 && this.has('chaines-rouges'); }
 
   /** Succès : ajoute `n` à un compteur du combat. */
   private achAdd(k: string, n = 1): void { const a = (this.stats.ach ??= {}); a[k] = (a[k] ?? 0) + n; }

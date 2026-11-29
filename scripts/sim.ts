@@ -109,7 +109,7 @@ type RunOut = { ch: string; won: boolean; act: number; floor: number; prog: numb
 
 function simulate(ch: CharacterId, s: number, skin?: string): RunOut {
   const seed = `SIM-${ch}-${skin ?? 'base'}-${s}`;
-  const run = new Run(seed, ch); run.welcomeDone = true; run.celebiDone = true;
+  const run = new Run(seed, ch); run.welcomeDone = true; run.celebiDone = true; run.lacsDone = true;
   if (skin) run.applySkin(skin, skinDef(ch, skin));
   let stalls = 0;
   const done = (won: boolean, killer?: string): RunOut => ({ ch, won, act: run.act, floor: run.floor, prog: (run.act - 1) * 16 + run.floor + (won ? 16 : 0), killer, deck: run.deck.map((c) => c.defId), relics: [...run.relics], stalls });
@@ -125,7 +125,7 @@ function simulate(ch: CharacterId, s: number, skin?: string): RunOut {
       if (run.act >= LAST_ACT) return done(true);
       const rel = run.bossRelicChoices()[0]; if (rel) run.addRelic(rel);
       run.money += run.moneyReward('boss', 0);
-      run.nextAct(); run.celebiDone = true; run.welcomeDone = true;
+      run.nextAct(); run.celebiDone = true; run.lacsDone = true; run.welcomeDone = true;
       continue;
     }
     // Choix du chemin : centre si PV bas, sinon combat / élite selon la forme

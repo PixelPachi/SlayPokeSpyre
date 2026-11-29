@@ -364,6 +364,7 @@ function showMap(run: Run): void {
   }, () => {
     // Première case : l'accueil de la Guilde de Grodoudou (acte 1), Célébi (acte 2)
     clear();
+    if (run.act === 3) return renderEvent(screen, run, () => { run.lacsDone = true; showMap(run); }, 'lacs', (f) => duel(run, f));
     if (run.act === 2) return renderEvent(screen, run, () => { run.celebiDone = true; showMap(run); }, 'celebi', (f) => duel(run, f));
     playTheme('guilde-grodoudou');
     renderEvent(screen, run, () => { run.welcomeDone = true; showMap(run); }, 'accueil', (f) => duel(run, f));
@@ -438,7 +439,7 @@ function fight(run: Run, type: 'combat' | 'elite' | 'boss'): void {
   view = new CombatView(
     screen,
     run,
-    { seed: `${run.seed}-${run.floor}`, enemies, label: labels[type], boss: type === 'boss', oneHp: run.zenFights > 0 },
+    { seed: `${run.seed}-${run.floor}`, enemies, label: labels[type], boss: type === 'boss', elite: type === 'elite', oneHp: run.zenFights > 0 },
     (r) => {
       clear();
       run.hp = r.hp;

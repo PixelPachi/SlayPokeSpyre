@@ -204,6 +204,8 @@ const RELICS: RelicDef[] = [
   { id: 'rouage-espace', name: 'Rouage de l’Espace', sprite: 'rouage-espace', rarity: 'quete', owner: 'commun',
     text: 'Un rouage nacré qui déforme l’espace. Il semble attendre quelque chose…' },
 
+  { id: 'chaines-rouges', name: 'Chaînes Rouges', sprite: 'red-chain', rarity: 'quete', owner: 'commun',
+    text: 'Forgées par les trois Pokémon des lacs : Dialga Primal reste enchaîné et ne peut pas agir pendant ses 2 premiers tours.' },
   { id: 'encens-zen', name: 'Encens Zen', sprite: 'sea-incense', rarity: 'quete', owner: 'commun',
     text: 'Cadeau de Grodoudou : les ennemis de tes 3 prochains combats n’ont qu’1 PV. Disparaît ensuite.' },
 
@@ -266,6 +268,8 @@ const RELICS: RelicDef[] = [
     text: 'Chaque fois que ta pioche est mélangée, pioche 1 carte.' },
   { id: 'bonbon-rage', name: 'Bonbon Rage', sprite: 'rage-candy-bar', rarity: 'commun', owner: 'commun',
     text: 'Tant que tu as la moitié de tes PV ou moins, tes attaques infligent 3 dégâts de plus.' },
+  { id: 'rune-sort', name: 'Rune Sort', sprite: 'spell-tag', rarity: 'rare', owner: 'commun',
+    text: 'Au début du combat, les Pokémon dominants perdent 25 % de leurs PV.' },
   { id: 'vulne-assurance', name: 'Vulné-Assurance', sprite: 'weakness-policy', rarity: 'peu-commun', owner: 'commun',
     text: 'La première fois de chaque combat que tu subis une attaque super efficace, gagne Attaque +3.' },
   { id: 'de-pipe', name: 'Dé Pipé', sprite: 'loaded-dice', rarity: 'peu-commun', owner: 'commun',
