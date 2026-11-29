@@ -44,7 +44,7 @@ export function frameFile(character: string): string {
   if (cardSkin === 'nectar' && (character === 'duo' || ['duo-posipi', 'duo-negapi', 'duo-both'].includes(character))) return `duo-nectar-${character === 'duo' ? 'both' : character.slice(4)}`;
   if (character === 'duo') return 'duo-both';
   if (character === 'chroma') return 'chroma';
-  return character === 'normal' || character === 'quelorior' ? 'neutre' : character;
+  return character === 'normal' || character === 'quelorior' ? 'neutre' : character === 'mime' ? 'mew' : character;
 }
 
 export function frameUrl(character: string): string | undefined {

@@ -15,7 +15,7 @@ import { renderSelect } from './ui/select-view';
 import { asset, fitStage, installTooltips, showAchievement, toast } from './ui/util';
 import { checkAchievements, setSkinCounter, type AchievementDef } from './core/achievements';
 import { CHARACTERS } from './data/characters';
-import { addHistory, beatenBosses, equippedSkin, skinUnlocked, recordRunStats, characterRelics, characterUnlocks, clearRun, exportAll, grantExp, importAll, loadRunData, loadSave, recordEncounter, saveHooks, saveRun, unlockCharacters } from './core/save';
+import { addHistory, beatenBosses, equippedSkin, skinUnlocked, recordRunStats, characterRelics, characterUnlocks, clearRun, exportAll, grantExp, importAll, loadRunData, loadSave, recordEncounter, saveHooks, saveRun, unlockCharacters, writeSave } from './core/save';
 import { confirmBox, renderGlossary, renderSaveScreen, renderTitle } from './ui/title-view';
 import { expBreakdown } from './data/unlocks';
 import { ENEMY_DEFS } from './data/enemies';
@@ -292,7 +292,7 @@ function startRun(character: CharacterId): void {
   run.applySkin(equippedSkin(save, character), skinDef(character, equippedSkin(save, character)));
   activeRun = run;
   // Rouages du Temps et de l'Espace : seulement après avoir apaisé Dialga Primal avec au moins 3 Pokémon différents
-  const dialgaWins = (['riolu', 'vipelierre', 'kangourex', 'caninos', 'mew', 'quelorior', 'duo'] as CharacterId[]).filter((c) => beatenBosses(save, c).includes('dialga-primal')).length;
+  const dialgaWins = (['riolu', 'vipelierre', 'kangourex', 'caninos', 'mew', 'quelorior', 'duo', 'mime'] as CharacterId[]).filter((c) => beatenBosses(save, c).includes('dialga-primal')).length;
   run.cogsUnlocked = dialgaWins >= 3 || params.has('rouages') || params.has('tous');
   // Pour tester : ?acte=2 commence directement à l'acte 2 (?acte=5 : la Salle Originelle)
   const startAct = Math.min(SECRET_ACT, Number(params.get('acte') ?? 1));
@@ -304,7 +304,7 @@ function startRun(character: CharacterId): void {
   // Objets de départ des skins débloqués : tous les Pokémon peuvent les trouver (sauf ceux liés à une mécanique, comme le Corail)
   run.sharedRelics = (Object.keys(SKINS) as CharacterId[]).flatMap((c) => SKINS[c].filter((k) => k.relic && RELIC_DEFS[k.relic]?.shared && skinUnlocked(save, c, k)).map((k) => k.relic!));
   // Skins qui ouvrent les cartes d'autres types : on connaît les cartes débloquées par chaque Pokémon
-  if (skinDef(character, run.skin)?.typeCardsUnlocked) run.extraUnlocked = (['riolu', 'vipelierre', 'kangourex', 'caninos', 'mew', 'quelorior', 'duo'] as CharacterId[]).flatMap((c) => characterUnlocks(save, c));
+  if (skinDef(character, run.skin)?.typeCardsUnlocked) run.extraUnlocked = (['riolu', 'vipelierre', 'kangourex', 'caninos', 'mew', 'quelorior', 'duo', 'mime'] as CharacterId[]).flatMap((c) => characterUnlocks(save, c));
   if (params.get('zone')) { const z = ZONES.find((x) => x.id === params.get('zone')); if (z) run.zone = z; }
   // Pour tester : ?cartes=vip-aromatherapie,vip-don-naturel ajoute des cartes au deck
   for (const id of (params.get('cartes') ?? '').split(',').filter(Boolean)) run.addCard(id);
@@ -343,7 +343,19 @@ function announce(list: AchievementDef[]): void {
   if (list.length) setTimeout(() => sfx('victoire'), 600);
 }
 setSkinCounter((s) => Object.entries(SKINS).reduce((n, [ch, list]) => n + list.filter((k) => skinUnlocked(s, ch as CharacterId, k)).length, 0));
-runHooks.fightEnded = (run) => announce(checkAchievements({ save, run, fight: run.lastFight }));
+runHooks.fightEnded = (run) => {
+  // M. Mime : se débloque après avoir posé un Mur Protection de 7 tours et un Mur Lumière de 7 tours
+  const c = run.lastFight?.c ?? {};
+  const w = (save.walls7 ??= {});
+  if ((c['mur-protection'] ?? 0) >= 7) w.protection = true;
+  if ((c['mur-lumiere'] ?? 0) >= 7) w.lumiere = true;
+  if (w.protection && w.lumiere && !(save.characters ?? []).includes('mime')) {
+    save.characters = [...(save.characters ?? []), 'mime'];
+    showAchievement({ name: 'Nouveau Pokémon : M. Mime', icon: '🤡', text: 'Murs de 7 tours maîtrisés : M. Mime rejoint l’équipe !', hard: true }, 300);
+  }
+  writeSave(save);
+  announce(checkAchievements({ save, run, fight: run.lastFight }));
+};
 
 function showMap(run: Run): void {
   clear();

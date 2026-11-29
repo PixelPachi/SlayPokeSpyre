@@ -1,7 +1,7 @@
 // Modèle de données du jeu (section 10 du GDD).
 import type { PokeType } from './types';
 
-export type CharacterId = 'riolu' | 'vipelierre' | 'kangourex' | 'caninos' | 'mew' | 'quelorior' | 'duo';
+export type CharacterId = 'riolu' | 'vipelierre' | 'kangourex' | 'caninos' | 'mew' | 'quelorior' | 'duo' | 'mime';
 /** Duo Posipi & Négapi : côté d'une carte (aucun = carte Duo bicolore). */
 export type DuoSide = 'posipi' | 'negapi';
 
@@ -48,6 +48,7 @@ export type PowerId =
   | 'eclat-eternel' // cartes chromatiques
   | 'voile-aurore' | 'aqua-anneau' | 'piege-de-roc' | 'pics-toxik' | 'lumi-queue' | 'aiguisage' // talents neutres
   | 'feu-enfer' // Caninos
+  | 'pantomime' | 'zone-magique' // M. Mime
   | 'souvenir' | 'telekinesie'; // Mew
 
 export type Effect =
@@ -106,6 +107,7 @@ export type Effect =
   | { kind: 'declenche-poison' } // le Poison de chaque ennemi agit tout de suite
   | { kind: 'etincelle'; amount: number } // gagne des Étincelles (skin chromatique)
   | { kind: 'chroma-main'; count: number; siChroma?: boolean } // des cartes au hasard de la main deviennent chromatiques
+  | { kind: 'brise'; protection: Effect[]; lumiere: Effect[] } // Brisé : brise le mur le plus usé, effet selon le mur
   | { kind: 'mur'; mur: 'mur-protection' | 'mur-lumiere' } // active un mur pendant 5 tours (7 avec Lumargile)
   | { kind: 'ameliore-main' } // les cartes en main sont améliorées pour ce combat
   | { kind: 'purge' } // le lanceur perd tous ses statuts négatifs
@@ -182,7 +184,7 @@ export interface CardDef {
   effects: Effect[];
   keywords?: Keyword[];
   /** Conditions pour jouer la carte. */
-  requires?: { block?: number; aura?: number; notBoss?: boolean; asleep?: boolean };
+  requires?: { block?: number; aura?: number; notBoss?: boolean; asleep?: boolean; mur?: boolean };
   /** Cartes de gardien : effet subi quand on la pioche. */
   onDraw?: Effect[];
   /** Illustration d'une autre carte (cartes fusionnées à la Pension). */

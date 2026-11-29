@@ -47,6 +47,8 @@ const RELICS: RelicDef[] = [
     text: 'Étincelles (5 au plus) : +1 par tour, +1 par carte à 0 PA, +2 par ennemi vaincu. À 5, ta prochaine carte devient chromatique : ses dégâts, sa Protection, sa pioche, ses soins et ses statuts sont doublés. Cartes chromatiques 2× plus fréquentes en récompense et en boutique. Pokémon chromatiques 3× plus fréquents.' },
   { id: 'pile-synchro', name: 'Pile Synchro', sprite: 'cell-battery', rarity: 'depart', owner: 'duo',
     text: 'Si tu joues Posipi → Négapi → Posipi dans un tour, les deux gagnent 1 Attaque ; Négapi → Posipi → Négapi, ils gagnent 1 Défense (une fois chacun par tour).' },
+  { id: 'gants-blancs', name: 'Gants Blancs', sprite: 'protective-pads', rarity: 'depart', owner: 'mime',
+    text: 'Sous un Mur Protection, tes attaques infligent 2 dégâts de plus à chaque coup. Sous un Mur Lumière, tes Techniques qui donnent de la Protection en donnent 2 de plus.' },
   { id: 'pinceau', name: 'Pinceau', sprite: 'pinceau', rarity: 'depart', owner: 'quelorior',
     text: 'Tu ne peux jamais avoir plus de 3 PA. À la fin de ton tour, si tu n’as pas de Protection, gagne 5 Protection.' },
   { id: 'fiole-nectar', name: 'Fiole Nectar-Venin', sprite: 'fiole-nectar', rarity: 'depart', owner: 'duo',

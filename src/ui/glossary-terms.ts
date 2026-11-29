@@ -51,6 +51,7 @@ export function glossaryTermSections(): { title: string; note?: string; terms: T
         { name: 'Éphémère', text: 'Si la carte est encore dans ta main à la fin du tour, elle est épuisée.' },
         { name: 'Innée', text: 'La carte est toujours dans ta main au début du combat.' },
         { name: 'Injouable', text: 'Cette carte ne peut pas être jouée.' },
+        { name: 'Brisé', text: 'Brise ton mur le plus usé (Mur Protection ou Mur Lumière) : l’effet change selon le mur brisé. Sans mur, rien ne se passe.' },
         { name: 'Écho', text: 'La première fois que la carte est jouée dans un combat, elle se joue deux fois.' },
         { name: 'Coût X', text: 'Dépense tous tes PA restants : les valeurs de la carte sont multipliées par le nombre de PA dépensés.' },
       ],

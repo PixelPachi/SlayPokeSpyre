@@ -182,6 +182,18 @@ export function computeDamage(base: number, attacker: Fighter, defender: Fighter
   };
 }
 
+/** Technicien : +3 aux dégâts, à la Protection, aux soins et aux statuts (et dans les effets de Brisé). */
+function technicien(effects: Effect[]): Effect[] {
+  return effects.map((e): Effect => {
+    switch (e.kind) {
+      case 'degats': case 'protection': case 'soin': return { ...e, amount: e.amount + 3 };
+      case 'statut': return { ...e, stacks: e.stacks + (e.stacks < 0 ? -3 : 3) };
+      case 'brise': return { ...e, protection: technicien(e.protection), lumiere: technicien(e.lumiere) };
+      default: return e;
+    }
+  });
+}
+
 /** Plaques d'Arceus ajoutées comme objets communs : +3 dégâts à leur type. */
 const PLATES: [string, PokeType][] = [['plaque-hydro', 'eau'], ['plaque-volt', 'electrik'], ['plaque-glace', 'glace'], ['plaque-terre', 'sol'], ['plaque-ciel', 'vol'], ['plaque-insecte', 'insecte'], ['plaque-roc', 'roche'], ['plaque-fantome', 'spectre'], ['plaque-draco', 'dragon'], ['plaque-ombre', 'tenebres'], ['plaque-pixie', 'fee']];
 
@@ -591,6 +603,8 @@ export class Combat {
     if (d.category === 'attaque' && d.pokeType === 'normal' && this.pixilate) return { ...d, pokeType: 'fee' };
     // Nectar et Venin : les cartes Fée apprises sont jouées par Posipi, les cartes Poison par Négapi
     if (this.nectar && !d.duoSide && d.character !== 'duo' && (d.pokeType === 'fee' || d.pokeType === 'poison')) return { ...d, duoSide: d.pokeType === 'fee' ? 'posipi' : 'negapi' };
+    // Technicien (M. Mime) : +3 à toutes les valeurs des cartes à 0 PA
+    if (this.player.character === 'mime' && d.cost === 0 && !d.xCost && d.category !== 'statut') return { ...d, effects: technicien(d.effects) };
     return d;
   }
 
@@ -665,6 +679,7 @@ export class Combat {
     // Court-Circuit : les cartes du partenaire K.O. sont injouables
     if (this.duo && d.duoSide && !this.duoSideAlive(d.duoSide)) return false;
     if (d.requires?.block && this.player.block < d.requires.block) return false;
+    if (d.requires?.mur && !this.player.statuses['mur-protection'] && !this.player.statuses['mur-lumiere']) return false;
     if (d.requires?.aura && this.player.aura < d.requires.aura) return false;
     if (d.requires?.notBoss && this.boss) return false;
     // Endormi : seules les cartes qui le permettent (Ronflement, Blabla Dodo) sont jouables
@@ -687,7 +702,7 @@ export class Combat {
           if (e.facade && this.hasBadStatus()) base *= 2;
           if (e.revanche && p.hpLostEnemyTurn > 0) base *= 2;
           if (e.parSoi) base += (p.statuses[e.parSoi] ?? 0) * (e.parSoiX ?? 1);
-          if (d.category === 'attaque') base += p.statuses.affutage ?? 0;
+          if (d.category === 'attaque') base += (p.statuses.affutage ?? 0) + (this.has('gants-blancs') && p.statuses['mur-protection'] ? 2 : 0);
           return base + (e.noAura || (this.crimson && !mult) ? 0 : p.aura * (mult ? mult.amount : 1));
         }
         case 'degats-aura':
@@ -1217,7 +1232,7 @@ export class Combat {
     // Abattage : la baisse d'Attaque ne durait que ce tour
     for (const w of this.weakened.splice(0)) { const e = this.enemy(w.uid); if (e && e.hp > 0) this.addStatus(e, e.uid, 'attaque', w.amount); }
     // Murs : un tour de moins après chaque tour ennemi
-    for (const s of ['mur-protection', 'mur-lumiere'] as const) { const v = this.player.statuses[s] ?? 0; if (v > 1) this.player.statuses[s] = v - 1; else delete this.player.statuses[s]; }
+    if (!this.player.powers['zone-magique']) for (const s of ['mur-protection', 'mur-lumiere'] as const) { const v = this.player.statuses[s] ?? 0; if (v > 1) this.player.statuses[s] = v - 1; else delete this.player.statuses[s]; }
     this.tickField();
     if ((this.phase as string) !== 'ennemi') return;
     this.startPlayerTurn();
@@ -1564,7 +1579,7 @@ export class Combat {
         if (eff.facade && this.hasBadStatus()) base *= 2;
         if (eff.revanche && p.hpLostEnemyTurn > 0) base *= 2;
         if (eff.parSoi) base += (p.statuses[eff.parSoi] ?? 0) * (eff.parSoiX ?? 1);
-        if (d.category === 'attaque') base += p.statuses.affutage ?? 0; // Charge (Draco-Charge)
+        if (d.category === 'attaque') base += (p.statuses.affutage ?? 0) + (this.has('gants-blancs') && p.statuses['mur-protection'] ? 2 : 0); // Charge, Gants Blancs
         let dealt = 0;
         let recoil = false;
         for (let i = 0; i < hits && this.phase === 'joueur'; i++) {
@@ -1615,7 +1630,7 @@ export class Combat {
         return;
       }
       case 'protection':
-        this.gainBlock(p, 'player', eff.amount + (p.statuses.defense ?? 0));
+        this.gainBlock(p, 'player', eff.amount + (p.statuses.defense ?? 0) + (d.category === 'technique' && this.has('gants-blancs') && p.statuses['mur-lumiere'] ? 2 : 0));
         return;
       case 'statut': {
         const list: [Fighter, Who][] =
@@ -1761,8 +1776,24 @@ export class Combat {
         return;
       }
       case 'etincelle': this.gainSpark(eff.amount); return;
+      case 'brise': {
+        // Brisé : le mur le plus usé (Protection en cas d'égalité) est brisé
+        const pr = p.statuses['mur-protection'] ?? 0;
+        const lu = p.statuses['mur-lumiere'] ?? 0;
+        if (!pr && !lu) return;
+        const which = pr && (!lu || pr <= lu) ? 'mur-protection' : 'mur-lumiere';
+        delete p.statuses[which];
+        this.achAdd('brise');
+        if (this.shinySkin && p.character === 'mime') this.gainSpark(2); // Rideau Scintillant
+        this.events.push({ type: 'player-move', name: `${which === 'mur-protection' ? 'Mur Protection' : 'Mur Lumière'} brisé !` });
+        if (p.powers.pantomime) { p.energy += p.powers.pantomime; this.draw(p.powers.pantomime); }
+        for (const sub of which === 'mur-protection' ? eff.protection : eff.lumiere) { if (this.phase !== 'joueur') break; this.resolve(sub, d, target && target.hp > 0 ? target : this.aliveEnemies()[0]); }
+        return;
+      }
       case 'mur': {
         const turns = this.has('lumargile') ? 7 : 5;
+        this.achPeak(eff.mur, turns);
+        if (this.shinySkin && p.character === 'mime') this.gainSpark(2); // Rideau Scintillant
         if ((p.statuses[eff.mur] ?? 0) < turns) { p.statuses[eff.mur] = turns; this.events.push({ type: 'status', target: 'player', status: eff.mur, stacks: turns }); }
         return;
       }

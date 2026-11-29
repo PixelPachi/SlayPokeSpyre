@@ -17,7 +17,7 @@ import { asset, esc } from './util';
 const ICON_FILES = import.meta.glob<string>('../assets/ui/icones/*.png', { eager: true, query: '?url', import: 'default' });
 const ICONS: Partial<Record<string, string>> = Object.fromEntries(Object.entries(ICON_FILES).map(([p, u]) => [p.split('/').pop()!.replace('.png', ''), u]));
 
-const ORDER: CharacterId[] = ['riolu', 'vipelierre', 'kangourex', 'caninos', 'mew', 'quelorior', 'duo'];
+const ORDER: CharacterId[] = ['riolu', 'vipelierre', 'kangourex', 'caninos', 'mew', 'quelorior', 'duo', 'mime'];
 const ILLUSTRATIONS: Partial<Record<CharacterId, string>> = {
   riolu: 'illustrations/riolu.webp',
   vipelierre: 'illustrations/vipelierre.webp',
@@ -26,6 +26,7 @@ const ILLUSTRATIONS: Partial<Record<CharacterId, string>> = {
   mew: 'illustrations/mew.webp',
   quelorior: 'illustrations/quelorior.webp',
   duo: 'illustrations/duo.webp',
+  mime: 'illustrations/mime.webp',
 };
 const UNLOCK_TEXT: Record<CharacterId, string> = {
   riolu: '',
@@ -35,6 +36,7 @@ const UNLOCK_TEXT: Record<CharacterId, string> = {
   mew: '???',
   quelorior: '???',
   duo: 'Gagner la Tour du Temps (apaiser Dialga Primal) avec Riolu, Vipélierre et Caninos',
+  mime: 'Poser un Mur Protection de 7 tours et un Mur Lumière de 7 tours',
 };
 
 export function renderSelect(root: HTMLElement, save: SaveData, onStart: (c: CharacterId) => void, onBack?: () => void): void {

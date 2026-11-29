@@ -23,6 +23,8 @@ export interface SaveData {
   history?: RunRecord[];
   /** Succès obtenus (date d'obtention). */
   achievements?: Record<string, number>;
+  /** Déblocage de M. Mime : murs de 7 tours déjà posés. */
+  walls7?: { protection?: boolean; lumiere?: boolean };
 }
 
 export interface RunRecord {
@@ -177,7 +179,7 @@ export const saveHooks: { encounter?: (list: { dex: number; shiny: boolean }[]) 
 /** Personnages jouables. `?tous` dans l'adresse les débloque tous (pour tester). */
 export function playableCharacters(s: SaveData): CharacterId[] {
   if (typeof location !== 'undefined' && new URLSearchParams(location.search).has('tous')) {
-    return ['riolu', 'vipelierre', 'kangourex', 'caninos', 'mew', 'quelorior', 'duo'];
+    return ['riolu', 'vipelierre', 'kangourex', 'caninos', 'mew', 'quelorior', 'duo', 'mime'];
   }
   return ['riolu', ...(s.characters ?? []).filter((c) => c !== 'riolu')];
 }
@@ -227,7 +229,7 @@ export function characterLevel(s: SaveData, c: CharacterId): number {
 export function characterUnlocks(s: SaveData, c: CharacterId): string[] {
   if (c !== 'mew') return unlockedCards(c, characterLevel(s, c));
   // Gène ancestral : Mew a ses cartes et celles que chaque personnage a débloquées
-  const all: CharacterId[] = ['riolu', 'vipelierre', 'kangourex', 'caninos', 'mew', 'quelorior', 'duo'];
+  const all: CharacterId[] = ['riolu', 'vipelierre', 'kangourex', 'caninos', 'mew', 'quelorior', 'duo', 'mime'];
   return all.flatMap((ch) => unlockedCards(ch, characterLevel(s, ch)));
 }
 

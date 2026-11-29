@@ -59,6 +59,15 @@ export const UNLOCKS: Partial<Record<CharacterId, Record<number, string[]>>> = {
     10: ['can-lance-soleil', 'can-malediction', 'can-vitesse-eternelle', 'can-brasier-eternel'],
   },
   quelorior: { 1: ['quel-atout'] },
+  mime: {
+    1: ['mime-choc-mental', 'mime-bluff', 'mime-bouclier', 'mime-brise-mur', 'mime-eclats-verre', 'mime-vibra-soin', 'mime-rune-protect', 'mime-choc-psy', 'mime-mimique'],
+    2: ['mime-encore', 'mime-copie'],
+    3: ['mime-voile-miroir', 'mime-reflet-magik'],
+    4: ['mime-psyko', 'mime-vague-psy'],
+    5: ['mime-grand-mur'],
+    6: ['mime-pantomime'],
+    7: ['mime-zone-magique'],
+  },
   duo: {
     1: ['duo-decharge-x', 'duo-rempart-x', 'duo-orage-x', 'duo-surtension-x', 'duo-champ-magnetique-x', 'duo-pole-x', 'duo-coup-main', 'duo-etincelle', 'duo-etincelle-relais', 'duo-vive-attaque', 'duo-cage-magnetique', 'duo-ecran-lumiere', 'duo-inversion-poles', 'duo-relais', 'duo-feinte', 'duo-entrave'],
     2: ['duo-rayon-signal', 'duo-torgnoles', 'duo-chargeur', 'duo-machoire-electrique', 'duo-tonnerre', 'duo-mur-lumiere'],

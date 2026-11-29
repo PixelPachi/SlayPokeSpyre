@@ -1,0 +1,64 @@
+// M. Mime : murs, Brisé, Technicien, Gants Blancs.
+import { expect, it } from 'vitest';
+import { Combat } from '../src/core/combat';
+import { CHARACTERS } from '../src/data/characters';
+
+const mk = (ids: string[], relics: string[] = []) => {
+  const deck = ids.map((defId, i) => ({ uid: i + 1, defId, upgraded: false }));
+  const c = new Combat({ character: 'mime', deck, enemies: ['kicklee'], seed: 'MIME', relics, hp: 200, maxHp: 200 } as never);
+  c.player.energy = 9;
+  const take = (id: string) => { const k = [...c.hand, ...c.drawPile].find((x) => x.defId === id && !c.discardPile.includes(x))!; if (!c.hand.includes(k)) c.hand.push(k); return k; };
+  return { c, take };
+};
+
+it('deck de départ valide', () => {
+  expect(CHARACTERS.mime.starterDeck).toHaveLength(10);
+});
+
+it('Technicien : +3 aux valeurs des cartes à 0 PA', () => {
+  const { c, take } = mk(['mime-bouclier', 'mime-bluff', 'abri', 'abri', 'abri', 'abri', 'abri', 'abri']);
+  const b = take('mime-bouclier');
+  expect(c.def(b).effects[0]).toMatchObject({ kind: 'protection', amount: 6 });
+  c.play(b.uid);
+  expect(c.player.block).toBe(6);
+  const e = c.enemies[0];
+  c.play(take('mime-bluff').uid, e.uid);
+  expect(e.statuses.peur).toBe(4);
+});
+
+it('cartes jouables seulement sous un mur', () => {
+  const { c, take } = mk(['mime-choc-psy', 'mime-protection', 'abri', 'abri', 'abri', 'abri', 'abri', 'abri']);
+  const k = take('mime-choc-psy');
+  expect(c.canPlay(k)).toBe(false);
+  c.play(take('mime-protection').uid);
+  expect(c.canPlay(k)).toBe(true);
+});
+
+it('Brisé : brise le mur le plus usé, effet selon le mur', () => {
+  const { c, take } = mk(['mime-brise-mur', 'mime-brise-mur', 'abri', 'abri', 'abri', 'abri', 'abri', 'abri']);
+  const e = c.enemies[0]; e.hp = e.maxHp = 500;
+  c.player.statuses['mur-protection'] = 2; c.player.statuses['mur-lumiere'] = 4;
+  let hp = e.hp; c.play(take('mime-brise-mur').uid, e.uid);
+  expect(c.player.statuses['mur-protection'] ?? 0).toBe(0);
+  expect(c.player.statuses['mur-lumiere']).toBe(4);
+  const withBreak = hp - e.hp;
+  const hand = c.hand.length;
+  hp = e.hp; c.play(take('mime-brise-mur').uid, e.uid);
+  expect(c.player.statuses['mur-lumiere'] ?? 0).toBe(0);
+  expect(withBreak).toBeGreaterThan(hp - e.hp); // Protection brisée : +8 dégâts
+  expect(c.hand.length).toBeGreaterThanOrEqual(hand - 1 + 2 - 1); // Mur Lumière brisé : pioche 2
+});
+
+it('Gants Blancs : +2 dégâts par coup sous Mur Protection, +2 Protection des Techniques sous Mur Lumière', () => {
+  const a = mk(['mime-torgnoles', 'abri', 'abri', 'abri', 'abri', 'abri', 'abri', 'abri'], ['gants-blancs']);
+  const e = a.c.enemies[0]; e.hp = e.maxHp = 500;
+  let hp = e.hp; a.c.play(a.take('mime-torgnoles').uid, e.uid); const plain = hp - e.hp;
+  a.c.player.statuses['mur-protection'] = 3;
+  hp = e.hp; const t2 = a.c.discardPile.find((x) => x.defId === 'mime-torgnoles')!; a.c.discardPile.splice(a.c.discardPile.indexOf(t2), 1); a.c.hand.push(t2);
+  a.c.play(t2.uid, e.uid);
+  expect((hp - e.hp) - plain).toBeGreaterThanOrEqual(4);
+  const b = mk(['abri', 'abri', 'abri', 'abri', 'abri', 'abri', 'abri', 'abri'], ['gants-blancs']);
+  b.c.player.statuses['mur-lumiere'] = 3;
+  b.c.play(b.c.hand[0].uid);
+  expect(b.c.player.block).toBe(7);
+});
