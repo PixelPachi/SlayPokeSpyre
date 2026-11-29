@@ -6,6 +6,7 @@ import type { PokeType } from '../core/types';
 const dmg = (amount: number, extra: Partial<Extract<Effect, { kind: 'degats' }>> = {}): Effect => ({ kind: 'degats', amount, ...extra });
 const st = (status: Extract<Effect, { kind: 'statut' }>['status'], stacks: number, on: 'cible' | 'soi' | 'tous' = 'cible'): Effect =>
   ({ kind: 'statut', status, stacks, on });
+const wall = (mur: 'mur-protection' | 'mur-lumiere'): Effect => ({ kind: 'mur', mur });
 const aura = (amount: number): Effect => ({ kind: 'aura', amount });
 const prot = (amount: number): Effect => ({ kind: 'protection', amount });
 const draw = (amount: number): Effect => ({ kind: 'pioche', amount });
@@ -29,7 +30,7 @@ export const RIOLU_CARDS: CardDef[] = [
   // ——— Communes ———
   c('garde-aura', 'Garde Aura', 'combat', 'technique', 'commune', 1, 'soi', [prot(5), eff('protection-aura', { per: 3 })], { effects: [prot(7), eff('protection-aura', { per: 2 })] }),
   c('garde-large', 'Garde Large', 'normal', 'technique', 'commune', 1, 'soi', [prot(6), aura(2)], { effects: [prot(9), aura(3)] }),
-  c('protection', 'Protection', 'normal', 'technique', 'peu-commune', 1, 'soi', [prot(9), draw(1)], { effects: [prot(12), draw(1)] }),
+  c('protection', 'Protection', 'normal', 'technique', 'peu-commune', 1, 'soi', [wall('mur-protection'), draw(1)], { effects: [wall('mur-protection'), draw(2)] }),
   c('bouclier-royal', 'Bouclier Royal', 'acier', 'technique', 'rare', 2, 'soi', [prot(13), st('attaque', -1, 'tous')], { effects: [prot(17), st('attaque', -1, 'tous')] }),
   c('mach-punch', 'Mach Punch', 'combat', 'attaque', 'commune', 0, 'ennemi', [dmg(3), draw(1)], { effects: [dmg(5), draw(1)] }),
   c('vive-attaque', 'Vive-Attaque', 'normal', 'attaque', 'commune', 0, 'ennemi', [dmg(6)], { effects: [dmg(6), draw(1)] }),

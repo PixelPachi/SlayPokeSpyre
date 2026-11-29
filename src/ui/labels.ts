@@ -36,6 +36,8 @@ export const STATUS_INFO: Record<StatusId, { label: string; color: string; text:
   rage: { label: 'Rage', color: '#e5484d', text: (n) => `${n} Rage. Kangourex en gagne 1 chaque fois qu’il perd des PV ; les cartes de Rage s’en servent.` },
   ligote: { label: 'Ligoté', color: '#c49a6c', text: (n) => `Perd ${6 * n} PV au début du tour (6 par cumul). Chaque cumul disparaît au bout de 3 tours.` },
   epine: { label: 'Épine', color: '#7fbf5a', text: (n) => `Chaque coup reçu d’un ennemi lui inflige ${n} dégât${n > 1 ? 's' : ''}. Dure tout le combat.` },
+  'mur-protection': { label: 'Protection', color: '#ffb36b', text: (n) => `Mur Protection : les dégâts que tu subis sont divisés par deux. Encore ${n} tour${n > 1 ? 's' : ''}.` },
+  'mur-lumiere': { label: 'Mur Lumière', color: '#ffe98a', text: (n) => `Mur Lumière : les dégâts que tu subis sont divisés par deux. Encore ${n} tour${n > 1 ? 's' : ''}.` },
   affutage: { label: 'Charge', color: '#9d7bff', text: (n) => `Ta prochaine attaque inflige <b>${n}</b> dégâts de plus à chaque coup.` },
   etincelle: { label: 'Étincelles', color: '#ffe066', text: (n) => `${n}/5 — à 5 Étincelles, ta prochaine carte devient <b>chromatique</b> : ses dégâts, sa Protection, sa pioche, ses soins et ses statuts sont doublés.` },
   elan: { label: 'Élan', color: '#ffb84d', text: (n) => `Au début de ton prochain tour, gagne ${n} Protection. L’Élan est ensuite divisé par deux à la fin de ton tour.` },
@@ -169,6 +171,7 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
       case 'pouvoir': parts.push(POWER_INFO[e.power].text(e.amount)); break;
       case 'declenche-poison': parts.push('Le <b>Poison</b> de chaque ennemi agit tout de suite (sans diminuer).'); break;
       case 'purge': parts.push('Retire tous tes statuts négatifs.'); break;
+      case 'mur': parts.push(`Active ${e.mur === 'mur-lumiere' ? '<b>Mur Lumière</b>' : 'le mur <b>Protection</b>'} pendant 5 tours : les dégâts subis sont divisés par deux.`); break;
       case 'ameliore-main': parts.push('Améliore les cartes de ta main pour ce combat.'); break;
       case 'etincelle': parts.push(`Gagne <b>${e.amount}</b> Étincelle${e.amount > 1 ? 's' : ''}.`); break;
       case 'chroma-main': parts.push(`${e.siChroma ? 'Si cette carte est chromatique, ' : ''}${e.count > 1 ? `${e.count} cartes au hasard de ta main deviennent` : `${e.siChroma ? 'une' : 'Une'} carte au hasard de ta main devient`} <b>chromatique${e.count > 1 ? 's' : ''}</b>.`); break;

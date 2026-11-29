@@ -2,7 +2,7 @@
 // Identité : Vampigraine et statuts, soins et drain, et Contestation (ses baisses de stats deviennent des hausses :
 // les cartes « Attaque −2 (soi) » lui donnent donc Attaque +2).
 import type { CardDef } from '../core/model';
-import { cardMaker, dmg, draw, heal, hpLoss, multi, pa, power, prot, smult, st } from './card-kit';
+import { wall, cardMaker, dmg, draw, heal, hpLoss, multi, pa, power, prot, smult, st } from './card-kit';
 
 const c = cardMaker('vipelierre', 'vip');
 
@@ -50,8 +50,8 @@ export const VIPELIERRE_CARDS: CardDef[] = [
   c('danse-lames', 'Danse Lames', 'normal', 'technique', 'peu-commune', 1, 'soi', [st('attaque', -2, 'soi')], { cost: 0 }, ['epuisee']),
   c('belier', 'Bélier', 'normal', 'attaque', 'peu-commune', 1, 'ennemi', [dmg(0, { parProtection: true }), hpLoss(3)], { effects: [dmg(4, { parProtection: true }), hpLoss(3)] }),
   c('damocles', 'Damoclès', 'normal', 'attaque', 'peu-commune', 2, 'ennemi', [dmg(20), hpLoss(5)], { effects: [dmg(26), hpLoss(5)] }),
-  c('mur-lumiere', 'Mur Lumière', 'psy', 'talent', 'peu-commune', 2, 'soi', [power('racines', 3)], { effects: [power('racines', 4)] }),
-  c('protection', 'Protection', 'normal', 'technique', 'peu-commune', 2, 'soi', [prot(13)], { effects: [prot(17)] }),
+  c('mur-lumiere', 'Mur Lumière', 'psy', 'talent', 'peu-commune', 2, 'soi', [wall('mur-lumiere'), power('racines', 3)], { effects: [wall('mur-lumiere'), power('racines', 4)] }),
+  c('protection', 'Protection', 'normal', 'technique', 'peu-commune', 2, 'soi', [wall('mur-protection')], { cost: 1 }),
   c('repos', 'Repos', 'psy', 'technique', 'peu-commune', 2, 'soi', [{ kind: 'repos', turns: 3 }], { cost: 1 }, ['epuisee']),
   c('clonage', 'Clonage', 'normal', 'technique', 'peu-commune', 1, 'soi', [hpLoss(5), { kind: 'clone', amount: 15 }], { effects: [hpLoss(4), { kind: 'clone', amount: 18 }] }),
   c('colere', 'Colère', 'dragon', 'attaque', 'peu-commune', 2, 'aleatoire', [multi(7, 3), st('confusion', 2, 'soi')], { effects: [multi(7, 4), st('confusion', 2, 'soi')] }),

@@ -124,7 +124,7 @@ export const NEUTRAL_CARDS: CardDef[] = [
   n('aromabrume', 'Aromabrume', 'fee', 'technique', 'peu-commune', 1, 'soi', [prot(6), { kind: 'ameliore-main' }], { effects: [prot(9), { kind: 'ameliore-main' }] }),
   n('draco-charge', 'Draco-Charge', 'dragon', 'attaque', 'commune', 1, 'ennemi', [dmg(7), st('affutage', 5, 'soi')], { effects: [dmg(10), st('affutage', 5, 'soi')] }),
   // ——— Talents neutres ———
-  n('voile-aurore', 'Voile Aurore', 'glace', 'talent', 'peu-commune', 1, 'soi', [{ kind: 'meteo', id: 'grele', turns: 5 }, pow('voile-aurore', 4)], { effects: [{ kind: 'meteo', id: 'grele', turns: 5 }, pow('voile-aurore', 6)] }),
+  n('voile-aurore', 'Voile Aurore', 'glace', 'talent', 'rare', 2, 'soi', [{ kind: 'meteo', id: 'grele', turns: 5 }, { kind: 'mur', mur: 'mur-lumiere' }, pow('voile-aurore', 4)], { effects: [{ kind: 'meteo', id: 'grele', turns: 5 }, { kind: 'mur', mur: 'mur-lumiere' }, pow('voile-aurore', 6)] }),
   n('aqua-anneau', 'Anneau Hydro', 'eau', 'talent', 'peu-commune', 1, 'soi', [pow('aqua-anneau', 2)], { effects: [pow('aqua-anneau', 3)] }),
   n('piege-de-roc', 'Piège de Roc', 'roche', 'talent', 'peu-commune', 1, 'soi', [pow('piege-de-roc', 3)], { effects: [pow('piege-de-roc', 4)] }),
   n('pics-toxik', 'Pics Toxik', 'poison', 'talent', 'peu-commune', 1, 'soi', [pow('pics-toxik', 1)], { effects: [pow('pics-toxik', 2)] }),

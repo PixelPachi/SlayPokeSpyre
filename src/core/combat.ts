@@ -175,6 +175,7 @@ export function computeDamage(base: number, attacker: Fighter, defender: Fighter
   if ((attacker.statuses.paralysie ?? 0) > 0 && !('character' in attacker)) dmg *= 0.75; // le joueur paralysé perd 1 PA à la place
   if ((attacker.statuses.brulure ?? 0) > 0) dmg *= 0.75;
   if ((defender.statuses.peur ?? 0) > 0) dmg *= 1.5;
+  if ((defender.statuses['mur-protection'] ?? 0) > 0 || (defender.statuses['mur-lumiere'] ?? 0) > 0) dmg *= 0.5; // murs (ne se cumulent pas)
   return {
     amount: base > 0 ? Math.max(1, Math.floor(dmg + 1e-9)) : Math.floor(dmg + 1e-9), // au moins 1 dégât
     effectiveness: effectivenessOf(mult, hasImmunity(type, defender.types)),
@@ -1215,6 +1216,8 @@ export class Combat {
     this.babyTaunt = false;
     // Abattage : la baisse d'Attaque ne durait que ce tour
     for (const w of this.weakened.splice(0)) { const e = this.enemy(w.uid); if (e && e.hp > 0) this.addStatus(e, e.uid, 'attaque', w.amount); }
+    // Murs : un tour de moins après chaque tour ennemi
+    for (const s of ['mur-protection', 'mur-lumiere'] as const) { const v = this.player.statuses[s] ?? 0; if (v > 1) this.player.statuses[s] = v - 1; else delete this.player.statuses[s]; }
     this.tickField();
     if ((this.phase as string) !== 'ennemi') return;
     this.startPlayerTurn();
@@ -1335,7 +1338,7 @@ export class Combat {
     if (this.has('corail') && this.player.familiar && this.player.familiar.hp > 0) this.player.familiar.block += 3;
     this.babyHits = 0;
     // Lumargile : la Protection n'est que divisée par deux au lieu de disparaître
-    this.player.block = this.has('lumargile') ? Math.floor(this.player.block / 2) : 0;
+    this.player.block = 0;
     if (this.elanBlock > 0) { const n = this.elanBlock; this.elanBlock = 0; this.gainBlock(this.player, 'player', n); }
     // Évoluroc : tant que le Pokémon n'a pas évolué, 3 Protection à chaque tour
     const chDef = CHARACTERS[this.player.character];
@@ -1758,6 +1761,11 @@ export class Combat {
         return;
       }
       case 'etincelle': this.gainSpark(eff.amount); return;
+      case 'mur': {
+        const turns = this.has('lumargile') ? 7 : 5;
+        if ((p.statuses[eff.mur] ?? 0) < turns) { p.statuses[eff.mur] = turns; this.events.push({ type: 'status', target: 'player', status: eff.mur, stacks: turns }); }
+        return;
+      }
       case 'ameliore-main': {
         // Copies améliorées (les cartes du deck de la run ne changent pas)
         let n = 0;

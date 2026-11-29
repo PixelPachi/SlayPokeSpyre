@@ -1,7 +1,7 @@
 // Cartes de Mew : capacités que Mew apprend (niveau, CT, tuteurs). Mew a aussi accès aux cartes de tous les personnages.
 // Identité : Psy, copie et cartes ajoutées au hasard (Gène ancestral), pioche.
 import type { CardDef } from '../core/model';
-import { addCards, breakBlock, cardMaker, dmg, draw, hpLoss, pa, power, prot, st } from './card-kit';
+import { wall, addCards, breakBlock, cardMaker, dmg, draw, hpLoss, pa, power, prot, st } from './card-kit';
 
 const c = cardMaker('mew', 'mew');
 
@@ -18,7 +18,7 @@ export const MEW_CARDS: CardDef[] = [
   c('relais', 'Relais', 'normal', 'technique', 'commune', 1, 'soi', [prot(5), draw(1)], { effects: [prot(7), draw(1)] }),
   c('bouclier', 'Bouclier', 'psy', 'technique', 'commune', 1, 'soi', [st('defense', 1, 'soi'), prot(4)], { effects: [st('defense', 1, 'soi'), prot(7)] }),
   c('amnesie', 'Amnésie', 'psy', 'technique', 'commune', 1, 'soi', [prot(8)], { effects: [prot(11)] }),
-  c('protection', 'Protection', 'psy', 'technique', 'commune', 2, 'soi', [prot(13)], { effects: [prot(17)] }),
+  c('protection', 'Protection', 'psy', 'technique', 'commune', 2, 'soi', [wall('mur-protection')], { cost: 1 }),
   c('meteores', 'Météores', 'normal', 'attaque', 'commune', 1, 'tous', [dmg(4)], { effects: [dmg(6)] }),
   c('choc-psy', 'Choc Psy', 'psy', 'attaque', 'commune', 1, 'ennemi', [breakBlock, dmg(6)], { effects: [breakBlock, dmg(9)] }),
   c('vibraqua', 'Vibraqua', 'eau', 'attaque', 'commune', 1, 'ennemi', [dmg(6), st('confusion', 1)], { effects: [dmg(9), st('confusion', 1)] }),
@@ -46,7 +46,7 @@ export const MEW_CARDS: CardDef[] = [
   c('psyko', 'Psyko', 'psy', 'attaque', 'peu-commune', 2, 'ennemi', [dmg(13), st('defense', -1)], { effects: [dmg(17), st('defense', -1)] }),
   c('ultimapoing', 'Ultimapoing', 'normal', 'attaque', 'peu-commune', 2, 'ennemi', [dmg(15)], { effects: [dmg(20)] }),
   c('moi-d-abord', "Moi d'Abord", 'normal', 'attaque', 'peu-commune', 0, 'ennemi', [dmg(5), addCards(1)], { effects: [dmg(8), addCards(1)] }, ['epuisee']),
-  c('mur-lumiere', 'Mur Lumière', 'psy', 'technique', 'peu-commune', 2, 'soi', [prot(10), draw(1)], { effects: [prot(14), draw(1)] }),
+  c('mur-lumiere', 'Mur Lumière', 'psy', 'technique', 'peu-commune', 2, 'soi', [wall('mur-lumiere'), draw(1)], { effects: [wall('mur-lumiere'), draw(2)] }),
   c('hate', 'Hâte', 'psy', 'technique', 'peu-commune', 0, 'soi', [pa(1), draw(1)], { effects: [pa(1), draw(2)] }, ['epuisee']),
   c('repos', 'Repos', 'psy', 'technique', 'peu-commune', 2, 'soi', [{ kind: 'repos', turns: 3 }], { cost: 1 }, ['epuisee']),
   c('clonage', 'Clonage', 'normal', 'technique', 'peu-commune', 1, 'soi', [hpLoss(5), { kind: 'clone', amount: 15 }], { effects: [hpLoss(4), { kind: 'clone', amount: 18 }] }),

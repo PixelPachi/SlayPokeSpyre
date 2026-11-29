@@ -229,7 +229,7 @@ const RELICS: RelicDef[] = [
   { id: 'spray-gorge', name: 'Spray Gorge', sprite: 'throat-spray', rarity: 'peu-commun', owner: 'commun',
     text: 'Quand tu joues ta 3e Technique d’un tour, gagne 1 PA (une fois par tour).' },
   { id: 'lumargile', name: 'Lumargile', sprite: 'light-clay', rarity: 'rare', owner: 'commun',
-    text: 'Au début de ton tour, ta Protection est divisée par deux au lieu de disparaître.' },
+    text: 'Tes murs (Protection, Mur Lumière) durent 7 tours au lieu de 5.' },
   // Objets communs (novembre)
   { id: 'bracelet-macho', name: 'Bracelet Macho', sprite: 'bracelet-macho', rarity: 'commun', owner: 'commun',
     text: 'Commence chaque combat avec Attaque +2, mais Défense −1.' },

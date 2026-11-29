@@ -4,7 +4,7 @@
 // PLUS : chaque carte Posipi donne +2 dégâts à la prochaine carte Négapi.
 // MOINS : chaque carte Négapi donne +2 Protection et −1 PA à la prochaine carte Posipi à 2 PA ou plus.
 import type { CardDef, DuoSide } from '../core/model';
-import { breakBlock, cardMaker, dmg, draw, heal, multi, pa, power, prot, st } from './card-kit';
+import { wall, breakBlock, cardMaker, dmg, draw, heal, multi, pa, power, prot, st } from './card-kit';
 import type { CardMaker } from './card-kit';
 
 const c = cardMaker('duo', 'duo');
@@ -52,7 +52,7 @@ export const DUO_CARDS: CardDef[] = [
   { ...N('onde-folie', 'Onde Moins', 'spectre', 'technique', 'commune', 1, 'ennemi', [st('confusion', 2), prot(3)], { effects: [st('confusion', 3), prot(4)] }), artName: 'Onde Folie' },
   N('entrave', 'Entrave', 'normal', 'technique', 'commune', 1, 'ennemi', [st('attaque', -2), prot(3)], { effects: [st('attaque', -2), prot(6)] }),
   // ——— Négapi : peu communes ———
-  N('mur-lumiere', 'Mur Lumière', 'psy', 'technique', 'peu-commune', 2, 'soi', [prot(13)], { effects: [prot(17)] }),
+  N('mur-lumiere', 'Mur Lumière', 'psy', 'technique', 'peu-commune', 2, 'soi', [wall('mur-lumiere')], { cost: 1 }),
   N('armure', 'Armure', 'normal', 'technique', 'peu-commune', 1, 'soi', [prot(5), st('defense', 1, 'soi')], { effects: [prot(7), st('defense', 1, 'soi')] }),
   { ...N('gyroballe', 'Gyro-Moins', 'acier', 'attaque', 'peu-commune', 2, 'ennemi', [dmg(4, { parProtection: true })], { effects: [dmg(8, { parProtection: true })] }), artName: 'Gyroballe' },
   N('recharge', 'Recharge', 'electrik', 'technique', 'peu-commune', 0, 'soi', [prot(3), pa(1)], { effects: [prot(5), pa(1)] }, ['epuisee']),

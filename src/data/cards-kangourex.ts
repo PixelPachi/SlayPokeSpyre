@@ -5,7 +5,7 @@
 // que Frénésie, Colère, Avalanche, Trépignement, Mâchouille, Dégommage et Rancune exploitent.
 import type { CardDef } from '../core/model';
 import {
-  bebeAtk, invoc, bebePow, bebeProt, breakBlock, cardMaker, dmg, draw, hpLoss, multi, pa, power, prot, st,
+  wall, bebeAtk, invoc, bebePow, bebeProt, breakBlock, cardMaker, dmg, draw, hpLoss, multi, pa, power, prot, st,
 } from './card-kit';
 
 const c = cardMaker('kangourex', 'kan');
@@ -22,7 +22,7 @@ export const KANGOUREX_CARDS: CardDef[] = [
   // ——— Communes (28) ———
   c('garde-large', 'Garde Large', 'normal', 'technique', 'commune', 1, 'soi', [prot(5), invoc(4)], { effects: [prot(7), invoc(6)] }),
   c('boul-armure', "Boul'Armure", 'normal', 'technique', 'commune', 0, 'soi', [prot(4), st('rage', 1, 'soi')], { effects: [prot(6), st('rage', 1, 'soi')] }),
-  c('protection', 'Protection', 'normal', 'technique', 'peu-commune', 1, 'soi', [prot(8), invoc(3)], { effects: [prot(11), invoc(4)] }),
+  c('protection', 'Protection', 'normal', 'technique', 'peu-commune', 1, 'soi', [wall('mur-protection'), invoc(3)], { effects: [wall('mur-protection'), invoc(4)] }),
   c('mur-de-fer', 'Mur de Fer', 'acier', 'technique', 'peu-commune', 2, 'soi', [prot(12), st('defense', 1, 'soi')], { effects: [prot(16), st('defense', 1, 'soi')] }),
   c('mimi-queue', 'Mimi-Queue', 'normal', 'technique', 'commune', 0, 'tous', [st('defense', -1, 'tous'), bebeAtk()], { effects: [st('defense', -2, 'tous'), bebeAtk()] }),
   c('rugissement', 'Rugissement', 'normal', 'technique', 'commune', 1, 'tous', [st('attaque', -1, 'tous'), invoc(3)], { effects: [st('attaque', -1, 'tous'), invoc(5)] }),

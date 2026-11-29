@@ -37,14 +37,13 @@ describe('nouveaux objets tenus', () => {
     expect(c.player.statuses.paralysie ?? 0).toBe(0);
     expect(c.player.statuses.brulure ?? 0).toBe(0);
   });
-  it('Lumargile : la Protection est divisée par deux au tour suivant', () => {
+  it('Lumargile : les murs durent 7 tours au lieu de 5', () => {
     const c = start('riolu', ['lumargile'], ['chenipan']);
-    c.player.block = 20;
-    endTurn(c);
-    expect(c.player.block).toBeGreaterThanOrEqual(10 - 10); // l'ennemi a pu taper dedans
-    const d = start('riolu', ['lumargile'], ['chenipan']);
-    d.player.block = 20; (d as unknown as { startPlayerTurn: () => void }).startPlayerTurn();
-    expect(d.player.block).toBe(10);
+    (c as unknown as { resolve: (e: unknown, d: unknown, t: unknown) => void }).resolve({ kind: 'mur', mur: 'mur-protection' }, {}, undefined);
+    expect(c.player.statuses['mur-protection']).toBe(7);
+    const d = start('riolu', [], ['chenipan']);
+    (d as unknown as { resolve: (e: unknown, d: unknown, t: unknown) => void }).resolve({ kind: 'mur', mur: 'mur-lumiere' }, {}, undefined);
+    expect(d.player.statuses['mur-lumiere']).toBe(5);
   });
   it('Herbe Pouvoir : une seule capacité à 2 PA gratuite par combat', () => {
     const c = start('kangourex', ['herbe-pouvoir'], ['onix']);

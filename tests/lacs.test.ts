@@ -116,3 +116,20 @@ it('Draco-Charge : +5 par coup sur la prochaine attaque seulement', () => {
   hp = e.hp; c.play(take('can-double-pied').uid, e.uid); const normal = hp - e.hp;
   expect(boosted - normal).toBe(10);
 });
+
+it('les murs divisent les dégâts subis par deux, sans se cumuler, et s’usent après chaque tour ennemi', async () => {
+  const { computeDamage } = await import('../src/core/combat');
+  const att = { statuses: {}, types: ['normal'] } as never;
+  const def = (s: Record<string, number>) => ({ statuses: s, types: ['combat'] }) as never;
+  const base = computeDamage(20, att, def({}), 'eau').amount;
+  expect(computeDamage(20, att, def({ 'mur-protection': 3 }), 'eau').amount).toBe(Math.floor(base / 2));
+  expect(computeDamage(20, att, def({ 'mur-protection': 3, 'mur-lumiere': 2 }), 'eau').amount).toBe(Math.floor(base / 2));
+  const d = ['protection', 'abri', 'abri', 'abri', 'abri', 'abri', 'abri', 'abri'].map((defId, i) => ({ uid: i + 1, defId, upgraded: false }));
+  const c = new Combat({ character: 'riolu', deck: d, enemies: ['rattata'], seed: 'MUR', relics: [], hp: 200, maxHp: 200 } as never);
+  const k = [...c.hand, ...c.drawPile].find((x) => x.defId === 'protection')!; if (!c.hand.includes(k)) c.hand.push(k);
+  c.play(k.uid);
+  expect(c.player.statuses['mur-protection']).toBe(5);
+  expect(c.player.block).toBe(0);
+  c.endPlayerTurn(); for (const e of c.enemies) c.enemyAct(e.uid); c.endEnemyTurn();
+  expect(c.player.statuses['mur-protection']).toBe(4);
+});

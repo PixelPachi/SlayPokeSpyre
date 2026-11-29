@@ -6,6 +6,8 @@ export type CharacterId = 'riolu' | 'vipelierre' | 'kangourex' | 'caninos' | 'me
 export type DuoSide = 'posipi' | 'negapi';
 
 export type StatusId =
+  | 'mur-protection' // mur Protection : dégâts subis divisés par deux (X tours)
+  | 'mur-lumiere' // mur Lumière : dégâts subis divisés par deux (X tours)
   | 'affutage' // Draco-Charge : la prochaine attaque inflige +X dégâts par coup
   | 'etincelle' // skin chromatique : à 5, la prochaine carte est chromatique (valeurs doublées)
   | 'brulure' // perd X PV en début de tour, inflige 25 % de dégâts en moins, -1 par tour
@@ -104,6 +106,7 @@ export type Effect =
   | { kind: 'declenche-poison' } // le Poison de chaque ennemi agit tout de suite
   | { kind: 'etincelle'; amount: number } // gagne des Étincelles (skin chromatique)
   | { kind: 'chroma-main'; count: number; siChroma?: boolean } // des cartes au hasard de la main deviennent chromatiques
+  | { kind: 'mur'; mur: 'mur-protection' | 'mur-lumiere' } // active un mur pendant 5 tours (7 avec Lumargile)
   | { kind: 'ameliore-main' } // les cartes en main sont améliorées pour ce combat
   | { kind: 'purge' } // le lanceur perd tous ses statuts négatifs
   | { kind: 'perd-statut'; status: StatusId } // le lanceur perd tout ce statut (consomme la Rage / l'Élan)
