@@ -24,7 +24,7 @@ export function lacsEvent(run: Run): GameEvent {
   return {
     id: 'lacs',
     title: `Les gardiens des lacs — ${g.name}`,
-    image: `illustrations/evenements/lacs-${id}.webp`,
+    image: 'illustrations/evenements/lacs.webp',
     text: `Au pied du dernier étage, trois lueurs flottent au-dessus d’un lac immobile : Créhelf, Créfollet et Créfadet. ${g.say}`,
     choices: [
       {
