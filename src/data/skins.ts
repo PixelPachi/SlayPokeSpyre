@@ -153,9 +153,11 @@ export function skinDef(c: CharacterId, skin?: string): SkinDef | undefined {
   return skin ? SKINS[c]?.find((k) => k.id === skin) : undefined;
 }
 
-/** Types d'un Pokémon primordial : Acier devient Dragon, sinon Dragon s'ajoute. */
+/** Types d'un Pokémon primordial (jamais plus de 2) : Acier devient Dragon ; un Pokémon à deux types
+ *  garde son second type (M. Mime Psy/Fée → Fée/Dragon) ; sinon Dragon s'ajoute. */
 export function primordialTypes(types: PokeType[]): PokeType[] {
-  if (types.includes('dragon')) return [...types];
-  if (types.includes('acier')) return ['dragon', ...types.filter((t) => t !== 'acier')];
+  if (types.includes('dragon')) return types.slice(0, 2);
+  if (types.includes('acier')) return (['dragon', ...types.filter((t) => t !== 'acier')] as PokeType[]).slice(0, 2);
+  if (types.length >= 2) return [types[types.length - 1], 'dragon'];
   return [...types, 'dragon'];
 }

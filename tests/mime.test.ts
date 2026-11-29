@@ -98,3 +98,25 @@ it('nouveaux objets de gardien : Ralentiqueue, Encens Plein', () => {
   expect(b.c.hand.length).toBeGreaterThan(0);
   expect(b.c.canPlay(b.c.hand[0])).toBe(false);
 });
+
+it('Primordial : jamais 3 types, M. Mime devient Fée/Dragon ; cartes primordiales proposées seulement avec le skin', async () => {
+  const { primordialTypes } = await import('../src/data/skins');
+  expect(primordialTypes(['psy', 'fee'])).toEqual(['fee', 'dragon']);
+  expect(primordialTypes(['combat', 'acier'])).toEqual(['dragon', 'combat']);
+  expect(primordialTypes(['feu'])).toEqual(['feu', 'dragon']);
+  const { Run } = await import('../src/core/run');
+  const a = new Run('PRIM', 'riolu'); a.applySkin('primordial');
+  const b = new Run('PRIM', 'riolu');
+  const seen = (r: InstanceType<typeof Run>) => { const s = new Set<string>(); for (let i = 0; i < 200; i++) for (const id of r.cardChoices('combat')) s.add(id); return [...s]; };
+  expect(seen(a).some((id) => id.startsWith('prim-'))).toBe(true);
+  expect(seen(b).some((id) => id.startsWith('prim-'))).toBe(false);
+});
+
+it('Cristal Adamant et Cœur du Temps', () => {
+  const { c, take } = mk(['prim-cristal-adamant', 'prim-draco-rage', 'prim-coeur-du-temps', 'abri', 'abri', 'abri', 'abri', 'abri']);
+  const e = c.enemies[0]; e.hp = e.maxHp = 500;
+  c.play(take('prim-cristal-adamant').uid);
+  expect(c.previewCardDamage(take('prim-draco-rage'), e.uid)).toBeGreaterThanOrEqual(10);
+  c.play(take('prim-coeur-du-temps').uid);
+  expect(c.player.powers['coeur-du-temps']).toBe(2);
+});

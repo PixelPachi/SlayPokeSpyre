@@ -705,7 +705,7 @@ export class Combat {
           if (e.facade && this.hasBadStatus()) base *= 2;
           if (e.revanche && p.hpLostEnemyTurn > 0) base *= 2;
           if (e.parSoi) base += (p.statuses[e.parSoi] ?? 0) * (e.parSoiX ?? 1);
-          if (d.category === 'attaque') base += (p.statuses.affutage ?? 0) + (this.has('gants-blancs') && p.statuses['mur-protection'] ? 2 : 0);
+          if (d.category === 'attaque') base += (p.statuses.affutage ?? 0) + (this.has('gants-blancs') && p.statuses['mur-protection'] ? 2 : 0) + ((d.pokeType === 'dragon' || d.pokeType === 'acier') ? p.powers['cristal-adamant'] ?? 0 : 0);
           return base + (e.noAura || (this.crimson && !mult) ? 0 : p.aura * (mult ? mult.amount : 1));
         }
         case 'degats-aura':
@@ -1370,6 +1370,7 @@ export class Combat {
     const fam0 = this.player.familiar;
     if (this.has('encens-doux') && fam0 && fam0.hp > 0 && fam0.hp < fam0.maxHp) { fam0.hp = Math.min(fam0.maxHp, fam0.hp + 2); this.relicFired('encens-doux'); }
     this.player.energy = this.player.maxEnergy;
+    if (this.player.powers['coeur-du-temps'] && this.turn % 3 === 0) { this.player.energy += this.player.powers['coeur-du-temps']; this.events.push({ type: 'player-move', name: `Cœur du Temps : +${this.player.powers['coeur-du-temps']} PA` }); }
     if (this.turn === 1 && this.has('ralentiqueue')) this.relicFired('ralentiqueue', () => { this.player.energy = 1; }); // Ralentiqueue
     // Glace Éternelle : les PA gardés du tour précédent
     if (this.savedEnergy > 0 && this.has('glace-eternelle')) { this.player.energy += this.savedEnergy; this.relicFired('glace-eternelle'); }
@@ -1588,7 +1589,7 @@ export class Combat {
         if (eff.facade && this.hasBadStatus()) base *= 2;
         if (eff.revanche && p.hpLostEnemyTurn > 0) base *= 2;
         if (eff.parSoi) base += (p.statuses[eff.parSoi] ?? 0) * (eff.parSoiX ?? 1);
-        if (d.category === 'attaque') base += (p.statuses.affutage ?? 0) + (this.has('gants-blancs') && p.statuses['mur-protection'] ? 2 : 0); // Charge, Gants Blancs
+        if (d.category === 'attaque') base += (p.statuses.affutage ?? 0) + (this.has('gants-blancs') && p.statuses['mur-protection'] ? 2 : 0) + ((d.pokeType === 'dragon' || d.pokeType === 'acier') ? p.powers['cristal-adamant'] ?? 0 : 0); // Charge, Gants Blancs, Cristal Adamant
         let dealt = 0;
         let recoil = false;
         for (let i = 0; i < hits && this.phase === 'joueur'; i++) {

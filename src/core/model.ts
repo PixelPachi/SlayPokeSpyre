@@ -49,6 +49,7 @@ export type PowerId =
   | 'voile-aurore' | 'aqua-anneau' | 'piege-de-roc' | 'pics-toxik' | 'lumi-queue' | 'aiguisage' // talents neutres
   | 'feu-enfer' // Caninos
   | 'pantomime' | 'zone-magique' // M. Mime
+  | 'cristal-adamant' | 'coeur-du-temps' // skins Primordial
   | 'souvenir' | 'telekinesie'; // Mew
 
 export type Effect =

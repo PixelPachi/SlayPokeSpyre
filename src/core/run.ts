@@ -536,7 +536,8 @@ export class Run {
     }
     if (kind !== 'boutique' && this.relics.includes('cle-de-voute')) count = Math.min(count, 1); // Clé de Voûte
     // Skin Chromatique : les cartes chromatiques communes à tous les Pokémon
-    if (this.skin === 'shiny') own = [...own, ...allCards().filter((c) => c.skin === 'shiny' && c.character === 'normal')];
+    // Skins Chromatique et Primordial : leurs cartes communes à tous les Pokémon
+    if (this.skin) own = [...own, ...allCards().filter((c) => c.skin === this.skin && c.character === 'normal')];
     const out: string[] = [];
     for (let i = 0; i < count * 10 && out.length < count; i++) {
       const rarity = this.rollRarity(kind);
@@ -566,7 +567,7 @@ export class Run {
   }
 
   neutralChoices(count: number): string[] {
-    const pool = this.offerable([...neutralPool(), ...(this.skin === 'shiny' ? allCards().filter((c) => c.skin === 'shiny' && c.character === 'normal') : [])]);
+    const pool = this.offerable([...neutralPool(), ...(this.skin ? allCards().filter((c) => c.skin === this.skin && c.character === 'normal') : [])]);
     const out: string[] = [];
     for (let i = 0; i < count * 10 && out.length < count; i++) {
       const rarity = this.rollRarity('boutique');
