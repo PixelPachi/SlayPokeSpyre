@@ -101,6 +101,7 @@ export const RELIC_UNLOCKS: Partial<Record<CharacterId, Record<number, string[]>
   caninos: { 2: ['roche-chaude'], 4: ['pierrallegee'], 7: ['croc-rasoir'] },
   mew: { 2: ['graine-psy'], 4: ['lentille-zoom'], 7: ['rosee-ame'] },
   quelorior: { 2: ['poudre-metal'], 4: ['encens-veine'], 7: ['poudre-vite'] },
+  mime: { 2: ['poudre-claire'], 4: ['herbe-mental'], 7: ['room-service'] },
   duo: { 2: ['aimant'], 4: ['graine-electrik'], 7: ['balle-lumiere'] },
 };
 

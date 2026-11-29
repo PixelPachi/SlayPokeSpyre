@@ -824,6 +824,7 @@ export class Combat {
   shinySkin = false;
   /** Skin du Pokémon (pour les cartes de skin). */
   skin?: string;
+  private mentalTurn = -1;
   /** Charme Chroma tenu : Étincelles, cartes chromatiques en combat, Pokémon chromatiques 3× plus fréquents. */
   get chromaCharm(): boolean { return this.has('charme-chroma'); }
   private chromaUids = new Set<number>();
@@ -936,6 +937,8 @@ export class Combat {
       this.oddUsed = true; this.relicFired('encens-bizarre');
     }
     this.player.energy -= paid;
+    // Herbe Mental : la première carte à 0 PA du tour rend 1 PA
+    if (d.cost === 0 && this.has('herbe-mental') && this.mentalTurn !== this.turn) { this.mentalTurn = this.turn; this.relicFired('herbe-mental', () => { this.player.energy += 1; }); }
     this.hand.splice(idx, 1);
     this.playingCard = card;
     const affute = d.category === 'attaque' ? this.player.statuses.affutage ?? 0 : 0; // Charge consommée par cette attaque
@@ -1787,6 +1790,7 @@ export class Combat {
         if (this.shinySkin && p.character === 'mime') this.gainSpark(2); // Rideau Scintillant
         this.events.push({ type: 'player-move', name: `${which === 'mur-protection' ? 'Mur Protection' : 'Mur Lumière'} brisé !` });
         if (p.powers.pantomime) { p.energy += p.powers.pantomime; this.draw(p.powers.pantomime); }
+        if (this.has('room-service')) this.relicFired('room-service', () => { for (const e of this.aliveEnemies()) this.strike(e, 6, d); this.checkEnd(); });
         for (const sub of which === 'mur-protection' ? eff.protection : eff.lumiere) { if (this.phase !== 'joueur') break; this.resolve(sub, d, target && target.hp > 0 ? target : this.aliveEnemies()[0]); }
         return;
       }
@@ -1795,6 +1799,7 @@ export class Combat {
         this.achPeak(eff.mur, turns);
         if (this.shinySkin && p.character === 'mime') this.gainSpark(2); // Rideau Scintillant
         if ((p.statuses[eff.mur] ?? 0) < turns) { p.statuses[eff.mur] = turns; this.events.push({ type: 'status', target: 'player', status: eff.mur, stacks: turns }); }
+        if (this.has('poudre-claire')) this.relicFired('poudre-claire', () => this.gainBlock(p, 'player', 4));
         return;
       }
       case 'ameliore-main': {

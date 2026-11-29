@@ -62,3 +62,18 @@ it('Gants Blancs : +2 dégâts par coup sous Mur Protection, +2 Protection des T
   b.c.play(b.c.hand[0].uid);
   expect(b.c.player.block).toBe(7);
 });
+
+it('objets de M. Mime : Poudre Claire, Herbe Mental, Room Service', () => {
+  const { c, take } = mk(['mime-protection', 'mime-bouclier', 'mime-bouclier', 'mime-brise-mur', 'abri', 'abri', 'abri', 'abri'], ['poudre-claire', 'herbe-mental', 'room-service']);
+  c.play(take('mime-protection').uid);
+  expect(c.player.block).toBe(4);
+  const pa = c.player.energy;
+  c.play(take('mime-bouclier').uid);
+  expect(c.player.energy).toBe(pa + 1); // coûte 0 et rend 1 PA
+  c.play(take('mime-bouclier').uid);
+  expect(c.player.energy).toBe(pa + 1); // une seule fois par tour
+  const e = c.enemies[0]; e.hp = e.maxHp = 500;
+  const hp = e.hp;
+  c.play(take('mime-brise-mur').uid, e.uid);
+  expect(hp - e.hp).toBeGreaterThan(15); // 7 + 8 (Protection brisée) + 6 (Room Service)
+});
