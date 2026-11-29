@@ -61,12 +61,12 @@ export const UNLOCKS: Partial<Record<CharacterId, Record<number, string[]>>> = {
   quelorior: { 1: ['quel-atout'] },
   mime: {
     1: ['mime-choc-mental', 'mime-bluff', 'mime-bouclier', 'mime-brise-mur', 'mime-eclats-verre', 'mime-vibra-soin', 'mime-rune-protect', 'mime-choc-psy', 'mime-mimique'],
-    2: ['mime-encore', 'mime-copie'],
-    3: ['mime-voile-miroir', 'mime-reflet-magik'],
-    4: ['mime-psyko', 'mime-vague-psy'],
-    5: ['mime-grand-mur'],
-    6: ['mime-pantomime'],
-    7: ['mime-zone-magique'],
+    2: ['mime-encore', 'mime-copie', 'mime-rafale-psy', 'mime-poing-de-feu', 'mime-poing-glace', 'mime-poing-eclair'],
+    3: ['mime-voile-miroir', 'mime-reflet-magik', 'mime-vampibaiser', 'mime-rayon-charge', 'mime-tour-de-magie'],
+    4: ['mime-psyko', 'mime-vague-psy', 'mime-feu-ensorcele', 'mime-ball-ombre'],
+    5: ['mime-grand-mur', 'mime-eco-sphere', 'mime-machination', 'mime-plenitude'],
+    6: ['mime-pantomime', 'mime-clonage', 'mime-exploforce'],
+    7: ['mime-zone-magique', 'mime-force-ajoutee', 'mime-champ-psychique'],
   },
   duo: {
     1: ['duo-decharge-x', 'duo-rempart-x', 'duo-orage-x', 'duo-surtension-x', 'duo-champ-magnetique-x', 'duo-pole-x', 'duo-coup-main', 'duo-etincelle', 'duo-etincelle-relais', 'duo-vive-attaque', 'duo-cage-magnetique', 'duo-ecran-lumiere', 'duo-inversion-poles', 'duo-relais', 'duo-feinte', 'duo-entrave'],
