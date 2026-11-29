@@ -534,6 +534,8 @@ export class Run {
         names.add(c.name); own = [...own, c];
       }
     }
+    // Skin Chromatique : les cartes chromatiques communes à tous les Pokémon
+    if (this.skin === 'shiny') own = [...own, ...allCards().filter((c) => c.skin === 'shiny' && c.character === 'normal')];
     const out: string[] = [];
     for (let i = 0; i < count * 10 && out.length < count; i++) {
       const rarity = this.rollRarity(kind);
@@ -563,7 +565,7 @@ export class Run {
   }
 
   neutralChoices(count: number): string[] {
-    const pool = this.offerable(neutralPool());
+    const pool = this.offerable([...neutralPool(), ...(this.skin === 'shiny' ? allCards().filter((c) => c.skin === 'shiny' && c.character === 'normal') : [])]);
     const out: string[] = [];
     for (let i = 0; i < count * 10 && out.length < count; i++) {
       const rarity = this.rollRarity('boutique');

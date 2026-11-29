@@ -401,6 +401,19 @@ export class Combat {
     if (got > 0) this.events.push({ type: 'status', target: 'player', status: 'etincelle', stacks: got });
   }
 
+  /** Des cartes au hasard de la main (pas encore chromatiques) le deviennent. */
+  private shineHand(n: number): void {
+    for (let i = 0; i < n; i++) {
+      const pool = this.hand.filter((k) => !this.chromaUids.has(k.uid) && k !== this.playingCard && !cardDef(k.defId, k.upgraded).chroma && !cardDef(k.defId).keywords?.includes('injouable'));
+      if (!pool.length) return;
+      const k = this.rng.pick(pool);
+      this.chromaUids.add(k.uid);
+      this.events.push({ type: 'player-move', name: `✨ ${cardDef(k.defId).name} devient chromatique !` });
+    }
+  }
+  /** La carte deviendra chromatique quand elle sera jouée. */
+  isChromaCard(uid: number): boolean { return this.chromaUids.has(uid); }
+
   /** Carte chromatique : valeurs doublées, plus l'effet propre au Pokémon. */
   private chromaTransform(d: CardDef): CardDef {
     let x = scaleX(d, 2, true);
@@ -1431,6 +1444,7 @@ export class Combat {
         this.events.push({ type: 'player-move', name: `Savoir de Créhelf : ${pick.name}` });
       }
     }
+    if (pw['eclat-eternel']) this.shineHand(pw['eclat-eternel']);
     this.gainSpark(1);
     this.fireTrames('debut-tour');
     // Trame du Destin (Tisserand) : une carte de la main est enchantée à chaque tour
@@ -1733,6 +1747,10 @@ export class Combat {
         this.checkEnd();
         return;
       }
+      case 'etincelle': this.gainSpark(eff.amount); return;
+      case 'chroma-main':
+        if (!eff.siChroma || this.chromaPlaying) this.shineHand(eff.count);
+        return;
       case 'purge':
         for (const s of BAD_STATUSES) { const v = p.statuses[s] ?? 0; if (v > 0) { delete p.statuses[s]; this.events.push({ type: 'status', target: 'player', status: s, stacks: -v }); } }
         return;

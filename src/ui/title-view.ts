@@ -221,7 +221,7 @@ function cardsHtml(save: SaveData, who: CharacterId | 'neutres' | 'ennemis', ski
       ${ids.length ? `<h3>Cartes de départ du skin</h3><div class="deck-grid gl-cards">${ids.map((id) => fc(cardDef(id))).join('')}</div>` : ''}
       ${allCards().some((d) => d.skin === k.id) ? `<h3>Cartes obtenables seulement avec ce skin</h3><div class="deck-grid gl-cards">${allCards().filter((d) => d.skin === k.id).map((d) => fc(d)).join('')}</div>` : ''}
       ${typeCards.length ? `<h3>Cartes de type ${k.typeCards!.map((t) => TYPE_LABELS[t]).join(', ')} qu'il peut apprendre</h3><div class="deck-grid gl-cards">${typeCards.map((d) => fc(d)).join('')}</div>` : ''}
-      ${!ids.length && !typeCards.length ? '<p class="gl-note">Ce skin garde les mêmes cartes que le Pokémon de base.</p>' : ''}
+      ${!ids.length && !typeCards.length && !allCards().some((d) => d.skin === k.id) ? '<p class="gl-note">Ce skin garde les mêmes cartes que le Pokémon de base.</p>' : ''}
 `;
   }
   const lvl = characterLevel(save, c);

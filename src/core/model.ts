@@ -42,6 +42,7 @@ export type PowerId =
   | 'pioche-visible' | 'creation-reduite' | 'eclat-absolu' | 'coeur-aura' | 'frotte-frimousse' | 'surtension'
   | 'coeur-magma' | 'charme-celeste' | 'pierre-philosophale' | 'trame-destin' | 'maree-protectrice' | 'bucher-ames' | 'avalanche' | 'venin-corrosif' // talents légendaires de skin
   | 'savoir-crehelf' | 'volonte-crefadet' // Pokémon des lacs
+  | 'eclat-eternel' // cartes chromatiques
   | 'souvenir' | 'telekinesie'; // Mew
 
 export type Effect =
@@ -98,6 +99,8 @@ export type Effect =
   | { kind: 'protection-aura'; per: number } // Protection +1 par tranche de « per » Aura (l'Aura n'est pas consommée)
   | { kind: 'protection-par-soi'; status: StatusId; mult: number } // Protection = ton propre statut × mult (Rage)
   | { kind: 'declenche-poison' } // le Poison de chaque ennemi agit tout de suite
+  | { kind: 'etincelle'; amount: number } // gagne des Étincelles (skin chromatique)
+  | { kind: 'chroma-main'; count: number; siChroma?: boolean } // des cartes au hasard de la main deviennent chromatiques
   | { kind: 'purge' } // le lanceur perd tous ses statuts négatifs
   | { kind: 'perd-statut'; status: StatusId } // le lanceur perd tout ce statut (consomme la Rage / l'Élan)
   | { kind: 'pioche-par-soi'; status: StatusId; per: number } // pioche 1 carte par tranche de « per » points de ton statut

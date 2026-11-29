@@ -46,3 +46,26 @@ it('Savoir de Créhelf ajoute un talent gratuit, Volonté de Créfadet donne 10 
   const talent = c.hand.find((x) => cardDef(x.defId).category === 'talent' && cardDef(x.defId).character === 'riolu');
   expect(talent).toBeTruthy();
 });
+
+it('cartes chromatiques : Étincelles, carte rendue chromatique, Éclat Éternel', () => {
+  const d = ['chr-paillettes', 'chr-reflet-irise', 'chr-eclat-eternel', 'abri', 'abri', 'abri', 'abri', 'abri'].map((defId, i) => ({ uid: i + 1, defId, upgraded: false }));
+  const c = new Combat({ character: 'riolu', deck: d, enemies: ['rattata'], seed: 'CHR', relics: ['charme-chroma'], skin: 'shiny', hp: 200, maxHp: 200 } as never);
+  c.player.energy = 9;
+  const take = (id: string) => { const k = [...c.hand, ...c.drawPile].find((x) => x.defId === id)!; if (!c.hand.includes(k)) c.hand.push(k); return k; };
+  c.player.statuses.etincelle = 0;
+  c.play(take('chr-paillettes').uid);
+  expect(c.player.statuses.etincelle).toBe(2);
+  take('abri');
+  c.play(take('chr-reflet-irise').uid);
+  expect(c.hand.some((k) => c.isChromaCard(k.uid))).toBe(true);
+  c.play(take('chr-eclat-eternel').uid);
+  expect(c.player.powers['eclat-eternel']).toBe(1);
+});
+
+it('les cartes chromatiques ne sont proposées qu’avec le skin Chromatique', () => {
+  const a = new Run('CHRO', 'riolu'); a.applySkin('shiny');
+  const b = new Run('CHRO', 'riolu');
+  const seen = (r: Run) => { const s = new Set<string>(); for (let i = 0; i < 200; i++) for (const id of r.cardChoices('combat')) s.add(id.replace(/\*$/, '')); return [...s]; };
+  expect(seen(a).some((id) => id.startsWith('chr-'))).toBe(true);
+  expect(seen(b).some((id) => id.startsWith('chr-'))).toBe(false);
+});
