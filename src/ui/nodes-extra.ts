@@ -3,6 +3,8 @@ import type { Run } from '../core/run';
 import { cardPrice } from '../core/run';
 import { CURSES, ENCHANTS, canFuse, cardDef, enchantId, fusionId, rollEnchant } from '../data/cards';
 import { CHARACTERS } from '../data/characters';
+import { isCopy } from '../data/copies';
+import type { Card } from '../core/model';
 import { renderCard } from './card';
 import { bindDeck, nameCreatedCard, renderReward, shell, shopScene, treasureLoot } from './node-views';
 import { heroImgs, openDeckOverlay, topbar } from './run-ui';
@@ -58,10 +60,9 @@ export function renderChest(root: HTMLElement, run: Run, done: Done): void {
 /** Pension Pokémon : choisis deux cartes, elles fusionnent en une seule (effets cumulés, coût réduit d'1). */
 export function renderPension(root: HTMLElement, run: Run, done: Done): void {
   const label = 'Pension Pokémon';
-  const eligible = () => run.deck.filter((c) => {
-    const d = cardDef(c.defId, c.upgraded);
-    return run.deck.some((o) => o.uid !== c.uid && canFuse(d, cardDef(o.defId, o.upgraded)));
-  });
+  // Quelorior : seulement des fusions qui contiennent au moins une capacité copiée avec Gribouille
+  const pairOk = (a: Card, b: Card) => canFuse(cardDef(a.defId, a.upgraded), cardDef(b.defId, b.upgraded)) && (!run.noCardGain || isCopy(a.defId) || isCopy(b.defId));
+  const eligible = () => run.deck.filter((c) => run.deck.some((o) => o.uid !== c.uid && pairOk(c, o)));
   root.innerHTML = shell(run, label, `
     <img class="event-illus" src="${asset('illustrations/evenements/evt-pension.webp')}" alt="">
     <h1 class="node-title">Pension Pokémon</h1>
@@ -80,7 +81,7 @@ export function renderPension(root: HTMLElement, run: Run, done: Done): void {
       onPick: (uidA) => {
         const a = run.deck.find((c) => c.uid === uidA)!;
         const da = cardDef(a.defId, a.upgraded);
-        const partners = run.deck.filter((o) => o.uid !== uidA && canFuse(da, cardDef(o.defId, o.upgraded)));
+        const partners = run.deck.filter((o) => o.uid !== uidA && pairOk(a, o));
         openDeckOverlay(root, {
           title: `${da.name} + … ? Choisis la deuxième carte`, cards: partners, cancelLabel: 'Retour',
           onPick: (uidB) => {

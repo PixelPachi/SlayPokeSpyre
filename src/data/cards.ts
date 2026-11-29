@@ -141,7 +141,7 @@ export function fusionId(a: string, upA: boolean, b: string, upB: boolean): stri
 /** Deux cartes peuvent-elles fusionner ? (pas de talent, de malédiction, ni de cibles incompatibles) */
 export function canFuse(a: CardDef, b: CardDef): boolean {
   const ok = (d: CardDef) => (d.category === 'attaque' || d.category === 'technique') && !d.keywords?.includes('injouable')
-    && !d.onDraw && !d.fusion && !d.requires && !d.enchant && !isCopy(d.id);
+    && !d.onDraw && !d.fusion && !d.requires && !d.enchant;
   if (!ok(a) || !ok(b)) return false;
   const t = new Set([a.target, b.target]);
   return !(t.has('ennemi') && t.has('tous'));
