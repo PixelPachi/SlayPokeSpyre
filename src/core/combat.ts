@@ -588,7 +588,7 @@ export class Combat {
   /** Dégâts d'une attaque du joueur, objets compris. */
   private playerDamage(base: number, d: CardDef, t: Fighter) {
     const r = computeDamage(base + this.relicFlat(d), this.player, t, d.pokeType);
-    // Technicien (Quelorior) : les attaques copiées frappent 25 % plus fort
+    // Lunatique (Quelorior) : les attaques copiées frappent 25 % plus fort
     const tech = this.player.character === 'quelorior' && !this.shinySkin && isCopy(d.id) ? 1.25 : 1;
     return { amount: Math.floor(r.amount * tech * this.relicMult(r.effectiveness === 'super') * this.fieldMult(d.pokeType, this.has('lunettes-filtre')) + 1e-9), effectiveness: r.effectiveness };
   }

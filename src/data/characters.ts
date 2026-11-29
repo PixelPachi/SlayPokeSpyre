@@ -42,7 +42,7 @@ export const CHARACTERS: Record<CharacterId, CharacterDef> = {
   },
   quelorior: {
     id: 'quelorior', name: 'Quelorior', dex: [235], types: ['normal'], maxHp: 72,
-    talent: { name: 'Technicien', text: 'Les attaques copiées avec Gribouille infligent 25 % de dégâts en plus.' },
+    talent: { name: 'Lunatique', text: 'Les attaques copiées avec Gribouille infligent 25 % de dégâts en plus. Au Centre Pokémon, il peut vendre jusqu’à 3 de ses toiles (cartes copiées) contre des Pokédollars.' },
     starterRelic: 'pinceau',
     starterDeck: ['quel-gribouille', 'quel-gribouille'],
   },

@@ -3,6 +3,7 @@ import { welcomeEvent } from '../data/events-accueil';
 import { celebiEvent } from '../data/events-celebi';
 import { lacsEvent } from '../data/events-lacs';
 import { spiritombEvent } from '../data/events-spiritomb';
+import { isCopy } from '../data/copies';
 import { UNREMOVABLE } from '../data/cards-spiritomb';
 import { TRIGGERS, WEAVE_FX, trameFx, trameId, triggerChoices, weaveChoices, weaveId } from '../data/tissage';
 import { ZONE_BG } from '../data/zone-bg';
@@ -146,6 +147,13 @@ export function renderReward(
 }
 
 /** Centre Pokémon : soigner 30 % des PV max OU améliorer une carte. */
+/** Prix d'une toile de Quelorior (carte copiée) vendue au Centre Pokémon. */
+const TOILE_PRICE = 35;
+function toilePrice(defId: string, upgraded: boolean): number {
+  const d = cardDef(defId, upgraded);
+  return (d.cost >= 2 ? TOILE_PRICE * 2 : TOILE_PRICE) + (upgraded ? 15 : 0);
+}
+
 export function renderCentre(root: HTMLElement, run: Run, done: Done): void {
   const heal = Math.floor(run.maxHp * 0.3);
   const upgradable = run.deck.filter((c) => !c.upgraded);
@@ -157,6 +165,7 @@ export function renderCentre(root: HTMLElement, run: Run, done: Done): void {
       <button class="choice centre-act upgrade" ${upgradable.length ? '' : 'disabled'}><img src="${asset('ui/centre/entrainement.webp')}" alt=""><b>S'entraîner</b><span>Améliore une carte de ton deck</span></button>
       ${run.relics.includes('noeud-destin') ? `<button class="choice centre-act weave"><img src="${asset('ui/centre/tissage.webp')}" alt=""><b>Tisser une carte</b><span>Nœud Destin : crée une carte en choisissant deux effets</span></button>` : ''}
       ${run.relics.includes('pointeau-adn') && run.duoHp ? `<button class="choice centre-act fuse"><img src="${asset('ui/centre/fusion.webp')}" onerror="this.src='${asset('sprites/items/dna-splicers.png')}'" alt=""><b>Fusionner</b><span>Pointeau ADN : Posipi et Négapi deviennent Multipi pour le reste de la run</span></button>` : ''}
+      ${run.character === 'quelorior' ? `<button class="choice centre-act sell-art" ${run.deck.some((c) => isCopy(c.defId)) ? '' : 'disabled'}><img src="${asset('ui/centre/toiles.webp')}" alt=""><b>Vendre des toiles</b><span>Lunatique : vends jusqu’à 3 cartes copiées contre des Pokédollars (${TOILE_PRICE} ₽, ${TOILE_PRICE * 2} ₽ pour une signature, +15 ₽ si améliorée)</span></button>` : ''}
       ${run.relics.includes('noeud-destin-plus') ? `<button class="choice centre-act weave-talent"><img src="${asset('ui/centre/talent.webp')}" alt=""><b>Tisser un talent</b><span>Nœud Destin + : une condition qui déclenche deux effets</span></button>` : ''}
     </div>`, 'centre');
   root.querySelector<HTMLElement>('.node-screen')!.style.setProperty('--centre-bg', `url("${new URL(asset('ui/centre/fond.webp'), location.href).href}")`);
@@ -204,6 +213,32 @@ export function renderCentre(root: HTMLElement, run: Run, done: Done): void {
         });
       });
     });
+  });
+  // Lunatique (Quelorior) : vendre jusqu'à 3 toiles (cartes copiées avec Gribouille)
+  root.querySelector('.sell-art')?.addEventListener('click', () => {
+    let sold = 0;
+    let gained = 0;
+    const step = () => {
+      const copies = run.deck.filter((c) => isCopy(c.defId));
+      if (sold >= 3 || !copies.length) return done();
+      openDeckOverlay(root, {
+        title: sold ? `Toile vendue ! +${gained} ₽ au total. Encore ${3 - sold} au maximum.` : 'Quelle toile vendre ? (jusqu’à 3)',
+        cards: copies, cancelLabel: sold ? 'Terminer' : 'Retour',
+        onPick: (uid) => {
+          const c = run.deck.find((x) => x.uid === uid)!;
+          const price = toilePrice(c.defId, c.upgraded);
+          run.removeCard(uid);
+          run.money += price;
+          gained += price;
+          sold++;
+          sfx('baie');
+          root.querySelector('.tb-money')!.textContent = `${run.money} ₽`;
+          step();
+        },
+        onCancel: () => { if (sold) done(); },
+      }, run);
+    };
+    step();
   });
   // Pointeau ADN : la fusion en Multipi
   root.querySelector('.fuse')?.addEventListener('click', () => {
