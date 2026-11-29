@@ -21,6 +21,13 @@ export interface CardRenderOptions {
 }
 
 /** Cadre / orbe du Duo : les cartes du skin Nectar et Venin gardent toujours leurs couleurs rose nacré et violet-vert. */
+/** Cadre et orbe d'une carte : les cartes propres au skin Tisserand gardent leur cadre astral partout (glossaire compris). */
+function frameKey(d: CardDef): string {
+  if (d.character === 'duo') return duoKey(d);
+  if (d.character === 'vipelierre' && (d.skin === 'tisserand' || d.id.includes('vip-permucoeur'))) return 'vip-tisserand';
+  return d.character;
+}
+
 function duoKey(d: CardDef): string {
   const side = d.duoFusion ? 'fusion' : d.duoSide ?? 'both';
   return d.skin === 'nectar' && side !== 'fusion' ? `duo-nectar-${side}` : `duo-${side}`;
@@ -32,7 +39,7 @@ export function renderCard(d: CardDef, o: CardRenderOptions = {}): string {
   const enemy = d.id.startsWith('ennemi-') || d.id.includes('copie:');
   // Duo : même cadre que les autres, recoloré (bordeaux / turquoise / bicolore, liserés dorés)
   // Carte chromatique : le cadre classique en arc-en-ciel
-  const frame = enemy ? frameUrl('ennemi') : d.chroma ? frameUrl('chroma') : frameUrl(d.character === 'duo' ? duoKey(d) : d.character);
+  const frame = enemy ? frameUrl('ennemi') : d.chroma ? frameUrl('chroma') : frameUrl(frameKey(d));
   // Duo : d'abord l'illustration Gemini avec Posipi / Négapi (au nom de la carte), sinon l'attaque d'origine
   const art = enemy ? artNoPokemon(d.name) : d.character === 'duo'
     ? artUrl(d.name, 'duo') ?? artUrl(d.artName ?? d.name, 'duo') ?? artNoPokemon(d.artName ?? d.name)
@@ -40,7 +47,7 @@ export function renderCard(d: CardDef, o: CardRenderOptions = {}): string {
   // Full art : l'illustration remplit toute la carte, nom en haut et texte en bas sur un dégradé
   const full = d.fullArt && !enemy ? fullArtUrl(d.id) : undefined;
   if (full) {
-    const orbF = orbUrl(d.character === 'duo' ? duoKey(d) : d.character);
+    const orbF = orbUrl(frameKey(d));
     return `
     <div class="card full-art ${d.chroma ? 'chroma-card' : ''} ${d.enchant ? `enchanted ench-${ENCHANTS[d.enchant]?.rarity ?? 'commun'}` : ''} rarity-${d.rarity} ${o.classes ?? ''}" ${o.uid !== undefined ? `data-uid="${o.uid}"` : ''}
          style="--tc:${CHARACTER_COLORS[d.character]};--type:${TYPE_COLORS[d.pokeType]};${o.style ?? ''}">
@@ -58,7 +65,7 @@ export function renderCard(d: CardDef, o: CardRenderOptions = {}): string {
       <div class="card-cost ${orbF ? 'has-orb' : ''} ${o.costTooHigh ? 'too-much' : ''} ${o.cost !== undefined && o.cost < d.cost ? 'free' : ''}" ${orbF ? `style="--orb:url('${orbF}')"` : ''}>${d.xCost ? 'X' : o.cost ?? d.cost}</div>
     </div>`;
   }
-  const orb = d.character === 'duo' ? orbUrl(duoKey(d)) : orbUrl(d.character);
+  const orb = orbUrl(frameKey(d));
   return `
     <div class="card ${d.character === 'duo' ? `duo-card duo-${d.duoFusion ? 'fusion' : d.duoSide ?? 'both'}` : ''} ${d.enchant ? `enchanted ench-${ENCHANTS[d.enchant]?.rarity ?? 'commun'}` : ''} rarity-${d.rarity} ${d.chroma ? 'chroma-card' : ''} ${frame ? 'has-frame' : ''} ${enemy ? 'enemy-move-card' : ''} ${d.id.includes('copie:') ? 'copy-card' : ''} ${o.classes ?? ''}" ${o.uid !== undefined ? `data-uid="${o.uid}"` : ''}
          style="--tc:${CHARACTER_COLORS[d.character]};--type:${TYPE_COLORS[d.pokeType]};${frame ? `--frame:url('${frame}');` : ''}${o.style ?? ''}">

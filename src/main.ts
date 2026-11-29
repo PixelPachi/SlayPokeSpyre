@@ -224,6 +224,7 @@ function title(): void {
   clear();
   playTheme('titre');
   activeRun = null;
+  setCardSkin(undefined); // hors run : chaque carte garde son propre cadre
   const resume = savedRunSummary();
   renderTitle(screen, {
     resume,
