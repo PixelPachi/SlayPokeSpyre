@@ -10,7 +10,6 @@ const start = (character: CharacterId, relics: string[], enemies = ['rattata']) 
   return c;
 };
 const give = (c: Combat, defId: string) => { const card = { uid: 5000 + c.hand.length, defId, upgraded: false }; c.hand.push(card); return card; };
-const endTurn = (c: Combat) => { c.endPlayerTurn(); for (const e of c.aliveEnemies()) c.enemyAct(e.uid); if ((c.phase as string) === 'ennemi') c.endEnemyTurn(); c.drainEvents(); };
 
 describe('nouveaux objets tenus', () => {
   it('Gemme : +5 dégâts sur la première attaque du type, pas la deuxième', () => {
