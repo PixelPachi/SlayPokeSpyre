@@ -278,6 +278,8 @@ const RELICS: RelicDef[] = [
     text: 'Tant que tu as la moitié de tes PV ou moins, tes attaques infligent 3 dégâts de plus.' },
   { id: 'rune-sort', name: 'Rune Sort', sprite: 'spell-tag', rarity: 'rare', owner: 'commun',
     text: 'Au début du combat, les Pokémon dominants perdent 25 % de leurs PV.' },
+  { id: 'orbe-adrenaline', name: 'Orbe Adrénaline', sprite: 'adrenaline-orb', rarity: 'rare', owner: 'commun',
+    text: 'Chaque tour, ta première carte à 1 PA coûte 0.' },
   { id: 'vulne-assurance', name: 'Vulné-Assurance', sprite: 'weakness-policy', rarity: 'peu-commun', owner: 'commun',
     text: 'La première fois de chaque combat que tu subis une attaque super efficace, gagne Attaque +3.' },
   { id: 'de-pipe', name: 'Dé Pipé', sprite: 'loaded-dice', rarity: 'peu-commun', owner: 'commun',

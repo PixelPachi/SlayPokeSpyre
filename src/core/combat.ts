@@ -659,6 +659,8 @@ export class Combat {
     if (d.xCost) return this.player.energy;
     if (this.freeUids.has(card.uid)) return 0;
     let cost = d.cost;
+    // Orbe Adrénaline : la première carte à 1 PA de chaque tour est gratuite
+    if (cost === 1 && this.has('orbe-adrenaline') && this.adrenalineTurn !== this.turn) return 0;
     // Herbe Pouvoir : une fois par combat, la première carte à 2 PA ou plus est gratuite
     if (cost >= 2 && this.has('herbe-pouvoir') && !this.used.has('herbe-pouvoir')) return 0;
     // Encens Bizarre (Mew) : la première capacité d'un autre Pokémon de chaque tour coûte 1 PA de moins
@@ -825,6 +827,7 @@ export class Combat {
   /** Skin du Pokémon (pour les cartes de skin). */
   skin?: string;
   private mentalTurn = -1;
+  private adrenalineTurn = -1;
   /** Charme Chroma tenu : Étincelles, cartes chromatiques en combat, Pokémon chromatiques 3× plus fréquents. */
   get chromaCharm(): boolean { return this.has('charme-chroma'); }
   private chromaUids = new Set<number>();
@@ -937,6 +940,7 @@ export class Combat {
       this.oddUsed = true; this.relicFired('encens-bizarre');
     }
     this.player.energy -= paid;
+    if (d.cost === 1 && paid === 0 && !d.xCost && !this.player.freeTurn && !this.freeUids.has(card.uid) && this.has('orbe-adrenaline') && this.adrenalineTurn !== this.turn) { this.adrenalineTurn = this.turn; this.relicFired('orbe-adrenaline'); }
     // Herbe Mental : la première carte à 0 PA du tour rend 1 PA
     if (d.cost === 0 && this.has('herbe-mental') && this.mentalTurn !== this.turn) { this.mentalTurn = this.turn; this.relicFired('herbe-mental', () => { this.player.energy += 1; }); }
     this.hand.splice(idx, 1);

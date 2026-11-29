@@ -77,3 +77,12 @@ it('objets de M. Mime : Poudre Claire, Herbe Mental, Room Service', () => {
   c.play(take('mime-brise-mur').uid, e.uid);
   expect(hp - e.hp).toBeGreaterThan(15); // 7 + 8 (Protection brisée) + 6 (Room Service)
 });
+
+it('Orbe Adrénaline : la première carte à 1 PA du tour est gratuite', () => {
+  const { c } = mk(['abri', 'abri', 'abri', 'abri', 'abri', 'abri', 'abri', 'abri'], ['orbe-adrenaline']);
+  c.player.energy = 3;
+  c.play(c.hand[0].uid);
+  expect(c.player.energy).toBe(3);
+  c.play(c.hand[0].uid);
+  expect(c.player.energy).toBe(2);
+});
