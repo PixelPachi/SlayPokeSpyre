@@ -3,6 +3,7 @@ import { expect, it } from 'vitest';
 import { Combat } from '../src/core/combat';
 import { Run } from '../src/core/run';
 import { lacsEvent } from '../src/data/events-lacs';
+import { cardDef } from '../src/data/cards';
 
 const deck = Array.from({ length: 8 }, (_, i) => ({ uid: i + 1, defId: 'abri', upgraded: false }));
 
@@ -32,4 +33,16 @@ it('la Rune Sort retire 25 % des PV des dominants seulement', () => {
   const b = new Combat({ character: 'riolu', deck, enemies: ['rattata'], seed: 'RS', relics: ['rune-sort'] } as never);
   expect(a.enemies[0].hp).toBe(a.enemies[0].maxHp - Math.floor(a.enemies[0].maxHp * 0.25));
   expect(b.enemies[0].hp).toBe(b.enemies[0].maxHp);
+});
+
+it('Savoir de Créhelf ajoute un talent gratuit, Volonté de Créfadet donne 10 Protection et une stat', () => {
+  const d = [{ uid: 1, defId: 'lac-savoir', upgraded: false }, { uid: 2, defId: 'lac-volonte', upgraded: false }, ...deck.map((c) => ({ ...c, uid: c.uid + 10 }))];
+  const c = new Combat({ character: 'riolu', deck: d, enemies: ['rattata'], seed: 'SV', relics: [], hp: 200, maxHp: 200 } as never);
+  c.player.energy = 9;
+  for (const id of ['lac-savoir', 'lac-volonte']) { const k = [...c.hand, ...c.drawPile].find((x) => x.defId === id)!; if (!c.hand.includes(k)) c.hand.push(k); c.play(k.uid); }
+  c.endPlayerTurn(); for (const e of c.enemies) c.enemyAct(e.uid); c.endEnemyTurn();
+  expect(c.player.block).toBeGreaterThanOrEqual(10);
+  expect((c.player.statuses.attaque ?? 0) + (c.player.statuses.defense ?? 0)).toBe(1);
+  const talent = c.hand.find((x) => cardDef(x.defId).category === 'talent' && cardDef(x.defId).character === 'riolu');
+  expect(talent).toBeTruthy();
 });

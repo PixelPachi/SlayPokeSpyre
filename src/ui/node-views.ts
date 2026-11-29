@@ -577,7 +577,7 @@ export function renderEvent(root: HTMLElement, run: Run, done: Done, forcedId?: 
         else {
           run.removeCard(uid);
           const id = run.cardChoices('combat', 1)[0];
-          run.addCard(id);
+          run.addCard(id, !!p.upgraded);
           results.push(`${name} devient ${cardDef(id).name} !`);
         }
         refreshBar();

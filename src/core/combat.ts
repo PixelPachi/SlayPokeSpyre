@@ -311,6 +311,7 @@ export class Combat {
     // Talents de départ
     // Skin chromatique : le talent chromatique remplace le talent de base (Justicier, Contestation, Intimidation, Technicien)
     this.shinySkin = opts.skin === 'shiny';
+    this.skin = opts.skin;
     if (ch.id === 'riolu' && !this.pixilate && !this.shinySkin) this.gainAura(3);
     this.soulDog = ch.id === 'caninos' && opts.skin === 'lanterne';
     this.oceanBaby = ch.id === 'kangourex' && opts.skin === 'oceanique';
@@ -791,6 +792,8 @@ export class Combat {
   copiedUpgraded = new Set<string>();
   /** Skin chromatique : Étincelles et cartes chromatiques. */
   shinySkin = false;
+  /** Skin du Pokémon (pour les cartes de skin). */
+  skin?: string;
   /** Charme Chroma tenu : Étincelles, cartes chromatiques en combat, Pokémon chromatiques 3× plus fréquents. */
   get chromaCharm(): boolean { return this.has('charme-chroma'); }
   private chromaUids = new Set<number>();
@@ -1398,6 +1401,11 @@ export class Combat {
     if (pw['charme-celeste']) for (const e of this.aliveEnemies()) this.addStatus(e, e.uid, 'attraction', pw['charme-celeste']);
     if (pw.souvenir) this.resolve({ kind: 'ajoute-carte', from: 'tous', count: pw.souvenir }, cardDef('abri'), undefined);
     if (pw.telekinesie) this.draw(pw.telekinesie);
+    // Volonté de Créfadet : Protection, puis Défense ou Attaque au hasard
+    if (pw['volonte-crefadet']) {
+      this.gainBlock(this.player, 'player', 10 * pw['volonte-crefadet']);
+      this.addStatus(this.player, 'player', this.rng.next() < 0.5 ? 'defense' : 'attaque', pw['volonte-crefadet']);
+    }
     if (pw['lire-esprit'] && this.player.aura >= 30) {
       this.player.freeTurn = true;
       this.player.aura -= 15;
@@ -1411,6 +1419,18 @@ export class Combat {
     this.draw(scales ? 3 : HAND_SIZE - (this.has('orbe-platine') ? 1 : 0) + (this.turn === 1 && this.has('pierre-ovale') ? 1 : 0));
     if (scales) this.events.push({ type: 'player-move', name: 'Écaille Poudreuse : tu ne pioches que 3 cartes' });
     this.handDraw = false;
+    // Savoir de Créhelf : un talent de ton Pokémon au hasard, gratuit
+    if (pw['savoir-crehelf']) {
+      const mine = Object.values(CARD_DEFS).filter((d) => d.category === 'talent' && !d.special && d.rarity !== 'depart' && (!d.skin || d.skin === this.skin) && d.character === this.player.character);
+      const pool = mine.length ? mine : Object.values(CARD_DEFS).filter((d) => d.category === 'talent' && !d.special && d.character === 'normal');
+      for (let i = 0; i < pw['savoir-crehelf'] && this.hand.length < MAX_HAND && pool.length; i++) {
+        const pick = this.rng.pick(pool);
+        const uid = this.nextTempUid++;
+        this.freeUids.add(uid);
+        this.hand.push({ uid, defId: pick.id, upgraded: false });
+        this.events.push({ type: 'player-move', name: `Savoir de Créhelf : ${pick.name}` });
+      }
+    }
     this.gainSpark(1);
     this.fireTrames('debut-tour');
     // Trame du Destin (Tisserand) : une carte de la main est enchantée à chaque tour

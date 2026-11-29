@@ -19,7 +19,7 @@ export function lacsEvent(run: Run): GameEvent {
   const third = id === 'crehelf'
     ? { label: 'Méditer sur ton savoir', detail: 'Améliore 2 cartes de ton deck', apply: () => ({ pick: 'ameliorer' as const, count: 2, text: 'Créhelf partage ses souvenirs millénaires. Quelles capacités veux-tu perfectionner ?' }) }
     : id === 'crefollet'
-    ? { label: 'Se laisser porter par ses émotions', detail: 'Soigne tous tes PV', apply: (r: Run) => { r.hp = r.maxHp; return 'Créfollet t’enlace d’une douce lumière rose. Tes blessures s’effacent !'; } }
+    ? { label: 'Se laisser porter par ses émotions', detail: 'Transforme une carte de ton deck en une carte au hasard, améliorée', apply: () => ({ pick: 'transformer' as const, upgraded: true, text: 'Créfollet effleure tes souvenirs : quelle capacité veux-tu voir renaître, plus forte ?' }) }
     : { label: 'Endurcir ta volonté', detail: '+8 PV max', apply: (r: Run) => { r.maxHp += 8; r.hp += 8; return 'Créfadet frappe ton front du sien : une énergie farouche t’envahit. +8 PV max !'; } };
   return {
     id: 'lacs',

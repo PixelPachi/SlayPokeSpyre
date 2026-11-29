@@ -20,6 +20,8 @@ export interface EventPick {
   enchant?: string; minRarity?: 'rare' | 'epique';
   /** Seulement certaines cartes du deck. */
   filter?: 'enchantee' | 'epuisee';
+  /** Transformer : la nouvelle carte est déjà améliorée. */
+  upgraded?: boolean;
 }
 /** Duel : lance un combat contre ce Pokémon ; victoire = une carte rare au choix et des ₽. */
 export interface EventFight { fight: string; text: string; /** PV et Attaque de l'adversaire multipliés en plus. */ power?: number; /** La victoire rapporte aussi un objet tenu. */ relic?: boolean }

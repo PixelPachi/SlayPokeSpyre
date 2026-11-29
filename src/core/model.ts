@@ -41,6 +41,7 @@ export type PowerId =
   | 'plus-synchro' | 'moins-synchro' // Duo
   | 'pioche-visible' | 'creation-reduite' | 'eclat-absolu' | 'coeur-aura' | 'frotte-frimousse' | 'surtension'
   | 'coeur-magma' | 'charme-celeste' | 'pierre-philosophale' | 'trame-destin' | 'maree-protectrice' | 'bucher-ames' | 'avalanche' | 'venin-corrosif' // talents légendaires de skin
+  | 'savoir-crehelf' | 'volonte-crefadet' // Pokémon des lacs
   | 'souvenir' | 'telekinesie'; // Mew
 
 export type Effect =
