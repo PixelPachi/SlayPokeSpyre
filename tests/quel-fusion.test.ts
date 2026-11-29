@@ -33,3 +33,20 @@ it('Spiritomb : Âme Tourmentée impossible à retirer, coûte 2 PV par carte jo
   d2.draw(2);
   expect(300 - e.hp).toBe(10);
 });
+
+it('Tempête de Soie : 5 dégâts par enchantement, dans le deck du Tisserand', async () => {
+  const { Combat } = await import('../src/core/combat');
+  const { enchantId } = await import('../src/data/cards');
+  const { skinDef } = await import('../src/data/skins');
+  const run = new Run('TS', 'vipelierre'); run.applySkin('tisserand', skinDef('vipelierre', 'tisserand'));
+  expect(run.deck.some((c) => c.defId === 'vip-tempete-de-soie')).toBe(true);
+  expect(run.deck.some((c) => c.defId === 'tempete-verte')).toBe(false);
+  const id = enchantId('garde', enchantId('vif', 'vip-tempete-de-soie'));
+  expect(cardDef(id).enchants).toHaveLength(2);
+  const deck = [id, ...Array(7).fill('abri')].map((defId, i) => ({ uid: i + 1, defId, upgraded: false }));
+  const c = new Combat({ character: 'vipelierre', deck, enemies: ['kicklee'], seed: 'TS', relics: [], skin: 'tisserand' } as never);
+  const k = [...c.hand, ...c.drawPile].find((x) => x.defId === id)!; if (!c.hand.includes(k)) c.hand.push(k);
+  const e = c.enemies[0]; e.hp = e.maxHp = 300; c.player.energy = 9;
+  c.play(k.uid, e.uid);
+  expect(300 - e.hp).toBeGreaterThanOrEqual(8);
+});

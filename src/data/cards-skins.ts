@@ -22,6 +22,8 @@ const NP = duoSide('negapi');
 const purge: Effect = { kind: 'purge' };
 
 export const SKIN_CARDS: CardDef[] = [
+  // ——— Vipélierre Tisserand de Soie Astrale : remplace Tempête Verte ———
+  { ...vip('tempete-de-soie', 'Tempête de Soie', 'psy', 'attaque', 'depart', 2, 'ennemi', [dmg(0, { parEnchant: 5 })], { effects: [dmg(0, { parEnchant: 7 })] }), skin: 'tisserand' },
   // ——— Riolu Cramoisi : l'Aura devient de la Brûlure ———
   ...skin('riolu', 'rio', 'magma', [
     rio('poing-braise', 'Poing Braise', 'feu', 'attaque', 'commune', 1, 'ennemi', [dmg(5), { kind: 'detonation', status: 'brulure', per: 2 }], { effects: [dmg(8), { kind: 'detonation', status: 'brulure', per: 2 }] }),

@@ -76,6 +76,8 @@ export type Effect =
       parSoi?: StatusId; // + parSoiX dégâts par point de ce statut sur le lanceur (Rage, Élan)
       parPosipi?: boolean; // Duo : frappe une fois par carte Posipi jouée ce tour
       parSoiX?: number;
+      /** Dégâts en plus par enchantement présent sur la carte (Tempête de Soie). */
+      parEnchant?: number;
     }
   | { kind: 'protection'; amount: number }
   | { kind: 'statut'; status: StatusId; stacks: number; on: 'cible' | 'soi' | 'tous'; si?: StatusId } // si : seulement si la cible a ce statut
