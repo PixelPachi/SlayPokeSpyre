@@ -66,6 +66,13 @@ export const POWER_INFO: Record<PowerId, { label: string; text: (n: number) => s
   'pierre-philosophale': { label: 'Pierre Philosophale', text: () => 'Le Poison des ennemis ne diminue plus.' },
   'trame-destin': { label: 'Trame du Destin', text: (n) => `Au début de chaque tour, enchante ${n > 1 ? `${n} cartes` : 'une carte'} de ta main pour la run.` },
   'maree-protectrice': { label: 'Marée Protectrice', text: () => 'Chaque fois que tu gagnes de la Protection, le Bébé en gagne autant. Le Bébé attaque toutes les cibles.' },
+  'voile-aurore': { label: 'Voile Aurore', text: (n) => `Au début de chaque tour, gagne ${n} Protection.` },
+  'aqua-anneau': { label: 'Aqua-Anneau', text: (n) => `Au début de chaque tour, récupère ${n} PV.` },
+  'piege-de-roc': { label: 'Piège de Roc', text: (n) => `Au début de chaque tour, inflige ${n} dégâts à tous les ennemis.` },
+  'pics-toxik': { label: 'Pics Toxik', text: (n) => `Au début de chaque tour, applique ${n} Poison à tous les ennemis.` },
+  'lumi-queue': { label: 'Lumi-Queue', text: (n) => `Au début de chaque tour, pioche ${n} carte${n > 1 ? 's' : ''} de plus.` },
+  'aiguisage': { label: 'Aiguisage', text: (n) => `Au début de chaque tour, Attaque +${n}.` },
+  'feu-enfer': { label: 'Feu d’Enfer', text: (n) => `Tes Détonations infligent +${n} dégât${n > 1 ? 's' : ''} par Brûlure consommée, puis rallument ${2 * n} Brûlure sur la cible.` },
   'eclat-eternel': { label: 'Éclat Éternel', text: (n) => `Au début de chaque tour, ${n > 1 ? `${n} cartes au hasard de ta main deviennent` : 'une carte au hasard de ta main devient'} <b>chromatique${n > 1 ? 's' : ''}</b>.` },
   'savoir-crehelf': { label: 'Savoir de Créhelf', text: (n) => `Au début de chaque tour, ajoute à ta main ${n > 1 ? `${n} talents` : 'un talent'} de ton Pokémon au hasard, qui coûte 0 PA.` },
   'volonte-crefadet': { label: 'Volonté de Créfadet', text: (n) => `Au début de chaque tour, gagne ${10 * n} Protection et Défense ou Attaque +${n} (au hasard).` },
@@ -161,6 +168,7 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
       case 'pouvoir': parts.push(POWER_INFO[e.power].text(e.amount)); break;
       case 'declenche-poison': parts.push('Le <b>Poison</b> de chaque ennemi agit tout de suite (sans diminuer).'); break;
       case 'purge': parts.push('Retire tous tes statuts négatifs.'); break;
+      case 'ameliore-main': parts.push('Améliore les cartes de ta main pour ce combat.'); break;
       case 'etincelle': parts.push(`Gagne <b>${e.amount}</b> Étincelle${e.amount > 1 ? 's' : ''}.`); break;
       case 'chroma-main': parts.push(`${e.siChroma ? 'Si cette carte est chromatique, ' : ''}${e.count > 1 ? `${e.count} cartes au hasard de ta main deviennent` : `${e.siChroma ? 'une' : 'Une'} carte au hasard de ta main devient`} <b>chromatique${e.count > 1 ? 's' : ''}</b>.`); break;
       case 'ajoute-pioche': parts.push(`Ajoute <b>${e.count}</b> ${e.id === 'can-ame' ? `<b>Âme${e.count > 1 ? 's' : ''}</b>` : e.id} à ta pioche.`); break;

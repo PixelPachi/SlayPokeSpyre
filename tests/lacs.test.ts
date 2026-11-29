@@ -80,3 +80,25 @@ it('Sable Ardent : Brûlure puis Détonation avec garde', () => {
   expect(hp - e.hp).toBeGreaterThanOrEqual(6);
   expect(c.player.block - b).toBe(3);
 });
+
+it('Aromabrume améliore la main pour le combat, sans toucher au deck', () => {
+  const deck2 = ['n-aromabrume', 'abri', 'abri', 'abri', 'abri', 'abri', 'abri', 'abri'].map((defId, i) => ({ uid: i + 1, defId, upgraded: false }));
+  const c = new Combat({ character: 'riolu', deck: deck2, enemies: ['rattata'], seed: 'AR', relics: [] } as never);
+  const k = [...c.hand, ...c.drawPile].find((x) => x.defId === 'n-aromabrume')!; if (!c.hand.includes(k)) c.hand.push(k);
+  c.play(k.uid);
+  expect(c.hand.length).toBeGreaterThan(0);
+  expect(c.hand.every((x) => x.upgraded)).toBe(true);
+  expect(deck2.every((x) => !x.upgraded)).toBe(true);
+});
+
+it('Feu d’Enfer : Détonation plus forte qui rallume la Brûlure', () => {
+  const d = ['can-feu-enfer', 'can-sable-ardent', 'abri', 'abri', 'abri', 'abri', 'abri', 'abri'].map((defId, i) => ({ uid: i + 1, defId, upgraded: false }));
+  const c = new Combat({ character: 'caninos', deck: d, enemies: ['kicklee'], seed: 'FE', relics: [], hp: 200, maxHp: 200 } as never);
+  c.player.energy = 9;
+  const take = (id: string) => { const k = [...c.hand, ...c.drawPile].find((x) => x.defId === id)!; if (!c.hand.includes(k)) c.hand.push(k); return k; };
+  c.play(take('can-feu-enfer').uid);
+  const e = c.enemies[0]; const hp = e.hp;
+  c.play(take('can-sable-ardent').uid, e.uid);
+  expect(hp - e.hp).toBeGreaterThanOrEqual(9);
+  expect(e.statuses.brulure).toBe(2);
+});

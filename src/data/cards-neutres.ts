@@ -9,6 +9,7 @@ const st = (status: Extract<Effect, { kind: 'statut' }>['status'], stacks: numbe
   ({ kind: 'statut', status, stacks, on });
 const prot = (amount: number): Effect => ({ kind: 'protection', amount });
 const draw = (amount: number): Effect => ({ kind: 'pioche', amount });
+const pow = (power: Extract<Effect, { kind: 'pouvoir' }>['power'], amount: number): Effect => ({ kind: 'pouvoir', power, amount });
 
 function n(
   id: string, name: string, pokeType: PokeType, category: CardDef['category'], rarity: Rarity, cost: number,
@@ -120,4 +121,12 @@ export const NEUTRAL_CARDS: CardDef[] = [
   n('charme', 'Charme', 'fee', 'technique', 'commune', 1, 'ennemi', [st('attraction', 2)], { effects: [st('attraction', 3)] }, ['epuisee']),
   n('eclat-magique', 'Éclat Magique', 'fee', 'attaque', 'peu-commune', 2, 'tous', [dmg(9)], { effects: [dmg(12)] }),
   n('pouvoir-lunaire', 'Pouvoir Lunaire', 'fee', 'attaque', 'rare', 2, 'ennemi', [dmg(18), st('peur', 1)], { effects: [dmg(24), st('peur', 1)] }),
+  n('aromabrume', 'Aromabrume', 'fee', 'technique', 'peu-commune', 1, 'soi', [prot(6), { kind: 'ameliore-main' }], { effects: [prot(9), { kind: 'ameliore-main' }] }),
+  // ——— Talents neutres ———
+  n('voile-aurore', 'Voile Aurore', 'glace', 'talent', 'peu-commune', 1, 'soi', [pow('voile-aurore', 4)], { effects: [pow('voile-aurore', 6)] }),
+  n('aqua-anneau', 'Aqua-Anneau', 'eau', 'talent', 'peu-commune', 1, 'soi', [pow('aqua-anneau', 2)], { effects: [pow('aqua-anneau', 3)] }),
+  n('piege-de-roc', 'Piège de Roc', 'roche', 'talent', 'peu-commune', 1, 'soi', [pow('piege-de-roc', 3)], { effects: [pow('piege-de-roc', 4)] }),
+  n('pics-toxik', 'Pics Toxik', 'poison', 'talent', 'peu-commune', 1, 'soi', [pow('pics-toxik', 1)], { effects: [pow('pics-toxik', 2)] }),
+  n('lumi-queue', 'Lumi-Queue', 'insecte', 'talent', 'rare', 2, 'soi', [pow('lumi-queue', 1)], { cost: 1 }),
+  n('aiguisage', 'Aiguisage', 'tenebres', 'talent', 'rare', 3, 'soi', [pow('aiguisage', 1)], { cost: 2 }),
 ];

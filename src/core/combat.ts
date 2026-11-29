@@ -6,7 +6,7 @@ import { Rng } from './rng';
 import {
   type Effectiveness, type PokeType, SAME_TYPE_BONUS, effectivenessOf, hasImmunity, typeMultiplier, TYPE_LABELS,
 } from './types';
-import { CARD_DEFS, cardDef, ENCHANTS, enchantId, rollEnchant, scaleX } from '../data/cards';
+import { CARD_DEFS, cardDef, CURSES, ENCHANTS, enchantId, rollEnchant, scaleX } from '../data/cards';
 import { CHARACTERS } from '../data/characters';
 import { primordialTypes, skinDef } from '../data/skins';
 import { ENEMY_DEFS } from '../data/enemies';
@@ -1414,6 +1414,12 @@ export class Combat {
     if (pw['charme-celeste']) for (const e of this.aliveEnemies()) this.addStatus(e, e.uid, 'attraction', pw['charme-celeste']);
     if (pw.souvenir) this.resolve({ kind: 'ajoute-carte', from: 'tous', count: pw.souvenir }, cardDef('abri'), undefined);
     if (pw.telekinesie) this.draw(pw.telekinesie);
+    // Talents neutres
+    if (pw['voile-aurore']) this.gainBlock(this.player, 'player', pw['voile-aurore']);
+    if (pw['aqua-anneau']) this.healPlayer(pw['aqua-anneau']);
+    if (pw['pics-toxik']) for (const e of this.aliveEnemies()) this.addStatus(e, e.uid, 'poison', pw['pics-toxik']);
+    if (pw.aiguisage) this.addStatus(this.player, 'player', 'attaque', pw.aiguisage);
+    if (pw['piege-de-roc']) { for (const e of this.aliveEnemies()) this.strike(e, pw['piege-de-roc'], cardDef('n-piege-de-roc')); this.checkEnd(); }
     // Volonté de Créfadet : Protection, puis Défense ou Attaque au hasard
     if (pw['volonte-crefadet']) {
       this.gainBlock(this.player, 'player', 10 * pw['volonte-crefadet']);
@@ -1429,7 +1435,7 @@ export class Combat {
     this.handDraw = true;
     // Écaille Poudreuse (Charmillon) : tant qu'elle encombre ta main, tu ne pioches que 3 cartes
     const scales = this.hand.some((c) => c.defId === 'g-ecaille-poudreuse');
-    this.draw(scales ? 3 : HAND_SIZE - (this.has('orbe-platine') ? 1 : 0) + (this.turn === 1 && this.has('pierre-ovale') ? 1 : 0));
+    this.draw(scales ? 3 : HAND_SIZE - (this.has('orbe-platine') ? 1 : 0) + (this.turn === 1 && this.has('pierre-ovale') ? 1 : 0) + (pw['lumi-queue'] ?? 0));
     if (scales) this.events.push({ type: 'player-move', name: 'Écaille Poudreuse : tu ne pioches que 3 cartes' });
     this.handDraw = false;
     // Savoir de Créhelf : un talent de ton Pokémon au hasard, gratuit
@@ -1748,6 +1754,16 @@ export class Combat {
         return;
       }
       case 'etincelle': this.gainSpark(eff.amount); return;
+      case 'ameliore-main': {
+        // Copies améliorées (les cartes du deck de la run ne changent pas)
+        let n = 0;
+        this.hand = this.hand.map((k) => {
+          if (k.upgraded || k === this.playingCard || !CARD_DEFS[k.defId]?.upgrade || CURSES.includes(k.defId)) return k;
+          n++; return { ...k, upgraded: true };
+        });
+        if (n) this.events.push({ type: 'player-move', name: `${n} carte${n > 1 ? 's' : ''} améliorée${n > 1 ? 's' : ''} pour ce combat` });
+        return;
+      }
       case 'chroma-main':
         if (!eff.siChroma || this.chromaPlaying) this.shineHand(eff.count);
         return;
@@ -1792,8 +1808,10 @@ export class Combat {
           if (v <= 0) continue;
           delete t.statuses[eff.status];
           this.achAdd('detonation');
-          this.achPeak('detonationDmg', v * eff.per);
-          this.strike(t, v * eff.per, d);
+          const per = eff.per + (p.powers['feu-enfer'] ?? 0); // Feu d'Enfer
+          this.achPeak('detonationDmg', v * per);
+          this.strike(t, v * per, d);
+          if (p.powers['feu-enfer'] && t.hp > 0) this.addStatus(t, t.uid, 'brulure', 2 * p.powers['feu-enfer']);
           if (eff.garde) this.gainBlock(this.player, 'player', v * eff.garde); // garde : Protection par point consommé
         }
         this.checkEnd();
