@@ -2,6 +2,8 @@ import { ENEMY_DEFS } from '../data/enemies';
 import { welcomeEvent } from '../data/events-accueil';
 import { celebiEvent } from '../data/events-celebi';
 import { lacsEvent } from '../data/events-lacs';
+import { spiritombEvent } from '../data/events-spiritomb';
+import { UNREMOVABLE } from '../data/cards-spiritomb';
 import { TRIGGERS, WEAVE_FX, trameFx, trameId, triggerChoices, weaveChoices, weaveId } from '../data/tissage';
 import { ZONE_BG } from '../data/zone-bg';
 import { babySprite, skinSprite } from '../data/skins';
@@ -388,7 +390,7 @@ export function renderShop(root: HTMLElement, run: Run, done: Done, onAttack?: (
       }));
     root.querySelector('.remove')?.addEventListener('click', () =>
       openDeckOverlay(root, {
-        title: 'Quelle capacité oublier ?', cancelLabel: 'Retour',
+        title: 'Quelle capacité oublier ?', cancelLabel: 'Retour', cards: run.deck.filter((c) => !UNREMOVABLE.includes(c.defId)),
         onPick: (uid) => {
           run.money -= removeCost;
           run.removals++;
@@ -453,7 +455,7 @@ export function renderEvent(root: HTMLElement, run: Run, done: Done, forcedId?: 
   const unown = run.zone.id === 'ruines-alpha' ? classic.filter((e) => e.id === 'zarbi-mots' || e.id === 'miroir-zarbi') : [];
   const pool = unown.length && run.rng.next() < 0.5 ? unown : tarot.length && (run.rng.next() < 0.4 || !classic.length) ? tarot : classic.length ? classic : EVENTS;
   const forced = forcedId?.replace(/-inverse$/, '');
-  const ev: GameEvent = forced === 'accueil' ? welcomeEvent(run) : forced === 'celebi' ? celebiEvent(run) : forced === 'lacs' ? lacsEvent(run) : [...TAROT_EVENTS, ...EVENTS].find((e) => e.id === forced) ?? run.rng.pick(pool);
+  const ev: GameEvent = forced === 'accueil' ? welcomeEvent(run) : forced === 'celebi' ? celebiEvent(run) : forced === 'lacs' ? lacsEvent(run) : forced === 'spiritomb' || (!forced && run.relics.includes('cle-de-voute') && !run.seenEvents.includes('spiritomb')) ? spiritombEvent() : [...TAROT_EVENTS, ...EVENTS].find((e) => e.id === forced) ?? run.rng.pick(pool);
   run.seenEvents.push(ev.id);
   // Arcane inversé (1 chance sur 4) : la carte est retournée, avec des effets extrêmes
   const reversed = !!ev.reversed && (forcedId ? forcedId.endsWith('-inverse') : run.rng.next() < 0.25);
@@ -511,7 +513,7 @@ export function renderEvent(root: HTMLElement, run: Run, done: Done, forcedId?: 
     : ev.image.includes('illustrations/') ? `<img class="event-illus" src="${asset(ev.image)}" alt="">`
     : `<img class="event-img ${ev.image.includes('sprites/pokemon') ? 'poke' : ''}" src="${asset(ev.image)}" alt="">`;
   // Célébi : l'illustration en plein écran, le dialogue et les choix par-dessus
-  if (ev.id === 'celebi' || ev.id === 'lacs') {
+  if (ev.id === 'celebi' || ev.id === 'lacs' || ev.id === 'spiritomb') {
     root.innerHTML = `<div class="node-screen welcome celebi ${ev.id === 'lacs' ? 'lacs' : ''}">${topbar(run, run.zone.name)}
       <div class="welcome-scene celebi-scene" style="background-image:url('${asset(ev.image)}')">
         <div class="welcome-dialog"><b>${esc(title)}</b><p class="event-text">${esc(text)}</p></div>
@@ -553,7 +555,7 @@ export function renderEvent(root: HTMLElement, run: Run, done: Done, forcedId?: 
     let cards = p.pick === 'ameliorer' ? run.deck.filter((c) => !c.upgraded && !CURSES.includes(c.defId))
       : p.pick === 'enchanter' && p.enchant ? run.deck.filter((c) => ENCHANTS[p.enchant!]?.ok(cardDef(c.defId, c.upgraded)) && !cardDef(c.defId, c.upgraded).enchants?.includes(p.enchant!))
       : p.pick === 'enchanter' ? run.deck.filter((c) => { const d = cardDef(c.defId, c.upgraded); return (!d.enchant || run.weaver) && d.category !== 'statut' && !d.keywords?.includes('injouable'); })
-      : run.deck;
+      : run.deck.filter((c) => (p.pick !== 'retirer' && p.pick !== 'transformer' && p.pick !== 'monde') || !UNREMOVABLE.includes(c.defId));
     if (p.filter === 'enchantee') cards = cards.filter((c) => !!cardDef(c.defId, c.upgraded).enchants?.length);
     if (p.filter === 'epuisee') cards = cards.filter((c) => !!cardDef(c.defId, c.upgraded).keywords?.includes('epuisee'));
     if (!cards.length) return showResult([...results, 'Aucune carte ne convient.'].join(' '));

@@ -193,7 +193,7 @@ function cardsHtml(save: SaveData, who: CharacterId | 'neutres' | 'ennemis', ski
   </div>`;
   if (who === 'neutres') {
     return `${chips}<p class="gl-note">Tous les Pokémon peuvent les apprendre : elles apparaissent parfois en récompense et au Marché Kecleon.</p>
-      <div class="deck-grid gl-cards">${neutralPool().filter((d) => !d.skin).map((d) => fc(d)).join('')}${allCards().filter((d) => d.character === 'normal' && d.special && d.id.startsWith('lac-')).map((d) => `<div class="collect">${fc(d)}<span class="tag celebi-tag">Pokémon des lacs</span></div>`).join('')}</div>`;
+      <div class="deck-grid gl-cards">${neutralPool().filter((d) => !d.skin).map((d) => fc(d)).join('')}${allCards().filter((d) => d.character === 'normal' && d.special && d.id.startsWith('lac-')).map((d) => `<div class="collect">${fc(d)}<span class="tag celebi-tag">Pokémon des lacs</span></div>`).join('')}${allCards().filter((d) => d.id === 'n-deferlement-ames').map((d) => `<div class="collect">${fc(d)}<span class="tag celebi-tag">Spiritomb</span></div>`).join('')}</div>`;
   }
   if (who === 'ennemis') {
     const enemies = Object.entries(ENEMY_DEFS).filter(([, e]) => seen.has(e.dex));

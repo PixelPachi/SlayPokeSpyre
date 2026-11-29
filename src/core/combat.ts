@@ -1020,6 +1020,8 @@ export class Combat {
       if (this.has('encens-veine')) this.moneyGained += 3;
     }
     this.cardsThisTurn++;
+    // Âme Tourmentée (Spiritomb) : tant qu'elle est en main, chaque carte jouée coûte 2 PV
+    if (this.phase === 'joueur' && this.hand.some((k) => k.defId === 'ame-tourmentee')) { this.events.push({ type: 'player-move', name: 'Âme Tourmentée : −2 PV' }); this.loseHp(this.player, 'player', 2, 'carte'); }
     this.stats.maxCardsTurn = Math.max(this.stats.maxCardsTurn ?? 0, this.cardsThisTurn);
     if (this.phase === 'joueur' && this.cardsThisTurn >= 5 && this.bossAlive('decharge')) {
       this.events.push({ type: 'player-move', name: 'Décharge !' });
@@ -1492,6 +1494,12 @@ export class Combat {
   draw(n: number): void {
     const before = this.hand.length;
     this.drawCards(n);
+    // Âme Apaisée (Spiritomb) : 5 dégâts à tous les ennemis par carte piochée pendant le tour
+    const drawn = this.hand.length - before;
+    if (drawn > 0 && !this.handDraw && this.phase === 'joueur' && this.has('ame-apaisee')) {
+      this.relicFired('ame-apaisee', () => { for (const e of this.aliveEnemies()) this.dealDamage(e, e.uid, 5 * drawn, 'normal'); });
+      this.checkEnd();
+    }
     // Feu des Âmes (Chien de la Lanterne) : chaque pioche pendant le tour brûle tous les ennemis
     if (this.soulDog && !this.handDraw && this.phase === 'joueur' && this.hand.length > before) {
       this.events.push({ type: 'player-move', name: 'Feu des Âmes !' });

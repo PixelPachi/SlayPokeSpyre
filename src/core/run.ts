@@ -1,4 +1,5 @@
 import type { PokeType } from './types';
+import { UNREMOVABLE } from '../data/cards-spiritomb';
 import { primordialTypes, skinDef } from '../data/skins';
 // État d'une run : carte de l'acte, deck, PV, Pokédollars (sections 3 et 6 du GDD).
 import type { Form, Card, CardDef, CharacterId, DuoSide } from './model';
@@ -417,6 +418,7 @@ export class Run {
   }
 
   removeCard(uid: number): void {
+    if (UNREMOVABLE.includes(this.deck.find((c) => c.uid === uid)?.defId ?? '')) return; // Âme Tourmentée
     this.deck = this.deck.filter((c) => c.uid !== uid);
   }
 

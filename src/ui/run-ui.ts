@@ -29,7 +29,7 @@ export function topbar(run: Run, label: string, hp = run.hp, duo?: { posipi: num
   return `
     <div class="topbar">
       <span class="tb-name">${esc(run.form.name)}</span>
-      <span class="tb-talent" data-tip="<b>Talent — ${esc(talentOf(run).name)}</b><br>${esc(talentOf(run).text)}">✦ ${esc(talentOf(run).name)}</span>
+      <span class="tb-talent" data-tip="<b>Talent — ${esc(talentOf(run).name)}</b><br>${esc(talentOf(run).text)}">✦ ${esc(talentOf(run).name)}</span>${run.relics.includes('ame-apaisee') ? '<span class="tb-talent" data-tip="<b>Deuxième talent — Âme Apaisée</b><br>Chaque carte piochée pendant ton tour inflige 5 dégâts à tous les ennemis.">✦ Âme Apaisée</span>' : ''}
       ${duo ? `<span class="tb-hp" data-tip="Points de vie de Posipi et Négapi (0 = K.O. jusqu’au prochain Centre Pokémon, soin d’événement ou acte)">Posipi ${duo.posipi}/${duo.max} · Négapi ${duo.negapi}/${duo.max}</span>` : `<span class="tb-hp" data-tip="Points de vie">PV ${hp}/${run.maxHp}</span>`}
       <span class="tb-money" data-tip="Pokédollars : à dépenser au Marché Kecleon">${run.money} ₽</span>
       <span class="tb-zone">${esc(label)}</span>
