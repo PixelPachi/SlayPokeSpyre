@@ -121,9 +121,9 @@ export function renderTmShop(root: HTMLElement, run: Run, done: Done): void {
       <div class="card-row shop">${offers.map((o, i) => {
         const d = cardDef(o.id);
         const who = CHARACTERS[d.character as keyof typeof CHARACTERS]?.name;
-        return `<div class="shop-item ${o.sold ? 'sold' : ''} ${!o.sold && run.money < o.price ? 'poor' : ''}" data-i="${i}">
+        return `<div class="shop-item ${o.sold ? 'sold' : ''} ${run.noCardGain || (!o.sold && run.money < o.price) ? 'poor' : ''} ${run.noCardGain ? 'locked-card' : ''}" data-i="${i}" ${run.noCardGain ? 'data-tip="Quelorior n’apprend pas de capacités : il ne peut que les copier avec Gribouille."' : ''}>
           ${renderCard(d)}
-          <div class="price">${o.sold ? 'Vendu' : `${o.price} ₽`}</div>
+          <div class="price ${run.noCardGain ? 'too-expensive' : ''}">${run.noCardGain ? 'Indisponible' : o.sold ? 'Vendu' : `${o.price} ₽`}</div>
           ${who ? `<small class="tm-from">CT de ${esc(who)}</small>` : ''}
         </div>`;
       }).join('')}</div>
@@ -132,7 +132,7 @@ export function renderTmShop(root: HTMLElement, run: Run, done: Done): void {
     root.querySelector('.leave')!.addEventListener('click', done);
     root.querySelectorAll<HTMLElement>('.shop-item').forEach((el) => el.addEventListener('click', () => {
       const o = offers[Number(el.dataset.i)];
-      if (o.sold || run.money < o.price) return;
+      if (o.sold || run.noCardGain || run.money < o.price) return;
       run.money -= o.price;
       run.addCard(o.id);
       o.sold = true;

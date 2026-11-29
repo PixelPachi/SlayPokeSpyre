@@ -206,6 +206,7 @@ export const TAROT_EVENTS: GameEvent[] = [
           const roll = r.rng.int(0, 5);
           if (roll === 0) return ((r.money += 120), 'Jackpot ! Tu gagnes 120 ₽.');
           if (roll === 1) return `La roue s’arrête sur un trésor : ${giveRelic(r)}.`;
+          if (roll === 2 && r.noCardGain) return `La roue s’arrête sur un trésor : ${giveRelic(r)}.`; // Quelorior n'apprend pas de cartes
           if (roll === 2) return `Une technique rare : ${addRandomCard(r, 'boss')} !`;
           if (roll === 3) return `Coup de chance : améliorées ${upgradeRandom(r, 2)}.`;
           if (roll === 4) return (hurt(r, 10), 'Un Spinda te percute en titubant : −10 PV.');

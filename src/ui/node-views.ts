@@ -251,7 +251,9 @@ export function renderShop(root: HTMLElement, run: Run, done: Done, onAttack?: (
   const shiny = run.rng.next() < SHINY_CHANCE;
   // Kecleon chromatique : moitié prix ; Flambeur : encore -50 %
   const price = (p: number) => Math.floor(p * (shiny ? 0.5 : 1) * (run.gambler ? 0.5 : 1));
-  const offers = (run.noCardGain ? [] : [...run.cardChoices('boutique', 5), ...run.neutralChoices(2)]).map((id) => ({ id, price: price(cardPrice(id)), sold: false }));
+  // Quelorior : les cartes sont exposées mais grisées, il ne peut pas les acheter
+  const offers = [...run.cardChoices('boutique', 5), ...run.neutralChoices(2)].map((id) => ({ id, price: price(cardPrice(id)), sold: false }));
+  const cardsLocked = run.noCardGain;
   if (offers.some((x) => x.id.includes('chroma:'))) setTimeout(() => sfx('shiny'), 400); // une carte chromatique en vitrine
   const items = run.rollRelics(2).map((id) => ({ id, price: price(relicPrice(id)), sold: false }));
   const berries = Array.from({ length: 3 }, () => run.rollBerry()).map((id) => ({ id, price: price(berryPrice(id)), sold: false }));
@@ -259,7 +261,7 @@ export function renderShop(root: HTMLElement, run: Run, done: Done, onAttack?: (
   let pickedBerry: number | null = null;
   let looted = false;
   const sale = run.rng.int(0, 4);
-  offers[sale].price = Math.floor(offers[sale].price / 2);
+  if (offers[sale]) offers[sale].price = Math.floor(offers[sale].price / 2);
   let removed = false;
   let picked: number | null = null;
 
@@ -279,10 +281,10 @@ export function renderShop(root: HTMLElement, run: Run, done: Done, onAttack?: (
       </div>
       <div class="card-row shop">
         ${offers.map((o, i) => `
-          <div class="shop-item ${o.sold ? 'sold' : ''} ${!o.sold && run.money < o.price ? 'poor' : ''} ${picked === i ? 'picked' : ''}" data-i="${i}">
+          <div class="shop-item ${o.sold ? 'sold' : ''} ${cardsLocked || (!o.sold && run.money < o.price) ? 'poor' : ''} ${cardsLocked ? 'locked-card' : ''} ${picked === i ? 'picked' : ''}" data-i="${i}" ${cardsLocked ? 'data-tip="Quelorior n’apprend pas de capacités : il ne peut que les copier avec Gribouille."' : ''}>
             ${renderCard(cardDef(o.id))}
-            ${priceTag(o, i === sale && !o.sold ? ' <span class="sale">-50 %</span>' : '')}
-            ${picked === i && !o.sold && run.money >= o.price ? '<button class="btn primary buy">Acheter</button>' : ''}
+            ${cardsLocked ? '<div class="price too-expensive">Indisponible</div>' : priceTag(o, i === sale && !o.sold ? ' <span class="sale">-50 %</span>' : '')}
+            ${!cardsLocked && picked === i && !o.sold && run.money >= o.price ? '<button class="btn primary buy">Acheter</button>' : ''}
           </div>`).join('')}
       </div>
       <div class="carpet-bottom">
@@ -356,7 +358,7 @@ export function renderShop(root: HTMLElement, run: Run, done: Done, onAttack?: (
       el.addEventListener('click', (ev) => {
         const i = Number(el.dataset.i);
         const o = offers[i];
-        if (o.sold) return;
+        if (o.sold || cardsLocked) return;
         if ((ev.target as HTMLElement).closest('.buy')) {
           if (run.money < o.price) return;
           run.money -= o.price;
@@ -870,6 +872,7 @@ export function nameCreatedCard(box: HTMLElement, run: Run, uid: number, done: (
 /** Choix d'événement possible ? Quelorior ne peut pas gagner ni transformer de cartes (seulement en dupliquer). */
 function choiceOk(c: { available?: (r: Run) => boolean; detail: string }, run: Run): boolean {
   if (!(c.available?.(run) ?? true)) return false;
-  if (run.noCardGain && !/dupli|duel|combat contre/i.test(c.detail) && /(gagne|ajoute)[^.·]*carte|carte rare|transforme|deviennent des cartes|au hasard : ₽, objet, carte/i.test(c.detail)) return false;
+  // (sauf carte signature — Célébi, Pokémon des lacs — et récompenses mixtes avec un objet tenu ou des ₽ : il garde l'objet et les ₽)
+  if (run.noCardGain && !/dupli|duel|combat contre|signature|objet|₽/i.test(c.detail) && /(gagne|ajoute)[^.·]*carte|carte rare|transforme|deviennent des cartes|au hasard : ₽, objet, carte/i.test(c.detail)) return false;
   return true;
 }

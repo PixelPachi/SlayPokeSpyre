@@ -1925,3 +1925,5 @@ img.sprite, .roster img { image-rendering: pixelated; }
 .lacs .celebi-scene::after { background: linear-gradient(to top, rgba(6, 8, 22, 0.9) 0%, rgba(6, 8, 22, 0.55) 30%, transparent 55%) !important; }
 .map-node.node-start.lacs-start { background: radial-gradient(circle at 35% 30%, #fff4fb, #f2c9ef 55%, #8fa8ff); border-color: #5a5fb8; }
 .map-node.node-start.lacs-start.available { box-shadow: 0 0 0 4px #b3a8ff88, 0 0 22px #e48bff; }
+.shop-item.locked-card .card { filter: grayscale(1) brightness(.7); }
+.shop-item.locked-card { cursor: not-allowed; }
