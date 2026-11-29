@@ -112,7 +112,7 @@ export function renderGlossary(root: HTMLElement, save: SaveData, onBack: () => 
       return `<p class="gl-note">${n} / ${ACHIEVEMENTS.length} succès obtenus · les succès dorés sont les plus difficiles.</p>
         <div class="ach-grid">${ACHIEVEMENTS.map((a) => `<div class="ach-card ${got[a.id] ? 'got' : 'locked'} ${a.hard ? 'hard' : ''}">
           <span class="ach-ico">${got[a.id] ? a.icon : '🔒'}</span>
-          <div><b>${esc(a.name)}</b><em>${esc(a.text)}</em>${got[a.id] ? `<small>Obtenu le ${new Date(got[a.id]).toLocaleDateString('fr-FR')}</small>` : ''}</div>
+          <div><b>${esc(a.name)}${a.char ? ` <i class="ach-char">${esc(CHARACTERS[a.char].name)}</i>` : ''}</b><em>${esc(a.text)}</em>${got[a.id] ? `<small>Obtenu le ${new Date(got[a.id]).toLocaleDateString('fr-FR')}</small>` : ''}</div>
         </div>`).join('')}</div>`;
     }
     if (tab === 'baies') {

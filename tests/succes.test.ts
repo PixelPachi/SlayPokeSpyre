@@ -21,3 +21,17 @@ it('le combat enregistre le pic d’Aura et de Protection', () => {
   expect(c.stats.peakBlock).toBeGreaterThan(0);
   expect(c.stats.maxCardsTurn).toBe(2);
 });
+
+it('succès de personnage : seulement avec le bon Pokémon', () => {
+  const save = { exp: {}, runs: 0 } as never as Parameters<typeof checkAchievements>[0]['save'];
+  expect(checkAchievements({ save, fight: fight({ char: 'riolu', c: { detonation: 5 } }) }).map((x) => x.id)).not.toContain('can-deto');
+  const ids = checkAchievements({ save, fight: fight({ char: 'caninos', c: { detonation: 5, detonationDmg: 90 } }) }).map((x) => x.id);
+  expect(ids).toEqual(expect.arrayContaining(['can-deto', 'can-big-deto']));
+  for (const ch of ['riolu', 'vipelierre', 'kangourex', 'caninos', 'mew', 'quelorior', 'duo']) expect(ACHIEVEMENTS.filter((a) => a.char === ch).length).toBe(2);
+});
+
+it('les compteurs de mécaniques sont suivis en combat', () => {
+  const c = new Combat({ character: 'kangourex', deck: Array.from({ length: 10 }, (_, i) => ({ uid: i + 1, defId: 'abri', upgraded: false })), enemies: ['rattata'], seed: 'ACH2', relics: [] } as never);
+  (c as never as { familiarAttack: (n: number) => void }).familiarAttack(3);
+  expect(c.stats.ach?.bebe).toBe(3);
+});

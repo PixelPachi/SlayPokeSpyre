@@ -18,6 +18,12 @@ export interface FightSummary {
   peakBurn: number;
   maxCardsTurn: number;
   enemies: string[];
+  /** Personnage joué, Méga-Évolution, fusion Multipi. */
+  char?: CharacterId;
+  mega?: boolean;
+  fused?: boolean;
+  /** Compteurs des mécaniques (meteo, attaque, rage, bebe, detonation, detonationDmg, copies, signature, synchro, autres). */
+  c?: Record<string, number>;
 }
 
 export interface AchievementCtx {
@@ -35,11 +41,16 @@ export interface AchievementDef {
   icon: string;
   /** Succès très difficile (affiché en doré). */
   hard?: boolean;
+  /** Succès propre à un personnage. */
+  char?: CharacterId;
   check: (c: AchievementCtx) => boolean;
 }
 
 const ALL_CHARS: CharacterId[] = ['riolu', 'vipelierre', 'kangourex', 'caninos', 'mew', 'quelorior', 'duo'];
 const won = (c: AchievementCtx) => !!c.runEnd?.victory && !!c.run;
+/** Compteur `k` du dernier combat, si on jouait `ch` (0 sinon). */
+const n = (c: AchievementCtx, ch: CharacterId, k: string) => (c.fight?.char === ch ? c.fight.c?.[k] ?? 0 : 0);
+const as = (c: AchievementCtx, ch: CharacterId) => c.fight?.char === ch;
 
 export const ACHIEVEMENTS: AchievementDef[] = [
   { id: 'premiers-pas', name: 'Premiers pas', icon: '👣', text: 'Gagner un premier combat.', check: (c) => !!c.fight?.won },
@@ -64,6 +75,27 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   { id: 'ascete', name: 'Ascète', icon: '🧘', hard: true, text: 'Apaiser Dialga Primal avec seulement ton objet de départ.', check: (c) => won(c) && c.run!.relics.filter((r) => r !== 'rouage-temps' && r !== 'rouage-espace').length <= 1 },
   { id: 'equipe-complete', name: 'Équipe au complet', icon: '🎒', text: 'Débloquer tous les Pokémon jouables.', check: (c) => ALL_CHARS.every((ch) => c.save.characters?.includes(ch)) },
   { id: 'dresseur-accompli', name: 'Dresseur accompli', icon: '🏆', hard: true, text: 'Apaiser Dialga Primal avec chacun des 7 Pokémon.', check: (c) => ALL_CHARS.every((ch) => beatenBosses(c.save, ch).includes('dialga-primal')) },
+  // ——— Riolu ———
+  { id: 'riolu-aura', name: 'Disciple de l’Aura', icon: '🔵', char: 'riolu', text: 'Avoir 50 Aura en même temps avec Riolu.', check: (c) => as(c, 'riolu') && (c.fight!.peakAura ?? 0) >= 50 },
+  { id: 'riolu-mega', name: 'Gardien de l’Aura', icon: '💠', char: 'riolu', hard: true, text: 'Vaincre un gardien avec Riolu Méga-évolué en ayant eu 100 Aura.', check: (c) => as(c, 'riolu') && !!c.fight!.won && c.fight!.boss && !!c.fight!.mega && c.fight!.peakAura >= 100 },
+  // ——— Vipélierre ———
+  { id: 'vip-meteo', name: 'Pluie et beau temps', icon: '🌦️', char: 'vipelierre', text: 'Changer 4 fois de météo dans un même combat avec Vipélierre.', check: (c) => n(c, 'vipelierre', 'meteo') >= 4 },
+  { id: 'vip-contestation', name: 'Esprit de contradiction', icon: '🌿', char: 'vipelierre', hard: true, text: 'Atteindre Attaque +20 avec Vipélierre.', check: (c) => n(c, 'vipelierre', 'attaque') >= 20 },
+  // ——— Kangourex ———
+  { id: 'kang-bebe', name: 'Petit costaud', icon: '🍼', char: 'kangourex', text: 'Le Bébé attaque 15 fois dans un même combat.', check: (c) => n(c, 'kangourex', 'bebe') >= 15 },
+  { id: 'kang-rage', name: 'Furie maternelle', icon: '💢', char: 'kangourex', hard: true, text: 'Accumuler 15 Rage avec Kangourex.', check: (c) => n(c, 'kangourex', 'rage') >= 15 },
+  // ——— Caninos ———
+  { id: 'can-deto', name: 'Feu d’artifice', icon: '🎆', char: 'caninos', text: 'Déclencher 4 Détonations dans un même combat avec Caninos.', check: (c) => n(c, 'caninos', 'detonation') >= 4 },
+  { id: 'can-big-deto', name: 'Éruption', icon: '🌋', char: 'caninos', hard: true, text: 'Infliger 80 dégâts avec une seule Détonation.', check: (c) => n(c, 'caninos', 'detonationDmg') >= 80 },
+  // ——— Mew ———
+  { id: 'mew-gene', name: 'Gène ancestral', icon: '🧬', char: 'mew', text: 'Jouer des cartes de 3 autres Pokémon dans un même combat avec Mew.', check: (c) => n(c, 'mew', 'autres') >= 3 },
+  { id: 'mew-origine', name: 'Ancêtre de tous', icon: '🩷', char: 'mew', hard: true, text: 'Apaiser Dialga Primal avec Mew et des cartes de 5 autres Pokémon dans ton deck.', check: (c) => won(c) && c.run!.character === 'mew' && new Set(c.run!.deck.map((k) => cardDef(k.defId).character).filter((x) => x !== 'normal' && x !== 'mew')).size >= 5 },
+  // ——— Quelorior ———
+  { id: 'quel-copie', name: 'Copiste', icon: '🖌️', char: 'quelorior', text: 'Copier 6 capacités dans un même combat avec Quelorior.', check: (c) => n(c, 'quelorior', 'copies') >= 6 },
+  { id: 'quel-chef', name: 'Chef-d’œuvre', icon: '🎨', char: 'quelorior', hard: true, text: 'Vaincre un gardien avec Quelorior en ayant copié 3 capacités signature.', check: (c) => as(c, 'quelorior') && !!c.fight!.won && c.fight!.boss && n(c, 'quelorior', 'signature') >= 3 },
+  // ——— Posipi & Négapi ———
+  { id: 'duo-synchro', name: 'Synchronisés', icon: '⚡', char: 'duo', text: 'Créer 3 Décharges Synchro dans un même combat.', check: (c) => n(c, 'duo', 'synchro') >= 3 },
+  { id: 'duo-multipi', name: 'Plus que la somme', icon: '➕', char: 'duo', hard: true, text: 'Vaincre un gardien sous la forme fusionnée de Multipi.', check: (c) => as(c, 'duo') && !!c.fight!.won && c.fight!.boss && !!c.fight!.fused },
   { id: 'collectionneur', name: 'Collectionneur de skins', icon: '🎨', text: 'Débloquer 10 skins.', check: (c) => skinCount(c.save) >= 10 },
 ];
 

@@ -223,6 +223,8 @@ export class CombatView {
       won: this.combat.phase === 'victoire' && !this.combat.fled, boss: !!this.opts.boss, turns: this.combat.turn, hpLost: Math.max(0, this.run.hp - hpNow), hpLeft: hpNow,
       peakAura: st.peakAura ?? 0, maxHit: st.maxHit, peakBlock: st.peakBlock ?? 0, peakPoison: st.peakPoison ?? 0, peakBurn: st.peakBurn ?? 0, maxCardsTurn: st.maxCardsTurn ?? 0,
       enemies: this.opts.enemies,
+      char: this.combat.player.character, mega: !!this.combat.player.isMega, fused: this.combat.fused,
+      c: { ...(st.ach ?? {}), autres: new Set(Object.keys(st.cards).map((id) => { try { return cardDef(id).character; } catch { return 'normal'; } }).filter((x) => x !== 'normal' && x !== this.combat.player.character)).size },
     };
     runHooks.fightEnded?.(this.run);
     // Duo : on garde les PV de chacun pour la suite de la run

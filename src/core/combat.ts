@@ -113,6 +113,8 @@ export interface FightStats {
   dealt: number; taken: number; blocked: number; healed: number; maxHit: number; maxHitCard: string;
   /** Records du combat (succès). */
   peakAura?: number; peakBlock?: number; peakPoison?: number; peakBurn?: number; maxCardsTurn?: number;
+  /** Compteurs propres aux mécaniques des personnages (succès). */
+  ach?: Record<string, number>;
 }
 
 export type Phase = 'joueur' | 'ennemi' | 'victoire' | 'defaite';
@@ -494,6 +496,7 @@ export class Combat {
     if (!D.surged && both && surge) {
       D.surged = true;
       const card: Card = { uid: this.nextTempUid++, defId: 'duo-decharge-synchro', upgraded: false };
+      this.achAdd('synchro');
       if (this.hand.length < MAX_HAND) this.hand.push(card); else this.discardPile.push(card);
       this.events.push({ type: 'player-move', name: 'Surcharge ! Décharge Synchro !' });
       this.gainSpark(5);
@@ -1742,6 +1745,8 @@ export class Combat {
           const v = t.statuses[eff.status] ?? 0;
           if (v <= 0) continue;
           delete t.statuses[eff.status];
+          this.achAdd('detonation');
+          this.achPeak('detonationDmg', v * eff.per);
           this.strike(t, v * eff.per, d);
         }
         this.checkEnd();
@@ -1871,6 +1876,8 @@ export class Combat {
         let id = copyId(target.defId, move.id);
         if (eff.enchant) { const k = rollEnchant(cardDef(id), () => this.rng.next()); if (k) id = enchantId(k, id); }
         this.copiedCards.push(id);
+        this.achAdd('copies');
+        if (move.signature) this.achAdd('signature');
         // Chef-d'œuvre (Quelorior chromatique) : 2 Étincelles, et une copie faite par une carte chromatique est améliorée
         this.gainSpark(2);
         if (this.chromaPlaying) this.copiedUpgraded.add(id);
@@ -2033,6 +2040,7 @@ export class Combat {
     // Marée Protectrice : le Bébé frappe toutes les cibles
     const wide = !!this.player.powers['maree-protectrice'];
     for (let i = 0; i < times; i++) {
+      this.achAdd('bebe');
       const alive = this.aliveEnemies();
       if (!alive.length) return;
       const targets = wide ? alive : [target && target.hp > 0 ? target : this.rng.pick(alive)];
@@ -2119,6 +2127,7 @@ export class Combat {
   }
 
   setField(id: WeatherId | TerrainId, _turns?: number): void {
+    if (isWeather(id) && this.weather?.id !== id) this.achAdd('meteo');
     // Toutes les météos et tous les champs durent 5 tours (relancer remet le compteur à 5)
     const turns = FIELD_TURNS;
     if (isWeather(id)) {
@@ -2257,6 +2266,11 @@ export class Combat {
   }
 
   private ceintureBonus = false; // vrai pendant un gain d'Aura venant d'une perte de PV
+
+  /** Succès : ajoute `n` à un compteur du combat. */
+  private achAdd(k: string, n = 1): void { const a = (this.stats.ach ??= {}); a[k] = (a[k] ?? 0) + n; }
+  /** Succès : garde le maximum atteint. */
+  private achPeak(k: string, v: number): void { const a = (this.stats.ach ??= {}); a[k] = Math.max(a[k] ?? 0, v); }
 
   private checkLucarite(): void {
     if (!this.has('lucarite') || this.used.has('lucarite') || this.phase !== 'joueur' || this.player.aura < 25) return;
@@ -2414,6 +2428,7 @@ export class Combat {
     const v = (f.statuses[status] ?? 0) + s;
     if (v === 0) delete f.statuses[status];
     else f.statuses[status] = v;
+    if (who === 'player' && (status === 'attaque' || status === 'rage')) this.achPeak(status, v);
     if (who !== 'player' && status === 'poison') this.stats.peakPoison = Math.max(this.stats.peakPoison ?? 0, v);
     if (who !== 'player' && status === 'brulure') this.stats.peakBurn = Math.max(this.stats.peakBurn ?? 0, v);
     if (status === 'confusion' && s > 0) CONF_TURNS.set(f, 2);
