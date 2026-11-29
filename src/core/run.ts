@@ -534,7 +534,7 @@ export class Run {
         names.add(c.name); own = [...own, c];
       }
     }
-    if (kind !== 'boutique' && this.relics.includes('cle-de-voute')) count = Math.min(count, 2); // Clé de Voûte
+    if (kind !== 'boutique' && this.relics.includes('cle-de-voute')) count = Math.min(count, 1); // Clé de Voûte
     // Skin Chromatique : les cartes chromatiques communes à tous les Pokémon
     if (this.skin === 'shiny') own = [...own, ...allCards().filter((c) => c.skin === 'shiny' && c.character === 'normal')];
     const out: string[] = [];

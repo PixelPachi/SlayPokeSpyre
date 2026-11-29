@@ -681,7 +681,7 @@ export class Combat {
     // Court-Circuit : les cartes du partenaire K.O. sont injouables
     if (this.duo && d.duoSide && !this.duoSideAlive(d.duoSide)) return false;
     if (d.requires?.block && this.player.block < d.requires.block) return false;
-    if (this.has('encens-plein') && this.cardsThisTurn >= 6) return false; // Encens Plein
+    if (this.has('encens-plein') && this.cardsThisTurn >= 5) return false; // Encens Plein
     if (d.requires?.mur && !this.player.statuses['mur-protection'] && !this.player.statuses['mur-lumiere']) return false;
     if (d.requires?.aura && this.player.aura < d.requires.aura) return false;
     if (d.requires?.notBoss && this.boss) return false;
