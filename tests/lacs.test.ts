@@ -69,3 +69,14 @@ it('les cartes chromatiques ne sont proposées qu’avec le skin Chromatique', (
   expect(seen(a).some((id) => id.startsWith('chr-'))).toBe(true);
   expect(seen(b).some((id) => id.startsWith('chr-'))).toBe(false);
 });
+
+it('Sable Ardent : Brûlure puis Détonation avec garde', () => {
+  const d = ['can-sable-ardent', 'abri', 'abri', 'abri', 'abri', 'abri', 'abri', 'abri'].map((defId, i) => ({ uid: i + 1, defId, upgraded: false }));
+  const c = new Combat({ character: 'caninos', deck: d, enemies: ['kicklee'], seed: 'SA', relics: [] } as never);
+  const k = [...c.hand, ...c.drawPile].find((x) => x.defId === 'can-sable-ardent')!; if (!c.hand.includes(k)) c.hand.push(k);
+  const e = c.enemies[0]; const hp = e.hp; const b = c.player.block;
+  c.play(k.uid, e.uid);
+  expect(e.statuses.brulure ?? 0).toBe(0);
+  expect(hp - e.hp).toBeGreaterThanOrEqual(6);
+  expect(c.player.block - b).toBe(3);
+});

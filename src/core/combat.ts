@@ -1794,6 +1794,7 @@ export class Combat {
           this.achAdd('detonation');
           this.achPeak('detonationDmg', v * eff.per);
           this.strike(t, v * eff.per, d);
+          if (eff.garde) this.gainBlock(this.player, 'player', v * eff.garde); // garde : Protection par point consommé
         }
         this.checkEnd();
         return;
