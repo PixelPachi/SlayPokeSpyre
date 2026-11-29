@@ -114,7 +114,7 @@ export const POKEMON_EVENTS: GameEvent[] = [
     text: 'Un petit Chenipan tremble au bord du chemin, une patte coincée sous une pierre.',
     choices: [
       { label: 'Le libérer et le soigner', detail: '−6 PV, gagne une carte rare', available: (r) => r.hp > 6, apply: (r) => { hurt(r, 6); return `En le soignant, tu t’écorches. Pour te remercier, il t’apprend : ${giveCard(r, 'boss')}.`; } },
-      { label: 'Lui donner une baie', detail: 'Perd ta première baie, +10 PV max', available: (r) => r.berries.length > 0, apply: (r) => { r.berries.shift(); gainMax(r, 10); return 'Il se régale et te fait un grand sourire. Ton cœur se réchauffe : +10 PV max.'; } },
+      { label: 'Lui donner une baie', detail: 'Perds ta première baie, +10 PV max', available: (r) => r.berries.length > 0, apply: (r) => { r.berries.shift(); gainMax(r, 10); return 'Il se régale et te fait un grand sourire. Ton cœur se réchauffe : +10 PV max.'; } },
       { label: 'Passer ton chemin', detail: 'Rien ne se passe', apply: () => 'Tu continues… un peu honteux.' },
     ],
   },

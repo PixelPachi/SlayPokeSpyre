@@ -71,13 +71,13 @@ export const ECUME_ENEMIES: EnemyDef[] = [
   },
   // ——— Gardien ———
   {
-    id: 'artikodin', name: 'Artikodin', dex: 144, types: ['glace', 'vol'], hp: [150, 150],
+    id: 'artikodin', name: 'Artikodin', dex: 144, types: ['glace', 'vol'], hp: [140, 140],
     moves: [
-      { id: 'laser-glace-ar', name: 'Laser Glace', weight: 25, intent: 'attaque', pokeType: 'glace', damage: 13 },
+      { id: 'laser-glace-ar', name: 'Laser Glace', weight: 25, intent: 'attaque', pokeType: 'glace', damage: 12 },
       { id: 'lame-d-air-ar', name: "Lame d'Air", weight: 25, intent: 'attaque', pokeType: 'vol', damage: 6, hits: 2, playerStatus: { status: 'peur', stacks: 1 } },
       { id: 'brume-ar', name: 'Brume', weight: 20, intent: 'defense', block: 20 },
       { id: 'danse-glace', name: 'Vent Glace', weight: 15, intent: 'attaque', pokeType: 'glace', damage: 4, hits: 3 },
-      { id: 'repos-ar', name: 'Atterrissage', weight: 15, intent: 'boost', heal: 18, selfStatus: { status: 'defense', stacks: 1 } },
+      { id: 'repos-ar', name: 'Atterrissage', weight: 15, intent: 'boost', heal: 14, selfStatus: { status: 'defense', stacks: 1 } },
     ],
   },
 ];

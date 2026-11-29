@@ -7,11 +7,11 @@ const deck = (id: string, n = 8) => Array.from({ length: n }, (_, i) => ({ uid: 
 const mk = (relics: string[], id = 'griffe') => new Combat({ character: 'caninos', deck: deck(id), enemies: ['rattata'], seed: 'STS', relics, hp: 60, maxHp: 60 } as never);
 
 it('Carton Rouge, Boule Fumée, Assurance Échec agissent au début du combat', () => {
-  const c = new Combat({ character: 'caninos', deck: deck('griffe'), enemies: ['kicklee'], seed: 'STS', relics: ['carton-rouge', 'boule-fumee', 'assurance-echec'] } as never);
+  const c = new Combat({ character: 'riolu', deck: deck('griffe'), enemies: ['kicklee'], seed: 'STS', relics: ['carton-rouge', 'boule-fumee', 'assurance-echec'] } as never);
   const e = c.enemies[0];
   expect(e.hp).toBe(e.maxHp - 5);
   expect(e.statuses.poison).toBe(2);
-  expect(e.statuses.defense).toBe(-1);
+  expect(e.statuses.attaque).toBe(-1);
 });
 
 it('Énergie Booster : +8 sur la première attaque seulement', () => {

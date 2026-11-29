@@ -114,7 +114,7 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
         if (e.parCopie) parts.push(`+${e.parCopie} par exemplaire de <b>${d.name.replace(/\+$/, '')}</b> dans ton deck.`);
         if (e.peurChance) parts.push(`${Math.round(e.peurChance * 100)} % : 1 Peur.`);
         if (e.recul) parts.push(`Perd <b class="down">${e.recul}</b> PV si la cible avait de la Protection.`);
-        if (e.facade) parts.push('Double si tu as un statut ou une baisse de stat.');
+        if (e.facade) parts.push('Double si tu as un statut néfaste ou une baisse d’Attaque ou de Défense.');
         if (e.revanche) parts.push('Double si tu as perdu des PV au dernier tour ennemi.');
         if (e.champ) parts.push(`Double si le <b>${e.champ === 'champ-herbu' ? 'Champ Herbu' : e.champ}</b> est actif.`);
         if (e.drain) parts.push('Récupère la moitié des dégâts infligés.');

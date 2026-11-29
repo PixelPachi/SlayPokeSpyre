@@ -17,6 +17,7 @@ import { copyDef, copyId } from '../data/copies';
 import type { CardDef, CharacterId } from '../core/model';
 import { TYPE_LABELS } from '../core/types';
 import { asset, esc } from './util';
+import { ACHIEVEMENTS } from '../core/achievements';
 
 export interface TitleActions {
   /** Résumé de la run sauvegardée, ou null. */
@@ -77,7 +78,7 @@ export function confirmBox(root: HTMLElement, title: string, text: string, ok: s
   root.appendChild(box);
 }
 
-type Tab = 'cartes' | 'motscles' | 'objets' | 'baies' | 'pokemon' | 'historique';
+type Tab = 'cartes' | 'motscles' | 'objets' | 'baies' | 'pokemon' | 'succes' | 'historique';
 
 export function renderGlossary(root: HTMLElement, save: SaveData, onBack: () => void): void {
   let tab: Tab = 'cartes';
@@ -105,6 +106,15 @@ export function renderGlossary(root: HTMLElement, save: SaveData, onBack: () => 
       }).join('');
     }
     if (tab === 'historique') return historyHtml(save, openDeck);
+    if (tab === 'succes') {
+      const got = save.achievements ?? {};
+      const n = ACHIEVEMENTS.filter((a) => got[a.id]).length;
+      return `<p class="gl-note">${n} / ${ACHIEVEMENTS.length} succès obtenus · les succès dorés sont les plus difficiles.</p>
+        <div class="ach-grid">${ACHIEVEMENTS.map((a) => `<div class="ach-card ${got[a.id] ? 'got' : 'locked'} ${a.hard ? 'hard' : ''}">
+          <span class="ach-ico">${got[a.id] ? a.icon : '🔒'}</span>
+          <div><b>${esc(a.name)}</b><em>${esc(a.text)}</em>${got[a.id] ? `<small>Obtenu le ${new Date(got[a.id]).toLocaleDateString('fr-FR')}</small>` : ''}</div>
+        </div>`).join('')}</div>`;
+    }
     if (tab === 'baies') {
       return `<p class="gl-note">Clique une baie dans la barre du haut pour la manger. Certaines baies sont exclusives à un personnage.</p><div class="gl-grid">${BERRIES.map((b) => berryCard(b.id)).join('')}</div>`;
     }
@@ -132,7 +142,7 @@ export function renderGlossary(root: HTMLElement, save: SaveData, onBack: () => 
           <button class="btn gl-back">← Retour</button>
           <h1>Glossaire</h1>
           <div class="gl-tabs">
-            ${(['cartes', 'motscles', 'objets', 'baies', 'pokemon', 'historique'] as Tab[]).map((t) => `<button class="gl-tab ${t === tab ? 'on' : ''}" data-tab="${t}">${({ cartes: 'Cartes', motscles: 'Mots-clés', objets: 'Objets tenus', baies: 'Baies', pokemon: 'Pokémon', historique: 'Historique' })[t]}</button>`).join('')}
+            ${(['cartes', 'motscles', 'objets', 'baies', 'pokemon', 'succes', 'historique'] as Tab[]).map((t) => `<button class="gl-tab ${t === tab ? 'on' : ''}" data-tab="${t}">${({ cartes: 'Cartes', motscles: 'Mots-clés', objets: 'Objets tenus', baies: 'Baies', pokemon: 'Pokémon', succes: 'Succès', historique: 'Historique' })[t]}</button>`).join('')}
           </div>
         </div>
         <div class="gl-body">${body()}</div>

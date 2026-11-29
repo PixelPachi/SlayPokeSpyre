@@ -34,12 +34,12 @@ export const ALPHA_ENEMIES: EnemyDef[] = [
   },
   // ——— Gardien ———
   {
-    id: 'girafarig', name: 'Girafarig', dex: 203, types: ['normal', 'psy'], hp: [88, 88],
+    id: 'girafarig', name: 'Girafarig', dex: 203, types: ['normal', 'psy'], hp: [80, 80],
     moves: [
       { id: 'choc-mental-gira', name: 'Choc Mental', weight: 30, intent: 'attaque', pokeType: 'psy', damage: 9, playerStatus: { status: 'confusion', stacks: 1 } },
-      { id: 'ecrasement', name: 'Écrasement', weight: 25, intent: 'attaque', pokeType: 'normal', damage: 11, playerStatus: { status: 'peur', stacks: 1 } },
+      { id: 'ecrasement', name: 'Écrasement', weight: 25, intent: 'attaque', pokeType: 'normal', damage: 10, playerStatus: { status: 'peur', stacks: 1 } },
       { id: 'coup-double-gira', name: 'Coup Double', weight: 20, intent: 'attaque', pokeType: 'normal', damage: 4, hits: 3 },
-      { id: 'plenitude-gira', name: 'Plénitude', weight: 25, intent: 'boost', selfStatus: { status: 'attaque', stacks: 2 }, block: 12 },
+      { id: 'plenitude-gira', name: 'Plénitude', weight: 25, intent: 'boost', selfStatus: { status: 'attaque', stacks: 1 }, block: 12 },
     ],
   },
 ];

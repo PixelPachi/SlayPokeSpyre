@@ -56,7 +56,8 @@ const SHINY_GOAL = shiny('shinies', 5, 'Vaincre 5 Pokémon chromatiques en jouan
 /** Le talent chromatique remplace le talent de base (« Nom : texte »). */
 const shinyPassive = (passive: string): SkinDef => {
   const [name, ...rest] = passive.split(' : ');
-  return { ...SHINY_GOAL, talent: { name, text: rest.join(' : ') }, relic: 'charme-chroma' };
+  const text = rest.join(' : ');
+  return { ...SHINY_GOAL, talent: { name, text: text.charAt(0).toUpperCase() + text.slice(1) }, relic: 'charme-chroma' };
 };
 
 // Skin primordial : se débloque en apaisant Dialga Primal (victoire finale) avec ce Pokémon.

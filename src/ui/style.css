@@ -1893,3 +1893,27 @@ img.sprite, .roster img { image-rendering: pixelated; }
 .card .card-chroma-tip { position: absolute; top: 26px; left: 4px; z-index: 9; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; cursor: help;
   background: conic-gradient(#ff5f6d, #ffc371, #f9f871, #7cffcb, #4facfe, #b06ab3, #ff5f6d); box-shadow: 0 0 6px #fff8, 0 1px 2px #000a; }
 .relic-icon[data-relic="de-pipe"], .relic-icon[data-relic="amulette-claire"], .relic-icon[data-relic="energie-booster"], .relic-icon[data-relic="sac-ejection"], .relic-icon[data-relic="assurance-echec"] { image-rendering: auto; }
+
+/* ——— Succès ——— */
+.ach-stack { position: absolute; right: 18px; bottom: 18px; z-index: 300; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+.ach-toast { display: flex; gap: 12px; align-items: center; min-width: 290px; max-width: 360px; padding: 10px 14px; border-radius: 12px; background: linear-gradient(135deg, #1c2340f2, #2a2050f2);
+  border: 2px solid #8fb4ff; box-shadow: 0 6px 24px #000a; color: #fff; animation: achIn .45s cubic-bezier(.2, 1.4, .4, 1) both; }
+.ach-toast.hard { border-color: #ffd76a; background: linear-gradient(135deg, #3a2a0cf2, #4a3410f2); box-shadow: 0 0 22px #ffcf5a88, 0 6px 24px #000a; }
+.ach-toast.out { animation: achOut .5s ease-in forwards; }
+.ach-toast .ach-ico, .ach-card .ach-ico { font-size: 30px; line-height: 1; }
+.ach-toast small { display: block; font-size: 11px; color: #b9c8ff; text-transform: uppercase; letter-spacing: .05em; }
+.ach-toast.hard small { color: #ffe39a; }
+.ach-toast b { display: block; font-size: 16px; }
+.ach-toast em { display: block; font-style: normal; font-size: 12px; color: #dfe6ff; }
+@keyframes achIn { from { opacity: 0; transform: translateX(60px) scale(.9); } }
+@keyframes achOut { to { opacity: 0; transform: translateX(60px); } }
+.ach-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.ach-card { display: flex; gap: 12px; align-items: center; padding: 12px 14px; border-radius: 12px; background: #0d1124cc; border: 2px solid #3a4470; color: #fff; }
+.ach-card b { display: block; font-size: 15px; color: #fff; }
+.ach-card em { display: block; font-style: normal; font-size: 12.5px; color: #c7cfee; }
+.ach-card small { display: block; font-size: 11px; color: #8fdc9a; margin-top: 2px; }
+.ach-card.got { border-color: #7fa8ff; }
+.ach-card.hard { border-color: #8a6a1c; }
+.ach-card.hard.got { border-color: #ffd76a; box-shadow: 0 0 12px #ffcf5a55; }
+.ach-card.hard b { color: #ffe39a; }
+.ach-card.locked { opacity: .62; }

@@ -4,7 +4,7 @@ import { primordialTypes, skinDef } from '../data/skins';
 import type { Form, Card, CardDef, CharacterId, DuoSide } from './model';
 
 /** Rappels vers l'interface (Duo : choisir qui tient un nouvel objet). */
-export const runHooks: { relicPicked?: (run: Run, id: string) => void } = {};
+export const runHooks: { relicPicked?: (run: Run, id: string) => void; fightEnded?: (run: Run) => void } = {};
 import { Rng } from './rng';
 import { BERRIES, MAX_BERRIES } from '../data/berries';
 import { isCopy } from '../data/copies';
@@ -131,6 +131,8 @@ export class Run {
   qShop = 0.03;
   /** Ennemis du dernier combat (pour l'historique). */
   lastEnemies: string[] = [];
+  /** Résumé du dernier combat (succès) ; non sauvegardé. */
+  lastFight?: import('./achievements').FightSummary;
   /** Dominants déjà affrontés : on évite de retomber sur le même. */
   elitesMet: string[] = [];
   /** Objets de départ des skins débloqués, trouvables par tous les Pokémon. */

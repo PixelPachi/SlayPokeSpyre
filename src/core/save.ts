@@ -21,6 +21,8 @@ export interface SaveData {
   beaten?: Partial<Record<CharacterId, string[]>>;
   /** Les 5 dernières parties (la plus récente en premier). */
   history?: RunRecord[];
+  /** Succès obtenus (date d'obtention). */
+  achievements?: Record<string, number>;
 }
 
 export interface RunRecord {

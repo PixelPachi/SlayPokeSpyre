@@ -86,7 +86,7 @@ const SPECS: Record<string, Spec> = {
     moves: [{ id: 'blizzard', name: 'Blizzard', weight: 25, intent: 'attaque', pokeType: 'glace', damage: 8, hits: 2, playerStatus: { status: 'gel', stacks: 1 }, signature: true }],
   },
   girafarig: {
-    gimmick: { id: 'double-tete', name: 'Double Tête', text: 'La tête de sa queue veille : chaque fois que tu le frappes, elle te mord (2 dégâts, ignore ta Protection).' },
+    gimmick: { id: 'double-tete', name: 'Double Tête', text: 'La tête de sa queue veille : chaque carte qui le frappe te vaut une morsure (2 dégâts, ignore ta Protection), une seule par carte même avec plusieurs coups.' },
     moves: [{ id: 'double-laser', name: 'Double Laser', weight: 25, intent: 'attaque', pokeType: 'psy', damage: 6, hits: 2, playerStatus: { status: 'confusion', stacks: 1 }, signature: true }],
   },
   mewtwo: {

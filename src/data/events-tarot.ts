@@ -286,7 +286,7 @@ export const TAROT_EVENTS: GameEvent[] = [
     text: 'La foudre frappe une tour et des Pokémon sont projetés dans le vide. Ce qui s’effondre laisse parfois tomber des trésors.',
     choices: [
       {
-        label: 'Courir sous l’orage', detail: 'Perd 15 PV, gagne un objet tenu et 50 ₽',
+        label: 'Courir sous l’orage', detail: 'Perds 15 PV, gagne un objet tenu et 50 ₽',
         available: (r) => r.hp > 15,
         apply: (r) => {
           hurt(r, 15);
@@ -457,7 +457,7 @@ const REVERSED: Record<string, NonNullable<GameEvent['reversed']>> = {
   'tarot-chariot': {
     text: 'Le Chariot inversé s’emballe : les Tauros foncent sans contrôle à travers les étages.',
     choices: [
-      { label: 'S’accrocher', detail: 'Perd 15 PV, gagne 3 cartes de ton Pokémon', available: (r) => r.hp > 15, apply: (r) => (hurt(r, 15), `Tu ramasses tout ce qui tombe du chariot : ${addRandomCard(r, 'combat')}, ${addRandomCard(r, 'combat')} et ${addRandomCard(r, 'elite')}.`) },
+      { label: 'S’accrocher', detail: 'Perds 15 PV, gagne 3 cartes de ton Pokémon', available: (r) => r.hp > 15, apply: (r) => (hurt(r, 15), `Tu ramasses tout ce qui tombe du chariot : ${addRandomCard(r, 'combat')}, ${addRandomCard(r, 'combat')} et ${addRandomCard(r, 'elite')}.`) },
       leave('Tu plonges sur le côté et laisses passer le chariot fou.'),
     ],
   },
@@ -566,7 +566,7 @@ const REVERSED: Record<string, NonNullable<GameEvent['reversed']>> = {
   'tarot-lune': {
     text: 'La Lune inversée : le reflet devient réel, et prend la place de tes techniques.',
     choices: [
-      { label: 'Traverser le reflet', detail: 'Perd 15 PV, transforme 4 cartes au hasard en cartes rares', available: (r) => r.hp > 15, apply: (r) => {
+      { label: 'Traverser le reflet', detail: 'Perds 15 PV, transforme 4 cartes au hasard en cartes rares', available: (r) => r.hp > 15, apply: (r) => {
         hurt(r, 15);
         const pool = [...r.deck];
         const out: string[] = [];

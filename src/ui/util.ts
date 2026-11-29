@@ -44,6 +44,21 @@ export function fitStage(stage: HTMLElement): void {
   fit();
 }
 
+/** Succès débloqué : un bandeau qui glisse en bas à droite (les suivants s'empilent). */
+export function showAchievement(a: { name: string; text: string; icon: string; hard?: boolean }, delay = 0): void {
+  setTimeout(() => {
+    const host = document.querySelector('#stage') ?? document.body;
+    let stack = host.querySelector<HTMLElement>('.ach-stack');
+    if (!stack) { stack = document.createElement('div'); stack.className = 'ach-stack'; host.appendChild(stack); }
+    const el = document.createElement('div');
+    el.className = `ach-toast ${a.hard ? 'hard' : ''}`;
+    el.innerHTML = `<span class="ach-ico">${a.icon}</span><div><small>${a.hard ? 'Succès difficile débloqué !' : 'Succès débloqué !'}</small><b>${esc(a.name)}</b><em>${esc(a.text)}</em></div>`;
+    stack.appendChild(el);
+    setTimeout(() => el.classList.add('out'), 5200);
+    setTimeout(() => el.remove(), 5800);
+  }, delay);
+}
+
 /** Petit message qui s'affiche quelques secondes en haut de l'écran. */
 export function toast(text: string): void {
   const el = document.createElement('div');

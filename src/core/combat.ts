@@ -111,6 +111,8 @@ export type LogMark = { type: 'play'; name: string; target?: string } | { type: 
 export interface FightStats {
   cards: Record<string, { n: number; dmg: number }>;
   dealt: number; taken: number; blocked: number; healed: number; maxHit: number; maxHitCard: string;
+  /** Records du combat (succès). */
+  peakAura?: number; peakBlock?: number; peakPoison?: number; peakBurn?: number; maxCardsTurn?: number;
 }
 
 export type Phase = 'joueur' | 'ennemi' | 'victoire' | 'defaite';
@@ -218,6 +220,8 @@ export class Combat {
   private firstAttackDone = false;
   /** PA gardés pour le tour suivant (Glace Éternelle). */
   private savedEnergy = 0;
+  /** Double Tête (Girafarig) : carte qui a déjà été punie. */
+  private biteCard = -1;
   private weaknessPolicyUsed = false;
   /** Attaques jouées pendant le combat (Chaîne Pouvoir). */
   private attacksTotal = 0;
@@ -349,7 +353,7 @@ export class Combat {
     // Carton Rouge, Boule Fumée, Assurance Échec : le combat commence par un coup d'éclat
     if (this.has('carton-rouge')) this.relicFired('carton-rouge', () => { for (const e of this.aliveEnemies()) this.dealDamage(e, e.uid, 5, 'normal'); this.checkEnd(); });
     if (this.has('boule-fumee')) this.relicFired('boule-fumee', () => { for (const e of this.aliveEnemies()) this.addStatus(e, e.uid, 'poison', 2); });
-    if (this.has('assurance-echec')) this.relicFired('assurance-echec', () => { for (const e of this.aliveEnemies()) this.addStatus(e, e.uid, 'defense', -1); });
+    if (this.has('assurance-echec')) this.relicFired('assurance-echec', () => { for (const e of this.aliveEnemies()) this.addStatus(e, e.uid, 'attaque', -1); });
     if (this.has('vive-griffe')) { this.handDraw = true; this.relicFired('vive-griffe', () => this.draw(2)); this.handDraw = false; }
     if (this.has('cuillere-tordue')) this.relicFired('cuillere-tordue', () => this.changeEnergy(1, 'Cuillère Tordue'));
     if (this.has('pierrallegee')) this.relicFired('pierrallegee', () => this.addStatus(this.player, 'player', 'elan', 5));
@@ -965,6 +969,7 @@ export class Combat {
       if (this.has('encens-veine')) this.moneyGained += 3;
     }
     this.cardsThisTurn++;
+    this.stats.maxCardsTurn = Math.max(this.stats.maxCardsTurn ?? 0, this.cardsThisTurn);
     if (this.phase === 'joueur' && this.cardsThisTurn >= 5 && this.bossAlive('decharge')) {
       this.events.push({ type: 'player-move', name: 'Décharge !' });
       this.loseHp(this.player, 'player', 2, 'carte');
@@ -1385,7 +1390,8 @@ export class Combat {
     if (pw['lire-esprit'] && this.player.aura >= 30) {
       this.player.freeTurn = true;
       this.player.aura -= 15;
-      this.events.push({ type: 'aura', amount: this.player.aura });
+      this.stats.peakAura = Math.max(this.stats.peakAura ?? 0, this.player.aura);
+    this.events.push({ type: 'aura', amount: this.player.aura });
       this.events.push({ type: 'player-move', name: 'Énergie illimitée !' });
     }
     this.handDraw = true;
@@ -2270,6 +2276,7 @@ export class Combat {
     if (this.has('ceinture-noire') && n > 0 && this.ceintureBonus) {
       this.player.aura += 1;
     }
+    this.stats.peakAura = Math.max(this.stats.peakAura ?? 0, this.player.aura);
     this.events.push({ type: 'aura', amount: this.player.aura });
     this.checkLucarite();
   }
@@ -2278,6 +2285,7 @@ export class Combat {
     let n = amount;
     n = Math.max(0, Math.floor(n));
     f.block += n;
+    if (who === 'player') this.stats.peakBlock = Math.max(this.stats.peakBlock ?? 0, f.block);
     this.events.push({ type: 'block', target: who, amount: n });
     // Marée Protectrice : la Protection que tu gagnes va aussi au Bébé
     const fam = this.player.familiar;
@@ -2303,7 +2311,8 @@ export class Combat {
     const rest = amount - blocked;
     this.events.push({ type: 'damage', target: who, amount: rest, blocked, effectiveness });
     // Double Tête (Girafarig) : la tête de sa queue mord celui qui le frappe
-    if (amount > 0 && typeof who === 'number' && this.phase === 'joueur' && this.gimmickOf(f as EnemyState) === 'double-tete' && this.player.hp > 0) {
+    if (amount > 0 && typeof who === 'number' && this.phase === 'joueur' && this.gimmickOf(f as EnemyState) === 'double-tete' && this.player.hp > 0 && this.biteCard !== this.cardsThisTurn + this.turn * 100) {
+      this.biteCard = this.cardsThisTurn + this.turn * 100; // une seule morsure par carte jouée (même à coups multiples)
       this.events.push({ type: 'enemy-move', uid: who, name: 'Double Tête : la queue mord !' });
       this.loseHp(this.player, 'player', 2, 'carte');
     }
@@ -2405,6 +2414,8 @@ export class Combat {
     const v = (f.statuses[status] ?? 0) + s;
     if (v === 0) delete f.statuses[status];
     else f.statuses[status] = v;
+    if (who !== 'player' && status === 'poison') this.stats.peakPoison = Math.max(this.stats.peakPoison ?? 0, v);
+    if (who !== 'player' && status === 'brulure') this.stats.peakBurn = Math.max(this.stats.peakBurn ?? 0, v);
     if (status === 'confusion' && s > 0) CONF_TURNS.set(f, 2);
     if (status === 'brulure' && s > 0 && who !== 'player' && this.phase === 'joueur' && this.player.character === 'caninos') this.gainSpark(1); // Flamme Dorée
     this.events.push({ type: 'status', target: who, status, stacks: s });

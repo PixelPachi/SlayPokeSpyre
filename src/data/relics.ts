@@ -259,7 +259,7 @@ const RELICS: RelicDef[] = [
   { id: 'boule-fumee', name: 'Boule Fumée', sprite: 'smoke-ball', rarity: 'commun', owner: 'commun',
     text: 'Au début de chaque combat, inflige 2 Poison à tous les ennemis.' },
   { id: 'assurance-echec', name: 'Assurance Échec', sprite: 'blunder-policy', rarity: 'commun', owner: 'commun',
-    text: 'Au début de chaque combat, tous les ennemis ont Défense −1.' },
+    text: 'Au début de chaque combat, tous les ennemis ont Attaque −1.' },
   { id: 'energie-booster', name: 'Énergie Booster', sprite: 'booster-energy', rarity: 'commun', owner: 'commun',
     text: 'Ta première attaque de chaque combat inflige 8 dégâts de plus.' },
   { id: 'sac-ejection', name: 'Sac Éjection', sprite: 'eject-pack', rarity: 'commun', owner: 'commun',

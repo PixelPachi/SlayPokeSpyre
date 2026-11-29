@@ -12,7 +12,7 @@ import { ENEMY_DEFS } from '../data/enemies';
 import { Combat, type CombatEvent, type EnemyState, type Fighter, type Who } from '../core/combat';
 import type { Card, CardDef, Effect, EnemyMove, PowerId, StatusId } from '../core/model';
 import { hasImmunity, TYPE_LABELS, typeMultiplier, type PokeType } from '../core/types';
-import type { Run } from '../core/run';
+import { runHooks, type Run } from '../core/run';
 import { renderCard } from './card';
 import { cardDef } from '../data/cards';
 import { POWER_INFO, STATUS_INFO, TYPE_COLORS, cardText } from './labels';
@@ -217,6 +217,14 @@ export class CombatView {
     // K.O. par type (objectifs de skins)
     for (const e of this.combat.enemies) if (e.hp <= 0) for (const t of e.types) this.run.typeKills[t] = (this.run.typeKills[t] ?? 0) + 1;
     this.run.addFightStats(this.combat.stats, this.combat.turn);
+    const st = this.combat.stats;
+    const hpNow = this.combat.duo ? this.combat.duoHp().posipi + this.combat.duoHp().negapi : this.combat.player.hp;
+    this.run.lastFight = {
+      won: this.combat.phase === 'victoire' && !this.combat.fled, boss: !!this.opts.boss, turns: this.combat.turn, hpLost: Math.max(0, this.run.hp - hpNow), hpLeft: hpNow,
+      peakAura: st.peakAura ?? 0, maxHit: st.maxHit, peakBlock: st.peakBlock ?? 0, peakPoison: st.peakPoison ?? 0, peakBurn: st.peakBurn ?? 0, maxCardsTurn: st.maxCardsTurn ?? 0,
+      enemies: this.opts.enemies,
+    };
+    runHooks.fightEnded?.(this.run);
     // Duo : on garde les PV de chacun pour la suite de la run
     if (this.combat.duo && this.run.duoHp) this.run.duoHp = this.combat.duoHp();
     this.onEnd({

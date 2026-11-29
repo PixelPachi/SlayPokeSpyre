@@ -12,7 +12,8 @@ import { CombatView } from './ui/combat-view';
 import { renderMap } from './ui/map-view';
 import { renderActIntro, renderSummit, renderCentre, renderEvent, renderReward, renderRunEnd, renderShop, renderTreasure } from './ui/node-views';
 import { renderSelect } from './ui/select-view';
-import { asset, fitStage, installTooltips, toast } from './ui/util';
+import { asset, fitStage, installTooltips, showAchievement, toast } from './ui/util';
+import { checkAchievements, setSkinCounter, type AchievementDef } from './core/achievements';
 import { CHARACTERS } from './data/characters';
 import { addHistory, beatenBosses, equippedSkin, skinUnlocked, recordRunStats, characterRelics, characterUnlocks, clearRun, exportAll, grantExp, importAll, loadRunData, loadSave, recordEncounter, saveHooks, saveRun, unlockCharacters } from './core/save';
 import { confirmBox, renderGlossary, renderSaveScreen, renderTitle } from './ui/title-view';
@@ -336,8 +337,17 @@ function startRun(character: CharacterId): void {
   showMap(run);
 }
 
+/** Annonce les succès débloqués. */
+function announce(list: AchievementDef[]): void {
+  list.forEach((a, k) => showAchievement(a, 600 + k * 900));
+  if (list.length) setTimeout(() => sfx('victoire'), 600);
+}
+setSkinCounter((s) => Object.entries(SKINS).reduce((n, [ch, list]) => n + list.filter((k) => skinUnlocked(s, ch as CharacterId, k)).length, 0));
+runHooks.fightEnded = (run) => announce(checkAchievements({ save, run, fight: run.lastFight }));
+
 function showMap(run: Run): void {
   clear();
+  announce(checkAchievements({ save, run })); // succès de run (₽, cartes chromatiques…)
   // Début de run et début de chaque acte : fondu au noir avec le numéro de l'acte, la zone et le cri d'Arceus
   if (run.introAct !== run.act) {
     run.introAct = run.act;
@@ -564,6 +574,7 @@ function endRun(run: Run, victory: boolean): void {
     maxMoney: Math.max(run.maxMoney ?? 0, run.money),
   }, run.bossIds);
   const fresh = unlockCharacters(save, run.bossesDefeated, victory, run.bossIds.includes('arceus'));
+  announce(checkAchievements({ save, run, runEnd: { victory } }));
   if (fresh.length) toast(`Nouveau Pokémon jouable : ${fresh.map((c) => CHARACTERS[c].name).join(', ')} !`);
   renderRunEnd(screen, run, victory, { exp, lines, ...result, total: save.exp[run.character] ?? 0 }, title, () => startRun(run.character));
   // Skin débloqué : un grand cadre avec le visuel du skin, par-dessus l'écran de fin
