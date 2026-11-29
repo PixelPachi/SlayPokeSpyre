@@ -1962,7 +1962,9 @@ export class Combat {
           return !!rollEnchant(cd, () => 0.5, cd.enchants ?? []);
         });
         if (!options.length) return;
-        const card = this.rng.pick(options);
+        // Permucœur joué : Tempête de Soie passe en priorité si elle est en main
+        const silk = this.playingCard?.defId.includes('vip-permucoeur') ? options.filter((c) => c.defId.includes('vip-tempete-de-soie')) : [];
+        const card = this.rng.pick(silk.length ? silk : options);
         const cd = this.def(card);
         const k = rollEnchant(cd, () => this.rng.next(), cd.enchants ?? []);
         if (!k) return;

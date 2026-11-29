@@ -50,3 +50,17 @@ it('Tempête de Soie : 5 dégâts par enchantement, dans le deck du Tisserand', 
   c.play(k.uid, e.uid);
   expect(300 - e.hp).toBeGreaterThanOrEqual(8);
 });
+
+it('Permucœur enchante Tempête de Soie en priorité ; pas de Vampigraine dans le deck du Tisserand', async () => {
+  const { Combat } = await import('../src/core/combat');
+  const { skinDef } = await import('../src/data/skins');
+  const run = new Run('PM', 'vipelierre'); run.applySkin('tisserand', skinDef('vipelierre', 'tisserand'));
+  expect(run.deck.some((c) => c.defId === 'vampigraine')).toBe(false);
+  for (let s = 0; s < 6; s++) {
+    const deck = ['vip-permucoeur', 'vip-tempete-de-soie', 'vip-dard-de-soie', 'vip-dard-de-soie', 'vip-abri-de-soie', 'vip-abri-de-soie'].map((defId, i) => ({ uid: i + 1, defId, upgraded: false }));
+    const c = new Combat({ character: 'vipelierre', deck, enemies: ['kicklee'], seed: 'PM' + s, relics: [], skin: 'tisserand' } as never);
+    for (const k of [...c.drawPile]) c.hand.push(k); c.drawPile.length = 0;
+    c.play(c.hand.find((x) => x.defId === 'vip-permucoeur')!.uid);
+    expect(c.hand.find((x) => x.defId.includes('vip-tempete-de-soie'))!.defId.startsWith('ench:')).toBe(true);
+  }
+});
