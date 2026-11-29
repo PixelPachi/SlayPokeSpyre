@@ -25,6 +25,8 @@ export const SKIN_CARDS: CardDef[] = [
   // ——— Vipélierre Tisserand de Soie Astrale : remplace Tempête Verte ———
   { ...vip('dard-de-soie', 'Dard de Soie', 'psy', 'attaque', 'depart', 1, 'ennemi', [dmg(6)], { effects: [dmg(9)] }), skin: 'tisserand' },
   { ...vip('abri-de-soie', 'Abri de Soie', 'psy', 'technique', 'depart', 1, 'soi', [prot(5)], { effects: [prot(8)] }), skin: 'tisserand' },
+  // Bénédiction de Célébi pour le Tisserand (carte signature full art)
+  { ...vip('apocalypsis-luminis', 'Apocalypsis Luminis', 'psy', 'attaque', 'legendaire', 3, 'tous', [{ kind: 'permucoeur', times: 2 }, dmg(10)], { cost: 2 }, ['epuisee']), skin: 'tisserand', fullArt: true, special: true },
   { ...vip('tempete-de-soie', 'Tempête de Soie', 'psy', 'attaque', 'depart', 2, 'ennemi', [dmg(0, { parEnchant: 5 })], { effects: [dmg(0, { parEnchant: 7 })] }), skin: 'tisserand' },
   // ——— Riolu Cramoisi : l'Aura devient de la Brûlure ———
   ...skin('riolu', 'rio', 'magma', [

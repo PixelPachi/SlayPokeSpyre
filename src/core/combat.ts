@@ -1963,15 +1963,18 @@ export class Combat {
         });
         if (!options.length) return;
         // Permucœur joué : Tempête de Soie passe en priorité si elle est en main
-        const silk = this.playingCard?.defId.includes('vip-permucoeur') ? options.filter((c) => c.defId.includes('vip-tempete-de-soie')) : [];
+        const silk = /vip-permucoeur|vip-apocalypsis/.test(this.playingCard?.defId ?? '') ? options.filter((c) => c.defId.includes('vip-tempete-de-soie')) : [];
         const card = this.rng.pick(silk.length ? silk : options);
-        const cd = this.def(card);
-        const k = rollEnchant(cd, () => this.rng.next(), cd.enchants ?? []);
-        if (!k) return;
-        card.defId = enchantId(k, card.defId);
-        this.enchantedCards.push({ uid: card.uid, defId: card.defId });
-        this.events.push({ type: 'player-move', name: `Permucœur : ${cd.name} devient ${ENCHANTS[k].name} !` });
-        this.events.push({ type: 'show-card', def: this.def(card), label: `Permucœur · ${ENCHANTS[k].name} : ${ENCHANTS[k].text}` });
+        // Apocalypsis Luminis : la même carte est enchantée plusieurs fois
+        for (let t = 0; t < (eff.times ?? 1); t++) {
+          const cd = this.def(card);
+          const k = rollEnchant(cd, () => this.rng.next(), cd.enchants ?? []);
+          if (!k) return;
+          card.defId = enchantId(k, card.defId);
+          this.enchantedCards.push({ uid: card.uid, defId: card.defId });
+          this.events.push({ type: 'player-move', name: `${d.name.replace(/\+$/, '')} : ${cd.name} devient ${ENCHANTS[k].name} !` });
+          this.events.push({ type: 'show-card', def: this.def(card), label: `${d.name.replace(/\+$/, '')} · ${ENCHANTS[k].name} : ${ENCHANTS[k].text}` });
+        }
         return;
       }
       case 'multiplie-statut': {

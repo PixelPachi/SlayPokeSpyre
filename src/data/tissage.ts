@@ -6,23 +6,26 @@ interface WeaveFx { name: string; value: number; offensive: boolean; make: (up: 
 const u = (n: number, up: boolean) => (up ? Math.ceil(n * 1.4) : n);
 
 export const WEAVE_FX: Record<string, WeaveFx> = {
-  lame: { name: 'Lame', value: 7, offensive: true, make: (up) => ({ kind: 'degats', amount: u(7, up) }) },
-  rafale: { name: 'Rafale', value: 8, offensive: true, make: (up) => ({ kind: 'degats', amount: u(4, up), hits: 2 }) },
-  bouclier: { name: 'Bouclier', value: 7, offensive: false, make: (up) => ({ kind: 'protection', amount: u(7, up) }) },
+  lame: { name: 'Lame', value: 7, offensive: true, make: (up) => ({ kind: 'degats', amount: u(9, up) }) },
+  rafale: { name: 'Rafale', value: 8, offensive: true, make: (up) => ({ kind: 'degats', amount: u(5, up), hits: 2 }) },
+  // Multicoups : chaque coup applique aussi les statuts offensifs tissés avec
+  aiguilles: { name: 'Aiguilles', value: 9, offensive: true, make: (up) => ({ kind: 'degats', amount: u(3, up), hits: 3 }) },
+  tornade: { name: 'Tornade', value: 10, offensive: true, make: (up) => ({ kind: 'degats', amount: u(2, up), hits: 4 }) },
+  bouclier: { name: 'Bouclier', value: 7, offensive: false, make: (up) => ({ kind: 'protection', amount: u(9, up) }) },
   savoir: { name: 'Savoir', value: 7, offensive: false, make: (up) => ({ kind: 'pioche', amount: up ? 3 : 2 }) },
-  venin: { name: 'Venin', value: 6, offensive: true, make: (up) => ({ kind: 'statut', status: 'poison', stacks: u(3, up), on: 'cible' }) },
-  braise: { name: 'Braise', value: 6, offensive: true, make: (up) => ({ kind: 'statut', status: 'brulure', stacks: u(3, up), on: 'cible' }) },
-  trouble: { name: 'Trouble', value: 5, offensive: true, make: (up) => ({ kind: 'statut', status: 'confusion', stacks: up ? 3 : 2, on: 'cible' }) },
-  effroi: { name: 'Effroi', value: 4, offensive: true, make: (up) => ({ kind: 'statut', status: 'peur', stacks: up ? 2 : 1, on: 'cible' }) },
-  breche: { name: 'Brèche', value: 4, offensive: true, make: (up) => ({ kind: 'statut', status: 'defense', stacks: up ? -2 : -1, on: 'cible' }) },
-  faiblesse: { name: 'Faiblesse', value: 4, offensive: true, make: (up) => ({ kind: 'statut', status: 'attaque', stacks: up ? -2 : -1, on: 'cible' }) },
-  graine: { name: 'Graine', value: 5, offensive: true, make: (up) => ({ kind: 'statut', status: 'vampigraine', stacks: up ? 3 : 2, on: 'cible' }) },
-  force: { name: 'Force', value: 8, offensive: false, make: (up) => ({ kind: 'statut', status: 'attaque', stacks: up ? 2 : 1, on: 'soi' }) },
-  elan: { name: 'Élan', value: 9, offensive: false, make: () => ({ kind: 'pa', amount: 1 }) },
-  soin: { name: 'Soin', value: 5, offensive: false, make: (up) => ({ kind: 'soin', amount: u(4, up) }) },
-  butin: { name: 'Butin', value: 4, offensive: false, make: (up) => ({ kind: 'argent', amount: u(8, up) }) },
-  givre: { name: 'Givre', value: 6, offensive: true, make: (up) => ({ kind: 'statut', status: 'gel', stacks: up ? 2 : 1, on: 'cible' }) },
-  epines: { name: 'Épines', value: 5, offensive: false, make: (up) => ({ kind: 'statut', status: 'epine', stacks: u(3, up), on: 'soi' }) },
+  venin: { name: 'Venin', value: 6, offensive: true, make: (up) => ({ kind: 'statut', status: 'poison', stacks: u(4, up), on: 'cible' }) },
+  braise: { name: 'Braise', value: 6, offensive: true, make: (up) => ({ kind: 'statut', status: 'brulure', stacks: u(4, up), on: 'cible' }) },
+  trouble: { name: 'Trouble', value: 5, offensive: true, make: (up) => ({ kind: 'statut', status: 'confusion', stacks: up ? 4 : 3, on: 'cible' }) },
+  effroi: { name: 'Effroi', value: 4, offensive: true, make: (up) => ({ kind: 'statut', status: 'peur', stacks: up ? 3 : 2, on: 'cible' }) },
+  breche: { name: 'Brèche', value: 4, offensive: true, make: (up) => ({ kind: 'statut', status: 'defense', stacks: up ? -3 : -2, on: 'cible' }) },
+  faiblesse: { name: 'Faiblesse', value: 4, offensive: true, make: (up) => ({ kind: 'statut', status: 'attaque', stacks: up ? -3 : -2, on: 'cible' }) },
+  graine: { name: 'Graine', value: 5, offensive: true, make: (up) => ({ kind: 'statut', status: 'vampigraine', stacks: up ? 4 : 3, on: 'cible' }) },
+  force: { name: 'Force', value: 8, offensive: false, make: (up) => ({ kind: 'statut', status: 'attaque', stacks: up ? 3 : 2, on: 'soi' }) },
+  elan: { name: 'Élan', value: 9, offensive: false, make: (up) => ({ kind: 'pa', amount: up ? 2 : 1 }) },
+  soin: { name: 'Soin', value: 5, offensive: false, make: (up) => ({ kind: 'soin', amount: u(6, up) }) },
+  butin: { name: 'Butin', value: 4, offensive: false, make: (up) => ({ kind: 'argent', amount: u(12, up) }) },
+  givre: { name: 'Givre', value: 6, offensive: true, make: (up) => ({ kind: 'statut', status: 'gel', stacks: up ? 3 : 2, on: 'cible' }) },
+  epines: { name: 'Épines', value: 5, offensive: false, make: (up) => ({ kind: 'statut', status: 'epine', stacks: u(4, up), on: 'soi' }) },
 };
 
 /** Cartes créées (tissage, fusion) : les effets identiques se cumulent, et chaque coup d'une attaque multiple

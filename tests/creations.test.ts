@@ -8,12 +8,12 @@ describe('cartes créées', () => {
   it('Rafale + Venin : chaque coup empoisonne', () => {
     const d = cardDef(weaveId('rafale', 'venin'));
     const poison = d.effects.find((e) => e.kind === 'statut') as { stacks: number };
-    expect(poison.stacks).toBe(6); // 3 Poison × 2 coups
+    expect(poison.stacks).toBe(8); // 4 Poison × 2 coups
   });
   it('un même effet deux fois se cumule', () => {
     const d = cardDef(weaveId('lame', 'lame'));
     expect(d.effects).toHaveLength(1);
-    expect(d.effects[0]).toMatchObject({ kind: 'degats', amount: 7, hits: 2 });
+    expect(d.effects[0]).toMatchObject({ kind: 'degats', amount: 9, hits: 2 });
     expect(d.name).toContain('×2');
   });
   it('on peut nommer une carte créée, l’amélioration garde le nom', () => {

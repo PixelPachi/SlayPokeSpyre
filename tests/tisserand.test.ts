@@ -45,7 +45,7 @@ describe('Tisserand de Soie Astrale', () => {
     const d = cardDef(weaveId('lame', 'venin'));
     expect(d.effects).toHaveLength(2);
     expect(d.target).toBe('ennemi');
-    expect(cardDef(weaveId('lame', 'venin'), true).effects[0]).toMatchObject({ amount: 10 });
+    expect(cardDef(weaveId('lame', 'venin'), true).effects[0]).toMatchObject({ amount: 13 });
   });
 });
 

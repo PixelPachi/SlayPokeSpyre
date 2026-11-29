@@ -132,7 +132,7 @@ export type Effect =
   | { kind: 'bebe-protection'; amount: number }
   | { kind: 'joue-pioche'; count: number } // joue gratuitement les N cartes du dessus de la pioche (Atout)
   | { kind: 'argent'; amount: number } // gagne des Pokédollars (Jackpot)
-  | { kind: 'permucoeur' } // enchante au hasard une carte de la main, pour le reste de la run
+  | { kind: 'permucoeur'; times?: number } // enchante au hasard une carte de la main, pour le reste de la run
   | { kind: 'multiplie-statut'; status: StatusId; mult: number } // multiplie le statut de la cible (Catalyse)
   | { kind: 'recharge'; amount: number } // au prochain tour, X PA de moins
   | { kind: 'trame'; trigger: string; fx: string[] } // Nœud Destin + : talent qui déclenche deux effets
