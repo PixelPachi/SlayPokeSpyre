@@ -102,3 +102,17 @@ it('Feu d’Enfer : Détonation plus forte qui rallume la Brûlure', () => {
   expect(hp - e.hp).toBeGreaterThanOrEqual(9);
   expect(e.statuses.brulure).toBe(2);
 });
+
+it('Draco-Charge : +5 par coup sur la prochaine attaque seulement', () => {
+  const d = ['n-draco-charge', 'can-double-pied', 'can-double-pied', 'abri', 'abri', 'abri', 'abri', 'abri'].map((defId, i) => ({ uid: i + 1, defId, upgraded: false }));
+  const c = new Combat({ character: 'caninos', deck: d, enemies: ['kicklee'], seed: 'DC', relics: [], hp: 200, maxHp: 200 } as never);
+  c.player.energy = 9;
+  const e = c.enemies[0]; e.hp = e.maxHp = 500;
+  const take = (id: string) => { const k = [...c.hand, ...c.drawPile].find((x) => x.defId === id && !c.discardPile.includes(x))!; if (!c.hand.includes(k)) c.hand.push(k); return k; };
+  c.play(take('n-draco-charge').uid, e.uid);
+  expect(c.player.statuses.affutage).toBe(5);
+  let hp = e.hp; c.play(take('can-double-pied').uid, e.uid); const boosted = hp - e.hp;
+  expect(c.player.statuses.affutage ?? 0).toBe(0);
+  hp = e.hp; c.play(take('can-double-pied').uid, e.uid); const normal = hp - e.hp;
+  expect(boosted - normal).toBe(10);
+});

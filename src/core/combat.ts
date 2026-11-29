@@ -686,6 +686,7 @@ export class Combat {
           if (e.facade && this.hasBadStatus()) base *= 2;
           if (e.revanche && p.hpLostEnemyTurn > 0) base *= 2;
           if (e.parSoi) base += (p.statuses[e.parSoi] ?? 0) * (e.parSoiX ?? 1);
+          if (d.category === 'attaque') base += p.statuses.affutage ?? 0;
           return base + (e.noAura || (this.crimson && !mult) ? 0 : p.aura * (mult ? mult.amount : 1));
         }
         case 'degats-aura':
@@ -921,6 +922,7 @@ export class Combat {
     this.player.energy -= paid;
     this.hand.splice(idx, 1);
     this.playingCard = card;
+    const affute = d.category === 'attaque' ? this.player.statuses.affutage ?? 0 : 0; // Charge consommée par cette attaque
     // Relais : la carte de celui en retrait le fait passer en première ligne
     this.duoRelayed = false;
     if (this.duo && d.duoSide && d.duoSide !== this.duo.front) { this.duoSwap('relais'); this.duoRelayed = true; }
@@ -1031,6 +1033,7 @@ export class Combat {
         const victims = d.target === 'tous' ? this.aliveEnemies() : target && target.hp > 0 ? [target] : [];
         for (const v of victims) if (this.rng.next() < 0.2) this.relicFired('roche-royale', () => this.addStatus(v, v.uid, 'peur', 1));
       }
+      if (affute > 0) { const left = (this.player.statuses.affutage ?? 0) - affute; if (left > 0) this.player.statuses.affutage = left; else delete this.player.statuses.affutage; }
       this.attacksThisTurn++;
       this.attacksTotal++;
       this.firstAttackDone = true;
@@ -1558,6 +1561,7 @@ export class Combat {
         if (eff.facade && this.hasBadStatus()) base *= 2;
         if (eff.revanche && p.hpLostEnemyTurn > 0) base *= 2;
         if (eff.parSoi) base += (p.statuses[eff.parSoi] ?? 0) * (eff.parSoiX ?? 1);
+        if (d.category === 'attaque') base += p.statuses.affutage ?? 0; // Charge (Draco-Charge)
         let dealt = 0;
         let recoil = false;
         for (let i = 0; i < hits && this.phase === 'joueur'; i++) {

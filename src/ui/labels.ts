@@ -36,6 +36,7 @@ export const STATUS_INFO: Record<StatusId, { label: string; color: string; text:
   rage: { label: 'Rage', color: '#e5484d', text: (n) => `${n} Rage. Kangourex en gagne 1 chaque fois qu’il perd des PV ; les cartes de Rage s’en servent.` },
   ligote: { label: 'Ligoté', color: '#c49a6c', text: (n) => `Perd ${6 * n} PV au début du tour (6 par cumul). Chaque cumul disparaît au bout de 3 tours.` },
   epine: { label: 'Épine', color: '#7fbf5a', text: (n) => `Chaque coup reçu d’un ennemi lui inflige ${n} dégât${n > 1 ? 's' : ''}. Dure tout le combat.` },
+  affutage: { label: 'Charge', color: '#9d7bff', text: (n) => `Ta prochaine attaque inflige <b>${n}</b> dégâts de plus à chaque coup.` },
   etincelle: { label: 'Étincelles', color: '#ffe066', text: (n) => `${n}/5 — à 5 Étincelles, ta prochaine carte devient <b>chromatique</b> : ses dégâts, sa Protection, sa pioche, ses soins et ses statuts sont doublés.` },
   elan: { label: 'Élan', color: '#ffb84d', text: (n) => `Au début de ton prochain tour, gagne ${n} Protection. L’Élan est ensuite divisé par deux à la fin de ton tour.` },
 };
@@ -67,7 +68,7 @@ export const POWER_INFO: Record<PowerId, { label: string; text: (n: number) => s
   'trame-destin': { label: 'Trame du Destin', text: (n) => `Au début de chaque tour, enchante ${n > 1 ? `${n} cartes` : 'une carte'} de ta main pour la run.` },
   'maree-protectrice': { label: 'Marée Protectrice', text: () => 'Chaque fois que tu gagnes de la Protection, le Bébé en gagne autant. Le Bébé attaque toutes les cibles.' },
   'voile-aurore': { label: 'Voile Aurore', text: (n) => `Au début de chaque tour, gagne ${n} Protection.` },
-  'aqua-anneau': { label: 'Aqua-Anneau', text: (n) => `Au début de chaque tour, récupère ${n} PV.` },
+  'aqua-anneau': { label: 'Anneau Hydro', text: (n) => `Au début de chaque tour, récupère ${n} PV.` },
   'piege-de-roc': { label: 'Piège de Roc', text: (n) => `Au début de chaque tour, inflige ${n} dégâts à tous les ennemis.` },
   'pics-toxik': { label: 'Pics Toxik', text: (n) => `Au début de chaque tour, applique ${n} Poison à tous les ennemis.` },
   'lumi-queue': { label: 'Lumi-Queue', text: (n) => `Au début de chaque tour, pioche ${n} carte${n > 1 ? 's' : ''} de plus.` },
@@ -235,6 +236,7 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
         const s = STATUS_INFO[STATUS_ALIAS[e.status] ?? e.status].label;
         if (e.status === 'tenace') parts.push('<b>Tenace</b> : pas de K.O. avant ton prochain tour.');
         else if (e.status === 'etourdi') parts.push('<b>Étourdi</b> : tu passes ton prochain tour.');
+        else if (e.status === 'affutage') parts.push(`Ta prochaine attaque inflige <b>+${e.stacks}</b> dégâts à chaque coup.`);
         else if (e.on === 'soi' && (e.status === 'attaque' || e.status === 'defense')) {
           // Valeur brute affichée (Contestation inverse l'effet en combat pour Vipélierre)
           parts.push(`${s} ${signed(e.stacks)}.`);

@@ -6,6 +6,7 @@ export type CharacterId = 'riolu' | 'vipelierre' | 'kangourex' | 'caninos' | 'me
 export type DuoSide = 'posipi' | 'negapi';
 
 export type StatusId =
+  | 'affutage' // Draco-Charge : la prochaine attaque inflige +X dégâts par coup
   | 'etincelle' // skin chromatique : à 5, la prochaine carte est chromatique (valeurs doublées)
   | 'brulure' // perd X PV en début de tour, inflige 25 % de dégâts en moins, -1 par tour
   | 'poison' // perd X PV en début de tour, -1 par tour
