@@ -85,9 +85,9 @@ export const SKINS: Record<CharacterId, SkinDef[]> = {
   }, {
     id: 'tisserand', name: 'Tisserand de Soie Astrale', stat: 'bosses', goal: 1, bosses: [], kills: { type: 'psy', goal: 15 }, dex: [495, 496, 497],
     goalText: 'Mettre K.O. 15 Pokémon de type Psy en jouant Vipélierre. Il devient Psy/Ténèbres et perd Contestation, il peut apprendre toutes les cartes Psy et Ténèbres débloquées, ses cartes peuvent porter plusieurs enchantements, il commence avec Permucœur (enchante une carte de ta main pour la run) et le Nœud Destin à la place du Grain Miracle (tisse une carte au Centre Pokémon).',
-    types: ['psy', 'tenebres'], deck: ['charge', 'charge', 'charge', 'charge', 'abri', 'abri', 'abri', 'abri', 'vampigraine', 'vip-tempete-de-soie'], extraCards: ['vip-permucoeur'], relic: 'noeud-destin', noTalent: true, typeCards: ['psy', 'tenebres'], typeCardsUnlocked: true,
+    types: ['psy', 'tenebres'], deck: ['vip-dard-de-soie', 'vip-dard-de-soie', 'vip-dard-de-soie', 'vip-dard-de-soie', 'vip-abri-de-soie', 'vip-abri-de-soie', 'vip-abri-de-soie', 'vip-abri-de-soie', 'vampigraine', 'vip-tempete-de-soie'], extraCards: ['vip-permucoeur'], relic: 'noeud-destin', noTalent: true, typeCards: ['psy', 'tenebres'], typeCardsUnlocked: true,
     talent: { name: 'Soie Astrale', text: 'Perd Contestation. Ses cartes peuvent porter plusieurs enchantements.' },
-    perks: ['Peut apprendre toutes les cartes Psy et Ténèbres débloquées.', 'Tempête de Soie remplace Tempête Verte.'],
+    perks: ['Peut apprendre toutes les cartes Psy et Ténèbres débloquées.', 'Deck de soie : Dard de Soie, Abri de Soie et Tempête de Soie remplacent Charge, Abri et Tempête Verte.'],
   }],
   kangourex: [shinyPassive('Bébé Porte-Bonheur : le Bébé reste à tes côtés (et Kangourex gagne toujours de la Rage) ; +3 ₽ à chaque attaque du Bébé ; une carte chromatique fait frapper le Bébé deux fois plus.'), primordial('Kangourex', [115], { baby: true }), {
     id: 'oceanique', name: 'Gardien Océanique', stat: 'bosses', goal: 1, bosses: ['roigada'], dex: [115], baby: true,

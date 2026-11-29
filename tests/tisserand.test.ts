@@ -17,7 +17,7 @@ describe('Tisserand de Soie Astrale', () => {
   });
   it('une carte peut porter plusieurs enchantements (seulement avec ce skin)', () => {
     const r = skinRun();
-    const c = r.deck.find((x) => x.defId === 'charge')!;
+    const c = r.deck.find((x) => x.defId === 'vip-dard-de-soie')!;
     expect(r.enchantCard(c.uid)).toBeTruthy();
     expect(r.enchantCard(c.uid)).toBeTruthy();
     expect(cardDef(c.defId).enchants).toHaveLength(2);
