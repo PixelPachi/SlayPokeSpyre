@@ -336,7 +336,7 @@ export class CombatView {
         <div class="duo-mini-hp"><div style="width:${pct}%"></div></div><span>${ko ? 'K.O.' : `${hp}/${d.max}`}</span>
         ${c.player.block && !ko ? `<b class="duo-shared-block" data-tip="La Protection est partagée : elle couvre aussi ${name} quand il passe devant.">🛡 ${c.player.block}</b>` : ''}
       </div>
-      <div class="duo-bonus">
+      <div class="duo-bonus ${c.nectar ? 'nectar' : ''}">
         ${both && d.plus ? `<span class="plus" data-tip="<b>Plus</b> : ta prochaine carte Négapi inflige ${d.plus} dégâts de plus.">＋${d.plus}</span>` : ''}
         ${both && d.minus ? `<span class="minus" data-tip="<b>Moins</b> : ta prochaine carte Posipi à 2 PA ou plus coûte ${d.minus} PA de moins.">−${d.minus} PA</span>` : ''}
         ${!both ? '<span class="cc" data-tip="<b>Court-Circuit</b> : un des deux est K.O., les bonus Plus et Moins sont perdus.">⚡ Court-Circuit</span>' : ''}

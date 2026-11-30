@@ -1927,3 +1927,5 @@ img.sprite, .roster img { image-rendering: pixelated; }
 .map-node.node-start.lacs-start.available { box-shadow: 0 0 0 4px #b3a8ff88, 0 0 22px #e48bff; }
 .shop-item.locked-card .card { filter: grayscale(1) brightness(.7); }
 .shop-item.locked-card { cursor: not-allowed; }
+.duo-bonus.nectar .seq i.posipi { background: #ff7ec0; box-shadow: 0 0 5px #ff9ad0; }
+.duo-bonus.nectar .seq i.negapi { background: #9b3fd6; box-shadow: 0 0 5px #b46cff; }
