@@ -88,6 +88,14 @@ export const POWER_INFO: Record<PowerId, { label: string; text: (n: number) => s
   'jet-de-sable': { label: 'Jet de Sable', text: (n) => `Au début de ton tour, ${n} Faiblesse (−1 Attaque) à un ennemi au hasard.` },
   malediction: { label: 'Malédiction', text: (n) => `Début de tour : tous les ennemis perdent ${n} PV, malgré leur Protection.` },
   'esprit-frappeur': { label: 'Esprit Frappeur', text: (n) => `Un ennemi qui brise une Mue ou déclenche la Ceinture Force subit ${n} dégâts.` },
+  'pacte-spectral': { label: 'Pacte Spectral', text: (n) => `Quand tu pioches une malédiction : ${3 * n} Protection et une carte de plus.` },
+  malefice: { label: 'Maléfice', text: (n) => `Fin de tour : chaque malédiction en main inflige ${n} dégâts à tous les ennemis.` },
+  possession: { label: 'Possession', text: (n) => `Tes malédictions se jouent (0 PA) : elles infligent ${n} dégâts à un ennemi au hasard et sont épuisées.` },
+  'carapace-vide': { label: 'Carapace Vide', text: (n) => `Chaque Mue perdue donne ${n} Protection.` },
+  'ombre-eternelle': { label: 'Ombre Éternelle', text: (n) => `Au début de ton tour, ${n} carte${n > 1 ? 's' : ''} épuisée${n > 1 ? 's' : ''} au hasard revien${n > 1 ? 'nent' : 't'} en main.` },
+  linceul: { label: 'Linceul Spectral', text: (n) => `Au début de ton tour, ${n} Mue par malédiction dans ta main.` },
+  'roi-maudit': { label: 'Roi des Malédictions', text: (n) => `Au début de ton tour, une malédiction arrive en main. Tes attaques infligent ${3 * n} dégâts de plus par malédiction en main.` },
+  'ningale-eternel': { label: 'Ningale Éternel', text: (n) => `Chaque carte épuisée donne 1 Mue (${3 * n} par tour au plus).` },
   'danse-lames': { label: 'Danse Lames', text: (n) => `Au début de ton tour, pioche ${n} carte${n > 1 ? 's' : ''} de plus, puis épuise une carte de ta main.` },
   'feu-enfer': { label: 'Feu d’Enfer', text: (n) => `Tes Détonations infligent +${n} dégât${n > 1 ? 's' : ''} par Brûlure consommée, puis rallument ${2 * n} Brûlure sur la cible.` },
   'eclat-eternel': { label: 'Éclat Éternel', text: (n) => `Au début de chaque tour, ${n > 1 ? `${n} cartes au hasard de ta main deviennent` : 'une carte au hasard de ta main devient'} <b>chromatique${n > 1 ? 's' : ''}</b>.` },
@@ -140,6 +148,7 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
         if (e.parProtection && dmg !== null) parts.push(`<i>(${e.amount ? `${e.amount} + ` : ''}ta Protection)</i>`);
         if (e.noAura) parts.push('<i>Sans bonus d’Aura.</i>');
         if (e.cumul) parts.push(`+${e.cumul} dégâts à chaque utilisation.`);
+        if (e.parMalediction) parts.push(`+${e.parMalediction} par malédiction dans ton deck.`);
         if (e.parEpuisee) parts.push(`+${e.parEpuisee} par carte épuisée.`);
         if (e.siAffaibli) parts.push('Cible affaiblie seulement.');
         if (e.seuilEpuisee) parts.push(`Avec au moins ${e.seuilEpuisee.min} cartes épuisées : <b>${e.seuilEpuisee.amount}</b> dégâts à la place.`);
@@ -220,7 +229,13 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
       case 'hantise': parts.push(`${e.count} cartes épuisées au hasard reviennent dans ta pioche, avec 1 Malédiction au hasard.`); break;
       case 'protection-par-epuisee': parts.push(`Gagne ${e.per} Protection par carte épuisée.`); break;
       case 'copie-epuisement': parts.push(`Ajoute ${e.count > 1 ? `${e.count} copies` : 'une copie'} de cette carte à tes cartes épuisées.`); break;
-      case 'epuise-statuts': parts.push(`Épuise les Statuts et Malédictions de ta main : ${e.burn} Brûlure à la cible par carte épuisée.`); break;
+      case 'epuise-statuts': parts.push(`Épuise les Statuts et Malédictions de ta main : ${e.burn ? `${e.burn} Brûlure` : `${e.dmg} dégâts`} à la cible par carte épuisée.`); break;
+      case 'protection-par-malediction': parts.push(`Gagne ${e.per} Protection par malédiction dans ton deck.`); break;
+      case 'ajoute-malediction': parts.push(`Ajoute ${e.count > 1 ? `${e.count} malédictions` : '1 malédiction'} au hasard ${e.to === 'main' ? 'dans ta main' : e.to === 'defausse' ? 'dans ta défausse' : 'dans ta pioche'}.`); break;
+      case 'malediction-permanente': parts.push(`Ajoute ${e.count > 1 ? `${e.count} malédictions` : '1 malédiction'} au hasard à ton deck, <b class="down">pour de bon</b>.`); break;
+      case 'malediction-en-carte': parts.push('Chaque malédiction de ta main devient une carte de Munja au hasard, gratuite ce tour.'); break;
+      case 'purge-maledictions': parts.push(`Épuise toutes les malédictions de ta main, ta pioche et ta défausse. ${e.block} Protection par carte.`); break;
+      case 'ceinture-force': parts.push('Récupère la <b>Ceinture Force</b> pour ce combat.'); break;
       case 'perte-pv-pct': parts.push(`Perds <b class="down">${e.pct} %</b> de tes PV max (Munja : rien).`); break;
       case 'recupere-epuisee': parts.push(`${e.count > 1 ? `${e.count} cartes épuisées` : '1 carte épuisée'} au hasard ${e.count > 1 ? 'reviennent' : 'revient'} en main.`); break;
       case 'lien-destin': parts.push(`Si tu as au moins ${e.min} cartes épuisées, la cible tombe à 1 PV.`); break;

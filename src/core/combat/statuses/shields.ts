@@ -44,6 +44,7 @@ export function absorbWithMue(c: Combat, f: Fighter, who: Who): boolean {
   if (!f.statuses.mue) delete f.statuses.mue;
   c.events.push({ type: 'status', target: who, status: 'mue', stacks: -1 });
   if (who === 'player') espritFrappeur(c);
+  if (who === 'player' && c.player.powers['carapace-vide']) c.gainBlock(c.player, 'player', c.player.powers['carapace-vide']); // Carapace Vide (Munja)
   c.events.push(who === 'player' ? { type: 'player-move', name: 'Mue !' } : { type: 'enemy-move', uid: who as number, name: 'Mue !' });
   return true;
 }

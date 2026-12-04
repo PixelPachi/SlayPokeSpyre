@@ -5,7 +5,7 @@ import { expireTenace, mysticGuard } from './statuses/shields';
 import { releaseFocus } from './statuses/concentration';
 import { paralysisEnergy } from './statuses/durations';
 import { playerTurnSkips, playerSleepTick } from './statuses/skip-turn';
-import { cardDef, CARD_DEFS } from '../../data/cards';
+import { cardDef, CARD_DEFS, CURSES } from '../../data/cards';
 import { HAND_SIZE, MAX_HAND } from './constants';
 import { decayElan } from './statuses/stats';
 import { tickWalls } from './statuses/walls';
@@ -92,6 +92,8 @@ export function startPlayerTurn(self: Combat): void {
   if (pw.eveil && self.player.familiar) self.player.familiar.power += pw.eveil;
   if (pw.croissance) self.invoke(pw.croissance);
   if (pw.turbo) self.addStatus(self.player, 'player', 'elan', pw.turbo);
+  self.ningaleTurn = 0;
+  if (pw['ombre-eternelle']) self.resolve({ kind: 'recupere-epuisee', count: pw['ombre-eternelle'] }, cardDef('mun-griffe'), undefined); // Ombre Éternelle (Munja)
   if (pw['jet-de-sable']) for (let i = 0; i < pw['jet-de-sable']; i++) { const alive = self.aliveEnemies(); if (alive.length) { const e = self.rng.pick(alive); self.addStatus(e, e.uid, 'attaque', -1); } } // Jet de Sable (Munja)
   if (pw.malediction) { for (const e of self.aliveEnemies()) self.loseHp(e, e.uid, pw.malediction, 'carte'); self.checkEnd(); } // Malédiction (Munja)
   if (pw['eclosion-fantome']) self.addStatus(self.player, 'player', 'mue', pw['eclosion-fantome']); // Éclosion Fantôme (Munja)
@@ -126,6 +128,9 @@ export function startPlayerTurn(self: Combat): void {
   const photo = noMue && photoId ? 1 : 0;
   if (photo) self.relicFired(photoId);
   self.draw(scales ? 3 : HAND_SIZE - (self.has('orbe-platine') ? 1 : 0) + (self.turn === 1 && self.has('pierre-ovale') ? 1 : 0) + (pw['lumi-queue'] ?? 0) + photo + (pw['danse-lames'] ?? 0));
+  // Roi des Malédictions : une malédiction arrive en main ; Linceul Spectral : une Mue par malédiction en main
+  if (pw['roi-maudit']) self.resolve({ kind: 'ajoute-malediction', count: 1, to: 'main' }, cardDef('mun-griffe'), undefined);
+  if (pw.linceul) { const n = self.hand.filter((k) => CURSES.includes(k.defId)).length * pw.linceul; if (n) self.addStatus(self.player, 'player', 'mue', n); }
   // Danse Lames (Munja) : puis épuise une carte de ta main
   if (pw['danse-lames'] && self.hand.length) self.pendingPick = { from: 'main', count: 1, title: 'Danse Lames : quelle carte épuiser ?' };
   if (scales) self.events.push({ type: 'player-move', name: 'Écaille Poudreuse : tu ne pioches que 3 cartes' });
@@ -160,6 +165,9 @@ export function endPlayerTurn(self: Combat): void {
   self.endTurnRequested = false;
   self.skipTurn = false;
   self.pendingPick = null;
+  // Maléfice (Munja) : chaque malédiction restée en main blesse tous les ennemis
+  const curses = self.hand.filter((k) => CURSES.includes(k.defId)).length;
+  if (curses && self.player.powers.malefice) { self.events.push({ type: 'player-move', name: 'Maléfice !' }); for (const e of self.aliveEnemies()) self.dealDamage(e, e.uid, curses * self.player.powers.malefice, 'normal'); self.checkEnd(); if ((self.phase as string) !== 'joueur') return; }
   for (const c of self.hand) {
     const d = self.def(c);
     if (d.keywords?.includes('conservee')) continue;

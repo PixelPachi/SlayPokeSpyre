@@ -103,6 +103,7 @@ import {
   pickCard as pickCardFn,
   finishPick as finishPickFn,
   pickPool as pickPoolFn,
+  curseCount as curseCountFn,
   retrievable as retrievableFn,
   changeEnergy as changeEnergyFn,
   useBerry as useBerryFn,
@@ -621,6 +622,10 @@ export class Combat {
   pickOptions(): Card[] { return pickPoolFn(this); }
   /** Carte épuisée récupérable. @internal */
   retrievable(k: Card): boolean { return retrievableFn(this, k); }
+  /** Malédictions dans le deck du combat. */
+  curseCount(): number { return curseCountFn(this); }
+  /** Ningale Éternel : Mue gagnées ce tour. @internal */
+  ningaleTurn = 0;
   /** Carte en train d'être épuisée (ses effets « si épuisée » ne la récupèrent pas). @internal */
   exhaustingUid = -1;
   /** Ennemi en train d'attaquer (Esprit Frappeur). @internal */

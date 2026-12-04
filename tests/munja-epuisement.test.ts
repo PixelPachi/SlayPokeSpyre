@@ -201,3 +201,51 @@ it('Lévikinésie épuisée : 4 Confusion à tous les ennemis', () => {
   c.pickCard(c.hand.find((k) => k.defId === 'mun-levikinesie')!.uid);
   expect(c.aliveEnemies()[0].statuses.confusion).toBe(4);
 });
+
+it('Malédictions : dégâts et Protection par malédiction, Possession, Maléfice', () => {
+  const c = mk(['mun-lame-maudite', 'mun-coquille-hantee', 'mun-possession', 'voeu-brise', 'cauchemar']);
+  const e = c.aliveEnemies()[0]; e.hp = e.maxHp = 300; e.types = ['eau'];
+  c.player.energy = 10;
+  expect(c.curseCount()).toBe(2);
+  play(c, 'mun-lame-maudite');
+  expect(e.hp).toBe(300 - Math.floor(18 * 1.25));
+  play(c, 'mun-coquille-hantee');
+  expect(c.player.block).toBe(9);
+  const before = e.hp;
+  expect(c.canPlay(c.hand.find((k) => k.defId === 'voeu-brise')!)).toBe(false);
+  play(c, 'mun-possession');
+  play(c, 'voeu-brise');
+  expect(e.hp).toBe(before - 6);
+  expect(c.exhaustPile.some((k) => k.defId === 'voeu-brise')).toBe(true);
+});
+
+it('Rituel Maudit : les malédictions de la main deviennent des cartes de Munja gratuites', () => {
+  const c = mk(['mun-rituel-maudit', 'poisse', 'entrave']);
+  play(c, 'mun-rituel-maudit');
+  expect(c.hand.length).toBe(2);
+  for (const k of c.hand) { expect(k.defId.startsWith('mun-')).toBe(true); expect(c.costOf(k)).toBe(0); }
+});
+
+it('Pacte d’Outre-Tombe : malédiction ajoutée au deck pour de bon ; Exil les purge', () => {
+  const c = mk(['mun-pacte-outre-tombe', 'mun-exil', 'regard-noir']);
+  play(c, 'mun-pacte-outre-tombe');
+  expect(c.copiedCards.length).toBe(1);
+  expect(c.curseCount()).toBe(2);
+  play(c, 'mun-exil');
+  expect(c.curseCount()).toBe(0);
+  expect(c.player.block).toBe(12);
+});
+
+it('Carapace Vide et Ningale Éternel', () => {
+  const c = mk(['mun-carapace-vide', 'mun-ningale-eternel', 'mun-mue']);
+  play(c, 'mun-carapace-vide');
+  play(c, 'mun-ningale-eternel');
+  play(c, 'mun-mue'); // Mue + 1 Mue de Ningale Éternel (la carte est épuisée)
+  expect(c.player.statuses.mue).toBe(2);
+  c.endPlayerTurn();
+  const e = c.aliveEnemies()[0];
+  e.intent = { id: 'x', name: 'Coup', weight: 1, intent: 'attaque', damage: 3, hits: 1 } as never;
+  c.enemyAct(e.uid);
+  expect(c.player.statuses.mue).toBe(1);
+  expect(c.player.block).toBe(4);
+});

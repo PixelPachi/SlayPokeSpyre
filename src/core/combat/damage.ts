@@ -1,3 +1,4 @@
+import { CURSES } from '../../data/cards';
 // Dégâts : calcul pur d'un coup, bonus des objets, prévisualisations affichées sur les cartes et les intentions.
 import { SAME_TYPE_BONUS, effectivenessOf, hasImmunity, typeMultiplier, type PokeType } from '../types';
 import type { Fighter, EnemyState } from './types';
@@ -28,6 +29,7 @@ export function relicFlat(c: Combat, d: CardDef): number {
     if (c.has('energie-booster') && !c.firstAttackDone) b += 8; // Énergie Booster : première attaque du combat
     if (c.has('bonbon-rage') && c.player.hp * 2 <= c.player.maxHp) b += 3; // Bonbon Rage
     if (c.has('photo-dechiree')) b += 3; // Photo Déchirée (Munja)
+    if (c.player.powers['roi-maudit']) b += 3 * c.player.powers['roi-maudit'] * c.hand.filter((k) => CURSES.includes(k.defId)).length; // Roi des Malédictions
     if (c.has('chaine-pouvoir') && c.attacksTotal % 6 === 5) b += 12; // Chaîne Pouvoir : 6e attaque
   }
   if (c.player.powers.zenith && d.pokeType === 'feu') b += c.player.powers.zenith;
@@ -81,7 +83,7 @@ export function baseDamage(c: Combat, d: CardDef): number | null {
     switch (e.kind) {
       case 'degats': {
         const mult = d.effects.find((x): x is Extract<Effect, { kind: 'aura-mult' }> => x.kind === 'aura-mult');
-        let base = e.amount + (e.parProtection ? p.block + (p.statuses.clone ?? 0) : 0) + (e.cumul ? c.cumul[baseName(d.name)] ?? 0 : 0) + (e.parCopie ? e.parCopie * c.copiesOf(d) : 0) + (e.parEpuisee ? e.parEpuisee * c.exhaustCount() : 0);
+        let base = e.amount + (e.parProtection ? p.block + (p.statuses.clone ?? 0) : 0) + (e.cumul ? c.cumul[baseName(d.name)] ?? 0 : 0) + (e.parCopie ? e.parCopie * c.copiesOf(d) : 0) + (e.parEpuisee ? e.parEpuisee * c.exhaustCount() : 0) + (e.parMalediction ? e.parMalediction * c.curseCount() : 0);
         if (e.seuilEpuisee && c.exhaustCount() >= e.seuilEpuisee.min) base = e.seuilEpuisee.amount;
         if (e.champ && c.terrain?.id === e.champ) base *= 2;
         if (e.facade && c.hasBadStatus()) base *= 2;

@@ -84,7 +84,41 @@ export const CARDS_FLOW_EFFECTS: EffectHandlers = {
     const junk = c.hand.filter((k) => c.def(k).category === 'statut' || CURSES.includes(k.defId));
     for (const k of junk) { c.hand.splice(c.hand.indexOf(k), 1); c.exhaustCard(k); }
     if (junk.length) c.events.push({ type: 'player-move', name: `${junk.length} carte${junk.length > 1 ? 's' : ''} consumée${junk.length > 1 ? 's' : ''}` });
-    if (junk.length && target && target.hp > 0) c.addStatus(target, target.uid, 'brulure', eff.burn * junk.length);
+    if (junk.length && target && target.hp > 0 && eff.burn) c.addStatus(target, target.uid, 'brulure', eff.burn * junk.length);
+    if (junk.length && target && target.hp > 0 && eff.dmg) { c.dealDamage(target, target.uid, eff.dmg * junk.length, 'normal'); c.checkEnd(); }
+  },
+  'ajoute-malediction': (c, eff) => {
+    for (let i = 0; i < eff.count; i++) c.addBossCards(c.rng.pick(CURSES), 1, eff.to);
+  },
+  'malediction-permanente': (c, eff) => {
+    for (let i = 0; i < eff.count; i++) {
+      const id = c.rng.pick(CURSES);
+      c.copiedCards.push(id);
+      c.discardPile.push({ uid: c.nextTempUid++, defId: id, upgraded: false });
+      c.events.push({ type: 'player-move', name: `${cardDef(id).name} rejoint ton deck pour de bon` });
+    }
+  },
+  'malediction-en-carte': (c) => {
+    const pool = Object.values(CARD_DEFS).filter((x) => x.character === 'munja' && !x.special && (x.rarity === 'commune' || x.rarity === 'peu-commune')).map((x) => x.id);
+    c.hand = c.hand.map((k) => {
+      if (!CURSES.includes(k.defId) || !pool.length) return k;
+      const card = { uid: c.nextTempUid++, defId: c.rng.pick(pool), upgraded: false };
+      c.freeUids.add(card.uid);
+      c.events.push({ type: 'player-move', name: `${cardDef(k.defId).name} → ${cardDef(card.defId).name}` });
+      return card;
+    });
+  },
+  'purge-maledictions': (c, eff, _d, _target, p) => {
+    let n = 0;
+    for (const pile of [c.hand, c.drawPile, c.discardPile]) {
+      for (const k of pile.filter((x) => CURSES.includes(x.defId))) { pile.splice(pile.indexOf(k), 1); c.exhaustCard(k); n++; }
+    }
+    if (n) { c.events.push({ type: 'player-move', name: `${n} malédiction${n > 1 ? 's' : ''} exorcisée${n > 1 ? 's' : ''}` }); c.gainBlock(p, 'player', eff.block * n); }
+  },
+  'ceinture-force': (c) => {
+    if (c.relics.has('ceinture-force')) return;
+    c.relics.add('ceinture-force');
+    c.events.push({ type: 'player-move', name: 'Tu noues une nouvelle Ceinture Force' });
   },
   'lien-destin': (c, eff, _d, target) => {
     if (!target || target.hp <= 0) return;

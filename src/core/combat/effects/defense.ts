@@ -57,6 +57,10 @@ export const DEFENSE_EFFECTS: EffectHandlers = {
     if (self > 0) c.dealDamage(target, target.uid, self, 'normal');
     c.checkEnd();
   },
+  'protection-par-malediction': (c, eff, _d, _target, p) => {
+    const n = eff.per * c.curseCount();
+    if (n > 0) c.gainBlock(p, 'player', n + (p.statuses.defense ?? 0));
+  },
   'protection-par-epuisee': (c, eff, _d, _target, p) => {
     const n = eff.per * c.exhaustCount();
     if (n > 0) c.gainBlock(p, 'player', n + (p.statuses.defense ?? 0));

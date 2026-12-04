@@ -1,7 +1,7 @@
 // Cartes : coût, jouabilité, jouer une carte, pioche, choix, baies, PA.
 import type { Combat } from './engine';
 import type { CardDef, Card, DuoSide, Effect } from '../model';
-import { cardDef, scaleX, CARD_DEFS } from '../../data/cards';
+import { cardDef, scaleX, CARD_DEFS, CURSES } from '../../data/cards';
 import { technicien, baseName, hasAnyStatus } from './utils';
 import { isCopy } from '../../data/copies';
 import type { EnemyState } from './types';
@@ -70,7 +70,8 @@ export function costOf(c: Combat, card: Card): number {
 export function canPlay(c: Combat, card: Card): boolean {
   if (c.phase !== 'joueur') return false;
   const d = c.def(card);
-  if (d.keywords?.includes('injouable') || c.skipTurn || c.pendingChoice || c.pendingTop || c.pendingType || c.pendingPick) return false;
+  const possessed = isCurse(card) && !!c.player.powers.possession; // Possession (Munja) : les malédictions se jouent
+  if ((d.keywords?.includes('injouable') && !possessed) || c.skipTurn || c.pendingChoice || c.pendingTop || c.pendingType || c.pendingPick) return false;
   // Court-Circuit : les cartes du partenaire K.O. sont injouables
   if (c.duo && d.duoSide && !c.duoSideAlive(d.duoSide)) return false;
   if (d.requires?.block && c.player.block < d.requires.block) return false;
@@ -264,7 +265,13 @@ export function playCard(self: Combat, cardUid: number, targetUid?: number): boo
   }
 
   // Talents et cartes Épuisées quittent le combat
-  if (d.category === 'talent' || d.keywords?.includes('epuisee')) self.exhaustCard(card);
+  // Possession (Munja) : une malédiction jouée frappe un ennemi au hasard, puis elle est épuisée
+  const possessed = isCurse(card) && !!self.player.powers.possession;
+  if (possessed && self.phase === 'joueur') {
+    const alive = self.aliveEnemies();
+    if (alive.length) { const e = self.rng.pick(alive); self.events.push({ type: 'player-move', name: 'Possession !' }); self.dealDamage(e, e.uid, self.player.powers.possession!, 'normal'); }
+  }
+  if (d.category === 'talent' || d.keywords?.includes('epuisee') || possessed) self.exhaustCard(card);
   else self.discardPile.push(card);
 
   self.checkEnd();
@@ -300,6 +307,9 @@ export function drawCards(c: Combat, n: number): void {
     }
     const card = c.drawPile.pop()!;
     c.hand.push(card);
+    // Pacte Spectral (Munja) : piocher une malédiction donne de la Protection et une carte de plus
+    const pact = c.player.powers['pacte-spectral'] ?? 0;
+    if (pact && isCurse(card) && c.phase === 'joueur') { c.gainBlock(c.player, 'player', 3 * pact); n++; }
     const od = c.def(card).onDraw;
     if (od?.length && c.phase === 'joueur') {
       c.events.push({ type: 'player-move', name: `${c.def(card).name} !` });
@@ -444,6 +454,8 @@ export function exhaustCard(c: Combat, card: Card): void {
   const guard = 2 * (c.player.powers['voile-nocturne'] ?? 0) + 3 * (c.player.powers.larcin ?? 0);
   if (hit) { const alive = c.aliveEnemies(); if (alive.length) { const e = c.rng.pick(alive); c.dealDamage(e, e.uid, hit, 'normal'); } }
   if (guard) c.gainBlock(c.player, 'player', guard);
+  // Ningale Éternel : chaque carte épuisée donne une Mue (3 par tour au plus)
+  if (c.player.powers['ningale-eternel'] && c.ningaleTurn < 3 * c.player.powers['ningale-eternel']) { c.ningaleTurn++; c.addStatus(c.player, 'player', 'mue', 1); }
   // Effets « si cette carte est épuisée »
   if (d.onExhaust && c.phase === 'joueur') {
     c.exhaustingUid = card.uid;
@@ -509,4 +521,14 @@ export function finishPick(c: Combat): void {
   if (!p) return;
   c.pendingPick = null;
   if (p.draw && c.phase === 'joueur') c.draw(p.draw);
+}
+
+/** Malédiction (Vœu Brisé, Cauchemar, Poisse…). */
+export function isCurse(card: Card): boolean {
+  return CURSES.includes(card.defId);
+}
+
+/** Malédictions dans le deck du combat (main, pioche, défausse). */
+export function curseCount(c: Combat): number {
+  return [...c.hand, ...c.drawPile, ...c.discardPile].filter(isCurse).length;
 }
