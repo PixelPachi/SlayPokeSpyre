@@ -210,7 +210,7 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
       case 'epuise-defausse-hasard': parts.push(`Épuise ${e.count > 1 ? `${e.count} cartes` : '1 carte'} au hasard de ta défausse.`); break;
       case 'mue-si-multi': parts.push(`Si la cible prépare une attaque à plusieurs coups, gagne ${e.amount} Mue.`); break;
       case 'onde-folie': parts.push(`La cible annule son attaque de ce tour et s’inflige ${e.pct} % des dégâts prévus.`); break;
-      case 'mue-differee': parts.push(`S’il ne reste aucune carte Mue dans ta pioche ni ta défausse, gagne ${e.amount} Mue au prochain tour.`); break;
+      case 'mue-differee': parts.push(`Sans carte Mue en pioche ni en défausse : ${e.amount} Mue au prochain tour.`); break;
       case 'hantise': parts.push(`${e.count} cartes épuisées au hasard reviennent dans ta pioche, avec 1 Malédiction au hasard.`); break;
       case 'protection-par-epuisee': parts.push(`Gagne ${e.per} Protection par carte épuisée.`); break;
       case 'copie-epuisement': parts.push(`Ajoute ${e.count > 1 ? `${e.count} copies` : 'une copie'} de cette carte à tes cartes épuisées.`); break;
