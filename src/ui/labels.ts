@@ -222,7 +222,7 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
       case 'inspiration': parts.push('Au prochain tour, chaque carte jouée est jouée <b>deux fois</b>.'); break;
       case 'choix-type': parts.push(`Choisis un type : ${e.count > 1 ? `<b>${e.count}</b> cartes` : 'une carte'} de ce type au hasard, à 0 PA ce tour.`); break;
       case 'statut-par-soi': parts.push(`${STATUS_INFO[e.status].label} égale à ton ${STATUS_INFO[e.from].label}.`); break;
-      case 'detonation': if (e.status === 'brulure' && e.per === 2) { parts.push(`Déclenche Détonation${d.target === 'tous' ? ' sur tous les ennemis' : ''}${e.garde ? ` : gagne <b>${e.garde}</b> Protection par Brûlure consommée` : ''}.`); break; }
+      case 'detonation': if (e.status === 'brulure' && e.per === 2) { parts.push(`Déclenche Détonation${d.target === 'tous' ? ' sur tous les ennemis' : ''}${e.garde ? ` : gagne <b>${e.garde}</b> Protection par Brûlure consommée` : ''}.`); if (e.paSi !== undefined) parts.push(`Si plus de <b>${e.paSi}</b> Brûlure sont consommées, gagne 1 PA.`); break; }
         parts.push(`Consomme la ${STATUS_INFO[e.status].label} ${d.target === 'tous' ? 'de tous les ennemis' : 'de la cible'} : <b>${e.per}</b> dégâts par point.`); break;
       case 'propage-statut': parts.push(`Copie la ${STATUS_INFO[e.status].label} de la cible sur tous les autres ennemis.`); break;
       case 'pioche-si-statut': parts.push(`Si la cible a de la ${STATUS_INFO[e.status].label}, pioche ${e.amount}.`); break;

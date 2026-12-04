@@ -69,6 +69,7 @@ const primordial = (name: string, dex: number[], extra: Partial<SkinDef> = {}): 
 export const SKINS: Record<CharacterId, SkinDef[]> = {
   riolu: [shinyPassive('Aura Dorée : 1 Étincelle par tranche de 3 Aura gagnée ; une Aurasphère chromatique transperce la Protection.'), {
     id: 'magma', name: 'Cramoisi', stat: 'bosses', goal: 2, bosses: ['camerupt', 'heatran'], dex: [447, 448, 10059],
+    deck: ['rio-petit-poing-feu', 'rio-petit-poing-feu', 'rio-petit-poing-feu', 'rio-petit-poing-feu', 'rio-armure-magma', 'rio-armure-magma', 'rio-armure-magma', 'rio-armure-magma', 'rio-detonation-energetique'],
     talent: { name: 'Justicier Cramoisi', text: 'Commence chaque combat avec 3 Aura. L’Aura ne renforce plus les attaques : elle inflige autant de Brûlure à la cible (sauf Aurasphère et les cartes d’Aura).' },
     goalText: 'Vaincre le gardien du Mont Chimnée (Camérupt) et celui du Mont Abrupt (Heatran) en jouant Riolu. L’Aura ne renforce plus les attaques : elle inflige autant de Brûlure à la cible (sauf Aurasphère et les cartes d’Aura).',
   }, primordial('Riolu', [447, 448, 10059]), {

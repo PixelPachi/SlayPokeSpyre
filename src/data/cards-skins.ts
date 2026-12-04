@@ -30,6 +30,10 @@ export const SKIN_CARDS: CardDef[] = [
   { ...vip('tempete-de-soie', 'Tempête de Soie', 'psy', 'attaque', 'depart', 2, 'ennemi', [dmg(0, { parEnchant: 5 })], { effects: [dmg(0, { parEnchant: 7 })] }), skin: 'tisserand' },
   // ——— Riolu Cramoisi : l'Aura devient de la Brûlure ———
   ...skin('riolu', 'rio', 'magma', [
+    // Cartes de départ du skin
+    rio('petit-poing-feu', 'Petit Poing Feu', 'feu', 'attaque', 'depart', 1, 'ennemi', [dmg(2), st('brulure', 1)], { effects: [dmg(4), st('brulure', 1)] }),
+    rio('armure-magma', 'Armure Magma', 'feu', 'technique', 'depart', 1, 'soi', [prot(3), aura(2)], { effects: [prot(5), aura(2)] }),
+    rio('detonation-energetique', 'Détonation Énergétique', 'feu', 'attaque', 'depart', 1, 'ennemi', [{ kind: 'detonation', status: 'brulure', per: 2, paSi: 5 }], { effects: [{ kind: 'detonation', status: 'brulure', per: 2, paSi: 3 }] }),
     rio('poing-braise', 'Poing Braise', 'feu', 'attaque', 'commune', 1, 'ennemi', [dmg(5), { kind: 'detonation', status: 'brulure', per: 2 }], { effects: [dmg(8), { kind: 'detonation', status: 'brulure', per: 2 }] }),
     rio('aura-ardente', 'Aura Ardente', 'feu', 'technique', 'commune', 1, 'soi', [prot(5), aura(3)], { effects: [prot(7), aura(4)] }),
     rio('nitrocharge', 'Nitrocharge', 'feu', 'attaque', 'commune', 1, 'ennemi', [dmg(6), st('brulure', 2)], { effects: [dmg(8), st('brulure', 3)] }),

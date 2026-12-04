@@ -74,6 +74,7 @@ export const ATTACK_EFFECTS: EffectHandlers = {
       c.strike(t, v * per, d);
       if (p.powers['feu-enfer'] && t.hp > 0) c.addStatus(t, t.uid, 'brulure', 2 * p.powers['feu-enfer']);
       if (eff.garde) c.gainBlock(c.player, 'player', v * eff.garde); // garde : Protection par point consommé
+      if (eff.paSi !== undefined && v > eff.paSi) c.changeEnergy(1, d.name.replace(/\+$/, '')); // Détonation Énergétique
     }
     c.checkEnd();
   },
