@@ -2,7 +2,7 @@
 import type { CharacterId } from '../core/model';
 import type { PokeType } from '../core/types';
 
-export type SkinStat = 'shinies' | 'elites' | 'bosses' | 'combats' | 'wins' | 'maxMoney' | `ko-${PokeType}`;
+export type SkinStat = 'shinies' | 'elites' | 'bosses' | 'combats' | 'wins' | 'maxMoney' | `ko-${PokeType}` | `ko-${string}`;
 
 export interface SkinDef {
   /** Cartes propres au skin (rangées sous ce skin dans le Glossaire). */
@@ -26,8 +26,8 @@ export interface SkinDef {
   relic?: string;
   /** Remplace la première carte du deck de départ par celle-ci. */
   firstCard?: string;
-  /** Condition en plus : mettre K.O. N Pokémon d'un type (toutes runs confondues). */
-  kills?: { type: PokeType; goal: number };
+  /** Condition en plus : mettre K.O. N Pokémon d'un type, ou de l'un de plusieurs types (toutes runs confondues). */
+  kills?: { type: PokeType | PokeType[]; goal: number };
   /** Types du Pokémon avec ce skin (remplacent les siens). */
   types?: PokeType[];
   /** Objectif : avoir eu au moins N Pokédollars en réserve pendant une run. */
@@ -84,8 +84,8 @@ export const SKINS: Record<CharacterId, SkinDef[]> = {
     kills: { type: 'poison', goal: 15 }, extraCards: ['vip-catalyse'], relic: 'plaque-toxik',
     talent: { name: 'Contestation · Alchimie', text: 'Ses baisses d’Attaque et de Défense deviennent des hausses, et inversement. Toutes ses Vampigraines deviennent du Poison.' },
   }, {
-    id: 'tisserand', name: 'Tisserand de Soie Astrale', stat: 'bosses', goal: 1, bosses: [], kills: { type: 'psy', goal: 15 }, dex: [495, 496, 497],
-    goalText: 'Mettre K.O. 15 Pokémon de type Psy en jouant Vipélierre. Il devient Psy/Ténèbres et perd Contestation, il peut apprendre toutes les cartes Psy et Ténèbres débloquées, ses cartes peuvent porter plusieurs enchantements, il commence avec Permucœur (enchante une carte de ta main pour la run) et le Nœud Destin à la place du Grain Miracle (tisse une carte au Centre Pokémon).',
+    id: 'tisserand', name: 'Tisserand de Soie Astrale', stat: 'bosses', goal: 1, bosses: [], kills: { type: ['psy', 'tenebres'], goal: 15 }, dex: [495, 496, 497],
+    goalText: 'Mettre K.O. 15 Pokémon de type Psy ou Ténèbres en jouant Vipélierre. Il devient Psy/Ténèbres et perd Contestation, il peut apprendre toutes les cartes Psy et Ténèbres débloquées, ses cartes peuvent porter plusieurs enchantements, il commence avec Permucœur (enchante une carte de ta main pour la run) et le Nœud Destin à la place du Grain Miracle (tisse une carte au Centre Pokémon).',
     types: ['psy', 'tenebres'], deck: ['vip-dard-de-soie', 'vip-dard-de-soie', 'vip-dard-de-soie', 'vip-dard-de-soie', 'vip-abri-de-soie', 'vip-abri-de-soie', 'vip-abri-de-soie', 'vip-abri-de-soie', 'vip-tempete-de-soie'], extraCards: ['vip-permucoeur'], relic: 'noeud-destin', noTalent: true, typeCards: ['psy', 'tenebres'], typeCardsUnlocked: true,
     talent: { name: 'Soie Astrale', text: 'Perd Contestation. Ses cartes peuvent porter plusieurs enchantements.' },
     perks: ['Peut apprendre toutes les cartes Psy et Ténèbres débloquées.', 'Deck de soie : Dard de Soie, Abri de Soie et Tempête de Soie remplacent Charge, Abri et Tempête Verte (pas de Vampigraine).'],
@@ -137,6 +137,16 @@ export const SKINS: Record<CharacterId, SkinDef[]> = {
 } as Record<CharacterId, SkinDef[]>;
 
 /** Chemin du sprite de combat selon le skin. */
+/** Clé de statistique des K.O. d'un objectif de skin (« psy+tenebres » pour plusieurs types). */
+export function killKey(type: PokeType | PokeType[]): string {
+  return Array.isArray(type) ? type.join('+') : type;
+}
+
+/** Objectifs « K.O. de l'un de plusieurs types » : un Pokémon Psy/Ténèbres ne compte qu'une fois. */
+export function killCombos(): PokeType[][] {
+  return Object.values(SKINS).flat().map((k) => k.kills?.type).filter((t): t is PokeType[] => Array.isArray(t));
+}
+
 export function skinSprite(dex: number, skin?: string): string {
   if (skin === 'shiny') return `sprites/pokemon/shiny/${dex}.png`;
   // Une forme sans sprite pour ce skin (ex. Méga-Kangourex primordial) garde son sprite normal

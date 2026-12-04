@@ -1,7 +1,7 @@
 // Progression sauvegardée dans le navigateur (EXP de chaque Pokémon).
 import type { CharacterId } from './model';
 import { levelFor, unlockedCards, unlockedRelics } from '../data/unlocks';
-import { SKINS, type SkinDef, type SkinStat } from '../data/skins';
+import { SKINS, killKey, type SkinDef, type SkinStat } from '../data/skins';
 
 const KEY = 'slaypokespyre-save-v1';
 
@@ -60,9 +60,16 @@ export function beatenBosses(s: SaveData, c: CharacterId): string[] {
   return s.beaten?.[c] ?? [];
 }
 
+/** K.O. comptés pour l'objectif d'un skin. Plusieurs types : au moins le meilleur compteur d'un seul type
+ *  (garde la progression faite avant que ce compteur combiné existe), sans compter deux fois un Pokémon à double type. */
+export function killCount(s: SaveData, c: CharacterId, kills: NonNullable<SkinDef['kills']>): number {
+  const own = statOf(s, c, `ko-${killKey(kills.type)}`);
+  return Array.isArray(kills.type) ? Math.max(own, ...kills.type.map((t) => statOf(s, c, `ko-${t}`))) : own;
+}
+
 /** Progression d'un skin : [fait, objectif]. */
 export function skinProgress(s: SaveData, c: CharacterId, skin: SkinDef): [number, number] {
-  const k = skin.kills ? Math.min(skin.kills.goal, statOf(s, c, `ko-${skin.kills.type}`)) : 0;
+  const k = skin.kills ? Math.min(skin.kills.goal, killCount(s, c, skin.kills)) : 0;
   const kg = skin.kills?.goal ?? 0;
   if (skin.bosses) return [skin.bosses.filter((b) => beatenBosses(s, c).includes(b)).length + k, skin.bosses.length + kg];
   return [Math.min(skin.goal, statOf(s, c, skin.stat)), skin.goal];
@@ -73,7 +80,7 @@ export function skinDetail(s: SaveData, c: CharacterId, skin: SkinDef): string {
   const parts: string[] = [];
   if (skin.maxMoney) parts.push(`record ${Math.min(skin.maxMoney, statOf(s, c, 'maxMoney'))}/${skin.maxMoney} ₽`);
   if (skin.bosses?.length) parts.push(`gardiens ${skin.bosses.filter((b) => beatenBosses(s, c).includes(b)).length}/${skin.bosses.length}`);
-  if (skin.kills) parts.push(`K.O. ${Math.min(skin.kills.goal, statOf(s, c, `ko-${skin.kills.type}`))}/${skin.kills.goal}`);
+  if (skin.kills) parts.push(`K.O. ${Math.min(skin.kills.goal, killCount(s, c, skin.kills))}/${skin.kills.goal}`);
   if (!parts.length) { const [n, g] = skinProgress(s, c, skin); return `${n}/${g}`; }
   return parts.join(', ');
 }

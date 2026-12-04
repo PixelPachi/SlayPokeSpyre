@@ -1,4 +1,3 @@
-import type { PokeType } from './types';
 import { UNREMOVABLE } from '../data/cards-spiritomb';
 import { primordialTypes, skinDef } from '../data/skins';
 // État d'une run : carte de l'acte, deck, PV, Pokédollars (sections 3 et 6 du GDD).
@@ -143,7 +142,8 @@ export class Run {
   /** Cartes débloquées par tous les Pokémon (skins qui ouvrent des cartes d'autres types). */
   extraUnlocked?: string[];
   /** Pokémon mis K.O. par type pendant la run (objectifs de skins). */
-  typeKills: Partial<Record<PokeType, number>> = {};
+  /** K.O. par type (« psy+tenebres » : K.O. d'un Pokémon de l'un de ces types, compté une fois). */
+  typeKills: Record<string, number> = {};
   eventsSeen = 0;
   shiniesMet = 0;
   /** Statistiques cumulées des combats (écran de fin de run). */

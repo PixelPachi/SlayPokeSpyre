@@ -1,6 +1,6 @@
 import { ZONE_BG } from '../data/zone-bg';
 import { attackShape, playBeam, playOrb, playShield, playSprouts, playStatusFx, playTalent, playVfx } from './vfx';
-import { babySprite, skinSprite } from '../data/skins';
+import { babySprite, killCombos, killKey, skinSprite } from '../data/skins';
 import { BERRY_DEFS } from '../data/berries';
 import { FIELD_TYPE, TERRAINS, WEATHER } from '../core/weather';
 import { playCry, sfx, sfxType } from '../audio/audio';
@@ -215,7 +215,10 @@ export class CombatView {
     // Permucœur : l'enchantement reste sur la carte pour la run
     for (const ch of this.combat.enchantedCards) { const c = this.run.deck.find((x) => x.uid === ch.uid); if (c) c.defId = ch.defId; }
     // K.O. par type (objectifs de skins)
-    for (const e of this.combat.enemies) if (e.hp <= 0) for (const t of e.types) this.run.typeKills[t] = (this.run.typeKills[t] ?? 0) + 1;
+    for (const e of this.combat.enemies) if (e.hp <= 0) {
+      for (const t of e.types) this.run.typeKills[t] = (this.run.typeKills[t] ?? 0) + 1;
+      for (const combo of killCombos()) if (e.types.some((t) => combo.includes(t))) { const k = killKey(combo); this.run.typeKills[k] = (this.run.typeKills[k] ?? 0) + 1; }
+    }
     this.run.addFightStats(this.combat.stats, this.combat.turn);
     const st = this.combat.stats;
     const hpNow = this.combat.duo ? this.combat.duoHp().posipi + this.combat.duoHp().negapi : this.combat.player.hp;
