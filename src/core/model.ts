@@ -30,6 +30,7 @@ export type StatusId =
   | 'attraction' // sous le charme : 1 chance sur 3 de rater son action
   | 'clone' // Clonage : Protection persistante, ne disparaît que si elle est cassée
   | 'elan' // Caninos : +1 dégât par point à toutes ses attaques, divisé par deux à la fin du tour
+  | 'abri-total' // Munja (Abri) : les attaques ennemies sont annulées jusqu'à son prochain tour
   | 'intangible' // Munja (Hantise Giratina) : ignore les actions ennemies jusqu'à son prochain tour
   | 'mue'; // Munja : empêche la prochaine perte de PV (un cumul par coup), ne disparaît que consommée
 
@@ -52,7 +53,7 @@ export type PowerId =
   | 'feu-enfer' // Caninos
   | 'pantomime' | 'zone-magique' // M. Mime
   | 'eclosion-fantome' // Munja : une Mue au début de chaque tour
-  | 'voile-nocturne' | 'danse-lames' // Munja : cartes épuisées
+  | 'voile-nocturne' | 'danse-lames' | 'larcin' | 'jet-de-sable' | 'malediction' | 'esprit-frappeur' // Munja
   | 'cristal-adamant' | 'coeur-du-temps' // skins Primordial
   | 'souvenir' | 'telekinesie'; // Mew
 
@@ -60,6 +61,7 @@ export type Effect =
   | {
       kind: 'degats'; amount: number;
       parEpuisee?: number; // Munja : + X dégâts par carte épuisée
+      siAffaibli?: boolean; // Mauvais Rêve : ne frappe qu'une cible avec un statut ou une baisse de stat
       seuilEpuisee?: { min: number; amount: number }; // Munja : dégâts remplacés s'il y a assez de cartes épuisées
       hits?: number; hitsMax?: number; // nombre de coups (au hasard entre hits et hitsMax)
       drain?: boolean; // soigne de la moitié des dégâts infligés
@@ -159,6 +161,8 @@ export type Effect =
   | { kind: 'epuise-defausse-hasard'; count: number } // Croix Fantôme : épuise une carte au hasard de ta défausse
   | { kind: 'mue-si-multi'; amount: number } // Reflet : Mue si la cible prépare une attaque à plusieurs coups
   | { kind: 'onde-folie'; pct: number } // Onde Trouble : la cible annule son attaque et s'en inflige une partie
+  | { kind: 'perte-pv-pct'; pct: number } // perd X % de ses PV max (Garde Mystik : rien pour Munja)
+  | { kind: 'recupere-epuisee'; count: number } // des cartes épuisées au hasard reviennent en main
   | { kind: 'mue-differee'; amount: number } // Ténacité : Mue au prochain tour s'il n'y a plus de carte Mue en pioche ni en défausse
   | { kind: 'hantise'; count: number } // Hantise : des cartes épuisées au hasard reviennent dans la pioche, plus une malédiction
   | { kind: 'protection-par-epuisee'; per: number } // Hurlement d'Outre-Tombe
@@ -187,7 +191,7 @@ export type Effect =
   | { kind: 'auto-degats'; amount: number } // le lanceur subit ces dégâts (la Protection compte)
   | { kind: 'consomme-aura'; amount: number };
 
-export type Keyword = 'epuisee' | 'conservee' | 'ephemere' | 'innee' | 'injouable' | 'echo';
+export type Keyword = 'epuisee' | 'conservee' | 'ephemere' | 'innee' | 'injouable' | 'echo' | 'eternelle';
 
 export type CardCategory = 'attaque' | 'technique' | 'talent' | 'statut';
 export type Rarity = 'depart' | 'commune' | 'peu-commune' | 'rare' | 'legendaire';
@@ -232,6 +236,8 @@ export interface CardDef {
   /** Carte spéciale : jamais proposée en récompense ni en boutique (condition d'obtention unique, à venir). */
   special?: boolean;
   /** Version améliorée (Centre Pokémon). */
+  /** Effets déclenchés quand cette carte est épuisée (Munja). */
+  onExhaust?: Effect[];
   upgrade: Partial<Pick<CardDef, 'cost' | 'effects' | 'keywords'>>;
 }
 

@@ -54,8 +54,11 @@ export function runMove(c: Combat, e: EnemyState, uid: number, mv: EnemyMove, fr
   if (m.escalate) e.flags[m.id] = (e.flags[m.id] ?? 0) + 1;
   // Intangible (Munja) : les attaques et techniques ennemies passent à travers
   const ghost = (c.player.statuses.intangible ?? 0) > 0;
+  const sheltered = ghost || (c.player.statuses['abri-total'] ?? 0) > 0; // Abri (Munja) : seules les attaques sont annulées
   if (ghost && (m.damage !== undefined || m.playerStatus || m.addCards || m.discard)) c.events.push({ type: 'enemy-move', uid, name: 'Ça passe à travers !' });
-  if (m.damage !== undefined && !ghost) {
+  else if (sheltered && m.damage !== undefined) c.events.push({ type: 'enemy-move', uid, name: 'Abri : l’attaque est annulée !' });
+  c.attacker = e;
+  if (m.damage !== undefined && !sheltered) {
     // Le Bébé Kangourex peut être visé (3 chances sur 10)
     const fam = c.player.familiar;
     let dealt = 0;
@@ -97,6 +100,7 @@ export function runMove(c: Combat, e: EnemyState, uid: number, mv: EnemyMove, fr
       c.relicFired('casque-brut', () => c.dealDamage(e, uid, 3, 'normal'));
     }
   }
+  c.attacker = null;
   if (m.playerStatus && c.phase === 'ennemi' && !ghost) {
     if (m.playerStatus.status === 'vampigraine') c.seedSource = uid; // c'est lui qui se soignera
     c.addStatus(c.player, 'player', m.playerStatus.status, m.playerStatus.stacks);

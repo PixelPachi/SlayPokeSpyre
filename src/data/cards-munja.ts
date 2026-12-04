@@ -44,6 +44,17 @@ export const MUNJA_CARDS: CardDef[] = [
   c('onde-trouble', 'Onde Trouble', 'spectre', 'technique', 'peu-commune', 1, 'ennemi', [{ kind: 'onde-folie', pct: 50 }], { cost: 0 }, ['epuisee']),
   c('rancune', 'Rancune', 'spectre', 'technique', 'peu-commune', 1, 'soi', [{ kind: 'epuise-defausse', count: 3, block: 4 }], { effects: [{ kind: 'epuise-defausse', count: 3, block: 6 }] }),
   c('tenacite', 'Ténacité', 'normal', 'technique', 'rare', 1, 'soi', [st('tenace', 1, 'soi'), { kind: 'mue-differee', amount: 2 }], { cost: 0 }),
+  // ——— Troisième vague ———
+  c('abri', 'Abri', 'normal', 'technique', 'rare', 3, 'soi', [st('abri-total', 1, 'soi')], { cost: 2 }, ['epuisee', 'eternelle']),
+  c('jet-de-sable', 'Jet de Sable', 'sol', 'talent', 'commune', 1, 'soi', [power('jet-de-sable', 1)], { cost: 0 }),
+  c('malediction', 'Malédiction', 'spectre', 'talent', 'peu-commune', 2, 'soi', [{ kind: 'perte-pv-pct', pct: 50 }, power('malediction', 6)],
+    { effects: [{ kind: 'perte-pv-pct', pct: 50 }, power('malediction', 8)] }),
+  c('larcin', 'Larcin', 'tenebres', 'talent', 'rare', 2, 'soi', [power('larcin', 1)], { keywords: ['innee'] }),
+  c('esprit-frappeur', 'Esprit Frappeur', 'spectre', 'talent', 'rare', 3, 'soi', [power('esprit-frappeur', 30)], { cost: 2 }),
+  { ...c('mauvais-reve', 'Mauvais Rêve', 'spectre', 'attaque', 'commune', 1, 'ennemi', [dmg(9, { siAffaibli: true })], { effects: [dmg(12, { siAffaibli: true })] }),
+    onExhaust: [{ kind: 'recupere-epuisee', count: 1 }] },
+  { ...c('levikinesie', 'Lévikinésie', 'psy', 'technique', 'peu-commune', 2, 'ennemi', [st('confusion', 6)], { cost: 1 }),
+    onExhaust: [st('confusion', 4, 'tous')] },
   // ——— Carte signature full art (bénédiction de Célébi) ———
   { ...c('eclosion-fantome', 'Éclosion Fantôme', 'spectre', 'talent', 'rare', 2, 'soi', [power('eclosion-fantome', 1)], { cost: 1 }), fullArt: true, special: true },
 ];

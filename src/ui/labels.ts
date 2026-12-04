@@ -40,6 +40,7 @@ export const STATUS_INFO: Record<StatusId, { label: string; color: string; text:
   'mur-lumiere': { label: 'Mur Lumière', color: '#ffe98a', text: (n) => `Mur Lumière : les dégâts que tu subis sont divisés par deux. Encore ${n} tour${n > 1 ? 's' : ''}.` },
   affutage: { label: 'Charge', color: '#9d7bff', text: (n) => `Ta prochaine attaque inflige <b>${n}</b> dégâts de plus à chaque coup.` },
   etincelle: { label: 'Étincelles', color: '#ffe066', text: (n) => `${n}/5 — à 5 Étincelles, ta prochaine carte devient <b>chromatique</b> : ses dégâts, sa Protection, sa pioche, ses soins et ses statuts sont doublés.` },
+  'abri-total': { label: 'Abri', color: '#8fd3ff', text: () => 'Les attaques ennemies sont annulées jusqu’à ton prochain tour.' },
   intangible: { label: 'Intangible', color: '#9b8cff', text: () => 'Les attaques et techniques ennemies passent à travers toi jusqu’à ton prochain tour.' },
   mue: { label: 'Mue', color: '#d9c38c', text: (n) => `Annule la prochaine perte de PV (un cumul par coup qui passe la Protection). ${n} cumul${n > 1 ? 's' : ''}, ne disparaît que consommé.` },
   elan: { label: 'Élan', color: '#ffb84d', text: (n) => `Au début de ton prochain tour, gagne ${n} Protection. L’Élan est ensuite divisé par deux à la fin de ton tour.` },
@@ -83,6 +84,10 @@ export const POWER_INFO: Record<PowerId, { label: string; text: (n: number) => s
   'zone-magique': { label: 'Zone Magique', text: () => 'Tes murs (Protection, Mur Lumière) ne s’usent plus.' },
   'eclosion-fantome': { label: 'Éclosion Fantôme', text: (n) => `Au début de chaque tour, gagne ${n} Mue.` },
   'voile-nocturne': { label: 'Voile Nocturne', text: (n) => `Chaque carte épuisée inflige ${4 * n} dégâts à un ennemi au hasard et donne ${2 * n} Protection.` },
+  larcin: { label: 'Larcin', text: (n) => `Chaque carte épuisée donne ${3 * n} Protection et inflige ${3 * n} dégâts à un ennemi au hasard.` },
+  'jet-de-sable': { label: 'Jet de Sable', text: (n) => `Au début de ton tour, ${n} Faiblesse (−1 Attaque) à un ennemi au hasard.` },
+  malediction: { label: 'Malédiction', text: (n) => `Au début de ton tour, tous les ennemis perdent ${n} PV (la Protection ne compte pas).` },
+  'esprit-frappeur': { label: 'Esprit Frappeur', text: (n) => `Un ennemi qui brise une Mue ou déclenche la Ceinture Force subit ${n} dégâts.` },
   'danse-lames': { label: 'Danse Lames', text: (n) => `Au début de ton tour, pioche ${n} carte${n > 1 ? 's' : ''} de plus, puis épuise une carte de ta main.` },
   'feu-enfer': { label: 'Feu d’Enfer', text: (n) => `Tes Détonations infligent +${n} dégât${n > 1 ? 's' : ''} par Brûlure consommée, puis rallument ${2 * n} Brûlure sur la cible.` },
   'eclat-eternel': { label: 'Éclat Éternel', text: (n) => `Au début de chaque tour, ${n > 1 ? `${n} cartes au hasard de ta main deviennent` : 'une carte au hasard de ta main devient'} <b>chromatique${n > 1 ? 's' : ''}</b>.` },
@@ -107,7 +112,7 @@ let STATUS_ALIAS: Partial<Record<StatusId, StatusId>> = {};
 export function setStatusAlias(alias: Partial<Record<StatusId, StatusId>>): void { STATUS_ALIAS = alias; }
 
 const KEYWORD_LABELS: Record<NonNullable<CardDef['keywords']>[number], string> = {
-  epuisee: 'Épuisée', conservee: 'Conservée', ephemere: 'Éphémère', innee: 'Innée', injouable: 'Injouable', echo: 'Écho',
+  epuisee: 'Épuisée', conservee: 'Conservée', ephemere: 'Éphémère', innee: 'Innée', injouable: 'Injouable', echo: 'Écho', eternelle: 'Épuisement éternel (ne revient jamais des cartes épuisées)',
 };
 
 const signed = (n: number) => (n > 0 ? `+${n}` : `−${-n}`);
@@ -136,6 +141,7 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
         if (e.noAura) parts.push('<i>Sans bonus d’Aura.</i>');
         if (e.cumul) parts.push(`+${e.cumul} dégâts à chaque utilisation.`);
         if (e.parEpuisee) parts.push(`+${e.parEpuisee} par carte épuisée.`);
+        if (e.siAffaibli) parts.push('Seulement contre une cible avec un statut ou une baisse de stat.');
         if (e.seuilEpuisee) parts.push(`Avec au moins ${e.seuilEpuisee.min} cartes épuisées : <b>${e.seuilEpuisee.amount}</b> dégâts à la place.`);
         if (e.parCopie) parts.push(`+${e.parCopie} par exemplaire de <b>${d.name.replace(/\+$/, '')}</b> dans ton deck.`);
         if (e.peurChance) parts.push(`${Math.round(e.peurChance * 100)} % : 1 Peur.`);
@@ -215,6 +221,8 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
       case 'protection-par-epuisee': parts.push(`Gagne ${e.per} Protection par carte épuisée.`); break;
       case 'copie-epuisement': parts.push(`Ajoute ${e.count > 1 ? `${e.count} copies` : 'une copie'} de cette carte à tes cartes épuisées.`); break;
       case 'epuise-statuts': parts.push(`Épuise les Statuts et Malédictions de ta main : ${e.burn} Brûlure à la cible par carte épuisée.`); break;
+      case 'perte-pv-pct': parts.push(`Perds <b class="down">${e.pct} %</b> de tes PV max (rien pour Munja, grâce à Garde Mystik).`); break;
+      case 'recupere-epuisee': parts.push(`${e.count > 1 ? `${e.count} cartes épuisées` : 'Une carte épuisée'} au hasard ${e.count > 1 ? 'reviennent' : 'revient'} dans ta main.`); break;
       case 'lien-destin': parts.push(`Si tu as au moins ${e.min} cartes épuisées, la cible tombe à 1 PV.`); break;
       case 'si-relais': {
         const inner = cardText({ ...d, effects: e.fx }, null, null);
@@ -304,6 +312,7 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
   if (d.requires?.aura && !d.effects.some((e) => e.kind === 'consomme-aura')) parts.push(`<i>Demande ${d.requires.aura} Aura.</i>`);
   if (d.id === 'g-ecaille-poudreuse') parts.push('Tant qu’elle encombre ta main au début de ton tour, tu ne pioches que <b>3</b> cartes.');
   if (d.id === 'voeu-brise') parts.push('Malédiction. À la fin de ton tour, si elle est dans ta main : perds <b class="down">2</b> PV.');
+  if (d.onExhaust?.length) parts.push(`<b>Si cette carte est épuisée</b> : ${cardText({ ...d, effects: d.onExhaust, onExhaust: undefined, keywords: undefined }, null, null)}`);
   for (const k of d.keywords ?? []) parts.push(`<i>${KEYWORD_LABELS[k]}.</i>`);
   if (d.xCost) parts.push('<i>Coût X : × les PA dépensés.</i>');
   return parts.join(' ');

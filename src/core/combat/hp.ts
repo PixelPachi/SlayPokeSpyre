@@ -2,7 +2,7 @@
 import type { Combat } from './engine';
 import type { Fighter, Who, EnemyState, CombatEvent } from './types';
 import type { Effectiveness } from '../types';
-import { absorbWithAbri, absorbWithClone, absorbWithMue, mysticGuard, tenaceCap } from './statuses/shields';
+import { absorbWithAbri, absorbWithClone, absorbWithMue, espritFrappeur, mysticGuard, tenaceCap } from './statuses/shields';
 import { breakConcentration } from './statuses/concentration';
 import { wakeOnHit } from './statuses/skip-turn';
 import type { StatusId, CardDef } from '../model';
@@ -44,6 +44,7 @@ export function applyHpLoss(c: Combat, f: Fighter, who: Who, amount: number): vo
     c.relics.delete('ceinture-force');
     c.consumedRelics.push('ceinture-force');
     c.events.push({ type: 'player-move', name: 'Ceinture Force ! Elle se déchire…' });
+    espritFrappeur(c);
     amt = Math.max(0, f.hp - 1);
   }
   amt = tenaceCap(f, who, amt); // Tenace

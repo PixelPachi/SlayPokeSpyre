@@ -437,12 +437,26 @@ export function hasBadStatus(c: Combat): boolean {
 export function exhaustCard(c: Combat, card: Card): void {
   c.exhaustPile.push(card);
   if (c.def(card).category === 'talent') return;
-  const v = c.player.powers['voile-nocturne'] ?? 0;
-  if (!v || c.phase !== 'joueur') return;
-  const alive = c.aliveEnemies();
-  if (alive.length) { const e = c.rng.pick(alive); c.dealDamage(e, e.uid, 4 * v, 'normal'); }
-  c.gainBlock(c.player, 'player', 2 * v);
+  if (c.phase !== 'joueur') return;
+  const d = c.def(card);
+  // Voile Nocturne et Larcin : dégâts à un ennemi au hasard et Protection
+  const hit = 4 * (c.player.powers['voile-nocturne'] ?? 0) + 3 * (c.player.powers.larcin ?? 0);
+  const guard = 2 * (c.player.powers['voile-nocturne'] ?? 0) + 3 * (c.player.powers.larcin ?? 0);
+  if (hit) { const alive = c.aliveEnemies(); if (alive.length) { const e = c.rng.pick(alive); c.dealDamage(e, e.uid, hit, 'normal'); } }
+  if (guard) c.gainBlock(c.player, 'player', guard);
+  // Effets « si cette carte est épuisée »
+  if (d.onExhaust && c.phase === 'joueur') {
+    c.exhaustingUid = card.uid;
+    for (const eff of d.onExhaust) if (c.phase === 'joueur') c.resolve(eff, d, c.aliveEnemies()[0]);
+    c.exhaustingUid = -1;
+  }
   c.checkEnd();
+}
+
+/** Carte épuisée qu'on peut récupérer (ni talent, ni Épuisement éternel, ni la carte en train d'être épuisée). */
+export function retrievable(c: Combat, k: Card): boolean {
+  const d = c.def(k);
+  return d.category !== 'talent' && !d.keywords?.includes('eternelle') && k.uid !== c.exhaustingUid;
 }
 
 /** Cartes épuisées pendant ce combat (les talents joués n'en font pas partie). */
@@ -454,7 +468,7 @@ export function exhaustCount(c: Combat): number {
 export function pickPool(c: Combat): Card[] {
   const p = c.pendingPick;
   if (!p) return [];
-  return p.from === 'main' ? c.hand : p.from === 'defausse' ? c.discardPile : c.exhaustPile.filter((k) => c.def(k).category !== 'talent');
+  return p.from === 'main' ? c.hand : p.from === 'defausse' ? c.discardPile : c.exhaustPile.filter((k) => retrievable(c, k));
 }
 
 /** Munja : la carte choisie est épuisée (main, défausse), revient en main (cartes épuisées) ou est échangée (Tour de Magie). */
@@ -462,7 +476,7 @@ export function pickCard(c: Combat, uid: number): void {
   const p = c.pendingPick;
   if (!p) return;
   if (p.from === 'epuisement') {
-    const i = c.exhaustPile.findIndex((k) => k.uid === uid && c.def(k).category !== 'talent');
+    const i = c.exhaustPile.findIndex((k) => k.uid === uid && retrievable(c, k));
     if (i < 0) return;
     const [k] = c.exhaustPile.splice(i, 1);
     if (c.hand.length < MAX_HAND) c.hand.push(k); else c.discardPile.push(k);
@@ -473,7 +487,8 @@ export function pickCard(c: Combat, uid: number): void {
     if (i < 0) return;
     const [k] = pile.splice(i, 1);
     // Tour de Magie : une carte épuisée au hasard prend sa place
-    const back = p.swap ? c.rng.pick(c.exhaustPile.filter((x) => c.def(x).category !== 'talent')) : undefined;
+    const pool = c.exhaustPile.filter((x) => retrievable(c, x));
+    const back = p.swap && pool.length ? c.rng.pick(pool) : undefined;
     c.events.push({ type: 'player-move', name: `${c.def(k).name} est épuisée` });
     c.exhaustCard(k);
     if (back) {
@@ -484,7 +499,7 @@ export function pickCard(c: Combat, uid: number): void {
     if (p.block && c.phase === 'joueur') c.gainBlock(c.player, 'player', p.block + (c.player.statuses.defense ?? 0));
   }
   p.count--;
-  const left = pickPool(c).length && (!p.swap || c.exhaustCount() > 0);
+  const left = pickPool(c).length && (!p.swap || c.exhaustPile.some((x) => retrievable(c, x)));
   if (p.count <= 0 || !left || c.phase !== 'joueur') finishPick(c);
 }
 

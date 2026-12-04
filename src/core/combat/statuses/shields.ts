@@ -43,6 +43,7 @@ export function absorbWithMue(c: Combat, f: Fighter, who: Who): boolean {
   f.statuses.mue! -= 1;
   if (!f.statuses.mue) delete f.statuses.mue;
   c.events.push({ type: 'status', target: who, status: 'mue', stacks: -1 });
+  if (who === 'player') espritFrappeur(c);
   c.events.push(who === 'player' ? { type: 'player-move', name: 'Mue !' } : { type: 'enemy-move', uid: who as number, name: 'Mue !' });
   return true;
 }
@@ -50,4 +51,13 @@ export function absorbWithMue(c: Combat, f: Fighter, who: Who): boolean {
 /** Garde Mystik (Munja) : rien d'autre qu'une attaque ne peut lui faire perdre des PV. */
 export function mysticGuard(c: Combat, who: Who): boolean {
   return who === 'player' && c.player.character === 'munja';
+}
+
+/** Esprit Frappeur (Munja) : l'ennemi qui brise une Mue ou déclenche la Ceinture Force subit des dégâts. */
+export function espritFrappeur(c: Combat): void {
+  const n = c.player.powers['esprit-frappeur'] ?? 0;
+  const a = c.attacker;
+  if (!n || !a || a.hp <= 0) return;
+  c.events.push({ type: 'player-move', name: 'Esprit Frappeur !' });
+  c.dealDamage(a, a.uid, n, 'normal');
 }

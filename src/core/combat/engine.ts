@@ -103,6 +103,7 @@ import {
   pickCard as pickCardFn,
   finishPick as finishPickFn,
   pickPool as pickPoolFn,
+  retrievable as retrievableFn,
   changeEnergy as changeEnergyFn,
   useBerry as useBerryFn,
   hasBadStatus as hasBadStatusFn,
@@ -618,6 +619,12 @@ export class Combat {
   finishPick(): void { finishPickFn(this); }
   /** Cartes proposées par le choix en attente. */
   pickOptions(): Card[] { return pickPoolFn(this); }
+  /** Carte épuisée récupérable. @internal */
+  retrievable(k: Card): boolean { return retrievableFn(this, k); }
+  /** Carte en train d'être épuisée (ses effets « si épuisée » ne la récupèrent pas). @internal */
+  exhaustingUid = -1;
+  /** Ennemi en train d'attaquer (Esprit Frappeur). @internal */
+  attacker: EnemyState | null = null;
   /** Répond au choix en attente. */
   pickCard(uid: number): void { pickCardFn(this, uid); }
   /** Une carte part dans les cartes épuisées (déclenche Voile Nocturne). @internal */

@@ -56,6 +56,7 @@ export function startPlayerTurn(self: Combat): void {
   if (self.has('lichen-lumineux')) self.relicFired('lichen-lumineux', () => { for (const e of self.aliveEnemies()) self.dealDamage(e, e.uid, 3, 'normal'); self.checkEnd(); });
   if (self.turn === 2 && self.has('pare-effet')) self.relicFired('pare-effet', () => self.gainBlock(self.player, 'player', 14));
   expireTenace(self);
+  if (self.player.statuses['abri-total']) { delete self.player.statuses['abri-total']; self.events.push({ type: 'status', target: 'player', status: 'abri-total', stacks: -1 }); }
   if (self.player.statuses.intangible) { delete self.player.statuses.intangible; self.events.push({ type: 'status', target: 'player', status: 'intangible', stacks: -1 }); }
   if (self.nextMue) { self.addStatus(self.player, 'player', 'mue', self.nextMue); self.nextMue = 0; } // Ténacité (Munja)
   self.tickDots(self.player, 'player');
@@ -91,6 +92,8 @@ export function startPlayerTurn(self: Combat): void {
   if (pw.eveil && self.player.familiar) self.player.familiar.power += pw.eveil;
   if (pw.croissance) self.invoke(pw.croissance);
   if (pw.turbo) self.addStatus(self.player, 'player', 'elan', pw.turbo);
+  if (pw['jet-de-sable']) for (let i = 0; i < pw['jet-de-sable']; i++) { const alive = self.aliveEnemies(); if (alive.length) { const e = self.rng.pick(alive); self.addStatus(e, e.uid, 'attaque', -1); } } // Jet de Sable (Munja)
+  if (pw.malediction) { for (const e of self.aliveEnemies()) self.loseHp(e, e.uid, pw.malediction, 'carte'); self.checkEnd(); } // Malédiction (Munja)
   if (pw['eclosion-fantome']) self.addStatus(self.player, 'player', 'mue', pw['eclosion-fantome']); // Éclosion Fantôme (Munja)
   if (pw.braises) for (const e of self.aliveEnemies()) self.addStatus(e, e.uid, 'brulure', pw.braises);
   // Talents légendaires de skin

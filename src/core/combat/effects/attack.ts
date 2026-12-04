@@ -22,6 +22,7 @@ export const ATTACK_EFFECTS: EffectHandlers = {
       if (eff.noAura) c.cardAuraUsed = true;
       else bonus = c.auraFor(d, targets);
       for (const t of targets) {
+        if (eff.siAffaibli && !hasAnyStatus(t) && (t.statuses.attaque ?? 0) >= 0 && (t.statuses.defense ?? 0) >= 0) { c.events.push({ type: 'player-move', name: 'La cible n’est pas affaiblie' }); continue; }
         let b = (eff.contreStatut && hasAnyStatus(t)) || (eff.contre && (t.statuses[eff.contre] ?? 0) > 0) ? base * 2 : base;
         if (eff.parStatut) b += (t.statuses[eff.parStatut] ?? 0) * (eff.parStatutX ?? 1);
         b += c.babyBonus(eff);

@@ -139,3 +139,65 @@ it('Reflet : Mue contre une attaque à plusieurs coups ; Ténacité : Mue au tou
   expect(c.player.statuses.tenace).toBe(1);
   expect(c.nextMue).toBe(2);
 });
+
+it('Abri : les attaques sont annulées jusqu’au prochain tour, et il ne revient jamais', () => {
+  const c = mk(['mun-abri', 'mun-tour-de-magie', 'mun-griffe']);
+  play(c, 'mun-abri');
+  expect(c.player.statuses['abri-total']).toBe(1);
+  play(c, 'mun-tour-de-magie'); // seule carte épuisée : l'Abri, qui ne peut pas revenir
+  expect(c.pendingPick).toBeNull();
+  c.endPlayerTurn();
+  const e = c.aliveEnemies()[0];
+  e.intent = { id: 'x', name: 'Coup', weight: 1, intent: 'attaque', damage: 50, hits: 3 } as never;
+  c.player.statuses.mue = 1;
+  c.enemyAct(e.uid);
+  expect(c.player.statuses.mue).toBe(1);
+  c.endEnemyTurn();
+  expect(c.player.statuses['abri-total']).toBeUndefined();
+});
+
+it('Malédiction et Jet de Sable au début du tour ; Munja ne perd rien', () => {
+  const c = mk(['mun-malediction', 'mun-jet-de-sable']);
+  const e = c.aliveEnemies()[0]; e.hp = e.maxHp = 100; e.block = 20;
+  play(c, 'mun-malediction');
+  play(c, 'mun-jet-de-sable');
+  expect(c.player.hp).toBe(1);
+  c.endPlayerTurn();
+  e.intent = { id: 'x', name: 'Rien', weight: 1, intent: 'boost' } as never;
+  c.enemyAct(e.uid); c.endEnemyTurn();
+  expect(e.hp).toBe(94);
+  expect(e.statuses.attaque).toBe(-1);
+});
+
+it('Esprit Frappeur : l’ennemi qui brise une Mue subit 30 dégâts', () => {
+  const c = mk(['mun-esprit-frappeur']);
+  const e = c.aliveEnemies()[0]; e.hp = e.maxHp = 100;
+  play(c, 'mun-esprit-frappeur');
+  c.player.statuses.mue = 2;
+  c.endPlayerTurn();
+  e.intent = { id: 'x', name: 'Coup', weight: 1, intent: 'attaque', damage: 5, hits: 1 } as never;
+  c.enemyAct(e.uid);
+  expect(c.player.statuses.mue).toBe(1);
+  expect(e.hp).toBe(70);
+});
+
+it('Mauvais Rêve : rien sur une cible saine ; épuisé, il ramène une carte', () => {
+  const c = mk(['mun-mauvais-reve', 'mun-ombre-rampante']);
+  const e = c.aliveEnemies()[0]; e.hp = e.maxHp = 200; e.statuses = {};
+  play(c, 'mun-mauvais-reve');
+  expect(e.hp).toBe(200);
+  const reve = c.discardPile.find((k) => k.defId === 'mun-mauvais-reve')!;
+  c.discardPile.splice(c.discardPile.indexOf(reve), 1);
+  c.hand.push(reve);
+  c.exhaustPile.push({ uid: 990, defId: 'mun-griffe', upgraded: false });
+  play(c, 'mun-ombre-rampante');
+  c.pickCard(reve.uid);
+  expect(c.hand.some((k) => k.uid === 990)).toBe(true);
+});
+
+it('Lévikinésie épuisée : 4 Confusion à tous les ennemis', () => {
+  const c = mk(['mun-levikinesie', 'mun-vantardise']);
+  play(c, 'mun-vantardise');
+  c.pickCard(c.hand.find((k) => k.defId === 'mun-levikinesie')!.uid);
+  expect(c.aliveEnemies()[0].statuses.confusion).toBe(4);
+});
