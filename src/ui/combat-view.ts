@@ -553,6 +553,7 @@ export class CombatView {
 
   private showEvents(events: CombatEvent[]): void {
     const offsets = new Map<string, number>();
+    const effShown = new Set<string>();
     const at = (who: Who) => {
       const k = String(who);
       const o = offsets.get(k) ?? 0;
@@ -563,24 +564,35 @@ export class CombatView {
       switch (ev.type) {
         case 'damage': {
           const o = at(ev.target);
-          if (ev.blocked > 0) this.float(ev.target, `${ev.blocked}`, 'blocked', o);
-          if (ev.amount > 0 || ev.blocked === 0) this.float(ev.target, `-${ev.amount}`, 'dmg', o);
-          if (ev.effectiveness === 'super') this.float(ev.target, 'Super efficace !', 'eff super', o);
-          if (ev.effectiveness === 'faible') this.float(ev.target, 'Pas très efficace…', 'eff weak', o);
-          if (ev.effectiveness === 'immunite') this.float(ev.target, "Peu d'effet…", 'eff weak', o);
-          if (ev.amount > 0) this.shake(ev.target);
+          const jx = this.jitter();
+          const tone = ev.effectiveness === 'super' ? ' super' : ev.effectiveness === 'faible' || ev.effectiveness === 'immunite' ? ' weak' : '';
+          const showDmg = ev.amount > 0 || ev.blocked === 0;
+          if (showDmg) this.float(ev.target, `−${ev.amount}`, `num dmg${tone}`, o, undefined, jx);
+          // Ce que la Protection a absorbé : petit chiffre à côté, avec l'icône de bouclier
+          if (ev.blocked > 0) this.float(ev.target, `${ev.blocked}`, 'num blocked', o, undefined, jx + (showDmg ? (tone === ' super' ? 76 : 64) : 0), showDmg ? 10 : 0);
+          // Efficacité : une seule mention par cible et par salve (coups multiples), sous le premier chiffre
+          const effKey = `${String(ev.target)}:${ev.effectiveness}`;
+          if (!effShown.has(effKey)) {
+            effShown.add(effKey);
+            if (ev.effectiveness === 'super') this.float(ev.target, 'Super efficace !', 'eff super', 0, undefined, 0, 44);
+            if (ev.effectiveness === 'faible') this.float(ev.target, 'Pas très efficace…', 'eff weak', 0, undefined, 0, 40);
+            if (ev.effectiveness === 'immunite') this.float(ev.target, "Peu d'effet…", 'eff weak', 0, undefined, 0, 40);
+          }
+          if (ev.amount > 0) this.shake(ev.target, ev.effectiveness === 'super');
           break;
         }
         case 'hp-loss':
-          this.float(ev.target, `-${ev.amount}`, `dmg ${ev.source}`, at(ev.target));
+          this.float(ev.target, `−${ev.amount}`, `num dmg ${ev.source}`, at(ev.target), undefined, this.jitter());
           this.shake(ev.target);
           break;
         case 'block':
-          this.float(ev.target, `+${ev.amount}`, 'block', at(ev.target));
+          this.float(ev.target, `+${ev.amount}`, 'num block', at(ev.target), undefined, this.jitter(), -48); // au-dessus de l'effet de bouclier
+          if (ev.amount > 0) this.glow(ev.target, 'block');
           if (ev.amount > 0) { sfx('protection'); this.fxAt(ev.target, (x, y, w) => playShield(this.fx, x, y, w)); }
           break;
         case 'heal':
-          this.float(ev.target, `+${ev.amount}`, 'heal', at(ev.target));
+          this.float(ev.target, `+${ev.amount}`, 'num heal', at(ev.target), undefined, this.jitter());
+          if (ev.amount > 0) this.glow(ev.target, 'heal');
           sfx('soin');
           break;
         case 'status': {
@@ -786,28 +798,56 @@ export class CombatView {
     setTimeout(() => b.remove(), 1800);
   }
 
-  private float(who: Who, text: string, cls: string, offset: number, color?: string): void {
+  /** Léger décalage horizontal aléatoire (±15 px) pour que les chiffres d'une même cible ne se superposent pas. */
+  private jitter(): number {
+    return Math.round((Math.random() * 2 - 1) * 15);
+  }
+
+  /**
+   * Texte flottant centré au-dessus du sprite de la cible. `offset` = rang du chiffre pour cette cible dans la
+   * salve d'événements (coups multiples) : chaque rang monte de 30 px. `dx` / `dy` : décalage en plus.
+   */
+  private float(who: Who, text: string, cls: string, offset: number, color?: string, dx = 0, dy = 0): void {
     const target = this.whoEl(who)?.querySelector('.sprite') ?? this.whoEl(who);
     if (!target) return;
     const stage = this.root.getBoundingClientRect();
     const r = target.getBoundingClientRect();
-    const scale = stage.width / this.root.offsetWidth;
+    const scale = stage.width / this.root.offsetWidth || 1;
     const div = document.createElement('div');
     div.className = `float ${cls}`;
     div.textContent = text;
     if (color) div.style.color = color;
-    div.style.left = `${(r.left + r.width / 2 - stage.left) / scale + (offset % 2 ? 26 : -10) * Math.min(offset, 2)}px`;
-    div.style.top = `${(r.top + r.height * 0.3 - stage.top) / scale - offset * 26}px`;
+    div.style.left = `${(r.left + r.width / 2 - stage.left) / scale + dx}px`;
+    div.style.top = `${(r.top + r.height * 0.3 - stage.top) / scale - offset * 30 + dy}px`;
     this.fx.appendChild(div);
     setTimeout(() => div.remove(), 1300);
   }
 
-  private shake(who: Who): void {
+  /** Secousse + flash blanc puis rouge sur le sprite touché (plus forte si le coup est super efficace). */
+  private shake(who: Who, strong = false): void {
     const s = this.whoEl(who)?.querySelector('.sprite');
     if (!s) return;
-    s.classList.remove('hit');
+    s.classList.remove('hit', 'strong');
     void (s as HTMLElement).offsetWidth;
     s.classList.add('hit');
+    if (strong) s.classList.add('strong');
+  }
+
+  /** Halo bref (vert pour un soin, cyan pour de la Protection) sur la cible. */
+  private glow(who: Who, kind: 'heal' | 'block'): void {
+    const target = this.whoEl(who)?.querySelector('.sprite');
+    if (!target) return;
+    const stage = this.root.getBoundingClientRect();
+    const r = target.getBoundingClientRect();
+    const scale = stage.width / this.root.offsetWidth || 1;
+    const g = document.createElement('div');
+    const size = Math.max(r.width, r.height) / scale * 1.1;
+    g.className = `target-glow ${kind}`;
+    g.style.width = g.style.height = `${size}px`;
+    g.style.left = `${(r.left + r.width / 2 - stage.left) / scale}px`;
+    g.style.top = `${(r.top + r.height / 2 - stage.top) / scale}px`;
+    this.fx.appendChild(g);
+    setTimeout(() => g.remove(), 600);
   }
 
   // ——— Actions ———
