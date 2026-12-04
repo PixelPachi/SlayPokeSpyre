@@ -5,7 +5,7 @@ import { baseName, hasAnyStatus } from '../utils';
 export const ATTACK_EFFECTS: EffectHandlers = {
   degats: (c, eff, d, target, p) => {
     const hits = eff.parPosipi ? (c.duo?.posipiTurn ?? 0) : eff.hitsMax ? c.rng.int(eff.hits ?? 1, eff.hitsMax) : (eff.hits ?? 1);
-    let base = eff.amount + (eff.parProtection ? p.block + (p.statuses.clone ?? 0) : 0) + (eff.cumul ? c.cumul[baseName(d.name)] ?? 0 : 0) + (eff.parCopie ? eff.parCopie * c.copiesOf(d) : 0);
+    let base = eff.amount + (eff.parProtection ? p.block + (p.statuses.clone ?? 0) : 0) + (eff.cumul ? c.cumul[baseName(d.name)] ?? 0 : 0) + (eff.parCopie ? eff.parCopie * c.copiesOf(d) : 0) + (eff.parEpuisee ? eff.parEpuisee * c.exhaustCount() : 0);
     if (eff.champ && c.terrain?.id === eff.champ) base *= 2;
     if (eff.facade && c.hasBadStatus()) base *= 2;
     if (eff.revanche && p.hpLostEnemyTurn > 0) base *= 2;

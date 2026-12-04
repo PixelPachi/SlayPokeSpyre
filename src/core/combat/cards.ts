@@ -70,7 +70,7 @@ export function costOf(c: Combat, card: Card): number {
 export function canPlay(c: Combat, card: Card): boolean {
   if (c.phase !== 'joueur') return false;
   const d = c.def(card);
-  if (d.keywords?.includes('injouable') || c.skipTurn || c.pendingChoice || c.pendingTop || c.pendingType) return false;
+  if (d.keywords?.includes('injouable') || c.skipTurn || c.pendingChoice || c.pendingTop || c.pendingType || c.pendingPick) return false;
   // Court-Circuit : les cartes du partenaire K.O. sont injouables
   if (c.duo && d.duoSide && !c.duoSideAlive(d.duoSide)) return false;
   if (d.requires?.block && c.player.block < d.requires.block) return false;
@@ -264,7 +264,7 @@ export function playCard(self: Combat, cardUid: number, targetUid?: number): boo
   }
 
   // Talents et cartes Épuisées quittent le combat
-  if (d.category === 'talent' || d.keywords?.includes('epuisee')) self.exhaustPile.push(card);
+  if (d.category === 'talent' || d.keywords?.includes('epuisee')) self.exhaustCard(card);
   else self.discardPile.push(card);
 
   self.checkEnd();
@@ -431,4 +431,43 @@ export function useBerry(c: Combat, name: string, fx: BerryFx, targetUid?: numbe
 export function hasBadStatus(c: Combat): boolean {
   const s = c.player.statuses;
   return hasAnyStatus(c.player) || (s.attaque ?? 0) < 0 || (s.defense ?? 0) < 0 || (s.gel ?? 0) > 0;
+}
+
+/** Une carte part dans les cartes épuisées. Voile Nocturne (Munja) : dégâts à un ennemi au hasard et Protection. */
+export function exhaustCard(c: Combat, card: Card): void {
+  c.exhaustPile.push(card);
+  if (c.def(card).category === 'talent') return;
+  const v = c.player.powers['voile-nocturne'] ?? 0;
+  if (!v || c.phase !== 'joueur') return;
+  const alive = c.aliveEnemies();
+  if (alive.length) { const e = c.rng.pick(alive); c.dealDamage(e, e.uid, 4 * v, 'normal'); }
+  c.gainBlock(c.player, 'player', 2 * v);
+  c.checkEnd();
+}
+
+/** Cartes épuisées pendant ce combat (les talents joués n'en font pas partie). */
+export function exhaustCount(c: Combat): number {
+  return c.exhaustPile.filter((k) => c.def(k).category !== 'talent').length;
+}
+
+/** Munja : la carte choisie est épuisée (depuis la main) ou revient en main (depuis les cartes épuisées). */
+export function pickCard(c: Combat, uid: number): void {
+  const p = c.pendingPick;
+  if (!p) return;
+  if (p.from === 'main') {
+    const i = c.hand.findIndex((k) => k.uid === uid);
+    if (i < 0) return;
+    const [k] = c.hand.splice(i, 1);
+    c.events.push({ type: 'player-move', name: `${c.def(k).name} est épuisée` });
+    c.exhaustCard(k);
+  } else {
+    const i = c.exhaustPile.findIndex((k) => k.uid === uid && c.def(k).category !== 'talent');
+    if (i < 0) return;
+    const [k] = c.exhaustPile.splice(i, 1);
+    if (c.hand.length < MAX_HAND) c.hand.push(k); else c.discardPile.push(k);
+    c.events.push({ type: 'player-move', name: `${c.def(k).name} revient en main` });
+  }
+  p.count--;
+  const left = p.from === 'main' ? c.hand.length : c.exhaustCount();
+  if (p.count <= 0 || !left || c.phase !== 'joueur') c.pendingPick = null;
 }

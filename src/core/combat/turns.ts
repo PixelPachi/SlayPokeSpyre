@@ -120,7 +120,9 @@ export function startPlayerTurn(self: Combat): void {
   const photoId = self.has('photo-ningale') ? 'photo-ningale' : self.has('photo-encadree') ? 'photo-encadree' : '';
   const photo = noMue && photoId ? 1 : 0;
   if (photo) self.relicFired(photoId);
-  self.draw(scales ? 3 : HAND_SIZE - (self.has('orbe-platine') ? 1 : 0) + (self.turn === 1 && self.has('pierre-ovale') ? 1 : 0) + (pw['lumi-queue'] ?? 0) + photo);
+  self.draw(scales ? 3 : HAND_SIZE - (self.has('orbe-platine') ? 1 : 0) + (self.turn === 1 && self.has('pierre-ovale') ? 1 : 0) + (pw['lumi-queue'] ?? 0) + photo + (pw['danse-lames'] ?? 0));
+  // Danse Lames (Munja) : puis épuise une carte de ta main
+  if (pw['danse-lames'] && self.hand.length) self.pendingPick = { from: 'main', count: 1, title: 'Danse Lames : quelle carte épuiser ?' };
   if (scales) self.events.push({ type: 'player-move', name: 'Écaille Poudreuse : tu ne pioches que 3 cartes' });
   self.handDraw = false;
   // Savoir de Créhelf : un talent de ton Pokémon au hasard, gratuit
@@ -152,10 +154,11 @@ export function endPlayerTurn(self: Combat): void {
   if ((self.phase as string) !== 'joueur') return;
   self.endTurnRequested = false;
   self.skipTurn = false;
+  self.pendingPick = null;
   for (const c of self.hand) {
     const d = self.def(c);
     if (d.keywords?.includes('conservee')) continue;
-    if (d.keywords?.includes('ephemere')) self.exhaustPile.push(c);
+    if (d.keywords?.includes('ephemere')) self.exhaustCard(c);
     else self.discardPile.push(c);
   }
   self.hand = self.hand.filter((c) => self.def(c).keywords?.includes('conservee'));

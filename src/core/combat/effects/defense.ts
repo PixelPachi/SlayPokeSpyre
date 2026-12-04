@@ -44,6 +44,10 @@ export const DEFENSE_EFFECTS: EffectHandlers = {
     if ((p.statuses[eff.mur] ?? 0) < turns) { p.statuses[eff.mur] = turns; c.events.push({ type: 'status', target: 'player', status: eff.mur, stacks: turns }); }
     if (c.has('poudre-claire')) c.relicFired('poudre-claire', () => c.gainBlock(p, 'player', 4));
   },
+  'protection-par-epuisee': (c, eff, _d, _target, p) => {
+    const n = eff.per * c.exhaustCount();
+    if (n > 0) c.gainBlock(p, 'player', n + (p.statuses.defense ?? 0));
+  },
   'protection-par-statut': (c, eff, _d, target, p) => {
     const n = target ? (target.statuses[eff.status] ?? 0) * eff.mult : 0;
     if (n > 0) c.gainBlock(p, 'player', n);

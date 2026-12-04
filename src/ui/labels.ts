@@ -81,6 +81,8 @@ export const POWER_INFO: Record<PowerId, { label: string; text: (n: number) => s
   pantomime: { label: 'Pantomime', text: (n) => `Quand un de tes murs est brisé, gagne ${n} PA et pioche ${n} carte${n > 1 ? 's' : ''}.` },
   'zone-magique': { label: 'Zone Magique', text: () => 'Tes murs (Protection, Mur Lumière) ne s’usent plus.' },
   'eclosion-fantome': { label: 'Éclosion Fantôme', text: (n) => `Au début de chaque tour, gagne ${n} Mue.` },
+  'voile-nocturne': { label: 'Voile Nocturne', text: (n) => `Chaque carte épuisée inflige ${4 * n} dégâts à un ennemi au hasard et donne ${2 * n} Protection.` },
+  'danse-lames': { label: 'Danse Lames', text: (n) => `Au début de ton tour, pioche ${n} carte${n > 1 ? 's' : ''} de plus, puis épuise une carte de ta main.` },
   'feu-enfer': { label: 'Feu d’Enfer', text: (n) => `Tes Détonations infligent +${n} dégât${n > 1 ? 's' : ''} par Brûlure consommée, puis rallument ${2 * n} Brûlure sur la cible.` },
   'eclat-eternel': { label: 'Éclat Éternel', text: (n) => `Au début de chaque tour, ${n > 1 ? `${n} cartes au hasard de ta main deviennent` : 'une carte au hasard de ta main devient'} <b>chromatique${n > 1 ? 's' : ''}</b>.` },
   'savoir-crehelf': { label: 'Savoir de Créhelf', text: (n) => `Au début de chaque tour, ajoute à ta main ${n > 1 ? `${n} talents` : 'un talent'} de ton Pokémon au hasard, qui coûte 0 PA.` },
@@ -132,6 +134,7 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
         if (e.parProtection && dmg !== null) parts.push(`<i>(${e.amount ? `${e.amount} + ` : ''}ta Protection)</i>`);
         if (e.noAura) parts.push('<i>Sans bonus d’Aura.</i>');
         if (e.cumul) parts.push(`+${e.cumul} dégâts à chaque utilisation.`);
+        if (e.parEpuisee) parts.push(`+${e.parEpuisee} par carte épuisée.`);
         if (e.parCopie) parts.push(`+${e.parCopie} par exemplaire de <b>${d.name.replace(/\+$/, '')}</b> dans ton deck.`);
         if (e.peurChance) parts.push(`${Math.round(e.peurChance * 100)} % : 1 Peur.`);
         if (e.nonLetal) parts.push('Ne peut pas mettre la cible K.O. (elle garde au moins 1 PV).');
@@ -199,6 +202,13 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
       case 'double-tisse': parts.push('Double les valeurs de la prochaine carte <b>tissée</b> que tu joues.'); break;
       case 'double-enchant': parts.push('Double les valeurs de la prochaine carte <b>enchantée</b> que tu joues.'); break;
       case 'epuise-main': parts.push(`Épuise ta main et inflige ${e.perCard} dégâts par carte détruite.`); break;
+      case 'epuise-choix': parts.push(`Épuise ${e.count > 1 ? `${e.count} cartes` : '1 carte'} de ta main.`); break;
+      case 'choix-epuisement': parts.push('Choisis une carte épuisée : elle revient dans ta main.'); break;
+      case 'hantise': parts.push(`${e.count} cartes épuisées au hasard reviennent dans ta pioche, avec 1 Malédiction au hasard.`); break;
+      case 'protection-par-epuisee': parts.push(`Gagne ${e.per} Protection par carte épuisée.`); break;
+      case 'copie-epuisement': parts.push(`Ajoute ${e.count > 1 ? `${e.count} copies` : 'une copie'} de cette carte à tes cartes épuisées.`); break;
+      case 'epuise-statuts': parts.push(`Épuise les Statuts et Malédictions de ta main : ${e.burn} Brûlure à la cible par carte épuisée.`); break;
+      case 'lien-destin': parts.push(`Si tu as au moins ${e.min} cartes épuisées, la cible tombe à 1 PV.`); break;
       case 'si-relais': {
         const inner = cardText({ ...d, effects: e.fx }, null, null);
         parts.push(`<b>Relais</b> : ${inner.replace(/<br>/g, ' ')}`);

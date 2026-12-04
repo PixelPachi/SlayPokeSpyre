@@ -874,6 +874,29 @@ export class CombatView {
     if (this.combat.pendingChoice) this.showChoice();
     if (this.combat.pendingTop) this.showTopChoice();
     if (this.combat.pendingType) this.showTypeChoice();
+    if (this.combat.pendingPick) this.showPickChoice();
+  }
+
+  /** Munja : choisir une carte de la main à épuiser, ou une carte épuisée à reprendre. */
+  private showPickChoice(): void {
+    const c = this.combat;
+    const p = c.pendingPick;
+    if (!p || this.root.querySelector('.card-choice')) return;
+    const cards = p.from === 'main' ? c.hand : c.exhaustPile.filter((x) => c.def(x).category !== 'talent');
+    const box = document.createElement('div');
+    box.className = 'card-choice top-choice pick-choice';
+    box.innerHTML = `<div class="card-choice-title">${p.title}</div>
+      <div class="card-row card-choice-row top-choice-row">${cards.map((x) => renderCard(c.def(x), { classes: 'pickable' }).replace('<div class="card', `<div data-pk="${x.uid}" class="card`)).join('')}</div>`;
+    box.addEventListener('click', (ev) => {
+      const el = (ev.target as HTMLElement).closest<HTMLElement>('[data-pk]');
+      if (!el) return;
+      ev.stopPropagation();
+      c.pickCard(Number(el.dataset.pk));
+      box.remove();
+      sfx('carte');
+      this.refresh();
+    });
+    this.root.appendChild(box);
   }
 
   /** Don Ancestral (Mew) : choisir un type ; des cartes de ce type arrivent en main, gratuites ce tour. */

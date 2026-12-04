@@ -98,6 +98,9 @@ import {
   announce as announceFn,
   chooseTop as chooseTopFn,
   chooseCard as chooseCardFn,
+  exhaustCard as exhaustCardFn,
+  exhaustCount as exhaustCountFn,
+  pickCard as pickCardFn,
   changeEnergy as changeEnergyFn,
   useBerry as useBerryFn,
   hasBadStatus as hasBadStatusFn,
@@ -594,6 +597,15 @@ export class Combat {
   chooseTop(uid: number): void { chooseTopFn(this, uid); }
 
   chooseCard(defId: string): void { chooseCardFn(this, defId); }
+
+  /** Munja : carte à choisir dans la main (pour l'épuiser) ou dans les cartes épuisées (pour la reprendre). */
+  pendingPick: { from: 'main' | 'epuisement'; count: number; title: string } | null = null;
+  /** Répond au choix en attente. */
+  pickCard(uid: number): void { pickCardFn(this, uid); }
+  /** Une carte part dans les cartes épuisées (déclenche Voile Nocturne). @internal */
+  exhaustCard(card: Card): void { exhaustCardFn(this, card); }
+  /** Nombre de cartes épuisées (les talents joués ne comptent pas). */
+  exhaustCount(): number { return exhaustCountFn(this); }
 
   /** @internal */ changeEnergy(delta: number, reason: string): void { changeEnergyFn(this, delta, reason); }
 

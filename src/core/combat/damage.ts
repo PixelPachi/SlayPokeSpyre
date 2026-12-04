@@ -81,7 +81,7 @@ export function baseDamage(c: Combat, d: CardDef): number | null {
     switch (e.kind) {
       case 'degats': {
         const mult = d.effects.find((x): x is Extract<Effect, { kind: 'aura-mult' }> => x.kind === 'aura-mult');
-        let base = e.amount + (e.parProtection ? p.block + (p.statuses.clone ?? 0) : 0) + (e.cumul ? c.cumul[baseName(d.name)] ?? 0 : 0) + (e.parCopie ? e.parCopie * c.copiesOf(d) : 0);
+        let base = e.amount + (e.parProtection ? p.block + (p.statuses.clone ?? 0) : 0) + (e.cumul ? c.cumul[baseName(d.name)] ?? 0 : 0) + (e.parCopie ? e.parCopie * c.copiesOf(d) : 0) + (e.parEpuisee ? e.parEpuisee * c.exhaustCount() : 0);
         if (e.champ && c.terrain?.id === e.champ) base *= 2;
         if (e.facade && c.hasBadStatus()) base *= 2;
         if (e.revanche && p.hpLostEnemyTurn > 0) base *= 2;

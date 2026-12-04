@@ -51,12 +51,14 @@ export type PowerId =
   | 'feu-enfer' // Caninos
   | 'pantomime' | 'zone-magique' // M. Mime
   | 'eclosion-fantome' // Munja : une Mue au début de chaque tour
+  | 'voile-nocturne' | 'danse-lames' // Munja : cartes épuisées
   | 'cristal-adamant' | 'coeur-du-temps' // skins Primordial
   | 'souvenir' | 'telekinesie'; // Mew
 
 export type Effect =
   | {
       kind: 'degats'; amount: number;
+      parEpuisee?: number; // Munja : + X dégâts par carte épuisée
       hits?: number; hitsMax?: number; // nombre de coups (au hasard entre hits et hitsMax)
       drain?: boolean; // soigne de la moitié des dégâts infligés
       facade?: boolean; // dégâts doublés si le lanceur a Brûlure, Poison ou Paralysie
@@ -149,6 +151,13 @@ export type Effect =
   | { kind: 'double-tisse' } // Fil Astral : la prochaine carte tissée a ses valeurs doublées
   | { kind: 'double-enchant' } // Toile Onirique : la prochaine carte enchantée a ses valeurs doublées
   | { kind: 'epuise-main'; perCard: number } // Lame du Néant : épuise la main, dégâts par carte épuisée
+  | { kind: 'epuise-choix'; count: number } // Munja : choisis des cartes de ta main à épuiser
+  | { kind: 'choix-epuisement' } // Tour de Magie : une carte épuisée revient en main
+  | { kind: 'hantise'; count: number } // Hantise : des cartes épuisées au hasard reviennent dans la pioche, plus une malédiction
+  | { kind: 'protection-par-epuisee'; per: number } // Hurlement d'Outre-Tombe
+  | { kind: 'copie-epuisement'; count: number } // ajoute des copies de cette carte aux cartes épuisées
+  | { kind: 'epuise-statuts'; burn: number } // Feu Follet : épuise les Statuts et Malédictions de la main, Brûlure par carte
+  | { kind: 'lien-destin'; min: number } // Lien du Destin : la cible tombe à 1 PV s'il y a assez de cartes épuisées
   | { kind: 'si-relais'; fx: Effect[] } // Duo : effets bonus si la carte a déclenché un Relais
   | { kind: 'duo-inversion' } // Duo : échange les PV de Posipi et Négapi
   | { kind: 'duo-relais' } // Duo : fait passer le partenaire en première ligne

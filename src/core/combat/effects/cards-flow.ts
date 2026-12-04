@@ -36,6 +36,39 @@ export const CARDS_FLOW_EFFECTS: EffectHandlers = {
       self.checkEnd();
     }
   },
+  'epuise-choix': (c, eff, d) => {
+    if (c.hand.length) c.pendingPick = { from: 'main', count: eff.count, title: `${d.name} : quelle carte épuiser ?` };
+  },
+  'choix-epuisement': (c, _eff, d) => {
+    if (c.exhaustCount()) c.pendingPick = { from: 'epuisement', count: 1, title: `${d.name} : quelle carte reprendre ?` };
+  },
+  hantise: (c, eff) => {
+    const pool = c.exhaustPile.filter((k) => c.def(k).category !== 'talent');
+    const back = c.rng.shuffle(pool).slice(0, eff.count);
+    for (const k of back) {
+      c.exhaustPile.splice(c.exhaustPile.indexOf(k), 1);
+      c.drawPile.splice(c.rng.int(0, c.drawPile.length), 0, k);
+    }
+    if (back.length) c.events.push({ type: 'player-move', name: `${back.length} carte${back.length > 1 ? 's' : ''} épuisée${back.length > 1 ? 's' : ''} dans ta pioche` });
+    c.addBossCards(c.rng.pick(CURSES), 1, 'pioche');
+  },
+  'copie-epuisement': (c, eff, d) => {
+    const id = d.id.replace(/\+$/, '');
+    for (let i = 0; i < eff.count; i++) c.exhaustPile.push({ uid: c.nextTempUid++, defId: id, upgraded: d.name.endsWith('+') });
+    c.events.push({ type: 'player-move', name: `${eff.count} ${d.name} dans tes cartes épuisées` });
+  },
+  'epuise-statuts': (c, eff, _d, target) => {
+    const junk = c.hand.filter((k) => c.def(k).category === 'statut' || CURSES.includes(k.defId));
+    for (const k of junk) { c.hand.splice(c.hand.indexOf(k), 1); c.exhaustCard(k); }
+    if (junk.length) c.events.push({ type: 'player-move', name: `${junk.length} carte${junk.length > 1 ? 's' : ''} consumée${junk.length > 1 ? 's' : ''}` });
+    if (junk.length && target && target.hp > 0) c.addStatus(target, target.uid, 'brulure', eff.burn * junk.length);
+  },
+  'lien-destin': (c, eff, _d, target) => {
+    if (!target || target.hp <= 0) return;
+    if (c.exhaustCount() < eff.min) { c.events.push({ type: 'player-move', name: `Lien du Destin : il faut ${eff.min} cartes épuisées` }); return; }
+    c.events.push({ type: 'player-move', name: 'Lien du Destin !' });
+    target.hp = Math.min(target.hp, 1);
+  },
   'choix-dessus': (c) => {
     if (c.drawPile.length) c.pendingTop = true;
   },
@@ -45,7 +78,7 @@ export const CARDS_FLOW_EFFECTS: EffectHandlers = {
   'epuise-main': (c, eff, d, target) => {
     // Lame du Néant : toute la main part dans les cartes épuisées
     const n = c.hand.length;
-    c.exhaustPile.push(...c.hand.splice(0));
+    for (const k of c.hand.splice(0)) c.exhaustCard(k);
     if (n) c.events.push({ type: 'player-move', name: `Lame du Néant : ${n} carte${n > 1 ? 's' : ''} détruite${n > 1 ? 's' : ''}` });
     if (n && target !== undefined) c.resolve({ kind: 'degats', amount: eff.perCard * n }, d, target);
   },
