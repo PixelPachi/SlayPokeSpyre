@@ -3,9 +3,7 @@
 import type { Card, CardDef, DuoSide, EnemyMove, Effect, StatusId } from '../model';
 import { copyId, isCopy } from '../../data/copies';
 import { Rng } from '../rng';
-import {
-  type Effectiveness, type PokeType, SAME_TYPE_BONUS, effectivenessOf, hasImmunity, typeMultiplier,
-} from '../types';
+import { type Effectiveness, type PokeType } from '../types';
 import { CARD_DEFS, cardDef, CURSES, ENCHANTS, enchantId, rollEnchant, scaleX } from '../../data/cards';
 import { CHARACTERS } from '../../data/characters';
 import { primordialTypes, skinDef } from '../../data/skins';
@@ -19,8 +17,8 @@ import { FIELD_TURNS, TERRAINS, WEATHER, isWeather, type TerrainId, type Weather
 import { BAD_STATUSES, type BerryFx } from '../../data/berries';
 import { trameFx } from '../../data/tissage';
 import type { CombatEvent, CombatOptions, EnemyState, FightStats, Fighter, LogMark, Phase, PlayerState, Who } from './types';
-import { ALL_TYPES, BABY_FIGHTER, BASE_ENERGY, GEMS, HAND_SIZE, MAX_HAND, MIRROR_X, PLATES, SHINY_CHANCE, TYPE_NAMES } from './constants';
-import { computeDamage } from './damage';
+import { ALL_TYPES, BABY_FIGHTER, BASE_ENERGY, GEMS, HAND_SIZE, MAX_HAND, MIRROR_X, SHINY_CHANCE, TYPE_NAMES } from './constants';
+import { computeDamage, relicFlat as relicFlatFn, relicMult as relicMultFn, playerDamage as playerDamageFn, baseDamage as baseDamageFn, previewCardDamage as previewCardDamageFn, previewOn as previewOnFn, previewIntentDamage as previewIntentDamageFn, moveBonus as moveBonusFn, babyBonus as babyBonusFn, babyPlan as babyPlanFn } from './damage';
 import { baseName, hasAnyStatus, technicien } from './utils';
 
 const DOTS: StatusId[] = ['poison', 'brulure', 'vampigraine'];
@@ -56,23 +54,23 @@ export class Combat {
   private lastPlayed: CardDef | null = null;
   readonly relics: Set<string>;
   private used = new Set<string>(); // objets « une fois par combat » déjà déclenchés
-  private attacksThisTurn = 0;
+  /** @internal */ attacksThisTurn = 0;
   /** Ennemi qui a posé la Vampigraine sur le joueur (c'est lui qui en profite). */
   private seedSource: number | null = null;
   /** Objets « une fois par tour » : gemmes déjà utilisées, techniques jouées, Spray Gorge, Encens Bizarre. */
-  private gemsUsed = new Set<string>();
+  /** @internal */ gemsUsed = new Set<string>();
   private techsThisTurn = 0;
   private sprayUsed = false;
   private oddUsed = false;
   private cardsThisTurn = 0;
-  private firstAttackDone = false;
+  /** @internal */ firstAttackDone = false;
   /** PA gardés pour le tour suivant (Glace Éternelle). */
   private savedEnergy = 0;
   /** Double Tête (Girafarig) : carte qui a déjà été punie. */
   private biteCard = -1;
   private weaknessPolicyUsed = false;
   /** Attaques jouées pendant le combat (Chaîne Pouvoir). */
-  private attacksTotal = 0;
+  /** @internal */ attacksTotal = 0;
   private boss = false;
   /** Photocopie : nombre de prochaines cartes jouées deux fois. */
   doubleNext = 0;
@@ -83,7 +81,7 @@ export class Combat {
   /** Hurlement : les ennemis ont fui (victoire sans récompense). */
   fled = false;
   /** Ball'Ombre : dégâts gagnés par nom de carte pour ce combat. */
-  private cumul: Record<string, number> = {};
+  /** @internal */ cumul: Record<string, number> = {};
   /** Mitra-Poing : carte et cible de la frappe concentrée. */
   private focus: { d: CardDef; uid: number } | null = null;
 
@@ -222,7 +220,7 @@ export class Combat {
   // ——— Objets tenus ———
 
   /** Combo Griffe : exemplaires de cette carte dans tout le deck (main, pioche, défausse, épuisées). */
-  private playingCard: Card | null = null;
+  /** @internal */ playingCard: Card | null = null;
   private pileAtk = false;
   private fusedSeq: string[] = [];
   private pileDef = false;
@@ -372,57 +370,11 @@ export class Combat {
     effect?.();
   }
 
-  /** Bonus fixes des objets sur une attaque. */
-  private relicFlat(d: CardDef): number {
-    let b = 0;
-    if (d.category === 'attaque') {
-      if (this.has('energie-booster') && !this.firstAttackDone) b += 8; // Énergie Booster : première attaque du combat
-      if (this.has('bonbon-rage') && this.player.hp * 2 <= this.player.maxHp) b += 3; // Bonbon Rage
-      if (this.has('chaine-pouvoir') && this.attacksTotal % 6 === 5) b += 12; // Chaîne Pouvoir : 6e attaque
-    }
-    if (this.player.powers.zenith && d.pokeType === 'feu') b += this.player.powers.zenith;
-    if (this.player.powers['zenith-plante'] && d.pokeType === 'plante') b += this.player.powers['zenith-plante'];
-    if (this.has('plaque-poing') && d.pokeType === 'combat') b += 2;
-    if (this.has('plaque-fer') && d.pokeType === 'acier') b += 3;
-    if (this.has('plaque-herbe') && d.pokeType === 'plante') b += 2;
-    if (this.has('mouchoir-soie') && d.pokeType === 'normal') b += 2;
-    if (this.has('plaque-flamme') && d.pokeType === 'feu') b += 2;
-    if (this.has('plaque-esprit') && d.pokeType === 'psy') b += 2;
-    // Plaques d'Arceus (objets communs) : +3 au type de la plaque
-    for (const [id, t] of PLATES) if (t === d.pokeType && this.has(id)) b += 3;
-    if (this.has('gant-punch') && /poing|punch/i.test(d.name)) b += 3;
-    if (this.has('griffe-rasoir') && d.cost === 0) b += 3;
-    if (this.has('rosee-ame') && (d.pokeType === 'psy' || d.pokeType === 'dragon')) b += 3;
-    if (this.has('lentille-zoom') && (this.playingCard?.uid ?? 0) >= 100000) b += 3; // carte créée pendant le combat
-    if (this.has('metronome')) b += this.attacksThisTurn;
-    // Roulette : +2 dégâts par tranche de 100 Pokédollars
-    if (this.has('roulette')) b += 2 * Math.floor((this.moneyStart + this.moneyGained) / 100);
-    if (this.has('loupe') && d.target === 'tous') b += 2;
-    // Plus (Posipi) : la prochaine carte Négapi frappe plus fort
-    if (this.duo && !this.nectar && d.duoSide === (this.shinySkin ? 'posipi' : 'negapi') && this.duoBoth()) b += this.duo.plus;
-    if (this.fused) b += this.fusedPlus;
-    const gem = GEMS[d.pokeType];
-    if (gem && this.has(gem) && !this.gemsUsed.has(d.pokeType)) b += 5;
-    return b;
-  }
+  /** @internal */ relicFlat(d: CardDef): number { return relicFlatFn(this, d); }
 
-  /** Multiplicateurs des objets sur une attaque. */
-  private relicMult(super_: boolean): number {
-    let m = 1;
-    if (this.has('orbe-vie')) m *= 1.3;
-    if (this.has('bandeau-choix')) m *= 1.5;
-    if (this.has('lentilscope') && !this.firstAttackDone) m *= 2;
-    if (this.has('ceinture-pro') && super_) m *= 1.25;
-    return m;
-  }
+  /** @internal */ relicMult(super_: boolean): number { return relicMultFn(this, super_); }
 
-  /** Dégâts d'une attaque du joueur, objets compris. */
-  private playerDamage(base: number, d: CardDef, t: Fighter) {
-    const r = computeDamage(base + this.relicFlat(d), this.player, t, d.pokeType);
-    // Lunatique (Quelorior) : les attaques copiées frappent 25 % plus fort
-    const tech = this.player.character === 'quelorior' && !this.shinySkin && isCopy(d.id) ? 1.25 : 1;
-    return { amount: Math.floor(r.amount * tech * this.relicMult(r.effectiveness === 'super') * this.fieldMult(d.pokeType, this.has('lunettes-filtre')) + 1e-9), effectiveness: r.effectiveness };
-  }
+  /** @internal */ playerDamage(base: number, d: CardDef, t: Fighter) { return playerDamageFn(this, base, d, t); }
 
   // ——— Lecture ———
 
@@ -524,87 +476,15 @@ export class Combat {
     return this.costOf(card) <= this.player.energy;
   }
 
-  /** Dégâts de base d'une carte avant types et statuts (Aura comprise), ou null si elle n'attaque pas. */
-  private baseDamage(d: CardDef): number | null {
-    const p = this.player;
-    for (const e of d.effects) {
-      switch (e.kind) {
-        case 'degats': {
-          const mult = d.effects.find((x): x is Extract<Effect, { kind: 'aura-mult' }> => x.kind === 'aura-mult');
-          let base = e.amount + (e.parProtection ? p.block + (p.statuses.clone ?? 0) : 0) + (e.cumul ? this.cumul[baseName(d.name)] ?? 0 : 0) + (e.parCopie ? e.parCopie * this.copiesOf(d) : 0);
-          if (e.champ && this.terrain?.id === e.champ) base *= 2;
-          if (e.facade && this.hasBadStatus()) base *= 2;
-          if (e.revanche && p.hpLostEnemyTurn > 0) base *= 2;
-          if (e.parSoi) base += (p.statuses[e.parSoi] ?? 0) * (e.parSoiX ?? 1);
-          if (e.parEnchant) base += e.parEnchant * (d.enchants?.length ?? (d.enchant ? 1 : 0));
-          if (d.category === 'attaque') base += (p.statuses.affutage ?? 0) + (this.has('gants-blancs') && p.statuses['mur-protection'] ? 2 : 0) + ((d.pokeType === 'dragon' || d.pokeType === 'acier') ? p.powers['cristal-adamant'] ?? 0 : 0);
-          return base + (e.noAura || (this.crimson && !mult) ? 0 : p.aura * (mult ? mult.amount : 1));
-        }
-        case 'degats-aura':
-          return p.aura * e.mult;
-        case 'degats-pv-perdus':
-          return e.amount + Math.floor((p.maxHp - p.hp) / e.per) + (this.crimson ? 0 : p.aura);
-        case 'tout-ou-rien':
-          return p.hp - 1;
-        case 'lance-soleil':
-          return e.amount;
-        case 'concentration':
-          return e.amount + (this.crimson ? 0 : p.aura);
-      }
-    }
-    return null;
-  }
+  /** @internal */ baseDamage(d: CardDef): number | null { return baseDamageFn(this, d); }
 
   /** Dégâts affichés sur une carte (contre la cible si elle est donnée). */
-  previewCardDamage(card: Card, targetUid?: number): number | null {
-    const d = this.def(card);
-    let base = this.baseDamage(d);
-    if (base === null) return null;
-    const target = targetUid !== undefined ? this.enemy(targetUid) : undefined;
-    const hit = d.effects.find((e): e is Extract<Effect, { kind: 'degats' }> => e.kind === 'degats');
-    if (hit?.contreStatut && target && hasAnyStatus(target)) base += hit.amount;
-    if (hit?.contre && target && (target.statuses[hit.contre] ?? 0) > 0) base += hit.amount;
-    if (hit?.parStatut && target) base += (target.statuses[hit.parStatut] ?? 0) * (hit.parStatutX ?? 1);
-    if (hit) base += this.babyBonus(hit);
-    if (!target) {
-      // Sans cible : bonus de type et statuts du joueur seulement
-      let dmg = Math.max(0, base + this.relicFlat(d) + (this.player.statuses.attaque ?? 0));
-      if (this.player.types.includes(d.pokeType)) dmg *= SAME_TYPE_BONUS;
-      if ((this.player.statuses.brulure ?? 0) > 0) dmg *= 0.75;
-      return Math.floor(Math.floor(dmg + 1e-9) * this.relicMult(false) + 1e-9);
-    }
-    let amount = this.playerDamage(base, d, target).amount;
-    // Talents de gardien qui réduisent les dégâts (aperçu, sans effet de bord)
-    const g = this.gimmickOf(target);
-    if (g === 'cuirasse' && target.flags.cuirasse !== this.turn) amount = Math.floor(amount / 2);
-    if (g === 'fantome-inconnu' && (target.flags.touches ?? 0) < 3) amount = Math.floor(amount / 2);
-    if (g === 'reine' && this.aliveEnemies().some((x) => x !== target)) amount = Math.floor(amount / 2);
-    if (g === 'multiecaille' && target.hp >= target.maxHp) amount = Math.floor(amount / 2);
-    if (g === 'torche' && d.pokeType === 'feu') amount = Math.floor(amount / 2);
-    return amount;
-  }
+  previewCardDamage(card: Card, targetUid?: number): number | null { return previewCardDamageFn(this, card, targetUid); }
 
   /** Aperçu complet sur une cible : dégâts par coup, nombre de coups, efficacité, et Protection qui absorbera. */
-  previewOn(card: Card, targetUid: number): { perHit: number; hits: string; total: number; eff: 'super' | 'normal' | 'faible' | 'immunite'; blocked: number } | null {
-    const per = this.previewCardDamage(card, targetUid);
-    const t = this.enemy(targetUid);
-    if (per === null || !t) return null;
-    const d = this.def(card);
-    const hit = d.effects.find((e): e is Extract<Effect, { kind: 'degats' }> => e.kind === 'degats');
-    const n = hit?.hits ?? 1;
-    const hits = hit?.hitsMax && hit.hitsMax !== n ? `${n}-${hit.hitsMax}` : String(n);
-    const mult = typeMultiplier(d.pokeType, t.types);
-    const eff = effectivenessOf(mult, hasImmunity(d.pokeType, t.types));
-    const total = per * n;
-    return { perHit: per, hits, total, eff, blocked: Math.min(t.block, total) };
-  }
+  previewOn(card: Card, targetUid: number): { perHit: number; hits: string; total: number; eff: 'super' | 'normal' | 'faible' | 'immunite'; blocked: number } | null { return previewOnFn(this, card, targetUid); }
 
-  /** Bonus de dégâts liés au Bébé Kangourex (s'il est debout). */
-  private babyBonus(e: Extract<Effect, { kind: 'degats' }>): number {
-    const f = this.player.familiar;
-    if (!f || f.hp <= 0) return 0;
-    return (e.siBebe ?? 0) + (e.parBebe ? f.power * e.parBebe : 0) + (e.parBebePvMax ? f.maxHp : 0);
-  }
+  /** @internal */ babyBonus(e: Extract<Effect, { kind: 'degats' }>): number { return babyBonusFn(this, e); }
 
   /** Blabla Dodo joue une carte même si on dort. */
   private sleepBypass = false;
@@ -694,7 +574,7 @@ export class Combat {
   weaver = false;
   /** Pokédollars gagnés pendant le combat (Jackpot). */
   moneyGained = 0;
-  private moneyStart = 0;
+  /** @internal */ moneyStart = 0;
   /** Enchantements faits en combat (Permucœur), à reporter dans le deck de la run. */
   enchantedCards: { uid: number; defId: string }[] = [];
   /** Pioche de la main du tour en cours (ne déclenche pas Feu des Âmes). */
@@ -703,23 +583,16 @@ export class Combat {
   private babyEnraged = false;
 
   /** Façade : un statut néfaste ou une baisse de stat. */
-  private hasBadStatus(): boolean {
+  /** @internal */ hasBadStatus(): boolean {
     const s = this.player.statuses;
     return hasAnyStatus(this.player) || (s.attaque ?? 0) < 0 || (s.defense ?? 0) < 0 || (s.gel ?? 0) > 0;
   }
 
   /** Dégâts en plus d'une capacité ennemie : montée en puissance, Jackpot (par tranche de 10 ₽ du joueur). */
-  moveBonus(e: EnemyState, m: EnemyMove): number {
-    return (m.escalate ? (e.flags[m.id] ?? 0) * m.escalate : 0) + (m.perMoney ? m.perMoney * Math.floor((this.moneyStart + this.moneyGained) / 10) : 0);
-  }
+  moveBonus(e: EnemyState, m: EnemyMove): number { return moveBonusFn(this, e, m); }
 
   /** Dégâts par coup annoncés par l'intention d'un ennemi. */
-  previewIntentDamage(e: EnemyState): number | null {
-    if (e.intent.damage === undefined) return null;
-    if (this.chained(e)) return 0; // retenu par les Chaînes Rouges
-    const extra = this.moveBonus(e, e.intent);
-    return computeDamage(e.intent.damage + extra, e, this.player, e.intent.pokeType ?? 'normal').amount;
-  }
+  previewIntentDamage(e: EnemyState): number | null { return previewIntentDamageFn(this, e); }
 
   // ——— Actions du joueur ———
 
@@ -1992,11 +1865,7 @@ export class Combat {
   }
 
   /** Ce que fera le Bébé à la fin du tour : dégâts par coup et nombre de coups (pour l'affichage). */
-  babyPlan(): { dmg: number; times: number } | null {
-    const f = this.player.familiar;
-    if (!f || f.hp <= 0) return null;
-    return { dmg: Math.max(0, f.power + (this.player.statuses.attaque ?? 0)), times: (f.mega ? 2 : 1) + (this.player.powers['amour-filial'] ?? 0) };
-  }
+  babyPlan(): { dmg: number; times: number } | null { return babyPlanFn(this); }
 
   /** Le Bébé Kangourex attaque (Puissance + Attaque de sa mère, type Normal). */
   private familiarAttack(times: number, target?: EnemyState, status?: StatusId, stacks?: number): void {
