@@ -1,6 +1,6 @@
 // Cartes : coût, jouabilité, jouer une carte, pioche, choix, baies, PA.
 import type { Combat } from './engine';
-import type { CardDef, Card, Effect } from '../model';
+import type { CardDef, Card, DuoSide, Effect } from '../model';
 import { cardDef, scaleX, CARD_DEFS } from '../../data/cards';
 import { technicien, baseName, hasAnyStatus } from './utils';
 import { isCopy } from '../../data/copies';
@@ -25,6 +25,15 @@ export function def(c: Combat, card: Card): CardDef {
   // Peau Féerique : les attaques Normal deviennent Fée
   if (d.category === 'attaque' && d.pokeType === 'normal' && c.pixilate) return { ...d, pokeType: 'fee' };
   // Nectar et Venin : les cartes Fée apprises sont jouées par Posipi, les cartes Poison par Négapi
+  // (une fusion n'a un côté que si ses deux cartes sont du même côté)
+  if (c.nectar && d.fusion) {
+    const side = (id: string): DuoSide | undefined => {
+      const x = cardDef(id.replace(/\+$/, ''), id.endsWith('+'));
+      return x.duoSide ?? (x.character !== 'duo' && (x.pokeType === 'fee' || x.pokeType === 'poison') ? (x.pokeType === 'fee' ? 'posipi' : 'negapi') : undefined);
+    };
+    const [a, b] = d.fusion.map(side);
+    return a && a === b ? { ...d, duoSide: a } : d;
+  }
   if (c.nectar && !d.duoSide && d.character !== 'duo' && (d.pokeType === 'fee' || d.pokeType === 'poison')) return { ...d, duoSide: d.pokeType === 'fee' ? 'posipi' : 'negapi' };
   // Technicien (M. Mime) : +3 à toutes les valeurs des cartes à 0 PA
   if (c.player.character === 'mime' && d.cost === 0 && !d.xCost && d.category !== 'statut') return { ...d, effects: technicien(d.effects) };

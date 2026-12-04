@@ -163,7 +163,9 @@ function fusionDef(defId: string, upgraded: boolean): CardDef {
     rarity: (RANK[A.rarity] ?? 0) >= (RANK[B.rarity] ?? 0) ? A.rarity : B.rarity,
     cost: Math.max(A.cost, B.cost, A.cost + B.cost - 1), target,
     effects: stackEffects([...A.effects, ...B.effects]), keywords: kw.length ? kw : undefined,
-    upgrade: {}, artName: A.name.replace(/\+$/, ''), fusion: [ra, rb],
+    upgrade: {}, artName: A.artName ?? A.name.replace(/\+$/, ''), fusion: [ra, rb],
+    // Duo : deux cartes Négapi (ou deux Posipi) restent de ce côté (le Relais marche) ; un mélange donne une carte double
+    duoSide: A.duoSide && A.duoSide === B.duoSide ? A.duoSide : undefined,
   };
 }
 

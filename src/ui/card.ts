@@ -1,4 +1,4 @@
-import { ENCHANTS } from '../data/cards';
+import { ENCHANTS, cardDef } from '../data/cards';
 import { TERRAINS, WEATHER } from '../core/weather';
 // Rendu HTML d'une carte, partagé par le combat, les récompenses, la boutique et le deck.
 import type { CardDef } from '../core/model';
@@ -33,17 +33,33 @@ function duoKey(d: CardDef): string {
   return d.skin === 'nectar' && side !== 'fusion' ? `duo-nectar-${side}` : `duo-${side}`;
 }
 
+/** Carte d'origine qui donne son illustration : pour une fusion, la première carte fusionnée (récursivement). */
+function artSource(d: CardDef): CardDef {
+  if (!d.fusion) return d;
+  const first = d.fusion[0];
+  return artSource(cardDef(first.replace(/\+$/, ''), first.endsWith('+')));
+}
+
+/** Attaque d'ennemi ou copie (Gribouille) : cadre ennemi et illustration sans Pokémon. */
+const isEnemyCard = (d: CardDef) => d.id.startsWith('ennemi-') || d.id.includes('copie:');
+
+/** Illustration d'une carte (une fusion reprend celle de sa première carte). */
+function cardArt(d: CardDef): string | undefined {
+  const src = artSource(d);
+  if (isEnemyCard(src)) return artNoPokemon(src.artName ?? src.name);
+  // Duo : d'abord l'illustration Gemini avec Posipi / Négapi (au nom de la carte), sinon l'attaque d'origine
+  if (src.character === 'duo') return artUrl(src.name, 'duo') ?? artUrl(src.artName ?? src.name, 'duo') ?? artNoPokemon(src.artName ?? src.name);
+  return artUrl(src.artName ?? src.name, src.character);
+}
+
 export function renderCard(d: CardDef, o: CardRenderOptions = {}): string {
   const base = d.effects.find((e) => e.kind === 'degats');
   const text = o.text ?? cardText(d, null, null);
-  const enemy = d.id.startsWith('ennemi-') || d.id.includes('copie:');
+  const enemy = isEnemyCard(artSource(d)); // une fusion garde le cadre de sa première carte
   // Duo : même cadre que les autres, recoloré (bordeaux / turquoise / bicolore, liserés dorés)
   // Carte chromatique : le cadre classique en arc-en-ciel
   const frame = enemy ? frameUrl('ennemi') : d.chroma ? frameUrl('chroma') : frameUrl(frameKey(d));
-  // Duo : d'abord l'illustration Gemini avec Posipi / Négapi (au nom de la carte), sinon l'attaque d'origine
-  const art = enemy ? artNoPokemon(d.name) : d.character === 'duo'
-    ? artUrl(d.name, 'duo') ?? artUrl(d.artName ?? d.name, 'duo') ?? artNoPokemon(d.artName ?? d.name)
-    : artUrl(d.artName ?? d.name, d.character);
+  const art = cardArt(d);
   // Full art : l'illustration remplit toute la carte, nom en haut et texte en bas sur un dégradé
   const full = d.fullArt && !enemy ? fullArtUrl(d.id) : undefined;
   if (full) {
@@ -67,7 +83,7 @@ export function renderCard(d: CardDef, o: CardRenderOptions = {}): string {
   }
   const orb = orbUrl(frameKey(d));
   return `
-    <div class="card ${d.character === 'duo' ? `duo-card duo-${d.duoFusion ? 'fusion' : d.duoSide ?? 'both'}` : ''} ${d.enchant ? `enchanted ench-${ENCHANTS[d.enchant]?.rarity ?? 'commun'}` : ''} rarity-${d.rarity} ${d.chroma ? 'chroma-card' : ''} ${frame ? 'has-frame' : ''} ${enemy ? 'enemy-move-card' : ''} ${d.id.includes('copie:') ? 'copy-card' : ''} ${o.classes ?? ''}" ${o.uid !== undefined ? `data-uid="${o.uid}"` : ''}
+    <div class="card ${d.character === 'duo' ? `duo-card duo-${d.duoFusion ? 'fusion' : d.duoSide ?? 'both'}` : ''} ${d.enchant ? `enchanted ench-${ENCHANTS[d.enchant]?.rarity ?? 'commun'}` : ''} rarity-${d.rarity} ${d.chroma ? 'chroma-card' : ''} ${frame ? 'has-frame' : ''} ${enemy ? 'enemy-move-card' : ''} ${artSource(d).id.includes('copie:') ? 'copy-card' : ''} ${o.classes ?? ''}" ${o.uid !== undefined ? `data-uid="${o.uid}"` : ''}
          style="--tc:${CHARACTER_COLORS[d.character]};--type:${TYPE_COLORS[d.pokeType]};${frame ? `--frame:url('${frame}');` : ''}${o.style ?? ''}">
       <div class="card-inner">
         <div class="card-window">
