@@ -42,7 +42,7 @@ function bot(c: Combat, maxTurns = 40): void {
   for (let t = 0; t < maxTurns && c.phase === 'joueur'; t++) {
     for (let k = 0; k < 15 && c.phase === 'joueur'; k++) {
       if (c.pendingChoice) { c.chooseCard(c.pendingChoice.ids[0]); c.drainEvents(); continue; }
-      if (c.pendingPick) { c.pickCard((c.pendingPick.from === 'main' ? c.hand : c.exhaustPile.filter((k) => c.def(k).category !== 'talent'))[0]?.uid ?? 0); c.drainEvents(); continue; }
+      if (c.pendingPick) { c.pickCard(c.pickOptions()[0]?.uid ?? 0); if (c.pendingPick?.optional) c.finishPick(); c.drainEvents(); continue; }
       const card = c.hand.find((x) => c.canPlay(x));
       if (!card) break;
       const target = c.aliveEnemies()[0];

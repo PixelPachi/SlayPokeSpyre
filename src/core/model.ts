@@ -30,6 +30,7 @@ export type StatusId =
   | 'attraction' // sous le charme : 1 chance sur 3 de rater son action
   | 'clone' // Clonage : Protection persistante, ne disparaît que si elle est cassée
   | 'elan' // Caninos : +1 dégât par point à toutes ses attaques, divisé par deux à la fin du tour
+  | 'intangible' // Munja (Hantise Giratina) : ignore les actions ennemies jusqu'à son prochain tour
   | 'mue'; // Munja : empêche la prochaine perte de PV (un cumul par coup), ne disparaît que consommée
 
 export type Statuses = Partial<Record<StatusId, number>>;
@@ -59,6 +60,7 @@ export type Effect =
   | {
       kind: 'degats'; amount: number;
       parEpuisee?: number; // Munja : + X dégâts par carte épuisée
+      seuilEpuisee?: { min: number; amount: number }; // Munja : dégâts remplacés s'il y a assez de cartes épuisées
       hits?: number; hitsMax?: number; // nombre de coups (au hasard entre hits et hitsMax)
       drain?: boolean; // soigne de la moitié des dégâts infligés
       facade?: boolean; // dégâts doublés si le lanceur a Brûlure, Poison ou Paralysie
@@ -147,12 +149,17 @@ export type Effect =
   | { kind: 'pioche-spectre'; count: number; block: number } // pioche ; chaque Âme ou carte Spectre piochée donne de la Protection
   | { kind: 'pioche-ame'; count: number; dmg: number } // pioche ; si une Âme arrive, dégâts à tous les ennemis
   | { kind: 'choix-dessus' } // choisis une carte de ta pioche à mettre au-dessus
-  | { kind: 'degats-differes'; amount: number } // Prescience : dégâts au début de ton prochain tour
+  | { kind: 'degats-differes'; amount: number; name?: string } // Prescience : dégâts au début de ton prochain tour
   | { kind: 'double-tisse' } // Fil Astral : la prochaine carte tissée a ses valeurs doublées
   | { kind: 'double-enchant' } // Toile Onirique : la prochaine carte enchantée a ses valeurs doublées
   | { kind: 'epuise-main'; perCard: number } // Lame du Néant : épuise la main, dégâts par carte épuisée
-  | { kind: 'epuise-choix'; count: number } // Munja : choisis des cartes de ta main à épuiser
-  | { kind: 'choix-epuisement' } // Tour de Magie : une carte épuisée revient en main
+  | { kind: 'epuise-choix'; count: number; draw?: number } // Munja : choisis des cartes de ta main à épuiser (puis pioche)
+  | { kind: 'echange-epuisement'; count: number } // Tour de Magie : une carte de la main contre une carte épuisée au hasard
+  | { kind: 'epuise-defausse'; count: number; block: number } // Rancune : choisis jusqu'à X cartes de ta défausse à épuiser
+  | { kind: 'epuise-defausse-hasard'; count: number } // Croix Fantôme : épuise une carte au hasard de ta défausse
+  | { kind: 'mue-si-multi'; amount: number } // Reflet : Mue si la cible prépare une attaque à plusieurs coups
+  | { kind: 'onde-folie'; pct: number } // Onde Trouble : la cible annule son attaque et s'en inflige une partie
+  | { kind: 'mue-differee'; amount: number } // Ténacité : Mue au prochain tour s'il n'y a plus de carte Mue en pioche ni en défausse
   | { kind: 'hantise'; count: number } // Hantise : des cartes épuisées au hasard reviennent dans la pioche, plus une malédiction
   | { kind: 'protection-par-epuisee'; per: number } // Hurlement d'Outre-Tombe
   | { kind: 'copie-epuisement'; count: number } // ajoute des copies de cette carte aux cartes épuisées

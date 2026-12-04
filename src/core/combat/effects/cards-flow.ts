@@ -37,10 +37,25 @@ export const CARDS_FLOW_EFFECTS: EffectHandlers = {
     }
   },
   'epuise-choix': (c, eff, d) => {
-    if (c.hand.length) c.pendingPick = { from: 'main', count: eff.count, title: `${d.name} : quelle carte épuiser ?` };
+    if (c.hand.length) c.pendingPick = { from: 'main', count: eff.count, title: `${d.name} : quelle carte épuiser ?`, draw: eff.draw };
+    else if (eff.draw) c.draw(eff.draw);
   },
-  'choix-epuisement': (c, _eff, d) => {
-    if (c.exhaustCount()) c.pendingPick = { from: 'epuisement', count: 1, title: `${d.name} : quelle carte reprendre ?` };
+  'echange-epuisement': (c, eff, d) => {
+    if (c.hand.length && c.exhaustCount()) c.pendingPick = { from: 'main', count: eff.count, swap: true, title: `${d.name} : quelle carte échanger contre une carte épuisée ?` };
+  },
+  'epuise-defausse': (c, eff, d) => {
+    if (c.discardPile.length) c.pendingPick = { from: 'defausse', count: eff.count, block: eff.block, optional: true, title: `${d.name} : épuise jusqu'à ${eff.count} cartes de ta défausse` };
+  },
+  'epuise-defausse-hasard': (c, eff) => {
+    for (let i = 0; i < eff.count && c.discardPile.length; i++) {
+      const [k] = c.discardPile.splice(c.rng.int(0, c.discardPile.length - 1), 1);
+      c.events.push({ type: 'player-move', name: `${c.def(k).name} est épuisée` });
+      c.exhaustCard(k);
+    }
+  },
+  'mue-differee': (c, eff) => {
+    const mue = (k: { defId: string }) => k.defId === 'mun-mue' || k.defId === 'mun-mue-innee';
+    if (!c.drawPile.some(mue) && !c.discardPile.some(mue)) { c.nextMue += eff.amount; c.events.push({ type: 'player-move', name: `${eff.amount} Mue au prochain tour` }); }
   },
   hantise: (c, eff) => {
     const pool = c.exhaustPile.filter((k) => c.def(k).category !== 'talent');

@@ -44,6 +44,19 @@ export const DEFENSE_EFFECTS: EffectHandlers = {
     if ((p.statuses[eff.mur] ?? 0) < turns) { p.statuses[eff.mur] = turns; c.events.push({ type: 'status', target: 'player', status: eff.mur, stacks: turns }); }
     if (c.has('poudre-claire')) c.relicFired('poudre-claire', () => c.gainBlock(p, 'player', 4));
   },
+  'mue-si-multi': (c, eff, _d, target, p) => {
+    if (target && target.hp > 0 && target.intent.damage !== undefined && (target.intent.hits ?? 1) > 1) c.addStatus(p, 'player', 'mue', eff.amount);
+  },
+  'onde-folie': (c, eff, _d, target) => {
+    if (!target || target.hp <= 0 || target.intent.damage === undefined) { c.events.push({ type: 'player-move', name: 'Aucune attaque à détourner' }); return; }
+    const m = target.intent;
+    const total = (m.damage! + c.moveBonus(target, m)) * (m.hits ?? 1);
+    const self = Math.floor(total * eff.pct / 100);
+    target.intent = { id: 'confus', name: 'Désorienté', weight: 0, intent: 'inconnu' };
+    c.events.push({ type: 'enemy-move', uid: target.uid, name: `${target.name} se blesse dans sa folie !` });
+    if (self > 0) c.dealDamage(target, target.uid, self, 'normal');
+    c.checkEnd();
+  },
   'protection-par-epuisee': (c, eff, _d, _target, p) => {
     const n = eff.per * c.exhaustCount();
     if (n > 0) c.gainBlock(p, 'player', n + (p.statuses.defense ?? 0));

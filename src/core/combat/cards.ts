@@ -450,24 +450,48 @@ export function exhaustCount(c: Combat): number {
   return c.exhaustPile.filter((k) => c.def(k).category !== 'talent').length;
 }
 
-/** Munja : la carte choisie est épuisée (depuis la main) ou revient en main (depuis les cartes épuisées). */
+/** Cartes proposées par le choix en attente. */
+export function pickPool(c: Combat): Card[] {
+  const p = c.pendingPick;
+  if (!p) return [];
+  return p.from === 'main' ? c.hand : p.from === 'defausse' ? c.discardPile : c.exhaustPile.filter((k) => c.def(k).category !== 'talent');
+}
+
+/** Munja : la carte choisie est épuisée (main, défausse), revient en main (cartes épuisées) ou est échangée (Tour de Magie). */
 export function pickCard(c: Combat, uid: number): void {
   const p = c.pendingPick;
   if (!p) return;
-  if (p.from === 'main') {
-    const i = c.hand.findIndex((k) => k.uid === uid);
-    if (i < 0) return;
-    const [k] = c.hand.splice(i, 1);
-    c.events.push({ type: 'player-move', name: `${c.def(k).name} est épuisée` });
-    c.exhaustCard(k);
-  } else {
+  if (p.from === 'epuisement') {
     const i = c.exhaustPile.findIndex((k) => k.uid === uid && c.def(k).category !== 'talent');
     if (i < 0) return;
     const [k] = c.exhaustPile.splice(i, 1);
     if (c.hand.length < MAX_HAND) c.hand.push(k); else c.discardPile.push(k);
     c.events.push({ type: 'player-move', name: `${c.def(k).name} revient en main` });
+  } else {
+    const pile = p.from === 'main' ? c.hand : c.discardPile;
+    const i = pile.findIndex((k) => k.uid === uid);
+    if (i < 0) return;
+    const [k] = pile.splice(i, 1);
+    // Tour de Magie : une carte épuisée au hasard prend sa place
+    const back = p.swap ? c.rng.pick(c.exhaustPile.filter((x) => c.def(x).category !== 'talent')) : undefined;
+    c.events.push({ type: 'player-move', name: `${c.def(k).name} est épuisée` });
+    c.exhaustCard(k);
+    if (back) {
+      c.exhaustPile.splice(c.exhaustPile.indexOf(back), 1);
+      c.hand.push(back);
+      c.events.push({ type: 'player-move', name: `${c.def(back).name} revient en main` });
+    }
+    if (p.block && c.phase === 'joueur') c.gainBlock(c.player, 'player', p.block + (c.player.statuses.defense ?? 0));
   }
   p.count--;
-  const left = p.from === 'main' ? c.hand.length : c.exhaustCount();
-  if (p.count <= 0 || !left || c.phase !== 'joueur') c.pendingPick = null;
+  const left = pickPool(c).length && (!p.swap || c.exhaustCount() > 0);
+  if (p.count <= 0 || !left || c.phase !== 'joueur') finishPick(c);
+}
+
+/** Fin du choix (aussi quand on s'arrête avant, pour « jusqu'à X cartes ») : la pioche promise arrive. */
+export function finishPick(c: Combat): void {
+  const p = c.pendingPick;
+  if (!p) return;
+  c.pendingPick = null;
+  if (p.draw && c.phase === 'joueur') c.draw(p.draw);
 }

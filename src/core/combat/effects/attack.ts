@@ -6,6 +6,7 @@ export const ATTACK_EFFECTS: EffectHandlers = {
   degats: (c, eff, d, target, p) => {
     const hits = eff.parPosipi ? (c.duo?.posipiTurn ?? 0) : eff.hitsMax ? c.rng.int(eff.hits ?? 1, eff.hitsMax) : (eff.hits ?? 1);
     let base = eff.amount + (eff.parProtection ? p.block + (p.statuses.clone ?? 0) : 0) + (eff.cumul ? c.cumul[baseName(d.name)] ?? 0 : 0) + (eff.parCopie ? eff.parCopie * c.copiesOf(d) : 0) + (eff.parEpuisee ? eff.parEpuisee * c.exhaustCount() : 0);
+    if (eff.seuilEpuisee && c.exhaustCount() >= eff.seuilEpuisee.min) base = eff.seuilEpuisee.amount;
     if (eff.champ && c.terrain?.id === eff.champ) base *= 2;
     if (eff.facade && c.hasBadStatus()) base *= 2;
     if (eff.revanche && p.hpLostEnemyTurn > 0) base *= 2;
@@ -63,7 +64,7 @@ export const ATTACK_EFFECTS: EffectHandlers = {
     }
   },
   'degats-differes': (c, eff, _d, target) => {
-    if (target) { c.delayed.push({ uid: target.uid, amount: eff.amount }); c.events.push({ type: 'player-move', name: `Prescience : ${eff.amount} dégâts au prochain tour` }); }
+    if (target) { c.delayed.push({ uid: target.uid, amount: eff.amount, name: eff.name }); c.events.push({ type: 'player-move', name: `${eff.name ?? 'Prescience'} : ${eff.amount} dégâts au prochain tour` }); }
   },
   detonation: (c, eff, d, target, p) => {
     for (const t of d.target === 'tous' ? c.aliveEnemies() : target ? [target] : []) {

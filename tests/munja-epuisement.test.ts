@@ -36,13 +36,15 @@ it('Châtiment Spectral et Hurlement grandissent avec les cartes épuisées', ()
   expect(c.player.block).toBe(8);
 });
 
-it('Tour de Magie reprend une carte épuisée', () => {
-  const c = mk(['mun-tour-de-magie']);
+it('Tour de Magie échange une carte de la main contre une carte épuisée', () => {
+  const c = mk(['mun-tour-de-magie', 'mun-griffe']);
   c.exhaustPile.push({ uid: 950, defId: 'mun-lien-du-destin', upgraded: false });
   play(c, 'mun-tour-de-magie');
-  expect(c.pendingPick?.from).toBe('epuisement');
-  c.pickCard(950);
-  expect(c.hand.some((k) => k.uid === 950)).toBe(true);
+  expect(c.pendingPick?.swap).toBe(true);
+  c.pickCard(c.hand[0].uid);
+  expect(c.hand.map((k) => k.uid)).toEqual([950]);
+  expect(c.exhaustPile.some((k) => k.defId === 'mun-griffe')).toBe(true);
+  expect(c.pendingPick).toBeNull();
 });
 
 it('Voile Nocturne : chaque carte épuisée blesse et protège', () => {
@@ -72,4 +74,68 @@ it('Hantise : 2 cartes épuisées et une malédiction dans la pioche', () => {
   play(c, 'mun-hantise');
   expect(c.drawPile.length).toBe(before + 3);
   expect(c.exhaustCount()).toBe(1);
+});
+
+it('Griffe Ombre : 14 dégâts de base avec 3 cartes épuisées', () => {
+  const c = mk(['mun-griffe-ombre', 'mun-griffe-ombre']);
+  const e = c.aliveEnemies()[0]; e.hp = e.maxHp = 200; e.types = ['eau'];
+  play(c, 'mun-griffe-ombre');
+  expect(e.hp).toBe(200 - Math.floor(8 * 1.25));
+  for (let i = 0; i < 3; i++) c.exhaustPile.push({ uid: 600 + i, defId: 'mun-griffe', upgraded: false });
+  play(c, 'mun-griffe-ombre');
+  expect(e.hp).toBe(200 - Math.floor(8 * 1.25) - Math.floor(14 * 1.25));
+});
+
+it('Vantardise : épuise, puis pioche 2', () => {
+  const c = mk(['mun-vantardise', 'mun-mue']);
+  play(c, 'mun-vantardise');
+  c.pickCard(c.hand[0].uid);
+  expect(c.hand.length).toBe(2);
+});
+
+it('Rancune : jusqu’à 3 cartes de la défausse, 4 Protection chacune, on peut s’arrêter', () => {
+  const c = mk(['mun-rancune']);
+  c.discardPile.push(...c.drawPile.splice(0, 4));
+  play(c, 'mun-rancune');
+  expect(c.pendingPick?.from).toBe('defausse');
+  c.pickCard(c.discardPile[0].uid);
+  c.pickCard(c.discardPile[0].uid);
+  c.finishPick();
+  expect(c.player.block).toBe(8);
+  expect(c.exhaustCount()).toBe(2);
+});
+
+it('Hantise Giratina : intangible pendant le tour ennemi, 22 dégâts au tour suivant', () => {
+  const c = mk(['mun-hantise-giratina']);
+  const e = c.aliveEnemies()[0]; e.hp = e.maxHp = 200;
+  play(c, 'mun-hantise-giratina');
+  expect(c.player.statuses.intangible).toBe(1);
+  c.endPlayerTurn();
+  e.intent = { id: 'x', name: 'Coup', weight: 1, intent: 'attaque', damage: 50, playerStatus: { status: 'peur', stacks: 2 } } as never;
+  c.enemyAct(e.uid);
+  expect(c.player.statuses.peur).toBeUndefined();
+  c.endEnemyTurn();
+  expect(c.player.statuses.intangible).toBeUndefined();
+  expect(e.hp).toBe(178);
+});
+
+it('Onde Trouble : l’ennemi renonce à son attaque et s’inflige la moitié', () => {
+  const c = mk(['mun-onde-trouble']);
+  const e = c.aliveEnemies()[0]; e.hp = e.maxHp = 200; e.statuses = {};
+  e.intent = { id: 'x', name: 'Coup', weight: 1, intent: 'attaque', damage: 10, hits: 2 } as never;
+  play(c, 'mun-onde-trouble');
+  expect(e.hp).toBe(190);
+  expect(e.intent.damage).toBeUndefined();
+});
+
+it('Reflet : Mue contre une attaque à plusieurs coups ; Ténacité : Mue au tour suivant sans carte Mue', () => {
+  const c = mk(['mun-reflet', 'mun-tenacite']);
+  const e = c.aliveEnemies()[0];
+  e.intent = { id: 'x', name: 'Coup', weight: 1, intent: 'attaque', damage: 3, hits: 3 } as never;
+  play(c, 'mun-reflet');
+  expect(c.player.statuses.mue).toBe(1);
+  expect(c.player.block).toBe(7);
+  play(c, 'mun-tenacite');
+  expect(c.player.statuses.tenace).toBe(1);
+  expect(c.nextMue).toBe(2);
 });

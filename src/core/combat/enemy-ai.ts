@@ -52,7 +52,10 @@ export function runMove(c: Combat, e: EnemyState, uid: number, mv: EnemyMove, fr
   if (m.heal) c.healEnemy(sup, m.heal);
   const extra = c.moveBonus(e, m);
   if (m.escalate) e.flags[m.id] = (e.flags[m.id] ?? 0) + 1;
-  if (m.damage !== undefined) {
+  // Intangible (Munja) : les attaques et techniques ennemies passent à travers
+  const ghost = (c.player.statuses.intangible ?? 0) > 0;
+  if (ghost && (m.damage !== undefined || m.playerStatus || m.addCards || m.discard)) c.events.push({ type: 'enemy-move', uid, name: 'Ça passe à travers !' });
+  if (m.damage !== undefined && !ghost) {
     // Le Bébé Kangourex peut être visé (3 chances sur 10)
     const fam = c.player.familiar;
     let dealt = 0;
@@ -94,13 +97,13 @@ export function runMove(c: Combat, e: EnemyState, uid: number, mv: EnemyMove, fr
       c.relicFired('casque-brut', () => c.dealDamage(e, uid, 3, 'normal'));
     }
   }
-  if (m.playerStatus && c.phase === 'ennemi') {
+  if (m.playerStatus && c.phase === 'ennemi' && !ghost) {
     if (m.playerStatus.status === 'vampigraine') c.seedSource = uid; // c'est lui qui se soignera
     c.addStatus(c.player, 'player', m.playerStatus.status, m.playerStatus.stacks);
   }
   if (m.selfStatus) c.addStatus(sup, supUid, m.selfStatus.status, m.selfStatus.stacks);
-  if (m.addCards && c.phase === 'ennemi') c.addBossCards(m.addCards.id, m.addCards.count, m.addCards.to);
-  if (m.discard && c.phase === 'ennemi') c.discardRandom(m.discard);
+  if (m.addCards && c.phase === 'ennemi' && !ghost) c.addBossCards(m.addCards.id, m.addCards.count, m.addCards.to);
+  if (m.discard && c.phase === 'ennemi' && !ghost) c.discardRandom(m.discard);
   if (m.summon) c.summon(m.summon.id, m.summon.max);
   e.history.push(m.id);
 }

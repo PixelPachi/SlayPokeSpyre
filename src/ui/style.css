@@ -1988,3 +1988,4 @@ img.sprite, .roster img { image-rendering: pixelated; }
 .event-card-tip .card { position: relative; transform: none; margin: 0; cursor: default; zoom: 1.4; }
 .choice.has-card b::after { content: ' 🃏'; font-size: .85em; }
 @keyframes tipIn { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: none; } }
+.pick-choice .pick-done { margin-top: 14px; }

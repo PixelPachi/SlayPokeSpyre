@@ -101,6 +101,8 @@ import {
   exhaustCard as exhaustCardFn,
   exhaustCount as exhaustCountFn,
   pickCard as pickCardFn,
+  finishPick as finishPickFn,
+  pickPool as pickPoolFn,
   changeEnergy as changeEnergyFn,
   useBerry as useBerryFn,
   hasBadStatus as hasBadStatusFn,
@@ -458,7 +460,9 @@ export class Combat {
   /** Cartes gratuites jusqu'à la fin du tour (Machination de Mew). @internal */
   freeUids = new Set<number>();
   /** Prescience : dégâts qui tombent au début de ton prochain tour. @internal */
-  delayed: { uid: number; amount: number }[] = [];
+  delayed: { uid: number; amount: number; name?: string }[] = [];
+  /** Ténacité (Munja) : Mue gagnée au début du prochain tour. @internal */
+  nextMue = 0;
   /** Œil Spectral : choisir la carte du dessus de la pioche. */
   pendingTop = false;
   /** @internal */ doubleEnchanted = 0;
@@ -599,7 +603,21 @@ export class Combat {
   chooseCard(defId: string): void { chooseCardFn(this, defId); }
 
   /** Munja : carte à choisir dans la main (pour l'épuiser) ou dans les cartes épuisées (pour la reprendre). */
-  pendingPick: { from: 'main' | 'epuisement'; count: number; title: string } | null = null;
+  pendingPick: {
+    from: 'main' | 'epuisement' | 'defausse'; count: number; title: string;
+    /** Tour de Magie : la carte choisie part, une carte épuisée au hasard la remplace. */
+    swap?: boolean;
+    /** Protection par carte choisie (Rancune). */
+    block?: number;
+    /** Cartes piochées une fois le choix fini (Vantardise). */
+    draw?: number;
+    /** On peut s'arrêter avant (« jusqu'à X cartes »). */
+    optional?: boolean;
+  } | null = null;
+  /** Termine un choix facultatif. */
+  finishPick(): void { finishPickFn(this); }
+  /** Cartes proposées par le choix en attente. */
+  pickOptions(): Card[] { return pickPoolFn(this); }
   /** Répond au choix en attente. */
   pickCard(uid: number): void { pickCardFn(this, uid); }
   /** Une carte part dans les cartes épuisées (déclenche Voile Nocturne). @internal */

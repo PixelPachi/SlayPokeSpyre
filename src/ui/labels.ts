@@ -40,6 +40,7 @@ export const STATUS_INFO: Record<StatusId, { label: string; color: string; text:
   'mur-lumiere': { label: 'Mur Lumière', color: '#ffe98a', text: (n) => `Mur Lumière : les dégâts que tu subis sont divisés par deux. Encore ${n} tour${n > 1 ? 's' : ''}.` },
   affutage: { label: 'Charge', color: '#9d7bff', text: (n) => `Ta prochaine attaque inflige <b>${n}</b> dégâts de plus à chaque coup.` },
   etincelle: { label: 'Étincelles', color: '#ffe066', text: (n) => `${n}/5 — à 5 Étincelles, ta prochaine carte devient <b>chromatique</b> : ses dégâts, sa Protection, sa pioche, ses soins et ses statuts sont doublés.` },
+  intangible: { label: 'Intangible', color: '#9b8cff', text: () => 'Les attaques et techniques ennemies passent à travers toi jusqu’à ton prochain tour.' },
   mue: { label: 'Mue', color: '#d9c38c', text: (n) => `Annule la prochaine perte de PV (un cumul par coup qui passe la Protection). ${n} cumul${n > 1 ? 's' : ''}, ne disparaît que consommé.` },
   elan: { label: 'Élan', color: '#ffb84d', text: (n) => `Au début de ton prochain tour, gagne ${n} Protection. L’Élan est ensuite divisé par deux à la fin de ton tour.` },
 };
@@ -135,6 +136,7 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
         if (e.noAura) parts.push('<i>Sans bonus d’Aura.</i>');
         if (e.cumul) parts.push(`+${e.cumul} dégâts à chaque utilisation.`);
         if (e.parEpuisee) parts.push(`+${e.parEpuisee} par carte épuisée.`);
+        if (e.seuilEpuisee) parts.push(`Avec au moins ${e.seuilEpuisee.min} cartes épuisées : <b>${e.seuilEpuisee.amount}</b> dégâts à la place.`);
         if (e.parCopie) parts.push(`+${e.parCopie} par exemplaire de <b>${d.name.replace(/\+$/, '')}</b> dans ton deck.`);
         if (e.peurChance) parts.push(`${Math.round(e.peurChance * 100)} % : 1 Peur.`);
         if (e.nonLetal) parts.push('Ne peut pas mettre la cible K.O. (elle garde au moins 1 PV).');
@@ -202,8 +204,13 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
       case 'double-tisse': parts.push('Double les valeurs de la prochaine carte <b>tissée</b> que tu joues.'); break;
       case 'double-enchant': parts.push('Double les valeurs de la prochaine carte <b>enchantée</b> que tu joues.'); break;
       case 'epuise-main': parts.push(`Épuise ta main et inflige ${e.perCard} dégâts par carte détruite.`); break;
-      case 'epuise-choix': parts.push(`Épuise ${e.count > 1 ? `${e.count} cartes` : '1 carte'} de ta main.`); break;
-      case 'choix-epuisement': parts.push('Choisis une carte épuisée : elle revient dans ta main.'); break;
+      case 'epuise-choix': parts.push(`Épuise ${e.count > 1 ? `${e.count} cartes` : '1 carte'} de ta main.${e.draw ? ` Pioche ${e.draw} cartes.` : ''}`); break;
+      case 'echange-epuisement': parts.push(`Échange ${e.count > 1 ? `${e.count} cartes` : 'une carte'} de ta main contre ${e.count > 1 ? 'des cartes épuisées' : 'une carte épuisée'} au hasard.`); break;
+      case 'epuise-defausse': parts.push(`Épuise jusqu’à ${e.count} cartes de ta défausse. Gagne ${e.block} Protection par carte épuisée.`); break;
+      case 'epuise-defausse-hasard': parts.push(`Épuise ${e.count > 1 ? `${e.count} cartes` : '1 carte'} au hasard de ta défausse.`); break;
+      case 'mue-si-multi': parts.push(`Si la cible prépare une attaque à plusieurs coups, gagne ${e.amount} Mue.`); break;
+      case 'onde-folie': parts.push(`La cible annule son attaque de ce tour et s’inflige ${e.pct} % des dégâts prévus.`); break;
+      case 'mue-differee': parts.push(`S’il ne reste aucune carte Mue dans ta pioche ni ta défausse, gagne ${e.amount} Mue au prochain tour.`); break;
       case 'hantise': parts.push(`${e.count} cartes épuisées au hasard reviennent dans ta pioche, avec 1 Malédiction au hasard.`); break;
       case 'protection-par-epuisee': parts.push(`Gagne ${e.per} Protection par carte épuisée.`); break;
       case 'copie-epuisement': parts.push(`Ajoute ${e.count > 1 ? `${e.count} copies` : 'une copie'} de cette carte à tes cartes épuisées.`); break;

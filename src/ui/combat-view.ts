@@ -882,12 +882,14 @@ export class CombatView {
     const c = this.combat;
     const p = c.pendingPick;
     if (!p || this.root.querySelector('.card-choice')) return;
-    const cards = p.from === 'main' ? c.hand : c.exhaustPile.filter((x) => c.def(x).category !== 'talent');
+    const cards = c.pickOptions();
     const box = document.createElement('div');
     box.className = 'card-choice top-choice pick-choice';
     box.innerHTML = `<div class="card-choice-title">${p.title}</div>
-      <div class="card-row card-choice-row top-choice-row">${cards.map((x) => renderCard(c.def(x), { classes: 'pickable' }).replace('<div class="card', `<div data-pk="${x.uid}" class="card`)).join('')}</div>`;
+      <div class="card-row card-choice-row top-choice-row">${cards.map((x) => renderCard(c.def(x), { classes: 'pickable' }).replace('<div class="card', `<div data-pk="${x.uid}" class="card`)).join('')}</div>
+      ${p.optional ? '<button class="btn pick-done">Terminer</button>' : ''}`;
     box.addEventListener('click', (ev) => {
+      if ((ev.target as HTMLElement).closest('.pick-done')) { ev.stopPropagation(); c.finishPick(); box.remove(); this.refresh(); return; }
       const el = (ev.target as HTMLElement).closest<HTMLElement>('[data-pk]');
       if (!el) return;
       ev.stopPropagation();

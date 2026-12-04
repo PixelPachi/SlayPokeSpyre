@@ -53,7 +53,7 @@ function playFight(run: Run, enemies: string[], seed: string, boss: boolean): Fi
     for (let k = 0; k < 25 && c.phase === 'joueur'; k++) {
       if (c.pendingChoice) { c.chooseCard(c.pendingChoice.ids[0]); c.drainEvents(); continue; }
       if (c.pendingType) { c.chooseType('feu'); c.drainEvents(); continue; }
-      if (c.pendingPick) { c.pickCard((c.pendingPick.from === 'main' ? c.hand : c.exhaustPile.filter((k) => c.def(k).category !== 'talent'))[0]?.uid ?? 0); c.drainEvents(); continue; }
+      if (c.pendingPick) { c.pickCard(c.pickOptions()[0]?.uid ?? 0); if (c.pendingPick?.optional) c.finishPick(); c.drainEvents(); continue; }
       if (c.pendingTop) { c.chooseTop(c.drawPile[c.drawPile.length - 1]?.uid ?? 0); c.drainEvents(); continue; }
       const playable = c.hand.filter((x) => c.canPlay(x));
       if (!playable.length) break;

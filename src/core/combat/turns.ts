@@ -28,7 +28,7 @@ export function startPlayerTurn(self: Combat): void {
   self.gemsUsed.clear();
   self.freeUids.clear();
   // Prescience : les dégâts annoncés tombent maintenant
-  for (const x of self.delayed.splice(0)) { const e = self.enemy(x.uid); if (e && e.hp > 0) { self.events.push({ type: 'player-move', name: 'Prescience !' }); self.dealDamage(e, e.uid, x.amount, 'normal'); } }
+  for (const x of self.delayed.splice(0)) { const e = self.enemy(x.uid); if (e && e.hp > 0) { self.events.push({ type: 'player-move', name: `${x.name ?? 'Prescience'} !` }); self.dealDamage(e, e.uid, x.amount, 'normal'); } }
   if (self.aliveEnemies().length === 0) self.checkEnd();
   if (self.duo) { self.duo.seq = []; self.duo.surged = false; self.duo.posipiTurn = 0; }
   self.pileAtk = false; self.pileDef = false; self.fusedSeq = [];
@@ -56,6 +56,8 @@ export function startPlayerTurn(self: Combat): void {
   if (self.has('lichen-lumineux')) self.relicFired('lichen-lumineux', () => { for (const e of self.aliveEnemies()) self.dealDamage(e, e.uid, 3, 'normal'); self.checkEnd(); });
   if (self.turn === 2 && self.has('pare-effet')) self.relicFired('pare-effet', () => self.gainBlock(self.player, 'player', 14));
   expireTenace(self);
+  if (self.player.statuses.intangible) { delete self.player.statuses.intangible; self.events.push({ type: 'status', target: 'player', status: 'intangible', stacks: -1 }); }
+  if (self.nextMue) { self.addStatus(self.player, 'player', 'mue', self.nextMue); self.nextMue = 0; } // Ténacité (Munja)
   self.tickDots(self.player, 'player');
   if (self.player.hp <= 0) return self.checkEnd();
   // Mitra-Poing : la frappe concentrée part si aucun dégât n'a été subi
