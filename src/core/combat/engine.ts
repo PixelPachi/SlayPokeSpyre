@@ -1,10 +1,10 @@
 // Moteur de combat (section 4 du GDD). Aucune dépendance à l'affichage : l'interface lit l'état
 // et les événements produits, et appelle les actions (jouer une carte, finir le tour…).
-import type { Card, CardDef, CharacterId, DuoSide, EnemyMove, Effect, PowerId, StatusId, Statuses, Form } from '../model';
+import type { Card, CardDef, DuoSide, EnemyMove, Effect, StatusId } from '../model';
 import { copyId, isCopy } from '../../data/copies';
 import { Rng } from '../rng';
 import {
-  type Effectiveness, type PokeType, SAME_TYPE_BONUS, effectivenessOf, hasImmunity, typeMultiplier, TYPE_LABELS,
+  type Effectiveness, type PokeType, SAME_TYPE_BONUS, effectivenessOf, hasImmunity, typeMultiplier,
 } from '../types';
 import { CARD_DEFS, cardDef, CURSES, ENCHANTS, enchantId, rollEnchant, scaleX } from '../../data/cards';
 import { CHARACTERS } from '../../data/characters';
@@ -18,184 +18,15 @@ import '../../data/elite-signatures';
 import { FIELD_TURNS, TERRAINS, WEATHER, isWeather, type TerrainId, type WeatherId } from '../weather';
 import { BAD_STATUSES, type BerryFx } from '../../data/berries';
 import { trameFx } from '../../data/tissage';
+import type { CombatEvent, CombatOptions, EnemyState, FightStats, Fighter, LogMark, Phase, PlayerState, Who } from './types';
+import { ALL_TYPES, BABY_FIGHTER, BASE_ENERGY, GEMS, HAND_SIZE, MAX_HAND, MIRROR_X, PLATES, SHINY_CHANCE, TYPE_NAMES } from './constants';
+import { computeDamage } from './damage';
+import { baseName, hasAnyStatus, technicien } from './utils';
 
-export const HAND_SIZE = 5;
-export const MAX_HAND = 10;
-export const BASE_ENERGY = 3;
-export const SHINY_CHANCE = 1 / 50;
-
-export interface Fighter {
-  name: string;
-  dex: number;
-  types: PokeType[];
-  hp: number;
-  maxHp: number;
-  block: number;
-  statuses: Statuses;
-  /** Ligoté : tours restants de chaque cumul. */
-  binds?: number[];
-}
-
-export interface PlayerState extends Fighter {
-  character: CharacterId;
-  energy: number;
-  maxEnergy: number;
-  aura: number;
-  powers: Partial<Record<PowerId, number>>;
-  /** Lire-Esprit : les cartes coûtent 0 PA ce tour. */
-  freeTurn: boolean;
-  /** PV perdus pendant le dernier tour ennemi (pour Représailles). */
-  hpLostEnemyTurn: number;
-  /** Bébé Kangourex (familier), seulement pour Kangourex. */
-  familiar?: Familiar;
-  /** Méga-évolué pour ce combat. */
-  isMega?: boolean;
-}
-
-export interface Familiar {
-  hp: number;
-  maxHp: number;
-  power: number;
-  block: number;
-  /** Méga-Kangourex : le Bébé attaque 2 fois. */
-  mega: boolean;
-}
-
-export interface EnemyState extends Fighter {
-  uid: number;
-  defId: string;
-  intent: EnemyMove;
-  /** Miroir Originel : actions jouées en plus de `intent` dans le même tour. */
-  extraIntents?: EnemyMove[];
-  history: string[];
-  shiny: boolean;
-  /** Phase du combat (gardiens à deux phases) et position dans leur ordre d'actions. */
-  phase: 1 | 2;
-  step: number;
-  /** Compteurs propres (talents de gardien). */
-  flags: Record<string, number>;
-  /** Forme affichée (Arceus : la plaque du type de sa dernière carte copiée). */
-  form?: string;
-}
-
-/** Cible d'un événement : le joueur, ou l'uid d'un ennemi. */
-export type Who = 'player' | 'bebe' | number;
-
-export type CombatEvent =
-  | { type: 'damage'; target: Who; amount: number; blocked: number; effectiveness: Effectiveness }
-  | { type: 'hp-loss'; target: Who; amount: number; source: StatusId | 'carte' }
-  | { type: 'block'; target: Who; amount: number }
-  | { type: 'heal'; target: Who; amount: number }
-  | { type: 'status'; target: Who; status: StatusId; stacks: number }
-  | { type: 'aura'; amount: number }
-  | { type: 'enemy-move'; uid: number; name: string; move?: EnemyMove; damage?: number }
-  | { type: 'player-move'; name: string }
-  /** Une carte en active une autre (Atout, Photocopie, Métronome) : on montre la carte jouée. */
-  | { type: 'show-card'; def: CardDef; label: string; failed?: boolean }
-  /** Duo : Posipi et Négapi échangent leur place (Relais ou Court-Circuit). */
-  | { type: 'duo-swap'; front: DuoSide; ko?: boolean }
-  /** Une carte rejoint une pile (Gribouille, cartes de gardien comme la Fêlure Temporelle…) : elle glisse vers sa place. */
-  | { type: 'card-added'; def: CardDef; to: 'pioche' | 'defausse' | 'main' | 'deck'; count?: number }
-  | { type: 'meteo'; id: string; name: string; ended?: boolean }
-  | { type: 'energy'; delta: number; reason: string }
-  | { type: 'break'; target: Who }
-  | { type: 'relic'; id: string }
-  | { type: 'power'; power: PowerId; amount: number }
-  | { type: 'ko'; target: Who }
-  | { type: 'chroma' };
-
-/** Repères de l'historique en plus des événements. */
-export type LogMark = { type: 'play'; name: string; target?: string } | { type: 'turn'; who: 'joueur' | 'ennemi' };
-
-/** Statistiques d'un combat (et cumulées sur la run). */
-export interface FightStats {
-  cards: Record<string, { n: number; dmg: number }>;
-  dealt: number; taken: number; blocked: number; healed: number; maxHit: number; maxHitCard: string;
-  /** Records du combat (succès). */
-  peakAura?: number; peakBlock?: number; peakPoison?: number; peakBurn?: number; maxCardsTurn?: number;
-  /** Compteurs propres aux mécaniques des personnages (succès). */
-  ach?: Record<string, number>;
-}
-
-export type Phase = 'joueur' | 'ennemi' | 'victoire' | 'defaite';
-
-export interface CombatOptions {
-  character: CharacterId;
-  deck: Card[];
-  enemies: string[];
-  seed: string;
-  hp?: number;
-  maxHp?: number;
-  /** Objets tenus (ids de data/relics.ts). */
-  relics?: string[];
-  /** PV max en plus pour le Bébé Kangourex (il grandit à chaque acte). */
-  familiarBonus?: number;
-  mega?: boolean;
-  /** Multiplie les PV des ennemis et leur donne de l'Attaque (duels des arcanes selon l'acte). */
-  enemyPower?: number;
-  /** Stade d'évolution du Pokémon joué (sinon sa forme de base). */
-  form?: Form;
-  /** Acte en cours (la Méga-Évolution de Lucario demande l'acte 2). */
-  act?: number;
-  /** Combat contre un gardien (Hurlement ne fait pas fuir, le Gel ne fait pas passer le tour). */
-  boss?: boolean;
-  /** Combat contre un Pokémon dominant. */
-  elite?: boolean;
-  /** Pokédollars au début du combat (Roulette du Flambeur). */
-  money?: number;
-  /** Skin équipé (le skin primordial ajoute le type Dragon). */
-  skin?: string;
-  /** Encens Zen : les ennemis commencent à 1 PV. */
-  oneHp?: boolean;
-  /** Duo : PV de Posipi et Négapi, et qui porte chaque objet. */
-  duoHp?: Record<DuoSide, number>;
-  /** Duo fusionné en Multipi (Pointeau ADN). */
-  duoFused?: boolean;
-  relicOwner?: Record<string, DuoSide>;
-}
-
-const TYPE_NAMES: Record<string, string> = { normal: 'Normal', feu: 'Feu', eau: 'Eau', plante: 'Plante', electrik: 'Électrik', glace: 'Glace', combat: 'Combat', poison: 'Poison', sol: 'Sol', vol: 'Vol', psy: 'Psy', insecte: 'Insecte', roche: 'Roche', spectre: 'Spectre', dragon: 'Dragon', tenebres: 'Ténèbres', acier: 'Acier', fee: 'Fée' };
-
-/** Gemmes : la première attaque de ce type à chaque tour inflige 5 dégâts de plus. */
-const GEMS: Partial<Record<PokeType, string>> = { combat: 'gemme-combat', plante: 'gemme-plante', normal: 'gemme-normal', feu: 'gemme-feu', psy: 'gemme-psy' };
-
-/** Arceus (Miroir Originel) joue tes cartes X comme si X valait 2. */
-const MIRROR_X = 2;
 const DOTS: StatusId[] = ['poison', 'brulure', 'vampigraine'];
 const DURATIONS: StatusId[] = ['paralysie', 'peur', 'attraction'];
 /** Confusion : disparaît deux tours (du porteur) après avoir été infligée. */
 const CONF_TURNS = new WeakMap<object, number>();
-
-/** Dégâts d'un coup : base + Attaque → bonus de type → table des types → Paralysie/Brûlure/Peur → arrondi. */
-export function computeDamage(base: number, attacker: Fighter, defender: Fighter, type: PokeType) {
-  let dmg = Math.max(0, base + (attacker.statuses.attaque ?? 0));
-  if (attacker.types.includes(type)) dmg *= SAME_TYPE_BONUS;
-  const mult = typeMultiplier(type, defender.types);
-  dmg *= mult;
-  if ((attacker.statuses.paralysie ?? 0) > 0 && !('character' in attacker)) dmg *= 0.75; // le joueur paralysé perd 1 PA à la place
-  if ((attacker.statuses.brulure ?? 0) > 0) dmg *= 0.75;
-  if ((defender.statuses.peur ?? 0) > 0) dmg *= 1.5;
-  if ((defender.statuses['mur-protection'] ?? 0) > 0 || (defender.statuses['mur-lumiere'] ?? 0) > 0) dmg *= 0.5; // murs (ne se cumulent pas)
-  return {
-    amount: base > 0 ? Math.max(1, Math.floor(dmg + 1e-9)) : Math.floor(dmg + 1e-9), // au moins 1 dégât
-    effectiveness: effectivenessOf(mult, hasImmunity(type, defender.types)),
-  };
-}
-
-/** Technicien : +3 aux dégâts, à la Protection, aux soins et aux statuts (et dans les effets de Brisé). */
-function technicien(effects: Effect[]): Effect[] {
-  return effects.map((e): Effect => {
-    switch (e.kind) {
-      case 'degats': case 'protection': case 'soin': return { ...e, amount: e.amount + 3 };
-      case 'statut': return { ...e, stacks: e.stacks + (e.stacks < 0 ? -3 : 3) };
-      case 'brise': return { ...e, protection: technicien(e.protection), lumiere: technicien(e.lumiere) };
-      default: return e;
-    }
-  });
-}
-
-/** Plaques d'Arceus ajoutées comme objets communs : +3 dégâts à leur type. */
-const PLATES: [string, PokeType][] = [['plaque-hydro', 'eau'], ['plaque-volt', 'electrik'], ['plaque-glace', 'glace'], ['plaque-terre', 'sol'], ['plaque-ciel', 'vol'], ['plaque-insecte', 'insecte'], ['plaque-roc', 'roche'], ['plaque-fantome', 'spectre'], ['plaque-draco', 'dragon'], ['plaque-ombre', 'tenebres'], ['plaque-pixie', 'fee']];
 
 export class Combat {
   readonly rng: Rng;
@@ -1161,7 +992,7 @@ export class Combat {
 
   /** Une action d'ennemi (Arceus peut en enchaîner plusieurs dans un tour). */
   private runMove(e: EnemyState, uid: number, mv: EnemyMove, frozen: boolean): void {
-    const m = frozen && this.boss && m0(mv).damage ? { ...mv, damage: Math.floor(mv.damage! / 2) } : mv;
+    const m = frozen && this.boss && mv.damage ? { ...mv, damage: Math.floor(mv.damage! / 2) } : mv;
     if (m.id === 'hurle-temps') this.timeRoar = true;
     this.events.push({ type: 'enemy-move', uid, name: m.name, move: m, damage: m.damage !== undefined ? Math.floor(computeDamage(m.damage + this.moveBonus(e, m), e, this.player, m.pokeType ?? 'normal').amount * this.fieldMult(m.pokeType ?? 'normal', this.has('lunettes-filtre'))) : undefined });
     if (m.meteo) this.setField(m.meteo);
@@ -2699,30 +2530,4 @@ export class Combat {
       if (this.has('restes') && this.player.hp < this.player.maxHp) this.relicFired('restes', () => this.healPlayer(3));
     }
   }
-}
-
-
-/** Tous les types (Puissance Cachée de Zarbi). */
-const ALL_TYPES = Object.keys(TYPE_LABELS) as PokeType[];
-
-/** Le Bébé Kangourex comme combattant (type Normal), pour le calcul des dégâts. */
-const BABY_FIGHTER: Fighter = { name: 'Bébé', dex: 115, types: ['normal'], hp: 1, maxHp: 1, block: 0, statuses: {} };
-
-/** Nom d'une carte sans le « + » de l'amélioration. */
-function baseName(name: string): string {
-  return name.replace(/\+$/, '');
-}
-
-function m0(m: EnemyMove): EnemyMove {
-  return m;
-}
-
-function hasAnyStatus(f: Fighter): boolean {
-  const s = f.statuses;
-  return ['poison', 'brulure', 'vampigraine', 'paralysie', 'peur', 'confusion', 'sommeil', 'ligote'].some((k) => (s[k as StatusId] ?? 0) > 0);
-}
-
-/** Crée les cartes d'un deck de départ. */
-export function makeDeck(defIds: string[]): Card[] {
-  return defIds.map((defId, i) => ({ uid: i + 1, defId, upgraded: false }));
 }

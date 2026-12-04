@@ -1,0 +1,133 @@
+// Types publics du moteur de combat (état des combattants, événements, options).
+import type { Card, CardDef, CharacterId, DuoSide, EnemyMove, Form, PowerId, StatusId, Statuses } from '../model';
+import type { Effectiveness, PokeType } from '../types';
+
+export interface Fighter {
+  name: string;
+  dex: number;
+  types: PokeType[];
+  hp: number;
+  maxHp: number;
+  block: number;
+  statuses: Statuses;
+  /** Ligoté : tours restants de chaque cumul. */
+  binds?: number[];
+}
+
+export interface PlayerState extends Fighter {
+  character: CharacterId;
+  energy: number;
+  maxEnergy: number;
+  aura: number;
+  powers: Partial<Record<PowerId, number>>;
+  /** Lire-Esprit : les cartes coûtent 0 PA ce tour. */
+  freeTurn: boolean;
+  /** PV perdus pendant le dernier tour ennemi (pour Représailles). */
+  hpLostEnemyTurn: number;
+  /** Bébé Kangourex (familier), seulement pour Kangourex. */
+  familiar?: Familiar;
+  /** Méga-évolué pour ce combat. */
+  isMega?: boolean;
+}
+
+export interface Familiar {
+  hp: number;
+  maxHp: number;
+  power: number;
+  block: number;
+  /** Méga-Kangourex : le Bébé attaque 2 fois. */
+  mega: boolean;
+}
+
+export interface EnemyState extends Fighter {
+  uid: number;
+  defId: string;
+  intent: EnemyMove;
+  /** Miroir Originel : actions jouées en plus de `intent` dans le même tour. */
+  extraIntents?: EnemyMove[];
+  history: string[];
+  shiny: boolean;
+  /** Phase du combat (gardiens à deux phases) et position dans leur ordre d'actions. */
+  phase: 1 | 2;
+  step: number;
+  /** Compteurs propres (talents de gardien). */
+  flags: Record<string, number>;
+  /** Forme affichée (Arceus : la plaque du type de sa dernière carte copiée). */
+  form?: string;
+}
+
+/** Cible d'un événement : le joueur, ou l'uid d'un ennemi. */
+export type Who = 'player' | 'bebe' | number;
+
+export type CombatEvent =
+  | { type: 'damage'; target: Who; amount: number; blocked: number; effectiveness: Effectiveness }
+  | { type: 'hp-loss'; target: Who; amount: number; source: StatusId | 'carte' }
+  | { type: 'block'; target: Who; amount: number }
+  | { type: 'heal'; target: Who; amount: number }
+  | { type: 'status'; target: Who; status: StatusId; stacks: number }
+  | { type: 'aura'; amount: number }
+  | { type: 'enemy-move'; uid: number; name: string; move?: EnemyMove; damage?: number }
+  | { type: 'player-move'; name: string }
+  /** Une carte en active une autre (Atout, Photocopie, Métronome) : on montre la carte jouée. */
+  | { type: 'show-card'; def: CardDef; label: string; failed?: boolean }
+  /** Duo : Posipi et Négapi échangent leur place (Relais ou Court-Circuit). */
+  | { type: 'duo-swap'; front: DuoSide; ko?: boolean }
+  /** Une carte rejoint une pile (Gribouille, cartes de gardien comme la Fêlure Temporelle…) : elle glisse vers sa place. */
+  | { type: 'card-added'; def: CardDef; to: 'pioche' | 'defausse' | 'main' | 'deck'; count?: number }
+  | { type: 'meteo'; id: string; name: string; ended?: boolean }
+  | { type: 'energy'; delta: number; reason: string }
+  | { type: 'break'; target: Who }
+  | { type: 'relic'; id: string }
+  | { type: 'power'; power: PowerId; amount: number }
+  | { type: 'ko'; target: Who }
+  | { type: 'chroma' };
+
+/** Repères de l'historique en plus des événements. */
+export type LogMark = { type: 'play'; name: string; target?: string } | { type: 'turn'; who: 'joueur' | 'ennemi' };
+
+/** Statistiques d'un combat (et cumulées sur la run). */
+export interface FightStats {
+  cards: Record<string, { n: number; dmg: number }>;
+  dealt: number; taken: number; blocked: number; healed: number; maxHit: number; maxHitCard: string;
+  /** Records du combat (succès). */
+  peakAura?: number; peakBlock?: number; peakPoison?: number; peakBurn?: number; maxCardsTurn?: number;
+  /** Compteurs propres aux mécaniques des personnages (succès). */
+  ach?: Record<string, number>;
+}
+
+export type Phase = 'joueur' | 'ennemi' | 'victoire' | 'defaite';
+
+export interface CombatOptions {
+  character: CharacterId;
+  deck: Card[];
+  enemies: string[];
+  seed: string;
+  hp?: number;
+  maxHp?: number;
+  /** Objets tenus (ids de data/relics.ts). */
+  relics?: string[];
+  /** PV max en plus pour le Bébé Kangourex (il grandit à chaque acte). */
+  familiarBonus?: number;
+  mega?: boolean;
+  /** Multiplie les PV des ennemis et leur donne de l'Attaque (duels des arcanes selon l'acte). */
+  enemyPower?: number;
+  /** Stade d'évolution du Pokémon joué (sinon sa forme de base). */
+  form?: Form;
+  /** Acte en cours (la Méga-Évolution de Lucario demande l'acte 2). */
+  act?: number;
+  /** Combat contre un gardien (Hurlement ne fait pas fuir, le Gel ne fait pas passer le tour). */
+  boss?: boolean;
+  /** Combat contre un Pokémon dominant. */
+  elite?: boolean;
+  /** Pokédollars au début du combat (Roulette du Flambeur). */
+  money?: number;
+  /** Skin équipé (le skin primordial ajoute le type Dragon). */
+  skin?: string;
+  /** Encens Zen : les ennemis commencent à 1 PV. */
+  oneHp?: boolean;
+  /** Duo : PV de Posipi et Négapi, et qui porte chaque objet. */
+  duoHp?: Record<DuoSide, number>;
+  /** Duo fusionné en Multipi (Pointeau ADN). */
+  duoFused?: boolean;
+  relicOwner?: Record<string, DuoSide>;
+}
