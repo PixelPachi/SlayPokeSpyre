@@ -65,6 +65,8 @@ export function setCardSkin(skin: string | undefined): void { cardSkin = skin; }
 export function frameFile(character: string): string {
   if (cardSkin === 'nectar' && (character === 'duo' || ['duo-posipi', 'duo-negapi', 'duo-both'].includes(character))) return `duo-nectar-${character === 'duo' ? 'both' : character.slice(4)}`;
   if (character === 'vip-tisserand' || (cardSkin === 'tisserand' && character === 'vipelierre')) return 'vip-tisserand';
+  // Riolu Cramoisi : cadre noir veiné de magma, orbe de lave
+  if (character === 'rio-magma' || (cardSkin === 'magma' && character === 'riolu')) return 'rio-magma';
   if (character === 'duo') return 'duo-both';
   if (character === 'chroma') return 'chroma';
   return character === 'normal' || character === 'quelorior' ? 'neutre' : character;

@@ -25,6 +25,7 @@ export interface CardRenderOptions {
 function frameKey(d: CardDef): string {
   if (d.character === 'duo') return duoKey(d);
   if (d.character === 'vipelierre' && (d.skin === 'tisserand' || d.id.includes('vip-permucoeur'))) return 'vip-tisserand';
+  if (d.character === 'riolu' && d.skin === 'magma') return 'rio-magma';
   return d.character;
 }
 
