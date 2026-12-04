@@ -6,11 +6,13 @@ import { CARD_DEFS } from '../../../data/cards';
 import { MAX_HAND } from '../constants';
 
 export const STATUS_EFFECTS: EffectHandlers = {
-  statut: (c, eff, _d, target, p) => {
+  statut: (c, eff, d, target, p) => {
+    // Carte à cible aléatoire (Braises Vives) : le statut « cible » va sur le dernier ennemi touché
+    const t = target ?? (d.target === 'aleatoire' && c.lastRandomHit && c.lastRandomHit.hp > 0 ? c.lastRandomHit : undefined);
     const list: [Fighter, Who][] =
       eff.on === 'soi' ? [[p, 'player']]
       : eff.on === 'tous' ? c.aliveEnemies().map((e) => [e, e.uid] as [Fighter, Who])
-      : target ? [[target, target.uid]] : [];
+      : t ? [[t, t.uid]] : [];
     for (const [f, who] of list) {
       if (eff.si && (f.statuses[eff.si] ?? 0) <= 0) continue;
       let n = eff.stacks;

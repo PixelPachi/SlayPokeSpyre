@@ -6,6 +6,7 @@ export function decayElan(c: Combat): void {
   if ((c.player.statuses.elan ?? 0) > 0) {
     c.elanBlock = c.player.statuses.elan!;
     const half = c.player.powers['elan-persistant'] ? c.player.statuses.elan! : Math.floor(c.player.statuses.elan! / 2);
-    c.addStatus(c.player, 'player', 'elan', half - c.player.statuses.elan!);
+    // Vitesse Éternelle : rien ne change, donc pas d'événement « Élan 0 » affiché
+    if (half !== c.player.statuses.elan) c.addStatus(c.player, 'player', 'elan', half - c.player.statuses.elan!);
   }
 }

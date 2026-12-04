@@ -26,6 +26,7 @@ export const ATTACK_EFFECTS: EffectHandlers = {
         b += c.babyBonus(eff);
         if (eff.recul && t.block > 0) recoil = true;
         dealt += c.strike(t, b + bonus, d);
+        if (d.target === 'aleatoire') c.lastRandomHit = t;
         if (eff.peurChance && t.hp > 0 && c.rng.next() < eff.peurChance) c.addStatus(t, t.uid, 'peur', 1);
       }
     }

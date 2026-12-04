@@ -160,6 +160,8 @@ export class Combat {
   fled = false;
   /** Ball'Ombre : dégâts gagnés par nom de carte pour ce combat. @internal */
   cumul: Record<string, number> = {};
+  /** Dernier ennemi touché par une carte à cible aléatoire (Braises Vives : ses statuts « cible » vont sur lui). @internal */
+  lastRandomHit: EnemyState | null = null;
   /** Mitra-Poing : carte et cible de la frappe concentrée. @internal */
   focus: { d: CardDef; uid: number } | null = null;
 

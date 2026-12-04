@@ -132,6 +132,7 @@ export function playCard(self: Combat, cardUid: number, targetUid?: number): boo
   if (d.cost === 0 && self.has('herbe-mental') && self.mentalTurn !== self.turn) { self.mentalTurn = self.turn; self.relicFired('herbe-mental', () => { self.player.energy += 1; }); }
   self.hand.splice(idx, 1);
   self.playingCard = card;
+  self.lastRandomHit = null;
   const affute = d.category === 'attaque' ? self.player.statuses.affutage ?? 0 : 0; // Charge consommée par cette attaque
   // Relais : la carte de celui en retrait le fait passer en première ligne
   self.duoRelayed = false;
