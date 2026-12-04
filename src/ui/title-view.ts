@@ -1,3 +1,4 @@
+import { SIGNATURE_CARDS } from '../data/events-celebi';
 import { soundIcon } from '../audio/audio';
 // Écran titre et Glossaire (objets tenus, baies, Pokémon croisés et leur version chromatique).
 import type { SaveData } from '../core/save';
@@ -239,7 +240,12 @@ function cardsHtml(save: SaveData, who: CharacterId | 'neutres' | 'ennemis', ski
     <div class="deck-grid gl-cards">${cards.map((d) => {
       const need = levelOf.get(d.id) ?? 0;
       const locked = need > lvl;
-      return `<div class="collect ${locked ? 'locked' : ''}">${fc(d)}${locked ? `<span class="lock">Niveau ${need}</span>` : d.special ? '<span class="tag celebi-tag">Bénédiction de Célébi</span>' : need === 0 ? '<span class="tag">Départ</span>' : ''}</div>`;
+      // Étiquettes : « Départ » seulement pour le deck de départ, « Bénédiction de Célébi » seulement pour la carte signature
+      const tag = locked ? `<span class="lock">Niveau ${need}</span>`
+        : SIGNATURE_CARDS[c] === d.id ? '<span class="tag celebi-tag">Bénédiction de Célébi</span>'
+        : d.id === 'mun-mue-innee' ? '<span class="tag celebi-tag">Photo Encadrée</span>'
+        : d.rarity === 'depart' || CHARACTERS[c].starterDeck.includes(d.id) ? '<span class="tag">Départ</span>' : '';
+      return `<div class="collect ${locked ? 'locked' : ''}">${fc(d)}${tag}</div>`;
     }).join('')}</div>`;
 }
 

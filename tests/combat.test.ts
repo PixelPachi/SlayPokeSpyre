@@ -415,6 +415,15 @@ describe('cartes de tous les personnages', async () => {
     }
   });
 
+  it('Munja : toutes ses cartes de récompense sont débloquables (et pas comptées comme cartes de départ)', () => {
+    const pool = rewardPool('munja');
+    const unlockIds = Object.values(UNLOCKS.munja!).flat();
+    expect(pool.length).toBe(92);
+    expect(new Set(unlockIds).size).toBe(unlockIds.length);
+    for (const c of pool) expect(unlockIds, c.id).toContain(c.id);
+    for (const id of unlockIds) expect(pool.map((c) => c.id), id).toContain(id);
+  });
+
   it('les decks de départ font 10 cartes qui existent', () => {
     for (const ch of chars) {
       expect(CHARACTERS[ch].starterDeck, ch).toHaveLength(10);
