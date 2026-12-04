@@ -2,7 +2,7 @@
 import type { Combat } from './engine';
 import type { Fighter, Who, EnemyState, CombatEvent } from './types';
 import type { Effectiveness } from '../types';
-import { absorbWithAbri, absorbWithClone, tenaceCap } from './statuses/shields';
+import { absorbWithAbri, absorbWithClone, absorbWithMue, mysticGuard, tenaceCap } from './statuses/shields';
 import { breakConcentration } from './statuses/concentration';
 import { wakeOnHit } from './statuses/skip-turn';
 import type { StatusId, CardDef } from '../model';
@@ -28,17 +28,23 @@ export function dealDamage(c: Combat, f: Fighter, who: Who, amount: number, effe
 /** Perte de PV qui ignore la Protection (statuts, cartes à contrecoup). */
 export function loseHp(c: Combat, f: Fighter, who: Who, amount: number, source: StatusId | 'carte'): void {
   if (amount <= 0) return;
+  if (mysticGuard(c, who)) return; // Garde Mystik (Munja) : seules les attaques le blessent
   c.events.push({ type: 'hp-loss', target: who, amount, source });
   c.applyHpLoss(f, who, amount);
 }
 
 export function applyHpLoss(c: Combat, f: Fighter, who: Who, amount: number): void {
   let amt = amount;
-  // Ceinture Force : une fois par combat, survit à un coup fatal avec 1 PV
-  if (who === 'player' && amt >= f.hp && f.hp > 1 && c.has('ceinture-force') && !c.used.has('ceinture-force')) {
-    c.used.add('ceinture-force');
+  if (amt > 0 && absorbWithMue(c, f, who)) return; // Mue : la perte de PV est annulée
+  // Faux-Chage : ne peut pas mettre la cible K.O.
+  if (c.nonLethal && typeof who === 'number') amt = Math.min(amt, Math.max(0, f.hp - 1));
+  // Ceinture Force : survit à un coup fatal avec 1 PV, puis l'objet est perdu
+  if (who === 'player' && amt >= f.hp && c.has('ceinture-force')) {
     c.relicFired('ceinture-force');
-    amt = f.hp - 1;
+    c.relics.delete('ceinture-force');
+    c.consumedRelics.push('ceinture-force');
+    c.events.push({ type: 'player-move', name: 'Ceinture Force ! Elle se déchire…' });
+    amt = Math.max(0, f.hp - 1);
   }
   amt = tenaceCap(f, who, amt); // Tenace
   const lost = Math.min(f.hp, amt);

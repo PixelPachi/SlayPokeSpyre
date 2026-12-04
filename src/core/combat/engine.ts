@@ -162,6 +162,8 @@ export class Combat {
   cumul: Record<string, number> = {};
   /** Dernier ennemi touché par une carte à cible aléatoire (Braises Vives : ses statuts « cible » vont sur lui). @internal */
   lastRandomHit: EnemyState | null = null;
+  /** Faux-Chage en cours : les coups ne peuvent pas mettre la cible K.O. @internal */
+  nonLethal = false;
   /** Mitra-Poing : carte et cible de la frappe concentrée. @internal */
   focus: { d: CardDef; uid: number } | null = null;
 

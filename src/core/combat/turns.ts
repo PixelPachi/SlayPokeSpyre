@@ -1,7 +1,7 @@
 // Déroulement des tours : début et fin du tour du joueur, fin du tour ennemi, trames du Tisserand.
 import type { Combat } from './engine';
 import { CHARACTERS } from '../../data/characters';
-import { expireTenace } from './statuses/shields';
+import { expireTenace, mysticGuard } from './statuses/shields';
 import { releaseFocus } from './statuses/concentration';
 import { paralysisEnergy } from './statuses/durations';
 import { playerTurnSkips, playerSleepTick } from './statuses/skip-turn';
@@ -87,6 +87,7 @@ export function startPlayerTurn(self: Combat): void {
   if (pw.eveil && self.player.familiar) self.player.familiar.power += pw.eveil;
   if (pw.croissance) self.invoke(pw.croissance);
   if (pw.turbo) self.addStatus(self.player, 'player', 'elan', pw.turbo);
+  if (pw['eclosion-fantome']) self.addStatus(self.player, 'player', 'mue', pw['eclosion-fantome']); // Éclosion Fantôme (Munja)
   if (pw.braises) for (const e of self.aliveEnemies()) self.addStatus(e, e.uid, 'brulure', pw.braises);
   // Talents légendaires de skin
   if (pw['coeur-magma']) { self.gainAura(2 * pw['coeur-magma']); for (const e of self.aliveEnemies()) self.addStatus(e, e.uid, 'brulure', 2 * pw['coeur-magma']); }
@@ -154,7 +155,7 @@ export function endPlayerTurn(self: Combat): void {
   }
   self.hand = self.hand.filter((c) => self.def(c).keywords?.includes('conservee'));
   // Vœu Brisé (malédiction) : 2 PV perdus par carte restée en main
-  for (const c of self.hand) if (c.defId === 'voeu-brise' && self.player.hp > 0) {
+  for (const c of self.hand) if (c.defId === 'voeu-brise' && self.player.hp > 0 && !mysticGuard(self, 'player')) {
     self.events.push({ type: 'hp-loss', target: 'player', amount: Math.min(2, self.player.hp), source: 'carte' });
     self.applyHpLoss(self.player, 'player', 2);
   }

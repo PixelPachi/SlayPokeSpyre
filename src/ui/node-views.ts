@@ -161,7 +161,9 @@ export function renderCentre(root: HTMLElement, run: Run, done: Done): void {
     <h1 class="node-title">Centre Pokémon</h1>
     <p class="node-sub">« Bonjour ! Bienvenue au Centre Pokémon de la Tour du Temps. »</p>
     <div class="choice-row centre-row">
-      <button class="choice centre-act heal" ${run.relics.includes('cendre-sacree') ? 'disabled' : ''}><img src="${asset('ui/centre/soin.webp')}" alt=""><b>Se soigner</b><span>${run.relics.includes('cendre-sacree') ? 'Impossible : la Cendre Sacrée t’en empêche' : `Récupère ${Math.min(heal, run.maxHp - run.hp)} PV (30 % des PV max)`}</span></button>
+      ${run.character === 'munja'
+        ? `<button class="choice centre-act meditate" ${run.relics.includes('ceinture-force') ? 'disabled' : ''}><img src="${asset('sprites/items/focus-sash.png')}" alt=""><b>Méditation de Munja</b><span>${run.relics.includes('ceinture-force') ? 'Tu tiens déjà une Ceinture Force' : 'Ajoute une Ceinture Force à tes objets tenus'}</span></button>`
+        : `<button class="choice centre-act heal" ${run.relics.includes('cendre-sacree') ? 'disabled' : ''}><img src="${asset('ui/centre/soin.webp')}" alt=""><b>Se soigner</b><span>${run.relics.includes('cendre-sacree') ? 'Impossible : la Cendre Sacrée t’en empêche' : `Récupère ${Math.min(heal, run.maxHp - run.hp)} PV (30 % des PV max)`}</span></button>`}
       <button class="choice centre-act upgrade" ${upgradable.length ? '' : 'disabled'}><img src="${asset('ui/centre/entrainement.webp')}" alt=""><b>S'entraîner</b><span>Améliore une carte de ton deck</span></button>
       ${run.relics.includes('noeud-destin') ? `<button class="choice centre-act weave"><img src="${asset('ui/centre/tissage.webp')}" alt=""><b>Tisser une carte</b><span>Nœud Destin : crée une carte en choisissant deux effets</span></button>` : ''}
       ${run.relics.includes('pointeau-adn') && run.duoHp ? `<button class="choice centre-act fuse"><img src="${asset('ui/centre/fusion.webp')}" onerror="this.src='${asset('sprites/items/dna-splicers.png')}'" alt=""><b>Fusionner</b><span>Pointeau ADN : Posipi et Négapi deviennent Multipi pour le reste de la run</span></button>` : ''}
@@ -253,8 +255,13 @@ export function renderCentre(root: HTMLElement, run: Run, done: Done): void {
     layer.querySelector('button')!.addEventListener('click', () => done());
   });
   bindDeck(root, run);
-  root.querySelector('.heal')!.addEventListener('click', () => {
+  root.querySelector('.heal')?.addEventListener('click', () => {
     run.heal(heal);
+    done();
+  });
+  // Munja ne peut pas être soigné : à la place, la Méditation lui donne une Ceinture Force
+  root.querySelector('.meditate')?.addEventListener('click', () => {
+    run.addRelic('ceinture-force');
     done();
   });
   root.querySelector('.upgrade')!.addEventListener('click', () =>
@@ -910,7 +917,9 @@ export function nameCreatedCard(box: HTMLElement, run: Run, uid: number, done: (
 
 /** Choix d'événement possible ? Quelorior ne peut pas gagner ni transformer de cartes (seulement en dupliquer). */
 function choiceOk(c: { available?: (r: Run) => boolean; detail: string }, run: Run): boolean {
-  if (!(c.available?.(run) ?? true)) return false;
+  // Munja : les pertes de PV des événements ne lui coûtent rien, donc les conditions de PV ne le bloquent pas
+  const asked = run.character === 'munja' ? new Proxy(run, { get: (t, k) => (k === 'hp' ? Infinity : Reflect.get(t, k, t)) }) : run;
+  if (!(c.available?.(asked) ?? true)) return false;
   // (sauf carte signature — Célébi, Pokémon des lacs — et récompenses mixtes avec un objet tenu ou des ₽ : il garde l'objet et les ₽)
   if (run.noCardGain && !/dupli|duel|combat contre|signature|objet|₽/i.test(c.detail) && /(gagne|ajoute)[^.·]*carte|carte rare|transforme|deviennent des cartes|au hasard : ₽, objet, carte/i.test(c.detail)) return false;
   return true;

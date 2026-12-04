@@ -1,7 +1,7 @@
 // Modèle de données du jeu (section 10 du GDD).
 import type { PokeType } from './types';
 
-export type CharacterId = 'riolu' | 'vipelierre' | 'kangourex' | 'caninos' | 'mew' | 'quelorior' | 'duo' | 'mime';
+export type CharacterId = 'riolu' | 'vipelierre' | 'kangourex' | 'caninos' | 'mew' | 'quelorior' | 'duo' | 'mime' | 'munja';
 /** Duo Posipi & Négapi : côté d'une carte (aucun = carte Duo bicolore). */
 export type DuoSide = 'posipi' | 'negapi';
 
@@ -29,7 +29,8 @@ export type StatusId =
   | 'epine' // inflige X dégâts à l'ennemi qui l'attaque (chaque coup), dure tout le combat
   | 'attraction' // sous le charme : 1 chance sur 3 de rater son action
   | 'clone' // Clonage : Protection persistante, ne disparaît que si elle est cassée
-  | 'elan'; // Caninos : +1 dégât par point à toutes ses attaques, divisé par deux à la fin du tour
+  | 'elan' // Caninos : +1 dégât par point à toutes ses attaques, divisé par deux à la fin du tour
+  | 'mue'; // Munja : empêche la prochaine perte de PV (un cumul par coup), ne disparaît que consommée
 
 export type Statuses = Partial<Record<StatusId, number>>;
 
@@ -49,6 +50,7 @@ export type PowerId =
   | 'voile-aurore' | 'aqua-anneau' | 'piege-de-roc' | 'pics-toxik' | 'lumi-queue' | 'aiguisage' // talents neutres
   | 'feu-enfer' // Caninos
   | 'pantomime' | 'zone-magique' // M. Mime
+  | 'eclosion-fantome' // Munja : une Mue au début de chaque tour
   | 'cristal-adamant' | 'coeur-du-temps' // skins Primordial
   | 'souvenir' | 'telekinesie'; // Mew
 
@@ -71,6 +73,7 @@ export type Effect =
       cumul?: number; // chaque utilisation donne +cumul dégâts à toutes les cartes du même nom (pour le combat)
       peurChance?: number; // chance d'appliquer 1 Peur à chaque cible touchée
       parCoup?: { status: StatusId; stacks: number }; // statut appliqué à l'ennemi touché, à chaque coup (Braises Vives)
+      nonLetal?: boolean; // Faux-Chage : ne peut pas mettre la cible K.O. (elle garde au moins 1 PV)
       recul?: number; // le lanceur perd ce nombre de PV si la cible avait de la Protection
       siBebe?: number; // + ces dégâts si le Bébé Kangourex est debout
       parBebe?: number; // + Puissance du Bébé × ce nombre
@@ -112,6 +115,7 @@ export type Effect =
   | { kind: 'etincelle'; amount: number } // gagne des Étincelles (skin chromatique)
   | { kind: 'chroma-main'; count: number; siChroma?: boolean } // des cartes au hasard de la main deviennent chromatiques
   | { kind: 'brise'; protection: Effect[]; lumiere: Effect[] } // Brisé : brise le mur le plus usé, effet selon le mur
+  | { kind: 'copie-protection' } // Dépit (Munja) : gagne la Protection annoncée par l'intention de l'ennemi ciblé
   | { kind: 'mur'; mur: 'mur-protection' | 'mur-lumiere' } // active un mur pendant 5 tours (7 avec Lumargile)
   | { kind: 'ameliore-main' } // les cartes en main sont améliorées pour ce combat
   | { kind: 'purge' } // le lanceur perd tous ses statuts négatifs

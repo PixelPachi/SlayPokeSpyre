@@ -13,7 +13,7 @@ export const TYPE_COLORS: Record<PokeType, string> = {
 
 /** Code couleur des cartes de chaque personnage (les cartes communes restent grises). */
 export const CHARACTER_COLORS: Record<string, string> = {
-  riolu: '#3a7bd5', vipelierre: '#3f9f45', kangourex: '#8b6343', caninos: '#d6402b', mew: '#e57bb8', quelorior: '#d9c08a', duo: '#e8c33a', mime: '#f08fb8', normal: '#8f8f8f',
+  riolu: '#3a7bd5', vipelierre: '#3f9f45', kangourex: '#8b6343', caninos: '#d6402b', mew: '#e57bb8', quelorior: '#d9c08a', duo: '#e8c33a', mime: '#f08fb8', munja: '#b8965a', normal: '#8f8f8f',
 };
 
 export const STATUS_INFO: Record<StatusId, { label: string; color: string; text: (n: number) => string }> = {
@@ -40,6 +40,7 @@ export const STATUS_INFO: Record<StatusId, { label: string; color: string; text:
   'mur-lumiere': { label: 'Mur Lumière', color: '#ffe98a', text: (n) => `Mur Lumière : les dégâts que tu subis sont divisés par deux. Encore ${n} tour${n > 1 ? 's' : ''}.` },
   affutage: { label: 'Charge', color: '#9d7bff', text: (n) => `Ta prochaine attaque inflige <b>${n}</b> dégâts de plus à chaque coup.` },
   etincelle: { label: 'Étincelles', color: '#ffe066', text: (n) => `${n}/5 — à 5 Étincelles, ta prochaine carte devient <b>chromatique</b> : ses dégâts, sa Protection, sa pioche, ses soins et ses statuts sont doublés.` },
+  mue: { label: 'Mue', color: '#d9c38c', text: (n) => `Annule la prochaine perte de PV (un cumul par coup qui passe la Protection). ${n} cumul${n > 1 ? 's' : ''}, ne disparaît que consommé.` },
   elan: { label: 'Élan', color: '#ffb84d', text: (n) => `Au début de ton prochain tour, gagne ${n} Protection. L’Élan est ensuite divisé par deux à la fin de ton tour.` },
 };
 
@@ -79,6 +80,7 @@ export const POWER_INFO: Record<PowerId, { label: string; text: (n: number) => s
   'coeur-du-temps': { label: 'Cœur du Temps', text: (n) => `Tous les 3 tours, gagne ${n} PA au début de ton tour.` },
   pantomime: { label: 'Pantomime', text: (n) => `Quand un de tes murs est brisé, gagne ${n} PA et pioche ${n} carte${n > 1 ? 's' : ''}.` },
   'zone-magique': { label: 'Zone Magique', text: () => 'Tes murs (Protection, Mur Lumière) ne s’usent plus.' },
+  'eclosion-fantome': { label: 'Éclosion Fantôme', text: (n) => `Au début de chaque tour, gagne ${n} Mue.` },
   'feu-enfer': { label: 'Feu d’Enfer', text: (n) => `Tes Détonations infligent +${n} dégât${n > 1 ? 's' : ''} par Brûlure consommée, puis rallument ${2 * n} Brûlure sur la cible.` },
   'eclat-eternel': { label: 'Éclat Éternel', text: (n) => `Au début de chaque tour, ${n > 1 ? `${n} cartes au hasard de ta main deviennent` : 'une carte au hasard de ta main devient'} <b>chromatique${n > 1 ? 's' : ''}</b>.` },
   'savoir-crehelf': { label: 'Savoir de Créhelf', text: (n) => `Au début de chaque tour, ajoute à ta main ${n > 1 ? `${n} talents` : 'un talent'} de ton Pokémon au hasard, qui coûte 0 PA.` },
@@ -132,6 +134,7 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
         if (e.cumul) parts.push(`+${e.cumul} dégâts à chaque utilisation.`);
         if (e.parCopie) parts.push(`+${e.parCopie} par exemplaire de <b>${d.name.replace(/\+$/, '')}</b> dans ton deck.`);
         if (e.peurChance) parts.push(`${Math.round(e.peurChance * 100)} % : 1 Peur.`);
+        if (e.nonLetal) parts.push('Ne peut pas mettre la cible K.O. (elle garde au moins 1 PV).');
         if (e.parCoup) parts.push(`Chaque coup applique ${e.parCoup.stacks} ${STATUS_INFO[e.parCoup.status].label} à l’ennemi touché.`);
         if (e.recul) parts.push(`Perd <b class="down">${e.recul}</b> PV si la cible avait de la Protection.`);
         if (e.facade) parts.push('Double si tu as un statut néfaste ou une baisse d’Attaque ou de Défense.');
@@ -167,6 +170,7 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
       case 'soin': parts.push(`Récupère <b>${e.amount}</b> PV.`); break;
       case 'copie': parts.push('Rejoue la dernière carte jouée.'); break;
       case 'protection-cible': parts.push('Gagne autant de Protection que la cible en a.'); break;
+      case 'copie-protection': parts.push('Gagne la Protection que l’intention de la cible annonce (rien si elle attaque).'); break;
       case 'soin-cible': parts.push(`La cible récupère aussi <b>${e.amount}</b> PV.`); break;
       case 'double-jeu': parts.push(e.amount > 1 ? `Tes <b>${e.amount}</b> prochaines cartes sont jouées 2 fois.` : 'Ta prochaine carte est jouée 2 fois.'); break;
       case 'fuite': parts.push('Les ennemis fuient : fin du combat <b class="down">sans récompense</b>. Pas contre un gardien.'); break;

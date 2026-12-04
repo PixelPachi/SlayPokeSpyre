@@ -36,3 +36,18 @@ export function expireTenace(c: Combat): void {
     c.events.push({ type: 'status', target: 'player', status: 'tenace', stacks: -1 });
   }
 }
+
+/** Mue (Munja) : annule la prochaine perte de PV et perd un cumul (un par coup qui passe la Protection). */
+export function absorbWithMue(c: Combat, f: Fighter, who: Who): boolean {
+  if ((f.statuses.mue ?? 0) <= 0) return false;
+  f.statuses.mue! -= 1;
+  if (!f.statuses.mue) delete f.statuses.mue;
+  c.events.push({ type: 'status', target: who, status: 'mue', stacks: -1 });
+  c.events.push(who === 'player' ? { type: 'player-move', name: 'Mue !' } : { type: 'enemy-move', uid: who as number, name: 'Mue !' });
+  return true;
+}
+
+/** Garde Mystik (Munja) : rien d'autre qu'une attaque ne peut lui faire perdre des PV. */
+export function mysticGuard(c: Combat, who: Who): boolean {
+  return who === 'player' && c.player.character === 'munja';
+}

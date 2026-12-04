@@ -46,7 +46,7 @@ export interface AchievementDef {
   check: (c: AchievementCtx) => boolean;
 }
 
-const ALL_CHARS: CharacterId[] = ['riolu', 'vipelierre', 'kangourex', 'caninos', 'mew', 'quelorior', 'duo', 'mime'];
+const ALL_CHARS: CharacterId[] = ['riolu', 'vipelierre', 'kangourex', 'caninos', 'mew', 'quelorior', 'duo', 'mime', 'munja'];
 const won = (c: AchievementCtx) => !!c.runEnd?.victory && !!c.run;
 /** Compteur `k` du dernier combat, si on jouait `ch` (0 sinon). */
 const n = (c: AchievementCtx, ch: CharacterId, k: string) => (c.fight?.char === ch ? c.fight.c?.[k] ?? 0 : 0);
@@ -74,7 +74,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   { id: 'minimaliste', name: 'Minimaliste', icon: '🃏', hard: true, text: 'Apaiser Dialga Primal avec un deck de 12 cartes ou moins.', check: (c) => won(c) && c.run!.deck.length <= 12 },
   { id: 'ascete', name: 'Ascète', icon: '🧘', hard: true, text: 'Apaiser Dialga Primal avec seulement ton objet de départ.', check: (c) => won(c) && c.run!.relics.filter((r) => r !== 'rouage-temps' && r !== 'rouage-espace').length <= 1 },
   { id: 'equipe-complete', name: 'Équipe au complet', icon: '🎒', text: 'Débloquer tous les Pokémon jouables.', check: (c) => ALL_CHARS.every((ch) => c.save.characters?.includes(ch)) },
-  { id: 'dresseur-accompli', name: 'Dresseur accompli', icon: '🏆', hard: true, text: 'Apaiser Dialga Primal avec chacun des 8 Pokémon.', check: (c) => ALL_CHARS.every((ch) => beatenBosses(c.save, ch).includes('dialga-primal')) },
+  { id: 'dresseur-accompli', name: 'Dresseur accompli', icon: '🏆', hard: true, text: 'Apaiser Dialga Primal avec chacun des 9 Pokémon.', check: (c) => ALL_CHARS.every((ch) => beatenBosses(c.save, ch).includes('dialga-primal')) },
   // ——— Riolu ———
   { id: 'riolu-aura', name: 'Disciple de l’Aura', icon: '🔵', char: 'riolu', text: 'Avoir 50 Aura en même temps avec Riolu.', check: (c) => as(c, 'riolu') && (c.fight!.peakAura ?? 0) >= 50 },
   { id: 'riolu-mega', name: 'Gardien de l’Aura', icon: '💠', char: 'riolu', hard: true, text: 'Vaincre un gardien avec Riolu Méga-évolué en ayant eu 100 Aura.', check: (c) => as(c, 'riolu') && !!c.fight!.won && c.fight!.boss && !!c.fight!.mega && c.fight!.peakAura >= 100 },

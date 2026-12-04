@@ -17,7 +17,9 @@ import { asset, esc } from './util';
 const ICON_FILES = import.meta.glob<string>('../assets/ui/icones/*.png', { eager: true, query: '?url', import: 'default' });
 const ICONS: Partial<Record<string, string>> = Object.fromEntries(Object.entries(ICON_FILES).map(([p, u]) => [p.split('/').pop()!.replace('.png', ''), u]));
 
-const ORDER: CharacterId[] = ['riolu', 'vipelierre', 'kangourex', 'caninos', 'mew', 'quelorior', 'duo', 'mime'];
+const ORDER: CharacterId[] = ['riolu', 'vipelierre', 'kangourex', 'caninos', 'mew', 'quelorior', 'duo', 'mime', 'munja'];
+/** Carré de sélection sur deux lignes : la nouvelle ligne (Munja) au-dessus de la première. */
+const ROSTER_ROWS: CharacterId[][] = [['munja'], ORDER.filter((id) => id !== 'munja')];
 const ILLUSTRATIONS: Partial<Record<CharacterId, string>> = {
   riolu: 'illustrations/riolu.webp',
   vipelierre: 'illustrations/vipelierre.webp',
@@ -27,6 +29,7 @@ const ILLUSTRATIONS: Partial<Record<CharacterId, string>> = {
   quelorior: 'illustrations/quelorior.webp',
   duo: 'illustrations/duo.webp',
   mime: 'illustrations/mime.webp',
+  munja: 'illustrations/munja.webp',
 };
 const UNLOCK_TEXT: Record<CharacterId, string> = {
   riolu: '',
@@ -37,6 +40,7 @@ const UNLOCK_TEXT: Record<CharacterId, string> = {
   quelorior: '???',
   duo: 'Gagner la Tour du Temps (apaiser Dialga Primal) avec Riolu, Vipélierre et Caninos',
   mime: 'Poser un Mur Protection de 7 tours et un Mur Lumière de 7 tours',
+  munja: '',
 };
 
 export function renderSelect(root: HTMLElement, save: SaveData, onStart: (c: CharacterId) => void, onBack?: () => void): void {
@@ -80,12 +84,12 @@ export function renderSelect(root: HTMLElement, save: SaveData, onStart: (c: Cha
             </div>`}
         </div>
         <div class="select-roster">
-          ${ORDER.map((id) => {
+          ${ROSTER_ROWS.map((row) => `<div class="roster-row">${row.map((id) => {
             const lockedId = !UNLOCKED.includes(id);
             return `<button class="roster ${id === current ? 'on' : ''} ${lockedId ? 'locked' : ''}" data-id="${id}" data-tip="${lockedId ? 'Verrouillé' : esc(CHARACTERS[id].name)}">
               <img class="${ICONS[id] ? 'icon' : ''}" src="${ICONS[id] ?? asset(`sprites/pokemon/artwork/${CHARACTERS[id].dex[0]}.png`)}" alt="">
             </button>`;
-          }).join('')}
+          }).join('')}</div>`).join('')}
         </div>
       </div>`;
   };

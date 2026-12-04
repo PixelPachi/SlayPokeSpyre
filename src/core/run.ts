@@ -101,11 +101,23 @@ export function generateMap(rng: Rng, ROWS = MAP_ROWS): MapNode[][] {
   return rows;
 }
 
+/** Carte à recul : elle fait perdre des PV à son lanceur (Damoclès, Fracass'Tête, Bélier, Bœuf Fonceur…). */
+export function hasRecoil(c: CardDef): boolean {
+  const all = [...c.effects, ...(c.upgrade?.effects ?? [])];
+  return all.some((e) => e.kind === 'perte-pv' || e.kind === 'auto-degats' || (e.kind === 'degats' && !!e.recul));
+}
+
 export class Run {
   readonly rng: Rng;
   readonly character: CharacterId;
-  hp: number;
-  maxHp: number;
+  private _hp = 0;
+  private _maxHp = 1;
+  /** PV max (Munja : toujours 1, rien ne peut les augmenter ni les baisser). */
+  get maxHp(): number { return this._maxHp; }
+  set maxHp(v: number) { this._maxHp = this.character === 'munja' ? 1 : v; }
+  /** PV actuels (Munja : 1 ; hors combat, ce qui lui ferait perdre des PV ne lui en coûte pas). */
+  get hp(): number { return this._hp; }
+  set hp(v: number) { this._hp = this.character === 'munja' ? 1 : v; }
   money = 99;
   deck: Card[] = [];
   map: MapNode[][];
@@ -564,6 +576,8 @@ export class Run {
     // Duo : les cartes de Multipi n'arrivent qu'après la fusion
     // Cartes de skin : seulement avec le skin porté
     pool = pool.filter((c) => (!c.skin || c.skin === this.skin) && !(c as { special?: boolean }).special);
+    // Munja : aucune carte à recul (perte de PV pour soi), Garde Mystik les rendrait gratuites
+    if (this.character === 'munja') pool = pool.filter((c) => !hasRecoil(c as unknown as CardDef));
     if (this.character === 'duo') return pool.filter((c) => !c.duoFusion || this.duoFused);
     return this.character === 'quelorior' ? pool.filter((c) => c.category !== 'attaque') : pool;
   }

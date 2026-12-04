@@ -52,6 +52,11 @@ export const CHARACTERS: Record<CharacterId, CharacterDef> = {
     starterRelic: 'gants-blancs',
     starterDeck: ['mime-torgnoles', 'mime-torgnoles', 'mime-torgnoles', 'mime-torgnoles', 'abri', 'abri', 'abri', 'abri', 'mime-protection', 'mime-mur-lumiere'],
   },
+  munja: {
+    id: 'munja', name: 'Munja', dex: [292], types: ['insecte', 'spectre'], maxHp: 1,
+    talent: { name: 'Garde Mystik', text: 'Il ne peut subir de dégâts que des attaques : rien ne l’atteint par les talents, la météo, les statuts ou les malédictions. Ses PV max restent à 1 quoi qu’il arrive.' },
+    starterDeck: ['mun-griffe', 'mun-griffe', 'mun-griffe', 'mun-mue', 'mun-mue', 'mun-mue', 'mun-faux-chage', 'mun-faux-chage', 'mun-depit', 'mun-depit'],
+  },
   duo: {
     id: 'duo', name: 'Posipi & Négapi', dex: [311, 312], types: ['electrik'], maxHp: 80,
     talent: { name: 'Plus & Moins', text: 'Deux combattants de 40 PV (+3 PV max chacun à chaque acte) : celui en première ligne encaisse les coups. Jouer une carte de celui en retrait le fait passer devant (Relais). Posipi : +2 dégâts à la prochaine carte Négapi. Négapi : +2 Protection et −1 PA à la prochaine carte Posipi à 2 PA ou plus. Alterner Posipi → Négapi → Posipi → Négapi dans un tour crée une Décharge Synchro.' },

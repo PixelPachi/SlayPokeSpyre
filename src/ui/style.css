@@ -108,7 +108,8 @@ img.sprite, .roster img { image-rendering: pixelated; }
 .sheet-locked { font-family: var(--font-title); font-size: 26px; color: #aaa; }
 .sheet-locked small { font-family: var(--font); font-size: 16px; }
 .select-sheet .start { margin-top: 14px; width: 100%; }
-.select-roster { position: absolute; right: 36px; bottom: 40px; display: flex; gap: 12px; }
+.select-roster { position: absolute; right: 36px; bottom: 40px; display: flex; flex-direction: column; align-items: flex-end; gap: 12px; }
+.roster-row { display: flex; gap: 12px; }
 .roster {
   width: 84px; height: 84px; border-radius: 16px; cursor: pointer;
   background: var(--panel); border: 3px solid rgba(255, 255, 255, 0.2); padding: 6px;

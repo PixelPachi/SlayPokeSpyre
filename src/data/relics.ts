@@ -317,7 +317,7 @@ const RELICS: RelicDef[] = [
   { id: 'ceinture-pro', name: 'Ceinture Pro', sprite: 'expert-belt', rarity: 'peu-commun', owner: 'commun',
     text: 'Tes attaques super efficaces infligent 25 % de dégâts en plus.' },
   { id: 'ceinture-force', name: 'Ceinture Force', sprite: 'focus-sash', rarity: 'rare', owner: 'commun',
-    text: 'Une fois par combat, survit à un coup fatal avec 1 PV.' },
+    text: 'Survit à un coup fatal avec 1 PV, puis la Ceinture Force est perdue.' },
   { id: 'orbe-vie', name: 'Orbe Vie', sprite: 'life-orb', rarity: 'rare', owner: 'commun',
     text: 'Tes attaques infligent 30 % de dégâts en plus, mais chaque attaque jouée te coûte 1 PV.' },
   { id: 'bandeau-choix', name: 'Bandeau Choix', sprite: 'choice-band', rarity: 'rare', owner: 'commun',

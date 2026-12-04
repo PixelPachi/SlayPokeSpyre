@@ -25,7 +25,9 @@ export const ATTACK_EFFECTS: EffectHandlers = {
         if (eff.parStatut) b += (t.statuses[eff.parStatut] ?? 0) * (eff.parStatutX ?? 1);
         b += c.babyBonus(eff);
         if (eff.recul && t.block > 0) recoil = true;
+        c.nonLethal = !!eff.nonLetal;
         dealt += c.strike(t, b + bonus, d);
+        c.nonLethal = false;
         if (d.target === 'aleatoire') c.lastRandomHit = t;
         if (eff.peurChance && t.hp > 0 && c.rng.next() < eff.peurChance) c.addStatus(t, t.uid, 'peur', 1);
         // Statut à chaque coup sur l'ennemi touché (passe par l'effet « statut » : Pic Venin, etc. s'appliquent)

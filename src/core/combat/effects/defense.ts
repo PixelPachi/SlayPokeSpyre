@@ -51,6 +51,12 @@ export const DEFENSE_EFFECTS: EffectHandlers = {
   clone: (c, eff, _d, _target, p) => {
     c.addStatus(p, 'player', 'clone', eff.amount);
   },
+  // Dépit (Munja) : copie la Protection annoncée par l'intention de l'ennemi (rien si elle n'en donne pas)
+  'copie-protection': (c, _eff, _d, target, p) => {
+    const b = target?.intent?.block ?? 0;
+    if (b > 0) c.gainBlock(p, 'player', b);
+    else c.events.push({ type: 'player-move', name: 'Dépit : rien à copier' });
+  },
   'protection-cible': (c, _eff, _d, target, p) => {
     if (target && target.block > 0) c.gainBlock(p, 'player', target.block);
   },

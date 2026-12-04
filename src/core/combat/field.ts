@@ -4,6 +4,7 @@ import type { WeatherId, TerrainId } from '../weather';
 import type { PokeType } from '../types';
 import { WEATHER, TERRAINS, isWeather, FIELD_TURNS } from '../weather';
 import type { Fighter, Who } from './types';
+import { mysticGuard } from './statuses/shields';
 
 /** Air Lock (Rayquaza) annule les effets de la météo. */
 export function weatherActive(c: Combat): WeatherId | null {
@@ -37,6 +38,7 @@ export function tickField(c: Combat): void {
   if (chip) for (const [f, who] of fighters) {
     if (f.hp <= 0 || f.types.some((t) => chip.immune.includes(t))) continue;
     if (who === 'player' && c.has('lunettes-filtre')) continue;
+    if (mysticGuard(c, who)) continue; // Garde Mystik (Munja)
     const n = Math.min(chip.dmg, f.hp);
     c.events.push({ type: 'hp-loss', target: who, amount: n, source: 'carte' });
     c.applyHpLoss(f, who, chip.dmg);

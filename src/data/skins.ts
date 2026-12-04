@@ -128,6 +128,7 @@ export const SKINS: Record<CharacterId, SkinDef[]> = {
     cards: ['duo-dard-venin', 'duo-voile-nacre', 'duo-doux-parfum', 'duo-puredpois', 'duo-decharge-relais'],
   }],
   mime: [shinyPassive('Rideau Scintillant : +2 Étincelles chaque fois qu’un mur est posé ou brisé.'), primordial('M. Mime', [122])],
+  munja: [],
   quelorior: [shinyPassive('Chef-d’œuvre : +2 Étincelles par copie de Gribouille ; une copie faite par une carte chromatique est améliorée pour la run.'), primordial('Quelorior', [235]), {
     id: 'flambeur', name: 'Flambeur', stat: 'maxMoney', goal: 500, maxMoney: 500, dex: [235],
     goalText: 'Avoir 500 Pokédollars en réserve pendant une run avec Quelorior. Son deck de départ devient 4 Jackpot (3 dégâts, +5 ₽), 4 Abri, ses Gribouilles et Atout, la Roulette remplace son objet de départ (+2 dégâts par tranche de 100 ₽) et il a −50 % au Marché Kecleon.',
