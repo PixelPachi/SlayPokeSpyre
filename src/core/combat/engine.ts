@@ -20,11 +20,15 @@ import type { CombatEvent, CombatOptions, EnemyState, FightStats, Fighter, LogMa
 import { ALL_TYPES, BABY_FIGHTER, BASE_ENERGY, GEMS, HAND_SIZE, MAX_HAND, MIRROR_X, SHINY_CHANCE, TYPE_NAMES } from './constants';
 import { computeDamage, relicFlat as relicFlatFn, relicMult as relicMultFn, playerDamage as playerDamageFn, baseDamage as baseDamageFn, previewCardDamage as previewCardDamageFn, previewOn as previewOnFn, previewIntentDamage as previewIntentDamageFn, moveBonus as moveBonusFn, babyBonus as babyBonusFn, babyPlan as babyPlanFn } from './damage';
 import { baseName, hasAnyStatus, technicien } from './utils';
+import { addStatus as addStatusFn, tickDots as tickDotsFn, tickDurations as tickDurationsFn } from './statuses';
+import { breakConcentration, releaseFocus } from './statuses/concentration';
+import { confusedEnemyAttack, confusedPlayerAttack } from './statuses/confusion';
+import { paralysisEnergy } from './statuses/durations';
+import { absorbWithAbri, absorbWithClone, expireTenace, prickAttacker, tenaceCap } from './statuses/shields';
+import { enemyIncapacitated, playerSleepTick, playerTurnSkips, thawEnemy, wakeOnHit } from './statuses/skip-turn';
+import { decayElan } from './statuses/stats';
+import { tickWalls } from './statuses/walls';
 
-const DOTS: StatusId[] = ['poison', 'brulure', 'vampigraine'];
-const DURATIONS: StatusId[] = ['paralysie', 'peur', 'attraction'];
-/** Confusion : disparaît deux tours (du porteur) après avoir été infligée. */
-const CONF_TURNS = new WeakMap<object, number>();
 
 export class Combat {
   readonly rng: Rng;
@@ -36,7 +40,7 @@ export class Combat {
   exhaustPile: Card[] = [];
   turn = 0;
   phase: Phase = 'joueur';
-  private events: CombatEvent[] = [];
+  /** @internal */ events: CombatEvent[] = [];
   /** Historique du combat (bouton de la barre du haut) : les événements, les cartes jouées et les débuts de tour. */
   readonly log: { turn: number; entry: CombatEvent | LogMark }[] = [];
   private logged = 0;
@@ -56,7 +60,7 @@ export class Combat {
   private used = new Set<string>(); // objets « une fois par combat » déjà déclenchés
   /** @internal */ attacksThisTurn = 0;
   /** Ennemi qui a posé la Vampigraine sur le joueur (c'est lui qui en profite). */
-  private seedSource: number | null = null;
+  /** @internal */ seedSource: number | null = null;
   /** Objets « une fois par tour » : gemmes déjà utilisées, techniques jouées, Spray Gorge, Encens Bizarre. */
   /** @internal */ gemsUsed = new Set<string>();
   private techsThisTurn = 0;
@@ -71,7 +75,7 @@ export class Combat {
   private weaknessPolicyUsed = false;
   /** Attaques jouées pendant le combat (Chaîne Pouvoir). */
   /** @internal */ attacksTotal = 0;
-  private boss = false;
+  /** @internal */ boss = false;
   /** Photocopie : nombre de prochaines cartes jouées deux fois. */
   doubleNext = 0;
   /** Close Combat : le tour du joueur doit se terminer (l'interface enchaîne). */
@@ -83,7 +87,7 @@ export class Combat {
   /** Ball'Ombre : dégâts gagnés par nom de carte pour ce combat. */
   /** @internal */ cumul: Record<string, number> = {};
   /** Mitra-Poing : carte et cible de la frappe concentrée. */
-  private focus: { d: CardDef; uid: number } | null = null;
+  /** @internal */ focus: { d: CardDef; uid: number } | null = null;
 
   constructor(opts: CombatOptions) {
     this.rng = new Rng(opts.seed);
@@ -225,7 +229,7 @@ export class Combat {
   private fusedSeq: string[] = [];
   private pileDef = false;
   /** Évite qu'un objet qui pose un statut se redéclenche lui-même (Graine Herbe, Croc Rasoir). */
-  private spreading = false;
+  /** @internal */ spreading = false;
   copiesOf(d: CardDef): number {
     const id = d.id.replace(/^.*:/, '');
     const all = [...this.hand, ...this.drawPile, ...this.discardPile, ...this.exhaustPile];
@@ -234,7 +238,7 @@ export class Combat {
   }
 
   /** Skin chromatique : gagne des Étincelles (à 5, la prochaine carte est chromatique). */
-  private gainSpark(n: number): void {
+  /** @internal */ gainSpark(n: number): void {
     if (!this.chromaCharm || n <= 0) return;
     // 5 Étincelles au plus : il faut les consommer (carte chromatique) pour en gagner d'autres
     const before = this.player.statuses.etincelle ?? 0;
@@ -365,7 +369,7 @@ export class Combat {
     }
   }
 
-  private relicFired(id: string, effect?: () => void): void {
+  /** @internal */ relicFired(id: string, effect?: () => void): void {
     this.events.push({ type: 'relic', id });
     effect?.();
   }
@@ -509,7 +513,7 @@ export class Combat {
   pixilate = false;
   /** Caninos d'Hisui (Tête de Roc) : aucun contrecoup de ses propres attaques. */
   rockHead = false;
-  private mentalUsed = false;
+  /** @internal */ mentalUsed = false;
   /** Talents tissés (Nœud Destin +) actifs ce combat. */
   trames: { trigger: string; fx: string[]; name: string }[] = [];
 
@@ -559,7 +563,7 @@ export class Combat {
   fusedMinus = 0;
   private tempEpine = 0;
   /** Élan accumulé au tour précédent : devient de la Protection au début du tour. */
-  private elanBlock = 0;
+  /** @internal */ elanBlock = 0;
   /** Foulard Rose : attaques reçues par chaque ennemi ce tour-ci. */
   private attacksOn: Record<number, number> = {};
   /** Skin Alchimiste (Vipélierre) : ses Vampigraines deviennent du Poison. */
@@ -753,11 +757,7 @@ export class Combat {
     if (d.category === 'attaque' && d.pokeType === 'roche' && this.player.powers.avalanche && this.phase === 'joueur') {
       for (const e of this.aliveEnemies()) this.dealDamage(e, e.uid, this.player.powers.avalanche, 'normal');
     }
-    // Confusion : attaquer en étant confus coûte autant de PV que de cumuls de Confusion
-    if (d.category === 'attaque' && (this.player.statuses.confusion ?? 0) > 0 && this.phase === 'joueur') {
-      this.events.push({ type: 'player-move', name: 'Confus, il se blesse !' });
-      this.loseHp(this.player, 'player', this.player.statuses.confusion!, 'carte');
-    }
+    confusedPlayerAttack(this, d); // Confusion : attaquer en étant confus coûte des PV
     if (d.category === 'attaque') {
       if (GEMS[d.pokeType] && this.has(GEMS[d.pokeType]!)) this.gemsUsed.add(d.pokeType);
       if (this.has('roche-royale') && this.phase === 'joueur') {
@@ -812,17 +812,9 @@ export class Combat {
     if ((this.phase as string) === 'victoire') return; // le Bébé a gagné le combat
     if (this.cardsThisTurn >= 4 && this.bossAlive('ailes')) this.addStatus(this.player, 'player', 'confusion', 2);
     if (this.player.energy > 0 && this.bossAlive('sol-brulant')) this.addStatus(this.player, 'player', 'brulure', this.player.energy);
-    if ((this.player.statuses.elan ?? 0) > 0) {
-      // Élan : la Protection du prochain tour vaut l'Élan de ce tour, puis l'Élan est divisé par deux
-      this.elanBlock = this.player.statuses.elan!;
-      const half = this.player.powers['elan-persistant'] ? this.player.statuses.elan! : Math.floor(this.player.statuses.elan! / 2);
-      this.addStatus(this.player, 'player', 'elan', half - this.player.statuses.elan!);
-    }
+    decayElan(this);
     this.tickDurations(this.player);
-    if ((this.player.statuses.sommeil ?? 0) > 0) {
-      this.player.statuses.sommeil! -= 1;
-      if (this.player.statuses.sommeil! <= 0) { delete this.player.statuses.sommeil; this.events.push({ type: 'player-move', name: 'Tu te réveilles !' }); }
-    }
+    playerSleepTick(this);
     this.phase = 'ennemi';
     this.logMark({ type: 'turn', who: 'ennemi' });
     this.player.freeTurn = false;
@@ -839,22 +831,10 @@ export class Combat {
     if (this.gimmickOf(e) === 'clair-de-lune' && e.hp < e.maxHp) this.healEnemy(e, 4);
 
     // Gel : à 3, l'ennemi passe son tour (un gardien inflige seulement la moitié de ses dégâts)
-    const frozen = (e.statuses.gel ?? 0) >= 3;
-    if (frozen) {
-      delete e.statuses.gel;
-      this.events.push({ type: 'status', target: uid, status: 'gel', stacks: -3 });
-    }
+    const frozen = thawEnemy(this, e, uid);
     if (this.chained(e)) {
       this.relicFired('chaines-rouges', () => this.events.push({ type: 'enemy-move', uid, name: 'Entravé par les Chaînes Rouges !' }));
-    } else if (frozen && !this.boss) {
-      this.events.push({ type: 'enemy-move', uid, name: 'Gelé !' });
-    } else if ((e.statuses.attraction ?? 0) > 0 && this.rng.next() < 1 / 3) {
-      // Attraction : sous le charme, il en oublie d'agir
-      this.events.push({ type: 'enemy-move', uid, name: 'Sous le charme !' });
-    } else if ((e.statuses.sommeil ?? 0) > 0 && !ENEMY_DEFS[e.defId]?.actsAsleep) {
-      e.statuses.sommeil! -= 1;
-      this.events.push({ type: 'enemy-move', uid, name: 'Dort…' });
-    } else {
+    } else if (!enemyIncapacitated(this, e, uid, frozen)) { // Gel, Attraction, Sommeil
       this.runMove(e, uid, e.intent, frozen);
       // Miroir Originel : Arceus joue aussi une deuxième de tes cartes
       for (const x of e.extraIntents ?? []) if (this.phase === 'ennemi' && e.hp > 0) this.runMove(e, uid, x, frozen);
@@ -895,8 +875,7 @@ export class Combat {
           const left = this.hitFamiliar(Math.floor(amount * this.fieldMult(m.pokeType ?? 'normal', this.has('lunettes-filtre'))), effectiveness);
           dealt += amount;
           if (left > 0) this.dealDamage(this.player, 'player', left, effectiveness);
-          const thornsB = this.player.statuses.epine ?? 0;
-          if (thornsB > 0 && e.hp > 0) this.dealDamage(e, uid, thornsB, 'normal');
+          prickAttacker(this, e, uid); // Épine
           continue;
         }
         let { amount, effectiveness } = computeDamage(m.damage + extra, e, this.player, m.pokeType ?? 'normal');
@@ -913,12 +892,9 @@ export class Combat {
           this.relicFired('vulne-assurance', () => this.addStatus(this.player, 'player', 'attaque', 3));
         }
         dealt += amount;
-        // Épine : l'attaquant se pique à chaque coup
-        const thorns = this.player.statuses.epine ?? 0;
-        if (thorns > 0 && e.hp > 0) this.dealDamage(e, uid, thorns, 'normal');
+        prickAttacker(this, e, uid); // Épine : l'attaquant se pique à chaque coup
       }
-      // Confusion : l'ennemi confus se blesse en attaquant
-      if ((e.statuses.confusion ?? 0) > 0 && e.hp > 0) { this.events.push({ type: 'enemy-move', uid, name: 'Confus, il se blesse !' }); this.dealDamage(e, uid, e.statuses.confusion!, 'normal'); }
+      confusedEnemyAttack(this, e, uid); // Confusion : l'ennemi confus se blesse en attaquant
       // Drain : récupère la moitié des dégâts ; Contrecoup : se blesse
       if (m.drain && e.hp > 0 && dealt > 0) this.healEnemy(e, Math.floor(dealt / 2));
       // Bulbe : une attaque Eau te renforce
@@ -947,7 +923,7 @@ export class Combat {
     // Abattage : la baisse d'Attaque ne durait que ce tour
     for (const w of this.weakened.splice(0)) { const e = this.enemy(w.uid); if (e && e.hp > 0) this.addStatus(e, e.uid, 'attaque', w.amount); }
     // Murs : un tour de moins après chaque tour ennemi
-    if (!this.player.powers['zone-magique']) for (const s of ['mur-protection', 'mur-lumiere'] as const) { const v = this.player.statuses[s] ?? 0; if (v > 1) this.player.statuses[s] = v - 1; else delete this.player.statuses[s]; }
+    tickWalls(this);
     this.tickField();
     if ((this.phase as string) !== 'ennemi') return;
     this.startPlayerTurn();
@@ -1085,33 +1061,17 @@ export class Combat {
     // Lichen Lumineux : 3 dégâts à tous à chaque tour ; Pare-Effet : 14 Protection au 2e tour
     if (this.has('lichen-lumineux')) this.relicFired('lichen-lumineux', () => { for (const e of this.aliveEnemies()) this.dealDamage(e, e.uid, 3, 'normal'); this.checkEnd(); });
     if (this.turn === 2 && this.has('pare-effet')) this.relicFired('pare-effet', () => this.gainBlock(this.player, 'player', 14));
-    if (this.player.statuses.tenace) {
-      delete this.player.statuses.tenace;
-      this.events.push({ type: 'status', target: 'player', status: 'tenace', stacks: -1 });
-    }
+    expireTenace(this);
     this.tickDots(this.player, 'player');
     if (this.player.hp <= 0) return this.checkEnd();
     // Mitra-Poing : la frappe concentrée part si aucun dégât n'a été subi
-    const focus = this.player.statuses.concentration;
-    if (focus && this.focus) {
-      delete this.player.statuses.concentration;
-      const f = this.focus;
-      this.focus = null;
-      const t = this.enemy(f.uid)?.hp ? this.enemy(f.uid)! : this.aliveEnemies()[0];
-      if (t) {
-        this.events.push({ type: 'player-move', name: `${f.d.name} : frappe concentrée !` });
-        this.strike(t, focus, f.d);
-        this.checkEnd();
-        if (this.phase !== 'joueur') return;
-      }
-    }
+    if (releaseFocus(this)) return;
     // Distorsion du Temps (Dialga) : à partir du 3e tour, 1 PA de moins jusqu'à la fin du combat
     if (this.bossAlive('distorsion') && this.turn >= 3) this.changeEnergy(-1, 'Distorsion du Temps');
     // Hurle-Temps : le tour suivant, 2 PA de moins
     if (this.timeRoar) { this.timeRoar = false; this.changeEnergy(-2, 'Hurle-Temps'); }
     this.attacksOn = {};
-    // Paralysie : 1 PA de moins ce tour
-    if ((this.player.statuses.paralysie ?? 0) > 0) this.changeEnergy(-1, 'Paralysie');
+    paralysisEnergy(this); // Paralysie : 1 PA de moins ce tour
     if (this.rechargePa) { const n = this.rechargePa; this.rechargePa = 0; this.changeEnergy(-n, 'Recharge'); }
     // Lance-Soleil chargé au tour précédent : le rayon frappe tous les ennemis
     for (const sol of this.pendingSolar.splice(0)) {
@@ -1120,18 +1080,7 @@ export class Combat {
       this.checkEnd();
       if (this.phase !== 'joueur') return;
     }
-    // Gel : à 3, le joueur aussi passe son tour (le Gel retombe à 0)
-    if ((this.player.statuses.gel ?? 0) >= 3) {
-      delete this.player.statuses.gel;
-      this.events.push({ type: 'status', target: 'player', status: 'gel', stacks: -3 });
-      this.skipTurn = true;
-    }
-    if (this.player.statuses.etourdi) {
-      delete this.player.statuses.etourdi;
-      this.skipTurn = true;
-      this.player.energy = 0;
-      this.events.push({ type: 'player-move', name: 'Étourdi : tu passes ce tour…' });
-    }
+    playerTurnSkips(this); // Gel à 3, Étourdi
     const pw = this.player.powers;
     // Venin Corrosif : le Poison des ennemis s'aggrave, le duo se soigne
     if (pw['venin-corrosif']) {
@@ -1273,7 +1222,7 @@ export class Combat {
   }
 
   /** Inflige un coup ; renvoie les PV réellement retirés. */
-  private strike(t: EnemyState, base: number, d: CardDef): number {
+  /** @internal */ strike(t: EnemyState, base: number, d: CardDef): number {
     const before = t.hp;
     let { amount, effectiveness } = this.playerDamage(base, d, t);
     const g = this.gimmickOf(t);
@@ -1936,7 +1885,7 @@ export class Combat {
     this.rollIntent(e);
   }
 
-  private healPlayer(n: number): void {
+  /** @internal */ healPlayer(n: number): void {
     const boosted = this.has('grosse-racine') ? Math.floor(n * 1.5) : n;
     const heal = Math.min(boosted, this.player.maxHp - this.player.hp);
     if (heal <= 0) return;
@@ -2061,7 +2010,7 @@ export class Combat {
   }
 
   /** Gagne ou perd des PA en dehors du coût d'une carte (affiché à côté de l'orbe d'énergie). */
-  private changeEnergy(delta: number, reason: string): void {
+  /** @internal */ changeEnergy(delta: number, reason: string): void {
     const before = this.player.energy;
     this.player.energy = Math.max(0, before + delta);
     if (delta > 0 && this.has('pinceau')) this.player.energy = Math.min(Math.max(3, before), this.player.energy); // Pinceau : jamais plus de 3 PA
@@ -2108,7 +2057,7 @@ export class Combat {
   /** Succès : ajoute `n` à un compteur du combat. */
   private achAdd(k: string, n = 1): void { const a = (this.stats.ach ??= {}); a[k] = (a[k] ?? 0) + n; }
   /** Succès : garde le maximum atteint. */
-  private achPeak(k: string, v: number): void { const a = (this.stats.ach ??= {}); a[k] = Math.max(a[k] ?? 0, v); }
+  /** @internal */ achPeak(k: string, v: number): void { const a = (this.stats.ach ??= {}); a[k] = Math.max(a[k] ?? 0, v); }
 
   private checkLucarite(): void {
     if (!this.has('lucarite') || this.used.has('lucarite') || this.phase !== 'joueur' || this.player.aura < 25) return;
@@ -2133,7 +2082,7 @@ export class Combat {
     this.checkLucarite();
   }
 
-  private gainBlock(f: Fighter, who: Who, amount: number): void {
+  /** @internal */ gainBlock(f: Fighter, who: Who, amount: number): void {
     let n = amount;
     n = Math.max(0, Math.floor(n));
     f.block += n;
@@ -2147,19 +2096,11 @@ export class Combat {
     }
   }
 
-  private dealDamage(f: Fighter, who: Who, amount: number, effectiveness: Effectiveness): void {
-    // Abri : le prochain coup subi est entièrement annulé
-    if (amount > 0 && (f.statuses.abri ?? 0) > 0) {
-      f.statuses.abri! -= 1;
-      if (!f.statuses.abri) delete f.statuses.abri;
-      this.events.push(who === 'player' ? { type: 'player-move', name: 'Abri !' } : { type: 'enemy-move', uid: who as number, name: 'Abri !' });
-      return;
-    }
+  /** @internal */ dealDamage(f: Fighter, who: Who, amount: number, effectiveness: Effectiveness): void {
+    if (absorbWithAbri(this, f, who, amount)) return; // Abri
     let blocked = Math.min(f.block, amount);
     f.block -= blocked;
-    // Clonage : la Protection persistante encaisse ce qui reste
-    const clone = Math.min(f.statuses.clone ?? 0, amount - blocked);
-    if (clone > 0) { f.statuses.clone! -= clone; if (!f.statuses.clone) delete f.statuses.clone; blocked += clone; }
+    blocked += absorbWithClone(f, amount - blocked); // Clonage
     const rest = amount - blocked;
     this.events.push({ type: 'damage', target: who, amount: rest, blocked, effectiveness });
     // Double Tête (Girafarig) : la tête de sa queue mord celui qui le frappe
@@ -2168,21 +2109,13 @@ export class Combat {
       this.events.push({ type: 'enemy-move', uid: who, name: 'Double Tête : la queue mord !' });
       this.loseHp(this.player, 'player', 2, 'carte');
     }
-    if (rest > 0 && who === 'player' && this.player.statuses.concentration) {
-      delete this.player.statuses.concentration;
-      this.focus = null;
-      this.events.push({ type: 'player-move', name: 'Concentration perdue !' });
-    }
+    breakConcentration(this, who, rest);
     if (rest > 0) this.applyHpLoss(f, who, rest);
-    // Un Pokémon endormi se réveille dès qu'il subit des dégâts
-    if (rest > 0 && (f.statuses.sommeil ?? 0) > 0 && f.hp > 0) {
-      delete f.statuses.sommeil;
-      this.events.push(who === 'player' ? { type: 'player-move', name: 'Tu te réveilles !' } : { type: 'enemy-move', uid: who as number, name: 'Se réveille !' });
-    }
+    wakeOnHit(this, f, who, rest);
   }
 
   /** Perte de PV qui ignore la Protection (statuts, cartes à contrecoup). */
-  private loseHp(f: Fighter, who: Who, amount: number, source: StatusId | 'carte'): void {
+  /** @internal */ loseHp(f: Fighter, who: Who, amount: number, source: StatusId | 'carte'): void {
     if (amount <= 0) return;
     this.events.push({ type: 'hp-loss', target: who, amount, source });
     this.applyHpLoss(f, who, amount);
@@ -2196,8 +2129,7 @@ export class Combat {
       this.relicFired('ceinture-force');
       amt = f.hp - 1;
     }
-    // Tenace : ne peut pas tomber K.O. avant son prochain tour
-    if (who === 'player' && (f.statuses.tenace ?? 0) > 0 && amt >= f.hp) amt = Math.max(0, f.hp - 1);
+    amt = tenaceCap(f, who, amt); // Tenace
     const lost = Math.min(f.hp, amt);
     const wasAboveHalf = f.hp >= f.maxHp / 2;
     f.hp -= lost;
@@ -2243,93 +2175,11 @@ export class Combat {
     } else if (typeof who === 'number') this.checkPhase(f as EnemyState);
   }
 
-  private addStatus(f: Fighter, who: Who, status: StatusId, stacks: number): void {
-    let s = stacks;
-    // Contestation (Vipélierre) : ses baisses de stats deviennent des hausses, et inversement
-    if (who === 'player' && this.player.character === 'vipelierre' && !this.weaver && !this.shinySkin && (status === 'attaque' || status === 'defense')) s = -s;
-    if (who !== 'player' && status === 'vampigraine' && s > 0 && this.has('grain-miracle')) s += 2;
-    if (who !== 'player' && status === 'brulure' && s > 0 && this.has('roche-chaude')) s += 1; // Roche Chaude
-    if (s > 0 && this.terrain?.id === 'champ-brumeux' && BAD_STATUSES.includes(status)) return;
-    if (who === 'player' && s > 0 && this.has('carapace-mue') && (status === 'peur' || status === 'paralysie')) return void this.relicFired('carapace-mue');
-    // Herbe Mental : le premier statut négatif du combat est annulé
-    if (who === 'player' && s > 0 && BAD_STATUSES.includes(status) && this.has('herbe-mental') && !this.mentalUsed) { this.mentalUsed = true; return void this.relicFired('herbe-mental'); }
-    if (who === 'player' && s > 0 && this.has('grosses-bottes') && status === 'brulure') return void this.relicFired('grosses-bottes');
-    if (s > 0 && this.terrain?.id === 'champ-electrifie' && status === 'sommeil') return;
-    if (s > 0 && this.terrain?.id === 'champ-psychique' && status === 'confusion') return;
-    if (who === 'player' && s > 0 && (status === 'attaque' || status === 'defense') && this.bossAlive('air-lock')) {
-      this.events.push({ type: 'player-move', name: 'Air Lock bloque la hausse !' });
-      return;
-    }
-    // Alchimiste : la Vampigraine qu'il inflige devient du Poison
-    if (this.alchemist && who !== 'player' && status === 'vampigraine') status = 'poison';
-    if (status === 'ligote' && s > 0) (f.binds ??= []).push(...Array(s).fill(3));
-    const v = (f.statuses[status] ?? 0) + s;
-    if (v === 0) delete f.statuses[status];
-    else f.statuses[status] = v;
-    if (who === 'player' && (status === 'attaque' || status === 'rage')) this.achPeak(status, v);
-    if (who !== 'player' && status === 'poison') this.stats.peakPoison = Math.max(this.stats.peakPoison ?? 0, v);
-    if (who !== 'player' && status === 'brulure') this.stats.peakBurn = Math.max(this.stats.peakBurn ?? 0, v);
-    if (status === 'confusion' && s > 0) CONF_TURNS.set(f, 2);
-    if (status === 'brulure' && s > 0 && who !== 'player' && this.phase === 'joueur' && this.player.character === 'caninos') this.gainSpark(1); // Flamme Dorée
-    this.events.push({ type: 'status', target: who, status, stacks: s });
-    if (who !== 'player' && status === 'vampigraine' && s > 0 && this.phase === 'joueur') {
-      if (this.has('herbe-miroir')) this.gainBlock(this.player, 'player', 2); // Herbe Miroir
-      if (this.has('piquants')) this.addStatus(this.player, 'player', 'epine', 2); // Piquants
-      // Graine Herbe : la Vampigraine posée sur un ennemi se propage à tous les autres
-      if (this.has('graine-herbe') && !this.spreading) {
-        this.spreading = true;
-        for (const e of this.aliveEnemies()) if (e !== f) this.addStatus(e, e.uid, 'vampigraine', stacks);
-        this.spreading = false;
-      }
-    }
-    // Croc Rasoir : la Brûlure que tu infliges inflige aussi 1 Peur
-    if (who !== 'player' && status === 'brulure' && s > 0 && this.phase === 'joueur' && this.has('croc-rasoir') && !this.spreading) {
-      this.spreading = true; this.addStatus(f, who, 'peur', 1); this.spreading = false;
-    }
-    if (who === 'player' && status === 'rage' && s > 0 && this.has('balle-fer')) this.gainBlock(this.player, 'player', 2 * s); // Balle Fer
-  }
+  /** Pose de statut : voir statuses/ (règles de pose, cycle de vie). @internal */
+  addStatus(f: Fighter, who: Who, status: StatusId, stacks: number): void { addStatusFn(this, f, who, status, stacks); }
 
-  /** Début du tour : Poison, Brûlure, Vampigraine. */
-  private tickDots(f: Fighter, who: Who): void {
-    for (const s of DOTS) {
-      const n = f.statuses[s] ?? 0;
-      if (n <= 0 || f.hp <= 0) continue;
-      // Boue Noire : le Poison que tu subis te soigne au lieu de te blesser
-      if (s === 'poison' && who === 'player' && this.has('boue-noire')) {
-        this.relicFired('boue-noire', () => this.healPlayer(n));
-        if (this.bossAlive('venin-tenace')) continue;
-        if (n - 1 <= 0) delete f.statuses[s]; else f.statuses[s] = n - 1;
-        continue;
-      }
-      const hpBefore = f.hp;
-      this.loseHp(f, who, n + (s === 'brulure' && who !== 'player' && this.has('charbon') ? 1 : 0) + ((s === 'poison' || s === 'vampigraine') && who !== 'player' && this.has('bande-etreinte') ? 1 : 0), s);
-      // Vampigraine : on ne récupère que la moitié des PV vraiment perdus par la cible
-      const drained = Math.min(n, Math.max(0, hpBefore - f.hp));
-      if (s === 'vampigraine' && who !== 'player') {
-        this.healPlayer(Math.floor(drained / 2));
-        if (drained > 0 && this.player.character === 'vipelierre') this.gainSpark(1); // Vampigraine Scintillante
-      }
-      // Vampigraine posée par un ennemi : c'est lui qui récupère la moitié des PV drainés
-      if (s === 'vampigraine' && who === 'player') {
-        const src = this.enemies.find((e) => e.uid === this.seedSource && e.hp > 0) ?? this.aliveEnemies()[0];
-        if (src) this.healEnemy(src, Math.floor(drained / 2));
-      }
-      if (s === 'poison' && who === 'player' && this.bossAlive('venin-tenace')) continue; // Venin Tenace
-      if (s === 'brulure' && who !== 'player' && this.player.powers['brasier-eternel']) continue; // Brasier Éternel
-      if (s === 'poison' && who !== 'player' && this.player.powers['pierre-philosophale']) continue; // Pierre Philosophale
-      if (n - 1 <= 0) delete f.statuses[s];
-      else f.statuses[s] = n - 1;
-    }
-    // Ligoté : 6 PV par cumul, chaque cumul tient 3 tours
-    const nb = f.statuses.ligote ?? 0;
-    if (nb <= 0) { f.binds = undefined; return; }
-    const binds = (f.binds ?? []).slice(0, nb);
-    while (binds.length < nb) binds.push(3);
-    if (f.hp > 0) this.loseHp(f, who, 6 * nb, 'ligote');
-    f.binds = binds.map((t) => t - 1).filter((t) => t > 0);
-    if (f.binds.length) f.statuses.ligote = f.binds.length;
-    else { delete f.statuses.ligote; f.binds = undefined; }
-  }
+  /** Début du tour : Poison, Brûlure, Vampigraine, Ligoté. @internal */
+  tickDots(f: Fighter, who: Who): void { tickDotsFn(this, f, who); }
 
   // ——— Gardiens ———
 
@@ -2337,11 +2187,11 @@ export class Combat {
     return ENEMY_DEFS[e.defId]?.gimmick?.id;
   }
 
-  private bossAlive(id: string): boolean {
+  /** @internal */ bossAlive(id: string): boolean {
     return this.aliveEnemies().some((e) => this.gimmickOf(e) === id);
   }
 
-  private healEnemy(e: EnemyState, n: number): void {
+  /** @internal */ healEnemy(e: EnemyState, n: number): void {
     const h = Math.min(n, e.maxHp - e.hp);
     if (h <= 0) return;
     e.hp += h;
@@ -2377,21 +2227,10 @@ export class Combat {
     this.events.push({ type: 'enemy-move', uid: e.uid, name: 'Arrive en renfort !' });
   }
 
-  /** Fin du tour du porteur : Paralysie, Peur, Confusion baissent de 1. */
-  private tickDurations(f: Fighter): void {
-    if ((f.statuses.confusion ?? 0) > 0) {
-      const t = (CONF_TURNS.get(f) ?? 2) - 1;
-      if (t <= 0) { delete f.statuses.confusion; CONF_TURNS.delete(f); } else CONF_TURNS.set(f, t);
-    }
-    for (const s of DURATIONS) {
-      const n = f.statuses[s] ?? 0;
-      if (n <= 0) continue;
-      if (n - 1 <= 0) delete f.statuses[s];
-      else f.statuses[s] = n - 1;
-    }
-  }
+  /** Fin du tour : Confusion, Paralysie, Peur, Attraction. @internal */
+  tickDurations(f: Fighter): void { tickDurationsFn(f); }
 
-  private checkEnd(): void {
+  /** @internal */ checkEnd(): void {
     if (this.phase === 'victoire' || this.phase === 'defaite') return;
     if (this.player.hp <= 0) this.phase = 'defaite';
     else if (this.aliveEnemies().length === 0) {

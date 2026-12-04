@@ -2,6 +2,7 @@
 import { SAME_TYPE_BONUS, effectivenessOf, hasImmunity, typeMultiplier, type PokeType } from '../types';
 import type { Fighter, EnemyState } from './types';
 import type { Combat } from './engine';
+import { applyDamageModifiers } from './statuses';
 import type { CardDef, Effect, Card, EnemyMove } from '../model';
 import { PLATES, GEMS } from './constants';
 import { isCopy } from '../../data/copies';
@@ -13,10 +14,7 @@ export function computeDamage(base: number, attacker: Fighter, defender: Fighter
   if (attacker.types.includes(type)) dmg *= SAME_TYPE_BONUS;
   const mult = typeMultiplier(type, defender.types);
   dmg *= mult;
-  if ((attacker.statuses.paralysie ?? 0) > 0 && !('character' in attacker)) dmg *= 0.75; // le joueur paralysé perd 1 PA à la place
-  if ((attacker.statuses.brulure ?? 0) > 0) dmg *= 0.75;
-  if ((defender.statuses.peur ?? 0) > 0) dmg *= 1.5;
-  if ((defender.statuses['mur-protection'] ?? 0) > 0 || (defender.statuses['mur-lumiere'] ?? 0) > 0) dmg *= 0.5; // murs (ne se cumulent pas)
+  dmg = applyDamageModifiers(dmg, attacker, defender); // Paralysie, Brûlure, Peur, murs (statuses/modifiers.ts)
   return {
     amount: base > 0 ? Math.max(1, Math.floor(dmg + 1e-9)) : Math.floor(dmg + 1e-9), // au moins 1 dégât
     effectiveness: effectivenessOf(mult, hasImmunity(type, defender.types)),

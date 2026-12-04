@@ -1,0 +1,97 @@
+// Moteur générique des statuts : pose (avec règles de filtrage), cycle de vie (début / fin de tour),
+// modificateurs de dégâts et réactions aux coups. Le comportement propre à chaque statut vit dans les
+// fichiers de famille (dots, durations, walls, shields, skip-turn, stats) ou dans un fichier dédié
+// pour les statuts complexes (confusion, ligote, concentration).
+//
+// Aucun import d'exécution vers engine.ts (seulement `import type`) : pas de dépendance circulaire.
+import type { StatusId } from '../../model';
+import type { Combat } from '../engine';
+import type { Fighter, Who } from '../types';
+import { AFTER_APPLY, BEFORE_APPLY } from './apply-rules';
+import { DOT_DEFS, DOT_ORDER } from './dots';
+import { DURATION_ORDER } from './durations';
+import { CONFUSION } from './confusion';
+import { LIGOTE, tickLigote } from './ligote';
+import { DAMAGE_MODIFIERS } from './modifiers';
+import { decrement } from './stacks';
+
+export { DOT_ORDER } from './dots';
+export { DURATION_ORDER } from './durations';
+export { decrement } from './stacks';
+
+/** Une pose de statut en cours : les règles peuvent modifier le cumul ou le statut, ou l'annuler. */
+export interface ApplyCtx {
+  c: Combat;
+  f: Fighter;
+  who: Who;
+  status: StatusId;
+  /** Cumul effectivement posé (après Contestation, Grain Miracle…). */
+  stacks: number;
+  /** Cumul demandé à l'origine (Graine Herbe propage celui-ci). */
+  requested: number;
+}
+
+/** Règle de pose : renvoie `true` pour annuler complètement la pose. */
+export type ApplyRule = (x: ApplyCtx) => boolean | void;
+/** Réaction après la pose (le cumul total du statut est passé en second). */
+export type AfterApplyRule = (x: ApplyCtx, total: number) => void;
+
+/** Comportement propre à un statut, appelé par le moteur à chaque étape de son cycle de vie. */
+export interface StatusDef {
+  /** Avant la mise à jour du cumul (ex. Ligoté enregistre la durée de chaque nouveau cumul). */
+  beforeStack?: (x: ApplyCtx) => void;
+  /** Juste après la mise à jour du cumul, avant l'événement « status ». */
+  afterStack?: (x: ApplyCtx, total: number) => void;
+}
+
+/** Statuts qui ont un comportement de pose particulier. */
+const STATUS_DEFS: Partial<Record<StatusId, StatusDef>> = {
+  ligote: LIGOTE,
+  confusion: CONFUSION,
+};
+
+/** Pose (ou retire, si négatif) des cumuls d'un statut sur un combattant. */
+export function addStatus(c: Combat, f: Fighter, who: Who, status: StatusId, stacks: number): void {
+  const x: ApplyCtx = { c, f, who, status, stacks, requested: stacks };
+  for (const rule of BEFORE_APPLY) if (rule(x)) return;
+  STATUS_DEFS[x.status]?.beforeStack?.(x);
+  const v = (f.statuses[x.status] ?? 0) + x.stacks;
+  if (v === 0) delete f.statuses[x.status];
+  else f.statuses[x.status] = v;
+  STATUS_DEFS[x.status]?.afterStack?.(x, v);
+  for (const rule of AFTER_APPLY) rule(x, v);
+}
+
+/** Début du tour du porteur : Poison, Brûlure, Vampigraine (dans cet ordre), puis Ligoté. */
+export function tickDots(c: Combat, f: Fighter, who: Who): void {
+  for (const s of DOT_ORDER) {
+    const n = f.statuses[s] ?? 0;
+    if (n <= 0 || f.hp <= 0) continue;
+    const def = DOT_DEFS[s] ?? {};
+    if (def.replaceTick?.(c, f, who, n)) continue;
+    const hpBefore = f.hp;
+    c.loseHp(f, who, n + (def.extraDamage?.(c, who) ?? 0), s);
+    const drained = Math.min(n, Math.max(0, hpBefore - f.hp));
+    def.afterTick?.(c, f, who, drained);
+    if (def.keepsStacks?.(c, who)) continue;
+    decrement(f, s);
+  }
+  tickLigote(c, f, who);
+}
+
+/** Fin du tour du porteur : Confusion (minuteur propre), puis Paralysie, Peur, Attraction perdent 1 cumul. */
+export function tickDurations(f: Fighter): void {
+  CONFUSION.tick(f);
+  for (const s of DURATION_ORDER) {
+    const n = f.statuses[s] ?? 0;
+    if (n <= 0) continue;
+    decrement(f, s);
+  }
+}
+
+/** Multiplicateurs de statuts sur un coup (Paralysie, Brûlure, Peur, murs), toujours dans le même ordre. */
+export function applyDamageModifiers(dmg: number, attacker: Fighter, defender: Fighter): number {
+  let d = dmg;
+  for (const m of DAMAGE_MODIFIERS) d *= m(attacker, defender);
+  return d;
+}

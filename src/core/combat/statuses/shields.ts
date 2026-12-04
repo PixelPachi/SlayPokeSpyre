@@ -1,0 +1,38 @@
+// Statuts défensifs : Abri, Clonage, Épine, Ténacité.
+import type { Combat } from '../engine';
+import type { EnemyState, Fighter, Who } from '../types';
+
+/** Abri : le prochain coup subi est entièrement annulé. Renvoie true si le coup est absorbé. */
+export function absorbWithAbri(c: Combat, f: Fighter, who: Who, amount: number): boolean {
+  if (amount <= 0 || (f.statuses.abri ?? 0) <= 0) return false;
+  f.statuses.abri! -= 1;
+  if (!f.statuses.abri) delete f.statuses.abri;
+  c.events.push(who === 'player' ? { type: 'player-move', name: 'Abri !' } : { type: 'enemy-move', uid: who as number, name: 'Abri !' });
+  return true;
+}
+
+/** Clonage : la Protection persistante encaisse ce qui reste ; renvoie la part encaissée. */
+export function absorbWithClone(f: Fighter, remaining: number): number {
+  const clone = Math.min(f.statuses.clone ?? 0, remaining);
+  if (clone > 0) { f.statuses.clone! -= clone; if (!f.statuses.clone) delete f.statuses.clone; }
+  return clone > 0 ? clone : 0;
+}
+
+/** Épine : l'ennemi qui frappe le joueur se pique (à chaque coup). */
+export function prickAttacker(c: Combat, e: EnemyState, uid: number): void {
+  const thorns = c.player.statuses.epine ?? 0;
+  if (thorns > 0 && e.hp > 0) c.dealDamage(e, uid, thorns, 'normal');
+}
+
+/** Ténacité : le joueur ne peut pas tomber K.O. avant son prochain tour. */
+export function tenaceCap(f: Fighter, who: Who, amount: number): number {
+  return who === 'player' && (f.statuses.tenace ?? 0) > 0 && amount >= f.hp ? Math.max(0, f.hp - 1) : amount;
+}
+
+/** Début du tour du joueur : la Ténacité retombe. */
+export function expireTenace(c: Combat): void {
+  if (c.player.statuses.tenace) {
+    delete c.player.statuses.tenace;
+    c.events.push({ type: 'status', target: 'player', status: 'tenace', stacks: -1 });
+  }
+}
