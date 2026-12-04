@@ -28,6 +28,7 @@
 | `public/sprites/` | Sprites PokeAPI fixes, téléchargés par `npm run sprites` (le Pokémon du joueur utilise son sprite de face, retourné vers les ennemis) |
 | `public/illustrations/` | Illustrations des écrans de sélection |
 | `src/assets/cartes/illustrations/` | Illustrations des cartes (résolues par le nom de la carte, voir `src/ui/card-assets.ts`) : `neutres/` (sans Pokémon, cartes du joueur), `ennemis/` (sans Pokémon, ennemis seulement), `<perso>/` (avec le Pokémon), `<perso>/<skin>/` (cartes d'un skin, dossier = id du skin) |
+| `src/assets/cartes/illustrations-non-utilisees/` | Illustrations mises de côté (aucune carte ne les utilise, non chargées par le jeu) |
 | `public/backgrounds/` | Fonds de combat des zones (images Gemini, liste dans GEMINI.md) |
 | `tests/` | Tests des règles (Vitest) |
 
