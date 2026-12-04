@@ -13,7 +13,7 @@ import '../../data/enemy-fixes';
 import '../../data/balance';
 import '../../data/weather-moves';
 import '../../data/elite-signatures';
-import { FIELD_TURNS, TERRAINS, WEATHER, isWeather, type TerrainId, type WeatherId } from '../weather';
+import { type TerrainId, type WeatherId } from '../weather';
 import { BAD_STATUSES, type BerryFx } from '../../data/berries';
 import { trameFx } from '../../data/tissage';
 import type { CombatEvent, CombatOptions, EnemyState, FightStats, Fighter, LogMark, Phase, PlayerState, Who } from './types';
@@ -29,6 +29,10 @@ import { enemyIncapacitated, playerSleepTick, playerTurnSkips, thawEnemy } from 
 import { decayElan } from './statuses/stats';
 import { tickWalls } from './statuses/walls';
 import { dealDamage as dealDamageFn, loseHp as loseHpFn, applyHpLoss as applyHpLossFn, healPlayer as healPlayerFn, healEnemy as healEnemyFn, gainBlock as gainBlockFn, gainAura as gainAuraFn, takeAura as takeAuraFn, auraFor as auraForFn, auraScaling as auraScalingFn, checkLucarite as checkLucariteFn } from './hp';
+import { gainSpark as gainSparkFn, shineHand as shineHandFn, isChromaCard as isChromaCardFn, chromaTransform as chromaTransformFn } from './chroma';
+import { duoOther as duoOtherFn, duoHp as duoHpFn, duoSideAlive as duoSideAliveFn, duoBoth as duoBothFn, duoForm as duoFormFn, duoSwap as duoSwapFn, duoAfterCard as duoAfterCardFn } from './duo';
+import { weatherActive as weatherActiveFn, fieldMult as fieldMultFn, setField as setFieldFn, tickField as tickFieldFn } from './field';
+import { familiarAttack as familiarAttackFn, hitFamiliar as hitFamiliarFn, invoke as invokeFn } from './familiar';
 
 
 export class Combat {
@@ -50,7 +54,7 @@ export class Combat {
   private statCard = '';
   private nextEnemyUid = 1;
   /** @internal */ cardAuraUsed = false;
-  private nextTempUid = 100000;
+  /** @internal */ nextTempUid = 100000;
   /** Objets tenus consommés pendant ce combat (à retirer de la run). */
   consumedRelics: string[] = [];
   /** Cartes copiées par Gribouille : elles rejoignent le deck de la run. */
@@ -226,9 +230,9 @@ export class Combat {
 
   /** Combo Griffe : exemplaires de cette carte dans tout le deck (main, pioche, défausse, épuisées). */
   /** @internal */ playingCard: Card | null = null;
-  private pileAtk = false;
+  /** @internal */ pileAtk = false;
   private fusedSeq: string[] = [];
-  private pileDef = false;
+  /** @internal */ pileDef = false;
   /** Évite qu'un objet qui pose un statut se redéclenche lui-même (Graine Herbe, Croc Rasoir). */
   /** @internal */ spreading = false;
   copiesOf(d: CardDef): number {
@@ -238,39 +242,13 @@ export class Combat {
     return all.filter((c) => c.defId === d.id || c.defId.endsWith(':' + id) || c.defId === id).length;
   }
 
-  /** Skin chromatique : gagne des Étincelles (à 5, la prochaine carte est chromatique). */
-  /** @internal */ gainSpark(n: number): void {
-    if (!this.chromaCharm || n <= 0) return;
-    // 5 Étincelles au plus : il faut les consommer (carte chromatique) pour en gagner d'autres
-    const before = this.player.statuses.etincelle ?? 0;
-    this.player.statuses.etincelle = Math.min(5, before + n);
-    const got = this.player.statuses.etincelle - before;
-    if (got > 0) this.events.push({ type: 'status', target: 'player', status: 'etincelle', stacks: got });
-  }
+  /** @internal */ gainSpark(n: number): void { gainSparkFn(this, n); }
 
-  /** Des cartes au hasard de la main (pas encore chromatiques) le deviennent. */
-  private shineHand(n: number): void {
-    for (let i = 0; i < n; i++) {
-      const pool = this.hand.filter((k) => !this.chromaUids.has(k.uid) && k !== this.playingCard && !cardDef(k.defId, k.upgraded).chroma && !cardDef(k.defId).keywords?.includes('injouable'));
-      if (!pool.length) return;
-      const k = this.rng.pick(pool);
-      this.chromaUids.add(k.uid);
-      this.events.push({ type: 'player-move', name: `✨ ${cardDef(k.defId).name} devient chromatique !` });
-    }
-  }
+  /** @internal */ shineHand(n: number): void { shineHandFn(this, n); }
   /** La carte deviendra chromatique quand elle sera jouée. */
-  isChromaCard(uid: number): boolean { return this.chromaUids.has(uid); }
+  isChromaCard(uid: number): boolean { return isChromaCardFn(this, uid); }
 
-  /** Carte chromatique : valeurs doublées, plus l'effet propre au Pokémon. */
-  private chromaTransform(d: CardDef): CardDef {
-    let x = scaleX(d, 2, true);
-    const ch = this.player.character;
-    let effects = x.effects.map((e): Effect => (e.kind === 'bebe-attaque' ? { ...e, times: e.times * 2 } : e)); // Kangourex : le Bébé frappe deux fois plus
-    if (ch === 'riolu' && /aurasph/i.test(d.name)) effects = [{ kind: 'casse-protection' }, ...effects]; // Aura Dorée : transperce la Protection
-    if (ch === 'vipelierre') effects = [...effects, { kind: 'statut', status: 'vampigraine', stacks: 2, on: 'tous' }]; // Vampigraine Scintillante
-    x = { ...x, effects };
-    return x;
-  }
+  /** @internal */ chromaTransform(d: CardDef): CardDef { return chromaTransformFn(this, d); }
 
   has(relic: string): boolean {
     // Duo : un objet tenu n'agit que si son porteur est en première ligne
@@ -280,95 +258,15 @@ export class Combat {
 
   // ——— Duo Posipi & Négapi ———
 
-  /** @internal */ duoOther(s: DuoSide): DuoSide { return s === 'posipi' ? 'negapi' : 'posipi'; }
+  /** @internal */ duoOther(s: DuoSide): DuoSide { return duoOtherFn(this, s); }
   /** PV actuels de Posipi et Négapi (celui de devant = PV du joueur). */
-  duoHp(): Record<DuoSide, number> {
-    const d = this.duo!;
-    return { ...d.hp, [d.front]: this.player.hp };
-  }
-  duoSideAlive(s: DuoSide): boolean {
-    const d = this.duo!;
-    return s === d.front ? this.player.hp > 0 : d.hp[s] > 0;
-  }
+  duoHp(): Record<DuoSide, number> { return duoHpFn(this); }
+  duoSideAlive(s: DuoSide): boolean { return duoSideAliveFn(this, s); }
   /** Les deux sont debout : sinon Court-Circuit, les bonus Plus et Moins disparaissent. */
-  duoBoth(): boolean {
-    return !!this.duo && this.player.hp > 0 && this.duo.hp[this.duoOther(this.duo.front)] > 0;
-  }
-  private duoForm(): void {
-    const f = this.duo!.front;
-    this.player.name = f === 'posipi' ? 'Posipi' : 'Négapi';
-    this.player.dex = f === 'posipi' ? 311 : 312;
-    if (this.nectar) this.player.types = f === 'posipi' ? ['fee'] : ['poison'];
-  }
-  /** @internal */ duoSwap(reason: 'relais' | 'ko'): void {
-    const d = this.duo!;
-    const to = this.duoOther(d.front);
-    d.hp[d.front] = this.player.hp;
-    d.front = to;
-    this.player.hp = d.hp[to];
-    this.duoForm();
-    // Frotte-Frimousse : chaque Relais électrise tous les ennemis
-    const ff = this.player.powers['frotte-frimousse'] ?? 0;
-    if (reason === 'relais' && ff > 0) {
-      this.events.push({ type: 'player-move', name: `Frotte-Frimousse : ${ff} dégâts à tous !` });
-      for (const e of this.aliveEnemies()) this.dealDamage(e, e.uid, ff, 'normal');
-      this.checkEnd();
-    }
-    if (reason === 'relais' && this.has('aimant')) this.relicFired('aimant', () => this.gainBlock(this.player, 'player', 3)); // Aimant
-    this.events.push({ type: 'duo-swap', front: to, ko: reason === 'ko' });
-    if (reason === 'ko') return;
-    // Nectar et Venin : Posipi arrive en soignant, Négapi en empoisonnant tous les ennemis
-    if (this.nectar) {
-      if (to === 'posipi') this.healPlayer(3);
-      else for (const e of this.aliveEnemies()) this.addStatus(e, e.uid, 'poison', 2 + (this.has('fiole-nectar') ? 1 : 0));
-      // Décharge Relais : une carte qui fait agir tout de suite le Poison des ennemis (une seule en main)
-      if (!this.hand.some((x) => x.defId === 'duo-decharge-relais')) {
-        const card: Card = { uid: this.nextTempUid++, defId: 'duo-decharge-relais', upgraded: false };
-        if (this.hand.length < MAX_HAND) { this.hand.push(card); this.events.push({ type: 'card-added', def: cardDef('duo-decharge-relais'), to: 'main' }); }
-      }
-      return;
-    }
-    // Entrée en scène : Posipi lance 2 dégâts à un ennemi au hasard, Négapi gagne 3 Protection
-    if (to === 'posipi') {
-      const alive = this.aliveEnemies();
-      if (alive.length) { const e = this.rng.pick(alive); this.dealDamage(e, e.uid, 2, 'normal'); }
-    } else this.gainBlock(this.player, 'player', 3);
-  }
-  /** Après une carte Posipi ou Négapi : bonus Plus / Moins et Surcharge. */
-  private duoAfterCard(d: CardDef): void {
-    const D = this.duo!;
-    const side = d.duoSide!;
-    const both = this.duoBoth();
-    if (side === 'posipi') D.posipiTurn++;
-    // Nectar et Venin : pas de bonus Plus / Moins ni de Surcharge
-    if (this.nectar) { D.seq.push(side); return; }
-    // Pôles Inversés (chromatiques) : Posipi donne la Protection et le coût réduit, Négapi les dégâts bonus
-    const role = this.shinySkin ? this.duoOther(side) : side;
-    if (role === 'posipi') {
-      if (d.cost >= 2) D.minus = 0;
-      if (both) D.plus += 2 + (this.player.powers['plus-synchro'] ?? 0) + (this.has('graine-electrik') ? 1 : 0);
-    } else {
-      D.plus = 0;
-      if (both) { this.gainBlock(this.player, 'player', 2 + (this.player.powers['moins-synchro'] ?? 0) + (this.has('graine-electrik') ? 1 : 0)); D.minus += 1; }
-    }
-    D.seq.push(side);
-    // Pile Synchro : Posipi → Négapi → Posipi donne +1 Attaque, Négapi → Posipi → Négapi +1 Défense (une fois chacun par tour)
-    if (this.relics.has('pile-synchro')) {
-      const last = D.seq.slice(-3).join(',');
-      if (last === 'posipi,negapi,posipi' && !this.pileAtk) { this.pileAtk = true; this.relicFired('pile-synchro', () => this.addStatus(this.player, 'player', 'attaque', 1)); }
-      if (last === 'negapi,posipi,negapi' && !this.pileDef) { this.pileDef = true; this.relicFired('pile-synchro', () => this.addStatus(this.player, 'player', 'defense', 1)); }
-    }
-    const surge = this.has('balle-lumiere') ? ['posipi,negapi,posipi', 'negapi,posipi,negapi'].includes(D.seq.slice(-3).join(',')) : D.seq.slice(-4).join(',') === 'posipi,negapi,posipi,negapi';
-    if (!D.surged && both && surge) {
-      D.surged = true;
-      const card: Card = { uid: this.nextTempUid++, defId: 'duo-decharge-synchro', upgraded: false };
-      this.achAdd('synchro');
-      if (this.hand.length < MAX_HAND) this.hand.push(card); else this.discardPile.push(card);
-      this.events.push({ type: 'player-move', name: 'Surcharge ! Décharge Synchro !' });
-      this.gainSpark(5);
-      this.events.push({ type: 'card-added', def: cardDef('duo-decharge-synchro'), to: 'main' });
-    }
-  }
+  duoBoth(): boolean { return duoBothFn(this); }
+  /** @internal */ duoForm(): void { duoFormFn(this); }
+  /** @internal */ duoSwap(reason: 'relais' | 'ko'): void { duoSwapFn(this, reason); }
+  /** @internal */ duoAfterCard(d: CardDef): void { duoAfterCardFn(this, d); }
 
   /** @internal */ relicFired(id: string, effect?: () => void): void {
     this.events.push({ type: 'relic', id });
@@ -548,7 +446,7 @@ export class Combat {
   private adrenalineTurn = -1;
   /** Charme Chroma tenu : Étincelles, cartes chromatiques en combat, Pokémon chromatiques 3× plus fréquents. */
   get chromaCharm(): boolean { return this.has('charme-chroma'); }
-  private chromaUids = new Set<number>();
+  /** @internal */ chromaUids = new Set<number>();
   private chromaPlaying = false;
   /** @internal */ auraSpark = 0;
   /** Cartes gratuites jusqu'à la fin du tour (Machination de Mew). */
@@ -585,7 +483,7 @@ export class Combat {
   /** Pioche de la main du tour en cours (ne déclenche pas Feu des Âmes). */
   private handDraw = false;
   /** Le Bébé n'enrage sa mère qu'une fois par combat. */
-  private babyEnraged = false;
+  /** @internal */ babyEnraged = false;
 
   /** Façade : un statut néfaste ou une baisse de stat. */
   /** @internal */ hasBadStatus(): boolean {
@@ -1797,62 +1695,11 @@ export class Combat {
   /** Ce que fera le Bébé à la fin du tour : dégâts par coup et nombre de coups (pour l'affichage). */
   babyPlan(): { dmg: number; times: number } | null { return babyPlanFn(this); }
 
-  /** Le Bébé Kangourex attaque (Puissance + Attaque de sa mère, type Normal). */
-  private familiarAttack(times: number, target?: EnemyState, status?: StatusId, stacks?: number): void {
-    const f = this.player.familiar;
-    if (!f || f.hp <= 0) return;
-    const type = this.oceanBaby ? 'eau' : 'normal';
-    // Marée Protectrice : le Bébé frappe toutes les cibles
-    const wide = !!this.player.powers['maree-protectrice'];
-    for (let i = 0; i < times; i++) {
-      this.achAdd('bebe');
-      const alive = this.aliveEnemies();
-      if (!alive.length) return;
-      const targets = wide ? alive : [target && target.hp > 0 ? target : this.rng.pick(alive)];
-      const baby = { ...BABY_FIGHTER, types: this.oceanBaby ? ['eau' as const] : BABY_FIGHTER.types, statuses: { attaque: this.player.statuses.attaque ?? 0 } };
-      this.events.push({ type: 'player-move', name: 'Le Bébé attaque !' });
-      this.babyHits++;
-      if (this.shinySkin) this.moneyGained += 3; // Bébé Porte-Bonheur
-      for (const t of targets) {
-        if (t.hp <= 0) continue;
-        const { amount, effectiveness } = computeDamage(f.power, baby, t, type);
-        this.dealDamage(t, t.uid, amount, effectiveness);
-        if (status && stacks && t.hp > 0) this.addStatus(t, t.uid, status, stacks);
-      }
-      this.checkEnd();
-    }
-  }
+  /** @internal */ familiarAttack(times: number, target?: EnemyState, status?: StatusId, stacks?: number): void { familiarAttackFn(this, times, target, status, stacks); }
 
-  /** Le Bébé encaisse un coup ; renvoie les dégâts qu'il n'a pas pu absorber. */
-  private hitFamiliar(amount: number, effectiveness: Effectiveness): number {
-    const f = this.player.familiar!;
-    const blocked = Math.min(f.block, amount);
-    f.block -= blocked;
-    const rest = Math.min(f.hp, amount - blocked);
-    f.hp -= rest;
-    this.events.push({ type: 'damage', target: 'bebe', amount: rest, blocked, effectiveness });
-    // Instinct maternel : voir son Bébé blessé donne aussi de la Rage
-    if (rest > 0 && this.player.character === 'kangourex') this.addStatus(this.player, 'player', 'rage', 1 + (this.player.powers.rancune ?? 0));
-    if (f.hp <= 0) {
-      this.events.push({ type: 'ko', target: 'bebe' });
-      // Kangourex enrage (une fois par combat) : Attaque +2 pour le combat
-      if (!this.babyEnraged) { this.babyEnraged = true; this.addStatus(this.player, 'player', 'attaque', 2); }
-    }
-    return amount - blocked - rest;
-  }
+  /** @internal */ hitFamiliar(amount: number, effectiveness: Effectiveness): number { return hitFamiliarFn(this, amount, effectiveness); }
 
-  /** Invocation : le Bébé gagne X PV max et X PV ; s'il est K.O., il revient avec X PV. */
-  private invoke(n: number): void {
-    const f = this.player.familiar;
-    if (!f || n <= 0) return;
-    if (f.hp <= 0) {
-      f.maxHp = n; f.hp = n; f.block = 0;
-      this.events.push({ type: 'player-move', name: `Invocation ${n} : le Bébé revient !` });
-    } else {
-      f.maxHp += n; f.hp += n;
-    }
-    this.events.push({ type: 'heal', target: 'bebe', amount: n });
-  }
+  /** @internal */ invoke(n: number): void { invokeFn(this, n); }
 
   /** Gardien à deux phases : sous le seuil de PV, il change d'ordre d'actions et se renforce. */
   /** @internal */ checkPhase(e: EnemyState): void {
@@ -1873,62 +1720,14 @@ export class Combat {
   terrain: { id: TerrainId; turns: number } | null = null;
 
   /** Air Lock (Rayquaza) annule les effets de la météo. */
-  weatherActive(): WeatherId | null {
-    return this.weather && !this.bossAlive('air-lock') ? this.weather.id : null;
-  }
+  weatherActive(): WeatherId | null { return weatherActiveFn(this); }
 
   /** Multiplicateur de dégâts dû à la météo et au terrain. */
-  fieldMult(type: PokeType, goggles = false): number {
-    const w = goggles ? null : this.weatherActive();
-    return (w ? WEATHER[w].mult[type] ?? 1 : 1) * (this.terrain ? TERRAINS[this.terrain.id].mult[type] ?? 1 : 1);
-  }
+  fieldMult(type: PokeType, goggles = false): number { return fieldMultFn(this, type, goggles); }
 
-  setField(id: WeatherId | TerrainId, _turns?: number): void {
-    if (isWeather(id) && this.weather?.id !== id) this.achAdd('meteo');
-    // Toutes les météos et tous les champs durent 5 tours (relancer remet le compteur à 5)
-    const turns = FIELD_TURNS;
-    if (isWeather(id)) {
-      this.weather = { id, turns };
-      this.events.push({ type: 'meteo', id, name: `${WEATHER[id].icon} ${WEATHER[id].name} !` });
-    } else {
-      this.terrain = { id, turns };
-      this.events.push({ type: 'meteo', id, name: `${TERRAINS[id].icon} ${TERRAINS[id].name} !` });
-    }
-  }
+  setField(id: WeatherId | TerrainId, _turns?: number): void { setFieldFn(this, id, _turns); }
 
-  /** Fin d'un tour complet : dégâts de météo, soin du Champ Herbu, puis les tours restants diminuent. */
-  private tickField(): void {
-    const w = this.weatherActive();
-    const chip = w ? WEATHER[w].chip : undefined;
-    const fighters: [Fighter, Who][] = [[this.player, 'player'], ...this.aliveEnemies().map((e) => [e, e.uid] as [Fighter, Who])];
-    if (chip) for (const [f, who] of fighters) {
-      if (f.hp <= 0 || f.types.some((t) => chip.immune.includes(t))) continue;
-      if (who === 'player' && this.has('lunettes-filtre')) continue;
-      const n = Math.min(chip.dmg, f.hp);
-      this.events.push({ type: 'hp-loss', target: who, amount: n, source: 'carte' });
-      this.applyHpLoss(f, who, chip.dmg);
-    }
-    this.checkEnd();
-    if (this.phase === 'victoire' || this.phase === 'defaite') return;
-    const guard = w ? WEATHER[w].guard : undefined;
-    if (guard) for (const [f, who] of fighters) if (f.hp > 0 && f.types.some((t) => guard.types.includes(t))) this.gainBlock(f, who, guard.block);
-    if (this.terrain?.id === 'champ-herbu') {
-      this.healPlayer(3);
-      for (const e of this.aliveEnemies()) this.healEnemy(e, 3);
-      const fam = this.player.familiar;
-      if (fam && fam.hp > 0) fam.hp = Math.min(fam.maxHp, fam.hp + 3);
-    }
-    if (this.weather && --this.weather.turns <= 0) {
-      this.events.push({ type: 'meteo', id: this.weather.id, name: `${WEATHER[this.weather.id].name} se dissipe.`, ended: true });
-      this.weather = null;
-    }
-    // Glaciation (Artikodin) : la Grêle revient tant qu'il est en vie
-    if (!this.weather && this.bossAlive('glaciation')) this.setField('grele');
-    if (this.terrain && --this.terrain.turns <= 0) {
-      this.events.push({ type: 'meteo', id: this.terrain.id, name: `${TERRAINS[this.terrain.id].name} disparaît.`, ended: true });
-      this.terrain = null;
-    }
-  }
+  /** @internal */ tickField(): void { tickFieldFn(this); }
 
   /** Baies gagnées pendant le combat (l'interface les ajoute au sac). */
   berryGifts = 0;
@@ -2028,7 +1827,7 @@ export class Combat {
   chained(e: EnemyState): boolean { return e.defId === 'dialga-primal' && this.turn <= 2 && this.has('chaines-rouges'); }
 
   /** Succès : ajoute `n` à un compteur du combat. */
-  private achAdd(k: string, n = 1): void { const a = (this.stats.ach ??= {}); a[k] = (a[k] ?? 0) + n; }
+  /** @internal */ achAdd(k: string, n = 1): void { const a = (this.stats.ach ??= {}); a[k] = (a[k] ?? 0) + n; }
   /** Succès : garde le maximum atteint. */
   /** @internal */ achPeak(k: string, v: number): void { const a = (this.stats.ach ??= {}); a[k] = Math.max(a[k] ?? 0, v); }
 
