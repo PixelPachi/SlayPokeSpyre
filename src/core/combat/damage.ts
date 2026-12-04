@@ -27,6 +27,7 @@ export function relicFlat(c: Combat, d: CardDef): number {
   if (d.category === 'attaque') {
     if (c.has('energie-booster') && !c.firstAttackDone) b += 8; // Énergie Booster : première attaque du combat
     if (c.has('bonbon-rage') && c.player.hp * 2 <= c.player.maxHp) b += 3; // Bonbon Rage
+    if (c.has('photo-dechiree')) b += 3; // Photo Déchirée (Munja)
     if (c.has('chaine-pouvoir') && c.attacksTotal % 6 === 5) b += 12; // Chaîne Pouvoir : 6e attaque
   }
   if (c.player.powers.zenith && d.pokeType === 'feu') b += c.player.powers.zenith;

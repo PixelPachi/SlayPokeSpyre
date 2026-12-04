@@ -3,6 +3,7 @@ import { welcomeEvent } from '../data/events-accueil';
 import { celebiEvent } from '../data/events-celebi';
 import { lacsEvent } from '../data/events-lacs';
 import { spiritombEvent } from '../data/events-spiritomb';
+import { photoEvent } from '../data/events-munja';
 import { isCopy } from '../data/copies';
 import { UNREMOVABLE } from '../data/cards-spiritomb';
 import { TRIGGERS, WEAVE_FX, trameFx, trameId, triggerChoices, weaveChoices, weaveId } from '../data/tissage';
@@ -497,7 +498,7 @@ export function renderEvent(root: HTMLElement, run: Run, done: Done, forcedId?: 
   const unown = run.zone.id === 'ruines-alpha' ? classic.filter((e) => e.id === 'zarbi-mots' || e.id === 'miroir-zarbi') : [];
   const pool = unown.length && run.rng.next() < 0.5 ? unown : tarot.length && (run.rng.next() < 0.4 || !classic.length) ? tarot : classic.length ? classic : EVENTS;
   const forced = forcedId?.replace(/-inverse$/, '');
-  const ev: GameEvent = forced === 'accueil' ? welcomeEvent(run) : forced === 'celebi' ? celebiEvent(run) : forced === 'lacs' ? lacsEvent(run) : forced === 'spiritomb' || (!forced && run.relics.includes('cle-de-voute') && !run.seenEvents.includes('spiritomb')) ? spiritombEvent() : [...TAROT_EVENTS, ...EVENTS].find((e) => e.id === forced) ?? run.rng.pick(pool);
+  const ev: GameEvent = forced === 'accueil' ? welcomeEvent(run) : forced === 'celebi' ? celebiEvent(run) : forced === 'lacs' ? lacsEvent(run) : forced === 'spiritomb' || (!forced && run.relics.includes('cle-de-voute') && !run.seenEvents.includes('spiritomb')) ? spiritombEvent() : forced === 'photo-ningale' || (!forced && run.character === 'munja' && run.act === 2 && run.relics.includes('photo-ningale') && !run.seenEvents.includes('photo-ningale')) ? photoEvent() : [...TAROT_EVENTS, ...EVENTS].find((e) => e.id === forced) ?? run.rng.pick(pool);
   run.seenEvents.push(ev.id);
   // Arcane inversé (1 chance sur 4) : la carte est retournée, avec des effets extrêmes
   const reversed = !!ev.reversed && (forcedId ? forcedId.endsWith('-inverse') : run.rng.next() < 0.25);

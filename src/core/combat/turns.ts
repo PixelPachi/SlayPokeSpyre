@@ -117,8 +117,9 @@ export function startPlayerTurn(self: Combat): void {
   self.handDraw = true;
   // Écaille Poudreuse (Charmillon) : tant qu'elle encombre ta main, tu ne pioches que 3 cartes
   const scales = self.hand.some((c) => c.defId === 'g-ecaille-poudreuse');
-  const photo = noMue && self.has('photo-ningale') ? 1 : 0;
-  if (photo) self.relicFired('photo-ningale');
+  const photoId = self.has('photo-ningale') ? 'photo-ningale' : self.has('photo-encadree') ? 'photo-encadree' : '';
+  const photo = noMue && photoId ? 1 : 0;
+  if (photo) self.relicFired(photoId);
   self.draw(scales ? 3 : HAND_SIZE - (self.has('orbe-platine') ? 1 : 0) + (self.turn === 1 && self.has('pierre-ovale') ? 1 : 0) + (pw['lumi-queue'] ?? 0) + photo);
   if (scales) self.events.push({ type: 'player-move', name: 'Écaille Poudreuse : tu ne pioches que 3 cartes' });
   self.handDraw = false;

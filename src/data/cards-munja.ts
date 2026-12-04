@@ -9,6 +9,8 @@ export const MUNJA_CARDS: CardDef[] = [
   // ——— Deck de départ ———
   c('griffe', 'Griffe', 'normal', 'attaque', 'depart', 1, 'ennemi', [dmg(4)], { effects: [dmg(6)] }),
   c('mue', 'Mue', 'insecte', 'technique', 'depart', 1, 'soi', [st('mue', 1, 'soi')], { cost: 0 }, ['epuisee']),
+  // Mue rendue Innée par la Photo Encadrée (événement de l'acte 2)
+  { ...c('mue-innee', 'Mue', 'insecte', 'technique', 'depart', 1, 'soi', [st('mue', 1, 'soi')], { cost: 0 }, ['epuisee', 'innee']), special: true },
   c('faux-chage', 'Faux-Chage', 'normal', 'attaque', 'depart', 1, 'ennemi', [dmg(10, { nonLetal: true })], { effects: [dmg(14, { nonLetal: true })] }),
   c('depit', 'Dépit', 'spectre', 'technique', 'depart', 1, 'ennemi', [{ kind: 'copie-protection' }], { cost: 0 }),
   // ——— Carte signature full art (bénédiction de Célébi) ———
