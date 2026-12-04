@@ -1,0 +1,90 @@
+// Effets du Duo (Relais, inversion) et du Bébé Kangourex.
+import type { EffectHandlers } from './types';
+
+export const DUO_BABY_EFFECTS: EffectHandlers = {
+  'si-relais': (c, eff, d, target) => {
+    if (c.duoRelayed) for (const f of eff.fx) c.resolve(f, d, target);
+  },
+  'duo-inversion': (c) => {
+    if (!c.duo || !c.duoBoth()) return;
+    const o = c.duoOther(c.duo.front);
+    const a = c.player.hp;
+    c.player.hp = Math.min(c.duo.max, c.duo.hp[o]);
+    c.duo.hp[o] = Math.min(c.duo.max, a);
+    c.events.push({ type: 'player-move', name: 'Inversion de Pôles : les PV sont échangés !' });
+  },
+  'duo-relais': (c) => {
+    if (c.duo && c.duo.hp[c.duoOther(c.duo.front)] > 0) { c.duoSwap('relais'); c.duoRelayed = true; }
+  },
+  'duo-soin': (c, eff) => {
+    if (!c.duo) return void c.healPlayer(eff.amount);
+    const o = c.duoOther(c.duo.front);
+    if (c.duo.hp[o] <= 0) return;
+    const h = Math.min(eff.amount, c.duo.max - c.duo.hp[o]);
+    c.duo.hp[o] += h;
+    c.events.push({ type: 'player-move', name: `${o === 'posipi' ? 'Posipi' : 'Négapi'} récupère ${h} PV` });
+  },
+  'protection-par-bebe': (c, eff, _d, _target, p) => {
+    const f = p.familiar;
+    if (f && f.hp > 0) c.gainBlock(p, 'player', f.power * eff.mult);
+  },
+  'bebe-garde': (c, _eff, _d, _target, p) => {
+    if (p.familiar && p.familiar.hp > 0) { c.babyTaunt = true; c.events.push({ type: 'player-move', name: 'Le Bébé protège sa maman !' }); }
+  },
+  'bebe-vers-joueur': (c, _eff, _d, _target, p) => {
+    if (p.familiar && p.familiar.block > 0) c.gainBlock(p, 'player', p.familiar.block);
+  },
+  'bebe-attaque': (c, eff, _d, target) => {
+    c.familiarAttack(eff.times, target, eff.status, eff.stacks);
+  },
+  invocation: (c, eff) => {
+    c.invoke(eff.amount);
+  },
+  'bebe-furie': (c, eff, _d, target) => {
+    c.familiarAttack(1 + eff.bonus + c.babyHits, target);
+  },
+  'protection-pv-bebe': (c, eff, _d, _target, p) => {
+    const f = p.familiar;
+    if (f && f.hp > 0) c.gainBlock(p, 'player', f.hp * eff.mult);
+  },
+  souvenir: (c, _eff, _d, _target, p) => {
+    const f = p.familiar;
+    if (!f || f.hp <= 0) return;
+    const n = f.hp;
+    f.hp = 0;
+    c.events.push({ type: 'player-move', name: 'Souvenir ! Le Bébé se sacrifie !' });
+    c.events.push({ type: 'ko', target: 'bebe' });
+    for (const t of c.aliveEnemies()) c.dealDamage(t, t.uid, n, 'normal');
+    c.gainBlock(p, 'player', n);
+    c.checkEnd();
+  },
+  'bebe-puissance': (c, eff, _d, _target, p) => {
+    if (p.familiar) {
+      p.familiar.power += eff.amount;
+      c.events.push({ type: 'status', target: 'bebe', status: 'attaque', stacks: eff.amount });
+    }
+  },
+  'bebe-soin': (c, eff, _d, _target, p) => {
+    if (p.familiar) {
+      const f = p.familiar;
+      const heal = Math.min(eff.amount, f.maxHp - f.hp);
+      if (heal > 0) {
+        f.hp += heal;
+        c.events.push({ type: 'heal', target: 'bebe', amount: heal });
+      }
+    }
+  },
+  'bebe-pvmax': (c, eff, _d, _target, p) => {
+    if (p.familiar) {
+      p.familiar.maxHp += eff.amount;
+      p.familiar.hp += eff.amount;
+      c.events.push({ type: 'heal', target: 'bebe', amount: eff.amount });
+    }
+  },
+  'bebe-protection': (c, eff, _d, _target, p) => {
+    if (p.familiar && p.familiar.hp > 0) {
+      p.familiar.block += eff.amount;
+      c.events.push({ type: 'block', target: 'bebe', amount: eff.amount });
+    }
+  },
+};

@@ -1,0 +1,95 @@
+// Effets d'attaque : dégâts (simples, multi-coups, selon l'Aura ou les PV perdus), détonation, frappes différées.
+import type { EffectHandlers } from './types';
+import { baseName, hasAnyStatus } from '../utils';
+
+export const ATTACK_EFFECTS: EffectHandlers = {
+  degats: (c, eff, d, target, p) => {
+    const hits = eff.parPosipi ? (c.duo?.posipiTurn ?? 0) : eff.hitsMax ? c.rng.int(eff.hits ?? 1, eff.hitsMax) : (eff.hits ?? 1);
+    let base = eff.amount + (eff.parProtection ? p.block + (p.statuses.clone ?? 0) : 0) + (eff.cumul ? c.cumul[baseName(d.name)] ?? 0 : 0) + (eff.parCopie ? eff.parCopie * c.copiesOf(d) : 0);
+    if (eff.champ && c.terrain?.id === eff.champ) base *= 2;
+    if (eff.facade && c.hasBadStatus()) base *= 2;
+    if (eff.revanche && p.hpLostEnemyTurn > 0) base *= 2;
+    if (eff.parSoi) base += (p.statuses[eff.parSoi] ?? 0) * (eff.parSoiX ?? 1);
+    if (eff.parEnchant) base += eff.parEnchant * (d.enchants?.length ?? (d.enchant ? 1 : 0)); // Tempête de Soie
+    if (d.category === 'attaque') base += (p.statuses.affutage ?? 0) + (c.has('gants-blancs') && p.statuses['mur-protection'] ? 2 : 0) + ((d.pokeType === 'dragon' || d.pokeType === 'acier') ? p.powers['cristal-adamant'] ?? 0 : 0); // Charge, Gants Blancs, Cristal Adamant
+    let dealt = 0;
+    let recoil = false;
+    for (let i = 0; i < hits && c.phase === 'joueur'; i++) {
+      const targets = c.targetsFor(d, target);
+      if (!targets.length) break;
+      let bonus = 0;
+      if (eff.noAura) c.cardAuraUsed = true;
+      else bonus = c.auraFor(d, targets);
+      for (const t of targets) {
+        let b = (eff.contreStatut && hasAnyStatus(t)) || (eff.contre && (t.statuses[eff.contre] ?? 0) > 0) ? base * 2 : base;
+        if (eff.parStatut) b += (t.statuses[eff.parStatut] ?? 0) * (eff.parStatutX ?? 1);
+        b += c.babyBonus(eff);
+        if (eff.recul && t.block > 0) recoil = true;
+        dealt += c.strike(t, b + bonus, d);
+        if (eff.peurChance && t.hp > 0 && c.rng.next() < eff.peurChance) c.addStatus(t, t.uid, 'peur', 1);
+      }
+    }
+    if (eff.drain) c.healPlayer(Math.floor(dealt / 2));
+    if (recoil && c.phase === 'joueur' && !c.rockHead) c.loseHp(p, 'player', eff.recul!, 'carte');
+  },
+  'degats-aura': (c, eff, d, target, p) => {
+    const t = c.targetsFor(d, target)[0];
+    const aura = p.aura;
+    if (eff.consume !== false) c.takeAura();
+    else c.cardAuraUsed = true; // ne consomme pas, mais ne s'ajoute pas une deuxième fois
+    if (t) c.strike(t, aura * eff.mult, d);
+  },
+  'degats-pv-perdus': (c, eff, d, target, p) => {
+    const t = c.targetsFor(d, target)[0];
+    const base = eff.amount + Math.floor((p.maxHp - p.hp) / eff.per) + (t ? c.auraFor(d, [t]) : c.takeAura());
+    if (t) c.strike(t, base, d);
+  },
+  'tout-ou-rien': (c, _eff, d, target, p) => {
+    const t = c.targetsFor(d, target)[0];
+    const base = p.hp - 1;
+    if (t) c.strike(t, base, d);
+    if (c.phase === 'joueur') c.loseHp(p, 'player', p.hp - 1, 'carte');
+  },
+  'casse-protection': (c, _eff, d, target) => {
+    for (const t of d.target === 'tous' ? c.aliveEnemies() : target ? [target] : []) {
+      if (t.block <= 0) continue;
+      t.block = 0;
+      c.events.push({ type: 'break', target: t.uid });
+    }
+  },
+  'degats-differes': (c, eff, _d, target) => {
+    if (target) { c.delayed.push({ uid: target.uid, amount: eff.amount }); c.events.push({ type: 'player-move', name: `Prescience : ${eff.amount} dégâts au prochain tour` }); }
+  },
+  detonation: (c, eff, d, target, p) => {
+    for (const t of d.target === 'tous' ? c.aliveEnemies() : target ? [target] : []) {
+      const v = t.statuses[eff.status] ?? 0;
+      if (v <= 0) continue;
+      delete t.statuses[eff.status];
+      c.achAdd('detonation');
+      const per = eff.per + (p.powers['feu-enfer'] ?? 0); // Feu d'Enfer
+      c.achPeak('detonationDmg', v * per);
+      c.strike(t, v * per, d);
+      if (p.powers['feu-enfer'] && t.hp > 0) c.addStatus(t, t.uid, 'brulure', 2 * p.powers['feu-enfer']);
+      if (eff.garde) c.gainBlock(c.player, 'player', v * eff.garde); // garde : Protection par point consommé
+    }
+    c.checkEnd();
+  },
+  'lance-soleil': (c, eff, d, target) => {
+    // Au soleil (Zénith, Soleil Intense), le rayon part tout de suite ; sinon il se charge jusqu'au prochain tour
+    const w = c.weather?.id;
+    if (w === 'zenith' || w === 'soleil-intense') return c.resolve({ kind: 'degats', amount: eff.amount }, d, target);
+    c.pendingSolar.push({ amount: eff.amount, d });
+    c.events.push({ type: 'player-move', name: 'Lance-Soleil se charge…' });
+  },
+  concentration: (c, eff, d, target) => {
+    const t = target ?? c.aliveEnemies()[0];
+    if (!t) return;
+    const bonus = c.auraFor(d, [t]);
+    c.focus = { d, uid: t.uid };
+    c.player.statuses.concentration = eff.amount + bonus;
+    c.events.push({ type: 'status', target: 'player', status: 'concentration', stacks: eff.amount + bonus });
+  },
+  'auto-degats': (c, eff, _d, _target, p) => {
+    c.dealDamage(p, 'player', eff.amount, 'normal');
+  },
+};

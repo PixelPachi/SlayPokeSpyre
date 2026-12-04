@@ -1,0 +1,183 @@
+// Effets sur les cartes : pioche, ajout, épuisement, amélioration, copies, cartes jouées par d'autres cartes.
+import type { EffectHandlers } from './types';
+import { CARD_DEFS, CURSES, rollEnchant, enchantId, ENCHANTS, cardDef } from '../../../data/cards';
+import { MAX_HAND } from '../constants';
+import { ENEMY_DEFS } from '../../../data/enemies';
+import { copyId } from '../../../data/copies';
+
+export const CARDS_FLOW_EFFECTS: EffectHandlers = {
+  pioche: (c, eff) => {
+    c.draw(eff.amount);
+  },
+  decouverte: (c, eff) => {
+    const pool = Object.values(CARD_DEFS).filter((x) => x.id.startsWith('vip-arom-')).map((x) => x.id);
+    c.pendingChoice = { ids: c.rng.shuffle(pool).slice(0, eff.count), upgraded: !!eff.upgraded };
+  },
+  'double-tisse': (c) => {
+    c.doubleWoven++; return;
+  },
+  'ajoute-pioche': (c, eff) => {
+    c.addBossCards(eff.id, eff.count, 'pioche');
+  },
+  'pioche-spectre': (self, eff, _d, _target, p) => {
+    const before = new Set(self.hand.map((c) => c.uid));
+    self.draw(eff.count);
+    for (const c of self.hand.filter((x) => !before.has(x.uid))) {
+      const cd = self.def(c);
+      if (cd.pokeType === 'spectre' || c.defId === 'can-ame') self.gainBlock(p, 'player', eff.block + (p.statuses.defense ?? 0));
+    }
+  },
+  'pioche-ame': (self, eff) => {
+    const before = new Set(self.hand.map((c) => c.uid));
+    self.draw(eff.count);
+    if (self.hand.some((c) => !before.has(c.uid) && c.defId === 'can-ame')) {
+      self.events.push({ type: 'player-move', name: 'Une Âme répond à l’appel !' });
+      for (const e of self.aliveEnemies()) self.dealDamage(e, e.uid, eff.dmg, 'normal');
+      self.checkEnd();
+    }
+  },
+  'choix-dessus': (c) => {
+    if (c.drawPile.length) c.pendingTop = true;
+  },
+  'double-enchant': (c) => {
+    c.doubleEnchanted++; return;
+  },
+  'epuise-main': (c, eff, d, target) => {
+    // Lame du Néant : toute la main part dans les cartes épuisées
+    const n = c.hand.length;
+    c.exhaustPile.push(...c.hand.splice(0));
+    if (n) c.events.push({ type: 'player-move', name: `Lame du Néant : ${n} carte${n > 1 ? 's' : ''} détruite${n > 1 ? 's' : ''}` });
+    if (n && target !== undefined) c.resolve({ kind: 'degats', amount: eff.perCard * n }, d, target);
+  },
+  trame: (c, eff, d) => {
+    c.trames.push({ trigger: eff.trigger, fx: eff.fx, name: d.name });
+    c.events.push({ type: 'player-move', name: `${d.name} est tissée !` });
+  },
+  'ameliore-main': (c) => {
+    // Copies améliorées (les cartes du deck de la run ne changent pas)
+    let n = 0;
+    c.hand = c.hand.map((k) => {
+      if (k.upgraded || k === c.playingCard || !CARD_DEFS[k.defId]?.upgrade || CURSES.includes(k.defId)) return k;
+      n++; return { ...k, upgraded: true };
+    });
+    if (n) c.events.push({ type: 'player-move', name: `${n} carte${n > 1 ? 's' : ''} améliorée${n > 1 ? 's' : ''} pour ce combat` });
+  },
+  'chroma-main': (c, eff) => {
+    if (!eff.siChroma || c.chromaPlaying) c.shineHand(eff.count);
+  },
+  'pioche-par-soi': (c, eff, _d, _target, p) => {
+    const n = Math.floor((p.statuses[eff.status] ?? 0) / eff.per);
+    if (n > 0) c.draw(n);
+  },
+  'pioche-si-statut': (c, eff, _d, target) => {
+    if (target && (target.statuses[eff.status] ?? 0) > 0) c.draw(eff.amount);
+  },
+  'ajoute-carte': (self, eff) => {
+    const pool = Object.values(CARD_DEFS).filter((c) => c.rarity !== 'depart' && !c.special
+      && (eff.from === 'neutre' ? c.character === 'normal' : true)
+      && !c.effects.some((e) => e.kind === 'ajoute-carte'));
+    for (let i = 0; i < eff.count && self.hand.length < MAX_HAND; i++) {
+      const pick = self.rng.pick(pool);
+      const uid = self.nextTempUid++;
+      if (eff.free) self.freeUids.add(uid);
+      if (self.shinySkin && self.player.character === 'mew' && self.rng.next() < 0.25) self.chromaUids.add(uid); // Mirage
+      self.hand.push({ uid, defId: pick.id, upgraded: false });
+      self.events.push({ type: 'player-move', name: `Nouvelle carte : ${pick.name}` });
+    }
+  },
+  'joue-pioche': (c, eff) => {
+    for (let i = 0; i < eff.count && c.phase === 'joueur'; i++) {
+      if (!c.drawPile.length) {
+        if (!c.discardPile.length) break;
+        c.drawPile = c.rng.shuffle(c.discardPile); c.discardPile = [];
+      }
+      const card = c.drawPile.pop()!;
+      const cd = c.def(card);
+      const playable = cd.category !== 'statut' && !cd.keywords?.includes('injouable') && !cd.effects.some((e) => e.kind === 'joue-pioche');
+      c.events.push({ type: 'player-move', name: playable ? `Atout : ${cd.name} !` : `Atout : ${cd.name} ne peut pas être jouée` });
+      c.events.push({ type: 'show-card', def: cd, label: playable ? 'Atout joue' : 'Atout ne peut pas jouer', failed: !playable });
+      if (playable) {
+        c.cardAuraUsed = false;
+        const t = cd.target === 'ennemi' && c.aliveEnemies().length ? c.rng.pick(c.aliveEnemies()) : undefined;
+        for (const e of cd.effects) if (c.phase === 'joueur') c.resolve(e, cd, t);
+      }
+      (cd.category === 'talent' || cd.keywords?.includes('epuisee') ? c.exhaustPile : c.discardPile).push(card);
+    }
+    c.checkEnd();
+  },
+  permucoeur: (self, eff, d) => {
+    // une autre carte de la main, enchantable (déjà enchantée seulement pour le Tisserand)
+    const options = self.hand.filter((c) => {
+      const cd = self.def(c);
+      if (c.defId === d.id || cd.category === 'statut' || cd.keywords?.includes('injouable')) return false;
+      if (cd.enchant && !self.weaver) return false;
+      return !!rollEnchant(cd, () => 0.5, cd.enchants ?? []);
+    });
+    if (!options.length) return;
+    // Permucœur joué : Tempête de Soie passe en priorité si elle est en main
+    const silk = /vip-permucoeur|vip-apocalypsis/.test(self.playingCard?.defId ?? '') ? options.filter((c) => c.defId.includes('vip-tempete-de-soie')) : [];
+    const card = self.rng.pick(silk.length ? silk : options);
+    // Apocalypsis Luminis : la même carte est enchantée plusieurs fois
+    for (let t = 0; t < (eff.times ?? 1); t++) {
+      const cd = self.def(card);
+      const k = rollEnchant(cd, () => self.rng.next(), cd.enchants ?? []);
+      if (!k) return;
+      card.defId = enchantId(k, card.defId);
+      self.enchantedCards.push({ uid: card.uid, defId: card.defId });
+      self.events.push({ type: 'player-move', name: `${d.name.replace(/\+$/, '')} : ${cd.name} devient ${ENCHANTS[k].name} !` });
+      self.events.push({ type: 'show-card', def: self.def(card), label: `${d.name.replace(/\+$/, '')} · ${ENCHANTS[k].name} : ${ENCHANTS[k].text}` });
+    }
+  },
+  gribouille: (c, eff, _d, target) => {
+    if (!target) return;
+    const def = ENEMY_DEFS[target.defId];
+    if (!def) return;
+    // la capacité qu'il prépare, sinon une de ses capacités au hasard
+    const move = def.moves.find((m) => m.id === target.intent?.id) ?? c.rng.pick(def.moves);
+    let id = copyId(target.defId, move.id);
+    if (eff.enchant) { const k = rollEnchant(cardDef(id), () => c.rng.next()); if (k) id = enchantId(k, id); }
+    c.copiedCards.push(id);
+    c.achAdd('copies');
+    if (move.signature) c.achAdd('signature');
+    // Chef-d'œuvre (Quelorior chromatique) : 2 Étincelles, et une copie faite par une carte chromatique est améliorée
+    c.gainSpark(2);
+    if (c.chromaPlaying) c.copiedUpgraded.add(id);
+    c.discardPile.push({ uid: c.nextTempUid++, defId: id, upgraded: c.chromaPlaying });
+    c.events.push({ type: 'player-move', name: `Gribouille copie ${cardDef(id).name} !` });
+    c.events.push({ type: 'card-added', def: cardDef(id), to: 'deck' });
+  },
+  'double-jeu': (c, eff) => {
+    c.doubleNext += eff.amount;
+    c.events.push({ type: 'player-move', name: eff.amount > 1 ? `Les ${eff.amount} prochaines cartes seront jouées 2 fois` : 'La prochaine carte sera jouée 2 fois' });
+  },
+  blabla: (self, _eff, _d, _target, p) => {
+    const pool = self.hand.filter((c) => { const x = self.def(c); return !x.keywords?.includes('injouable') && !x.effects.some((e) => e.kind === 'blabla'); });
+    if (!pool.length) return;
+    const pick = self.rng.pick(pool);
+    const pd = self.def(pick);
+    self.events.push({ type: 'player-move', name: `Blabla Dodo : ${pd.name} !` });
+    const wasFree = p.freeTurn;
+    self.sleepBypass = true;
+    p.freeTurn = true;
+    const alive = self.aliveEnemies();
+    self.play(pick.uid, pd.target === 'ennemi' && alive.length ? self.rng.pick(alive).uid : undefined);
+    p.freeTurn = wasFree;
+    self.sleepBypass = false;
+  },
+  copie: (c, _eff, _d, target) => {
+    const last = c.lastPlayed;
+    if (!last) return;
+    c.events.push({ type: 'player-move', name: `Photocopie : ${last.name}` });
+    c.events.push({ type: 'show-card', def: last, label: 'Photocopie rejoue' });
+    for (const e of last.effects) if (c.phase === 'joueur') c.resolve(e, last, target ?? c.aliveEnemies()[0]);
+  },
+  metronome: (self, _eff, _d, _target, p) => {
+    const pool = Object.values(CARD_DEFS).filter((c) =>
+      c.character === p.character && c.category !== 'talent' && !c.requires && !c.special && !c.effects.some((e) => ['metronome', 'copie', 'fuite', 'fin-tour', 'concentration', 'double-jeu'].includes(e.kind)));
+    const pick = self.rng.pick(pool);
+    self.events.push({ type: 'player-move', name: `Métronome : ${pick.name}` });
+    self.events.push({ type: 'show-card', def: pick, label: 'Métronome tire' });
+    const t = self.aliveEnemies().length ? self.rng.pick(self.aliveEnemies()) : undefined;
+    for (const e of pick.effects) if (self.phase === 'joueur') self.resolve(e, pick, t);
+  },
+};
