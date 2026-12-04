@@ -3,7 +3,11 @@
 // sinon la carte garde son cadre dessiné en CSS et l'icône de sa catégorie.
 
 const FRAMES = import.meta.glob<string>('../assets/cartes/cadres/*.png', { eager: true, query: '?url', import: 'default' });
-// illustrations/<slug>.png : capacité partagée (sans Pokémon) ; illustrations/<perso>/<slug>.webp : version dessinée avec ce Pokémon
+// Illustrations des capacités (src/assets/cartes/illustrations/) :
+//   neutres/<slug>.webp            version sans Pokémon, utilisée par au moins une carte du joueur
+//   ennemis/<slug>.webp            version sans Pokémon, utilisée seulement par les ennemis
+//   <perso>/<slug>.webp            version dessinée avec ce Pokémon
+//   <perso>/<skin>/<slug>.webp     version propre à un skin (id du skin dans data/skins.ts)
 const ARTS = import.meta.glob<string>('../assets/cartes/illustrations/**/*.{png,webp,jpg}', { eager: true, query: '?url', import: 'default' });
 
 const byName = (files: Record<string, string>) =>
@@ -30,7 +34,24 @@ export function backUrl(character: string): string | undefined {
 export function orbUrl(character: string): string | undefined {
   return ORB_URLS.get(frameFile(character));
 }
-const ART_URLS = new Map(Object.entries(ARTS).map(([path, url]) => [path.split('/illustrations/')[1].replace(/\.(png|webp|jpg)$/, ''), url]));
+/** Dossiers des versions sans Pokémon (anciennement à la racine), dans l'ordre de recherche. */
+const SHARED = ['neutres', 'ennemis'];
+/**
+ * Clés de recherche : « <slug> » pour les versions sans Pokémon (neutres/, ennemis/) et « <perso>/<slug> »
+ * pour un personnage (son dossier, puis ses sous-dossiers de skin). Un même slug n'existe qu'une fois par niveau.
+ */
+const ART_URLS = (() => {
+  const m = new Map<string, string>();
+  const entries = Object.entries(ARTS).map(([path, url]) => ({ parts: path.split('/illustrations/')[1].replace(/\.(png|webp|jpg)$/, '').split('/'), url }));
+  // Les fichiers les moins profonds d'abord : la version de base d'un personnage passe avant celle d'un skin
+  entries.sort((a, b) => a.parts.length - b.parts.length || SHARED.indexOf(b.parts[0]) - SHARED.indexOf(a.parts[0]));
+  for (const { parts, url } of entries) {
+    const slug = parts[parts.length - 1];
+    const key = SHARED.includes(parts[0]) ? slug : `${parts[0]}/${slug}`;
+    if (!m.has(key)) m.set(key, url);
+  }
+  return m;
+})();
 
 /** Nom de fichier d'une capacité : « Écras'Face » → ecras-face. */
 export function artSlug(name: string): string {

@@ -80,7 +80,7 @@ Quand les cadres seront faits, envoie-les-moi : j'ajusterai la position du nom, 
 
 ## 2. Les illustrations des capacités (${moves.size} images)
 
-Dossier : \`src/assets/cartes/illustrations/\`, format paysage **800 × 600** (4:3), PNG. Une seule image par capacité : elle sert pour tous les Pokémon qui l'apprennent (par exemple, Façade est la même pour Riolu, Vipélierre et Kangourex).
+Dossier : \`src/assets/cartes/illustrations/\`, format paysage **800 × 600** (4:3). Où déposer l'image : \`neutres/<slug>.webp\` pour une version sans Pokémon utilisée par des cartes du joueur (elle sert à tous les Pokémon qui apprennent la capacité, par exemple Façade), \`ennemis/<slug>.webp\` pour une version sans Pokémon réservée aux ennemis, \`<perso>/<slug>.webp\` pour une version dessinée avec le Pokémon du personnage, et \`<perso>/<skin>/<slug>.webp\` pour une carte propre à un skin (id du skin dans \`src/data/skins.ts\`).
 
 Prompt commun :
 
