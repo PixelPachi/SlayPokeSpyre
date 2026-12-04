@@ -4,12 +4,12 @@
 | --- | --- |
 | `src/core/types.ts` | Les 18 types, la table des faiblesses (×1,5 / ×0,5 / ×0,25) et le bonus de même type (×1,25) |
 | `src/core/model.ts` | Modèle de données : cartes, effets, statuts, personnages, ennemis |
-| `src/core/combat.ts` | Moteur de combat sans affichage : tours, pioche, PA, Protection, statuts, Aura, IA ennemie |
+| `src/core/combat/` | Moteur de combat sans affichage, découpé en modules (voir « Architecture du moteur de combat » plus bas). On l'importe toujours via `core/combat` |
 | `src/core/rng.ts` | Hasard avec graine |
 | `src/core/run.ts` | État d'une run (PV, ₽, deck) et **génération de la carte** à embranchements (15 étages, 7 colonnes) |
 | `src/data/cards.ts` | Cartes communes et des autres starters (ajouter une carte = ajouter une entrée) |
 | `src/data/cards-riolu.ts` | **Les 79 cartes de Riolu** (4 de départ + 75 en récompense) (une par capacité que Riolu/Lucario peut apprendre) |
-| `src/data/relics.ts` | **Objets tenus** : départ, objets de chaque Pokémon, objets communs (effets appliqués dans `core/combat.ts`) |
+| `src/data/relics.ts` | **Objets tenus** : départ, objets de chaque Pokémon, objets communs (effets appliqués dans `core/combat/`) |
 | `src/data/cards-neutres.ts` | **53 cartes neutres** que tous les Pokémon peuvent apprendre (types qu'aucun personnage n'a) |
 | `src/data/unlocks.ts` | **EXP et déblocage** : niveau requis pour chaque carte, EXP gagnée en fin de run |
 | `src/core/save.ts` | Sauvegarde de la progression dans le navigateur |
@@ -30,10 +30,34 @@
 | `public/backgrounds/` | Fonds de combat des zones (images Gemini, liste dans GEMINI.md) |
 | `tests/` | Tests des règles (Vitest) |
 
+## Architecture du moteur de combat (`src/core/combat/`)
+
+`index.ts` réexporte exactement l'API publique de l'ancien `combat.ts` (`Combat`, `makeDeck`, `computeDamage`, `HAND_SIZE`, `MAX_HAND`, `BASE_ENERGY`, `SHINY_CHANCE` et les types) : les imports `core/combat` ne changent pas.
+
+| Fichier | Rôle |
+| --- | --- |
+| `engine.ts` | La classe `Combat` : état (champs), constructeur, quelques méthodes centrales (`has`, `relicFired`, journal, `checkEnd`) et des méthodes d'une ligne qui délèguent aux modules |
+| `types.ts` / `constants.ts` / `utils.ts` | Types publics, constantes (taille de main, gemmes, plaques…), petites fonctions pures (`makeDeck`, `technicien`…) |
+| `damage.ts` | `computeDamage` (pur), bonus des objets, aperçus de dégâts des cartes et des intentions |
+| `hp.ts` | Dégâts reçus, pertes de PV, soins, Protection, Aura |
+| `cards.ts` | Coût, jouabilité, `play` / `playCard`, pioche, choix, baies, PA |
+| `turns.ts` | Début / fin du tour du joueur, fin du tour ennemi, trames du Tisserand |
+| `enemy-ai.ts` | Action d'un ennemi, intentions, Miroir Originel, gardiens (talents, phases, invocations) |
+| `chroma.ts`, `duo.ts`, `field.ts`, `familiar.ts` | Skin chromatique, Duo Posipi/Négapi, météo et terrains, Bébé Kangourex |
+| `effects/` | Effets de carte : `index.ts` = table « kind → gestionnaire » (remplace l'ancien `switch`), une famille par fichier (`attack`, `defense`, `status`, `cards-flow`, `resources`, `duo-baby`) |
+| `statuses/` | Statuts : `index.ts` = moteur générique (pose, début/fin de tour, multiplicateurs de dégâts) ; `apply-rules.ts` = objets/terrains/gardiens qui modifient une pose (liste ordonnée) ; familles `dots`, `durations`, `walls`, `shields`, `skip-turn`, `stats`, `modifiers` ; fichiers dédiés `confusion`, `ligote`, `concentration` |
+
+Règles :
+- Les modules exportent des fonctions `fn(c: Combat, …)` et n'importent `Combat` qu'en `import type` : seul `engine.ts` les importe à l'exécution, donc aucun import circulaire (vérifiable avec `madge --circular` en ignorant les imports de type).
+- Les membres de `Combat` marqués `@internal` sont utilisés par les modules : l'interface ne doit pas s'en servir.
+- **Ajouter un effet de carte** : ajouter son `kind` dans `model.ts`, puis son gestionnaire dans la famille qui convient sous `effects/`.
+- **Ajouter un statut** : l'ajouter à `StatusId`, puis brancher son comportement dans la famille qui convient (DOT dans `dots.ts`, durée dans `durations.ts`…) ou dans un fichier dédié s'il est complexe ; un objet qui modifie la pose d'un statut va dans `apply-rules.ts`.
+- L'ordre des règles et des multiplicateurs compte (arrondis, tirages aléatoires) : ne pas les réordonner.
+
 ## Règles déjà en place
 
 - Tour : Protection remise à 0, 3 PA, statuts de début de tour, pioche de 5 ; défausse de la main en fin de tour ; la défausse est mélangée quand la pioche est vide.
-- Dégâts : base + Attaque → ×1,25 si même type → table des types → Paralysie / Brûlure de l'attaquant (×0,75) → Peur du défenseur (×1,5) → arrondi à l'inférieur. Ça vaut aussi pour les ennemis.
+- Dégâts : base + Attaque → ×1,25 si même type → table des types → Paralysie / Brûlure de l'attaquant (×0,75) → Peur du défenseur (×1,5) → murs du défenseur (×0,5) → arrondi à l'inférieur. Ça vaut aussi pour les ennemis.
 - Aura (Riolu) : chaque PV perdu donne 1 Aura (pas les dégâts bloqués) ; la prochaine attaque ajoute l'Aura au premier coup puis la remet à 0. Justicier : 3 Aura au début du combat.
 - Ennemis : action tirée au hasard selon les poids, jamais 3 fois la même de suite ; intention affichée à l'avance ; 1 chance sur 50 d'être chromatique.
 - Carte de l'acte : 6 chemins qui ne se croisent pas ; étage 1 = combats, étage 9 = trésor, étage 15 = Centre Pokémon ; pas d'élite ni de Centre avant l'étage 6 ; jamais deux Centres, Marché Kecleon ou élites à la suite ; le gardien au-dessus.

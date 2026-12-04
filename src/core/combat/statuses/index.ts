@@ -15,9 +15,6 @@ import { LIGOTE, tickLigote } from './ligote';
 import { DAMAGE_MODIFIERS } from './modifiers';
 import { decrement } from './stacks';
 
-export { DOT_ORDER } from './dots';
-export { DURATION_ORDER } from './durations';
-export { decrement } from './stacks';
 
 /** Une pose de statut en cours : les règles peuvent modifier le cumul ou le statut, ou l'annuler. */
 export interface ApplyCtx {

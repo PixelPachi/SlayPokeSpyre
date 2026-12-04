@@ -15,18 +15,94 @@ import { type TerrainId, type WeatherId } from '../weather';
 import { type BerryFx } from '../../data/berries';
 import type { CombatEvent, CombatOptions, EnemyState, FightStats, Fighter, LogMark, Phase, PlayerState, Who } from './types';
 import { BASE_ENERGY, MAX_HAND } from './constants';
-import { relicFlat as relicFlatFn, relicMult as relicMultFn, playerDamage as playerDamageFn, baseDamage as baseDamageFn, previewCardDamage as previewCardDamageFn, previewOn as previewOnFn, previewIntentDamage as previewIntentDamageFn, moveBonus as moveBonusFn, babyBonus as babyBonusFn, babyPlan as babyPlanFn } from './damage';
+import {
+  relicFlat as relicFlatFn,
+  relicMult as relicMultFn,
+  playerDamage as playerDamageFn,
+  baseDamage as baseDamageFn,
+  previewCardDamage as previewCardDamageFn,
+  previewOn as previewOnFn,
+  previewIntentDamage as previewIntentDamageFn,
+  moveBonus as moveBonusFn,
+  babyBonus as babyBonusFn,
+  babyPlan as babyPlanFn,
+} from './damage';
 import { addStatus as addStatusFn, tickDots as tickDotsFn, tickDurations as tickDurationsFn } from './statuses';
-import { dealDamage as dealDamageFn, loseHp as loseHpFn, applyHpLoss as applyHpLossFn, healPlayer as healPlayerFn, healEnemy as healEnemyFn, gainBlock as gainBlockFn, gainAura as gainAuraFn, takeAura as takeAuraFn, auraFor as auraForFn, auraScaling as auraScalingFn, checkLucarite as checkLucariteFn } from './hp';
-import { gainSpark as gainSparkFn, shineHand as shineHandFn, isChromaCard as isChromaCardFn, chromaTransform as chromaTransformFn } from './chroma';
-import { duoOther as duoOtherFn, duoHp as duoHpFn, duoSideAlive as duoSideAliveFn, duoBoth as duoBothFn, duoForm as duoFormFn, duoSwap as duoSwapFn, duoAfterCard as duoAfterCardFn } from './duo';
+import {
+  dealDamage as dealDamageFn,
+  loseHp as loseHpFn,
+  applyHpLoss as applyHpLossFn,
+  healPlayer as healPlayerFn,
+  healEnemy as healEnemyFn,
+  gainBlock as gainBlockFn,
+  gainAura as gainAuraFn,
+  takeAura as takeAuraFn,
+  auraFor as auraForFn,
+  auraScaling as auraScalingFn,
+  checkLucarite as checkLucariteFn,
+} from './hp';
+import {
+  gainSpark as gainSparkFn,
+  shineHand as shineHandFn,
+  isChromaCard as isChromaCardFn,
+  chromaTransform as chromaTransformFn,
+} from './chroma';
+import {
+  duoOther as duoOtherFn,
+  duoHp as duoHpFn,
+  duoSideAlive as duoSideAliveFn,
+  duoBoth as duoBothFn,
+  duoForm as duoFormFn,
+  duoSwap as duoSwapFn,
+  duoAfterCard as duoAfterCardFn,
+} from './duo';
 import { weatherActive as weatherActiveFn, fieldMult as fieldMultFn, setField as setFieldFn, tickField as tickFieldFn } from './field';
 import { familiarAttack as familiarAttackFn, hitFamiliar as hitFamiliarFn, invoke as invokeFn } from './familiar';
-import { enemyAct as enemyActFn, runMove as runMoveFn, spawnEnemy as spawnEnemyFn, mirrorMove as mirrorMoveFn, mirrorUseful as mirrorUsefulFn, mirrorDef as mirrorDefFn, cardAsMove as cardAsMoveFn, rollIntent as rollIntentFn, checkPhase as checkPhaseFn, gimmickOf as gimmickOfFn, bossAlive as bossAliveFn, addBossCards as addBossCardsFn, summon as summonFn, chained as chainedFn } from './enemy-ai';
-import { startPlayerTurn as startPlayerTurnFn, endPlayerTurn as endPlayerTurnFn, endEnemyTurn as endEnemyTurnFn, fireTrames as fireTramesFn } from './turns';
-import { copiesOf as copiesOfFn, def as defFn, needsTarget as needsTargetFn, costOf as costOfFn, canPlay as canPlayFn, play as playFn, playCard as playCardFn, draw as drawFn, drawCards as drawCardsFn, hasKw as hasKwFn, targetsFor as targetsForFn, strike as strikeFn, discardRandom as discardRandomFn, chooseType as chooseTypeFn, announce as announceFn, chooseTop as chooseTopFn, chooseCard as chooseCardFn, changeEnergy as changeEnergyFn, useBerry as useBerryFn, hasBadStatus as hasBadStatusFn } from './cards';
+import {
+  enemyAct as enemyActFn,
+  runMove as runMoveFn,
+  spawnEnemy as spawnEnemyFn,
+  mirrorMove as mirrorMoveFn,
+  mirrorUseful as mirrorUsefulFn,
+  mirrorDef as mirrorDefFn,
+  cardAsMove as cardAsMoveFn,
+  rollIntent as rollIntentFn,
+  checkPhase as checkPhaseFn,
+  gimmickOf as gimmickOfFn,
+  bossAlive as bossAliveFn,
+  addBossCards as addBossCardsFn,
+  summon as summonFn,
+  chained as chainedFn,
+} from './enemy-ai';
+import {
+  startPlayerTurn as startPlayerTurnFn,
+  endPlayerTurn as endPlayerTurnFn,
+  endEnemyTurn as endEnemyTurnFn,
+  fireTrames as fireTramesFn,
+} from './turns';
+import {
+  copiesOf as copiesOfFn,
+  def as defFn,
+  needsTarget as needsTargetFn,
+  costOf as costOfFn,
+  canPlay as canPlayFn,
+  play as playFn,
+  playCard as playCardFn,
+  draw as drawFn,
+  drawCards as drawCardsFn,
+  hasKw as hasKwFn,
+  targetsFor as targetsForFn,
+  strike as strikeFn,
+  discardRandom as discardRandomFn,
+  chooseType as chooseTypeFn,
+  announce as announceFn,
+  chooseTop as chooseTopFn,
+  chooseCard as chooseCardFn,
+  changeEnergy as changeEnergyFn,
+  useBerry as useBerryFn,
+  hasBadStatus as hasBadStatusFn,
+} from './cards';
 import { resolveEffect } from './effects';
-
 
 export class Combat {
   readonly rng: Rng;
@@ -57,22 +133,22 @@ export class Combat {
   readonly relics: Set<string>;
   /** @internal */ used = new Set<string>(); // objets « une fois par combat » déjà déclenchés
   /** @internal */ attacksThisTurn = 0;
-  /** Ennemi qui a posé la Vampigraine sur le joueur (c'est lui qui en profite). */
-  /** @internal */ seedSource: number | null = null;
-  /** Objets « une fois par tour » : gemmes déjà utilisées, techniques jouées, Spray Gorge, Encens Bizarre. */
-  /** @internal */ gemsUsed = new Set<string>();
+  /** Ennemi qui a posé la Vampigraine sur le joueur (c'est lui qui en profite). @internal */
+  seedSource: number | null = null;
+  /** Objets « une fois par tour » : gemmes déjà utilisées, techniques jouées, Spray Gorge, Encens Bizarre. @internal */
+  gemsUsed = new Set<string>();
   /** @internal */ techsThisTurn = 0;
   /** @internal */ sprayUsed = false;
   /** @internal */ oddUsed = false;
   /** @internal */ cardsThisTurn = 0;
   /** @internal */ firstAttackDone = false;
-  /** PA gardés pour le tour suivant (Glace Éternelle). */
-  /** @internal */ savedEnergy = 0;
-  /** Double Tête (Girafarig) : carte qui a déjà été punie. */
-  /** @internal */ biteCard = -1;
+  /** PA gardés pour le tour suivant (Glace Éternelle). @internal */
+  savedEnergy = 0;
+  /** Double Tête (Girafarig) : carte qui a déjà été punie. @internal */
+  biteCard = -1;
   /** @internal */ weaknessPolicyUsed = false;
-  /** Attaques jouées pendant le combat (Chaîne Pouvoir). */
-  /** @internal */ attacksTotal = 0;
+  /** Attaques jouées pendant le combat (Chaîne Pouvoir). @internal */
+  attacksTotal = 0;
   /** @internal */ boss = false;
   /** Photocopie : nombre de prochaines cartes jouées deux fois. */
   doubleNext = 0;
@@ -82,10 +158,10 @@ export class Combat {
   skipTurn = false;
   /** Hurlement : les ennemis ont fui (victoire sans récompense). */
   fled = false;
-  /** Ball'Ombre : dégâts gagnés par nom de carte pour ce combat. */
-  /** @internal */ cumul: Record<string, number> = {};
-  /** Mitra-Poing : carte et cible de la frappe concentrée. */
-  /** @internal */ focus: { d: CardDef; uid: number } | null = null;
+  /** Ball'Ombre : dégâts gagnés par nom de carte pour ce combat. @internal */
+  cumul: Record<string, number> = {};
+  /** Mitra-Poing : carte et cible de la frappe concentrée. @internal */
+  focus: { d: CardDef; uid: number } | null = null;
 
   constructor(opts: CombatOptions) {
     this.rng = new Rng(opts.seed);
@@ -221,13 +297,13 @@ export class Combat {
 
   // ——— Objets tenus ———
 
-  /** Combo Griffe : exemplaires de cette carte dans tout le deck (main, pioche, défausse, épuisées). */
-  /** @internal */ playingCard: Card | null = null;
+  /** Combo Griffe : exemplaires de cette carte dans tout le deck (main, pioche, défausse, épuisées). @internal */
+  playingCard: Card | null = null;
   /** @internal */ pileAtk = false;
   /** @internal */ fusedSeq: string[] = [];
   /** @internal */ pileDef = false;
-  /** Évite qu'un objet qui pose un statut se redéclenche lui-même (Graine Herbe, Croc Rasoir). */
-  /** @internal */ spreading = false;
+  /** Évite qu'un objet qui pose un statut se redéclenche lui-même (Graine Herbe, Croc Rasoir). @internal */
+  spreading = false;
   copiesOf(d: CardDef): number { return copiesOfFn(this, d); }
 
   /** @internal */ gainSpark(n: number): void { gainSparkFn(this, n); }
@@ -288,8 +364,8 @@ export class Combat {
     return out;
   }
 
-  /** Recopie dans l'historique les événements pas encore notés, et compte les statistiques. */
-  /** @internal */ syncLog(): void {
+  /** Recopie dans l'historique les événements pas encore notés, et compte les statistiques. @internal */
+  syncLog(): void {
     for (; this.logged < this.events.length; this.logged++) {
       const ev = this.events[this.logged];
       if (ev.type === 'damage') {
@@ -327,8 +403,8 @@ export class Combat {
 
   /** @internal */ babyBonus(e: Extract<Effect, { kind: 'degats' }>): number { return babyBonusFn(this, e); }
 
-  /** Blabla Dodo joue une carte même si on dort. */
-  /** @internal */ sleepBypass = false;
+  /** Blabla Dodo joue une carte même si on dort. @internal */
+  sleepBypass = false;
 
   /** Le Bébé attire toutes les attaques ennemies ce tour-ci (Garde Maternelle…). */
   babyTaunt = false;
@@ -336,8 +412,8 @@ export class Combat {
   babyHits = 0;
   /** Dialga a lancé Hurle-Temps : 2 PA de moins au prochain tour du joueur. */
   timeRoar = false;
-  /** Cartes Écho déjà jouées deux fois ce combat. */
-  /** @internal */ echoed = new Set<number>();
+  /** Cartes Écho déjà jouées deux fois ce combat. @internal */
+  echoed = new Set<number>();
   /** Lance-Soleil chargés : ils frappent au début du prochain tour du joueur. */
   pendingSolar: { amount: number; d: CardDef }[] = [];
   /** Abattage : baisses d'Attaque qui ne durent que ce tour. */
@@ -372,10 +448,10 @@ export class Combat {
   /** @internal */ chromaUids = new Set<number>();
   /** @internal */ chromaPlaying = false;
   /** @internal */ auraSpark = 0;
-  /** Cartes gratuites jusqu'à la fin du tour (Machination de Mew). */
-  /** @internal */ freeUids = new Set<number>();
-  /** Prescience : dégâts qui tombent au début de ton prochain tour. */
-  /** @internal */ delayed: { uid: number; amount: number }[] = [];
+  /** Cartes gratuites jusqu'à la fin du tour (Machination de Mew). @internal */
+  freeUids = new Set<number>();
+  /** Prescience : dégâts qui tombent au début de ton prochain tour. @internal */
+  delayed: { uid: number; amount: number }[] = [];
   /** Œil Spectral : choisir la carte du dessus de la pioche. */
   pendingTop = false;
   /** @internal */ doubleEnchanted = 0;
@@ -384,10 +460,10 @@ export class Combat {
   fusedPlus = 0;
   fusedMinus = 0;
   /** @internal */ tempEpine = 0;
-  /** Élan accumulé au tour précédent : devient de la Protection au début du tour. */
-  /** @internal */ elanBlock = 0;
-  /** Foulard Rose : attaques reçues par chaque ennemi ce tour-ci. */
-  /** @internal */ attacksOn: Record<number, number> = {};
+  /** Élan accumulé au tour précédent : devient de la Protection au début du tour. @internal */
+  elanBlock = 0;
+  /** Foulard Rose : attaques reçues par chaque ennemi ce tour-ci. @internal */
+  attacksOn: Record<number, number> = {};
   /** Skin Alchimiste (Vipélierre) : ses Vampigraines deviennent du Poison. */
   alchemist = false;
   /** Skin Chien de la Lanterne (Caninos) : chaque pioche pendant son tour inflige 12 dégâts à tous les ennemis. */
@@ -403,10 +479,10 @@ export class Combat {
   /** @internal */ moneyStart = 0;
   /** Enchantements faits en combat (Permucœur), à reporter dans le deck de la run. */
   enchantedCards: { uid: number; defId: string }[] = [];
-  /** Pioche de la main du tour en cours (ne déclenche pas Feu des Âmes). */
-  /** @internal */ handDraw = false;
-  /** Le Bébé n'enrage sa mère qu'une fois par combat. */
-  /** @internal */ babyEnraged = false;
+  /** Pioche de la main du tour en cours (ne déclenche pas Feu des Âmes). @internal */
+  handDraw = false;
+  /** Le Bébé n'enrage sa mère qu'une fois par combat. @internal */
+  babyEnraged = false;
 
   /** @internal */ hasBadStatus(): boolean { return hasBadStatusFn(this); }
 
@@ -500,8 +576,8 @@ export class Combat {
   pendingChoice: { ids: string[]; upgraded: boolean } | null = null;
   /** Don Ancestral : en attente du type choisi (nombre de cartes à créer). */
   pendingType: { count: number } | null = null;
-  /** Inspiration (Quelorior) : demandée ce tour, active au tour suivant. */
-  /** @internal */ inspirePending = false;
+  /** Inspiration (Quelorior) : demandée ce tour, active au tour suivant. @internal */
+  inspirePending = false;
   inspireActive = false;
 
   /** Don Ancestral : crée des cartes au hasard du type choisi, qui coûtent 0 ce tour. */
@@ -528,10 +604,10 @@ export class Combat {
   /** Dialga Primal retenu par les Chaînes Rouges (ses 2 premiers tours). */
   chained(e: EnemyState): boolean { return chainedFn(this, e); }
 
-  /** Succès : ajoute `n` à un compteur du combat. */
-  /** @internal */ achAdd(k: string, n = 1): void { const a = (this.stats.ach ??= {}); a[k] = (a[k] ?? 0) + n; }
-  /** Succès : garde le maximum atteint. */
-  /** @internal */ achPeak(k: string, v: number): void { const a = (this.stats.ach ??= {}); a[k] = Math.max(a[k] ?? 0, v); }
+  /** Succès : ajoute `n` à un compteur du combat. @internal */
+  achAdd(k: string, n = 1): void { const a = (this.stats.ach ??= {}); a[k] = (a[k] ?? 0) + n; }
+  /** Succès : garde le maximum atteint. @internal */
+  achPeak(k: string, v: number): void { const a = (this.stats.ach ??= {}); a[k] = Math.max(a[k] ?? 0, v); }
 
   /** @internal */ checkLucarite(): void { checkLucariteFn(this); }
 
