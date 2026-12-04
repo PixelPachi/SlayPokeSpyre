@@ -1,23 +1,23 @@
 // Moteur de combat (section 4 du GDD). Aucune dépendance à l'affichage : l'interface lit l'état
 // et les événements produits, et appelle les actions (jouer une carte, finir le tour…).
-import type { Card, CardDef, CharacterId, DuoSide, EnemyMove, Effect, PowerId, StatusId, Statuses, Form } from './model';
-import { copyId, isCopy } from '../data/copies';
-import { Rng } from './rng';
+import type { Card, CardDef, CharacterId, DuoSide, EnemyMove, Effect, PowerId, StatusId, Statuses, Form } from '../model';
+import { copyId, isCopy } from '../../data/copies';
+import { Rng } from '../rng';
 import {
   type Effectiveness, type PokeType, SAME_TYPE_BONUS, effectivenessOf, hasImmunity, typeMultiplier, TYPE_LABELS,
-} from './types';
-import { CARD_DEFS, cardDef, CURSES, ENCHANTS, enchantId, rollEnchant, scaleX } from '../data/cards';
-import { CHARACTERS } from '../data/characters';
-import { primordialTypes, skinDef } from '../data/skins';
-import { ENEMY_DEFS } from '../data/enemies';
-import '../data/boss-gimmicks';
-import '../data/enemy-fixes';
-import '../data/balance';
-import '../data/weather-moves';
-import '../data/elite-signatures';
-import { FIELD_TURNS, TERRAINS, WEATHER, isWeather, type TerrainId, type WeatherId } from './weather';
-import { BAD_STATUSES, type BerryFx } from '../data/berries';
-import { trameFx } from '../data/tissage';
+} from '../types';
+import { CARD_DEFS, cardDef, CURSES, ENCHANTS, enchantId, rollEnchant, scaleX } from '../../data/cards';
+import { CHARACTERS } from '../../data/characters';
+import { primordialTypes, skinDef } from '../../data/skins';
+import { ENEMY_DEFS } from '../../data/enemies';
+import '../../data/boss-gimmicks';
+import '../../data/enemy-fixes';
+import '../../data/balance';
+import '../../data/weather-moves';
+import '../../data/elite-signatures';
+import { FIELD_TURNS, TERRAINS, WEATHER, isWeather, type TerrainId, type WeatherId } from '../weather';
+import { BAD_STATUSES, type BerryFx } from '../../data/berries';
+import { trameFx } from '../../data/tissage';
 
 export const HAND_SIZE = 5;
 export const MAX_HAND = 10;
