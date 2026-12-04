@@ -10,7 +10,7 @@ export function spiritombEvent(): GameEvent {
     text: 'Ta Clé de Voûte se met à trembler. Sur un vieil autel de pierre fendu, un tourbillon d’âmes violettes s’élève en ricanant : Spiritomb. Les 108 âmes qu’il retient réclament la pierre qui les a scellées…',
     choices: [
       {
-        label: 'Donner la Clé de Voûte', detail: 'Perds la Clé de Voûte (et son PA) · Ajoute la carte full art Déferlement d’Âmes à ton deck',
+        label: 'Donner la Clé de Voûte', detail: 'Perds la Clé de Voûte (et son PA) · Ajoute la carte full art Déferlement d’Âmes à ton deck', card: 'n-deferlement-ames',
         apply: (r: Run) => {
           r.relics = r.relics.filter((x) => x !== 'cle-de-voute');
           r.addCard('n-deferlement-ames', false, true);
@@ -26,7 +26,7 @@ export function spiritombEvent(): GameEvent {
         },
       },
       {
-        label: 'Garder la Clé de Voûte', detail: 'Garde la Clé de Voûte · Ajoute la malédiction Âme Tourmentée (impossible à retirer)',
+        label: 'Garder la Clé de Voûte', detail: 'Garde la Clé de Voûte · Ajoute la malédiction Âme Tourmentée (impossible à retirer)', card: 'ame-tourmentee',
         apply: (r: Run) => {
           r.addCard('ame-tourmentee', false, true);
           return 'Tu refermes la main sur la pierre. Spiritomb ricane : une âme tourmentée s’accroche à toi et ne te lâchera plus…';

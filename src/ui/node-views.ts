@@ -635,6 +635,30 @@ export function renderEvent(root: HTMLElement, run: Run, done: Done, forcedId?: 
       onCancel: () => showResult(results.length ? results.join(' ') : 'Tu renonces et reprends ta route.'),
     }, run);
   };
+  // Infobulle : la carte proposée par le choix, au survol
+  root.querySelectorAll<HTMLElement>('.event-choices .choice').forEach((b) => {
+    const id = choices[Number(b.dataset.i)]?.card;
+    if (!id) return;
+    b.classList.add('has-card');
+    let tip: HTMLElement | null = null;
+    const hide = () => { tip?.remove(); tip = null; };
+    b.addEventListener('mouseenter', () => {
+      hide();
+      tip = document.createElement('div');
+      tip.className = 'event-card-tip';
+      tip.innerHTML = renderCard(cardDef(id));
+      document.body.appendChild(tip);
+      const r = b.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
+      // Au-dessus du choix (ou à côté s'il n'y a pas la place)
+      const above = r.top - h - 12 >= 48;
+      const left = above ? r.left + r.width / 2 - w / 2 : r.right + 14 + w <= window.innerWidth ? r.right + 14 : r.left - w - 14;
+      const top = above ? r.top - h - 12 : r.top + r.height / 2 - h / 2;
+      tip.style.left = `${Math.max(8, Math.min(window.innerWidth - w - 8, left))}px`;
+      tip.style.top = `${Math.max(8, Math.min(window.innerHeight - h - 8, top))}px`;
+    });
+    b.addEventListener('mouseleave', hide);
+    b.addEventListener('click', hide);
+  });
   root.querySelectorAll<HTMLElement>('.event-choices .choice').forEach((b) =>
     b.addEventListener('click', () => {
       const r = choices[Number(b.dataset.i)].apply(run);

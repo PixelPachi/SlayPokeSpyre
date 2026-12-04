@@ -11,6 +11,8 @@ export interface EventChoice {
    *  (retirer, améliorer, dupliquer, transformer ; count = combien de fois ; then = un second choix ensuite). */
   apply: (run: Run) => string | EventPick | EventFight;
   available?: (run: Run) => boolean;
+  /** Carte proposée par ce choix : affichée en infobulle au survol. */
+  card?: string;
 }
 
 export type PickKind = 'retirer' | 'ameliorer' | 'dupliquer' | 'transformer' | 'monde' | 'enchanter';

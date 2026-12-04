@@ -28,7 +28,7 @@ export function lacsEvent(run: Run): GameEvent {
     text: `Au pied du dernier étage, trois lueurs flottent au-dessus d’un lac immobile : Créhelf, Créfollet et Créfadet. ${g.say}`,
     choices: [
       {
-        label: `Recevoir ${g.gift}`, detail: `Ajoute une carte signature à ton deck : ${cardDef(g.card).name}`,
+        label: `Recevoir ${g.gift}`, detail: `Ajoute une carte signature à ton deck : ${cardDef(g.card).name}`, card: g.card,
         apply: (r) => { r.addCard(g.card, false, true); return `${g.name} pose sa gemme contre ton front. ${cardDef(g.card).name} rejoint ton deck !`; },
       },
       {

@@ -17,7 +17,7 @@ export function celebiEvent(run: Run): GameEvent {
     choices: [
       {
         label: 'Recevoir sa bénédiction', detail: sig ? `Ajoute ta carte signature full art à ton deck : ${cardDef(sig).name}` : 'Ajoute ta carte signature full art (pas encore disponible pour ce Pokémon)',
-        available: () => !!sig,
+        available: () => !!sig, card: sig,
         apply: (r) => { r.addCard(sig!, false, true); return `Célébi pose son front contre le tien. Une force nouvelle t’envahit : ${cardDef(sig!).name} rejoint ton deck !`; },
       },
       {

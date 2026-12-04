@@ -303,7 +303,7 @@ export const TAROT_EVENTS: GameEvent[] = [
     text: 'Jirachi s’éveille au-dessus d’une source de lumière. Il exauce un vœu, un seul, tous les mille ans… mais les vœux ne se réalisent pas toujours comme on l’espère.',
     choices: [
       {
-        label: 'Faire un vœu', detail: '1 chance sur 2 : le Rappel Max… ou une malédiction',
+        label: 'Faire un vœu', detail: '1 chance sur 2 : le Rappel Max… ou une malédiction', card: 'voeu-brise',
         available: (r) => !r.relics.includes('rappel-max'),
         apply: (r) => {
           if (r.rng.next() < 0.5) {
