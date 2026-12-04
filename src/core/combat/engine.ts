@@ -21,13 +21,14 @@ import { ALL_TYPES, BABY_FIGHTER, BASE_ENERGY, GEMS, HAND_SIZE, MAX_HAND, MIRROR
 import { computeDamage, relicFlat as relicFlatFn, relicMult as relicMultFn, playerDamage as playerDamageFn, baseDamage as baseDamageFn, previewCardDamage as previewCardDamageFn, previewOn as previewOnFn, previewIntentDamage as previewIntentDamageFn, moveBonus as moveBonusFn, babyBonus as babyBonusFn, babyPlan as babyPlanFn } from './damage';
 import { baseName, hasAnyStatus, technicien } from './utils';
 import { addStatus as addStatusFn, tickDots as tickDotsFn, tickDurations as tickDurationsFn } from './statuses';
-import { breakConcentration, releaseFocus } from './statuses/concentration';
+import { releaseFocus } from './statuses/concentration';
 import { confusedEnemyAttack, confusedPlayerAttack } from './statuses/confusion';
 import { paralysisEnergy } from './statuses/durations';
-import { absorbWithAbri, absorbWithClone, expireTenace, prickAttacker, tenaceCap } from './statuses/shields';
-import { enemyIncapacitated, playerSleepTick, playerTurnSkips, thawEnemy, wakeOnHit } from './statuses/skip-turn';
+import { expireTenace, prickAttacker } from './statuses/shields';
+import { enemyIncapacitated, playerSleepTick, playerTurnSkips, thawEnemy } from './statuses/skip-turn';
 import { decayElan } from './statuses/stats';
 import { tickWalls } from './statuses/walls';
+import { dealDamage as dealDamageFn, loseHp as loseHpFn, applyHpLoss as applyHpLossFn, healPlayer as healPlayerFn, healEnemy as healEnemyFn, gainBlock as gainBlockFn, gainAura as gainAuraFn, takeAura as takeAuraFn, auraFor as auraForFn, auraScaling as auraScalingFn, checkLucarite as checkLucariteFn } from './hp';
 
 
 export class Combat {
@@ -48,7 +49,7 @@ export class Combat {
   readonly stats: FightStats = { cards: {}, dealt: 0, taken: 0, blocked: 0, healed: 0, maxHit: 0, maxHitCard: '' };
   private statCard = '';
   private nextEnemyUid = 1;
-  private cardAuraUsed = false;
+  /** @internal */ cardAuraUsed = false;
   private nextTempUid = 100000;
   /** Objets tenus consommés pendant ce combat (à retirer de la run). */
   consumedRelics: string[] = [];
@@ -57,7 +58,7 @@ export class Combat {
   private enemyPower?: number;
   private lastPlayed: CardDef | null = null;
   readonly relics: Set<string>;
-  private used = new Set<string>(); // objets « une fois par combat » déjà déclenchés
+  /** @internal */ used = new Set<string>(); // objets « une fois par combat » déjà déclenchés
   /** @internal */ attacksThisTurn = 0;
   /** Ennemi qui a posé la Vampigraine sur le joueur (c'est lui qui en profite). */
   /** @internal */ seedSource: number | null = null;
@@ -66,12 +67,12 @@ export class Combat {
   private techsThisTurn = 0;
   private sprayUsed = false;
   private oddUsed = false;
-  private cardsThisTurn = 0;
+  /** @internal */ cardsThisTurn = 0;
   /** @internal */ firstAttackDone = false;
   /** PA gardés pour le tour suivant (Glace Éternelle). */
   private savedEnergy = 0;
   /** Double Tête (Girafarig) : carte qui a déjà été punie. */
-  private biteCard = -1;
+  /** @internal */ biteCard = -1;
   private weaknessPolicyUsed = false;
   /** Attaques jouées pendant le combat (Chaîne Pouvoir). */
   /** @internal */ attacksTotal = 0;
@@ -279,7 +280,7 @@ export class Combat {
 
   // ——— Duo Posipi & Négapi ———
 
-  private duoOther(s: DuoSide): DuoSide { return s === 'posipi' ? 'negapi' : 'posipi'; }
+  /** @internal */ duoOther(s: DuoSide): DuoSide { return s === 'posipi' ? 'negapi' : 'posipi'; }
   /** PV actuels de Posipi et Négapi (celui de devant = PV du joueur). */
   duoHp(): Record<DuoSide, number> {
     const d = this.duo!;
@@ -299,7 +300,7 @@ export class Combat {
     this.player.dex = f === 'posipi' ? 311 : 312;
     if (this.nectar) this.player.types = f === 'posipi' ? ['fee'] : ['poison'];
   }
-  private duoSwap(reason: 'relais' | 'ko'): void {
+  /** @internal */ duoSwap(reason: 'relais' | 'ko'): void {
     const d = this.duo!;
     const to = this.duoOther(d.front);
     d.hp[d.front] = this.player.hp;
@@ -549,7 +550,7 @@ export class Combat {
   get chromaCharm(): boolean { return this.has('charme-chroma'); }
   private chromaUids = new Set<number>();
   private chromaPlaying = false;
-  private auraSpark = 0;
+  /** @internal */ auraSpark = 0;
   /** Cartes gratuites jusqu'à la fin du tour (Machination de Mew). */
   private freeUids = new Set<number>();
   /** Prescience : dégâts qui tombent au début de ton prochain tour. */
@@ -1187,31 +1188,11 @@ export class Combat {
     return this.def(card).keywords?.includes(kw) ?? false;
   }
 
-  /** Cartes dont les dégâts dépendent de l'Aura (Aurasphère, Vibrobscur, cartes qui multiplient l'Aura). */
-  private auraScaling(d: CardDef): boolean {
-    return d.effects.some((e) => e.kind === 'degats-aura' || e.kind === 'aura-mult');
-  }
+  /** @internal */ auraScaling(d: CardDef): boolean { return auraScalingFn(this, d); }
 
-  /** Bonus d'Aura d'une carte. Skin Cramoisi : l'Aura est consommée et inflige autant de Brûlure aux cibles. */
-  private auraFor(d: CardDef, targets: EnemyState[]): number {
-    if (!this.crimson || this.auraScaling(d)) return this.takeAura();
-    const a = this.takeAura();
-    if (a > 0) for (const t of targets) if (t.hp > 0) this.addStatus(t, t.uid, 'brulure', a);
-    return 0;
-  }
+  /** @internal */ auraFor(d: CardDef, targets: EnemyState[]): number { return auraForFn(this, d, targets); }
 
-  /** L'Aura s'ajoute au premier coup d'une carte, puis retombe à 0 (une seule fois par carte). */
-  private takeAura(): number {
-    if (this.cardAuraUsed) return 0;
-    this.cardAuraUsed = true;
-    const a = this.player.aura;
-    if (a > 0) {
-      // Cœur d'Aura : l'Aura consommée ne retombe qu'à moitié
-      this.player.aura = this.player.powers['coeur-aura'] ? Math.floor(a / 2) : 0;
-      this.events.push({ type: 'aura', amount: this.player.aura });
-    }
-    return a;
-  }
+  /** @internal */ takeAura(): number { return takeAuraFn(this); }
 
   private targetsFor(d: CardDef, target: EnemyState | undefined): EnemyState[] {
     if (d.target === 'tous') return this.aliveEnemies();
@@ -1874,7 +1855,7 @@ export class Combat {
   }
 
   /** Gardien à deux phases : sous le seuil de PV, il change d'ordre d'actions et se renforce. */
-  private checkPhase(e: EnemyState): void {
+  /** @internal */ checkPhase(e: EnemyState): void {
     const p2 = ENEMY_DEFS[e.defId]?.phase2;
     if (!p2 || e.phase === 2 || e.hp > e.maxHp * p2.below) return;
     e.phase = 2;
@@ -1885,15 +1866,7 @@ export class Combat {
     this.rollIntent(e);
   }
 
-  /** @internal */ healPlayer(n: number): void {
-    const boosted = this.has('grosse-racine') ? Math.floor(n * 1.5) : n;
-    const heal = Math.min(boosted, this.player.maxHp - this.player.hp);
-    if (heal <= 0) return;
-    this.player.hp += heal;
-    this.events.push({ type: 'heal', target: 'player', amount: heal });
-    // Encens Fleur (Vipélierre) : chaque soin donne aussi de la Protection (5 max)
-    if (this.has('encens-fleur')) this.relicFired('encens-fleur', () => this.gainBlock(this.player, 'player', Math.min(5, heal)));
-  }
+  /** @internal */ healPlayer(n: number): void { healPlayerFn(this, n); }
 
   /** Météo et terrain en cours (tours restants). */
   weather: { id: WeatherId; turns: number } | null = null;
@@ -2049,7 +2022,7 @@ export class Combat {
     return true;
   }
 
-  private ceintureBonus = false; // vrai pendant un gain d'Aura venant d'une perte de PV
+  /** @internal */ ceintureBonus = false; // vrai pendant un gain d'Aura venant d'une perte de PV
 
   /** Dialga Primal retenu par les Chaînes Rouges (ses 2 premiers tours). */
   chained(e: EnemyState): boolean { return e.defId === 'dialga-primal' && this.turn <= 2 && this.has('chaines-rouges'); }
@@ -2059,121 +2032,17 @@ export class Combat {
   /** Succès : garde le maximum atteint. */
   /** @internal */ achPeak(k: string, v: number): void { const a = (this.stats.ach ??= {}); a[k] = Math.max(a[k] ?? 0, v); }
 
-  private checkLucarite(): void {
-    if (!this.has('lucarite') || this.used.has('lucarite') || this.phase !== 'joueur' || this.player.aura < 25) return;
-    this.used.add('lucarite');
-    this.relicFired('lucarite', () => {
-      this.draw(2);
-      this.changeEnergy(1, 'Lucarite');
-    });
-  }
+  /** @internal */ checkLucarite(): void { checkLucariteFn(this); }
 
-  /** `fromCard` : une carte (ou un objet) qui donne de l'Aura en donne à tous les Pokémon, pas seulement à Riolu et Mew. */
-  private gainAura(n: number, fromCard = false): void {
-    if (!fromCard && this.player.character !== 'riolu' && this.player.character !== 'mew') return;
-    this.player.aura += n;
-    // Aura Dorée (Riolu chromatique) : 1 Étincelle par tranche de 3 Aura gagnée
-    if (this.shinySkin && n > 0) { this.auraSpark += n; this.gainSpark(Math.floor(this.auraSpark / 3)); this.auraSpark %= 3; }
-    if (this.has('ceinture-noire') && n > 0 && this.ceintureBonus) {
-      this.player.aura += 1;
-    }
-    this.stats.peakAura = Math.max(this.stats.peakAura ?? 0, this.player.aura);
-    this.events.push({ type: 'aura', amount: this.player.aura });
-    this.checkLucarite();
-  }
+  /** @internal */ gainAura(n: number, fromCard = false): void { gainAuraFn(this, n, fromCard); }
 
-  /** @internal */ gainBlock(f: Fighter, who: Who, amount: number): void {
-    let n = amount;
-    n = Math.max(0, Math.floor(n));
-    f.block += n;
-    if (who === 'player') this.stats.peakBlock = Math.max(this.stats.peakBlock ?? 0, f.block);
-    this.events.push({ type: 'block', target: who, amount: n });
-    // Marée Protectrice : la Protection que tu gagnes va aussi au Bébé
-    const fam = this.player.familiar;
-    if (who === 'player' && n > 0 && this.player.powers['maree-protectrice'] && fam && fam.hp > 0) {
-      fam.block += n;
-      this.events.push({ type: 'block', target: 'bebe', amount: n });
-    }
-  }
+  /** @internal */ gainBlock(f: Fighter, who: Who, amount: number): void { gainBlockFn(this, f, who, amount); }
 
-  /** @internal */ dealDamage(f: Fighter, who: Who, amount: number, effectiveness: Effectiveness): void {
-    if (absorbWithAbri(this, f, who, amount)) return; // Abri
-    let blocked = Math.min(f.block, amount);
-    f.block -= blocked;
-    blocked += absorbWithClone(f, amount - blocked); // Clonage
-    const rest = amount - blocked;
-    this.events.push({ type: 'damage', target: who, amount: rest, blocked, effectiveness });
-    // Double Tête (Girafarig) : la tête de sa queue mord celui qui le frappe
-    if (amount > 0 && typeof who === 'number' && this.phase === 'joueur' && this.gimmickOf(f as EnemyState) === 'double-tete' && this.player.hp > 0 && this.biteCard !== this.cardsThisTurn + this.turn * 100) {
-      this.biteCard = this.cardsThisTurn + this.turn * 100; // une seule morsure par carte jouée (même à coups multiples)
-      this.events.push({ type: 'enemy-move', uid: who, name: 'Double Tête : la queue mord !' });
-      this.loseHp(this.player, 'player', 2, 'carte');
-    }
-    breakConcentration(this, who, rest);
-    if (rest > 0) this.applyHpLoss(f, who, rest);
-    wakeOnHit(this, f, who, rest);
-  }
+  /** @internal */ dealDamage(f: Fighter, who: Who, amount: number, effectiveness: Effectiveness): void { dealDamageFn(this, f, who, amount, effectiveness); }
 
-  /** Perte de PV qui ignore la Protection (statuts, cartes à contrecoup). */
-  /** @internal */ loseHp(f: Fighter, who: Who, amount: number, source: StatusId | 'carte'): void {
-    if (amount <= 0) return;
-    this.events.push({ type: 'hp-loss', target: who, amount, source });
-    this.applyHpLoss(f, who, amount);
-  }
+  /** @internal */ loseHp(f: Fighter, who: Who, amount: number, source: StatusId | 'carte'): void { loseHpFn(this, f, who, amount, source); }
 
-  private applyHpLoss(f: Fighter, who: Who, amount: number): void {
-    let amt = amount;
-    // Ceinture Force : une fois par combat, survit à un coup fatal avec 1 PV
-    if (who === 'player' && amt >= f.hp && f.hp > 1 && this.has('ceinture-force') && !this.used.has('ceinture-force')) {
-      this.used.add('ceinture-force');
-      this.relicFired('ceinture-force');
-      amt = f.hp - 1;
-    }
-    amt = tenaceCap(f, who, amt); // Tenace
-    const lost = Math.min(f.hp, amt);
-    const wasAboveHalf = f.hp >= f.maxHp / 2;
-    f.hp -= lost;
-    // Rappel Max : le Pokémon revient avec 33 % de ses PV max, puis l'objet disparaît
-    if (who === 'player' && f.hp <= 0 && this.relics.has('rappel-max')) {
-      this.relics.delete('rappel-max');
-      this.consumedRelics.push('rappel-max');
-      f.hp = Math.max(1, Math.round(f.maxHp * 0.33));
-      this.events.push({ type: 'relic', id: 'rappel-max' } as CombatEvent);
-      this.events.push({ type: 'heal', target: 'player', amount: f.hp });
-      this.events.push({ type: 'player-move', name: 'Rappel Max ! Ton Pokémon se relève !' });
-    }
-    if (who === 'player' && lost > 0 && this.player.character === 'kangourex' && f.hp > 0) {
-      // Rage (Kangourex) : chaque perte de PV donne 1 Rage (Rancune en ajoute)
-      this.addStatus(this.player, 'player', 'rage', 1 + (this.player.powers.rancune ?? 0));
-    }
-    if (who === 'player' && lost > 0) {
-      this.ceintureBonus = true;
-      this.gainAura(lost); // Aura : les PV perdus renforcent la prochaine attaque
-      this.ceintureBonus = false;
-      if (this.phase === 'ennemi') this.player.hpLostEnemyTurn += lost;
-      if (wasAboveHalf && f.hp < f.maxHp / 2 && f.hp > 0 && this.has('bandeau') && !this.used.has('bandeau')) {
-        this.used.add('bandeau');
-        this.relicFired('bandeau', () => this.gainAura(10));
-      }
-    }
-    // Court-Circuit : si l'un tombe, l'autre prend sa place (la partie continue)
-    if (who === 'player' && f.hp <= 0 && this.duo && this.duo.hp[this.duoOther(this.duo.front)] > 0) {
-      f.hp = 0;
-      this.events.push({ type: 'player-move', name: `Court-Circuit ! ${this.player.name} est K.O. !` });
-      this.duoSwap('ko');
-      return;
-    }
-    if (f.hp <= 0) {
-      f.hp = 0;
-      this.events.push({ type: 'ko', target: who });
-      if (typeof who === 'number') this.gainSpark(2);
-      // Maxi Pépite : un K.O. rend 1 PA et fait piocher 1 carte
-      if (typeof who === 'number' && this.has('maxi-pepite') && this.phase === 'joueur') this.relicFired('maxi-pepite', () => { this.changeEnergy(1, 'Maxi Pépite'); this.draw(1); });
-      // Fiole Nectar-Venin : un ennemi empoisonné vaincu soigne le duo
-      if (typeof who === 'number' && (f.statuses.poison ?? 0) > 0 && this.has('fiole-nectar') && this.player.hp > 0) this.relicFired('fiole-nectar', () => this.healPlayer(3));
-      this.checkEnd();
-    } else if (typeof who === 'number') this.checkPhase(f as EnemyState);
-  }
+  /** @internal */ applyHpLoss(f: Fighter, who: Who, amount: number): void { applyHpLossFn(this, f, who, amount); }
 
   /** Pose de statut : voir statuses/ (règles de pose, cycle de vie). @internal */
   addStatus(f: Fighter, who: Who, status: StatusId, stacks: number): void { addStatusFn(this, f, who, status, stacks); }
@@ -2191,12 +2060,7 @@ export class Combat {
     return this.aliveEnemies().some((e) => this.gimmickOf(e) === id);
   }
 
-  /** @internal */ healEnemy(e: EnemyState, n: number): void {
-    const h = Math.min(n, e.maxHp - e.hp);
-    if (h <= 0) return;
-    e.hp += h;
-    this.events.push({ type: 'heal', target: e.uid, amount: h });
-  }
+  /** @internal */ healEnemy(e: EnemyState, n: number): void { healEnemyFn(this, e, n); }
 
   /** Cartes de gardien glissées dans le deck pour ce combat. */
   private addBossCards(id: string, count: number, to: 'pioche' | 'defausse' | 'main'): void {
