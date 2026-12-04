@@ -13,6 +13,8 @@ import { trameFx } from '../../data/tissage';
 import type { CardDef } from '../model';
 
 export function startPlayerTurn(self: Combat): void {
+  // Photo de Ningale (Munja) : aucune Mue au début du tour → une carte de plus
+  const noMue = !((self.player.statuses.mue ?? 0) > 0);
   self.turn++;
   self.logMark({ type: 'turn', who: 'joueur' });
   self.inspireActive = self.inspirePending;
@@ -115,7 +117,9 @@ export function startPlayerTurn(self: Combat): void {
   self.handDraw = true;
   // Écaille Poudreuse (Charmillon) : tant qu'elle encombre ta main, tu ne pioches que 3 cartes
   const scales = self.hand.some((c) => c.defId === 'g-ecaille-poudreuse');
-  self.draw(scales ? 3 : HAND_SIZE - (self.has('orbe-platine') ? 1 : 0) + (self.turn === 1 && self.has('pierre-ovale') ? 1 : 0) + (pw['lumi-queue'] ?? 0));
+  const photo = noMue && self.has('photo-ningale') ? 1 : 0;
+  if (photo) self.relicFired('photo-ningale');
+  self.draw(scales ? 3 : HAND_SIZE - (self.has('orbe-platine') ? 1 : 0) + (self.turn === 1 && self.has('pierre-ovale') ? 1 : 0) + (pw['lumi-queue'] ?? 0) + photo);
   if (scales) self.events.push({ type: 'player-move', name: 'Écaille Poudreuse : tu ne pioches que 3 cartes' });
   self.handDraw = false;
   // Savoir de Créhelf : un talent de ton Pokémon au hasard, gratuit

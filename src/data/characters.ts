@@ -55,6 +55,7 @@ export const CHARACTERS: Record<CharacterId, CharacterDef> = {
   munja: {
     id: 'munja', name: 'Munja', dex: [292], types: ['insecte', 'spectre'], maxHp: 1,
     talent: { name: 'Garde Mystik', text: 'Il ne peut subir de dégâts que des attaques : rien ne l’atteint par les talents, la météo, les statuts ou les malédictions. Ses PV max restent à 1 quoi qu’il arrive.' },
+    starterRelic: 'photo-ningale',
     starterDeck: ['mun-griffe', 'mun-griffe', 'mun-griffe', 'mun-mue', 'mun-mue', 'mun-mue', 'mun-faux-chage', 'mun-faux-chage', 'mun-depit', 'mun-depit'],
   },
   duo: {
