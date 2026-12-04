@@ -91,3 +91,10 @@ it('aucune carte à recul ne lui est proposée', () => {
   const r = new Run('MUN2', 'munja');
   for (let i = 0; i < 40; i++) for (const id of r.cardChoices('boss')) expect(hasRecoil(cardDef(id.replace(/^chroma:/, '')))).toBe(false);
 });
+
+it('Munja se débloque par une victoire à 1 PV (succès « Sur le fil »)', async () => {
+  const { playableCharacters } = await import('../src/core/save');
+  expect(playableCharacters({} as never)).not.toContain('munja');
+  expect(playableCharacters({ achievements: { kamikaze: 1 } } as never)).toContain('munja');
+  expect(playableCharacters({ characters: ['munja'] } as never)).toContain('munja');
+});

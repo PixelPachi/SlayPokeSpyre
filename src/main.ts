@@ -354,6 +354,12 @@ runHooks.fightEnded = (run) => {
     save.characters = [...(save.characters ?? []), 'mime'];
     showAchievement({ name: 'Nouveau Pokémon : M. Mime', icon: '🤡', text: 'Murs de 7 tours maîtrisés : M. Mime rejoint l’équipe !', hard: true }, 300);
   }
+  // Munja : se débloque en remportant un combat avec 1 PV
+  const f = run.lastFight;
+  if (f?.won && f.hpLeft === 1 && run.character !== 'munja' && !(save.characters ?? []).includes('munja')) {
+    save.characters = [...(save.characters ?? []), 'munja'];
+    showAchievement({ name: 'Nouveau Pokémon : Munja', icon: '👻', text: 'Victoire à 1 PV : Munja rejoint l’équipe !', hard: true }, 300);
+  }
   writeSave(save);
   announce(checkAchievements({ save, run, fight: run.lastFight }));
 };

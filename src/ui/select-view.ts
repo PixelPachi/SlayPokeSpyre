@@ -40,7 +40,7 @@ const UNLOCK_TEXT: Record<CharacterId, string> = {
   quelorior: '???',
   duo: 'Gagner la Tour du Temps (apaiser Dialga Primal) avec Riolu, Vipélierre et Caninos',
   mime: 'Poser un Mur Protection de 7 tours et un Mur Lumière de 7 tours',
-  munja: '',
+  munja: 'Remporter un combat avec 1 PV',
 };
 
 export function renderSelect(root: HTMLElement, save: SaveData, onStart: (c: CharacterId) => void, onBack?: () => void): void {
