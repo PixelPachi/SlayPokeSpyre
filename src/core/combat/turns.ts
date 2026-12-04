@@ -1,0 +1,205 @@
+// Déroulement des tours : début et fin du tour du joueur, fin du tour ennemi, trames du Tisserand.
+import type { Combat } from './engine';
+import { CHARACTERS } from '../../data/characters';
+import { expireTenace } from './statuses/shields';
+import { releaseFocus } from './statuses/concentration';
+import { paralysisEnergy } from './statuses/durations';
+import { playerTurnSkips, playerSleepTick } from './statuses/skip-turn';
+import { cardDef, CARD_DEFS } from '../../data/cards';
+import { HAND_SIZE, MAX_HAND } from './constants';
+import { decayElan } from './statuses/stats';
+import { tickWalls } from './statuses/walls';
+import { trameFx } from '../../data/tissage';
+import type { CardDef } from '../model';
+
+export function startPlayerTurn(self: Combat): void {
+  self.turn++;
+  self.logMark({ type: 'turn', who: 'joueur' });
+  self.inspireActive = self.inspirePending;
+  self.inspirePending = false;
+  self.phase = 'joueur';
+  self.attacksThisTurn = 0;
+  self.cardsThisTurn = 0;
+  self.techsThisTurn = 0;
+  self.sprayUsed = false;
+  self.oddUsed = false;
+  self.gemsUsed.clear();
+  self.freeUids.clear();
+  // Prescience : les dégâts annoncés tombent maintenant
+  for (const x of self.delayed.splice(0)) { const e = self.enemy(x.uid); if (e && e.hp > 0) { self.events.push({ type: 'player-move', name: 'Prescience !' }); self.dealDamage(e, e.uid, x.amount, 'normal'); } }
+  if (self.aliveEnemies().length === 0) self.checkEnd();
+  if (self.duo) { self.duo.seq = []; self.duo.surged = false; self.duo.posipiTurn = 0; }
+  self.pileAtk = false; self.pileDef = false; self.fusedSeq = [];
+  if (self.tempEpine) { self.player.statuses.epine = Math.max(0, (self.player.statuses.epine ?? 0) - self.tempEpine); self.tempEpine = 0; }
+  if (self.player.familiar) self.player.familiar.block = 0;
+  // Corail (Gardien Océanique) : le Bébé se protège à chaque tour
+  if (self.has('corail') && self.player.familiar && self.player.familiar.hp > 0) self.player.familiar.block += 3;
+  self.babyHits = 0;
+  // Lumargile : la Protection n'est que divisée par deux au lieu de disparaître
+  self.player.block = 0;
+  if (self.elanBlock > 0) { const n = self.elanBlock; self.elanBlock = 0; self.gainBlock(self.player, 'player', n); }
+  // Évoluroc : tant que le Pokémon n'a pas évolué, 3 Protection à chaque tour
+  const chDef = CHARACTERS[self.player.character];
+  if (self.has('evoluroc') && (chDef.evolutions?.length ?? 0) > 0 && self.player.dex === chDef.dex[0]) self.relicFired('evoluroc', () => self.gainBlock(self.player, 'player', 3));
+  // Encens Doux (Kangourex) : le Bébé récupère 2 PV
+  const fam0 = self.player.familiar;
+  if (self.has('encens-doux') && fam0 && fam0.hp > 0 && fam0.hp < fam0.maxHp) { fam0.hp = Math.min(fam0.maxHp, fam0.hp + 2); self.relicFired('encens-doux'); }
+  self.player.energy = self.player.maxEnergy;
+  if (self.player.powers['coeur-du-temps'] && self.turn % 3 === 0) { self.player.energy += self.player.powers['coeur-du-temps']; self.events.push({ type: 'player-move', name: `Cœur du Temps : +${self.player.powers['coeur-du-temps']} PA` }); }
+  if (self.turn === 1 && self.has('ralentiqueue')) self.relicFired('ralentiqueue', () => { self.player.energy = 1; }); // Ralentiqueue
+  // Glace Éternelle : les PA gardés du tour précédent
+  if (self.savedEnergy > 0 && self.has('glace-eternelle')) { self.player.energy += self.savedEnergy; self.relicFired('glace-eternelle'); }
+  self.savedEnergy = 0;
+  // Lichen Lumineux : 3 dégâts à tous à chaque tour ; Pare-Effet : 14 Protection au 2e tour
+  if (self.has('lichen-lumineux')) self.relicFired('lichen-lumineux', () => { for (const e of self.aliveEnemies()) self.dealDamage(e, e.uid, 3, 'normal'); self.checkEnd(); });
+  if (self.turn === 2 && self.has('pare-effet')) self.relicFired('pare-effet', () => self.gainBlock(self.player, 'player', 14));
+  expireTenace(self);
+  self.tickDots(self.player, 'player');
+  if (self.player.hp <= 0) return self.checkEnd();
+  // Mitra-Poing : la frappe concentrée part si aucun dégât n'a été subi
+  if (releaseFocus(self)) return;
+  // Distorsion du Temps (Dialga) : à partir du 3e tour, 1 PA de moins jusqu'à la fin du combat
+  if (self.bossAlive('distorsion') && self.turn >= 3) self.changeEnergy(-1, 'Distorsion du Temps');
+  // Hurle-Temps : le tour suivant, 2 PA de moins
+  if (self.timeRoar) { self.timeRoar = false; self.changeEnergy(-2, 'Hurle-Temps'); }
+  self.attacksOn = {};
+  paralysisEnergy(self); // Paralysie : 1 PA de moins ce tour
+  if (self.rechargePa) { const n = self.rechargePa; self.rechargePa = 0; self.changeEnergy(-n, 'Recharge'); }
+  // Lance-Soleil chargé au tour précédent : le rayon frappe tous les ennemis
+  for (const sol of self.pendingSolar.splice(0)) {
+    self.events.push({ type: 'player-move', name: 'Lance-Soleil !' });
+    for (const e of self.aliveEnemies()) self.strike(e, sol.amount, sol.d);
+    self.checkEnd();
+    if (self.phase !== 'joueur') return;
+  }
+  playerTurnSkips(self); // Gel à 3, Étourdi
+  const pw = self.player.powers;
+  // Venin Corrosif : le Poison des ennemis s'aggrave, le duo se soigne
+  if (pw['venin-corrosif']) {
+    const poisoned = self.aliveEnemies().filter((e) => (e.statuses.poison ?? 0) > 0);
+    for (const e of poisoned) self.addStatus(e, e.uid, 'poison', pw['venin-corrosif']);
+    if (poisoned.length) self.healPlayer(poisoned.length);
+  }
+  if (pw.plenitude) self.gainAura(pw.plenitude);
+  if (pw['champ-herbu']) self.healPlayer(pw['champ-herbu']);
+  if (pw.racines) self.gainBlock(self.player, 'player', pw.racines);
+  if (pw['peau-dure']) self.addStatus(self.player, 'player', 'epine', pw['peau-dure']);
+  if (pw.eveil && self.player.familiar) self.player.familiar.power += pw.eveil;
+  if (pw.croissance) self.invoke(pw.croissance);
+  if (pw.turbo) self.addStatus(self.player, 'player', 'elan', pw.turbo);
+  if (pw.braises) for (const e of self.aliveEnemies()) self.addStatus(e, e.uid, 'brulure', pw.braises);
+  // Talents légendaires de skin
+  if (pw['coeur-magma']) { self.gainAura(2 * pw['coeur-magma']); for (const e of self.aliveEnemies()) self.addStatus(e, e.uid, 'brulure', 2 * pw['coeur-magma']); }
+  if (pw['charme-celeste']) for (const e of self.aliveEnemies()) self.addStatus(e, e.uid, 'attraction', pw['charme-celeste']);
+  if (pw.souvenir) self.resolve({ kind: 'ajoute-carte', from: 'tous', count: pw.souvenir }, cardDef('abri'), undefined);
+  if (pw.telekinesie) self.draw(pw.telekinesie);
+  // Talents neutres
+  if (pw['voile-aurore']) self.gainBlock(self.player, 'player', pw['voile-aurore']);
+  if (pw['aqua-anneau']) self.healPlayer(pw['aqua-anneau']);
+  if (pw['pics-toxik']) for (const e of self.aliveEnemies()) self.addStatus(e, e.uid, 'poison', pw['pics-toxik']);
+  if (pw.aiguisage) self.addStatus(self.player, 'player', 'attaque', pw.aiguisage);
+  if (pw['piege-de-roc']) { for (const e of self.aliveEnemies()) self.strike(e, pw['piege-de-roc'], cardDef('n-piege-de-roc')); self.checkEnd(); }
+  // Volonté de Créfadet : Protection, puis Défense ou Attaque au hasard
+  if (pw['volonte-crefadet']) {
+    self.gainBlock(self.player, 'player', 10 * pw['volonte-crefadet']);
+    self.addStatus(self.player, 'player', self.rng.next() < 0.5 ? 'defense' : 'attaque', pw['volonte-crefadet']);
+  }
+  if (pw['lire-esprit'] && self.player.aura >= 30) {
+    self.player.freeTurn = true;
+    self.player.aura -= 15;
+    self.stats.peakAura = Math.max(self.stats.peakAura ?? 0, self.player.aura);
+  self.events.push({ type: 'aura', amount: self.player.aura });
+    self.events.push({ type: 'player-move', name: 'Énergie illimitée !' });
+  }
+  self.handDraw = true;
+  // Écaille Poudreuse (Charmillon) : tant qu'elle encombre ta main, tu ne pioches que 3 cartes
+  const scales = self.hand.some((c) => c.defId === 'g-ecaille-poudreuse');
+  self.draw(scales ? 3 : HAND_SIZE - (self.has('orbe-platine') ? 1 : 0) + (self.turn === 1 && self.has('pierre-ovale') ? 1 : 0) + (pw['lumi-queue'] ?? 0));
+  if (scales) self.events.push({ type: 'player-move', name: 'Écaille Poudreuse : tu ne pioches que 3 cartes' });
+  self.handDraw = false;
+  // Savoir de Créhelf : un talent de ton Pokémon au hasard, gratuit
+  if (pw['savoir-crehelf']) {
+    const mine = Object.values(CARD_DEFS).filter((d) => d.category === 'talent' && !d.special && d.rarity !== 'depart' && (!d.skin || d.skin === self.skin) && d.character === self.player.character);
+    const pool = mine.length ? mine : Object.values(CARD_DEFS).filter((d) => d.category === 'talent' && !d.special && d.character === 'normal');
+    for (let i = 0; i < pw['savoir-crehelf'] && self.hand.length < MAX_HAND && pool.length; i++) {
+      const pick = self.rng.pick(pool);
+      const uid = self.nextTempUid++;
+      self.freeUids.add(uid);
+      self.hand.push({ uid, defId: pick.id, upgraded: false });
+      self.events.push({ type: 'player-move', name: `Savoir de Créhelf : ${pick.name}` });
+    }
+  }
+  if (pw['eclat-eternel']) self.shineHand(pw['eclat-eternel']);
+  self.gainSpark(1);
+  self.fireTrames('debut-tour');
+  // Trame du Destin (Tisserand) : une carte de la main est enchantée à chaque tour
+  for (let i = 0; i < (self.player.powers['trame-destin'] ?? 0); i++) self.resolve({ kind: 'permucoeur' }, cardDef('vip-permucoeur'), undefined);
+  self.checkLucarite();
+}
+
+export function endPlayerTurn(self: Combat): void {
+  if (self.phase !== 'joueur') return;
+  self.savedEnergy = Math.min(3, self.player.energy);
+  // Pierre Lune : à la fin du 7e tour, 52 dégâts à tous les ennemis
+  if (self.turn === 7 && self.has('pierre-lune')) { self.relicFired('pierre-lune', () => { for (const e of self.aliveEnemies()) self.dealDamage(e, e.uid, 52, 'normal'); }); self.checkEnd(); if ((self.phase as string) !== 'joueur') return; }
+  self.fireTrames('fin-tour');
+  if ((self.phase as string) !== 'joueur') return;
+  self.endTurnRequested = false;
+  self.skipTurn = false;
+  for (const c of self.hand) {
+    const d = self.def(c);
+    if (d.keywords?.includes('conservee')) continue;
+    if (d.keywords?.includes('ephemere')) self.exhaustPile.push(c);
+    else self.discardPile.push(c);
+  }
+  self.hand = self.hand.filter((c) => self.def(c).keywords?.includes('conservee'));
+  // Vœu Brisé (malédiction) : 2 PV perdus par carte restée en main
+  for (const c of self.hand) if (c.defId === 'voeu-brise' && self.player.hp > 0) {
+    self.events.push({ type: 'hp-loss', target: 'player', amount: Math.min(2, self.player.hp), source: 'carte' });
+    self.applyHpLoss(self.player, 'player', 2);
+  }
+  // Pinceau (Quelorior) : sans Protection en fin de tour, il en gagne 5
+  if (self.has('pinceau') && self.player.block <= 0) self.relicFired('pinceau', () => self.gainBlock(self.player, 'player', 5));
+  const fam = self.player.familiar;
+  if (fam && fam.hp > 0) self.familiarAttack((fam.mega ? 2 : 1) + (self.player.powers['amour-filial'] ?? 0));
+  if ((self.phase as string) === 'victoire') return; // le Bébé a gagné le combat
+  if (self.cardsThisTurn >= 4 && self.bossAlive('ailes')) self.addStatus(self.player, 'player', 'confusion', 2);
+  if (self.player.energy > 0 && self.bossAlive('sol-brulant')) self.addStatus(self.player, 'player', 'brulure', self.player.energy);
+  decayElan(self);
+  self.tickDurations(self.player);
+  playerSleepTick(self);
+  self.phase = 'ennemi';
+  self.logMark({ type: 'turn', who: 'ennemi' });
+  self.player.freeTurn = false;
+  self.player.hpLostEnemyTurn = 0;
+  for (const e of self.aliveEnemies()) e.block = self.gimmickOf(e) === 'mur-roc' ? Math.floor(e.block / 2) : 0;
+}
+
+export function endEnemyTurn(c: Combat): void {
+  if (c.phase !== 'ennemi') return;
+  c.babyTaunt = false;
+  // Abattage : la baisse d'Attaque ne durait que ce tour
+  for (const w of c.weakened.splice(0)) { const e = c.enemy(w.uid); if (e && e.hp > 0) c.addStatus(e, e.uid, 'attaque', w.amount); }
+  // Murs : un tour de moins après chaque tour ennemi
+  tickWalls(c);
+  c.tickField();
+  if ((c.phase as string) !== 'ennemi') return;
+  c.startPlayerTurn();
+}
+
+/** Déclenche les talents tissés d'une condition : effets offensifs sur un ennemi au hasard, les autres sur toi. */
+export function fireTrames(c: Combat, trigger: string): void {
+  for (const t of c.trames.filter((x) => x.trigger === trigger)) {
+    const effects = t.fx.map((k) => trameFx(k));
+    const foes = c.aliveEnemies();
+    if (!foes.length) return;
+    const target = c.rng.pick(foes);
+    const d = { id: 'trame', name: t.name, character: 'normal', pokeType: 'psy', category: 'technique', rarity: 'rare', cost: 0, target: 'ennemi', effects, upgrade: {} } as CardDef;
+    c.events.push({ type: 'player-move', name: t.name });
+    for (const e of effects) {
+      if (c.phase === 'victoire' || c.phase === 'defaite') return;
+      c.resolve(e, d, e.kind === 'degats' || (e.kind === 'statut' && e.on !== 'soi') ? target : undefined);
+    }
+    c.checkEnd();
+  }
+}

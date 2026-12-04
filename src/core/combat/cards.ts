@@ -1,0 +1,424 @@
+// Cartes : coût, jouabilité, jouer une carte, pioche, choix, baies, PA.
+import type { Combat } from './engine';
+import type { CardDef, Card, Effect } from '../model';
+import { cardDef, scaleX, CARD_DEFS } from '../../data/cards';
+import { technicien, baseName, hasAnyStatus } from './utils';
+import { isCopy } from '../../data/copies';
+import type { EnemyState } from './types';
+import { confusedPlayerAttack } from './statuses/confusion';
+import { GEMS, MAX_HAND } from './constants';
+import type { PokeType } from '../types';
+import type { BerryFx } from '../../data/berries';
+import { BAD_STATUSES } from '../../data/berries';
+
+export function copiesOf(self: Combat, d: CardDef): number {
+  const id = d.id.replace(/^.*:/, '');
+  const all = [...self.hand, ...self.drawPile, ...self.discardPile, ...self.exhaustPile];
+  if (self.playingCard && !all.includes(self.playingCard)) all.push(self.playingCard);
+  return all.filter((c) => c.defId === d.id || c.defId.endsWith(':' + id) || c.defId === id).length;
+}
+
+export function def(c: Combat, card: Card): CardDef {
+  const d = cardDef(card.defId, card.upgraded);
+  // Pierre Dure : les attaques Normal deviennent Roche
+  if (d.category === 'attaque' && d.pokeType === 'normal' && c.has('pierre-dure')) return { ...d, pokeType: 'roche' };
+  // Peau Féerique : les attaques Normal deviennent Fée
+  if (d.category === 'attaque' && d.pokeType === 'normal' && c.pixilate) return { ...d, pokeType: 'fee' };
+  // Nectar et Venin : les cartes Fée apprises sont jouées par Posipi, les cartes Poison par Négapi
+  if (c.nectar && !d.duoSide && d.character !== 'duo' && (d.pokeType === 'fee' || d.pokeType === 'poison')) return { ...d, duoSide: d.pokeType === 'fee' ? 'posipi' : 'negapi' };
+  // Technicien (M. Mime) : +3 à toutes les valeurs des cartes à 0 PA
+  if (c.player.character === 'mime' && d.cost === 0 && !d.xCost && d.category !== 'statut') return { ...d, effects: technicien(d.effects) };
+  return d;
+}
+
+export function needsTarget(c: Combat, card: Card): boolean {
+  return c.def(card).target === 'ennemi' && c.aliveEnemies().length > 1;
+}
+
+/** Coût réel d'une carte (0 pendant un tour de Lire-Esprit). */
+export function costOf(c: Combat, card: Card): number {
+  if (c.player.freeTurn) return 0;
+  const d = c.def(card);
+  // Coût X : tous les PA restants
+  if (d.xCost) return c.player.energy;
+  if (c.freeUids.has(card.uid)) return 0;
+  let cost = d.cost;
+  // Orbe Adrénaline : la première carte à 1 PA de chaque tour est gratuite
+  if (cost === 1 && c.has('orbe-adrenaline') && c.adrenalineTurn !== c.turn) return 0;
+  // Herbe Pouvoir : une fois par combat, la première carte à 2 PA ou plus est gratuite
+  if (cost >= 2 && c.has('herbe-pouvoir') && !c.used.has('herbe-pouvoir')) return 0;
+  // Encens Bizarre (Mew) : la première capacité d'un autre Pokémon de chaque tour coûte 1 PA de moins
+  if (cost > 0 && c.has('encens-bizarre') && !c.oddUsed && d.character !== 'mew' && d.character !== 'normal') cost -= 1;
+  // Moins (Négapi) : la prochaine carte Posipi à 2 PA ou plus coûte moins cher
+  if (c.duo && !c.nectar && d.duoSide === (c.shinySkin ? 'negapi' : 'posipi') && d.cost >= 2 && c.duo.minus > 0 && c.duoBoth()) cost -= c.duo.minus;
+  if (c.fused && d.cost >= 2 && c.fusedMinus > 0) cost -= c.fusedMinus;
+  // Créativité (Mew) : les cartes créées pendant le combat coûtent 1 PA de moins
+  if (c.player.powers['creation-reduite'] && card.uid >= 100000) cost -= c.player.powers['creation-reduite'];
+  if (c.has('poudre-vite') && isCopy(d.id)) cost -= 1; // Poudre Vite (Quelorior)
+  return Math.max(0, cost);
+}
+
+export function canPlay(c: Combat, card: Card): boolean {
+  if (c.phase !== 'joueur') return false;
+  const d = c.def(card);
+  if (d.keywords?.includes('injouable') || c.skipTurn || c.pendingChoice || c.pendingTop || c.pendingType) return false;
+  // Court-Circuit : les cartes du partenaire K.O. sont injouables
+  if (c.duo && d.duoSide && !c.duoSideAlive(d.duoSide)) return false;
+  if (d.requires?.block && c.player.block < d.requires.block) return false;
+  if (c.has('encens-plein') && c.cardsThisTurn >= 5) return false; // Encens Plein
+  if (d.requires?.mur && !c.player.statuses['mur-protection'] && !c.player.statuses['mur-lumiere']) return false;
+  if (d.requires?.aura && c.player.aura < d.requires.aura) return false;
+  if (d.requires?.notBoss && c.boss) return false;
+  // Endormi : seules les cartes qui le permettent (Ronflement, Blabla Dodo) sont jouables
+  const asleep = (c.player.statuses.sommeil ?? 0) > 0;
+  if (d.requires?.asleep && !asleep) return false;
+  if (asleep && !d.requires?.asleep && !c.sleepBypass) return false;
+  if (c.has('bandeau-choix') && d.category === 'attaque' && c.attacksThisTurn >= 1) return false;
+  return c.costOf(card) <= c.player.energy;
+}
+
+export function play(self: Combat, cardUid: number, targetUid?: number): boolean {
+  const card = self.hand.find((c) => c.uid === cardUid);
+  if (!card || !self.canPlay(card)) return self.playCard(cardUid, targetUid);
+  const name = baseName(self.def(card).name);
+  const tgt = targetUid !== undefined ? self.enemy(targetUid)?.name : undefined;
+  self.logMark({ type: 'play', name: self.def(card).name, target: self.def(card).target === 'ennemi' ? tgt ?? self.aliveEnemies()[0]?.name : undefined });
+  const prev = self.statCard; // Blabla Dodo joue une carte pendant une autre
+  self.statCard = name;
+  (self.stats.cards[name] ??= { n: 0, dmg: 0 }).n++;
+  const ok = self.playCard(cardUid, targetUid);
+  self.syncLog();
+  self.statCard = prev;
+  return ok;
+}
+
+export function playCard(self: Combat, cardUid: number, targetUid?: number): boolean {
+  const idx = self.hand.findIndex((c) => c.uid === cardUid);
+  if (idx < 0) return false;
+  const card = self.hand[idx];
+  if (!self.canPlay(card)) return false;
+  const d = self.def(card);
+
+  let target: EnemyState | undefined;
+  if (d.target === 'ennemi') {
+    target = targetUid !== undefined ? self.enemy(targetUid) : self.aliveEnemies()[0];
+    if (!target || target.hp <= 0) return false;
+  }
+
+  const paid = self.costOf(card);
+  // Coût X : les valeurs de la carte sont multipliées par les PA dépensés
+  let xd = d.xCost ? scaleX(d, paid + (self.player.powers['surtension'] ?? 0)) : d; // Surtension (Multipi) : X + 1
+  // Skin chromatique : à 5 Étincelles (ou carte créée déjà chromatique par Mew), la carte devient chromatique
+  self.chromaPlaying = false;
+  if (self.chromaCharm && !d.keywords?.includes('injouable') && (self.chromaUids.has(card.uid) || (self.player.statuses.etincelle ?? 0) >= 5)) {
+    if (!self.chromaUids.delete(card.uid)) self.player.statuses.etincelle = (self.player.statuses.etincelle ?? 0) - 5;
+    self.chromaPlaying = true;
+    xd = self.chromaTransform(xd);
+    self.events.push({ type: 'player-move', name: `✨ ${d.name} chromatique !` });
+  }
+  if (self.chromaPlaying || d.chroma) self.events.push({ type: 'chroma' });
+  // Fil Astral / Toile Onirique : la prochaine carte tissée / enchantée frappe deux fois plus fort
+  if (self.doubleWoven > 0 && card.defId.includes('tissage:')) { self.doubleWoven--; xd = scaleX(xd, 2, true); self.events.push({ type: 'player-move', name: 'Fil Astral : valeurs doublées !' }); }
+  else if (self.doubleEnchanted > 0 && (d.enchant || d.enchants?.length)) { self.doubleEnchanted--; xd = scaleX(xd, 2, true); self.events.push({ type: 'player-move', name: 'Toile Onirique : valeurs doublées !' }); }
+  if (d.cost >= 2 && paid === 0 && !self.player.freeTurn && self.has('herbe-pouvoir') && !self.used.has('herbe-pouvoir')) {
+    self.used.add('herbe-pouvoir'); self.relicFired('herbe-pouvoir');
+  }
+  if (paid < d.cost && self.has('encens-bizarre') && !self.oddUsed && d.character !== 'mew' && d.character !== 'normal' && !self.player.freeTurn) {
+    self.oddUsed = true; self.relicFired('encens-bizarre');
+  }
+  self.player.energy -= paid;
+  if (d.cost === 1 && paid === 0 && !d.xCost && !self.player.freeTurn && !self.freeUids.has(card.uid) && self.has('orbe-adrenaline') && self.adrenalineTurn !== self.turn) { self.adrenalineTurn = self.turn; self.relicFired('orbe-adrenaline'); }
+  // Herbe Mental : la première carte à 0 PA du tour rend 1 PA
+  if (d.cost === 0 && self.has('herbe-mental') && self.mentalTurn !== self.turn) { self.mentalTurn = self.turn; self.relicFired('herbe-mental', () => { self.player.energy += 1; }); }
+  self.hand.splice(idx, 1);
+  self.playingCard = card;
+  const affute = d.category === 'attaque' ? self.player.statuses.affutage ?? 0 : 0; // Charge consommée par cette attaque
+  // Relais : la carte de celui en retrait le fait passer en première ligne
+  self.duoRelayed = false;
+  if (self.duo && d.duoSide && d.duoSide !== self.duo.front) { self.duoSwap('relais'); self.duoRelayed = true; }
+
+  // Photocopie : la prochaine carte est jouée deux fois
+  let reps = self.doubleNext > 0 && !d.effects.some((e) => e.kind === 'double-jeu') ? 2 : 1;
+  if (reps === 2) {
+    self.doubleNext--;
+    self.events.push({ type: 'player-move', name: `Photocopie : ${d.name} × 2` });
+  }
+  // Inspiration (Quelorior) : ce tour-ci, chaque carte est jouée deux fois
+  if (self.inspireActive && !d.effects.some((e) => e.kind === 'inspiration')) {
+    reps += 1;
+    self.events.push({ type: 'player-move', name: `Inspiration : ${d.name} × 2` });
+  }
+  // Écho : la première fois de chaque combat, la carte se joue deux fois
+  if (d.keywords?.includes('echo') && !self.echoed.has(card.uid)) {
+    self.echoed.add(card.uid);
+    reps += 1;
+    self.events.push({ type: 'player-move', name: `Écho : ${d.name} × 2` });
+  }
+  for (let r = 0; r < reps; r++) {
+    self.cardAuraUsed = false;
+    const t = target && target.hp > 0 ? target : d.target === 'ennemi' ? self.aliveEnemies()[0] : undefined;
+    for (const eff of xd.effects) {
+      if (self.phase !== 'joueur') break;
+      self.resolve(eff, xd, t);
+    }
+    const hit = d.effects.find((e): e is Extract<Effect, { kind: 'degats' }> => e.kind === 'degats');
+    if (hit?.cumul) self.cumul[baseName(d.name)] = (self.cumul[baseName(d.name)] ?? 0) + hit.cumul;
+  }
+  if (!d.effects.some((e) => e.kind === 'copie')) self.lastPlayed = d;
+  if (self.duo && d.duoSide && self.phase === 'joueur') self.duoAfterCard(d);
+  if (self.chromaCharm && self.phase === 'joueur') {
+    // Flamme Dorée (Caninos chromatique) : la carte chromatique fait exploser la Brûlure de sa cible
+    if (self.chromaPlaying && self.player.character === 'caninos' && target && target.hp > 0 && (target.statuses.brulure ?? 0) > 0) {
+      const b = target.statuses.brulure!;
+      delete target.statuses.brulure;
+      self.events.push({ type: 'player-move', name: `Flamme Dorée : la Brûlure explose (${b * 2}) !` });
+      self.dealDamage(target, target.uid, b * 2, 'normal');
+      self.checkEnd();
+    }
+    self.gainSpark((paid === 0 ? 1 : 0) + (self.player.powers['eclat-absolu'] ?? 0));
+  }
+  self.chromaPlaying = false;
+  // Multipi : chaque carte donne +2 dégâts à la suivante (Plus), +2 Protection et −1 PA à la prochaine carte à 2 PA ou plus (Moins)
+  if (self.fused && self.phase === 'joueur') {
+    // Pile Synchro (Multipi) : l'enchaînement de cartes Posipi / Négapi donne toujours son bonus
+    if (d.duoSide && self.relics.has('pile-synchro')) {
+      self.fusedSeq.push(d.duoSide);
+      const last = self.fusedSeq.slice(-3).join(',');
+      if (last === 'posipi,negapi,posipi' && !self.pileAtk) { self.pileAtk = true; self.relicFired('pile-synchro', () => self.addStatus(self.player, 'player', 'attaque', 1)); }
+      if (last === 'negapi,posipi,negapi' && !self.pileDef) { self.pileDef = true; self.relicFired('pile-synchro', () => self.addStatus(self.player, 'player', 'defense', 1)); }
+    }
+    if (d.cost >= 2) self.fusedMinus = 0;
+    self.fusedPlus = 2 + (self.player.powers['plus-synchro'] ?? 0);
+    self.gainBlock(self.player, 'player', 2 + (self.player.powers['moins-synchro'] ?? 0));
+    self.fusedMinus = 1;
+  }
+  if (d.category === 'attaque' || d.category === 'technique') self.fireTrames(d.category);
+  // Foulard Rose : deux attaques sur le même Pokémon dans un tour → Attraction
+  if (d.category === 'attaque' && target && self.has('foulard-rose') && target.hp > 0) {
+    self.attacksOn[target.uid] = (self.attacksOn[target.uid] ?? 0) + 1;
+    if (self.attacksOn[target.uid] === 2) self.addStatus(target, target.uid, 'attraction', 2);
+  }
+  // Grelot Coque : chaque carte Attaque jouée soigne 1 PV
+  if (d.category === 'attaque' && self.has('grelot-coque') && self.phase === 'joueur') self.healPlayer(1);
+  // Quelorior : Poudre Métal (Protection) et Encens Veine (Pokédollars) sur les cartes copiées
+  if (isCopy(d.id) && self.phase === 'joueur') {
+    if (d.category === 'attaque' && self.has('poudre-metal')) self.gainBlock(self.player, 'player', 3);
+    if (self.has('encens-veine')) self.moneyGained += 3;
+  }
+  self.cardsThisTurn++;
+  // Âme Tourmentée (Spiritomb) : tant qu'elle est en main, chaque carte jouée coûte 2 PV
+  if (self.phase === 'joueur' && self.hand.some((k) => k.defId === 'ame-tourmentee')) { self.events.push({ type: 'player-move', name: 'Âme Tourmentée : −2 PV' }); self.loseHp(self.player, 'player', 2, 'carte'); }
+  self.stats.maxCardsTurn = Math.max(self.stats.maxCardsTurn ?? 0, self.cardsThisTurn);
+  if (self.phase === 'joueur' && self.cardsThisTurn >= 5 && self.bossAlive('decharge')) {
+    self.events.push({ type: 'player-move', name: 'Décharge !' });
+    self.loseHp(self.player, 'player', 2, 'carte');
+  }
+  if (d.category === 'technique') for (const e of self.aliveEnemies()) if (self.gimmickOf(e) === 'regard-royal') self.gainBlock(e, e.uid, 3);
+  // Pression (Mewtwo) : ta 3e carte du tour le renforce
+  if (self.phase === 'joueur' && self.cardsThisTurn === 3) for (const e of self.aliveEnemies()) if (self.gimmickOf(e) === 'pression') {
+    self.events.push({ type: 'enemy-move', uid: e.uid, name: 'Pression !' });
+    self.addStatus(e, e.uid, 'attaque', 1);
+    self.gainBlock(e, e.uid, 6);
+  }
+  if (d.category === 'technique') {
+    self.techsThisTurn++;
+    // Amulette Claire : la 3e technique du tour blesse tous les ennemis
+    if (self.techsThisTurn === 3 && self.has('amulette-claire') && self.phase === 'joueur') self.relicFired('amulette-claire', () => { for (const e of self.aliveEnemies()) self.dealDamage(e, e.uid, 5, 'normal'); self.checkEnd(); });
+    if (self.has('encens-pur') && self.phase === 'joueur') self.relicFired('encens-pur', () => self.gainAura(2, true));
+    if (self.techsThisTurn >= 3 && self.has('spray-gorge') && !self.sprayUsed && self.phase === 'joueur') {
+      self.sprayUsed = true;
+      self.relicFired('spray-gorge', () => self.changeEnergy(1, 'Spray Gorge'));
+    }
+  }
+  // Avalanche (Caninos d'Hisui) : chaque attaque Roche frappe aussi tous les ennemis
+  if (d.category === 'attaque' && d.pokeType === 'roche' && self.player.powers.avalanche && self.phase === 'joueur') {
+    for (const e of self.aliveEnemies()) self.dealDamage(e, e.uid, self.player.powers.avalanche, 'normal');
+  }
+  confusedPlayerAttack(self, d); // Confusion : attaquer en étant confus coûte des PV
+  if (d.category === 'attaque') {
+    if (GEMS[d.pokeType] && self.has(GEMS[d.pokeType]!)) self.gemsUsed.add(d.pokeType);
+    if (self.has('roche-royale') && self.phase === 'joueur') {
+      const victims = d.target === 'tous' ? self.aliveEnemies() : target && target.hp > 0 ? [target] : [];
+      for (const v of victims) if (self.rng.next() < 0.2) self.relicFired('roche-royale', () => self.addStatus(v, v.uid, 'peur', 1));
+    }
+    if (affute > 0) { const left = (self.player.statuses.affutage ?? 0) - affute; if (left > 0) self.player.statuses.affutage = left; else delete self.player.statuses.affutage; }
+    self.attacksThisTurn++;
+    self.attacksTotal++;
+    self.firstAttackDone = true;
+    // Dé Pipé : la 3e attaque du tour frappe aussi un ennemi au hasard
+    if (self.attacksThisTurn === 3 && self.has('de-pipe') && self.phase === 'joueur') {
+      const alive = self.aliveEnemies();
+      if (alive.length) self.relicFired('de-pipe', () => { const e = self.rng.pick(alive); self.dealDamage(e, e.uid, 6, 'normal'); self.checkEnd(); });
+    }
+    if (self.has('orbe-vie') && self.phase === 'joueur') self.relicFired('orbe-vie', () => self.loseHp(self.player, 'player', 1, 'carte'));
+  }
+
+  // Talents et cartes Épuisées quittent le combat
+  if (d.category === 'talent' || d.keywords?.includes('epuisee')) self.exhaustPile.push(card);
+  else self.discardPile.push(card);
+
+  self.checkEnd();
+  return true;
+}
+
+export function draw(c: Combat, n: number): void {
+  const before = c.hand.length;
+  c.drawCards(n);
+  // Âme Apaisée (Spiritomb) : 5 dégâts à tous les ennemis par carte piochée pendant le tour
+  const drawn = c.hand.length - before;
+  if (drawn > 0 && !c.handDraw && c.phase === 'joueur' && c.has('ame-apaisee')) {
+    c.relicFired('ame-apaisee', () => { for (const e of c.aliveEnemies()) c.dealDamage(e, e.uid, 5 * drawn, 'normal'); });
+    c.checkEnd();
+  }
+  // Feu des Âmes (Chien de la Lanterne) : chaque pioche pendant le tour brûle tous les ennemis
+  if (c.soulDog && !c.handDraw && c.phase === 'joueur' && c.hand.length > before) {
+    c.events.push({ type: 'player-move', name: 'Feu des Âmes !' });
+    for (const e of c.aliveEnemies()) c.dealDamage(e, e.uid, 2 + (c.player.powers['bucher-ames'] ?? 0), 'normal');
+    c.checkEnd();
+  }
+}
+
+export function drawCards(c: Combat, n: number): void {
+  for (let i = 0; i < n; i++) {
+    if (c.hand.length >= MAX_HAND) return;
+    if (c.drawPile.length === 0) {
+      if (c.discardPile.length === 0) return;
+      c.drawPile = c.rng.shuffle(c.discardPile);
+      c.discardPile = [];
+      // Sac Éjection : chaque mélange de la pioche fait piocher 1 carte de plus
+      if (c.has('sac-ejection')) { c.relicFired('sac-ejection'); n++; }
+    }
+    const card = c.drawPile.pop()!;
+    c.hand.push(card);
+    const od = c.def(card).onDraw;
+    if (od?.length && c.phase === 'joueur') {
+      c.events.push({ type: 'player-move', name: `${c.def(card).name} !` });
+      for (const eff of od) c.resolve(eff, c.def(card), undefined);
+      if (c.player.energy < 0) c.player.energy = 0;
+    }
+  }
+}
+
+export function hasKw(c: Combat, card: Card, kw: NonNullable<CardDef['keywords']>[number]): boolean {
+  return c.def(card).keywords?.includes(kw) ?? false;
+}
+
+export function targetsFor(c: Combat, d: CardDef, target: EnemyState | undefined): EnemyState[] {
+  if (d.target === 'tous') return c.aliveEnemies();
+  if (d.target === 'aleatoire') return [c.rng.pick(c.aliveEnemies())].filter(Boolean);
+  if (target && target.hp > 0) return [target];
+  const alive = c.aliveEnemies();
+  return alive.length ? [c.rng.pick(alive)] : [];
+}
+
+/** Inflige un coup ; renvoie les PV réellement retirés. */
+export function strike(c: Combat, t: EnemyState, base: number, d: CardDef): number {
+  const before = t.hp;
+  let { amount, effectiveness } = c.playerDamage(base, d, t);
+  const g = c.gimmickOf(t);
+  if (g === 'cuirasse' && t.flags.cuirasse !== c.turn) { t.flags.cuirasse = c.turn; amount = Math.floor(amount / 2); }
+  if (g === 'fantome-inconnu') {
+    const hits = (t.flags.touches ?? 0) + 1;
+    t.flags.touches = hits;
+    if (hits <= 3) amount = Math.floor(amount / 2);
+    if (hits === 3) c.events.push({ type: 'enemy-move', uid: t.uid, name: 'Le spectre est révélé !' });
+  }
+  if (g === 'reine' && c.aliveEnemies().some((x) => x !== t)) amount = Math.floor(amount / 2);
+  if (g === 'multiecaille' && t.hp >= t.maxHp) amount = Math.floor(amount / 2);
+  if (g === 'torche' && d.pokeType === 'feu') { amount = Math.floor(amount / 2); c.addStatus(t, t.uid, 'attaque', 1); }
+  c.dealDamage(t, t.uid, amount, effectiveness);
+  return before - t.hp;
+}
+
+export function discardRandom(self: Combat, n: number): void {
+  for (let i = 0; i < n && self.hand.length; i++) {
+    const [c] = self.hand.splice(self.rng.int(0, self.hand.length - 1), 1);
+    self.discardPile.push(c);
+    self.events.push({ type: 'player-move', name: `${self.def(c).name} est défaussée` });
+  }
+}
+
+/** Don Ancestral : crée des cartes au hasard du type choisi, qui coûtent 0 ce tour. */
+export function chooseType(self: Combat, t: PokeType): void {
+  if (!self.pendingType) return;
+  const n = self.pendingType.count;
+  self.pendingType = null;
+  const pool = Object.values(CARD_DEFS).filter((c) => c.pokeType === t && c.rarity !== 'depart' && !c.special && !c.skin && c.category !== 'statut'
+    && !c.effects.some((e) => e.kind === 'ajoute-carte' || e.kind === 'choix-type') && !c.keywords?.includes('injouable'));
+  for (let i = 0; i < n && pool.length; i++) {
+    const pick = self.rng.pick(pool);
+    const uid = self.nextTempUid++;
+    self.freeUids.add(uid);
+    if (self.hand.length < MAX_HAND) self.hand.push({ uid, defId: pick.id, upgraded: false });
+    else self.discardPile.push({ uid, defId: pick.id, upgraded: false });
+    self.events.push({ type: 'player-move', name: `Don Ancestral : ${pick.name}` });
+  }
+}
+
+/** Message affiché au-dessus de ton Pokémon (utilisé par l'interface). */
+export function announce(c: Combat, name: string): void {
+  c.events.push({ type: 'player-move', name });
+}
+
+/** Œil Spectral : la carte choisie passe au-dessus de la pioche. */
+export function chooseTop(self: Combat, uid: number): void {
+  if (!self.pendingTop) return;
+  self.pendingTop = false;
+  const i = self.drawPile.findIndex((c) => c.uid === uid);
+  if (i < 0) return;
+  const [c] = self.drawPile.splice(i, 1);
+  self.drawPile.push(c);
+  self.events.push({ type: 'player-move', name: `${cardDef(c.defId, c.upgraded).name} au-dessus de la pioche` });
+}
+
+export function chooseCard(c: Combat, defId: string): void {
+  if (!c.pendingChoice) return;
+  const up = c.pendingChoice.upgraded;
+  c.pendingChoice = null;
+  if (c.hand.length < MAX_HAND) c.hand.push({ uid: c.nextTempUid++, defId, upgraded: up });
+  else c.discardPile.push({ uid: c.nextTempUid++, defId, upgraded: up });
+  c.events.push({ type: 'player-move', name: `${cardDef(defId, up).name} !` });
+}
+
+/** Gagne ou perd des PA en dehors du coût d'une carte (affiché à côté de l'orbe d'énergie). */
+export function changeEnergy(c: Combat, delta: number, reason: string): void {
+  const before = c.player.energy;
+  c.player.energy = Math.max(0, before + delta);
+  if (delta > 0 && c.has('pinceau')) c.player.energy = Math.min(Math.max(3, before), c.player.energy); // Pinceau : jamais plus de 3 PA
+  const real = c.player.energy - before;
+  if (real) c.events.push({ type: 'energy', delta: real, reason });
+}
+
+/** Manger une baie pendant ton tour. */
+export function useBerry(c: Combat, name: string, fx: BerryFx, targetUid?: number): boolean {
+  if (c.phase !== 'joueur') return false;
+  const p = c.player;
+  c.events.push({ type: 'player-move', name: `${name} !` });
+  if (fx.maxHp) { p.maxHp += fx.maxHp; }
+  if (fx.heal) c.healPlayer(fx.heal);
+  if (fx.cure) for (const s of fx.cure === 'tous' ? BAD_STATUSES : fx.cure) delete p.statuses[s];
+  if (fx.cure === 'tous' && (p.statuses.attaque ?? 0) < 0) delete p.statuses.attaque;
+  if (fx.cure === 'tous' && (p.statuses.defense ?? 0) < 0) delete p.statuses.defense;
+  if (fx.energy) c.changeEnergy(fx.energy, name);
+  if (fx.block) c.gainBlock(p, 'player', fx.block);
+  for (const x of fx.self ?? []) c.addStatus(p, 'player', x.status, x.stacks);
+  if (fx.resist) c.resists.add(fx.resist);
+  if (fx.effects) {
+    const card = { id: 'baie', name, character: p.character, pokeType: 'normal', category: 'technique', rarity: 'commune', cost: 0, target: 'ennemi', effects: fx.effects, upgrade: {} } as CardDef;
+    const t = c.aliveEnemies().find((x) => x.uid === targetUid) ?? c.aliveEnemies()[0];
+    for (const e of fx.effects) if (c.phase === 'joueur') c.resolve(e, card, t);
+    c.checkEnd();
+  }
+  if (fx.draw) c.draw(fx.draw);
+  if (fx.damageAll) {
+    for (const e of c.aliveEnemies()) { c.dealDamage(e, e.uid, fx.damageAll, 'normal'); c.checkPhase(e); }
+    c.checkEnd();
+  }
+  return true;
+}
+
+/** Façade : un statut néfaste ou une baisse de stat. */
+export function hasBadStatus(c: Combat): boolean {
+  const s = c.player.statuses;
+  return hasAnyStatus(c.player) || (s.attaque ?? 0) < 0 || (s.defense ?? 0) < 0 || (s.gel ?? 0) > 0;
+}
