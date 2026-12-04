@@ -70,6 +70,7 @@ export type Effect =
       parBebePvMax?: boolean; // + les PV max du Bébé Kangourex (s'il est debout)
       cumul?: number; // chaque utilisation donne +cumul dégâts à toutes les cartes du même nom (pour le combat)
       peurChance?: number; // chance d'appliquer 1 Peur à chaque cible touchée
+      parCoup?: { status: StatusId; stacks: number }; // statut appliqué à l'ennemi touché, à chaque coup (Braises Vives)
       recul?: number; // le lanceur perd ce nombre de PV si la cible avait de la Protection
       siBebe?: number; // + ces dégâts si le Bébé Kangourex est debout
       parBebe?: number; // + Puissance du Bébé × ce nombre

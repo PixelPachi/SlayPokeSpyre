@@ -13,18 +13,18 @@ const mk = (ids: string[], enemies = ['rattata']) => {
 };
 const filler = Array(8).fill('can-grimace');
 
-it('Braises Vives (cible aléatoire) applique bien sa Brûlure', () => {
+it('Braises Vives : 1 Brûlure par coup sur l’ennemi touché', () => {
   const { c, take } = mk(['can-braises', ...filler]);
   expect(c.play(take('can-braises').uid)).toBe(true);
-  expect(c.enemies[0].statuses.brulure).toBe(1);
+  expect(c.enemies[0].statuses.brulure).toBe(3);
 });
 
-it('Braises Vives : avec plusieurs ennemis, la Brûlure va sur le dernier touché', () => {
+it('Braises Vives : avec plusieurs ennemis, chaque ennemi touché prend 1 Brûlure par coup reçu', () => {
   const { c, take } = mk(['can-braises', ...filler], ['rattata', 'rattata', 'rattata']);
   c.play(take('can-braises').uid);
-  const burned = c.enemies.filter((e) => (e.statuses.brulure ?? 0) > 0);
-  expect(burned).toHaveLength(1);
-  expect(burned[0].hp).toBeLessThan(300);
+  const total = c.enemies.reduce((t, e) => t + (e.statuses.brulure ?? 0), 0);
+  expect(total).toBe(3);
+  for (const e of c.enemies) expect((e.statuses.brulure ?? 0) > 0).toBe(e.hp < 300);
 });
 
 it('Météores : +1 dégât par Brûlure de chaque cible', () => {

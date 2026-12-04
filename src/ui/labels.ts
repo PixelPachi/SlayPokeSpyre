@@ -132,6 +132,7 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
         if (e.cumul) parts.push(`+${e.cumul} dégâts à chaque utilisation.`);
         if (e.parCopie) parts.push(`+${e.parCopie} par exemplaire de <b>${d.name.replace(/\+$/, '')}</b> dans ton deck.`);
         if (e.peurChance) parts.push(`${Math.round(e.peurChance * 100)} % : 1 Peur.`);
+        if (e.parCoup) parts.push(`Chaque coup applique ${e.parCoup.stacks} ${STATUS_INFO[e.parCoup.status].label} à l’ennemi touché.`);
         if (e.recul) parts.push(`Perd <b class="down">${e.recul}</b> PV si la cible avait de la Protection.`);
         if (e.facade) parts.push('Double si tu as un statut néfaste ou une baisse d’Attaque ou de Défense.');
         if (e.revanche) parts.push('Double si tu as perdu des PV au dernier tour ennemi.');

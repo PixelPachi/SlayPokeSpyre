@@ -49,7 +49,7 @@ export const CANINOS_CARDS: CardDef[] = [
   c('vive-attaque', 'Vive-Attaque', 'normal', 'attaque', 'commune', 0, 'ennemi', [dmg(3), st('elan', 1, 'soi')], { effects: [dmg(4), st('elan', 2, 'soi')] }),
   c('poursuite', 'Poursuite', 'tenebres', 'attaque', 'commune', 1, 'ennemi', [dmg(4, { parSoi: 'elan' })], { effects: [dmg(6, { parSoi: 'elan' })] }),
   // Brûlure : Ébullition des braises
-  c('braises', 'Braises Vives', 'feu', 'attaque', 'commune', 1, 'aleatoire', [multi(2, 3), st('brulure', 1)], { effects: [multi(3, 3), st('brulure', 1)] }),
+  c('braises', 'Braises Vives', 'feu', 'attaque', 'commune', 1, 'aleatoire', [dmg(2, { hits: 3, parCoup: { status: 'brulure', stacks: 1 } })], { effects: [dmg(3, { hits: 3, parCoup: { status: 'brulure', stacks: 1 } })] }),
 
   // ——— Peu communes (34) ———
   c('grondement', 'Grondement', 'normal', 'technique', 'peu-commune', 1, 'soi', [st('attaque', 1, 'soi'), prot(4)], { effects: [st('attaque', 1, 'soi'), prot(7)] }, ['epuisee']),
