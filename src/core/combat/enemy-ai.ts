@@ -1,0 +1,239 @@
+// Ennemis : action du tour, intentions, Miroir Originel d'Arceus, gardiens (talents, phases, invocations).
+import type { Combat } from './engine';
+import { thawEnemy, enemyIncapacitated } from './statuses/skip-turn';
+import type { EnemyState } from './types';
+import type { EnemyMove, CardDef, Card, StatusId } from '../model';
+import { computeDamage } from './damage';
+import { TYPE_NAMES, BABY_FIGHTER, SHINY_CHANCE, MIRROR_X, ALL_TYPES, MAX_HAND } from './constants';
+import { prickAttacker } from './statuses/shields';
+import { confusedEnemyAttack } from './statuses/confusion';
+import { ENEMY_DEFS } from '../../data/enemies';
+import { scaleX, cardDef } from '../../data/cards';
+
+/** Fait agir un ennemi (appelé un par un par l'interface, pour animer). */
+export function enemyAct(c: Combat, uid: number): void {
+  const e = c.enemy(uid);
+  if (c.phase !== 'ennemi' || !e || e.hp <= 0) return;
+  c.tickDots(e, uid);
+  if (e.hp <= 0) return c.checkEnd();
+  if (c.gimmickOf(e) === 'clair-de-lune' && e.hp < e.maxHp) c.healEnemy(e, 4);
+
+  // Gel : à 3, l'ennemi passe son tour (un gardien inflige seulement la moitié de ses dégâts)
+  const frozen = thawEnemy(c, e, uid);
+  if (c.chained(e)) {
+    c.relicFired('chaines-rouges', () => c.events.push({ type: 'enemy-move', uid, name: 'Entravé par les Chaînes Rouges !' }));
+  } else if (!enemyIncapacitated(c, e, uid, frozen)) { // Gel, Attraction, Sommeil
+    c.runMove(e, uid, e.intent, frozen);
+    // Miroir Originel : Arceus joue aussi une deuxième de tes cartes
+    for (const x of e.extraIntents ?? []) if (c.phase === 'ennemi' && e.hp > 0) c.runMove(e, uid, x, frozen);
+  }
+  c.tickDurations(e);
+  c.rollIntent(e);
+}
+
+/** Une action d'ennemi (Arceus peut en enchaîner plusieurs dans un tour). */
+export function runMove(c: Combat, e: EnemyState, uid: number, mv: EnemyMove, frozen: boolean): void {
+  const m = frozen && c.boss && mv.damage ? { ...mv, damage: Math.floor(mv.damage! / 2) } : mv;
+  if (m.id === 'hurle-temps') c.timeRoar = true;
+  c.events.push({ type: 'enemy-move', uid, name: m.name, move: m, damage: m.damage !== undefined ? Math.floor(computeDamage(m.damage + c.moveBonus(e, m), e, c.player, m.pokeType ?? 'normal').amount * c.fieldMult(m.pokeType ?? 'normal', c.has('lunettes-filtre'))) : undefined });
+  if (m.meteo) c.setField(m.meteo);
+  if (m.damage !== undefined && m.pokeType === 'glace' && c.gimmickOf(e) === 'glaciation') c.addStatus(c.player, 'player', 'gel', 1); // Glaciation
+  // Miroir Originel : Arceus prend le type de la carte qu'il vient d'utiliser (et la plaque qui va avec)
+  if (c.gimmickOf(e) === 'miroir-originel' && m.pokeType && e.types[0] !== m.pokeType) {
+    e.types = [m.pokeType];
+    e.form = m.pokeType;
+    c.events.push({ type: 'enemy-move', uid, name: `Arceus devient de type ${TYPE_NAMES[m.pokeType] ?? m.pokeType} !` });
+  }
+  // Soutien (Lumivole) : la Protection, le soin et le bonus vont à un allié encore debout
+  const mate = m.ally ? c.aliveEnemies().find((x) => x.uid !== uid) : undefined;
+  const sup = mate ?? e, supUid = mate ? mate.uid : uid;
+  if (mate) c.events.push({ type: 'enemy-move', uid: mate.uid, name: `Soutenu par ${e.name} !` });
+  if (m.block) c.gainBlock(sup, supUid, m.block);
+  if (m.heal) c.healEnemy(sup, m.heal);
+  const extra = c.moveBonus(e, m);
+  if (m.escalate) e.flags[m.id] = (e.flags[m.id] ?? 0) + 1;
+  if (m.damage !== undefined) {
+    // Le Bébé Kangourex peut être visé (3 chances sur 10)
+    const fam = c.player.familiar;
+    let dealt = 0;
+    for (let i = 0; i < (m.hits ?? 1) && c.phase === 'ennemi'; i++) {
+      // Le Bébé fait bouclier : tant qu'il est debout, il encaisse les coups ; le surplus touche Kangourex
+      if (fam && fam.hp > 0) {
+        const { amount, effectiveness } = computeDamage(m.damage + extra, e, BABY_FIGHTER, m.pokeType ?? 'normal');
+        const left = c.hitFamiliar(Math.floor(amount * c.fieldMult(m.pokeType ?? 'normal', c.has('lunettes-filtre'))), effectiveness);
+        dealt += amount;
+        if (left > 0) c.dealDamage(c.player, 'player', left, effectiveness);
+        prickAttacker(c, e, uid); // Épine
+        continue;
+      }
+      let { amount, effectiveness } = computeDamage(m.damage + extra, e, c.player, m.pokeType ?? 'normal');
+      amount = Math.floor(amount * c.fieldMult(m.pokeType ?? 'normal', c.has('lunettes-filtre')));
+      if (c.resists.has(m.pokeType ?? 'normal')) amount = Math.floor(amount / 2);
+      // Perce-Protection (capacité) ou Téra-Voltage (moitié de la Protection ignorée)
+      const hidden = m.pierce ? c.player.block : (c.gimmickOf(e) === 'teravolt' || c.gimmickOf(e) === 'turbobrasier') ? Math.ceil(c.player.block / 2) : 0;
+      c.player.block -= hidden;
+      c.dealDamage(c.player, 'player', amount, effectiveness);
+      c.player.block += hidden;
+      // Vulné-Assurance : une attaque super efficace subie donne Attaque +3 (une fois par combat)
+      if (effectiveness === 'super' && !c.weaknessPolicyUsed && c.has('vulne-assurance') && c.player.hp > 0) {
+        c.weaknessPolicyUsed = true;
+        c.relicFired('vulne-assurance', () => c.addStatus(c.player, 'player', 'attaque', 3));
+      }
+      dealt += amount;
+      prickAttacker(c, e, uid); // Épine : l'attaquant se pique à chaque coup
+    }
+    confusedEnemyAttack(c, e, uid); // Confusion : l'ennemi confus se blesse en attaquant
+    // Drain : récupère la moitié des dégâts ; Contrecoup : se blesse
+    if (m.drain && e.hp > 0 && dealt > 0) c.healEnemy(e, Math.floor(dealt / 2));
+    // Bulbe : une attaque Eau te renforce
+    if (m.pokeType === 'eau' && m.damage !== undefined && c.has('bulbe') && c.player.hp > 0) {
+      c.relicFired('bulbe', () => { c.addStatus(c.player, 'player', 'attaque', 1); c.addStatus(c.player, 'player', 'defense', 1); });
+    }
+    if (m.recoil && e.hp > 0) c.dealDamage(e, uid, m.recoil, 'normal');
+    if (c.has('casque-brut') && c.phase === 'ennemi' && e.hp > 0) {
+      c.relicFired('casque-brut', () => c.dealDamage(e, uid, 3, 'normal'));
+    }
+  }
+  if (m.playerStatus && c.phase === 'ennemi') {
+    if (m.playerStatus.status === 'vampigraine') c.seedSource = uid; // c'est lui qui se soignera
+    c.addStatus(c.player, 'player', m.playerStatus.status, m.playerStatus.stacks);
+  }
+  if (m.selfStatus) c.addStatus(sup, supUid, m.selfStatus.status, m.selfStatus.stacks);
+  if (m.addCards && c.phase === 'ennemi') c.addBossCards(m.addCards.id, m.addCards.count, m.addCards.to);
+  if (m.discard && c.phase === 'ennemi') c.discardRandom(m.discard);
+  if (m.summon) c.summon(m.summon.id, m.summon.max);
+  e.history.push(m.id);
+}
+
+export function spawnEnemy(c: Combat, id: string): EnemyState {
+  const d = ENEMY_DEFS[id];
+  if (!d) throw new Error(`Ennemi inconnu : ${id}`);
+  const hp = Math.round(c.rng.int(d.hp[0], d.hp[1]) * (c.enemyPower ?? 1) * (c.relics?.has('orbe-perle') ? 1.2 : 1));
+  return {
+    uid: c.nextEnemyUid++, defId: id, name: d.name, dex: d.dex, types: [...d.types],
+    hp, maxHp: hp, block: 0, statuses: {}, intent: d.moves[0], history: [], flags: {},
+    shiny: c.rng.next() < SHINY_CHANCE * (c.chromaCharm ? 3 : 1), phase: 1, step: 0,
+  };
+}
+
+/** Choix pondéré, sans jamais répéter la même action 3 fois de suite. */
+/** Arceus (Miroir Originel) : il copie une carte du deck du joueur, en plus fort ; Jugement tous les 4 tours. */
+export function mirrorMove(self: Combat, e: EnemyState): EnemyMove {
+  const def = ENEMY_DEFS[e.defId];
+  e.step++;
+  e.extraIntents = [];
+  // Jugement prend le type de la plaque actuelle d'Arceus
+  if (e.step % 4 === 0) return { ...def.moves.find((m) => m.id === 'jugement')!, pokeType: e.types[0] ?? 'normal' };
+  // Il joue deux de tes cartes, avec exactement leurs effets (version améliorée comprise)
+  const all = [...self.hand, ...self.drawPile, ...self.discardPile, ...self.exhaustPile];
+  if (!all.length) return def.moves[0];
+  // Il évite les cartes qui ne lui servent à rien (pioche, PA, effets réservés au joueur…)
+  const useful = all.filter((c) => self.mirrorUseful(self.cardAsMove(c, e, false)));
+  const pool = useful.length ? useful : all;
+  const a = self.rng.pick(pool);
+  const rest = pool.filter((c) => c !== a);
+  const b = rest.length ? self.rng.pick(rest) : null;
+  if (b) e.extraIntents = [self.cardAsMove(b, e)];
+  return self.cardAsMove(a, e);
+}
+
+/** Une carte copiée a-t-elle un vrai effet entre les mains d'Arceus ? */
+export function mirrorUseful(_c: Combat, m: EnemyMove): boolean {
+  return (m.damage ?? 0) > 0 || !!m.playerStatus || (m.block ?? 0) > 0 || (m.heal ?? 0) > 0 || !!m.selfStatus;
+}
+
+/** La carte telle qu'Arceus la joue : une carte X est jouée avec X = 2. */
+export function mirrorDef(c: Combat, defId: string, upgraded: boolean): CardDef {
+  const d = c.def({ uid: -1, defId, upgraded });
+  return d.xCost ? { ...scaleX(d, MIRROR_X), xCost: false, cost: MIRROR_X, artName: d.artName ?? d.name.replace(/\+$/, ''), name: `${d.name} (X=${MIRROR_X})` } : d;
+}
+
+/** Une carte du joueur jouée par Arceus : mêmes valeurs que la carte (améliorée ou non), X = 2 pour les cartes X. */
+export function cardAsMove(c: Combat, card: Card, e?: EnemyState, filler = true): EnemyMove {
+  const d = c.mirrorDef(card.defId, card.upgraded);
+  let damage = 0, hits = 1, block = 0, heal = 0;
+  let playerStatus: EnemyMove['playerStatus'];
+  let selfStatus: EnemyMove['selfStatus'];
+  const own = (s: StatusId) => e?.statuses[s] ?? 0;
+  for (const eff of d.effects) {
+    if (eff.kind === 'degats') { damage += eff.amount + (eff.parProtection ? block : 0); hits = Math.max(hits, eff.hitsMax ? c.rng.int(eff.hits ?? 1, eff.hitsMax) : eff.hits ?? 1); }
+    else if (eff.kind === 'degats-aura' || eff.kind === 'degats-pv-perdus' || eff.kind === 'concentration' || eff.kind === 'lance-soleil') damage += 'amount' in eff && typeof eff.amount === 'number' ? eff.amount : 12;
+    else if (eff.kind === 'protection') block += eff.amount;
+    // Protections calculées : Arceus s'en sert aussi, à partir de son propre état
+    else if (eff.kind === 'protection-par-soi') block += own(eff.status) * eff.mult;
+    else if (eff.kind === 'protection-par-statut') block += (c.player.statuses[eff.status] ?? 0) * eff.mult;
+    else if (eff.kind === 'protection-cible') block += c.player.block;
+    else if (eff.kind === 'protection-aura' || eff.kind === 'aura-protection' || eff.kind === 'protection-par-bebe' || eff.kind === 'protection-pv-bebe' || eff.kind === 'bebe-protection') block += 8;
+    else if (eff.kind === 'soin') heal += eff.amount;
+    else if (eff.kind === 'statut' && eff.on !== 'soi' && !eff.si && !playerStatus) playerStatus = { status: eff.status, stacks: eff.stacks };
+    else if (eff.kind === 'statut' && eff.on === 'soi' && !selfStatus) selfStatus = { status: eff.status, stacks: eff.stacks };
+  }
+  const base = { id: `miroir-${d.id}`, name: d.name, weight: 0, pokeType: d.pokeType, signature: true, mirrorOf: card.defId, mirrorUp: card.upgraded,
+    block: block || undefined, heal: heal || undefined, playerStatus, selfStatus };
+  if (damage > 0) return { ...base, intent: 'attaque', damage: Math.round(damage / 1), hits };
+  if (playerStatus) return { ...base, intent: 'handicap' };
+  if (block && !selfStatus) return { ...base, intent: 'defense' };
+  return { ...base, intent: 'boost', selfStatus: selfStatus ?? (block || heal || !filler ? undefined : { status: 'attaque', stacks: 1 }) };
+}
+
+export function rollIntent(c: Combat, e: EnemyState): void {
+  const def = ENEMY_DEFS[e.defId];
+  if (def.gimmick?.id === 'miroir-originel') { e.intent = c.mirrorMove(e); return; }
+  const order = e.phase === 2 && def.phase2 ? def.phase2.pattern : def.pattern;
+  if (order) {
+    const id = order[e.step % order.length];
+    e.step++;
+    e.intent = def.moves.find((m) => m.id === id) ?? def.moves[0];
+    return;
+  }
+  const moves = def.moves;
+  const [a, b] = e.history.slice(-2);
+  const allowed = a !== undefined && a === b ? moves.filter((m) => m.id !== a) : moves;
+  e.intent = c.rng.weighted(allowed.length ? allowed : moves);
+  // Puissance Cachée (Zarbi) : le type est tiré au hasard (annoncé dans l'intention)
+  if (e.intent.randomType) e.intent = { ...e.intent, pokeType: c.rng.pick(ALL_TYPES) };
+}
+
+/** Gardien à deux phases : sous le seuil de PV, il change d'ordre d'actions et se renforce. */
+export function checkPhase(c: Combat, e: EnemyState): void {
+  const p2 = ENEMY_DEFS[e.defId]?.phase2;
+  if (!p2 || e.phase === 2 || e.hp > e.maxHp * p2.below) return;
+  e.phase = 2;
+  e.step = 0;
+  c.events.push({ type: 'enemy-move', uid: e.uid, name: p2.name });
+  if (p2.block) c.gainBlock(e, e.uid, p2.block);
+  if (p2.selfStatus) c.addStatus(e, e.uid, p2.selfStatus.status, p2.selfStatus.stacks);
+  c.rollIntent(e);
+}
+
+export function gimmickOf(_c: Combat, e: EnemyState): string | undefined {
+  return ENEMY_DEFS[e.defId]?.gimmick?.id;
+}
+
+export function bossAlive(c: Combat, id: string): boolean {
+  return c.aliveEnemies().some((e) => c.gimmickOf(e) === id);
+}
+
+/** Cartes de gardien glissées dans le deck pour ce combat. */
+export function addBossCards(c: Combat, id: string, count: number, to: 'pioche' | 'defausse' | 'main'): void {
+  for (let i = 0; i < count; i++) {
+    const card: Card = { uid: c.nextTempUid++, defId: id, upgraded: false };
+    if (to === 'main' && c.hand.length < MAX_HAND) c.hand.push(card);
+    else if (to === 'defausse') c.discardPile.push(card);
+    else c.drawPile.splice(c.rng.int(0, c.drawPile.length), 0, card);
+  }
+  const where = to === 'main' ? 'ta main' : to === 'defausse' ? 'ta défausse' : 'ta pioche';
+  c.events.push({ type: 'player-move', name: `${count} ${cardDef(id).name} dans ${where}` });
+  c.events.push({ type: 'card-added', def: cardDef(id), to, count });
+}
+
+export function summon(c: Combat, id: string, max: number): void {
+  if (c.aliveEnemies().filter((e) => e.defId === id).length >= max || c.aliveEnemies().length >= 4) return;
+  const e = c.spawnEnemy(id);
+  c.enemies.push(e);
+  c.rollIntent(e);
+  c.events.push({ type: 'enemy-move', uid: e.uid, name: 'Arrive en renfort !' });
+}
+
+/** Dialga Primal retenu par les Chaînes Rouges (ses 2 premiers tours). */
+export function chained(c: Combat, e: EnemyState): boolean { return e.defId === 'dialga-primal' && c.turn <= 2 && c.has('chaines-rouges'); }
