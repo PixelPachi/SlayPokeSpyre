@@ -360,13 +360,14 @@ export const CARDS_FLOW_EFFECTS: EffectHandlers = {
     c.events.push({ type: 'show-card', def: last, label: 'Photocopie rejoue' });
     for (const e of last.effects) if (c.phase === 'joueur') c.resolve(e, last, target ?? c.aliveEnemies()[0]);
   },
-  metronome: (self, _eff, _d, _target, p) => {
+  metronome: (self, _eff, _d, target, p) => {
     const pool = Object.values(CARD_DEFS).filter((c) =>
       c.character === p.character && c.category !== 'talent' && !c.requires && !c.special && !c.effects.some((e) => ['metronome', 'copie', 'fuite', 'fin-tour', 'concentration', 'double-jeu'].includes(e.kind)));
     const pick = self.rng.pick(pool);
     self.events.push({ type: 'player-move', name: `Métronome : ${pick.name}` });
     self.events.push({ type: 'show-card', def: pick, label: 'Métronome tire' });
-    const t = self.aliveEnemies().length ? self.rng.pick(self.aliveEnemies()) : undefined;
+    // la capacité tirée vise la même cible (au hasard seulement si elle est déjà K.O.)
+    const t = target && target.hp > 0 ? target : self.aliveEnemies().length ? self.rng.pick(self.aliveEnemies()) : undefined;
     for (const e of pick.effects) if (self.phase === 'joueur') self.resolve(e, pick, t);
   },
 };

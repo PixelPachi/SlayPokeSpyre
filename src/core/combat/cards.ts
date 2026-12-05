@@ -389,7 +389,8 @@ export function hasKw(c: Combat, card: Card, kw: NonNullable<CardDef['keywords']
 export function targetsFor(c: Combat, d: CardDef, target: EnemyState | undefined): EnemyState[] {
   if (d.target === 'tous') return c.aliveEnemies();
   if (d.target === 'aleatoire') return [c.rng.pick(c.aliveEnemies())].filter(Boolean);
-  if (target && target.hp > 0) return [target];
+  // Cible choisie : si elle est déjà K.O., les coups restants sont perdus (pas de report sur un autre ennemi)
+  if (target) return target.hp > 0 ? [target] : [];
   const alive = c.aliveEnemies();
   return alive.length ? [c.rng.pick(alive)] : [];
 }

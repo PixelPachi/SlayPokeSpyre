@@ -89,3 +89,17 @@ describe('Vipélierre Tisserand : cartes enchantées en main', () => {
     expect(c.player.block - b).toBe(8);
   });
 });
+
+describe('Dégâts en trop', () => {
+  it('les coups restants ne passent pas sur un autre ennemi quand la cible tombe K.O.', async () => {
+    const { Combat } = await import('../src/core/combat');
+    const deck = ['rio-calin-repete', 'abri', 'abri', 'abri', 'abri'].map((defId, i) => ({ uid: i + 1, defId, upgraded: false }));
+    const c = new Combat({ character: 'riolu', deck, enemies: ['onix', 'onix'], seed: 'OVR', relics: [] } as never);
+    c.player.energy = 9;
+    const k = [...c.hand, ...c.drawPile].find((x) => x.defId === 'rio-calin-repete')!; if (!c.hand.includes(k)) c.hand.push(k);
+    const [a, b] = c.enemies; a.hp = 1; a.block = 0; const hpB = b.hp;
+    c.play(k.uid, a.uid);
+    expect(a.hp).toBeLessThanOrEqual(0);
+    expect(b.hp).toBe(hpB);
+  });
+});
