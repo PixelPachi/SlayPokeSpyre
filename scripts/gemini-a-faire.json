@@ -183,5 +183,27 @@
     "zorua_full_art": [
       "zor-maitre-illusion : carte signature full art 600×844 (src/assets/cartes/full/zor-maitre-illusion.webp)"
     ]
-  }
+  },
+  "evenements_de_zone": [
+    "zone-pikachu-jade",
+    "zone-canarticho-chenes",
+    "zone-balignon-clematis",
+    "zone-chateau-vestigion",
+    "zone-manternel-empoigne",
+    "zone-fresque-ruines",
+    "zone-ossatueur-lavanville",
+    "zone-melofee-selenite",
+    "zone-queues-ramoloss",
+    "zone-sources-chimnee",
+    "zone-colonne-couronne",
+    "zone-electrolithe",
+    "zone-artikodin-ecume",
+    "zone-veteran-victoire",
+    "zone-sommet-argente",
+    "zone-meteore-celeste",
+    "zone-magma-abrupt",
+    "zone-pierres-dragospire",
+    "zone-coffre-rocket",
+    "relique capsule-memoire"
+  ]
 }

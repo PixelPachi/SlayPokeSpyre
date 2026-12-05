@@ -104,6 +104,7 @@ import {
   pickCard as pickCardFn,
   finishPick as finishPickFn,
   pickPool as pickPoolFn,
+  imitateCard as imitateCardFn,
   disguiseAs as disguiseAsFn,
   giveDisguiseCard as giveDisguiseCardFn,
   curseCount as curseCountFn,
@@ -183,6 +184,7 @@ export class Combat {
     const form = opts.form ?? { dex: ch.dex[0], name: ch.name, types: ch.types };
     this.disguise = opts.disguise;
     this.disguiseCards = opts.disguiseCards;
+    this.capsule = opts.capsule ?? null;
     this.player = {
       character: ch.id, name: form.name, dex: form.dex, types: [...form.types],
       hp: opts.hp ?? ch.maxHp, maxHp: opts.maxHp ?? ch.maxHp, block: 0, statuses: {},
@@ -636,6 +638,8 @@ export class Combat {
     copyToHand?: boolean;
     swapDraw?: boolean;
   } | null = null;
+  /** Imposteur : la carte src devient une copie de la carte target de la main. */
+  imitateCard(srcUid: number, targetUid: number): boolean { return imitateCardFn(this, srcUid, targetUid); }
   /** Termine un choix facultatif. */
   finishPick(): void { finishPickFn(this); }
   /** Cartes proposées par le choix en attente. */
@@ -665,6 +669,8 @@ export class Combat {
   turnDiscount = new Map<number, number>();
   doubleFleeting = false;
   bypassImposteur = -1;
+  /** Capsule Mémoire (déjà jouée ce combat quand null). @internal */
+  capsule: { defId: string; upgraded: boolean } | null = null;
   costume: { enemyId: string; dex: number; types: import('../types').PokeType[] } | null = null;
   /** Carte copie : créée par Imposteur, capacité imitée, ou toute la main sous Kaléidoscope. */
   isCopy(k: Card): boolean { return this.copyUids.has(k.uid) || this.fleeting.has(k.uid) || this.kaleidoTurn === this.turn; }

@@ -89,7 +89,7 @@ export function canPlay(c: Combat, card: Card): boolean {
   if (d.requires?.mur && !c.player.statuses['mur-protection'] && !c.player.statuses['mur-lumiere']) return false;
   if (d.requires?.aura && c.player.aura < d.requires.aura) return false;
   if (d.requires?.mue && !(c.player.statuses.mue ?? 0)) return false;
-  if (d.keywords?.includes('imposteur') && !d.effects.length && !c.hand.some((k) => k.uid !== card.uid && imitable(c, k))) return false;
+  if (d.keywords?.includes('imposteur') && !d.effects.length) return false; // Possessif : elle ne se joue pas, on la glisse sur une carte de la main
   if (d.requires?.notBoss && c.boss) return false;
   // Endormi : seules les cartes qui le permettent (Ronflement, Blabla Dodo) sont jouables
   const asleep = (c.player.statuses.sommeil ?? 0) > 0;
@@ -121,14 +121,9 @@ export function playCard(self: Combat, cardUid: number, targetUid?: number): boo
   if (!self.canPlay(card)) return false;
   const d = self.def(card);
 
-  // Imposteur (Zorua) : gratuit, la carte reste en main et devient celle qu'on choisit
-  // (une carte qui a aussi son propre effet peut être jouée normalement)
-  if (d.keywords?.includes('imposteur') && self.bypassImposteur !== card.uid && self.hand.some((k) => k.uid !== card.uid && imitable(self, k))) {
-    self.pendingPick = { from: 'main', count: 1, imposteur: card.uid, optional: true, title: `${d.name} : quelle carte imiter jusqu’à la fin du combat ?`,
-      playNormal: d.effects.length ? { uid: card.uid, target: targetUid } : undefined };
-    return true;
-  }
-  self.bypassImposteur = -1;
+  // Imposteur (Zorua) : la copie se fait en glissant la carte sur une autre carte de la main (imitateCard) ;
+  // une carte Imposteur sans effet propre ne se joue pas autrement
+  if (d.keywords?.includes('imposteur') && !d.effects.length) return false;
 
   let target: EnemyState | undefined;
   if (d.target === 'ennemi') {
@@ -680,4 +675,14 @@ export function giveDisguiseCard(c: Combat): void {
   c.fleeting.add(card.uid);
   c.hand.push(card);
   c.events.push({ type: 'player-move', name: `Imposteur : ${m.name}` });
+}
+
+/** Imposteur (Zorua) : la carte src, glissée sur la carte target de la main, en devient une copie (gratuit). */
+export function imitateCard(c: Combat, srcUid: number, targetUid: number): boolean {
+  const src = c.hand.find((k) => k.uid === srcUid);
+  const tgt = c.hand.find((k) => k.uid === targetUid);
+  if (!src || !tgt || src.uid === tgt.uid || c.phase !== 'joueur' || c.pendingPick || c.skipTurn) return false;
+  if (!c.def(src).keywords?.includes('imposteur') || !imitable(c, tgt)) return false;
+  imitate(c, srcUid, targetUid);
+  return true;
 }

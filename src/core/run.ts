@@ -481,6 +481,9 @@ export class Run {
   disguise: { enemyId: string; dex: number; types: PokeType[]; cards?: string[] } | null = null;
   /** Zorua sauvage affronté (déblocage de Zorua). */
   metZorua = false;
+  /** Capsule Mémoire : la carte enfermée (jouée gratuitement au premier tour de chaque combat), et le choix en attente. */
+  capsule: { defId: string; upgraded: boolean } | null = null;
+  capsulePending = false;
   disguiseAct = 0;
   /** Utilisations du talent Imposteur pendant l'acte disguiseAct. */
   disguiseUses = 0;
@@ -700,6 +703,7 @@ export class Run {
   addRelic(id: string): void {
     if (this.relics.includes(id)) return;
     this.relics.push(id);
+    if (id === 'capsule-memoire' && !this.capsule) this.capsulePending = true; // la carte à enfermer se choisit en revenant sur la carte
     // PV Plus : +14 PV max (7 pour chacun du Duo)
     if (id === 'pv-plus') {
       if (this.duoHp) { this.maxHp += 14; this.hp += 14; this.duoHp.posipi += 7; this.duoHp.negapi += 7; }

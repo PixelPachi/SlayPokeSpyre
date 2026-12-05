@@ -45,7 +45,8 @@ export function topbar(run: Run, label: string, hp = run.hp, duo?: { posipi: num
 
 /** Objets tenus de la barre du haut. Duo : deux boîtes, rouge pour Posipi et bleue pour Négapi (les objets sans porteur agissent pour les deux). */
 export function relicTrayHtml(run: Run): string {
-  if (!run.duoHp || run.duoFused) return run.relics.map((id) => relicIcon(id)).join('');
+  const note = (id: string) => (id === 'capsule-memoire' ? `<br><i>Contient : ${run.capsule ? esc(cardDef(run.capsule.defId, run.capsule.upgraded).name) : 'rien'}</i>` : '');
+  if (!run.duoHp || run.duoFused) return run.relics.map((id) => relicIcon(id, '', note(id))).join('');
   const own = (s?: string) => run.relics.filter((id) => run.relicOwner[id] === s);
   const shared = run.relics.filter((id) => !run.relicOwner[id]);
   const box = (side: 'posipi' | 'negapi', label: string) => `<span class="duo-box ${side}" data-tip="Objets tenus par ${label} (ils n'agissent que quand ${label} est en première ligne)">${own(side).map((id) => relicIcon(id)).join('') || '<i class="duo-box-empty">—</i>'}</span>`;
@@ -78,10 +79,10 @@ export function berryCard(id: string, extra = ''): string {
 }
 
 /** Icône d'un objet tenu avec son infobulle. */
-export function relicIcon(id: string, cls = ''): string {
+export function relicIcon(id: string, cls = '', note = ''): string {
   const r = relicDef(id);
   return `<img class="relic-icon ${cls}" data-relic="${id}" src="${asset(`sprites/items/${r.sprite}.png`)}" alt="${esc(r.name)}"
-    data-tip="<b>${esc(r.name)}</b>${r.rarity === 'depart' ? ' (objet de départ)' : ''}<br>${esc(r.text)}">`;
+    data-tip="<b>${esc(r.name)}</b>${r.rarity === 'depart' ? ' (objet de départ)' : ''}<br>${esc(r.text)}${note}">`;
 }
 
 /** Grand affichage d'un objet tenu (récompense, boutique, fin de run). */

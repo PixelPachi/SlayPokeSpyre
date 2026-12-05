@@ -494,10 +494,10 @@ export function shopScene(o: { keeper: string; keeperCls?: string; bubble: strin
 export function renderEvent(root: HTMLElement, run: Run, done: Done, forcedId?: string, onFight?: (f: EventFight) => void): void {
   // Environ 4 événements sur 10 sont des arcanes majeurs, les autres des rencontres Pokémon ; jamais deux fois le même dans une run
   const fresh = (list: GameEvent[]) => list.filter((e) => !run.seenEvents.includes(e.id));
-  const tarot = fresh(TAROT_EVENTS), classic = fresh(EVENTS);
+  const tarot = fresh(TAROT_EVENTS), classic = fresh(EVENTS).filter((e) => !e.zone || e.zone === run.zone.id); // les événements de zone restent dans leur zone
   // Ruines Alpha : les événements des Zarbi sortent bien plus souvent (1 chance sur 2 tant qu'il en reste)
   const unown = run.zone.id === 'ruines-alpha' ? classic.filter((e) => e.id === 'zarbi-mots' || e.id === 'miroir-zarbi') : [];
-  const pool = unown.length && run.rng.next() < 0.5 ? unown : tarot.length && (run.rng.next() < 0.4 || !classic.length) ? tarot : classic.length ? classic : EVENTS;
+  const pool = unown.length && run.rng.next() < 0.5 ? unown : tarot.length && (run.rng.next() < 0.4 || !classic.length) ? tarot : classic.length ? classic : EVENTS.filter((e) => !e.zone);
   const forced = forcedId?.replace(/-inverse$/, '');
   const ev: GameEvent = forced === 'accueil' ? welcomeEvent(run) : forced === 'celebi' ? celebiEvent(run) : forced === 'lacs' ? lacsEvent(run) : forced === 'spiritomb' || (!forced && run.relics.includes('cle-de-voute') && !run.seenEvents.includes('spiritomb')) ? spiritombEvent() : forced === 'photo-ningale' || (!forced && run.character === 'munja' && run.act === 2 && run.relics.includes('photo-ningale') && !run.seenEvents.includes('photo-ningale')) ? photoEvent() : [...TAROT_EVENTS, ...EVENTS].find((e) => e.id === forced) ?? run.rng.pick(pool);
   run.seenEvents.push(ev.id);

@@ -109,6 +109,8 @@ export interface CombatOptions {
   disguiseCards?: string[];
   /** Chance qu'un ennemi soit un Zorua déguisé (tests). */
   zoruaChance?: number;
+  /** Capsule Mémoire : carte jouée gratuitement au premier tour. */
+  capsule?: { defId: string; upgraded: boolean } | null;
   deck: Card[];
   enemies: string[];
   seed: string;

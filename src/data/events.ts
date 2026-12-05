@@ -2,6 +2,7 @@
 import type { Run } from '../core/run';
 import { POKEMON_EVENTS } from './events-pokemon';
 import { PSY_EVENTS } from './events-psy';
+import { ZONE_EVENTS } from './events-zones';
 
 export interface EventChoice {
   label: string;
@@ -30,6 +31,8 @@ export interface EventFight { fight: string; text: string; /** PV et Attaque de 
 
 export interface GameEvent {
   id: string;
+  /** Événement propre à une zone : il n'apparaît que là. */
+  zone?: string;
   title: string;
   /** Image à afficher : sprite PokeAPI, ou carte de tarot (public/tarot) si tarot est vrai. */
   image: string;
@@ -63,4 +66,5 @@ export const EVENTS: GameEvent[] = [
   },
   ...POKEMON_EVENTS,
   ...PSY_EVENTS,
+  ...ZONE_EVENTS,
 ];

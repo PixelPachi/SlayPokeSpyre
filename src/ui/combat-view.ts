@@ -81,7 +81,7 @@ export class CombatView {
       duoHp: run.duoHp ?? undefined, relicOwner: run.relicOwner, duoFused: run.duoFused,
       character: run.character, deck: run.deck, enemies: opts.enemies, seed: opts.seed,
       hp: run.hp, maxHp: run.maxHp, relics: run.relics,
-      form: run.form, disguise: run.disguise?.enemyId, disguiseCards: run.disguise?.cards, act: run.act, money: run.money, familiarBonus: (run.act - 1) * 3, enemyPower: opts.enemyPower, boss: opts.boss, elite: opts.elite, skin: run.skin, oneHp: opts.oneHp,
+      form: run.form, disguise: run.disguise?.enemyId, disguiseCards: run.disguise?.cards, capsule: run.capsule, act: run.act, money: run.money, familiarBonus: (run.act - 1) * 3, enemyPower: opts.enemyPower, boss: opts.boss, elite: opts.elite, skin: run.skin, oneHp: opts.oneHp,
     });
     // Test : ?meteo=neige,champ-herbu installe une météo / un champ dès le début
     for (const id of (new URLSearchParams(location.search).get('meteo') ?? '').split(',').filter(Boolean)) this.combat.setField(id as never);
@@ -1159,7 +1159,8 @@ export class CombatView {
     const card = this.combat.hand.find((x) => x.uid === uid);
     const cardEl = this.el.querySelector<HTMLElement>(`.card[data-uid="${uid}"]`);
     if (!card || !cardEl || !this.drag) return;
-    if (!this.combat.canPlay(card)) {
+    // (une carte Imposteur peut toujours être glissée sur une autre carte de la main)
+    if (!this.combat.canPlay(card) && !this.combat.def(card).keywords?.includes('imposteur')) {
       this.flashEnergy();
       this.drag = null;
       return;
@@ -1250,6 +1251,14 @@ export class CombatView {
       return;
     }
     const uid = d.uid;
+    // Imposteur (Zorua) : lâchée sur une autre carte de la main, elle en devient une copie
+    const onCard = document.elementsFromPoint(ev.clientX, ev.clientY).map((x) => (x as HTMLElement).closest<HTMLElement>('.hand .card')).find((x) => x && Number(x.dataset.uid) !== uid);
+    if (onCard && this.combat.imitateCard(uid, Number(onCard.dataset.uid))) {
+      this.cancelDrag(false);
+      sfx('carte');
+      this.refresh();
+      return;
+    }
     const over = d.mode === 'aim' ? this.enemyAt(ev) : null;
     const y = this.stagePoint(ev).y;
     if (d.ghost) {

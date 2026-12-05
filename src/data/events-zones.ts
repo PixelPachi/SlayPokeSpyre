@@ -1,0 +1,213 @@
+// Événements mystères propres à une zone : chacun ne peut apparaître que dans sa zone,
+// avec la même chance que les autres événements « Pokémon ».
+import type { Run } from '../core/run';
+import { cardDef } from './cards';
+import { relicDef } from './relics';
+import { BERRY_DEFS } from './berries';
+import type { GameEvent } from './events';
+
+const poke = (dex: number) => `sprites/pokemon/front/${dex}.png`;
+const hurt = (r: Run, n: number) => { r.hp = Math.max(1, r.hp - n); };
+const gainMax = (r: Run, n: number) => { r.maxHp += n; r.hp += n; };
+const loseMax = (r: Run, n: number) => { r.maxHp = Math.max(1, r.maxHp - n); r.hp = Math.min(r.hp, r.maxHp); };
+const pct = (r: Run, p: number) => Math.max(1, Math.round(r.maxHp * p));
+const giveRelic = (r: Run): string => {
+  const id = r.rollRelics(1)[0];
+  if (!id) { r.money += 75; return 'aucun objet… mais 75 ₽'; }
+  r.addRelic(id);
+  return relicDef(id).name;
+};
+const giveBerry = (r: Run): string => { const id = r.rollBerry(); r.giveBerry(id); return BERRY_DEFS[id].name; };
+const giveCard = (r: Run, kind: 'combat' | 'elite' | 'boss', upgraded = false): string => {
+  const id = r.cardChoices(kind, 1)[0];
+  r.addCard(id, upgraded);
+  return `${cardDef(id).name}${upgraded ? '+' : ''}`;
+};
+const curse = (r: Run, id: string): string => { r.addCard(id); return cardDef(id).name; };
+const upgradeRandom = (r: Run, n: number): string => {
+  const pool = r.deck.filter((c) => !c.upgraded);
+  const names: string[] = [];
+  for (let i = 0; i < n && pool.length; i++) {
+    const c = pool.splice(r.rng.int(0, pool.length - 1), 1)[0];
+    r.upgradeCard(c.uid);
+    names.push(cardDef(c.defId).name);
+  }
+  return names.length ? names.join(', ') : 'aucune carte';
+};
+
+export const ZONE_EVENTS: GameEvent[] = [
+  // ——— Acte 1 ———
+  {
+    id: 'zone-pikachu-jade', zone: 'foret-de-jade', title: 'Le Pikachu de la Forêt de Jade', image: poke(25),
+    text: 'Des étincelles crépitent dans un buisson de ronces : un Pikachu s’y est pris la queue. Il te regarde, les joues chargées d’électricité, sans savoir s’il doit avoir peur.',
+    choices: [
+      { label: 'Le libérer à mains nues', detail: '−6 PV, puis une carte de dominant au hasard', apply: (r) => { hurt(r, 6); return `Une décharge te traverse… mais Pikachu, reconnaissant, te montre un secret de la forêt : ${giveCard(r, 'elite')} !`; } },
+      { label: 'Lui tendre une baie', detail: 'Gagne 2 baies', apply: (r) => `Il grignote ta baie et revient avec ses amis… et leurs trouvailles : ${giveBerry(r)} et ${giveBerry(r)}.` },
+      { label: 'Le défier', detail: 'Duel : carte rare et ₽ si tu gagnes', apply: () => ({ fight: 'pikachu', text: 'Pikachu se libère d’un coup sec, les joues en feu : « Pika ! »', power: 1.3 }) },
+    ],
+  },
+  {
+    id: 'zone-canarticho-chenes', zone: 'bois-aux-chenes', title: 'Le Canarticho fugueur', image: poke(83),
+    text: 'Un Canarticho file entre les grands chênes, son poireau sous l’aile. Au loin, un apprenti charbonnier l’appelle en vain. Le bois est si épais qu’on s’y perd en trois pas.',
+    choices: [
+      { label: 'Le ramener au charbonnier', detail: '−8 PV (tu te perds un peu), puis améliore 2 cartes au hasard', apply: (r) => { hurt(r, 8); return `Après une longue course, le charbonnier te remercie avec un Charbon brûlant pour forger tes techniques : ${upgradeRandom(r, 2)}.`; } },
+      { label: 'Lui acheter son poireau', detail: '−50 ₽, +6 PV max', available: (r) => r.money >= 50, apply: (r) => { r.money -= 50; gainMax(r, 6); return 'Le poireau est étonnamment nourrissant. +6 PV max.'; } },
+      { label: 'Le laisser filer', detail: 'Rien ne se passe', apply: () => 'Canarticho disparaît entre les arbres en cancanant.' },
+    ],
+  },
+  {
+    id: 'zone-balignon-clematis', zone: 'bois-clematis', title: 'Le cercle de Balignon', image: poke(285),
+    text: 'Au cœur du Bois Clématis, des Balignon dorment en cercle parfait. Des spores dorées flottent au-dessus d’eux, et une odeur sucrée te monte à la tête.',
+    choices: [
+      { label: 'Respirer les spores', detail: '50 % : récupère 40 % de tes PV — sinon une Torpeur rejoint ton deck', apply: (r) => (r.rng.next() < 0.5 ? `Une douce chaleur t’envahit. +${r.heal(pct(r, 0.4))} PV.` : `Tes paupières deviennent lourdes… ${curse(r, 'torpeur')} rejoint ton deck.`) },
+      { label: 'Cueillir des champignons', detail: 'Gagne 60 ₽', apply: (r) => { r.money += 60; return 'Un marchand de Mérouville en paierait bien 60 ₽. Tu les empoches.'; } },
+      { label: 'Repartir sur la pointe des pieds', detail: 'Retire une carte de ton deck', apply: () => ({ pick: 'retirer', text: 'Dans le silence de la forêt, tu fais le tri. Quelle carte laisser derrière toi ?' }) },
+    ],
+  },
+  {
+    id: 'zone-chateau-vestigion', zone: 'foret-de-vestigion', title: 'Le Vieux Château', image: poke(479),
+    text: 'À la lisière de la forêt se dresse un manoir abandonné. Dans une pièce poussiéreuse, une vieille télévision s’allume toute seule. Un rire électrique résonne : Motisma.',
+    choices: [
+      { label: 'Fouiller le manoir', detail: 'Gagne un objet tenu, mais une Mauvais Œil rejoint ton deck', apply: (r) => `Tu trouves ${giveRelic(r)} dans une armoire… et quelque chose te suit désormais : ${curse(r, 'mauvais-oeil')}.` },
+      { label: 'Regarder la télévision', detail: 'Transforme une carte de ton deck en une carte améliorée', apply: () => ({ pick: 'transformer', text: 'L’écran grésille et une de tes techniques change de forme. Laquelle ?', upgraded: true }) },
+      { label: 'S’enfuir', detail: 'Rien ne se passe', apply: () => 'Tu claques la porte. Le rire de Motisma te poursuit jusqu’au sentier.' },
+    ],
+  },
+  {
+    id: 'zone-manternel-empoigne', zone: 'foret-d-empoigne', title: 'Le couturier de la Forêt d’Empoigne', image: poke(542),
+    text: 'Un Manternel coud des feuilles avec un fil de soie, assis sous un arbre géant. Il fabrique de petits habits pour les Larveyette de la forêt et te jauge du regard.',
+    choices: [
+      { label: 'Lui confier une technique', detail: 'Enchante une carte de ton deck', apply: () => ({ pick: 'enchanter', text: 'Manternel brode un motif de feuilles sur une de tes techniques. Laquelle ?' }) },
+      { label: 'Commander une cape de feuilles', detail: '−40 ₽, +8 PV max', available: (r) => r.money >= 40, apply: (r) => { r.money -= 40; gainMax(r, 8); return 'La cape est chaude et légère. +8 PV max.'; } },
+      { label: 'L’aider à coudre', detail: 'Récupère 15 % de tes PV et gagne une baie', apply: (r) => `Le calme de la forêt te repose. +${r.heal(pct(r, 0.15))} PV, et Manternel t’offre ${giveBerry(r)}.` },
+    ],
+  },
+  {
+    id: 'zone-fresque-ruines', zone: 'ruines-alpha', title: 'La fresque de Kabuto', image: poke(140),
+    text: 'Une dalle des Ruines Alpha coulisse et révèle une fresque : un Kabuto taillé dans la pierre, en mille morceaux mélangés. Les Zarbi tournent autour en silence, comme s’ils attendaient.',
+    choices: [
+      { label: 'Reconstituer la fresque', detail: '−10 PV (des heures de travail), puis une carte de gardien au hasard', apply: (r) => { hurt(r, 10); return `La dernière pièce s’enclenche et un savoir antique t’est révélé : ${giveCard(r, 'boss')} !`; } },
+      { label: 'Emporter un fragment', detail: 'Gagne 100 ₽, mais une Poisse rejoint ton deck', apply: (r) => { r.money += 100; return `Un collectionneur paierait 100 ₽… mais les Zarbi n’ont pas aimé : ${curse(r, 'poisse')}.`; } },
+      { label: 'Méditer devant la fresque', detail: 'Améliore une carte de ton deck', apply: () => ({ pick: 'ameliorer', text: 'Les symboles anciens éclairent une de tes techniques. Laquelle ?' }) },
+    ],
+  },
+  {
+    id: 'zone-ossatueur-lavanville', zone: 'tour-lavanville', title: 'Le fantôme de la mère Ossatueur', image: poke(105),
+    text: 'Au dernier étage de la Tour Pokémon, une silhouette blanche bloque l’escalier. Une voix murmure : « Pars… ». C’est l’esprit d’une mère Ossatueur, qui veille encore sur son petit.',
+    choices: [
+      { label: 'Prier pour elle', detail: 'Retire une malédiction ou une carte de ton deck, et récupère 15 % de tes PV', apply: (r) => { r.heal(pct(r, 0.15)); return { pick: 'retirer', text: 'L’esprit s’apaise et emporte avec lui un poids que tu portais. Quelle carte retirer ?' }; } },
+      { label: 'Lui promettre de protéger son petit', detail: '+10 PV max, mais −10 PV', apply: (r) => { gainMax(r, 10); hurt(r, 10); return 'Un froid glacial te traverse, puis une force nouvelle. +10 PV max.'; } },
+      { label: 'Forcer le passage', detail: 'Duel : carte rare, ₽ et objet tenu', apply: () => ({ fight: 'ossatueur', text: 'L’esprit prend forme : Ossatueur brandit son os en hurlant !', power: 1.2, relic: true }) },
+    ],
+  },
+  // ——— Acte 2 ———
+  {
+    id: 'zone-melofee-selenite', zone: 'mont-selenite', title: 'La danse des Mélofée', image: poke(35),
+    text: 'Dans une grotte du Mont Sélénite, des Mélofée dansent en cercle autour d’une Pierre Lune qui luit doucement. Ils s’arrêtent net en te voyant.',
+    choices: [
+      { label: 'Danser avec eux', detail: 'Récupère 30 % de tes PV', apply: (r) => `Tu tournes, tu ris, tu oublies la Tour. +${r.heal(pct(r, 0.3))} PV.` },
+      { label: 'Toucher la Pierre Lune', detail: '+8 PV max et améliore une carte au hasard', apply: (r) => { gainMax(r, 8); return `La pierre pulse sous ta main. +8 PV max, et ${upgradeRandom(r, 1)} est améliorée.`; } },
+      { label: 'Ramasser les fossiles', detail: 'Gagne un objet tenu, mais −12 PV', apply: (r) => { hurt(r, 12); return `Un éboulement manque de t’écraser, mais tu repars avec ${giveRelic(r)}.`; } },
+    ],
+  },
+  {
+    id: 'zone-queues-ramoloss', zone: 'puits-ramoloss', title: 'Les queues coupées', image: poke(79),
+    text: 'Au fond du Puits Ramoloss, des sbires en noir coupent les queues des Ramoloss endormis pour les revendre. Les Ramoloss ne semblent même pas s’en rendre compte.',
+    choices: [
+      { label: 'Chasser les sbires', detail: '−12 PV, puis un objet tenu', apply: (r) => { hurt(r, 12); return `Les sbires détalent en abandonnant leur butin : ${giveRelic(r)}.`; } },
+      { label: 'Acheter une queue au marché noir', detail: '−60 ₽, récupère 50 % de tes PV', available: (r) => r.money >= 60, apply: (r) => { r.money -= 60; return `Délicieux… et un peu honteux. +${r.heal(pct(r, 0.5))} PV.`; } },
+      { label: 'Réveiller un Ramoloss', detail: 'Duel : carte rare et ₽', apply: () => ({ fight: 'ramoloss', text: 'Ramoloss ouvre un œil… cinq minutes plus tard, il se fâche !', power: 1.3 }) },
+    ],
+  },
+  {
+    id: 'zone-sources-chimnee', zone: 'mont-chimnee', title: 'Les sources chaudes de Vermilava', image: poke(324),
+    text: 'Un Chartor fume tranquillement près d’une source chaude du Mont Chimnée. L’eau bouillonne, chargée de cendres. Des gâteaux de lave cuisent sur les pierres.',
+    choices: [
+      { label: 'Se baigner', detail: 'Récupère 35 % de tes PV', apply: (r) => `L’eau brûlante détend tous tes muscles. +${r.heal(pct(r, 0.35))} PV.` },
+      { label: 'Goûter un gâteau de lave', detail: '+5 PV max et une baie, mais −6 PV', apply: (r) => { gainMax(r, 5); hurt(r, 6); return `C’est brûlant, mais quelle énergie ! +5 PV max, et tu emportes ${giveBerry(r)}.`; } },
+      { label: 'Forger dans la lave', detail: 'Améliore 2 cartes au hasard, mais une Gelure rejoint ton deck (le contrecoup du froid de la nuit)', apply: (r) => `Le magma façonne tes techniques : ${upgradeRandom(r, 2)}. La nuit, le froid te mord : ${curse(r, 'gelure')}.` },
+    ],
+  },
+  {
+    id: 'zone-colonne-couronne', zone: 'mont-couronne', title: 'L’écho de la Colonne Lance', image: poke(483),
+    text: 'Au détour d’un couloir du Mont Couronné, un vent étrange souffle du sommet. Le temps et l’espace semblent se plier : l’ombre de Dialga passe sur les parois, puis disparaît.',
+    choices: [
+      { label: 'Suivre l’écho du temps', detail: 'Duplique une carte de ton deck', apply: () => ({ pick: 'dupliquer', text: 'Le temps se replie et une de tes techniques existe soudain en double. Laquelle ?' }) },
+      { label: 'Suivre l’écho de l’espace', detail: 'Transforme 2 cartes de ton deck', apply: () => ({ pick: 'transformer', text: 'L’espace se tord autour de tes techniques. Lesquelles changent ?', count: 2 }) },
+      { label: 'Rester à l’écart', detail: 'Récupère 20 % de tes PV', apply: (r) => `Tu attends que le vent tombe. +${r.heal(pct(r, 0.2))} PV.` },
+    ],
+  },
+  {
+    id: 'zone-electrolithe', zone: 'grotte-electrolithe', title: 'Les pierres flottantes', image: poke(595),
+    text: 'Des pierres magnétiques flottent dans la Grotte Électrolithe, reliées par des fils de Statitik. L’air grésille. Une pierre plus grosse que les autres tourne lentement sur elle-même.',
+    choices: [
+      { label: 'Toucher la grosse pierre', detail: 'Gagne un objet tenu, mais −15 % de tes PV max', apply: (r) => { loseMax(r, Math.round(r.maxHp * 0.15)); return `Une décharge fulgurante ! Mais tu arraches de la pierre : ${giveRelic(r)}.`; } },
+      { label: 'Recueillir les fils de Statitik', detail: 'Gagne 2 cartes au hasard', apply: (r) => `Les fils chargés t’inspirent : ${giveCard(r, 'combat')} et ${giveCard(r, 'combat')}.` },
+      { label: 'Contourner les pierres', detail: 'Gagne 40 ₽', apply: (r) => { r.money += 40; return 'Prudent, tu trouves 40 ₽ oubliés par un dresseur moins chanceux.'; } },
+    ],
+  },
+  {
+    id: 'zone-artikodin-ecume', zone: 'iles-ecume', title: 'La plume glacée', image: poke(144),
+    text: 'Au cœur des Îles Écume, un courant glacé t’entraîne vers une caverne. Une plume bleue gît sur la glace, et le souffle d’Artikodin fait geler la mer autour de toi.',
+    choices: [
+      { label: 'Prendre la plume', detail: '+12 PV max, mais une Gelure rejoint ton deck', apply: (r) => { gainMax(r, 12); return `La plume pulse d’une énergie glacée. +12 PV max… mais le froid ne te quitte plus : ${curse(r, 'gelure')}.`; } },
+      { label: 'Plonger dans le courant', detail: 'Retire 2 cartes de ton deck, mais −10 PV', apply: (r) => { hurt(r, 10); return { pick: 'retirer', text: 'Le courant glacé emporte ce dont tu n’as plus besoin. Quelles cartes ?', count: 2 }; } },
+      { label: 'Surfer sur un Lokhlass', detail: 'Récupère 25 % de tes PV et gagne une baie', apply: (r) => `Un Lokhlass te ramène gentiment au rivage. +${r.heal(pct(r, 0.25))} PV, et ${giveBerry(r)} flottait sur l’eau.` },
+    ],
+  },
+  // ——— Acte 3 ———
+  {
+    id: 'zone-veteran-victoire', zone: 'route-victoire', title: 'Le Dresseur Vétéran', image: poke(68),
+    text: 'Sur la Route Victoire, un vieux dresseur s’entraîne avec son Mackogneur à la lueur des flambeaux. « Tu vas vers la Tour ? Montre-moi ce que tu vaux. »',
+    choices: [
+      { label: 'Accepter son duel', detail: 'Duel : carte rare, ₽ et objet tenu', apply: () => ({ fight: 'mackogneur', text: 'Mackogneur fait craquer ses quatre poings. « En garde ! »', power: 1.1, relic: true }) },
+      { label: 'Lui demander conseil', detail: 'Améliore une carte de ton deck', apply: () => ({ pick: 'ameliorer', text: '« Tout est dans la répétition. » Quelle technique travailler ?' }) },
+      { label: 'Pousser les rochers avec lui', detail: '+8 PV max, mais −8 PV', apply: (r) => { gainMax(r, 8); hurt(r, 8); return 'Tu pousses des blocs toute la nuit. Épuisé mais plus fort : +8 PV max.'; } },
+    ],
+  },
+  {
+    id: 'zone-sommet-argente', zone: 'mont-argente', title: 'Le dresseur silencieux', image: poke(25),
+    text: 'Au sommet du Mont Argenté, sous la neige, un dresseur à la casquette rouge se tient immobile, un Pikachu sur l’épaule. Il ne dit rien. Il attend.',
+    choices: [
+      { label: 'Le défier', detail: 'Duel très difficile : carte rare, ₽ et objet tenu', apply: () => ({ fight: 'pikachu', text: '« … » Pikachu bondit dans la neige, les joues crépitantes.', power: 2.2, relic: true }) },
+      { label: 'S’asseoir à côté de lui', detail: 'Récupère 30 % de tes PV et améliore une carte au hasard', apply: (r) => `Vous regardez la tempête en silence. +${r.heal(pct(r, 0.3))} PV, et ${upgradeRandom(r, 1)} s’affûte dans le calme.` },
+      { label: 'Repartir', detail: 'Rien ne se passe', apply: () => 'Quand tu te retournes, il a disparu dans le blizzard.' },
+    ],
+  },
+  {
+    id: 'zone-meteore-celeste', zone: 'pilier-celeste', title: 'Le fragment de météore', image: poke(384),
+    text: 'Au-dessus des nuages, le Pilier Céleste tremble. Rayquaza passe en rugissant, et un fragment de météore vert tombe à tes pieds, encore brûlant.',
+    choices: [
+      { label: 'Ramasser le fragment', detail: 'Gagne un objet tenu, mais −15 PV', apply: (r) => { hurt(r, 15); return `Le fragment te brûle les mains, mais il renferme : ${giveRelic(r)}.`; } },
+      { label: 'Méditer face au ciel', detail: 'Améliore 2 cartes au hasard', apply: (r) => `Le souffle du ciel affûte tes techniques : ${upgradeRandom(r, 2)}.` },
+      { label: 'Suivre Rayquaza du regard', detail: 'Une carte de gardien au hasard, mais une Vœu Brisé rejoint ton deck', apply: (r) => `Tu comprends quelque chose de sa force : ${giveCard(r, 'boss')}… mais un vœu trop grand te pèse : ${curse(r, 'voeu-brise')}.` },
+    ],
+  },
+  {
+    id: 'zone-magma-abrupt', zone: 'mont-abrupt', title: 'Le cœur de magma', image: poke(485),
+    text: 'Dans les profondeurs du Mont Abrupt, la lave forme un lac. Au centre, un rocher bat comme un cœur : la chaleur de Heatran. Des Magmar se réchauffent sur les berges.',
+    choices: [
+      { label: 'Tremper une technique dans la lave', detail: 'Améliore une carte, puis enchante une carte', apply: () => ({ pick: 'ameliorer', text: 'La lave durcit ta technique. Laquelle ?', then: 'enchanter' }) },
+      { label: 'Puiser l’énergie du magma', detail: '+15 PV max, mais −20 PV', apply: (r) => { gainMax(r, 15); hurt(r, 20); return 'La chaleur te consume puis te forge. +15 PV max.'; } },
+      { label: 'Récolter des pierres de lave', detail: 'Gagne 120 ₽', apply: (r) => { r.money += 120; return 'Ces pierres valent une fortune au marché : +120 ₽.'; } },
+    ],
+  },
+  {
+    id: 'zone-pierres-dragospire', zone: 'tour-dragospire', title: 'La Pierre Blanche et la Pierre Noire', image: poke(643),
+    text: 'Au sommet de la Tour Dragospire, deux pierres reposent sur un autel. L’une blanche, brûlante comme un idéal. L’autre noire, crépitante comme une vérité. Tu ne peux en toucher qu’une.',
+    choices: [
+      { label: 'La Pierre Blanche (l’idéal)', detail: 'Améliore 3 cartes au hasard', apply: (r) => `Une flamme blanche traverse tes techniques : ${upgradeRandom(r, 3)}.` },
+      { label: 'La Pierre Noire (la vérité)', detail: 'Une carte de gardien améliorée au hasard, mais −10 PV max', apply: (r) => { loseMax(r, 10); return `La foudre noire grave en toi une vérité : ${giveCard(r, 'boss', true)}. −10 PV max.`; } },
+      { label: 'Ne toucher à rien', detail: 'Récupère 25 % de tes PV', apply: (r) => `Les pierres s’éteignent doucement. +${r.heal(pct(r, 0.25))} PV.` },
+    ],
+  },
+  {
+    id: 'zone-coffre-rocket', zone: 'repaire-rocket', title: 'Le coffre de la Team Rocket', image: poke(52),
+    text: 'Dans un bureau du Repaire Rocket, un Miaouss garde un coffre-fort en ronronnant. Sur le mur, un plan du laboratoire. Une alarme clignote doucement au plafond.',
+    choices: [
+      { label: 'Forcer le coffre', detail: '50 % : 200 ₽ et un objet tenu — sinon l’alarme sonne (−15 PV)', apply: (r) => { if (r.rng.next() < 0.5) { r.money += 200; return `Clic ! 200 ₽ et ${giveRelic(r)}. Miaouss n’a rien vu.`; } hurt(r, 15); return 'L’alarme hurle ! Tu fuis sous les coups des sbires. −15 PV.'; } },
+      { label: 'Libérer les Pokémon des cages', detail: 'Retire une carte de ton deck et gagne une baie', apply: (r) => { const b = giveBerry(r); return { pick: 'retirer', text: `Les Pokémon libérés t’offrent ${b}. En partant, tu laisses une carte derrière toi. Laquelle ?` }; } },
+      { label: 'Voler le plan du laboratoire', detail: 'Une carte de dominant au hasard', apply: (r) => `Le plan cache une technique secrète : ${giveCard(r, 'elite')} !` },
+    ],
+  },
+];

@@ -140,6 +140,18 @@ export function startPlayerTurn(self: Combat): void {
   // Roi des Malédictions : une malédiction arrive en main ; Linceul Spectral : une Mue par malédiction en main
   if (pw['roi-maudit']) self.resolve({ kind: 'ajoute-malediction', count: 1, to: 'main' }, cardDef('mun-griffe'), undefined);
   if (pw.linceul) { const n = self.hand.filter((k) => CURSES.includes(k.defId)).length * pw.linceul; if (n) self.addStatus(self.player, 'player', 'mue', n); }
+  // Capsule Mémoire : la carte enfermée est jouée gratuitement au premier tour
+  if (self.capsule && self.has('capsule-memoire')) {
+    const cap = self.capsule;
+    self.capsule = null;
+    const k = { uid: self.nextTempUid++, defId: cap.defId, upgraded: cap.upgraded };
+    self.hand.push(k);
+    self.freeUids.add(k.uid);
+    self.fleeting.add(k.uid); // elle retourne dans la capsule après avoir été jouée
+    self.relicFired('capsule-memoire');
+    const alive = self.aliveEnemies();
+    if (!self.play(k.uid, alive.length ? self.rng.pick(alive).uid : undefined)) { self.hand = self.hand.filter((x) => x.uid !== k.uid); self.fleeting.delete(k.uid); }
+  }
   // Danse Lames (Munja) : puis épuise une carte de ta main
   if (pw['danse-lames'] && self.hand.length) self.pendingPick = { from: 'main', count: 1, title: 'Danse Lames : quelle carte épuiser ?' };
   if (scales) self.events.push({ type: 'player-move', name: 'Écaille Poudreuse : tu ne pioches que 3 cartes' });

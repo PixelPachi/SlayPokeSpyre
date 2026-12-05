@@ -1,3 +1,5 @@
+import { openDeckOverlay } from './ui/run-ui';
+import { UNREMOVABLE } from './data/cards-spiritomb';
 import { SKINS, skinDef, skinSprite } from './data/skins';
 import { RELIC_DEFS } from './data/relics';
 import { mysteryScreen, renderBlackMarket, renderChest, renderPension, renderTmShop } from './ui/nodes-extra';
@@ -375,6 +377,24 @@ function showMap(run: Run): void {
     run.introAct = run.act;
     persist(run, false);
     return showActIntro(screen, run, () => showMap(run));
+  }
+  // Capsule Mémoire : choisir la carte à enfermer
+  if (run.capsulePending) {
+    run.capsulePending = false;
+    persist(run, false);
+    openDeckOverlay(screen, {
+      title: 'Capsule Mémoire : quelle carte enfermer ? Elle sera jouée gratuitement au premier tour de chaque combat.',
+      cards: run.deck.filter((c) => !UNREMOVABLE.includes(c.defId)), cancelLabel: 'Laisser vide',
+      onPick: (uid) => {
+        const c = run.deck.find((x) => x.uid === uid)!;
+        run.capsule = { defId: c.defId, upgraded: c.upgraded };
+        run.removeCard(uid);
+        persist(run, false);
+        showMap(run);
+      },
+      onCancel: () => showMap(run),
+    }, run);
+    return;
   }
   playTheme(run.act === LAST_ACT ? 'sommet-tour-du-temps' : run.zone.id);
   if (run.act === LAST_ACT) return showSummit(run);

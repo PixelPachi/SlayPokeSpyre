@@ -19,20 +19,18 @@ describe('Zorua', () => {
     const c = mk(['zor-possessif', 'zor-tricherie']);
     const runCard = c.hand[0];
     const k = c.hand[0];
-    expect(c.play(k.uid)).toBe(true);
+    expect(c.play(k.uid)).toBe(false); // ne se joue pas : on la glisse sur une carte
+    expect(c.imitateCard(k.uid, c.hand[1].uid)).toBe(true);
     expect(c.player.energy).toBe(5);
-    expect(c.pendingPick?.imposteur).toBe(k.uid);
-    expect(c.pickOptions().map((x) => x.defId)).toEqual(['zor-tricherie']);
-    c.pickCard(c.hand[1].uid);
     expect(c.hand.map((x) => x.defId)).toEqual(['zor-tricherie', 'zor-tricherie']);
     expect(runCard.defId).toBe('zor-possessif');
   });
 
   it('Masque Illusion : le premier Imposteur du combat donne une copie de plus', () => {
     const c = mk(['zor-possessif', 'zor-possessif', 'zor-tourmente'], { relics: ['masque-illusion'] });
-    c.play(c.hand[0].uid); c.pickCard(c.hand[2].uid);
+    c.imitateCard(c.hand[0].uid, c.hand[2].uid);
     expect(c.hand.filter((x) => x.defId === 'zor-tourmente').length).toBe(3);
-    c.play(c.hand[1].uid); c.pickCard(c.hand[2].uid);
+    c.imitateCard(c.hand[1].uid, c.hand[2].uid);
     expect(c.hand.filter((x) => x.defId === 'zor-tourmente').length).toBe(4);
   });
 
@@ -113,11 +111,11 @@ describe('Zorua : déguisements hors combat et Zorua sauvage', () => {
 describe('Zorua : nouvelles cartes', () => {
   it('Imitation donne une copie améliorée ; Multi-Masques met une copie de plus dans la pioche ; Copie Conforme', () => {
     const c = mk(['zor-imitation', 'zor-multi-masques', 'zor-tricherie', 'zor-copie-conforme']);
-    c.play(c.hand[0].uid); c.pickCard(c.hand[2].uid);
+    c.imitateCard(c.hand[0].uid, c.hand[2].uid);
     expect(c.hand[0].defId).toBe('zor-tricherie');
     expect(c.hand[0].upgraded).toBe(true);
     const draw = c.drawPile.length;
-    c.play(c.hand[1].uid); c.pickCard(c.hand[2].uid);
+    c.imitateCard(c.hand[1].uid, c.hand[2].uid);
     expect(c.drawPile.length).toBe(draw + 1);
     c.play(c.hand.find((k) => k.defId === 'zor-copie-conforme')!.uid);
     expect(c.hand.filter((k) => k.defId === 'zor-tricherie').length).toBe(4);
@@ -127,7 +125,7 @@ describe('Zorua : nouvelles cartes', () => {
     const c = mk(['zor-illusion-parfaite', 'zor-possessif', 'zor-vibrobscur']);
     c.play(c.hand[0].uid);
     const pa = c.player.energy;
-    c.play(c.hand[0].uid); c.pickCard(c.hand[1].uid);
+    c.imitateCard(c.hand[0].uid, c.hand[1].uid);
     expect(c.player.energy).toBe(pa + 1);
     expect(c.costOf(c.hand[0])).toBe(0);
   });
@@ -198,14 +196,12 @@ describe('Zorua : grande vague', () => {
     expect(c.def(c.hand[0]).pokeType).toBe('normal');
   });
 
-  it('carte améliorée : Imposteur ou « Jouer normalement »', () => {
+  it('carte améliorée : Imposteur (glissée sur une carte) ou jouée normalement', () => {
     const c = mk(['zor-tricherie', 'zor-tourmente']);
     c.hand[0] = { ...c.hand[0], upgraded: true };
     const e = c.aliveEnemies()[0]; e.hp = e.maxHp = 100;
     expect(c.def(c.hand[0]).keywords).toContain('imposteur');
-    c.play(c.hand[0].uid, e.uid);
-    expect(c.pendingPick?.playNormal).toBeTruthy();
-    c.finishPick(); // Jouer normalement
+    c.play(c.hand[0].uid, e.uid); // jouée normalement
     expect(e.hp).toBeLessThan(100);
     expect(c.player.energy).toBe(4);
   });
@@ -213,7 +209,7 @@ describe('Zorua : grande vague', () => {
   it('Maître de l’Illusion : les copies gagnent l’enchantement Écho', () => {
     const c = mk(['zor-maitre-illusion', 'zor-possessif', 'zor-griffe']);
     c.play(c.hand[0].uid);
-    c.play(c.hand[0].uid); c.pickCard(c.hand[1].uid);
+    c.imitateCard(c.hand[0].uid, c.hand[1].uid);
     expect(c.hand[0].defId).toBe('ench:echo:zor-griffe');
   });
 
@@ -232,5 +228,26 @@ describe('Zorua : grande vague', () => {
     expect(c.costOf(c.hand[1])).toBe(0); // Illusion Ultime : un ennemi a Tourmente
     c.play(c.hand[0].uid);
     expect(e.statuses.ratage).toBe(1);
+  });
+});
+
+describe('Capsule Mémoire et événements de zone', () => {
+  it('Capsule Mémoire : la carte enfermée est jouée gratuitement au premier tour', () => {
+    const deck = Array.from({ length: 10 }, (_, i) => ({ uid: i + 1, defId: 'zor-tourmente', upgraded: false }));
+    const c = new Combat({ character: 'zorua', deck, enemies: ['onix'], seed: 'CAP', relics: ['capsule-memoire'], capsule: { defId: 'zor-machouille', upgraded: false } } as never);
+    const e = c.enemies[0];
+    expect(e.hp).toBeLessThan(e.maxHp);
+    expect(c.player.energy).toBe(3);
+    expect([...c.hand, ...c.drawPile, ...c.discardPile].some((k) => k.defId === 'zor-machouille')).toBe(false);
+  });
+
+  it('chaque zone des actes 1 à 3 a son événement, qui n’apparaît pas ailleurs', async () => {
+    const { ZONE_EVENTS } = await import('../src/data/events-zones');
+    const { ZONES } = await import('../src/data/zones');
+    const zones = ZONES.filter((z) => z.act <= 3).map((z) => z.id);
+    for (const z of zones) expect(ZONE_EVENTS.filter((e) => e.zone === z).length, z).toBe(1);
+    const r = new Run('ZE', 'riolu');
+    const pick = (e: { zone?: string }) => !e.zone || e.zone === r.zone.id;
+    expect(ZONE_EVENTS.filter(pick).length).toBe(1);
   });
 });

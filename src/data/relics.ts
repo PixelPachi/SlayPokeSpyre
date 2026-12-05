@@ -79,6 +79,8 @@ const RELICS: RelicDef[] = [
     text: 'La première capacité imitée de chaque tour ne coûte pas de PA.' },
   { id: 'masque-rechange', name: 'Masque de Rechange', sprite: 'masque-rechange', rarity: 'rare', owner: 'zorua',
     text: 'Le talent Imposteur peut servir deux fois par acte.' },
+  { id: 'capsule-memoire', name: 'Capsule Mémoire', sprite: 'capsule-memoire', rarity: 'rare', owner: 'commun',
+    text: 'En la récupérant, retire une carte de ton deck et place-la dans la capsule : cette carte est jouée gratuitement au premier tour de chaque combat.' },
   { id: 'gants-blancs', name: 'Gants Blancs', sprite: 'gants-blancs', rarity: 'depart', owner: 'mime',
     text: 'Sous un Mur Protection, tes attaques infligent 2 dégâts de plus à chaque coup. Sous un Mur Lumière, tes Techniques qui donnent de la Protection en donnent 2 de plus.' },
   { id: 'poudre-claire', name: 'Poudre Claire', sprite: 'bright-powder', rarity: 'commun', owner: 'mime',
