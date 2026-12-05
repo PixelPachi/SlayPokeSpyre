@@ -59,23 +59,41 @@ function playFight(run: Run, enemies: string[], seed: string, boss: boolean): Fi
       if (!playable.length) break;
       // Dégâts annoncés par les ennemis : se protéger d'abord s'ils dépassent la Protection
       const incoming = c.aliveEnemies().reduce((t, e) => t + (c.previewIntentDamage(e) ?? 0) * (e.intent.hits ?? 1), 0);
-      const needDef = incoming > c.player.block;
+      // Munja (1 PV) : chaque coup non bloqué le met K.O., la Mue en absorbe un par cumul
+      const hitsIn = c.aliveEnemies().reduce((t, e) => t + ((c.previewIntentDamage(e) ?? 0) > 0 ? (e.intent.hits ?? 1) : 0), 0);
+      const shielded = (c.player.statuses['abri-total'] ?? 0) > 0 || (c.player.statuses.intangible ?? 0) > 0;
+      const needDef = !shielded && incoming > c.player.block && !(c.player.maxHp <= 1 && (c.player.statuses.mue ?? 0) >= hitsIn);
       const score = (x: typeof playable[number]) => {
         const d = c.def(x);
-        const prot = d.effects.some((e) => e.kind.startsWith('protection'));
+        const prot = d.effects.some((e) => e.kind.startsWith('protection') || e.kind === 'copie-protection' || e.kind === 'mur' || (e.kind === 'statut' && e.on === 'soi' && ['mue', 'abri', 'abri-total', 'intangible', 'clone'].includes(e.status)));
         const dmg = d.effects.some((e) => e.kind.startsWith('degats'));
         let v = d.cost;
         if (d.category === 'talent') v += c.turn <= 2 ? 6 : 1;
-        if (prot && needDef) v += 5;
+        if (prot && needDef) v += c.player.maxHp <= 1 ? 20 : 5;
         if (dmg) v += needDef ? 1 : 4;
         if (d.cost === 0) v += 2;
         return v;
       };
       playable.sort((a, b) => score(b) - score(a));
-      const card = playable[0];
+      let card = playable[0];
       const alive = c.aliveEnemies().sort((a, b) => a.hp - b.hp);
+      let forced: number | undefined;
+      // Munja (1 PV) : couvrir chaque coup annoncé (Protection puis Mue), sinon tuer un attaquant
+      if (c.player.maxHp <= 1 && !shielded) {
+        const hitsOf = (e: typeof alive[number]) => { const d = c.previewIntentDamage(e) ?? 0; return d > 0 ? Array(e.intent.hits ?? 1).fill(d) : []; };
+        let blk = c.player.block, mue = c.player.statuses.mue ?? 0, unc = 0;
+        for (const e of c.aliveEnemies()) for (const h of hitsOf(e)) { if (blk >= h) blk -= h; else { blk = 0; if (mue > 0) mue--; else unc++; } }
+        if (unc > 0) {
+          const atk = playable.filter((x) => c.def(x).effects.some((e) => e.kind === 'degats' && !e.nonLetal));
+          const killable = c.aliveEnemies().filter((e) => hitsOf(e).length && atk.some((x) => { const e0 = c.def(x).effects.find((f) => f.kind === 'degats') as { amount: number; hits?: number }; return e0.amount * (e0.hits ?? 1) >= e.hp + e.block; }));
+          const def = playable.filter((x) => score(x) >= 20);
+          if (def.length) { card = def.sort((a, b) => c.def(a).cost - c.def(b).cost)[0]; forced = c.aliveEnemies().sort((a, b) => (c.previewIntentDamage(b) ?? 0) - (c.previewIntentDamage(a) ?? 0))[0]?.uid; }
+          else if (killable.length) { card = atk[0]; forced = killable[0].uid; }
+        }
+      }
       const before = c.hand.length + c.player.energy;
-      const ok = c.play(card.uid, c.needsTarget(card) ? alive[0]?.uid : undefined);
+      if (process.env.SIMDBG) console.log(`  T${c.turn} hp=${c.player.hp} blk=${c.player.block} mue=${c.player.statuses.mue ?? 0} PA=${c.player.energy} joue ${c.def(card).id} | ennemis ${c.aliveEnemies().map((e) => `${e.defId}(${e.hp}) ${c.previewIntentDamage(e)}x${e.intent.hits ?? 1}`).join(', ')}`);
+      const ok = c.play(card.uid, c.needsTarget(card) ? forced ?? alive[0]?.uid : undefined);
       c.drainEvents();
       const s = sane(c);
       if (s) { bug(seed, run.character, `carte ${c.def(card).id}`, s); break; }
