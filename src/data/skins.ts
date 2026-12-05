@@ -118,8 +118,9 @@ export const SKINS: Record<CharacterId, SkinDef[]> = {
   }],
   mew: [shinyPassive('Mirage : garde l’accès aux cartes de tous les personnages ; les cartes créées pendant le combat ont 1 chance sur 4 d’arriver déjà chromatiques.'), primordial('Mew', [151]), {
     id: 'onirique', name: 'Mew Onirique', stat: 'ko-sommeil', goal: 10, dex: [151], types: ['psy', 'fee'],
-    goalText: 'Endormir 10 Pokémon, avec n’importe quel personnage (toutes runs confondues). Mew devient Psy/Fée et joue avec les Rêves : des copies de ta pioche aux valeurs doublées. Chaque Rêve joué donne de la Somnolence ; à 5, Mew s’endort un tour (il ne joue que les Rêves et les cartes de sommeil) puis se réveille avec +2 PA et 2 cartes.',
+    goalText: 'Endormir 10 Pokémon, avec n’importe quel personnage (toutes runs confondues). Mew devient Psy/Fée, son deck de départ devient onirique (Griffe Onirique jouable endormi, Repos Onirique, Hypnose des Rêves) et il joue avec les Rêves : des copies de ta pioche aux valeurs doublées. Chaque Rêve joué donne de la Somnolence ; à 5, Mew s’endort un tour (il ne joue que les Rêves et les cartes de sommeil) puis se réveille avec +2 PA et 2 cartes.',
     talent: { name: 'Gène ancestral · Onirisme', text: 'A accès aux cartes de tous les personnages. Chaque Rêve joué donne 1 Somnolence ; à 5, Mew s’endort à son prochain tour (il ne peut jouer que les Rêves et les cartes de sommeil), puis se réveille avec +2 PA et pioche 2 cartes.' },
+    deck: ['mew-griffe-onirique', 'mew-griffe-onirique', 'mew-griffe-onirique', 'mew-griffe-onirique', 'mew-repos-onirique', 'mew-repos-onirique', 'mew-repos-onirique', 'mew-hypnose-des-reves'],
     extraCards: ['mew-reve-eveille'],
     perks: ['Les cartes liées au sommeil sont plus souvent proposées en récompense.', '10 cartes Rêve propres au skin.'],
   }],

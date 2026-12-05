@@ -276,6 +276,8 @@ export interface CardDef {
   keywords?: Keyword[];
   /** Conditions pour jouer la carte. */
   requires?: { block?: number; aura?: number; notBoss?: boolean; asleep?: boolean; mur?: boolean; mue?: boolean };
+  /** Peut aussi être jouée endormi (Mew Onirique). */
+  sleepOk?: boolean;
   /** Cartes de gardien : effet subi quand on la pioche. */
   onDraw?: Effect[];
   /** Illustration d'une autre carte (cartes fusionnées à la Pension). */

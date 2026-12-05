@@ -414,6 +414,7 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
   }
   if (d.requires?.block) parts.push('<i>Jouable seulement avec de la Protection.</i>');
   if (d.requires?.asleep) parts.push('<i>Jouable seulement endormi.</i>');
+  if (d.sleepOk) parts.push('<i>Jouable même endormi.</i>');
   if (d.requires?.mur) parts.push('<i>Jouable seulement sous un mur.</i>');
   if (d.requires?.mue) parts.push('<i>Jouable seulement avec au moins 1 Mue.</i>');
   if (d.requires?.aura && !d.effects.some((e) => e.kind === 'consomme-aura')) parts.push(`<i>Demande ${d.requires.aura} Aura.</i>`);

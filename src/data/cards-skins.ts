@@ -96,6 +96,10 @@ export const SKIN_CARDS: CardDef[] = [
   ]),
   // ——— Mew Onirique : Rêves (copies aux valeurs doublées) et Somnolence ———
   ...skin('mew', 'mew', 'onirique', [
+    // Deck de départ de Mew Onirique
+    { ...mew('griffe-onirique', 'Griffe Onirique', 'fee', 'attaque', 'depart', 1, 'ennemi', [dmg(5)], { effects: [dmg(8)] }), sleepOk: true },
+    mew('repos-onirique', 'Repos Onirique', 'psy', 'technique', 'depart', 1, 'soi', [heal(5)], { effects: [heal(8)] }),
+    mew('hypnose-des-reves', 'Hypnose des Rêves', 'psy', 'technique', 'depart', 1, 'ennemi', [st('sommeil', 1)], { cost: 0 }, ['epuisee']),
     mew('songe', 'Songe', 'psy', 'technique', 'commune', 1, 'soi', [reve(1), prot(4)], { effects: [reve(1), prot(7)] }),
     mew('reve-eveille', 'Rêve Éveillé', 'fee', 'technique', 'commune', 0, 'soi', [reve(1)], { effects: [reve(1), draw(1)] }),
     mew('poussiere-de-lune', 'Poussière de Lune', 'fee', 'attaque', 'commune', 1, 'ennemi', [dmg(6), st('somnolence', 1, 'soi')], { effects: [dmg(9), st('somnolence', 1, 'soi')] }),

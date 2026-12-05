@@ -98,7 +98,7 @@ export function canPlay(c: Combat, card: Card): boolean {
   // Endormi : seules les cartes qui le permettent (Ronflement, Blabla Dodo) sont jouables
   const asleep = (c.player.statuses.sommeil ?? 0) > 0;
   if (d.requires?.asleep && !asleep) return false;
-  if (asleep && !d.requires?.asleep && !c.sleepBypass && !c.dreamUids.has(card.uid)) return false; // les Rêves se jouent endormi
+  if (asleep && !d.requires?.asleep && !d.sleepOk && !c.sleepBypass && !c.dreamUids.has(card.uid)) return false; // les Rêves se jouent endormi
   if (c.has('bandeau-choix') && d.category === 'attaque' && c.attacksThisTurn >= 1) return false;
   return c.costOf(card) <= c.player.energy;
 }
