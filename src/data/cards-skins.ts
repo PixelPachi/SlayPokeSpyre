@@ -5,6 +5,10 @@ import { bebeAtk, bebeProt, cardMaker, dmg, draw, heal, multi, power, prot, smul
 import type { CardMaker } from './card-kit';
 
 const aura = (amount: number): Effect => ({ kind: 'aura', amount });
+/** Ressac : dégâts égaux à la Protection du Bébé × mult (consume : le Bébé la perd). */
+const protBebeDmg = (mult: number, consume: boolean): Effect => ({ kind: 'degats-prot-bebe', mult, consume });
+const invoc = (amount: number): Effect => ({ kind: 'invocation', amount });
+const bebeSoin = (amount: number): Effect => ({ kind: 'bebe-soin', amount });
 
 function skin(character: CharacterId, prefix: string, id: string, cards: CardDef[]): CardDef[] {
   void character; void prefix;
@@ -71,6 +75,22 @@ export const SKIN_CARDS: CardDef[] = [
     kan('vague-protectrice', 'Vague Protectrice', 'eau', 'technique', 'commune', 1, 'soi', [prot(5), bebeProt(5)], { effects: [prot(7), bebeProt(7)] }),
     kan('deferlante', 'Déferlante', 'eau', 'attaque', 'commune', 1, 'ennemi', [bebeAtk(3), bebeProt(2)], { effects: [bebeAtk(3), bebeProt(4)] }),
     kan('maree-protectrice', 'Marée Protectrice', 'eau', 'talent', 'legendaire', 3, 'soi', [power('maree-protectrice', 1)], { cost: 2 }),
+    // Deck de départ du Gardien Océanique : la Protection du Bébé devient une arme (Ressac)
+    kan('pistolet-a-o', 'Jet du Gardien', 'eau', 'attaque', 'depart', 1, 'ennemi', [dmg(4), bebeProt(3)], { effects: [dmg(6), bebeProt(4)] }),
+    kan('aqua-garde', 'Aqua-Garde', 'eau', 'technique', 'depart', 1, 'soi', [prot(4), bebeProt(4)], { effects: [prot(6), bebeProt(6)] }),
+    kan('ressac', 'Ressac', 'eau', 'attaque', 'depart', 1, 'ennemi', [protBebeDmg(1, false)], { effects: [dmg(3), protBebeDmg(1, false)] }),
+    kan('coquillage-natal', 'Coquillage Natal', 'eau', 'technique', 'depart', 1, 'soi', [invoc(4), bebeSoin(4)], { effects: [invoc(6), bebeSoin(6)] }),
+    // Cartes du Gardien Océanique (récompenses)
+    kan('hydrocanon', 'Raz-de-Marée Maternel', 'eau', 'attaque', 'rare', 2, 'ennemi', [protBebeDmg(2, true)], { effects: [protBebeDmg(3, true)] }),
+    kan('surf', 'Grande Vague', 'eau', 'attaque', 'peu-commune', 2, 'tous', [protBebeDmg(1, false), bebeProt(4)], { effects: [protBebeDmg(1, false), bebeProt(7)] }),
+    kan('vague-de-fond', 'Vague de Fond', 'eau', 'technique', 'peu-commune', 1, 'soi', [{ kind: 'bebe-vers-joueur' }, bebeAtk(1)], { effects: [bebeProt(4), { kind: 'bebe-vers-joueur' }, bebeAtk(1)] }),
+    kan('courant-marin', 'Courant Marin', 'eau', 'talent', 'peu-commune', 1, 'soi', [power('courant-marin', 1)], { cost: 0 }),
+    kan('plongee', 'Plongée', 'eau', 'technique', 'commune', 1, 'soi', [prot(7), bebeProt(3)], { effects: [prot(10), bebeProt(4)] }),
+    kan('cascade', 'Chute d’Eau', 'eau', 'attaque', 'commune', 1, 'ennemi', [dmg(6), { kind: 'bebe-attaque', times: 1, status: 'peur', stacks: 1 }], { effects: [dmg(8), { kind: 'bebe-attaque', times: 1, status: 'peur', stacks: 1 }] }),
+    kan('coquilame', 'Coquilame', 'eau', 'attaque', 'commune', 1, 'ennemi', [dmg(4), protBebeDmg(0.5, false)], { effects: [dmg(6), protBebeDmg(0.5, false)] }),
+    kan('bouclier-nacre', 'Bouclier de Nacre', 'eau', 'technique', 'commune', 0, 'soi', [bebeProt(4)], { effects: [bebeProt(6)] }),
+    kan('maree-haute', 'Marée Haute', 'eau', 'technique', 'peu-commune', 1, 'soi', [{ kind: 'double-prot-bebe' }], { cost: 0 }, ['epuisee']),
+    kan('danse-pluie', 'Danse de la Pluie', 'eau', 'technique', 'rare', 1, 'soi', [{ kind: 'meteo', id: 'pluie', turns: 5 }, bebeProt(5)], { effects: [{ kind: 'meteo', id: 'pluie', turns: 5 }, bebeProt(8), draw(1)] }),
   ]),
   // ——— Caninos Chien de la Lanterne : la pioche brûle les ennemis ———
   ...skin('caninos', 'can', 'lanterne', [

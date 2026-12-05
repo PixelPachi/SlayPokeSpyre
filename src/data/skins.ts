@@ -92,10 +92,10 @@ export const SKINS: Record<CharacterId, SkinDef[]> = {
   }],
   kangourex: [shinyPassive('Bébé Porte-Bonheur : le Bébé reste à tes côtés (et Kangourex gagne toujours de la Rage) ; +3 ₽ à chaque attaque du Bébé ; une carte chromatique fait frapper le Bébé deux fois plus.'), primordial('Kangourex', [115], { baby: true }), {
     id: 'oceanique', name: 'Gardien Océanique', stat: 'bosses', goal: 1, bosses: ['roigada'], dex: [115], baby: true,
-    goalText: 'Vaincre le gardien du Puits Ramoloss (Roigada) en jouant Kangourex. Il devient de type Eau, le Corail remplace le Lait Meumeu (le Bébé gagne 3 Protection chaque tour), ses attaques de départ deviennent des Écumes (4 dégâts à tous les ennemis) et il peut obtenir toutes les cartes Eau du jeu. Pas de Méga-Évolution avec ce skin.',
+    goalText: 'Vaincre le gardien du Puits Ramoloss (Roigada) en jouant Kangourex. Il devient de type Eau, le Corail remplace le Lait Meumeu (le Bébé gagne 3 Protection chaque tour), son deck de départ devient marin (Pistolet à O, Aqua-Garde, Ressac : la Protection du Bébé devient des dégâts, Coquillage Natal), il a 10 cartes Eau propres à ce skin et il peut obtenir toutes les cartes Eau du jeu. Pas de Méga-Évolution avec ce skin.',
     types: ['eau'], relic: 'corail', typeCards: ['eau'],
     perks: ['Peut obtenir toutes les cartes Eau du jeu.', 'Pas de Méga-Évolution avec ce skin.'],
-    deck: ['kan-ecume', 'kan-ecume', 'kan-ecume', 'kan-ecume', 'abri', 'abri', 'abri', 'abri', 'kan-coup-main', 'kan-coup-double'],
+    deck: ['kan-pistolet-a-o', 'kan-pistolet-a-o', 'kan-pistolet-a-o', 'kan-pistolet-a-o', 'kan-aqua-garde', 'kan-aqua-garde', 'kan-aqua-garde', 'kan-aqua-garde', 'kan-ressac', 'kan-coquillage-natal'],
   }],
   caninos: [shinyPassive('Flamme Dorée : +1 Étincelle par Brûlure infligée ; une carte chromatique fait exploser la Brûlure de sa cible (2 dégâts par cumul, la Brûlure est consommée).'), primordial('Caninos', [58, 59]), {
     id: 'lanterne', name: 'Chien de la Lanterne', stat: 'bosses', goal: 1, bosses: ['ossatueur-gardien'], dex: [58, 59, 9059],

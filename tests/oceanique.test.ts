@@ -8,13 +8,14 @@ import { cardDef } from '../src/data/cards';
 const skinRun = () => { const r = new Run('OCE', 'kangourex'); r.applySkin('oceanique', skinDef('kangourex', 'oceanique')); return r; };
 
 describe('Gardien Océanique', () => {
-  it('type Eau, Corail, Écumes', () => {
+  it('type Eau, Corail, deck marin', () => {
     const r = skinRun();
     expect(r.form.types).toEqual(['eau']);
     expect(r.relics).toContain('corail');
     expect(r.relics).not.toContain('lait-meumeu');
-    expect(r.deck.filter((c) => c.defId === 'kan-ecume')).toHaveLength(4);
-    expect(cardDef('kan-ecume')).toMatchObject({ cost: 1, target: 'tous', pokeType: 'eau' });
+    expect(r.deck.filter((c) => c.defId === 'kan-pistolet-a-o')).toHaveLength(4);
+    expect(r.deck.some((c) => c.defId === 'kan-ressac')).toBe(true);
+    expect(cardDef('kan-ressac')).toMatchObject({ cost: 1, pokeType: 'eau' });
     expect(babySprite('oceanique')).toContain('skins/oceanique/bebe.png');
   });
   it('le Bébé gagne 3 Protection à chaque tour', () => {
@@ -43,5 +44,26 @@ describe('Kangourex skinné : pas de Méga-Évolution (sauf chromatique)', () =>
   it('la Kangourexite n’est pas proposée avec un skin', () => {
     const r = skinRun();
     expect(r.relicPool()).not.toContain('kangourexite');
+  });
+});
+
+describe('Gardien Océanique : Ressac', () => {
+  it('Ressac et Hydrocanon frappent avec la Protection du Bébé', async () => {
+    
+    const deck = ['kan-aqua-garde', 'kan-ressac', 'kan-hydrocanon', 'abri', 'abri', 'abri', 'abri', 'abri'].map((defId, i) => ({ uid: i + 1, defId, upgraded: false }));
+    const c = new Combat({ character: 'kangourex', deck, enemies: ['onix'], seed: 'OC', relics: [], skin: 'oceanique' } as never);
+    c.player.energy = 9;
+    const take = (id: string) => { const k = [...c.hand, ...c.drawPile].find((x) => x.defId === id)!; if (!c.hand.includes(k)) { c.drawPile = c.drawPile.filter((x) => x !== k); c.hand.push(k); } return k; };
+    const f = c.player.familiar!, e = c.enemies[0];
+    c.play(take('kan-aqua-garde').uid);
+    expect(f.block).toBeGreaterThanOrEqual(4);
+    const b = f.block; let hp = e.hp;
+    c.play(take('kan-ressac').uid, e.uid);
+    expect(hp - e.hp).toBeGreaterThan(0);
+    expect(f.block).toBe(b);
+    hp = e.hp;
+    c.play(take('kan-hydrocanon').uid, e.uid);
+    expect(hp - e.hp).toBeGreaterThan(0);
+    expect(f.block).toBe(0);
   });
 });

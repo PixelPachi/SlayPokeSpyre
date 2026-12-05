@@ -43,6 +43,22 @@ export const DUO_BABY_EFFECTS: EffectHandlers = {
     c.events.push({ type: 'damage', target: 'bebe', amount: n, blocked: 0, effectiveness: 'normal' });
     if (p.character === 'kangourex') c.addStatus(p, 'player', 'rage', 1 + (p.powers.rancune ?? 0));
   },
+  'degats-prot-bebe': (c, eff, d, target, p) => {
+    const f = p.familiar;
+    if (!f || f.hp <= 0 || f.block <= 0) return;
+    const n = Math.floor(f.block * eff.mult);
+    if (eff.consume) f.block = 0;
+    if (!n) return;
+    c.events.push({ type: 'player-move', name: `Ressac : ${n} !` });
+    for (const e of d.target === 'tous' ? c.aliveEnemies() : target && target.hp > 0 ? [target] : []) c.strike(e, n, d);
+    c.checkEnd();
+  },
+  'double-prot-bebe': (c, _eff, _d, _target, p) => {
+    const f = p.familiar;
+    if (!f || f.hp <= 0 || f.block <= 0) return;
+    const n = f.block; f.block += n;
+    c.events.push({ type: 'block', target: 'bebe', amount: n });
+  },
   'bebe-vers-joueur': (c, _eff, _d, _target, p) => {
     if (p.familiar && p.familiar.block > 0) c.gainBlock(p, 'player', p.familiar.block);
   },
