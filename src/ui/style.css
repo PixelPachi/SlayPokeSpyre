@@ -1998,4 +1998,4 @@ img.sprite, .roster img { image-rendering: pixelated; }
 .disguise-ask .disguise-note { max-width: 420px; margin: 4px auto 12px; opacity: .85; }
 .disguise-ask .disguise-btns { display: flex; gap: 12px; justify-content: center; }
 .card-text .kw[style*="#b46bff"] { color: #c98bff; font-style: normal; font-weight: 800; }
-.welcome-guild.can-disguise .welcome-npc { cursor: pointer; filter: drop-shadow(0 0 8px rgba(176, 52, 78, .9)); pointer-events: auto; }
+.welcome-npc[data-npc] { pointer-events: auto; }

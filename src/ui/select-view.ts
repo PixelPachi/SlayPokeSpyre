@@ -19,7 +19,7 @@ const ICONS: Partial<Record<string, string>> = Object.fromEntries(Object.entries
 
 const ORDER: CharacterId[] = ['riolu', 'vipelierre', 'kangourex', 'caninos', 'mew', 'quelorior', 'duo', 'mime', 'munja', 'zorua'];
 /** Carré de sélection sur deux lignes : la nouvelle ligne (Munja) au-dessus de la première. */
-const ROSTER_ROWS: CharacterId[][] = [['munja'], ORDER.filter((id) => id !== 'munja')];
+const ROSTER_ROWS: CharacterId[][] = [['munja', 'zorua'], ORDER.filter((id) => id !== 'munja' && id !== 'zorua')];
 const ILLUSTRATIONS: Partial<Record<CharacterId, string>> = {
   riolu: 'illustrations/riolu.webp',
   vipelierre: 'illustrations/vipelierre.webp',
@@ -42,7 +42,7 @@ const UNLOCK_TEXT: Record<CharacterId, string> = {
   duo: 'Gagner la Tour du Temps (apaiser Dialga Primal) avec Riolu, Vipélierre et Caninos',
   mime: 'Poser un Mur Protection de 7 tours et un Mur Lumière de 7 tours',
   munja: 'Remporter un combat avec 1 PV',
-  zorua: 'Affronter un Zorua sauvage (il se cache parfois sous l’apparence d’un autre Pokémon)',
+  zorua: 'Battre un Zorua sauvage',
 };
 
 export function renderSelect(root: HTMLElement, save: SaveData, onStart: (c: CharacterId) => void, onBack?: () => void): void {

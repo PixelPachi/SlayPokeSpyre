@@ -573,7 +573,7 @@ export function renderEvent(root: HTMLElement, run: Run, done: Done, forcedId?: 
       <div class="welcome-scene" style="background-image:url('${asset(run.zone.background)}');${fr ? `background-size:${fr[0]}px auto;background-position:center ${fr[1]}px` : ''}">
         <div class="weather weather-${run.zone.weather}">${weatherParticles(run.zone.weather)}</div>
         ${heroImgs(run, 'welcome-hero')}
-        <div class="welcome-guild ${canDisguise(run) ? 'can-disguise' : ''}">${ev.images.map((im, i) => `<img class="welcome-npc n${i}" data-npc="${i ? 'pijako' : 'grodoudou'}" src="${asset(im)}" alt="" ${canDisguise(run) ? `title="Imposteur : prendre sa forme"` : ''}>`).join('')}</div>
+        <div class="welcome-guild">${ev.images.map((im, i) => `<img class="welcome-npc n${i}" data-npc="${i ? 'pijako' : 'grodoudou'}" src="${asset(im)}" alt="">`).join('')}</div>
         <div class="welcome-dialog"><b>${esc(title)}</b><p class="event-text">${esc(text)}</p></div>
         <div class="event-choices welcome-choices">
           ${choices.map((c, i) => `<button class="choice" data-i="${i}" ${choiceOk(c, run) ? '' : 'disabled'}><b>${esc(c.label)}</b><span>${esc(c.detail)}</span></button>`).join('')}
@@ -984,7 +984,6 @@ function askDisguise(root: HTMLElement, run: Run, npc: (typeof NPC_FORMS)[string
       // le héros change d'apparence tout de suite
       root.querySelectorAll<HTMLImageElement>('.shop-hero, .welcome-hero').forEach((im) => { im.src = asset(`sprites/pokemon/front/${npc.dex}.png`); });
       root.querySelector('.disguise-kecleon')?.remove();
-      root.querySelector('.welcome-guild')?.classList.remove('can-disguise');
       after();
     } else if (t.closest('.disguise-no')) box.remove();
   });

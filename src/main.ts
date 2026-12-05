@@ -354,10 +354,10 @@ runHooks.fightEnded = (run) => {
     save.characters = [...(save.characters ?? []), 'mime'];
     showAchievement({ name: 'Nouveau Pokémon : M. Mime', icon: '🤡', text: 'Murs de 7 tours maîtrisés : M. Mime rejoint l’équipe !', hard: true }, 300);
   }
-  // Zorua : se débloque en affrontant un Zorua sauvage (caché sous l'apparence d'un autre Pokémon)
-  if (run.metZorua && !(save.characters ?? []).includes('zorua')) {
+  // Zorua : se débloque en battant un Zorua sauvage (caché sous l'apparence d'un autre Pokémon)
+  if (run.metZorua && run.lastFight?.won && !(save.characters ?? []).includes('zorua')) {
     save.characters = [...(save.characters ?? []), 'zorua'];
-    showAchievement({ name: 'Nouveau Pokémon : Zorua', icon: '🦊', text: 'Tu as démasqué un Zorua sauvage : il rejoint l’équipe !', hard: true }, 300);
+    showAchievement({ name: 'Nouveau Pokémon : Zorua', icon: '🦊', text: 'Tu as battu un Zorua sauvage : il rejoint l’équipe !', hard: true }, 300);
   }
   // Munja : se débloque en remportant un combat avec 1 PV
   const f = run.lastFight;

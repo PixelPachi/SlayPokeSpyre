@@ -229,7 +229,8 @@ export class CombatView {
       char: this.combat.player.character, mega: !!this.combat.player.isMega, fused: this.combat.fused,
       c: { ...(st.ach ?? {}), autres: new Set(Object.keys(st.cards).map((id) => { try { return cardDef(id).character; } catch { return 'normal'; } }).filter((x) => x !== 'normal' && x !== this.combat.player.character)).size },
     };
-    if (this.combat.metZorua) { this.run.metZorua = true; saveHooks.encounter?.([{ dex: 570, shiny: false }]); }
+    this.run.metZorua = this.combat.metZorua; // Zorua sauvage rencontré pendant CE combat
+    if (this.combat.metZorua) saveHooks.encounter?.([{ dex: 570, shiny: false }]);
     runHooks.fightEnded?.(this.run);
     // Duo : on garde les PV de chacun pour la suite de la run
     if (this.combat.duo && this.run.duoHp) this.run.duoHp = this.combat.duoHp();
