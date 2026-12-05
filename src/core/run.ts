@@ -576,7 +576,17 @@ export class Run {
     // Skin Chromatique : les cartes chromatiques communes à tous les Pokémon
     // Skins Chromatique et Primordial : leurs cartes communes à tous les Pokémon
     if (this.skin) own = [...own, ...allCards().filter((c) => c.skin === this.skin && c.character === 'normal')];
+    // Cartes propres au skin joué : toujours disponibles (sans attendre le niveau), et mises en avant
+    const skinPool = this.skin ? allCards().filter((c) => c.skin === this.skin && (c.character === this.character || c.character === 'normal') && c.rarity !== 'depart' && !c.special) : [];
+    if (skinPool.length) { const ids = new Set(own.map((c) => c.id)); own = [...own, ...skinPool.filter((c) => !ids.has(c.id))]; }
     const out: string[] = [];
+    // Une carte de skin au moins une fois sur deux par récompense (hors boutique)
+    if (skinPool.length && kind !== 'boutique' && this.rng.next() < 0.5) {
+      const rarity = this.rollRarity(kind);
+      const opts = this.offerable(skinPool);
+      const pick = opts.filter((c) => c.rarity === rarity)[0] ? this.rng.pick(opts.filter((c) => c.rarity === rarity)) : opts.filter((c) => c.rarity === 'commune' || c.rarity === 'peu-commune').length ? this.rng.pick(opts.filter((c) => c.rarity === 'commune' || c.rarity === 'peu-commune')) : undefined;
+      if (pick) out.push(pick.id);
+    }
     for (let i = 0; i < count * 10 && out.length < count; i++) {
       const rarity = this.rollRarity(kind);
       const pool = this.offerable(this.character === 'mew' || this.character === 'quelorior' ? [...own, ...neutralPool()] : !own.length || this.rng.next() < neutralChance ? neutralPool() : own);
