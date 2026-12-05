@@ -24,6 +24,23 @@
         "rayon-lunaire-rose",
         "danse-charmante"
       ]
+    },
+    "vipelierre_alchimiste": {
+      "_note": "640×357 → src/assets/cartes/illustrations/vipelierre/alchimiste/<slug>.webp ; Vipélierre alchimiste (fioles, poison violet)",
+      "slugs": [
+        "dard-chimique",
+        "melange-protecteur",
+        "goutte-acide",
+        "fiole-explosive",
+        "elixir-de-garde",
+        "precipite",
+        "reaction-en-chaine",
+        "corrosion",
+        "alambic",
+        "concentre-mortel",
+        "grand-oeuvre",
+        "toxine-instable"
+      ]
     }
   }
 }

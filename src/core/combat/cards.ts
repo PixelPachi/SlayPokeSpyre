@@ -246,8 +246,11 @@ export function playCard(self: Combat, cardUid: number, targetUid?: number): boo
   if (d.category === 'attaque' || d.category === 'technique') self.fireTrames(d.category);
   // Foulard Rose : deux attaques sur le même Pokémon dans un tour → Attraction
   if (d.category === 'attaque' && target && self.has('foulard-rose') && target.hp > 0) {
-    self.attacksOn[target.uid] = (self.attacksOn[target.uid] ?? 0) + 1;
-    if (self.attacksOn[target.uid] === 2) self.addStatus(target, target.uid, 'attraction', 2);
+    // (une attaque à plusieurs coups compte une fois par coup)
+    const before = self.attacksOn[target.uid] ?? 0;
+    const hits = Math.max(1, ...d.effects.map((e) => (e.kind === 'degats' ? e.hits ?? 1 : 1)));
+    self.attacksOn[target.uid] = before + hits;
+    if (before < 2 && before + hits >= 2) self.addStatus(target, target.uid, 'attraction', 2);
   }
   // Grelot Coque : chaque carte Attaque jouée soigne 1 PV
   if (d.category === 'attaque' && self.has('grelot-coque') && self.phase === 'joueur') self.healPlayer(1);

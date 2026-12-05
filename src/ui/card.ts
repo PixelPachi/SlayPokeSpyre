@@ -30,6 +30,7 @@ function frameKey(d: CardDef): string {
   if (d.skin === 'onirique') return 'mew-onirique';
   if (d.skin === 'oceanique') return 'kan-oceanique';
   if (d.skin === 'feerique') return 'rio-feerique';
+  if (d.skin === 'alchimiste' || d.id === 'vip-catalyse') return 'vip-alchimiste';
   return d.character;
 }
 

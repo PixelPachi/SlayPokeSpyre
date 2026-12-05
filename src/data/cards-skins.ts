@@ -26,7 +26,6 @@ const duoSide = (s: 'posipi' | 'negapi'): CardMaker => (...a) => ({ ...duo(...a)
 const PF = duoSide('posipi');
 const NP = duoSide('negapi');
 const purge: Effect = { kind: 'purge' };
-const foulardCoup: Effect = { kind: 'foulard-coup' };
 
 export const SKIN_CARDS: CardDef[] = [
   // ——— Vipélierre Tisserand de Soie Astrale : remplace Tempête Verte ———
@@ -57,10 +56,10 @@ export const SKIN_CARDS: CardDef[] = [
     // Deck de départ du Lucario Féerique
     rio('frappe-caline', 'Frappe Câline', 'fee', 'attaque', 'depart', 1, 'ennemi', [dmg(5)], { effects: [dmg(8)] }),
     rio('voile-coeur', 'Voile Cœur', 'fee', 'technique', 'depart', 1, 'soi', [prot(5)], { effects: [prot(8)] }),
-    rio('coeur-a-coeur', 'Cœur à Cœur', 'fee', 'attaque', 'depart', 1, 'ennemi', [dmg(4), foulardCoup], { effects: [dmg(6), foulardCoup, draw(1)] }),
+    rio('coeur-a-coeur', 'Cœur à Cœur', 'fee', 'attaque', 'depart', 1, 'ennemi', [multi(2, 2)], { effects: [multi(3, 2), draw(1)] }),
     // Cartes du Lucario Féerique : Attraction et double coup du Foulard Rose
     rio('baiser-volant', 'Baiser Volant', 'fee', 'attaque', 'commune', 0, 'ennemi', [dmg(3)], { effects: [dmg(5)] }),
-    rio('calin-repete', 'Câlin Répété', 'fee', 'attaque', 'commune', 1, 'ennemi', [dmg(5), foulardCoup], { effects: [dmg(7), foulardCoup] }),
+    rio('calin-repete', 'Câlin Répété', 'fee', 'attaque', 'commune', 1, 'ennemi', [multi(3, 2)], { effects: [multi(4, 2)] }),
     rio('oeillade', 'Œillade', 'fee', 'technique', 'commune', 1, 'ennemi', [st('attraction', 2), prot(4)], { effects: [st('attraction', 3), prot(6)] }),
     rio('garde-caline', 'Garde Câline', 'fee', 'technique', 'commune', 1, 'ennemi', [prot(6), st('attraction', 1)], { effects: [prot(9), st('attraction', 1)] }),
     rio('coup-de-foudre', 'Coup de Foudre', 'fee', 'attaque', 'peu-commune', 1, 'ennemi', [dmg(6, { contre: 'attraction' }), draw(1)], { effects: [dmg(9, { contre: 'attraction' }), draw(1)] }),
@@ -77,6 +76,20 @@ export const SKIN_CARDS: CardDef[] = [
     vip('brume-acide', 'Brume Acide', 'poison', 'technique', 'commune', 1, 'tous', [st('poison', 2, 'tous')], { effects: [st('poison', 3, 'tous')] }),
     vip('distillation', 'Distillation', 'poison', 'technique', 'commune', 1, 'ennemi', [smult('poison', 2)], { effects: [smult('poison', 2), prot(4)] }, ['epuisee']),
     vip('pierre-philosophale', 'Pierre Philosophale', 'poison', 'talent', 'legendaire', 3, 'soi', [power('pierre-philosophale', 1)], { cost: 2 }),
+    // Deck de départ de l'Alchimiste
+    vip('dard-chimique', 'Dard Chimique', 'poison', 'attaque', 'depart', 1, 'ennemi', [dmg(1), st('vampigraine', 3)], { effects: [dmg(3), st('vampigraine', 4)] }),
+    vip('melange-protecteur', 'Mélange Protecteur', 'poison', 'technique', 'depart', 1, 'soi', [prot(5)], { effects: [prot(8)] }),
+    // Cartes de l'Alchimiste : Poison sous toutes ses formes
+    vip('goutte-acide', 'Goutte Acide', 'poison', 'technique', 'commune', 0, 'ennemi', [st('vampigraine', 2)], { effects: [st('vampigraine', 3)] }),
+    vip('fiole-explosive', 'Fiole Explosive', 'poison', 'attaque', 'commune', 1, 'tous', [dmg(3), st('poison', 2, 'tous')], { effects: [dmg(4), st('poison', 3, 'tous')] }),
+    vip('elixir-de-garde', 'Élixir de Garde', 'poison', 'technique', 'commune', 1, 'ennemi', [prot(5), st('poison', 2)], { effects: [prot(8), st('poison', 3)] }),
+    vip('precipite', 'Précipité', 'poison', 'technique', 'commune', 1, 'ennemi', [st('defense', -2), st('poison', 2)], { effects: [st('defense', -3), st('poison', 3)] }),
+    vip('reaction-en-chaine', 'Réaction en Chaîne', 'poison', 'technique', 'peu-commune', 1, 'tous', [{ kind: 'declenche-poison' }], { cost: 0 }),
+    vip('corrosion', 'Corrosion', 'poison', 'attaque', 'peu-commune', 1, 'ennemi', [dmg(4, { parStatut: 'poison', parStatutX: 2 })], { effects: [dmg(6, { parStatut: 'poison', parStatutX: 3 })] }),
+    vip('alambic', 'Alambic', 'poison', 'talent', 'peu-commune', 1, 'soi', [power('pics-toxik', 2)], { cost: 0 }),
+    vip('concentre-mortel', 'Concentré Mortel', 'poison', 'technique', 'rare', 2, 'ennemi', [st('poison', 7)], { effects: [st('poison', 10)] }),
+    vip('grand-oeuvre', 'Grand Œuvre', 'poison', 'technique', 'rare', 2, 'tous', [st('poison', 3, 'tous'), { kind: 'declenche-poison' }], { cost: 1 }, ['epuisee']),
+    vip('toxine-instable', 'Toxine Instable', 'poison', 'attaque', 'rare', 1, 'ennemi', [dmg(5), { kind: 'multiplie-statut', status: 'poison', mult: 2 }], { effects: [dmg(8), { kind: 'multiplie-statut', status: 'poison', mult: 2 }] }, ['epuisee']),
   ]),
   // ——— Tisserand de Soie Astrale : Psy / Ténèbres, cartes tissées ———
   ...skin('vipelierre', 'vip', 'tisserand', [

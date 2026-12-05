@@ -81,9 +81,10 @@ export const SKINS: Record<CharacterId, SkinDef[]> = {
   }],
   vipelierre: [shinyPassive('Vampigraine Scintillante : +1 Étincelle quand Vampigraine te soigne ; tes cartes chromatiques infligent 2 Vampigraine à tous les ennemis.'), primordial('Vipélierre', [495, 496, 497]), {
     id: 'alchimiste', name: 'Alchimiste', stat: 'bosses', goal: 1, bosses: ['brutapode'], dex: [495, 496, 497],
-    goalText: 'Vaincre le gardien de la Forêt d’Empoigne (Brutapode) et mettre K.O. 15 Pokémon de type Poison en jouant Vipélierre. Ses Vampigraines deviennent du Poison, il commence avec Catalyse (double le Poison de la cible) et la Plaque Toxik à la place du Grain Miracle (elle transforme les baies en baies empoisonnées).',
-    kills: { type: 'poison', goal: 15 }, extraCards: ['vip-catalyse'], relic: 'plaque-toxik',
-    talent: { name: 'Contestation · Alchimie', text: 'Ses baisses d’Attaque et de Défense deviennent des hausses, et inversement. Toutes ses Vampigraines deviennent du Poison.' },
+    goalText: 'Vaincre le gardien de la Forêt d’Empoigne (Brutapode) et mettre K.O. 15 Pokémon de type Poison en jouant Vipélierre. Il perd Contestation, ses Vampigraines deviennent du Poison, son deck de départ devient alchimique (Dard Chimique, Mélange Protecteur) avec Catalyse (double le Poison de la cible) et la Plaque Toxik à la place du Grain Miracle (elle transforme les baies en baies empoisonnées).',
+    kills: { type: 'poison', goal: 15 }, relic: 'plaque-toxik',
+    deck: ['vip-dard-chimique', 'vip-dard-chimique', 'vip-dard-chimique', 'vip-dard-chimique', 'vip-melange-protecteur', 'vip-melange-protecteur', 'vip-melange-protecteur', 'vip-melange-protecteur', 'vip-catalyse'],
+    talent: { name: 'Alchimie', text: 'Perd Contestation. Toutes ses Vampigraines deviennent du Poison.' },
   }, {
     id: 'tisserand', name: 'Tisserand de Soie Astrale', stat: 'bosses', goal: 1, bosses: [], kills: { type: ['psy', 'tenebres'], goal: 15 }, dex: [495, 496, 497],
     goalText: 'Mettre K.O. 15 Pokémon de type Psy ou Ténèbres en jouant Vipélierre. Il devient Psy/Ténèbres et perd Contestation, il peut apprendre toutes les cartes Psy et Ténèbres débloquées, ses cartes peuvent porter plusieurs enchantements, il commence avec Permucœur (enchante une carte de ta main pour la run) et le Nœud Destin à la place du Grain Miracle (tisse une carte au Centre Pokémon).',

@@ -13,11 +13,11 @@ const mk = (skin?: string) => {
 };
 
 describe('skin Alchimiste', () => {
-  it('ajoute Catalyse au deck de départ', () => {
+  it('deck de départ alchimique avec Catalyse', () => {
     const run = new Run('ALC', 'vipelierre');
-    const n = run.deck.length;
     run.applySkin('alchimiste', skinDef('vipelierre', 'alchimiste'));
-    expect(run.deck).toHaveLength(n + 1);
+    expect(run.deck).toHaveLength(9);
+    expect(run.deck.filter((c) => c.defId === 'vip-dard-chimique')).toHaveLength(4);
     expect(run.deck.some((c) => c.defId === 'vip-catalyse')).toBe(true);
   });
   it('Vampigraine devient du Poison, Catalyse le double', () => {
