@@ -1,0 +1,801 @@
+{
+ "zorua": [
+  [
+   "babil",
+   "chante en bavardant, notes de musique colorées qui jaillissent de son bec",
+   "forêt sombre au clair de lune"
+  ],
+  [
+   "chant-canon",
+   "chante à pleine voix, des notes de musique dorées en canon tournent en spirale",
+   "ruines antiques en pierre"
+  ],
+  [
+   "imitation",
+   "imite la pose d'un autre Pokémon (silhouette lumineuse derrière lui), en le copiant à l'identique",
+   "grotte de cristaux"
+  ],
+  [
+   "copie-conforme",
+   "se tient face à une copie parfaite de lui-même faite de lumière violette",
+   "cimetière brumeux"
+  ],
+  [
+   "faux-semblant",
+   "sourit innocemment, mais son ombre au sol a des crocs et des yeux rouges",
+   "ciel nocturne étoilé"
+  ],
+  [
+   "illusion-parfaite",
+   "est entouré d'un décor illusoire de forêt qui se fissure comme du verre",
+   "marais embrumé"
+  ],
+  [
+   "multi-masques",
+   "plusieurs masques de théâtre colorés flottent autour de lui",
+   "intérieur d'un vieux théâtre"
+  ],
+  [
+   "mille-visages",
+   "des dizaines de visages de Pokémon différents apparaissent en reflets autour de lui",
+   "toits d'une ville la nuit"
+  ],
+  [
+   "machination",
+   "a un air malicieux, ses yeux brillent, il ourdit un plan, engrenages d'ombre derrière lui",
+   "temple abandonné"
+  ],
+  [
+   "larcin-sournois",
+   "s'enfuit avec une baie volée dans la gueule, sur la pointe des pattes",
+   "clairière au crépuscule"
+  ],
+  [
+   "retour-de-baton",
+   "renvoie une attaque d'énergie rouge vers l'ennemi en riant",
+   "montagne enneigée la nuit"
+  ],
+  [
+   "groz-yeux",
+   "fixe le spectateur avec de gros yeux menaçants et brillants",
+   "bibliothèque ancienne"
+  ],
+  [
+   "tricherie-totale",
+   "frappe avec un énorme coup de griffe d'illusion violette et noire",
+   "plage au clair de lune"
+  ],
+  [
+   "permutation",
+   "deux silhouettes échangent leur place dans un éclair psychique rose",
+   "fête foraine nocturne"
+  ],
+  [
+   "metamorphe",
+   "son corps se transforme et se tord en une autre forme, pixels de lumière",
+   "champ de hautes herbes au crépuscule"
+  ],
+  [
+   "role",
+   "porte un petit costume de scène et prend une pose théâtrale sous un projecteur",
+   "forêt sombre au clair de lune"
+  ],
+  [
+   "fausse-identite",
+   "tient un masque de Pokémon devant son visage",
+   "ruines antiques en pierre"
+  ],
+  [
+   "comedien",
+   "salue comme un acteur sur scène, rideau rouge derrière lui",
+   "grotte de cristaux"
+  ],
+  [
+   "poursuite",
+   "court à toute vitesse dans une ruelle sombre pour poursuivre une cible",
+   "cimetière brumeux"
+  ],
+  [
+   "feinte",
+   "feinte d'un côté, image rémanente sombre, puis frappe de l'autre",
+   "ciel nocturne étoilé"
+  ],
+  [
+   "vibrobscur",
+   "émet une onde de choc noire et violette en cercles concentriques",
+   "marais embrumé"
+  ],
+  [
+   "leurre",
+   "une fausse silhouette de lui-même faite de brume attire l'attention pendant qu'il se cache",
+   "intérieur d'un vieux théâtre"
+  ],
+  [
+   "mauvais-sort",
+   "des lueurs spectrales vertes en forme d'yeux maléfiques flottent autour de lui",
+   "toits d'une ville la nuit"
+  ],
+  [
+   "coup-fourbe",
+   "frappe par derrière avec une griffe sombre, mouvement sournois",
+   "temple abandonné"
+  ],
+  [
+   "cauchemar-illusoire",
+   "une silhouette cauchemardesque géante faite de fumée noire se dresse derrière lui",
+   "clairière au crépuscule"
+  ],
+  [
+   "griffe",
+   "griffe vers l'avant, trois traces blanches lumineuses",
+   "montagne enneigée la nuit"
+  ],
+  [
+   "morsure",
+   "mord avec ses petits crocs, mâchoire d'énergie sombre",
+   "bibliothèque ancienne"
+  ],
+  [
+   "ecran-de-fumee",
+   "disparaît dans un gros nuage de fumée grise",
+   "plage au clair de lune"
+  ],
+  [
+   "esquive",
+   "esquive d'un bond agile sur le côté, traînée de mouvement",
+   "fête foraine nocturne"
+  ],
+  [
+   "vive-attaque",
+   "fonce à toute vitesse, traînée lumineuse blanche",
+   "champ de hautes herbes au crépuscule"
+  ],
+  [
+   "machouille",
+   "une énorme mâchoire d'ombre violette se referme devant lui",
+   "forêt sombre au clair de lune"
+  ],
+  [
+   "grondement",
+   "gronde, crocs visibles, ondes sombres menaçantes autour de lui",
+   "ruines antiques en pierre"
+  ],
+  [
+   "lame-nocturne",
+   "tranche avec une lame d'énergie noire en forme de croissant de lune, la nuit",
+   "grotte de cristaux"
+  ],
+  [
+   "cri-ruse",
+   "pousse un cri rusé qui crée des échos d'illusions violettes",
+   "cimetière brumeux"
+  ],
+  [
+   "garde-illusoire",
+   "un bouclier d'illusion violet translucide le protège",
+   "ciel nocturne étoilé"
+  ],
+  [
+   "griffe-sombre",
+   "griffe avec des griffes d'ombre noire allongées",
+   "marais embrumé"
+  ],
+  [
+   "pas-furtif",
+   "marche furtivement dans l'ombre, presque invisible, seules ses pattes brillent",
+   "intérieur d'un vieux théâtre"
+  ],
+  [
+   "fausse-retraite",
+   "fait semblant de fuir en jetant un regard malicieux par-dessus son épaule",
+   "toits d'une ville la nuit"
+  ],
+  [
+   "charme-trompeur",
+   "fait les yeux doux avec des cœurs roses qui cachent des épines",
+   "temple abandonné"
+  ],
+  [
+   "reflet-trompeur",
+   "son reflet dans une flaque d'eau est un autre Pokémon",
+   "clairière au crépuscule"
+  ],
+  [
+   "contrefacon",
+   "fabrique une fausse carte lumineuse qui imite une vraie",
+   "montagne enneigée la nuit"
+  ],
+  [
+   "double-jeu",
+   "deux versions de lui, une claire et une sombre, attaquent ensemble",
+   "bibliothèque ancienne"
+  ],
+  [
+   "recherche-de-masque",
+   "fouille dans un coffre plein de masques de théâtre",
+   "plage au clair de lune"
+  ],
+  [
+   "doublure",
+   "une doublure de lui faite d'ombre prend sa place sur scène",
+   "fête foraine nocturne"
+  ],
+  [
+   "kaleidoscope",
+   "est vu à travers un kaléidoscope de reflets colorés multiples",
+   "champ de hautes herbes au crépuscule"
+  ],
+  [
+   "plagiat",
+   "recopie une technique lumineuse qu'un autre Pokémon (silhouette) vient d'utiliser",
+   "forêt sombre au clair de lune"
+  ],
+  [
+   "mascarade",
+   "danse dans un bal masqué, masques et confettis",
+   "ruines antiques en pierre"
+  ],
+  [
+   "souvenir-vole",
+   "attrape un souvenir lumineux en forme de bulle dorée",
+   "grotte de cristaux"
+  ],
+  [
+   "echange-standard",
+   "échange une carte lumineuse contre une autre d'un geste rapide de la patte",
+   "cimetière brumeux"
+  ],
+  [
+   "faussaire",
+   "peint une fausse œuvre lumineuse avec un pinceau dans sa gueule",
+   "ciel nocturne étoilé"
+  ],
+  [
+   "carnaval",
+   "au milieu d'un carnaval nocturne avec lampions et masques",
+   "marais embrumé"
+  ],
+  [
+   "illusion-de-grandeur",
+   "projette une ombre gigantesque de Zoroark derrière lui alors qu'il est petit",
+   "intérieur d'un vieux théâtre"
+  ],
+  [
+   "grand-imposteur",
+   "sur un trône de masques, porte une cape, sourire triomphant",
+   "toits d'une ville la nuit"
+  ],
+  [
+   "vol-furtif",
+   "vole une gemme brillante d'un coup de patte rapide et invisible",
+   "temple abandonné"
+  ],
+  [
+   "provoc",
+   "nargue en tirant la langue, pose provocante",
+   "clairière au crépuscule"
+  ],
+  [
+   "flatterie",
+   "fait des compliments, des étoiles dorées et cœurs flottent mais son sourire est rusé",
+   "montagne enneigée la nuit"
+  ],
+  [
+   "fanfaronnade",
+   "se pavane fièrement, torse bombé, aura dorée exagérée",
+   "bibliothèque ancienne"
+  ],
+  [
+   "represailles",
+   "contre-attaque furieusement avec une explosion d'énergie sombre",
+   "plage au clair de lune"
+  ],
+  [
+   "riposte-sournoise",
+   "riposte d'un coup sournois au moment où une attaque arrive",
+   "fête foraine nocturne"
+  ],
+  [
+   "usurpation",
+   "s'assoit sur une couronne volée trop grande pour lui",
+   "champ de hautes herbes au crépuscule"
+  ],
+  [
+   "abus-de-pouvoir",
+   "déborde d'une énergie sombre écrasante, éclairs noirs",
+   "forêt sombre au clair de lune"
+  ],
+  [
+   "poing-fourbe",
+   "un poing d'ombre surgit du sol de manière inattendue",
+   "ruines antiques en pierre"
+  ],
+  [
+   "racket",
+   "tient une bourse de pièces d'or avec un air de voyou",
+   "grotte de cristaux"
+  ],
+  [
+   "escroquerie",
+   "joue au bonneteau avec trois gobelets et une pièce",
+   "cimetière brumeux"
+  ],
+  [
+   "retournement",
+   "un sablier se retourne derrière lui, énergie qui s'inverse",
+   "ciel nocturne étoilé"
+  ],
+  [
+   "mimetisme",
+   "son pelage prend les couleurs du décor de forêt, camouflage",
+   "marais embrumé"
+  ],
+  [
+   "coup-emprunte",
+   "utilise une attaque de feu empruntée à un autre Pokémon, flammes violettes",
+   "intérieur d'un vieux théâtre"
+  ],
+  [
+   "repertoire",
+   "un grand livre de techniques s'ouvre devant lui, pages lumineuses",
+   "toits d'une ville la nuit"
+  ],
+  [
+   "doublure-de-scene",
+   "sur une scène de théâtre, une doublure d'ombre joue à sa place",
+   "temple abandonné"
+  ],
+  [
+   "second-visage",
+   "son visage se dédouble, une moitié souriante et une moitié menaçante",
+   "clairière au crépuscule"
+  ],
+  [
+   "masque-use",
+   "porte un vieux masque fissuré qui tombe en morceaux",
+   "montagne enneigée la nuit"
+  ],
+  [
+   "grand-final",
+   "feu d'artifice d'illusions violettes et dorées, pose finale triomphante",
+   "bibliothèque ancienne"
+  ],
+  [
+   "danse-trompeuse",
+   "exécute une danse hypnotique avec des images rémanentes multiples",
+   "plage au clair de lune"
+  ],
+  [
+   "typage",
+   "son pelage change de couleur selon plusieurs types (feu, eau, plante) en morceaux",
+   "fête foraine nocturne"
+  ],
+  [
+   "brume-illusoire",
+   "une brume violette épaisse pleine de formes trompeuses l'entoure",
+   "champ de hautes herbes au crépuscule"
+  ],
+  [
+   "role-principal",
+   "sous un projecteur doré au centre de la scène, le héros de la pièce",
+   "forêt sombre au clair de lune"
+  ],
+  [
+   "changement-de-costume",
+   "change de costume en tournoyant derrière un paravent",
+   "ruines antiques en pierre"
+  ],
+  [
+   "ombre-trompeuse",
+   "son ombre a une forme différente, celle d'un autre Pokémon",
+   "grotte de cristaux"
+  ],
+  [
+   "oeil-trouble",
+   "une vision floue et déformée, ses yeux brillent au centre d'une distorsion",
+   "cimetière brumeux"
+  ],
+  [
+   "mirage",
+   "apparaît comme un mirage tremblant dans un désert chaud",
+   "ciel nocturne étoilé"
+  ],
+  [
+   "torpeur",
+   "une brume somnifère violette fait bâiller tout autour, petites lunes endormies",
+   "marais embrumé"
+  ],
+  [
+   "brouillard-noir",
+   "un brouillard noir épais envahit tout, seuls ses yeux bleu-vert brillent",
+   "intérieur d'un vieux théâtre"
+  ],
+  [
+   "hallucination",
+   "des formes psychédéliques roses et vertes tournoient autour de lui",
+   "toits d'une ville la nuit"
+  ],
+  [
+   "supercherie",
+   "retire un drap pour révéler une illusion, poussière d'étoiles violettes",
+   "temple abandonné"
+  ],
+  [
+   "persecution",
+   "une ombre menaçante le suit et harcèle une cible hors champ",
+   "clairière au crépuscule"
+  ],
+  [
+   "peur-panique",
+   "des silhouettes effrayantes aux yeux rouges surgissent des ombres",
+   "montagne enneigée la nuit"
+  ],
+  [
+   "diversion",
+   "lance un leurre lumineux d'un côté pendant qu'il file de l'autre",
+   "bibliothèque ancienne"
+  ],
+  [
+   "contre-feinte",
+   "déjoue une feinte, deux images de lui qui se croisent",
+   "plage au clair de lune"
+  ],
+  [
+   "rire-moqueur",
+   "rit aux éclats en se roulant par terre, échos de rires",
+   "fête foraine nocturne"
+  ],
+  [
+   "echo-trompeur",
+   "des échos de sa silhouette se répètent en vagues sonores violettes",
+   "champ de hautes herbes au crépuscule"
+  ],
+  [
+   "malice",
+   "un sourire malicieux immense, yeux plissés, aura espiègle",
+   "forêt sombre au clair de lune"
+  ],
+  [
+   "labyrinthe",
+   "au centre d'un labyrinthe d'illusions aux murs de brume violette",
+   "ruines antiques en pierre"
+  ],
+  [
+   "nuit-noire",
+   "sous une nuit noire sans lune, seuls ses yeux et sa touffe rouge sont visibles",
+   "grotte de cristaux"
+  ],
+  [
+   "illusion-ultime",
+   "déchaîne une gigantesque illusion, le monde se brise en éclats de miroir autour de lui",
+   "cimetière brumeux"
+  ]
+ ],
+ "munja": [
+  [
+   "coupe",
+   "tranche l'air d'un coup d'aile acéré, arc de lumière blanche nette",
+   "forêt sombre au clair de lune"
+  ],
+  [
+   "piqure",
+   "pique vers l'avant avec la pointe de sa coquille, petit éclat vert",
+   "ruines antiques en pierre"
+  ],
+  [
+   "vive-attaque",
+   "fonce à toute vitesse en laissant une traînée lumineuse blanche",
+   "grotte de cristaux"
+  ],
+  [
+   "taillade",
+   "lacère avec ses ailes, trois entailles vertes lumineuses dans l'air",
+   "cimetière brumeux"
+  ],
+  [
+   "rayon-signal",
+   "tire un rayon lumineux multicolore clignotant depuis sa fente dorsale",
+   "ciel nocturne étoilé"
+  ],
+  [
+   "tunnel",
+   "surgit du sol en projetant terre et rochers",
+   "marais embrumé"
+  ],
+  [
+   "coquille-vide",
+   "une coquille vide identique se détache de lui comme un leurre",
+   "intérieur d'un vieux théâtre"
+  ],
+  [
+   "durcissement",
+   "sa carapace se durcit et brille comme du métal doré poli",
+   "toits d'une ville la nuit"
+  ],
+  [
+   "ombre-nocturne",
+   "projette une silhouette d'ombre noire géante aux yeux rouges derrière lui",
+   "temple abandonné"
+  ],
+  [
+   "sort-maudit",
+   "trace dans l'air un cercle magique maudit violet avec des runes",
+   "clairière au crépuscule"
+  ],
+  [
+   "esprit-errant",
+   "un petit esprit fantôme bleu pâle s'échappe de sa fente et file vers l'avant",
+   "montagne enneigée la nuit"
+  ],
+  [
+   "feinte",
+   "fait semblant d'attaquer à gauche puis frappe à droite, image rémanente",
+   "bibliothèque ancienne"
+  ],
+  [
+   "carapace-fantome",
+   "une seconde carapace spectrale translucide bleue l'enveloppe comme une armure",
+   "plage au clair de lune"
+  ],
+  [
+   "vent-argente",
+   "souffle un vent de poussière argentée scintillante",
+   "fête foraine nocturne"
+  ],
+  [
+   "brume-spectrale",
+   "s'entoure d'une brume verte fantomatique épaisse dans un cimetière",
+   "champ de hautes herbes au crépuscule"
+  ],
+  [
+   "mue-express",
+   "une mue dorée se détache de lui en un éclair, fragments de coquille qui volent",
+   "forêt sombre au clair de lune"
+  ],
+  [
+   "griffe-spectrale",
+   "une immense griffe fantôme violette sort de son dos et lacère",
+   "ruines antiques en pierre"
+  ],
+  [
+   "regard-vide",
+   "ses yeux vides fixent le spectateur, cercles concentriques hypnotiques gris",
+   "grotte de cristaux"
+  ],
+  [
+   "poing-ombre",
+   "un poing d'ombre noire jaillit de son ombre au sol et frappe",
+   "cimetière brumeux"
+  ],
+  [
+   "hate",
+   "file si vite que plusieurs images rémanentes dorées le suivent",
+   "ciel nocturne étoilé"
+  ],
+  [
+   "ombre-furtive",
+   "se glisse dans son ombre au sol, seule l'auréole dépasse",
+   "marais embrumé"
+  ],
+  [
+   "pas-fantome",
+   "traverse un mur de pierre comme un fantôme, à moitié transparent",
+   "intérieur d'un vieux théâtre"
+  ],
+  [
+   "recolte-d-ames",
+   "attire vers lui de petites âmes lumineuses bleues comme des lucioles",
+   "toits d'une ville la nuit"
+  ],
+  [
+   "cri-maudit",
+   "pousse un cri silencieux, ondes noires et crânes fantomatiques",
+   "temple abandonné"
+  ],
+  [
+   "coquille-hantee",
+   "sa coquille est habitée par des visages fantômes qui apparaissent à la surface",
+   "clairière au crépuscule"
+  ],
+  [
+   "grimace",
+   "des visages grimaçants fantomatiques ricanent autour de lui",
+   "montagne enneigée la nuit"
+  ],
+  [
+   "charge",
+   "charge en ligne droite, poussière soulevée au sol",
+   "bibliothèque ancienne"
+  ],
+  [
+   "rugissement",
+   "ondes sonores rouges concentriques qui repoussent tout",
+   "plage au clair de lune"
+  ],
+  [
+   "resonance-spectrale",
+   "sa coquille vibre comme une cloche, anneaux d'énergie spectrale bleue",
+   "fête foraine nocturne"
+  ],
+  [
+   "morsure",
+   "une mâchoire d'ombre fantôme claque devant lui",
+   "champ de hautes herbes au crépuscule"
+  ],
+  [
+   "rituel-maudit",
+   "au centre d'un cercle de bougies noires dans un sanctuaire en ruine",
+   "forêt sombre au clair de lune"
+  ],
+  [
+   "pacte-spectral",
+   "une main fantôme translucide serre sa coquille dans un pacte lumineux",
+   "ruines antiques en pierre"
+  ],
+  [
+   "malefice",
+   "des chaînes maudites violettes s'enroulent autour d'une cible hors champ",
+   "grotte de cristaux"
+  ],
+  [
+   "possession",
+   "une aura fantôme quitte son corps pour posséder un rocher qui se met à flotter",
+   "cimetière brumeux"
+  ],
+  [
+   "carapace-vide",
+   "sa coquille est vide et lumineuse de l'intérieur, lumière dorée par la fente",
+   "ciel nocturne étoilé"
+  ],
+  [
+   "exorcisme",
+   "une lumière sacrée blanche explose et repousse des ombres maléfiques",
+   "marais embrumé"
+  ],
+  [
+   "lame-maudite",
+   "une lame d'énergie maudite rouge et noire tranche l'air",
+   "intérieur d'un vieux théâtre"
+  ],
+  [
+   "danse-macabre",
+   "des squelettes fantômes dansent en ronde autour de lui",
+   "toits d'une ville la nuit"
+  ],
+  [
+   "disparition",
+   "il s'efface en particules de lumière qui se dispersent",
+   "temple abandonné"
+  ],
+  [
+   "seconde-peau",
+   "une nouvelle coquille dorée brillante se forme par-dessus l'ancienne craquelée",
+   "clairière au crépuscule"
+  ],
+  [
+   "sursaut-d-ame",
+   "un sursaut d'énergie blanche jaillit de sa fente comme une étincelle de vie",
+   "montagne enneigée la nuit"
+  ],
+  [
+   "mue-brillante",
+   "une mue dorée scintillante se détache, pluie de paillettes d'or",
+   "bibliothèque ancienne"
+  ],
+  [
+   "echo-spectral",
+   "plusieurs échos translucides de lui-même se répètent en diagonale",
+   "plage au clair de lune"
+  ],
+  [
+   "neant-avide",
+   "un vortex noir avide s'ouvre derrière lui et aspire la lumière",
+   "fête foraine nocturne"
+  ],
+  [
+   "brise-ame",
+   "frappe un cristal d'âme bleu qui se brise en mille éclats",
+   "champ de hautes herbes au crépuscule"
+  ],
+  [
+   "bouclier-d-ames",
+   "un bouclier formé de petites âmes bleues tourbillonnantes le protège",
+   "forêt sombre au clair de lune"
+  ],
+  [
+   "nuee-d-esprits",
+   "une nuée de petits esprits blancs en forme de flammèches l'entoure",
+   "ruines antiques en pierre"
+  ],
+  [
+   "funerailles",
+   "dans un cimetière brumeux au crépuscule, pierres tombales et fleurs blanches",
+   "grotte de cristaux"
+  ],
+  [
+   "sombre-presage",
+   "un corbeau d'ombre et une lune rouge apparaissent au-dessus de lui",
+   "cimetière brumeux"
+  ],
+  [
+   "fleau",
+   "un fléau d'énergie spectrale tournoie et s'abat",
+   "ciel nocturne étoilé"
+  ],
+  [
+   "garde-spectrale",
+   "des spectres en armure fantôme montent la garde autour de lui",
+   "marais embrumé"
+  ],
+  [
+   "possede",
+   "ses yeux vides brillent d'une lueur rouge, aura possédée sombre",
+   "intérieur d'un vieux théâtre"
+  ],
+  [
+   "sceau-maudit",
+   "un sceau maudit circulaire rouge avec des symboles s'imprime au sol",
+   "toits d'une ville la nuit"
+  ],
+  [
+   "tri-spectral",
+   "trois flammes spectrales de couleurs différentes (bleue, violette, verte) tournent autour de lui",
+   "temple abandonné"
+  ],
+  [
+   "faux-fantome",
+   "un faux fantôme en drap blanc ridicule apparaît comme leurre à côté de lui",
+   "clairière au crépuscule"
+  ],
+  [
+   "miroir-spectral",
+   "son reflet fantôme apparaît dans un miroir ancien fêlé",
+   "montagne enneigée la nuit"
+  ],
+  [
+   "ombre-eternelle",
+   "une ombre immense et éternelle s'étend derrière lui sous un ciel étoilé",
+   "bibliothèque ancienne"
+  ],
+  [
+   "pacte-d-outre-tombe",
+   "une main squelettique sort d'une tombe et lui tend une flamme bleue",
+   "plage au clair de lune"
+  ],
+  [
+   "linceul-spectral",
+   "un linceul blanc fantomatique flotte et l'enveloppe",
+   "fête foraine nocturne"
+  ],
+  [
+   "rayon-spectre",
+   "un rayon d'énergie spectrale violette puissant part de sa fente",
+   "champ de hautes herbes au crépuscule"
+  ],
+  [
+   "mue-ultime",
+   "des dizaines de mues dorées volent autour de lui, explosion de lumière dorée",
+   "forêt sombre au clair de lune"
+  ],
+  [
+   "banquet-d-ames",
+   "des âmes lumineuses sont aspirées en spirale vers sa fente dorsale",
+   "ruines antiques en pierre"
+  ],
+  [
+   "exil",
+   "une porte dimensionnelle psychique rose s'ouvre et aspire une ombre",
+   "grotte de cristaux"
+  ],
+  [
+   "roi-des-maledictions",
+   "porte une couronne d'ombre, sur un trône de malédictions, aura royale sombre",
+   "cimetière brumeux"
+  ],
+  [
+   "ningale-eternel",
+   "le spectre lumineux de Ningale (insecte doré ailé) apparaît derrière lui, ailes déployées",
+   "ciel nocturne étoilé"
+  ]
+ ]
+}
