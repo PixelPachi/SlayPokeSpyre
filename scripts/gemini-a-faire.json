@@ -122,22 +122,5 @@
       "munja : carte Âme (Nuée d’Esprits)",
       "Zorua : illustration de sélection, dos de carte, icône Masque Illusion"
     ]
-  },
-  "icones_statuts": {
-    "_note": "Icônes 96×96 PNG transparentes dans src/assets/ui/statuts/<id>.png, même style que les autres (emblème cartoon brillant, contour épais, sans texte). Générer sur fond blanc uni puis détourer.",
-    "mue": "une petite coquille de mue dorée vide de Ningale, fendue dans le dos",
-    "abri": "une bulle-dôme de protection verte translucide (capacité Abri)",
-    "abri-total": "un dôme de protection doré éclatant renforcé",
-    "mur-protection": "un mur hexagonal bleu translucide",
-    "mur-lumiere": "un mur hexagonal doré lumineux",
-    "affutage": "une lame/griffe qui brille, étincelle d'affûtage",
-    "etincelle": "une petite étincelle chromatique dorée scintillante à 4 branches",
-    "attraction": "un cœur rose avec une petite flèche",
-    "clone": "une silhouette de Pokémon dédoublée en vert translucide (Clonage)",
-    "ratage": "un œil barré, flou (aveuglé)",
-    "leurre": "une poupée-leurre en tissu",
-    "tourmente": "un petit nuage noir orageux avec un visage agacé",
-    "intangible": "un fantôme translucide violet à moitié effacé",
-    "peur": "À REFAIRE (choix de l'utilisateur) : une petite ombre menaçante noire et violette aux yeux rouges brillants, emblème non-émoji"
   }
 }
