@@ -68,7 +68,7 @@ export class CombatView {
   private busy = false;
   private el: HTMLElement;
   private fx: HTMLElement;
-  private drag: { uid: number; startX: number; startY: number; mode: 'pending' | 'aim' | 'carry'; ghost?: HTMLElement; arrow?: SVGSVGElement } | null = null;
+  private drag: { uid: number; startX: number; startY: number; mode: 'pending' | 'aim' | 'carry'; ghost?: HTMLElement; arrow?: SVGSVGElement; imp?: boolean; enemyAim?: boolean } | null = null;
 
   constructor(
     private root: HTMLElement,
@@ -1147,6 +1147,11 @@ export class CombatView {
     return { x: (ev.clientX - r.left) / scale, y: (ev.clientY - r.top) / scale };
   }
 
+  /** Carte de la main sous le pointeur (autre que celle qu'on tient). */
+  private handCardAt(ev: PointerEvent, uid: number): HTMLElement | null {
+    return document.elementsFromPoint(ev.clientX, ev.clientY).map((x) => (x as HTMLElement).closest<HTMLElement>('.hand .card')).find((x) => x && Number(x.dataset.uid) !== uid) ?? null;
+  }
+
   private enemyAt(ev: PointerEvent): HTMLElement | null {
     for (const h of document.elementsFromPoint(ev.clientX, ev.clientY)) {
       const f = (h as HTMLElement).closest?.('.enemy:not(.dead)') as HTMLElement | null;
@@ -1167,10 +1172,15 @@ export class CombatView {
     }
     this.selected = uid;
     const d = this.combat.def(card);
-    if (d.target === 'ennemi') {
+    // Imposteur : la flèche de ciblage montre aussi la carte de la main visée
+    const imp = !!d.keywords?.includes('imposteur');
+    if (d.target === 'ennemi' || imp) {
       this.drag.mode = 'aim';
+      this.drag.imp = imp;
+      this.drag.enemyAim = d.target === 'ennemi';
       cardEl.classList.add('aiming');
-      this.el.querySelectorAll('.enemy:not(.dead)').forEach((e) => e.classList.add('targetable'));
+      if (d.target === 'ennemi') this.el.querySelectorAll('.enemy:not(.dead)').forEach((e) => e.classList.add('targetable'));
+      if (imp) this.el.querySelectorAll<HTMLElement>('.hand .card').forEach((e) => { if (Number(e.dataset.uid) !== uid) e.classList.add('imitable'); });
       const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
       svg.setAttribute('class', 'aim-arrow');
       svg.setAttribute('width', '1280');
@@ -1233,9 +1243,13 @@ export class CombatView {
     }
     if (d.mode === 'aim') {
       this.drawArrow(ev);
-      const over = this.enemyAt(ev);
+      const over = d.enemyAim ? this.enemyAt(ev) : null;
       const uid = over ? Number(over.dataset.who) : null;
-      d.arrow?.classList.toggle('locked', uid !== null);
+      const handCard = d.imp ? this.handCardAt(ev, d.uid) : null;
+      this.el.querySelectorAll('.hand .card.imitate-hover').forEach((x) => { if (x !== handCard) x.classList.remove('imitate-hover'); });
+      handCard?.classList.add('imitate-hover');
+      d.arrow?.classList.toggle('locked', uid !== null || !!handCard);
+      d.arrow?.classList.toggle('imitate', !!handCard);
       if (uid !== this.hoverEnemy) {
         this.hoverEnemy = uid;
         this.updateHover();
@@ -1252,14 +1266,14 @@ export class CombatView {
     }
     const uid = d.uid;
     // Imposteur (Zorua) : lâchée sur une autre carte de la main, elle en devient une copie
-    const onCard = document.elementsFromPoint(ev.clientX, ev.clientY).map((x) => (x as HTMLElement).closest<HTMLElement>('.hand .card')).find((x) => x && Number(x.dataset.uid) !== uid);
+    const onCard = this.handCardAt(ev, uid);
     if (onCard && this.combat.imitateCard(uid, Number(onCard.dataset.uid))) {
       this.cancelDrag(false);
       sfx('carte');
       this.refresh();
       return;
     }
-    const over = d.mode === 'aim' ? this.enemyAt(ev) : null;
+    const over = d.mode === 'aim' && d.enemyAim ? this.enemyAt(ev) : null;
     const y = this.stagePoint(ev).y;
     if (d.ghost) {
       // la carte jouée part de l'endroit où on l'a lâchée
@@ -1270,6 +1284,8 @@ export class CombatView {
     }
     this.cancelDrag(false);
     if (d.mode === 'aim' && over) return this.tryPlay(uid, Number(over.dataset.who));
+    // Carte Imposteur sans cible : relâchée au-dessus de la ligne de jeu, elle est jouée normalement
+    if (d.mode === 'aim' && d.imp && !d.enemyAim && y < PLAY_LINE) return this.tryPlay(uid);
     if (d.mode === 'carry' && y < PLAY_LINE) return this.tryPlay(uid);
     this.render();
   };
@@ -1279,6 +1295,7 @@ export class CombatView {
     if (!this.drag) return;
     this.drag.ghost?.remove();
     this.drag.arrow?.remove();
+    this.el.querySelectorAll('.imitable, .imitate-hover').forEach((x) => x.classList.remove('imitable', 'imitate-hover'));
     this.drag = null;
     this.selected = null;
     this.hoverEnemy = null;

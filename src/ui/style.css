@@ -608,6 +608,11 @@ img.sprite, .roster img { image-rendering: pixelated; }
 .aim-head { fill: #ffe08a; stroke: rgba(0, 0, 0, 0.55); stroke-width: 3; }
 .aim-arrow.locked .aim-line, .aim-arrow.locked .aim-head { stroke: #ff6b5b; fill: #ff6b5b; }
 .aim-arrow.locked .aim-line { fill: none; }
+/* Imposteur : la flèche devient violette sur la carte de la main visée */
+.aim-arrow.locked.imitate .aim-line, .aim-arrow.locked.imitate .aim-head { stroke: #b583ff; fill: #b583ff; }
+.aim-arrow.locked.imitate .aim-line { fill: none; }
+.hand .card.imitable { filter: drop-shadow(0 0 6px rgba(181, 131, 255, .55)); }
+.hand .card.imitate-hover { filter: drop-shadow(0 0 14px #b583ff) brightness(1.12); transform: translateY(-18px) scale(1.06) !important; }
 @keyframes aim-dash { to { stroke-dashoffset: -28; } }
 .card.ghost.will-play .card-inner { box-shadow: 0 0 0 3px #fff, 0 0 30px #7fd8ff; }
 .field.drop-zone::after {
