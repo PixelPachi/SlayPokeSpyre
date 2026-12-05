@@ -5,24 +5,6 @@
  "attaques_ennemies": [],
  "optionnel": [],
  "a_refaire": {
-  "_note": "Discussion Gemini de Munja, sans photo de référence. 640×478 → src/assets/cartes/illustrations/zorua/possessif.webp",
-  "caninos_lanterne": {
-   "_note": "640×357 → src/assets/cartes/illustrations/caninos/lanterne/<slug>.webp ; Caninos de la Lanterne = Caninos aux flammes bleu spectral, lanterne bleue, âmes / feux follets bleus",
-   "slugs": [
-    "ame-ardente",
-    "ame-maudite",
-    "ame-gardienne",
-    "rodeur-spectral",
-    "malefice-des-ames",
-    "lanterne-gardienne",
-    "flamme-fantome",
-    "cortege-des-ames",
-    "hurlement-spectral",
-    "danse-des-feux-follets",
-    "pacte-des-ames",
-    "requiem-spectral",
-    "lanterne-des-defunts"
-   ]
-  }
+  "_note": "Discussion Gemini de Munja, sans photo de référence. 640×478 → src/assets/cartes/illustrations/zorua/possessif.webp"
  }
 }
