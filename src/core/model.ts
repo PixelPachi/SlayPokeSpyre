@@ -112,6 +112,8 @@ export type Effect =
       parEnchant?: number;
       /** Dégâts en plus par carte enchantée dans ta main (Tisserand). */
       parEnchantMain?: number;
+      /** Dégâts par enchantement différent présent sur les cartes de ta main (Constellation Tissée). */
+      parEnchantDistinct?: number;
     }
   | { kind: 'protection'; amount: number }
   | { kind: 'statut'; status: StatusId; stacks: number; on: 'cible' | 'soi' | 'tous'; si?: StatusId } // si : seulement si la cible a ce statut

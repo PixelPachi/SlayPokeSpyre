@@ -124,14 +124,14 @@ export const SKIN_CARDS: CardDef[] = [
     vip('trame-du-destin', 'Trame du Destin', 'psy', 'talent', 'legendaire', 3, 'soi', [power('trame-destin', 1)], { cost: 2 }),
     // Enchantements : Permucœur, cartes enchantées en main
     vip('fil-d-argent', 'Fil d’Argent', 'psy', 'attaque', 'commune', 1, 'ennemi', [dmg(5, { parEnchant: 3 })], { effects: [dmg(7, { parEnchant: 4 })] }),
-    vip('broderie-astrale', 'Broderie Astrale', 'psy', 'technique', 'commune', 1, 'soi', [prot(4), { kind: 'permucoeur' }], { effects: [prot(7), { kind: 'permucoeur' }] }),
+    vip('broderie-astrale', 'Broderie Astrale', 'psy', 'technique', 'commune', 2, 'soi', [prot(6), { kind: 'permucoeur' }], { effects: [prot(10), { kind: 'permucoeur' }] }),
     vip('navette-stellaire', 'Navette Stellaire', 'psy', 'attaque', 'commune', 1, 'ennemi', [dmg(4, { parEnchantMain: 2 })], { effects: [dmg(6, { parEnchantMain: 3 })] }),
     vip('voile-etoile', 'Voile Étoilé', 'psy', 'technique', 'commune', 1, 'soi', [{ kind: 'protection-enchant-main', amount: 4, per: 2 }], { effects: [{ kind: 'protection-enchant-main', amount: 6, per: 3 }] }),
-    vip('metier-a-tisser', 'Métier à Tisser', 'psy', 'technique', 'peu-commune', 1, 'soi', [{ kind: 'permucoeur' }, { kind: 'permucoeur' }], { cost: 0 }),
+    vip('metier-a-tisser', 'Métier à Tisser', 'psy', 'technique', 'peu-commune', 3, 'soi', [{ kind: 'permucoeur' }, { kind: 'permucoeur' }], { cost: 2 }),
     vip('aiguille-du-destin', 'Aiguille du Destin', 'psy', 'attaque', 'peu-commune', 2, 'ennemi', [{ kind: 'degats', amount: 3, hits: 3, parEnchant: 2 }], { effects: [{ kind: 'degats', amount: 4, hits: 3, parEnchant: 2 }] }),
     vip('tapisserie-celeste', 'Tapisserie Céleste', 'psy', 'technique', 'peu-commune', 1, 'soi', [{ kind: 'pioche-enchant-main', max: 3 }], { effects: [{ kind: 'pioche-enchant-main', max: 4 }], cost: 0 }),
     vip('couture-tenebreuse', 'Couture Ténébreuse', 'tenebres', 'attaque', 'peu-commune', 1, 'ennemi', [dmg(6), st('peur', 1), { kind: 'permucoeur' }], { effects: [dmg(9), st('peur', 2), { kind: 'permucoeur' }] }),
-    vip('constellation-tissee', 'Constellation Tissée', 'psy', 'attaque', 'rare', 2, 'tous', [dmg(0, { parEnchantMain: 4 })], { effects: [dmg(0, { parEnchantMain: 5 })] }),
+    vip('constellation-tissee', 'Constellation Tissée', 'psy', 'attaque', 'rare', 2, 'tous', [dmg(0, { parEnchantDistinct: 4 })], { effects: [dmg(0, { parEnchantDistinct: 5 })] }),
     vip('soie-eternelle', 'Soie Éternelle', 'psy', 'talent', 'rare', 2, 'soi', [power('soie-eternelle', 1)], { cost: 1 }),
   ]),
   // ——— Kangourex Gardien Océanique : Eau et Protection du Bébé ———

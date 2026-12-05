@@ -746,6 +746,8 @@ export class Combat {
   /** @internal */ healEnemy(e: EnemyState, n: number): void { healEnemyFn(this, e, n); }
 
   /** Cartes enchantées dans la main (Tisserand de Soie Astrale). */
+  /** Enchantements différents présents sur les cartes de la main. */
+  distinctEnchantsInHand(): number { const s = new Set<string>(); for (const k of this.hand) { const cd = this.def(k); for (const e of cd.enchants ?? (cd.enchant ? [cd.enchant] : [])) s.add(e); } return s.size; }
   enchantedInHand(): number { return this.hand.filter((k) => { const cd = this.def(k); return (cd.enchants?.length ?? 0) > 0 || !!cd.enchant; }).length; }
   /** @internal */ addBossCards(id: string, count: number, to: 'pioche' | 'defausse' | 'main'): void { addBossCardsFn(this, id, count, to); }
 

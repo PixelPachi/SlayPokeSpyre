@@ -12,6 +12,7 @@ export const ATTACK_EFFECTS: EffectHandlers = {
     if (eff.revanche && p.hpLostEnemyTurn > 0) base *= 2;
     if (eff.parSoi) base += (p.statuses[eff.parSoi] ?? 0) * (eff.parSoiX ?? 1);
     if (eff.parEnchant) base += eff.parEnchant * (d.enchants?.length ?? (d.enchant ? 1 : 0)); // Tempête de Soie
+    if (eff.parEnchantDistinct) base += eff.parEnchantDistinct * c.distinctEnchantsInHand(); // Constellation Tissée
     if (eff.parEnchantMain) base += eff.parEnchantMain * c.enchantedInHand(); // Tisserand
     if (d.category === 'attaque') base += (p.statuses.affutage ?? 0) + (c.has('gants-blancs') && p.statuses['mur-protection'] ? 2 : 0) + ((d.pokeType === 'dragon' || d.pokeType === 'acier') ? p.powers['cristal-adamant'] ?? 0 : 0); // Charge, Gants Blancs, Cristal Adamant
     let dealt = 0;
