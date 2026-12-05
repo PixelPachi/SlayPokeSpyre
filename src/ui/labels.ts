@@ -229,7 +229,7 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
       case 'soin': parts.push(`Récupère <b>${e.amount}</b> PV.`); break;
       case 'copie': parts.push('Rejoue la dernière carte jouée.'); break;
       case 'protection-cible': parts.push('Gagne autant de Protection que la cible en a.'); break;
-      case 'copie-protection': parts.push('Gagne la Protection que l’intention de la cible annonce (rien si elle attaque).'); break;
+      case 'copie-protection': parts.push('Gagne autant de Protection que la moitié des dégâts que la cible prépare (rien si elle n’attaque pas).'); break;
       case 'soin-cible': parts.push(`La cible récupère aussi <b>${e.amount}</b> PV.`); break;
       case 'double-jeu': parts.push(e.amount > 1 ? `Tes <b>${e.amount}</b> prochaines cartes sont jouées 2 fois.` : 'Ta prochaine carte est jouée 2 fois.'); break;
       case 'fuite': parts.push('Les ennemis fuient : fin du combat <b class="down">sans récompense</b>. Pas contre un gardien.'); break;

@@ -59,16 +59,16 @@ it('Faux-Chage ne met pas K.O.', () => {
   expect(e.hp).toBe(1);
 });
 
-it('Dépit copie la Protection annoncée (rien contre une attaque)', () => {
+it('Dépit : Protection = moitié des dégâts annoncés (rien si la cible n’attaque pas)', () => {
   const { c, take } = mk(['mun-depit', 'mun-depit', ...filler]);
   const e = c.enemies[0];
   e.intent = { id: 'p', name: 'Armure', weight: 1, intent: 'defense', block: 18 } as never;
   c.play(take('mun-depit').uid, e.uid);
-  expect(c.player.block).toBe(18);
-  e.intent = { id: 'a', name: 'Charge', weight: 1, intent: 'attaque', damage: 8 } as never;
-  c.player.block = 0;
-  c.play(take('mun-depit').uid, e.uid);
   expect(c.player.block).toBe(0);
+  e.intent = { id: 'a', name: 'Charge', weight: 1, intent: 'attaque', damage: 8, hits: 2 } as never;
+  const per = c.previewIntentDamage(e)!;
+  c.play(take('mun-depit').uid, e.uid);
+  expect(c.player.block).toBe(Math.floor(per * 2 / 2));
 });
 
 it('Ceinture Force : sauve à 1 PV puis disparaît', () => {
