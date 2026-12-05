@@ -223,6 +223,7 @@ export const ENCHANTS: Record<string, { name: string; text: string; rarity?: Enc
     name: 'Étreignant', rarity: 'legendaire', text: 'applique 1 Ligoté', ok: (d) => d.target === 'ennemi',
     apply: (d) => ({ ...d, effects: [...d.effects, { kind: 'statut', status: 'ligote', stacks: 1, on: 'cible' }] }),
   },
+  mue: { name: 'Exuvial', rarity: 'legendaire', text: 'gagne 1 Mue', ok: (d) => d.category !== 'talent', apply: (d) => ({ ...d, effects: [...d.effects, { kind: 'statut', status: 'mue', stacks: 1, on: 'soi' }] }) },
   gratuit: { name: 'Divin', rarity: 'legendaire', text: 'coûte 0 PA', ok: (d) => d.cost > 1, apply: (d) => ({ ...d, cost: 0 }) },
   titan: {
     name: 'Titanesque', rarity: 'legendaire', text: '+8 dégâts et +8 Protection', ok: (d) => d.effects.some((e) => e.kind === 'degats'),
