@@ -629,6 +629,12 @@ export class Combat {
     optional?: boolean;
     /** Imposteur (Zorua) : la carte qui va imiter celle qu'on choisit. */
     imposteur?: number;
+    /** Carte Imposteur qui a aussi son propre effet : « Jouer normalement » la joue à la place. */
+    playNormal?: { uid: number; target?: number };
+    /** Défausser la carte choisie (Pas Furtif), en copier une de la défausse (Souvenir Volé), l'échanger avec la pioche (Échange Standard). */
+    discard?: boolean;
+    copyToHand?: boolean;
+    swapDraw?: boolean;
   } | null = null;
   /** Termine un choix facultatif. */
   finishPick(): void { finishPickFn(this); }
@@ -651,6 +657,17 @@ export class Combat {
   imitatedTurn = 0;
   roleRestore: import('../types').PokeType[] | null = null;
   mirrorTurn = false;
+  /** Zorua : cartes copies (créées par Imposteur), tour de Kaléidoscope, Plagiat en attente, réductions du tour,
+   *  Doublure de Scène, carte jouée normalement malgré Imposteur, forme gardée pour l'acte (Changement de Costume). @internal */
+  copyUids = new Set<number>();
+  kaleidoTurn = -1;
+  plagiat = 0;
+  turnDiscount = new Map<number, number>();
+  doubleFleeting = false;
+  bypassImposteur = -1;
+  costume: { enemyId: string; dex: number; types: import('../types').PokeType[] } | null = null;
+  /** Carte copie : créée par Imposteur, capacité imitée, ou toute la main sous Kaléidoscope. */
+  isCopy(k: Card): boolean { return this.copyUids.has(k.uid) || this.fleeting.has(k.uid) || this.kaleidoTurn === this.turn; }
   /** Zorua : prend la forme d'un ennemi. */
   disguiseAs(uid: number): boolean { return disguiseAsFn(this, uid); }
   /** @internal */
@@ -721,7 +738,11 @@ export class Combat {
   /** @internal */ summon(id: string, max: number): void { summonFn(this, id, max); }
 
   /** Fin du tour : Confusion, Paralysie, Peur, Attraction. @internal */
-  tickDurations(f: Fighter): void { tickDurationsFn(f); }
+  tickDurations(f: Fighter): void {
+    const keep = this.player.powers.labyrinthe && f !== this.player ? f.statuses.tourmente : undefined; // Labyrinthe (Zorua)
+    tickDurationsFn(f);
+    if (keep) f.statuses.tourmente = keep;
+  }
 
   /** @internal */ checkEnd(): void {
     if (this.phase === 'victoire' || this.phase === 'defaite') return;

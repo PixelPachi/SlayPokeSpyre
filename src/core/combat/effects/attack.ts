@@ -4,7 +4,7 @@ import { baseName, hasAnyStatus } from '../utils';
 
 export const ATTACK_EFFECTS: EffectHandlers = {
   degats: (c, eff, d, target, p) => {
-    const hits = eff.parPosipi ? (c.duo?.posipiTurn ?? 0) : eff.hitsMax ? c.rng.int(eff.hits ?? 1, eff.hitsMax) : (eff.hits ?? 1);
+    const hits = eff.parPosipi ? (c.duo?.posipiTurn ?? 0) : eff.hitsSiDeguise && c.disguise ? eff.hitsSiDeguise : eff.hitsMax ? c.rng.int(eff.hits ?? 1, eff.hitsMax) : (eff.hits ?? 1);
     let base = eff.amount + (eff.parProtection ? p.block + (p.statuses.clone ?? 0) : 0) + (eff.cumul ? c.cumul[baseName(d.name)] ?? 0 : 0) + (eff.parCopie ? eff.parCopie * c.copiesOf(d) : 0) + (eff.parEpuisee ? eff.parEpuisee * c.exhaustCount() : 0) + (eff.parMalediction ? eff.parMalediction * c.curseCount() : 0);
     if (eff.seuilEpuisee && c.exhaustCount() >= eff.seuilEpuisee.min) base = eff.seuilEpuisee.amount;
     if (eff.champ && c.terrain?.id === eff.champ) base *= 2;
@@ -31,8 +31,13 @@ export const ATTACK_EFFECTS: EffectHandlers = {
         // Tricherie (Zorua) : l'Attaque de la cible remplace la tienne
         const cheat = eff.attaqueCible ? (t.statuses.attaque ?? 0) * (eff.attaqueCibleX ?? 1) - (p.statuses.attaque ?? 0) : 0;
         if (eff.siIntentAttaque && t.intent.damage !== undefined) b += eff.siIntentAttaque - eff.amount; // Coup Bas
+        if (eff.siCopieEnMain && c.hand.some((k) => c.isCopy(k))) b += eff.siCopieEnMain - eff.amount; // Double Jeu
+        if (eff.bonusSiStatut && hasAnyStatus(t)) b += eff.bonusSiStatut; // Lame Nocturne
+        if (eff.parAttaqueCible) b += Math.max(0, t.statuses.attaque ?? 0) * eff.parAttaqueCible; // Riposte Sournoise
         let hitDmg = b + bonus + cheat;
         if (eff.doubleSiStatut && (t.statuses[eff.doubleSiStatut] ?? 0) > 0) hitDmg *= 2; // Poursuite
+        if (eff.doubleSiFrappe && t.attackedTurn !== undefined && t.attackedTurn >= c.turn - 1) hitDmg *= 2; // Représailles
+        if (eff.multParStatut) hitDmg *= 1 + (t.statuses[eff.multParStatut] ?? 0); // Supercherie
         dealt += c.strike(t, hitDmg, d);
         c.nonLethal = false;
         if (d.target === 'aleatoire') c.lastRandomHit = t;

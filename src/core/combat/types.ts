@@ -43,6 +43,8 @@ export interface EnemyState extends Fighter {
   uid: number;
   /** Zorua sauvage déguisé : se révèle au premier coup reçu. */
   zorua?: boolean;
+  /** Dernier tour où cet ennemi t'a attaqué (Représailles). */
+  attackedTurn?: number;
   defId: string;
   intent: EnemyMove;
   /** Miroir Originel : actions jouées en plus de `intent` dans le même tour. */

@@ -31,6 +31,7 @@ export function relicFlat(c: Combat, d: CardDef): number {
     if (c.has('energie-booster') && !c.firstAttackDone) b += 8; // Énergie Booster : première attaque du combat
     if (c.has('bonbon-rage') && c.player.hp * 2 <= c.player.maxHp) b += 3; // Bonbon Rage
     if (c.has('photo-dechiree')) b += 3; // Photo Déchirée (Munja)
+    if (c.player.powers.typage && c.disguise && d.pokeType === c.player.types[0]) b += 3 * c.player.powers.typage; // Typage (Zorua)
     if (c.player.powers['roi-maudit']) b += 3 * c.player.powers['roi-maudit'] * c.hand.filter((k) => CURSES.includes(k.defId)).length; // Roi des Malédictions
     if (c.has('chaine-pouvoir') && c.attacksTotal % 6 === 5) b += 12; // Chaîne Pouvoir : 6e attaque
   }
@@ -122,7 +123,12 @@ export function previewCardDamage(c: Combat, card: Card, targetUid?: number): nu
   if (hit?.parStatut && target) base += (target.statuses[hit.parStatut] ?? 0) * (hit.parStatutX ?? 1);
   if (hit?.attaqueCible && target) base += (target.statuses.attaque ?? 0) * (hit.attaqueCibleX ?? 1) - (c.player.statuses.attaque ?? 0); // Tricherie
   if (hit?.siIntentAttaque && target && target.intent.damage !== undefined) base += hit.siIntentAttaque - hit.amount; // Coup Bas
+  if (hit?.siCopieEnMain && c.hand.some((k) => c.isCopy(k))) base += hit.siCopieEnMain - hit.amount; // Double Jeu
+  if (hit?.bonusSiStatut && target && hasAnyStatus(target)) base += hit.bonusSiStatut; // Lame Nocturne
+  if (hit?.parAttaqueCible && target) base += Math.max(0, target.statuses.attaque ?? 0) * hit.parAttaqueCible;
   if (hit?.doubleSiStatut && target && (target.statuses[hit.doubleSiStatut] ?? 0) > 0) base *= 2; // Poursuite
+  if (hit?.doubleSiFrappe && target && target.attackedTurn !== undefined && target.attackedTurn >= c.turn - 1) base *= 2; // Représailles
+  if (hit?.multParStatut && target) base *= 1 + (target.statuses[hit.multParStatut] ?? 0); // Supercherie
   if (hit) base += c.babyBonus(hit);
   if (!target) {
     // Sans cible : bonus de type et statuts du joueur seulement

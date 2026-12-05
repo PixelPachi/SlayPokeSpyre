@@ -95,14 +95,55 @@ export const CARDS_FLOW_EFFECTS: EffectHandlers = {
     c.events.push({ type: 'player-move', name: `Copie : ${cardDef(l.defId).name}` });
   },
   'pioche-si-imite': (c, eff) => { if (c.imitatedTurn > 0) c.draw(eff.count); },
-  metamorphe: (c, _eff, _d, target) => {
-    if (c.disguise) { c.giveDisguiseCard(); c.giveDisguiseCard(); return; }
+  'defausse-choix': (c, eff, d) => {
+    if (c.hand.length) c.pendingPick = { from: 'main', count: eff.count, discard: true, title: `${d.name} : quelle carte défausser ?` };
+  },
+  'cherche-imposteur': (c) => {
+    const i = c.drawPile.findIndex((k) => c.def(k).keywords?.includes('imposteur'));
+    if (i < 0) { c.events.push({ type: 'player-move', name: 'Aucune carte Imposteur dans ta pioche' }); return; }
+    const [k] = c.drawPile.splice(i, 1);
+    if (c.hand.length < MAX_HAND) c.hand.push(k); else c.discardPile.push(k);
+    c.events.push({ type: 'player-move', name: `${c.def(k).name} en main` });
+  },
+  'ajoute-main': (c, eff) => {
+    for (let i = 0; i < eff.count; i++) {
+      const k = { uid: c.nextTempUid++, defId: eff.id, upgraded: false };
+      if (c.hand.length < MAX_HAND) c.hand.push(k); else c.discardPile.push(k);
+    }
+  },
+  kaleidoscope: (c) => { c.kaleidoTurn = c.turn; c.events.push({ type: 'player-move', name: 'Kaléidoscope : toute ta main compte comme des copies' }); },
+  plagiat: (c) => { c.plagiat++; },
+  'souvenir-vole': (c, _eff, d) => {
+    if (c.discardPile.length) c.pendingPick = { from: 'defausse', count: 1, copyToHand: true, title: `${d.name} : quelle carte copier ?` };
+  },
+  'echange-pioche': (c, _eff, d) => {
+    if (c.hand.length && c.drawPile.length) c.pendingPick = { from: 'main', count: 1, swapDraw: true, title: `${d.name} : quelle carte échanger ?` };
+  },
+  'masque-use': (c) => { for (const k of c.hand) if (c.fleeting.has(k.uid)) c.turnDiscount.set(k.uid, 99); },
+  'grand-final': (c) => {
+    for (const k of c.hand.filter((x) => c.fleeting.has(x.uid))) {
+      if (c.phase !== 'joueur') return;
+      c.hand.splice(c.hand.indexOf(k), 1);
+      c.fleeting.delete(k.uid);
+      const x = c.def(k);
+      c.events.push({ type: 'player-move', name: `Grand Final : ${x.name}` });
+      for (const e of x.effects) { if (c.phase !== 'joueur') return; const alive = c.aliveEnemies(); c.resolve(e, x, alive.length ? c.rng.pick(alive) : undefined); }
+    }
+    c.checkEnd();
+  },
+  'doublure-scene': (c) => { c.doubleFleeting = true; },
+  'second-visage': (c, eff, _d, target) => {
+    if (!target || target.hp <= 0 || !c.disguiseAs(target.uid)) return;
+    if (eff.act) c.costume = { enemyId: target.defId, dex: target.dex, types: [...target.types] }; // Changement de Costume : jusqu'à l'acte suivant
+  },
+  metamorphe: (c, eff, _d, target) => {
+    if (c.disguise) { for (let i = 0; i < (eff.count ?? 2); i++) c.giveDisguiseCard(); return; }
     if (!target || target.hp <= 0 || c.hand.length >= MAX_HAND) return;
     const def = ENEMY_DEFS[target.defId];
     const moves = def.moves.filter((m) => !m.mirrorOf && copyDef(copyId(def.id, m.id), false));
     if (!moves.length) return;
     const m = c.rng.pick(moves);
-    const k = { uid: c.nextTempUid++, defId: copyId(def.id, m.id), upgraded: false };
+    const k = { uid: c.nextTempUid++, defId: copyId(def.id, m.id), upgraded: !!c.player.powers['role-principal'] };
     c.fleeting.add(k.uid);
     c.hand.push(k);
     c.events.push({ type: 'player-move', name: `Métamorphe : ${m.name}` });

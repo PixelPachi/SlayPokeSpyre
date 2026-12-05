@@ -57,6 +57,11 @@ export function addStatus(c: Combat, f: Fighter, who: Who, status: StatusId, sta
   else f.statuses[x.status] = v;
   STATUS_DEFS[x.status]?.afterStack?.(x, v);
   for (const rule of AFTER_APPLY) rule(x, v);
+  // Zorua : Escroquerie (un ennemi gagne de l'Attaque → toi aussi), Malice (chaque Tourmente posée → +1 Attaque)
+  if (who !== 'player' && f !== c.player) {
+    if (x.status === 'attaque' && x.stacks > 0 && c.player.powers.escroquerie) addStatus(c, c.player, 'player', 'attaque', x.stacks * c.player.powers.escroquerie);
+    if (x.status === 'tourmente' && x.stacks > 0 && c.player.powers.malice && c.phase === 'joueur') addStatus(c, c.player, 'player', 'attaque', c.player.powers.malice);
+  }
 }
 
 /** Début du tour du porteur : Poison, Brûlure, Vampigraine (dans cet ordre), puis Ligoté. */

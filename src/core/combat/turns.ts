@@ -132,6 +132,10 @@ export function startPlayerTurn(self: Combat): void {
   if (self.disguise) self.giveDisguiseCard(); // Zorua déguisé : une capacité du Pokémon imité
   self.imitatedTurn = 0;
   self.mirrorTurn = false;
+  self.turnDiscount.clear();
+  self.doubleFleeting = false;
+  if (pw.carnaval) for (let i = 0; i < pw.carnaval; i++) if (self.hand.length < MAX_HAND) { const k = { uid: self.nextTempUid++, defId: 'zor-imitation', upgraded: false }; self.hand.push(k); } // Carnaval
+  if (pw['echo-trompeur']) for (let i = 0; i < pw['echo-trompeur']; i++) { const alive = self.aliveEnemies(); if (alive.length) { const e = self.rng.pick(alive); self.addStatus(e, e.uid, 'tourmente', 1); } } // Écho Trompeur
   if (pw['mille-visages']) milleVisages(self); // Zorua
   // Roi des Malédictions : une malédiction arrive en main ; Linceul Spectral : une Mue par malédiction en main
   if (pw['roi-maudit']) self.resolve({ kind: 'ajoute-malediction', count: 1, to: 'main' }, cardDef('mun-griffe'), undefined);

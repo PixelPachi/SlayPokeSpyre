@@ -1,7 +1,7 @@
 // Cartes : coût, jouabilité, jouer une carte, pioche, choix, baies, PA.
 import type { Combat } from './engine';
 import type { CardDef, Card, DuoSide, Effect } from '../model';
-import { cardDef, scaleX, CARD_DEFS, CURSES } from '../../data/cards';
+import { cardDef, scaleX, CARD_DEFS, CURSES, enchantId } from '../../data/cards';
 import { ENEMY_DEFS } from '../../data/enemies';
 import { copyDef, copyId } from '../../data/copies';
 import { technicien, baseName, hasAnyStatus } from './utils';
@@ -22,6 +22,8 @@ export function copiesOf(self: Combat, d: CardDef): number {
 
 export function def(c: Combat, card: Card): CardDef {
   const d = cardDef(card.defId, card.upgraded);
+  // Zorua : ses attaques Ténèbres prennent le type de son déguisement
+  if (c.player.character === 'zorua' && d.category === 'attaque' && d.pokeType === 'tenebres' && c.player.types[0] && c.player.types[0] !== 'tenebres') return { ...d, pokeType: c.player.types[0] };
   // Pierre Dure : les attaques Normal deviennent Roche
   if (d.category === 'attaque' && d.pokeType === 'normal' && c.has('pierre-dure')) return { ...d, pokeType: 'roche' };
   // Peau Féerique : les attaques Normal deviennent Fée
@@ -50,10 +52,11 @@ export function needsTarget(c: Combat, card: Card): boolean {
 export function costOf(c: Combat, card: Card): number {
   if (c.player.freeTurn) return 0;
   const d = c.def(card);
+  if (c.freeUids.has(card.uid)) return 0;
   // Coût X : tous les PA restants
   if (d.xCost) return c.player.energy;
-  if (c.freeUids.has(card.uid)) return 0;
-  let cost = d.cost;
+  if (d.freeIfEnemyStatus && c.aliveEnemies().some((e) => (e.statuses[d.freeIfEnemyStatus!] ?? 0) > 0)) return 0; // Illusion Ultime
+  let cost = Math.max(0, d.cost - (c.turnDiscount.get(card.uid) ?? 0)); // Contrefaçon
   // Zorua : capacités imitées (Herbe Miroir : la première de chaque tour est gratuite ; Fausse Identité : moins chères)
   if (c.fleeting.has(card.uid)) {
     if (c.has('herbe-miroir') && !c.mirrorTurn) return 0;
@@ -86,7 +89,7 @@ export function canPlay(c: Combat, card: Card): boolean {
   if (d.requires?.mur && !c.player.statuses['mur-protection'] && !c.player.statuses['mur-lumiere']) return false;
   if (d.requires?.aura && c.player.aura < d.requires.aura) return false;
   if (d.requires?.mue && !(c.player.statuses.mue ?? 0)) return false;
-  if (d.keywords?.includes('imposteur') && !c.hand.some((k) => k.uid !== card.uid && imitable(c, k))) return false;
+  if (d.keywords?.includes('imposteur') && !d.effects.length && !c.hand.some((k) => k.uid !== card.uid && imitable(c, k))) return false;
   if (d.requires?.notBoss && c.boss) return false;
   // Endormi : seules les cartes qui le permettent (Ronflement, Blabla Dodo) sont jouables
   const asleep = (c.player.statuses.sommeil ?? 0) > 0;
@@ -119,10 +122,13 @@ export function playCard(self: Combat, cardUid: number, targetUid?: number): boo
   const d = self.def(card);
 
   // Imposteur (Zorua) : gratuit, la carte reste en main et devient celle qu'on choisit
-  if (d.keywords?.includes('imposteur')) {
-    self.pendingPick = { from: 'main', count: 1, imposteur: card.uid, optional: true, title: `${d.name} : quelle carte imiter jusqu’à la fin du combat ?` };
+  // (une carte qui a aussi son propre effet peut être jouée normalement)
+  if (d.keywords?.includes('imposteur') && self.bypassImposteur !== card.uid && self.hand.some((k) => k.uid !== card.uid && imitable(self, k))) {
+    self.pendingPick = { from: 'main', count: 1, imposteur: card.uid, optional: true, title: `${d.name} : quelle carte imiter jusqu’à la fin du combat ?`,
+      playNormal: d.effects.length ? { uid: card.uid, target: targetUid } : undefined };
     return true;
   }
+  self.bypassImposteur = -1;
 
   let target: EnemyState | undefined;
   if (d.target === 'ennemi') {
@@ -287,6 +293,12 @@ export function playCard(self: Combat, cardUid: number, targetUid?: number): boo
     if (alive.length) { const e = self.rng.pick(alive); self.events.push({ type: 'player-move', name: 'Possession !' }); self.dealDamage(e, e.uid, self.player.powers.possession!, 'normal'); }
   }
   const fleeting = self.fleeting.has(card.uid);
+  if (fleeting && self.player.powers['brume-illusoire']) self.gainBlock(self.player, 'player', 3 * self.player.powers['brume-illusoire']); // Brume Illusoire
+  if (fleeting && self.doubleFleeting && self.phase === 'joueur') { // Doublure de Scène : rejouée une fois
+    self.doubleFleeting = false;
+    self.events.push({ type: 'player-move', name: `Doublure de Scène : ${d.name} encore !` });
+    for (const eff of d.effects) { if (self.phase !== 'joueur') break; const t = target && target.hp > 0 ? target : self.aliveEnemies()[0]; self.resolve(eff, d, t); }
+  }
   if (fleeting && self.has('herbe-miroir') && !self.mirrorTurn) { self.mirrorTurn = true; self.relicFired('herbe-miroir'); }
   if (fleeting && !self.player.powers.comedien) self.fleeting.delete(card.uid); // capacité imitée : elle disparaît une fois jouée
   else if (d.category === 'talent' || d.keywords?.includes('epuisee') || possessed) self.exhaustCard(card);
@@ -508,6 +520,7 @@ export function pickPool(c: Combat): Card[] {
   const p = c.pendingPick;
   if (!p) return [];
   if (p.imposteur !== undefined) return c.hand.filter((k) => k.uid !== p.imposteur && imitable(c, k));
+  if (p.copyToHand) return c.discardPile;
   return p.from === 'main' ? c.hand : p.from === 'defausse' ? c.discardPile : c.exhaustPile.filter((k) => retrievable(c, k));
 }
 
@@ -516,6 +529,33 @@ export function pickCard(c: Combat, uid: number): void {
   const p = c.pendingPick;
   if (!p) return;
   if (p.imposteur !== undefined) return imitate(c, p.imposteur, uid);
+  if (p.copyToHand) { // Souvenir Volé : une copie de la carte choisie dans la défausse
+    const k = c.discardPile.find((x) => x.uid === uid);
+    if (!k) return;
+    const copy = { uid: c.nextTempUid++, defId: k.defId, upgraded: k.upgraded };
+    if (c.hand.length < MAX_HAND) c.hand.push(copy); else c.discardPile.push(copy);
+    c.copyUids.add(copy.uid);
+    c.events.push({ type: 'player-move', name: `Souvenir Volé : ${c.def(k).name}` });
+    return finishPick(c);
+  }
+  if (p.discard || p.swapDraw) {
+    const i = c.hand.findIndex((x) => x.uid === uid);
+    if (i < 0) return;
+    const [k] = c.hand.splice(i, 1);
+    if (p.discard) { c.discardPile.push(k); c.events.push({ type: 'player-move', name: `${c.def(k).name} est défaussée` }); }
+    else { // Échange Standard
+      c.drawPile.splice(c.rng.int(0, c.drawPile.length), 0, k);
+      const j = c.drawPile.length > 1 ? c.rng.int(0, c.drawPile.length - 1) : 0;
+      let pickIdx = j;
+      if (c.drawPile[pickIdx]?.uid === k.uid) pickIdx = (pickIdx + 1) % c.drawPile.length;
+      const [n] = c.drawPile.splice(pickIdx, 1);
+      if (n && n.uid !== k.uid) { c.hand.push(n); c.turnDiscount.set(n.uid, 99); c.events.push({ type: 'player-move', name: `Échange : ${c.def(n).name} (gratuite ce tour)` }); }
+      else if (n) c.hand.push(n);
+    }
+    p.count--;
+    if (p.count <= 0 || !c.hand.length) finishPick(c);
+    return;
+  }
   if (p.from === 'epuisement') {
     const i = c.exhaustPile.findIndex((k) => k.uid === uid && retrievable(c, k));
     if (i < 0) return;
@@ -550,6 +590,7 @@ export function finishPick(c: Combat): void {
   if (!p) return;
   c.pendingPick = null;
   if (p.draw && c.phase === 'joueur') c.draw(p.draw);
+  if (p.playNormal && c.phase === 'joueur') { c.bypassImposteur = p.playNormal.uid; c.play(p.playNormal.uid, p.playNormal.target); c.bypassImposteur = -1; }
 }
 
 /** Malédiction (Vœu Brisé, Cauchemar, Poisse…). */
@@ -577,8 +618,16 @@ export function imitate(c: Combat, srcUid: number, targetUid: number): void {
   const sd = c.def(src);
   c.pendingPick = null;
   const copy = { uid: c.nextTempUid++, defId: model.defId, upgraded: model.upgraded || !!sd.imposteur?.upgraded };
+  // Maître de l'Illusion : la copie gagne l'enchantement Écho pour le combat
+  if (c.player.powers['maitre-illusion'] && !copy.defId.startsWith('ench:')) copy.defId = enchantId('echo', copy.defId);
   c.hand[i] = copy;
+  c.copyUids.add(copy.uid);
   c.lastImitated = { defId: copy.defId, upgraded: copy.upgraded };
+  if (sd.imposteur?.block && c.phase === 'joueur') c.gainBlock(c.player, 'player', sd.imposteur.block + (c.player.statuses.defense ?? 0)); // Reflet Trompeur
+  if (sd.imposteur?.discount) c.turnDiscount.set(copy.uid, sd.imposteur.discount); // Contrefaçon
+  if (c.plagiat > 0) { c.plagiat--; c.discardPile.push({ uid: c.nextTempUid++, defId: copy.defId, upgraded: copy.upgraded }); } // Plagiat
+  if (c.player.powers.faussaire) c.gainBlock(c.player, 'player', 3 * c.player.powers.faussaire); // Faussaire
+  if (c.player.powers['grand-imposteur']) c.draw(c.player.powers['grand-imposteur']); // Grand Imposteur
   c.imitatedTurn++;
   c.events.push({ type: 'player-move', name: `${sd.name} devient ${c.def(copy).name} !` });
   // Multi-Masques : d'autres copies vont dans la pioche
@@ -616,7 +665,7 @@ export function giveDisguiseCard(c: Combat): void {
   if (c.hand.length >= MAX_HAND) return;
   // Déguisement en PNJ (Grodoudou, Pijako) : une de ses cartes
   if (c.disguiseCards?.length) {
-    const card = { uid: c.nextTempUid++, defId: c.rng.pick(c.disguiseCards), upgraded: false };
+    const card = { uid: c.nextTempUid++, defId: c.rng.pick(c.disguiseCards), upgraded: !!c.player.powers['role-principal'] };
     c.fleeting.add(card.uid);
     c.hand.push(card);
     c.events.push({ type: 'player-move', name: `Imposteur : ${cardDef(card.defId).name}` });
@@ -627,7 +676,7 @@ export function giveDisguiseCard(c: Combat): void {
   const moves = def.moves.filter((m) => !m.mirrorOf && copyDef(copyId(def.id, m.id), false));
   if (!moves.length) return;
   const m = c.rng.pick(moves);
-  const card = { uid: c.nextTempUid++, defId: copyId(def.id, m.id), upgraded: false };
+  const card = { uid: c.nextTempUid++, defId: copyId(def.id, m.id), upgraded: !!c.player.powers['role-principal'] };
   c.fleeting.add(card.uid);
   c.hand.push(card);
   c.events.push({ type: 'player-move', name: `Imposteur : ${m.name}` });

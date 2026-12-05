@@ -30,6 +30,7 @@ export type StatusId =
   | 'attraction' // sous le charme : 1 chance sur 3 de rater son action
   | 'clone' // Clonage : Protection persistante, ne disparaît que si elle est cassée
   | 'elan' // Caninos : +1 dégât par point à toutes ses attaques, divisé par deux à la fin du tour
+  | 'ratage' // Zorua (Nuit Noire) : la prochaine attaque de l'ennemi échoue
   | 'leurre' // Zorua (Leurre) : la prochaine attaque de l'ennemi frappe un autre ennemi (ou lui-même)
   | 'tourmente' // Zorua (Tourmente) : l'ennemi inflige 25 % de dégâts en moins (1 tour par cumul)
   | 'abri-total' // Munja (Abri) : les attaques ennemies sont annulées jusqu'à son prochain tour
@@ -57,7 +58,8 @@ export type PowerId =
   | 'eclosion-fantome' // Munja : une Mue au début de chaque tour
   | 'voile-nocturne' | 'danse-lames' | 'larcin' | 'jet-de-sable' | 'malediction' | 'esprit-frappeur' // Munja
   | 'pacte-spectral' | 'miroir-spectral' | 'malefice' | 'possession' | 'carapace-vide' | 'ombre-eternelle' | 'linceul' | 'roi-maudit' | 'ningale-eternel'
-  | 'illusion-parfaite' | 'mille-visages' | 'fausse-identite' | 'comedien' | 'cauchemar-illusoire' // Zorua // Munja : malédictions et Mue
+  | 'illusion-parfaite' | 'mille-visages' | 'fausse-identite' | 'comedien' | 'cauchemar-illusoire' // Zorua
+  | 'maitre-illusion' | 'faussaire' | 'carnaval' | 'grand-imposteur' | 'escroquerie' | 'typage' | 'brume-illusoire' | 'role-principal' | 'echo-trompeur' | 'malice' | 'labyrinthe' // Zorua // Munja : malédictions et Mue
   | 'cristal-adamant' | 'coeur-du-temps' // skins Primordial
   | 'souvenir' | 'telekinesie'; // Mew
 
@@ -67,7 +69,13 @@ export type Effect =
       parEpuisee?: number; // Munja : + X dégâts par carte épuisée
       attaqueCible?: boolean; // Tricherie : l'Attaque de la cible remplace la tienne
       attaqueCibleX?: number; // Tricherie Totale : … multipliée
-      doubleSiStatut?: StatusId; // Poursuite : dégâts doublés si la cible a ce statut
+      doubleSiStatut?: StatusId;
+      bonusSiStatut?: number; // Lame Nocturne : + X si la cible a un statut
+      siCopieEnMain?: number; // Double Jeu : dégâts remplacés si tu as une carte copie en main
+      parAttaqueCible?: number; // + X par point d'Attaque de la cible
+      doubleSiFrappe?: boolean; // Représailles : doublés si la cible t'a attaqué au tour précédent
+      multParStatut?: StatusId; // Supercherie : × (1 + cumuls de ce statut sur la cible)
+      hitsSiDeguise?: number; // Danse Trompeuse : nombre de coups si Zorua est déguisé // Poursuite : dégâts doublés si la cible a ce statut
       siIntentAttaque?: number; // Coup Bas : dégâts remplacés si la cible prépare une attaque
       parMalediction?: number; // Munja : + X dégâts par malédiction dans ton deck (main, pioche, défausse)
       siAffaibli?: boolean; // Mauvais Rêve : ne frappe qu'une cible avec un statut ou une baisse de stat
@@ -184,8 +192,27 @@ export type Effect =
   | { kind: 'vol-bonus' } // Larcin Sournois : vole les bonus d'Attaque et de Défense de la cible
   | { kind: 'retour-baton' } // inflige les dégâts de l'attaque prévue par la cible
   | { kind: 'permutation' } // échange tes statuts et bonus avec ceux de la cible
-  | { kind: 'metamorphe' } // capacités imitées en plus
-  | { kind: 'role' } // prend le type de la cible jusqu'à la fin du tour
+  | { kind: 'metamorphe'; count?: number } // capacités imitées en plus
+  | { kind: 'role' }
+  | { kind: 'prot-deguise'; amount: number; bonus: number } // Protection, plus si Zorua est déguisé
+  | { kind: 'defausse-choix'; count: number } // choisis des cartes de ta main à défausser
+  | { kind: 'cherche-imposteur' } // pioche une carte Imposteur
+  | { kind: 'ajoute-main'; id: string; count: number } // ajoute des cartes en main
+  | { kind: 'kaleidoscope' } // toutes les cartes de ta main comptent comme des copies ce tour
+  | { kind: 'plagiat' } // la prochaine transformation met aussi une copie dans la défausse
+  | { kind: 'prot-par-imposteur'; per: number } // Protection par carte Imposteur en main
+  | { kind: 'souvenir-vole' } // une copie d'une carte de ta défausse en main
+  | { kind: 'echange-pioche' } // une carte de ta main contre une carte de la pioche, gratuite ce tour
+  | { kind: 'vol-attaque'; amount: number } // vole de l'Attaque à la cible
+  | { kind: 'retournement' } // les bonus d'Attaque et de Défense de la cible deviennent des malus
+  | { kind: 'second-visage'; act?: boolean } // Zorua prend la forme de la cible (combat, ou acte avec act)
+  | { kind: 'masque-use' } // les capacités imitées en main sont gratuites ce tour
+  | { kind: 'grand-final' } // joue gratuitement les capacités imitées en main
+  | { kind: 'doublure-scene' } // la prochaine capacité imitée jouée ce tour est jouée deux fois
+  | { kind: 'prot-si-statut'; status: StatusId; amount: number } // Protection si la cible a ce statut
+  | { kind: 'statut-si-attaque'; status: StatusId; stacks: number } // statut si la cible prépare une attaque
+  | { kind: 'relance-intention' } // la cible change d'intention
+  | { kind: 'nuit-noire' } // les ennemis sous Tourmente ratent leur prochaine attaque // prend le type de la cible jusqu'à la fin du tour
   | { kind: 'perte-pv-pct'; pct: number } // perd X % de ses PV max (Garde Mystik : rien pour Munja)
   | { kind: 'recupere-epuisee'; count: number } // des cartes épuisées au hasard reviennent en main
   | { kind: 'mue-differee'; amount: number } // Ténacité : Mue au prochain tour s'il n'y a plus de carte Mue en pioche ni en défausse
@@ -261,8 +288,10 @@ export interface CardDef {
   /** Carte spéciale : jamais proposée en récompense ni en boutique (condition d'obtention unique, à venir). */
   special?: boolean;
   /** Version améliorée (Centre Pokémon). */
+  /** Coûte 0 si un ennemi a ce statut (Illusion Ultime). */
+  freeIfEnemyStatus?: StatusId;
   /** Imposteur (Zorua) : la copie est améliorée, et/ou d'autres copies vont dans la pioche. */
-  imposteur?: { upgraded?: boolean; extraToDraw?: number };
+  imposteur?: { upgraded?: boolean; extraToDraw?: number; block?: number; discount?: number };
   /** Effets déclenchés quand cette carte est épuisée (Munja). */
   onExhaust?: Effect[];
   upgrade: Partial<Pick<CardDef, 'cost' | 'effects' | 'keywords'>>;

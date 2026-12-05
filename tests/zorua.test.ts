@@ -178,3 +178,59 @@ describe('Zorua : nouvelles cartes', () => {
     expect(r.canDisguise).toBe(true);
   });
 });
+
+describe('Zorua : grande vague', () => {
+  it('92 cartes de récompense, toutes débloquables, 31 au niveau 1', async () => {
+    const { rewardPool } = await import('../src/data/cards');
+    const { UNLOCKS } = await import('../src/data/unlocks');
+    const pool = rewardPool('zorua');
+    const ids = Object.values(UNLOCKS.zorua!).flat();
+    expect(pool.length).toBe(92);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const c of pool) expect(ids, c.id).toContain(c.id);
+    expect(UNLOCKS.zorua![1].length).toBe(31);
+  });
+
+  it('déguisé, les attaques Ténèbres de Zorua prennent le type du déguisement', () => {
+    const c = mk(['zor-tricherie', 'zor-griffe']);
+    expect(c.def(c.hand[0]).pokeType).toBe('tenebres');
+    c.disguiseAs(c.aliveEnemies()[0].uid); // Rattata : Normal
+    expect(c.def(c.hand[0]).pokeType).toBe('normal');
+  });
+
+  it('carte améliorée : Imposteur ou « Jouer normalement »', () => {
+    const c = mk(['zor-tricherie', 'zor-tourmente']);
+    c.hand[0] = { ...c.hand[0], upgraded: true };
+    const e = c.aliveEnemies()[0]; e.hp = e.maxHp = 100;
+    expect(c.def(c.hand[0]).keywords).toContain('imposteur');
+    c.play(c.hand[0].uid, e.uid);
+    expect(c.pendingPick?.playNormal).toBeTruthy();
+    c.finishPick(); // Jouer normalement
+    expect(e.hp).toBeLessThan(100);
+    expect(c.player.energy).toBe(4);
+  });
+
+  it('Maître de l’Illusion : les copies gagnent l’enchantement Écho', () => {
+    const c = mk(['zor-maitre-illusion', 'zor-possessif', 'zor-griffe']);
+    c.play(c.hand[0].uid);
+    c.play(c.hand[0].uid); c.pickCard(c.hand[1].uid);
+    expect(c.hand[0].defId).toBe('ench:echo:zor-griffe');
+  });
+
+  it('Kaléidoscope, Double Jeu, Supercherie, Nuit Noire, Illusion Ultime', () => {
+    const c = mk(['zor-kaleidoscope', 'zor-double-jeu', 'zor-supercherie', 'zor-nuit-noire', 'zor-illusion-ultime']);
+    const e = c.aliveEnemies()[0]; e.hp = e.maxHp = 500; e.types = ['eau']; e.statuses = {};
+    c.player.energy = 10;
+    c.play(c.hand[0].uid);
+    let hp = e.hp;
+    c.play(c.hand[0].uid, e.uid); // toute la main compte comme copies : 9
+    expect(hp - e.hp).toBe(Math.floor(9 * 1.25));
+    e.statuses.tourmente = 2;
+    hp = e.hp;
+    c.play(c.hand[0].uid, e.uid); // 10 × 3
+    expect(hp - e.hp).toBe(Math.floor(30 * 1.25));
+    expect(c.costOf(c.hand[1])).toBe(0); // Illusion Ultime : un ennemi a Tourmente
+    c.play(c.hand[0].uid);
+    expect(e.statuses.ratage).toBe(1);
+  });
+});

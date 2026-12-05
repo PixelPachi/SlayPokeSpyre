@@ -58,6 +58,15 @@ export function runMove(c: Combat, e: EnemyState, uid: number, mv: EnemyMove, fr
   if (ghost && (m.damage !== undefined || m.playerStatus || m.addCards || m.discard)) c.events.push({ type: 'enemy-move', uid, name: 'Ça passe à travers !' });
   else if (sheltered && m.damage !== undefined) c.events.push({ type: 'enemy-move', uid, name: 'Abri : l’attaque est annulée !' });
   c.attacker = e;
+  // Nuit Noire (Zorua) : l'attaque échoue
+  if (m.damage !== undefined && e.statuses.ratage) {
+    delete e.statuses.ratage;
+    c.events.push({ type: 'status', target: uid, status: 'ratage', stacks: -1 });
+    c.events.push({ type: 'enemy-move', uid, name: `${e.name} rate son attaque !` });
+    c.attacker = null;
+    return;
+  }
+  if (m.damage !== undefined) e.attackedTurn = c.turn;
   // Leurre (Zorua) : l'attaque frappe un autre ennemi, ou l'attaquant lui-même s'il est seul
   if (m.damage !== undefined && e.statuses.leurre) {
     delete e.statuses.leurre;

@@ -53,10 +53,12 @@ export const STATUS_EFFECTS: EffectHandlers = {
     const n = t?.statuses[eff.status] ?? 0;
     if (t && n > 0) c.addStatus(t, t.uid, eff.status, n * (eff.mult - 1));
   },
-  affaiblit: (c, eff, _d, target) => {
-    if (!target) return;
-    c.addStatus(target, target.uid, 'attaque', -eff.amount);
-    c.weakened.push({ uid: target.uid, amount: eff.amount });
+  affaiblit: (c, eff, d, target) => {
+    // (sur une carte qui vise tous les ennemis : chacun est affaibli)
+    for (const t of d.target === 'tous' ? c.aliveEnemies() : target ? [target] : []) {
+      c.addStatus(t, t.uid, 'attaque', -eff.amount);
+      c.weakened.push({ uid: t.uid, amount: eff.amount });
+    }
   },
   repos: (c, eff, _d, _target, p) => {
     c.healPlayer(Math.ceil(p.maxHp * (eff.healPct ?? 1)));

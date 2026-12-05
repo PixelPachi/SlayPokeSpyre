@@ -21,6 +21,8 @@ it('chaque carte coûte exactement le nombre de PA affiché', () => {
       const before = c.player.energy;
       const ok = c.play(9999, c.enemies[0].uid);
       if (!ok) continue;
+      if (c.pendingPick?.imposteur !== undefined && !c.pendingPick.playNormal) continue; // Imposteur sans effet : gratuit
+      if (c.pendingPick?.playNormal) c.finishPick(); // Imposteur : « Jouer normalement »
       const gained = def.effects.some((e) => e.kind === 'pa' || (e as { kind: string }).kind.includes('pa'));
       const spent = before - c.player.energy;
       if (spent !== shown && !gained) bad.push(`${d.id}${up ? '+' : ''}: affiché ${shown}, dépensé ${spent}`);

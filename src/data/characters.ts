@@ -60,7 +60,7 @@ export const CHARACTERS: Record<CharacterId, CharacterDef> = {
   },
   zorua: {
     id: 'zorua', name: 'Zorua', dex: [570], types: ['tenebres'], maxHp: 65,
-    talent: { name: 'Imposteur', text: 'Une fois par acte, clique sur un ennemi pour prendre sa forme jusqu’au début de l’acte suivant : Zorua prend son apparence et son type. Sous un déguisement, au début de chaque tour, une capacité de ce Pokémon arrive dans ta main (si tu ne la joues pas, elle disparaît en fin de tour).' },
+    talent: { name: 'Imposteur', text: 'Une fois par acte, clique sur un ennemi pour prendre sa forme jusqu’au début de l’acte suivant : Zorua prend son apparence et son type. Sous un déguisement, ses attaques Ténèbres prennent le type du déguisement, et au début de chaque tour une capacité de ce Pokémon arrive dans ta main (si tu ne la joues pas, elle disparaît en fin de tour).' },
     starterRelic: 'masque-illusion',
     starterDeck: ['zor-tricherie', 'zor-tricherie', 'zor-tricherie', 'zor-tricherie', 'zor-tourmente', 'zor-tourmente', 'zor-tourmente', 'zor-tourmente', 'zor-possessif', 'zor-possessif'],
   },

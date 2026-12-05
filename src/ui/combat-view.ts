@@ -230,6 +230,7 @@ export class CombatView {
       c: { ...(st.ach ?? {}), autres: new Set(Object.keys(st.cards).map((id) => { try { return cardDef(id).character; } catch { return 'normal'; } }).filter((x) => x !== 'normal' && x !== this.combat.player.character)).size },
     };
     this.run.metZorua = this.combat.metZorua; // Zorua sauvage rencontré pendant CE combat
+    if (this.combat.costume) this.run.disguise = { ...this.combat.costume }; // Changement de Costume : la forme reste jusqu'à l'acte suivant
     if (this.combat.metZorua) saveHooks.encounter?.([{ dex: 570, shiny: false }]);
     runHooks.fightEnded?.(this.run);
     // Duo : on garde les PV de chacun pour la suite de la run
@@ -921,7 +922,7 @@ export class CombatView {
     box.className = 'card-choice top-choice pick-choice';
     box.innerHTML = `<div class="card-choice-title">${p.title}</div>
       <div class="card-row card-choice-row top-choice-row">${cards.map((x) => renderCard(c.def(x), { classes: 'pickable' }).replace('<div class="card', `<div data-pk="${x.uid}" class="card`)).join('')}</div>
-      ${p.optional ? `<button class="btn pick-done">${p.imposteur !== undefined ? 'Annuler' : 'Terminer'}</button>` : ''}`;
+      ${p.optional ? `<button class="btn pick-done">${p.playNormal ? 'Jouer normalement' : p.imposteur !== undefined ? 'Annuler' : 'Terminer'}</button>` : ''}`;
     box.addEventListener('click', (ev) => {
       if ((ev.target as HTMLElement).closest('.pick-done')) { ev.stopPropagation(); c.finishPick(); box.remove(); this.refresh(); return; }
       const el = (ev.target as HTMLElement).closest<HTMLElement>('[data-pk]');

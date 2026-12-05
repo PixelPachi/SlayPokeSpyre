@@ -5,7 +5,7 @@ import { cardDef } from './cards';
 import type { GameEvent } from './events';
 
 /** Carte full art « signature » donnée par la bénédiction de Célébi (les autres Pokémon viendront plus tard). */
-export const SIGNATURE_CARDS: Partial<Record<CharacterId, string>> = { munja: 'mun-eclosion-fantome', kangourex: 'kan-assaut-du-petit', caninos: 'can-detonation-arcanine', riolu: 'coeur-d-aura', mew: 'mew-don-ancestral', quelorior: 'quel-inspiration', duo: 'duo-frotte-frimousse', vipelierre: 'vip-tempete-majestueuse' };
+export const SIGNATURE_CARDS: Partial<Record<CharacterId, string>> = { munja: 'mun-eclosion-fantome', zorua: 'zor-maitre-illusion', kangourex: 'kan-assaut-du-petit', caninos: 'can-detonation-arcanine', riolu: 'coeur-d-aura', mew: 'mew-don-ancestral', quelorior: 'quel-inspiration', duo: 'duo-frotte-frimousse', vipelierre: 'vip-tempete-majestueuse' };
 
 export function celebiEvent(run: Run): GameEvent {
   const sig = run.duoFused ? 'duo-surtension' : run.character === 'vipelierre' && run.skin === 'tisserand' ? 'vip-apocalypsis-luminis' : SIGNATURE_CARDS[run.character];

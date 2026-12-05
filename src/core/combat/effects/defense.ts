@@ -45,6 +45,37 @@ export const DEFENSE_EFFECTS: EffectHandlers = {
     if ((p.statuses[eff.mur] ?? 0) < turns) { p.statuses[eff.mur] = turns; c.events.push({ type: 'status', target: 'player', status: eff.mur, stacks: turns }); }
     if (c.has('poudre-claire')) c.relicFired('poudre-claire', () => c.gainBlock(p, 'player', 4));
   },
+  'prot-deguise': (c, eff, _d, _target, p) => {
+    c.gainBlock(p, 'player', eff.amount + (c.disguise ? eff.bonus : 0) + (p.statuses.defense ?? 0));
+  },
+  'prot-par-imposteur': (c, eff, _d, _target, p) => {
+    const n = c.hand.filter((k) => c.def(k).keywords?.includes('imposteur')).length * eff.per;
+    if (n) c.gainBlock(p, 'player', n + (p.statuses.defense ?? 0));
+  },
+  'prot-si-statut': (c, eff, _d, target, p) => {
+    if (target && (target.statuses[eff.status] ?? 0) > 0) c.gainBlock(p, 'player', eff.amount + (p.statuses.defense ?? 0));
+  },
+  'statut-si-attaque': (c, eff, _d, target) => {
+    if (target && target.hp > 0 && target.intent.damage !== undefined) c.addStatus(target, target.uid, eff.status, eff.stacks);
+  },
+  'vol-attaque': (c, eff, _d, target, p) => {
+    if (!target || target.hp <= 0) return;
+    const n = Math.min(eff.amount, Math.max(0, target.statuses.attaque ?? 0));
+    if (n) { c.addStatus(target, target.uid, 'attaque', -n); c.addStatus(p, 'player', 'attaque', n); }
+  },
+  retournement: (c, _eff, _d, target) => {
+    if (!target || target.hp <= 0) return;
+    for (const s of ['attaque', 'defense'] as const) { const v = target.statuses[s] ?? 0; if (v > 0) c.addStatus(target, target.uid, s, -2 * v); }
+    c.events.push({ type: 'player-move', name: 'Retournement !' });
+  },
+  'relance-intention': (c, _eff, _d, target) => {
+    if (!target || target.hp <= 0) return;
+    c.rollIntent(target);
+    c.events.push({ type: 'player-move', name: `Diversion : ${target.name} change d’idée` });
+  },
+  'nuit-noire': (c) => {
+    for (const e of c.aliveEnemies()) if ((e.statuses.tourmente ?? 0) > 0) c.addStatus(e, e.uid, 'ratage', 1);
+  },
   machination: (c, _eff, _d, target, p) => {
     if (!target || target.hp <= 0) return;
     const gap = (target.statuses.attaque ?? 0) - (p.statuses.attaque ?? 0);
