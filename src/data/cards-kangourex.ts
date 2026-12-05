@@ -45,8 +45,6 @@ export const KANGOUREX_CARDS: CardDef[] = [
   c('plaquage', 'Plaquage', 'normal', 'attaque', 'commune', 1, 'ennemi', [dmg(5), { kind: 'bebe-attaque', times: 1, status: 'paralysie', stacks: 1 }], { effects: [dmg(7), { kind: 'bebe-attaque', times: 1, status: 'paralysie', stacks: 2 }] }),
   c('balayage', 'Balayage', 'combat', 'attaque', 'commune', 1, 'ennemi', [dmg(4, { parBebe: 1 }), st('attaque', -1)], { effects: [dmg(6, { parBebe: 1 }), st('attaque', -1)] }),
   c('poing-eclair', 'Poing Éclair', 'electrik', 'attaque', 'commune', 1, 'ennemi', [dmg(4), bebeAtk(), bebePow(1)], { effects: [dmg(6), bebeAtk(), bebePow(1)] }),
-  // Gardien Océanique : attaque de départ
-  c('ecume', 'Écume', 'eau', 'attaque', 'depart', 1, 'tous', [dmg(4)], { effects: [dmg(6)] }),
   c('furie', 'Furie', 'normal', 'attaque', 'commune', 1, 'ennemi', [{ kind: 'bebe-furie', bonus: 0 }], { effects: [{ kind: 'bebe-furie', bonus: 1 }] }),
   c('vengeance', 'Vengeance', 'normal', 'attaque', 'commune', 1, 'ennemi', [dmg(5, { revanche: true, siBebe: 3 })], { effects: [dmg(7, { revanche: true, siBebe: 4 })] }),
   c('groz-yeux', "Groz'Yeux", 'normal', 'technique', 'commune', 0, 'ennemi', [st('defense', -1), draw(1)], { effects: [st('defense', -2), draw(1)], keywords: [] }, ['epuisee']),

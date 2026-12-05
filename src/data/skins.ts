@@ -74,9 +74,10 @@ export const SKINS: Record<CharacterId, SkinDef[]> = {
     goalText: 'Vaincre le gardien du Mont Chimnée (Camérupt) et celui du Mont Abrupt (Heatran) en jouant Riolu. L’Aura ne renforce plus les attaques : elle inflige autant de Brûlure à la cible (sauf Aurasphère et les cartes d’Aura).',
   }, primordial('Riolu', [447, 448, 10059]), {
     id: 'feerique', name: 'Lucario Féerique', stat: 'bosses', goal: 1, bosses: [], kills: { type: 'dragon', goal: 15 }, dex: [447, 448, 10059],
-    goalText: 'Mettre K.O. 15 Pokémon de type Dragon en jouant Riolu. Il devient Fée, Peau Féerique remplace Justicier (ses attaques Normal deviennent Fée) et le Foulard Rose remplace la Ceinture Noire (attaquer deux fois le même Pokémon dans un tour lui inflige Attraction).',
+    goalText: 'Mettre K.O. 15 Pokémon de type Dragon en jouant Riolu. Il devient Fée, Peau Féerique remplace Justicier (ses attaques Normal deviennent Fée) et le Foulard Rose remplace la Ceinture Noire (attaquer deux fois le même Pokémon dans un tour lui inflige Attraction), son deck de départ devient féerique (Frappe Câline, Voile Cœur, Cœur à Cœur) et il a 10 cartes Attraction propres à ce skin.',
     talent: { name: 'Peau Féerique', text: 'Ses attaques de type Normal deviennent de type Fée. Il ne commence plus les combats avec de l’Aura.' },
     types: ['fee'], relic: 'foulard-rose',
+    deck: ['rio-frappe-caline', 'rio-frappe-caline', 'rio-frappe-caline', 'rio-frappe-caline', 'rio-voile-coeur', 'rio-voile-coeur', 'rio-voile-coeur', 'rio-voile-coeur', 'poing-karate', 'rio-coeur-a-coeur'],
   }],
   vipelierre: [shinyPassive('Vampigraine Scintillante : +1 Étincelle quand Vampigraine te soigne ; tes cartes chromatiques infligent 2 Vampigraine à tous les ennemis.'), primordial('Vipélierre', [495, 496, 497]), {
     id: 'alchimiste', name: 'Alchimiste', stat: 'bosses', goal: 1, bosses: ['brutapode'], dex: [495, 496, 497],

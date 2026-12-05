@@ -48,6 +48,7 @@ export type PowerId =
   | 'champ-herbu' | 'racines' | 'zenith-plante' | 'peau-dure' // Vipélierre
   | 'amour-filial' | 'eveil' | 'rancune' | 'croissance' | 'furie-maternelle' | 'garde-parentale' | 'duo-de-choc' | 'courant-marin' // Kangourex
   | 'reve-lucide' | 'monde-des-reves' // Mew Onirique
+  | 'amour-fou' // Lucario Féerique
   | 'zenith' | 'braises' | 'turbo' | 'elan-persistant' | 'brasier-eternel' // Caninos
   | 'plus-synchro' | 'moins-synchro' // Duo
   | 'pioche-visible' | 'creation-reduite' | 'eclat-absolu' | 'coeur-aura' | 'frotte-frimousse' | 'surtension'
@@ -163,6 +164,7 @@ export type Effect =
   | { kind: 'degats-prot-bebe'; mult: number; consume: boolean } // dégâts = Protection du Bébé × mult
   | { kind: 'double-prot-bebe' } // double la Protection du Bébé
   | { kind: 'reve'; count: number } // copies Rêve de cartes de ta pioche : valeurs doublées, disparaissent en fin de tour
+  | { kind: 'foulard-coup' } // compte comme une attaque de plus sur la cible pour le Foulard Rose
   | { kind: 'bebe-garde' } // le Bébé attire toutes les attaques ennemies ce tour-ci
   | { kind: 'bebe-vers-joueur' } // tu gagnes autant de Protection que le Bébé en a
   | { kind: 'bebe-puissance'; amount: number }

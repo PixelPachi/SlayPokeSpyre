@@ -68,6 +68,11 @@ export const DEFENSE_EFFECTS: EffectHandlers = {
     if (d.target === 'tous') c.aliveEnemies().forEach(hit); else if (target) hit(target);
     c.checkEnd();
   },
+  'foulard-coup': (c, _eff, _d, target) => {
+    if (!target || target.hp <= 0) return;
+    c.attacksOn[target.uid] = (c.attacksOn[target.uid] ?? 0) + 1;
+    if (c.attacksOn[target.uid] === 2 && c.has('foulard-rose')) c.addStatus(target, target.uid, 'attraction', 2);
+  },
   'mur-manquant': (c, _eff, d, target, p) => {
     const w = !p.statuses['mur-protection'] ? 'mur-protection' : !p.statuses['mur-lumiere'] ? 'mur-lumiere' : null;
     if (w) c.resolve({ kind: 'mur', mur: w }, d, target);

@@ -26,6 +26,7 @@ const duoSide = (s: 'posipi' | 'negapi'): CardMaker => (...a) => ({ ...duo(...a)
 const PF = duoSide('posipi');
 const NP = duoSide('negapi');
 const purge: Effect = { kind: 'purge' };
+const foulardCoup: Effect = { kind: 'foulard-coup' };
 
 export const SKIN_CARDS: CardDef[] = [
   // ——— Vipélierre Tisserand de Soie Astrale : remplace Tempête Verte ———
@@ -53,6 +54,21 @@ export const SKIN_CARDS: CardDef[] = [
     rio('doux-baiser', 'Doux Baiser', 'fee', 'attaque', 'commune', 1, 'ennemi', [multi(3, 2), { kind: 'statut', status: 'confusion', stacks: 4, on: 'cible', si: 'attraction' }], { effects: [multi(4, 2), { kind: 'statut', status: 'confusion', stacks: 4, on: 'cible', si: 'attraction' }] }),
     rio('voile-rose', 'Voile Rose', 'fee', 'technique', 'commune', 1, 'soi', [prot(7), aura(1)], { effects: [prot(10), aura(1)] }),
     rio('charme-celeste', 'Charme Céleste', 'fee', 'talent', 'legendaire', 3, 'soi', [power('charme-celeste', 1)], { cost: 2 }),
+    // Deck de départ du Lucario Féerique
+    rio('frappe-caline', 'Frappe Câline', 'fee', 'attaque', 'depart', 1, 'ennemi', [dmg(5)], { effects: [dmg(8)] }),
+    rio('voile-coeur', 'Voile Cœur', 'fee', 'technique', 'depart', 1, 'soi', [prot(5)], { effects: [prot(8)] }),
+    rio('coeur-a-coeur', 'Cœur à Cœur', 'fee', 'attaque', 'depart', 1, 'ennemi', [dmg(4), foulardCoup], { effects: [dmg(6), foulardCoup, draw(1)] }),
+    // Cartes du Lucario Féerique : Attraction et double coup du Foulard Rose
+    rio('baiser-volant', 'Baiser Volant', 'fee', 'attaque', 'commune', 0, 'ennemi', [dmg(3)], { effects: [dmg(5)] }),
+    rio('calin-repete', 'Câlin Répété', 'fee', 'attaque', 'commune', 1, 'ennemi', [dmg(5), foulardCoup], { effects: [dmg(7), foulardCoup] }),
+    rio('oeillade', 'Œillade', 'fee', 'technique', 'commune', 1, 'ennemi', [st('attraction', 2), prot(4)], { effects: [st('attraction', 3), prot(6)] }),
+    rio('garde-caline', 'Garde Câline', 'fee', 'technique', 'commune', 1, 'ennemi', [prot(6), st('attraction', 1)], { effects: [prot(9), st('attraction', 1)] }),
+    rio('coup-de-foudre', 'Coup de Foudre', 'fee', 'attaque', 'peu-commune', 1, 'ennemi', [dmg(6, { contre: 'attraction' }), draw(1)], { effects: [dmg(9, { contre: 'attraction' }), draw(1)] }),
+    rio('pluie-de-petales', 'Pluie de Pétales', 'fee', 'attaque', 'peu-commune', 2, 'tous', [dmg(5), st('attraction', 1, 'tous')], { effects: [dmg(7), st('attraction', 2, 'tous')] }),
+    rio('coeur-brise', 'Cœur Brisé', 'fee', 'attaque', 'peu-commune', 1, 'ennemi', [dmg(4, { parStatut: 'attraction', parStatutX: 4 })], { effects: [dmg(5, { parStatut: 'attraction', parStatutX: 5 })] }),
+    rio('amour-fou', 'Amour Fou', 'fee', 'talent', 'rare', 1, 'soi', [power('amour-fou', 1)], { cost: 0 }),
+    rio('pouvoir-lunaire', 'Rayon Lunaire Rose', 'fee', 'attaque', 'rare', 2, 'ennemi', [dmg(16), st('attaque', -1)], { effects: [dmg(22), st('attaque', -1)] }),
+    rio('danse-charmante', 'Danse Charmante', 'fee', 'technique', 'rare', 1, 'tous', [st('attraction', 2, 'tous')], { cost: 0 }, ['epuisee']),
   ]),
   // ——— Vipélierre Alchimiste : Poison et stats inversées ———
   ...skin('vipelierre', 'vip', 'alchimiste', [

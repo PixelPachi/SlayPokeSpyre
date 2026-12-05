@@ -34,6 +34,7 @@ export const ATTACK_EFFECTS: EffectHandlers = {
         if (eff.siCopieEnMain && c.hand.some((k) => c.isCopy(k))) b += eff.siCopieEnMain - eff.amount; // Double Jeu
         if (eff.bonusSiStatut && hasAnyStatus(t)) b += eff.bonusSiStatut; // Lame Nocturne
         if (eff.parAttaqueCible) b += Math.max(0, t.statuses.attaque ?? 0) * eff.parAttaqueCible; // Riposte Sournoise
+        if (d.category === 'attaque' && p.powers['amour-fou'] && (t.statuses.attraction ?? 0) > 0) b += 3 * p.powers['amour-fou']; // Amour Fou (Lucario Féerique)
         let hitDmg = b + bonus + cheat;
         if (eff.doubleSiStatut && (t.statuses[eff.doubleSiStatut] ?? 0) > 0) hitDmg *= 2; // Poursuite
         if (eff.doubleSiFrappe && t.attackedTurn !== undefined && t.attackedTurn >= c.turn - 1) hitDmg *= 2; // Représailles

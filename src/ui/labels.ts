@@ -88,6 +88,7 @@ export const POWER_INFO: Record<PowerId, { label: string; text: (n: number) => s
   'garde-parentale': { label: 'Garde Parentale', text: (n) => `Au début de ton tour, le Bébé gagne ${3 * n} Protection, +${n} par Rage.` },
   'reve-lucide': { label: 'Rêve Lucide', text: (n) => `Tes cartes Rêve coûtent ${n} PA de moins.` },
   'monde-des-reves': { label: 'Monde des Rêves', text: (n) => `Au début de ton tour, ${n > 1 ? `${n} cartes Rêve arrivent` : 'une carte Rêve arrive'} dans ta main.` },
+  'amour-fou': { label: 'Amour Fou', text: (n) => `Tes attaques infligent ${3 * n} dégâts de plus aux ennemis sous Attraction.` },
   'courant-marin': { label: 'Courant Marin', text: (n) => `Au début de ton tour, le Bébé gagne ${4 * n} Protection.` },
   'duo-de-choc': { label: 'Duo de Choc', text: (n) => `Ta première attaque de chaque tour fait aussi attaquer le Bébé${n > 1 ? ` ${n} fois` : ''}.` },
   pantomime: { label: 'Pantomime', text: (n) => `Quand un de tes murs est brisé, gagne ${n} PA et pioche ${n} carte${n > 1 ? 's' : ''}.` },
@@ -362,6 +363,7 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
       case 'degats-prot-bebe': parts.push(`<b>Ressac</b> : inflige ${e.mult === 1 ? '' : e.mult === 0.5 ? 'la moitié de ' : `${e.mult} × `}la Protection du Bébé en dégâts${d.target === 'tous' ? ' à tous les ennemis' : ''}${e.consume ? ' ; le Bébé perd sa Protection' : ' (il la garde)'}.`); break;
       case 'double-prot-bebe': parts.push('Double la Protection du Bébé.'); break;
       case 'reve': parts.push(`Ajoute ${e.count > 1 ? `${e.count} cartes <b>Rêve</b>` : 'une carte <b>Rêve</b>'} à ta main : la copie d’une carte de ta pioche, valeurs doublées. Elle s’évapore en fin de tour.`); break;
+      case 'foulard-coup': parts.push('Compte comme deux attaques sur la cible pour le <b>Foulard Rose</b>.'); break;
       case 'bebe-perd-pv': parts.push(`Le Bébé perd <b class="down">${e.amount}</b> PV (sans tomber K.O.) : Kangourex gagne de la Rage.`); break;
       case 'bebe-vers-joueur': parts.push('Gagne autant de Protection que le Bébé.'); break;
       case 'bebe-puissance': parts.push(`Le Bébé gagne <b>${e.amount}</b> Puissance.`); break;
