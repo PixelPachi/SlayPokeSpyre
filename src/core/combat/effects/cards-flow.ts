@@ -27,6 +27,7 @@ export const CARDS_FLOW_EFFECTS: EffectHandlers = {
       if (cd.pokeType === 'spectre' || c.defId.startsWith('can-ame')) self.gainBlock(p, 'player', eff.block + (p.statuses.defense ?? 0));
     }
   },
+  'ames-trio': (self, eff) => { for (const id of ['can-ame-ardente', 'can-ame-maudite', 'can-ame-gardienne']) self.addBossCards(id, 1, eff.to); },
   'pioche-ame': (self, eff) => {
     const before = new Set(self.hand.map((c) => c.uid));
     self.draw(eff.count);

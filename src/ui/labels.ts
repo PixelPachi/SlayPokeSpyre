@@ -314,6 +314,7 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
       case 'prot-deguise': parts.push(`Gagne <b>${e.amount}</b> Protection, +${e.bonus} si Zorua est déguisé.`); break;
       case 'defausse-choix': parts.push(`Défausse ${e.count > 1 ? `${e.count} cartes` : '1 carte'} de ta main.`); break;
       case 'cherche-imposteur': parts.push('Pioche une carte <b>Imposteur</b> de ta pioche.'); break;
+      case 'ames-trio': parts.push(`Ajoute 1 <b>Âme Ardente</b>, 1 <b>Âme Maudite</b> et 1 <b>Âme Gardienne</b> ${e.to === 'main' ? 'dans ta main' : 'à ta pioche'}.`); break;
       case 'ajoute-main': parts.push(`Ajoute ${e.count} ${e.id === 'zor-possessif' ? 'Possessif' : e.id === 'zor-imitation' ? 'Imitation' : SOUL_NAMES[e.id] ?? e.id} dans ta main.`); break;
       case 'kaleidoscope': parts.push('Toutes les cartes de ta main comptent comme des cartes copies ce tour.'); break;
       case 'plagiat': parts.push('Ta prochaine transformation met aussi une copie dans ta défausse.'); break;

@@ -212,6 +212,7 @@ export type Effect =
   | { kind: 'prot-deguise'; amount: number; bonus: number } // Protection, plus si Zorua est déguisé
   | { kind: 'defausse-choix'; count: number } // choisis des cartes de ta main à défausser
   | { kind: 'cherche-imposteur' } // pioche une carte Imposteur
+  | { kind: 'ames-trio'; to: 'main' | 'pioche' } // Caninos Lanterne : une Âme Ardente, une Maudite et une Gardienne
   | { kind: 'ajoute-main'; id: string; count: number } // ajoute des cartes en main
   | { kind: 'kaleidoscope' } // toutes les cartes de ta main comptent comme des copies ce tour
   | { kind: 'plagiat' } // la prochaine transformation met aussi une copie dans la défausse
