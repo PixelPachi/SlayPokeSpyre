@@ -6,6 +6,24 @@
   "optionnel": [],
   "a_refaire": {
     "_note": "Discussion Gemini de Munja, sans photo de référence. 640×478 → src/assets/cartes/illustrations/zorua/possessif.webp",
-    "zorua-possessif": "Zorua enlace jalousement une carte lumineuse comme un trésor, ses yeux brillent, la carte prend son apparence dans une brume violette d'illusion (grenier plein de masques)"
+    "zorua-possessif": "Zorua enlace jalousement une carte lumineuse comme un trésor, ses yeux brillent, la carte prend son apparence dans une brume violette d'illusion (grenier plein de masques)",
+    "riolu_feerique": {
+      "_note": "640×357 → src/assets/cartes/illustrations/riolu/feerique/<slug>.webp ; Riolu Féerique = Riolu rose pâle/framboise, masque rose foncé, écharpe rose, cœurs",
+      "slugs": [
+        "frappe-caline",
+        "voile-coeur",
+        "coeur-a-coeur",
+        "baiser-volant",
+        "calin-repete",
+        "oeillade",
+        "garde-caline",
+        "coup-de-foudre",
+        "pluie-de-petales",
+        "coeur-brise",
+        "amour-fou",
+        "rayon-lunaire-rose",
+        "danse-charmante"
+      ]
+    }
   }
 }
