@@ -4,6 +4,9 @@ import { TERRAINS, WEATHER, isWeather } from '../core/weather';
 import type { CardDef, Effect, PowerId, StatusId } from '../core/model';
 import type { PokeType } from '../core/types';
 
+/** Noms des cartes Âme (créées en combat) pour les textes « Ajoute… ». */
+const SOUL_NAMES: Record<string, string> = { 'can-ame': 'Âme', 'mun-ame': 'Âme', 'can-ame-ardente': 'Âme Ardente', 'can-ame-maudite': 'Âme Maudite', 'can-ame-gardienne': 'Âme Gardienne' };
+
 export const TYPE_COLORS: Record<PokeType, string> = {
   normal: '#A8A77A', feu: '#EE8130', eau: '#6390F0', electrik: '#F7D02C', plante: '#7AC74C',
   glace: '#96D9D6', combat: '#C22E28', poison: '#A33EA1', sol: '#E2BF65', vol: '#A98FF3',
@@ -34,6 +37,7 @@ export const STATUS_INFO: Record<StatusId, { label: string; color: string; text:
   etourdi: { label: 'Étourdi', color: '#c9c9c9', text: () => 'Passe son prochain tour.' },
   abri: { label: 'Abri', color: '#9fe7a8', text: () => 'Le prochain coup subi est entièrement annulé.' },
   magma: { label: 'Magma', color: '#ff5a1f', text: (n) => `Perd ${n} PV au début de son tour (puis −1). Inflige 25 % de dégâts en moins et en subit 25 % de plus.` },
+  maudit: { label: 'Maudit', color: '#5fd3ff', text: (n) => `Perd ${n} PV chaque fois que tu pioches une carte pendant ton tour. Diminue de 1 chaque tour.` },
   somnolence: { label: 'Somnolence', color: '#f2a7d8', text: (n) => `${n} Somnolence. Chaque Rêve joué en donne 1 ; à 5, Mew s’endort à son prochain tour (il ne joue que les Rêves et les cartes de sommeil), puis se réveille avec +2 PA et 2 cartes.` },
   rage: { label: 'Rage', color: '#e5484d', text: (n) => `${n} Rage. Kangourex en gagne 1 chaque fois qu’il perd des PV ; les cartes de Rage s’en servent.` },
   ligote: { label: 'Ligoté', color: '#c49a6c', text: (n) => `Perd ${6 * n} PV au début du tour (6 par cumul). Chaque cumul disparaît au bout de 3 tours.` },
@@ -137,6 +141,7 @@ export const POWER_INFO: Record<PowerId, { label: string; text: (n: number) => s
   'savoir-crehelf': { label: 'Savoir de Créhelf', text: (n) => `Au début de chaque tour, ajoute à ta main ${n > 1 ? `${n} talents` : 'un talent'} de ton Pokémon au hasard, qui coûte 0 PA.` },
   'volonte-crefadet': { label: 'Volonté de Créfadet', text: (n) => `Au début de chaque tour, gagne ${10 * n} Protection et Défense ou Attaque +${n} (au hasard).` },
   'venin-corrosif': { label: 'Venin Corrosif', text: (n) => `Au début de chaque tour, chaque ennemi empoisonné gagne ${n} Poison, et le duo récupère 1 PV par ennemi empoisonné.` },
+  'lanterne-defunts': { label: 'Lanterne des Défunts', text: (n) => `Au début de ton tour, ${n} Âme${n > 1 ? 's' : ''} au hasard (Ardente, Maudite ou Gardienne) arrive${n > 1 ? 'nt' : ''} dans ta main.` },
   'bucher-ames': { label: 'Bûcher des Âmes', text: (n) => `Feu des Âmes inflige ${n} dégâts de plus.` },
   avalanche: { label: 'Avalanche', text: (n) => `Chaque attaque Roche que tu joues inflige aussi ${n} dégâts à tous les ennemis.` },
   'elan-persistant': { label: 'Vitesse Éternelle', text: () => 'Ton Élan ne se divise plus par deux à la fin du tour.' },
@@ -271,7 +276,7 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
       case 'ameliore-main': parts.push('Améliore les cartes de ta main pour ce combat.'); break;
       case 'etincelle': parts.push(`Gagne <b>${e.amount}</b> Étincelle${e.amount > 1 ? 's' : ''}.`); break;
       case 'chroma-main': parts.push(`${e.siChroma ? 'Si cette carte est chromatique, ' : ''}${e.count > 1 ? `${e.count} cartes au hasard de ta main deviennent` : `${e.siChroma ? 'une' : 'Une'} carte au hasard de ta main devient`} <b>chromatique${e.count > 1 ? 's' : ''}</b>.`); break;
-      case 'ajoute-pioche': { const nm = e.id === 'can-ame' || e.id === 'mun-ame' ? 'Âme' : e.id; parts.push(`Ajoute <b>${e.count}</b> <b>${nm}${e.count > 1 && nm === 'Âme' ? 's' : ''}</b> à ta pioche${e.id === 'mun-ame' ? ' (0 PA : pioche 2 cartes, épuisée)' : ''}.`); break; }
+      case 'ajoute-pioche': { const nm = SOUL_NAMES[e.id] ?? e.id; parts.push(`Ajoute <b>${e.count}</b> <b>${e.count > 1 && nm.startsWith('Âme ') ? nm.replace('Âme ', 'Âmes ') + 's' : nm}${e.count > 1 && nm === 'Âme' ? 's' : ''}</b> à ta pioche${e.id === 'mun-ame' ? ' (0 PA : pioche 2 cartes, épuisée)' : ''}.`); break; }
       case 'pioche-spectre': parts.push(`Pioche <b>${e.count}</b> carte${e.count > 1 ? 's' : ''}. Chaque Âme ou carte Spectre piochée : gagne <b>${e.block}</b> Protection.`); break;
       case 'pioche-ame': parts.push(`Pioche ${e.count} cartes. Si tu pioches une <b>Âme</b>, inflige ${e.dmg} dégâts à tous les ennemis.`); break;
       case 'choix-dessus': parts.push('Ce tour, choisis une carte de ta pioche à mettre au-dessus.'); break;
@@ -309,7 +314,7 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
       case 'prot-deguise': parts.push(`Gagne <b>${e.amount}</b> Protection, +${e.bonus} si Zorua est déguisé.`); break;
       case 'defausse-choix': parts.push(`Défausse ${e.count > 1 ? `${e.count} cartes` : '1 carte'} de ta main.`); break;
       case 'cherche-imposteur': parts.push('Pioche une carte <b>Imposteur</b> de ta pioche.'); break;
-      case 'ajoute-main': parts.push(`Ajoute ${e.count} ${e.id === 'zor-possessif' ? 'Possessif' : e.id === 'zor-imitation' ? 'Imitation' : e.id} dans ta main.`); break;
+      case 'ajoute-main': parts.push(`Ajoute ${e.count} ${e.id === 'zor-possessif' ? 'Possessif' : e.id === 'zor-imitation' ? 'Imitation' : SOUL_NAMES[e.id] ?? e.id} dans ta main.`); break;
       case 'kaleidoscope': parts.push('Toutes les cartes de ta main comptent comme des cartes copies ce tour.'); break;
       case 'plagiat': parts.push('Ta prochaine transformation met aussi une copie dans ta défausse.'); break;
       case 'prot-par-imposteur': parts.push(`Gagne ${e.per} Protection par carte <b>Imposteur</b> en main.`); break;

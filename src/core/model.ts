@@ -37,6 +37,7 @@ export type StatusId =
   | 'tourmente' // Zorua (Tourmente) : l'ennemi inflige 25 % de dégâts en moins (1 tour par cumul)
   | 'abri-total' // Munja (Abri) : les attaques ennemies sont annulées jusqu'à son prochain tour
   | 'intangible' // Munja (Hantise Giratina) : ignore les actions ennemies jusqu'à son prochain tour
+  | 'maudit' // Caninos Lanterne : perd X PV à chaque carte que tu pioches pendant ton tour, -1 par tour
   | 'mue'; // Munja : empêche la prochaine perte de PV (un cumul par coup), ne disparaît que consommée
 
 export type Statuses = Partial<Record<StatusId, number>>;
@@ -53,7 +54,7 @@ export type PowerId =
   | 'zenith' | 'braises' | 'turbo' | 'elan-persistant' | 'brasier-eternel' // Caninos
   | 'plus-synchro' | 'moins-synchro' // Duo
   | 'pioche-visible' | 'creation-reduite' | 'eclat-absolu' | 'coeur-aura' | 'frotte-frimousse' | 'surtension'
-  | 'coeur-magma' | 'charme-celeste' | 'pierre-philosophale' | 'trame-destin' | 'maree-protectrice' | 'bucher-ames' | 'avalanche' | 'venin-corrosif' // talents légendaires de skin
+  | 'coeur-magma' | 'charme-celeste' | 'pierre-philosophale' | 'trame-destin' | 'maree-protectrice' | 'bucher-ames' | 'lanterne-defunts' | 'avalanche' | 'venin-corrosif' // talents légendaires de skin
   | 'savoir-crehelf' | 'volonte-crefadet' // Pokémon des lacs
   | 'eclat-eternel' // cartes chromatiques
   | 'voile-aurore' | 'aqua-anneau' | 'piege-de-roc' | 'pics-toxik' | 'lumi-queue' | 'aiguisage' // talents neutres

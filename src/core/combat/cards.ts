@@ -339,6 +339,12 @@ export function draw(c: Combat, n: number): void {
     c.relicFired('ame-apaisee', () => { for (const e of c.aliveEnemies()) c.dealDamage(e, e.uid, 5 * drawn, 'normal'); });
     c.checkEnd();
   }
+  // Maudit : chaque carte piochée pendant le tour fait perdre des PV aux ennemis maudits
+  if (drawn > 0 && !c.handDraw && c.phase === 'joueur') {
+    const cursed = c.aliveEnemies().filter((e) => (e.statuses.maudit ?? 0) > 0);
+    for (const e of cursed) for (let i = 0; i < drawn; i++) if (e.hp > 0) c.dealDamage(e, e.uid, e.statuses.maudit ?? 0, 'normal');
+    if (cursed.length) c.checkEnd();
+  }
   // Feu des Âmes (Chien de la Lanterne) : chaque pioche pendant le tour brûle tous les ennemis
   if (c.soulDog && !c.handDraw && c.phase === 'joueur' && c.hand.length > before) {
     c.events.push({ type: 'player-move', name: 'Feu des Âmes !' });

@@ -98,7 +98,7 @@ stage.addEventListener('click', (ev) => {
 /** Textes des cartes selon le skin équipé (Alchimiste : la Vampigraine s'affiche comme du Poison). */
 function syncSkinLabels(run: Run): void {
   setStatusAlias(run.character === 'vipelierre' && run.skin === 'alchimiste' ? { vampigraine: 'poison' } : {});
-  setCardSkin(run.character === 'duo' && run.skin === 'nectar' ? 'nectar' : run.character === 'vipelierre' && run.skin === 'tisserand' ? 'tisserand' : run.character === 'riolu' && run.skin === 'magma' ? 'magma' : undefined);
+  setCardSkin(run.skin);
 }
 
 let view: CombatView | null = null;

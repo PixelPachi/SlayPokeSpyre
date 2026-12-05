@@ -67,6 +67,7 @@ export function playerOrbKey(character: string): string {
   if (cardSkin === 'nectar' && character === 'duo') return 'duo-nectar-both';
   if (cardSkin === 'tisserand' && character === 'vipelierre') return 'vip-tisserand';
   if (cardSkin === 'magma' && character === 'riolu') return 'rio-magma';
+  if (cardSkin === 'lanterne' && character === 'caninos') return 'can-lanterne';
   return character;
 }
 export function frameFile(character: string): string {

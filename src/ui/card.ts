@@ -28,6 +28,7 @@ function frameKey(d: CardDef): string {
   if (d.character === 'riolu' && d.skin === 'magma') return 'rio-magma'; // (cadre déjà propre aux cartes du skin)
   // Cadres propres aux cartes d'un skin
   if (d.skin === 'onirique') return 'mew-onirique';
+  if (d.skin === 'lanterne') return 'can-lanterne';
   if (d.skin === 'oceanique') return 'kan-oceanique';
   if (d.skin === 'feerique') return 'rio-feerique';
   if (d.skin === 'alchimiste' || d.id === 'vip-catalyse') return 'vip-alchimiste';
@@ -159,6 +160,9 @@ const EXTRA_KW = [
   kw('Brisé', '#9fd8ff', 'Brise ton mur le plus usé (Mur Protection ou Mur Lumière) : l’effet change selon le mur brisé. Sans mur, rien ne se passe.'),
   kw('Imposteur', '#b46bff', 'Glisse cette carte sur une autre carte de ta main : elle en devient une copie jusqu’à la fin du combat (gratuit).'),
   kw('Épuisement éternel', '#c9a0ff', 'La carte ne peut jamais revenir des cartes épuisées.'),
+  kw('Âme Ardente', '#5fd3ff', 'Carte créée pendant le combat (0 PA, épuisée) : inflige 5 dégâts à un ennemi au hasard et pioche 1 carte.'),
+  kw('Âme Maudite', '#5fd3ff', 'Carte créée pendant le combat (0 PA, épuisée) : applique 2 Maudit et pioche 1 carte.'),
+  kw('Âme Gardienne', '#5fd3ff', 'Carte créée pendant le combat (0 PA, épuisée) : donne 4 Protection et pioche 1 carte.'),
   kw('Écho', '#ffd76a', 'La première fois que la carte est jouée dans un combat, elle se joue deux fois.'),
 ];
 const KW_INFOS = [...Object.values(STATUS_INFO), ...EXTRA_KW];

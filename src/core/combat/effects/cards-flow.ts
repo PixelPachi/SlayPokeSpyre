@@ -24,13 +24,13 @@ export const CARDS_FLOW_EFFECTS: EffectHandlers = {
     self.draw(eff.count);
     for (const c of self.hand.filter((x) => !before.has(x.uid))) {
       const cd = self.def(c);
-      if (cd.pokeType === 'spectre' || c.defId === 'can-ame') self.gainBlock(p, 'player', eff.block + (p.statuses.defense ?? 0));
+      if (cd.pokeType === 'spectre' || c.defId.startsWith('can-ame')) self.gainBlock(p, 'player', eff.block + (p.statuses.defense ?? 0));
     }
   },
   'pioche-ame': (self, eff) => {
     const before = new Set(self.hand.map((c) => c.uid));
     self.draw(eff.count);
-    if (self.hand.some((c) => !before.has(c.uid) && c.defId === 'can-ame')) {
+    if (self.hand.some((c) => !before.has(c.uid) && c.defId.startsWith('can-ame'))) {
       self.events.push({ type: 'player-move', name: 'Une Âme répond à l’appel !' });
       for (const e of self.aliveEnemies()) self.dealDamage(e, e.uid, eff.dmg, 'normal');
       self.checkEnd();

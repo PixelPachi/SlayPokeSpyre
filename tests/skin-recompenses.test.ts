@@ -61,3 +61,17 @@ describe('Riolu Cramoisi : Orbe Rouge', () => {
     expect(computeDamage(20, c.player, e, 'normal').amount).toBeGreaterThan(before);
   });
 });
+
+describe('Caninos Lanterne : Maudit et Âmes', () => {
+  it('un ennemi Maudit perd des PV à chaque carte piochée pendant le tour', async () => {
+    const { Combat } = await import('../src/core/combat');
+    const deck = ['can-malefice-des-ames', 'abri', 'abri', 'abri', 'abri', 'abri', 'abri', 'abri'].map((defId, i) => ({ uid: i + 1, defId, upgraded: false }));
+    const c = new Combat({ character: 'caninos', deck, enemies: ['onix'], seed: 'MAU', relics: [] } as never);
+    c.player.energy = 9;
+    const k = [...c.hand, ...c.drawPile].find((x) => x.defId === 'can-malefice-des-ames')!; if (!c.hand.includes(k)) c.hand.push(k);
+    const e = c.enemies[0]; e.block = 0; const hp = e.hp;
+    c.play(k.uid, e.uid);
+    expect(e.statuses.maudit).toBe(3);
+    expect(e.hp).toBeLessThan(hp); // la pioche de la carte a déclenché Maudit
+  });
+});

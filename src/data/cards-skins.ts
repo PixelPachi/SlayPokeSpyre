@@ -160,6 +160,21 @@ export const SKIN_CARDS: CardDef[] = [
     can('ombre-errante', 'Ombre Errante', 'spectre', 'attaque', 'commune', 1, 'ennemi', [dmg(5), { kind: 'ajoute-pioche', id: 'can-ame', count: 3 }], { effects: [dmg(7), { kind: 'ajoute-pioche', id: 'can-ame', count: 3 }] }),
     can('voile-spectral', 'Voile Spectral', 'spectre', 'technique', 'commune', 0, 'soi', [{ kind: 'pioche-spectre', count: 1, block: 5 }], { effects: [{ kind: 'pioche-spectre', count: 2, block: 5 }] }),
     can('bucher-des-ames', 'Bûcher des Âmes', 'spectre', 'talent', 'legendaire', 2, 'soi', [power('bucher-ames', 2)], { effects: [power('bucher-ames', 5)] }),
+    // Âmes créées en combat (0 PA, épuisées) : jamais proposées en récompense
+    can('ame-ardente', 'Âme Ardente', 'spectre', 'attaque', 'depart', 0, 'aleatoire', [dmg(5), draw(1)], { effects: [dmg(8), draw(1)] }, ['epuisee']),
+    can('ame-maudite', 'Âme Maudite', 'spectre', 'technique', 'depart', 0, 'ennemi', [st('maudit', 2), draw(1)], { effects: [st('maudit', 3), draw(1)] }, ['epuisee']),
+    can('ame-gardienne', 'Âme Gardienne', 'spectre', 'technique', 'depart', 0, 'soi', [prot(4), draw(1)], { effects: [prot(6), draw(1)] }, ['epuisee']),
+    // Cartes du skin : créer des Âmes, maudire, piocher
+    can('rodeur-spectral', 'Rôdeur Spectral', 'spectre', 'attaque', 'commune', 1, 'ennemi', [dmg(6), { kind: 'ajoute-pioche', id: 'can-ame-ardente', count: 1 }], { effects: [dmg(9), { kind: 'ajoute-pioche', id: 'can-ame-ardente', count: 1 }] }),
+    can('malefice-des-ames', 'Maléfice des Âmes', 'spectre', 'technique', 'commune', 1, 'ennemi', [st('maudit', 3), draw(1)], { effects: [st('maudit', 4), draw(1)] }),
+    can('lanterne-gardienne', 'Lanterne Gardienne', 'feu', 'technique', 'commune', 1, 'soi', [prot(7), { kind: 'ajoute-pioche', id: 'can-ame-gardienne', count: 1 }], { effects: [prot(10), { kind: 'ajoute-pioche', id: 'can-ame-gardienne', count: 1 }] }),
+    can('flamme-fantome', 'Flamme Fantôme', 'spectre', 'attaque', 'commune', 1, 'tous', [dmg(3), draw(1)], { effects: [dmg(5), draw(1)] }),
+    can('cortege-des-ames', 'Cortège des Âmes', 'spectre', 'technique', 'peu-commune', 1, 'soi', [{ kind: 'ajoute-pioche', id: 'can-ame-ardente', count: 1 }, { kind: 'ajoute-pioche', id: 'can-ame-maudite', count: 1 }, { kind: 'ajoute-pioche', id: 'can-ame-gardienne', count: 1 }, draw(1)], { cost: 0 }),
+    can('hurlement-spectral', 'Hurlement Spectral', 'spectre', 'attaque', 'peu-commune', 1, 'ennemi', [dmg(5), st('maudit', 2), { kind: 'ajoute-pioche', id: 'can-ame-maudite', count: 1 }], { effects: [dmg(7), st('maudit', 3), { kind: 'ajoute-pioche', id: 'can-ame-maudite', count: 1 }] }),
+    can('danse-des-feux-follets', 'Danse des Feux Follets', 'spectre', 'technique', 'peu-commune', 0, 'tous', [st('maudit', 1, 'tous'), draw(2)], { effects: [st('maudit', 2, 'tous'), draw(2)] }),
+    can('pacte-des-ames', 'Pacte des Âmes', 'spectre', 'technique', 'peu-commune', 1, 'soi', [{ kind: 'ajoute-main', id: 'can-ame-ardente', count: 2 }], { effects: [{ kind: 'ajoute-main', id: 'can-ame-ardente', count: 3 }] }, ['epuisee']),
+    can('requiem-spectral', 'Requiem Spectral', 'spectre', 'attaque', 'rare', 2, 'ennemi', [dmg(10, { doubleSiStatut: 'maudit' })], { effects: [dmg(14, { doubleSiStatut: 'maudit' })] }),
+    can('lanterne-des-defunts', 'Lanterne des Défunts', 'feu', 'talent', 'rare', 2, 'soi', [power('lanterne-defunts', 1)], { cost: 1 }),
   ]),
   // ——— Caninos d'Hisui : Roche et contrecoup sans danger (Tête de Roc) ———
   ...skin('caninos', 'can', 'hisui', [

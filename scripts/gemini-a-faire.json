@@ -1,46 +1,79 @@
 {
-  "_note": "Illustrations à générer avec Gemini. « pokemon » : avec le Pokémon du personnage (gabarit spsTplP) ; « sans » : sans Pokémon (gabarit spsTpl). Fichiers : <perso>-<slug> → illustrations/<perso>/<slug>.webp, carte-<slug> → illustrations/<slug>.webp (arts.py). Retirer l'artName de la carte une fois l'image installée. | IMPORTANT : ne pas envoyer de photo de référence à Gemini.",
-  "cartes_sans_illustration": [],
-  "cartes_qui_empruntent": [],
-  "attaques_ennemies": [],
-  "optionnel": [],
-  "a_refaire": {
-    "_note": "Discussion Gemini de Munja, sans photo de référence. 640×478 → src/assets/cartes/illustrations/zorua/possessif.webp",
-    "zorua-possessif": "Zorua enlace jalousement une carte lumineuse comme un trésor, ses yeux brillent, la carte prend son apparence dans une brume violette d'illusion (grenier plein de masques)",
-    "riolu_feerique": {
-      "_note": "640×357 → src/assets/cartes/illustrations/riolu/feerique/<slug>.webp ; Riolu Féerique = Riolu rose pâle/framboise, masque rose foncé, écharpe rose, cœurs",
-      "slugs": [
-        "frappe-caline",
-        "voile-coeur",
-        "coeur-a-coeur",
-        "baiser-volant",
-        "calin-repete",
-        "oeillade",
-        "garde-caline",
-        "coup-de-foudre",
-        "pluie-de-petales",
-        "coeur-brise",
-        "amour-fou",
-        "rayon-lunaire-rose",
-        "danse-charmante"
-      ]
-    },
-    "vipelierre_alchimiste": {
-      "_note": "640×357 → src/assets/cartes/illustrations/vipelierre/alchimiste/<slug>.webp ; Vipélierre alchimiste (fioles, poison violet)",
-      "slugs": [
-        "dard-chimique",
-        "melange-protecteur",
-        "goutte-acide",
-        "fiole-explosive",
-        "elixir-de-garde",
-        "precipite",
-        "reaction-en-chaine",
-        "corrosion",
-        "alambic",
-        "concentre-mortel",
-        "grand-oeuvre",
-        "toxine-instable"
-      ]
-    }
+ "_note": "Illustrations à générer avec Gemini. « pokemon » : avec le Pokémon du personnage (gabarit spsTplP) ; « sans » : sans Pokémon (gabarit spsTpl). Fichiers : <perso>-<slug> → illustrations/<perso>/<slug>.webp, carte-<slug> → illustrations/<slug>.webp (arts.py). Retirer l'artName de la carte une fois l'image installée. | IMPORTANT : ne pas envoyer de photo de référence à Gemini.",
+ "cartes_sans_illustration": [],
+ "cartes_qui_empruntent": [],
+ "attaques_ennemies": [],
+ "optionnel": [],
+ "a_refaire": {
+  "_note": "Discussion Gemini de Munja, sans photo de référence. 640×478 → src/assets/cartes/illustrations/zorua/possessif.webp",
+  "zorua-possessif": "Zorua enlace jalousement une carte lumineuse comme un trésor, ses yeux brillent, la carte prend son apparence dans une brume violette d'illusion (grenier plein de masques)",
+  "riolu_feerique": {
+   "_note": "640×357 → src/assets/cartes/illustrations/riolu/feerique/<slug>.webp ; Riolu Féerique = Riolu rose pâle/framboise, masque rose foncé, écharpe rose, cœurs",
+   "slugs": [
+    "frappe-caline",
+    "voile-coeur",
+    "coeur-a-coeur",
+    "baiser-volant",
+    "calin-repete",
+    "oeillade",
+    "garde-caline",
+    "coup-de-foudre",
+    "pluie-de-petales",
+    "coeur-brise",
+    "amour-fou",
+    "rayon-lunaire-rose",
+    "danse-charmante"
+   ]
+  },
+  "vipelierre_alchimiste": {
+   "_note": "640×357 → src/assets/cartes/illustrations/vipelierre/alchimiste/<slug>.webp ; Vipélierre alchimiste (fioles, poison violet)",
+   "slugs": [
+    "dard-chimique",
+    "melange-protecteur",
+    "goutte-acide",
+    "fiole-explosive",
+    "elixir-de-garde",
+    "precipite",
+    "reaction-en-chaine",
+    "corrosion",
+    "alambic",
+    "concentre-mortel",
+    "grand-oeuvre",
+    "toxine-instable"
+   ]
+  },
+  "riolu_magma": {
+   "_note": "640×357 → src/assets/cartes/illustrations/riolu/magma/<slug>.webp ; Riolu Cramoisi = Riolu noir et rouge veiné de magma",
+   "slugs": [
+    "coulee-de-lave",
+    "poing-volcan",
+    "bouclier-de-lave",
+    "etincelle-ardente",
+    "eruption",
+    "flammes-jumelles",
+    "coeur-ardent",
+    "roche-fondue",
+    "magma-primordial",
+    "super-volcan"
+   ]
+  },
+  "caninos_lanterne": {
+   "_note": "640×357 → src/assets/cartes/illustrations/caninos/lanterne/<slug>.webp ; Caninos de la Lanterne = Caninos aux flammes bleu spectral, lanterne bleue, âmes / feux follets bleus",
+   "slugs": [
+    "ame-ardente",
+    "ame-maudite",
+    "ame-gardienne",
+    "rodeur-spectral",
+    "malefice-des-ames",
+    "lanterne-gardienne",
+    "flamme-fantome",
+    "cortege-des-ames",
+    "hurlement-spectral",
+    "danse-des-feux-follets",
+    "pacte-des-ames",
+    "requiem-spectral",
+    "lanterne-des-defunts"
+   ]
   }
+ }
 }
