@@ -20,6 +20,13 @@ export function enemyIncapacitated(c: Combat, e: EnemyState, uid: number, frozen
     c.events.push({ type: 'enemy-move', uid, name: 'Gelé !' });
     return true;
   }
+  // Étourdi : l'ennemi passe son tour (les gardiens y résistent, comme au Gel)
+  if (e.statuses.etourdi) {
+    delete e.statuses.etourdi;
+    c.events.push({ type: 'status', target: uid, status: 'etourdi', stacks: -1 });
+    if (!c.boss) { c.events.push({ type: 'enemy-move', uid, name: 'Étourdi !' }); return true; }
+    c.events.push({ type: 'enemy-move', uid, name: 'Résiste à l’étourdissement' });
+  }
   if (charmedSkip(c, e, uid)) return true;
   if ((e.statuses.sommeil ?? 0) > 0 && !ENEMY_DEFS[e.defId]?.actsAsleep) {
     e.statuses.sommeil! -= 1;

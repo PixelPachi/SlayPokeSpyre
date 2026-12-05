@@ -50,7 +50,7 @@ export const DUO_CARDS: CardDef[] = [
   N('chargeur', 'Chargeur', 'electrik', 'technique', 'commune', 1, 'soi', [prot(5), st('attaque', 1, 'soi')], { effects: [prot(8), st('attaque', 1, 'soi')] }),
   N('machoire-electrique', 'Mâchoire Électrique', 'electrik', 'attaque', 'commune', 1, 'ennemi', [dmg(5), prot(4)], { effects: [dmg(7), prot(6)] }),
   { ...N('onde-folie', 'Onde Moins', 'spectre', 'technique', 'commune', 1, 'ennemi', [st('confusion', 2), prot(3)], { effects: [st('confusion', 3), prot(4)] }), artName: 'Onde Folie' },
-  N('entrave', 'Entrave', 'normal', 'technique', 'commune', 1, 'ennemi', [st('attaque', -2), prot(3)], { effects: [st('attaque', -2), prot(6)] }),
+  N('entrave', 'Entrave', 'normal', 'technique', 'commune', 1, 'ennemi', [st('attaque', -2), prot(3)], { effects: [st('attaque', -2), prot(6)] }, ['epuisee']),
   // ——— Négapi : peu communes ———
   N('mur-lumiere', 'Mur Lumière', 'psy', 'technique', 'peu-commune', 2, 'soi', [wall('mur-lumiere')], { cost: 1 }),
   N('armure', 'Armure', 'normal', 'technique', 'peu-commune', 1, 'soi', [prot(5), st('defense', 1, 'soi')], { effects: [prot(7), st('defense', 1, 'soi')] }),

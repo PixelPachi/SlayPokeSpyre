@@ -148,3 +148,17 @@ describe('Carte Relais', () => {
     expect(c.player.statuses.attaque).toBe(1);
   });
 });
+
+it('Étourdi : un ennemi étourdi passe son tour ; Entrave est épuisée', async () => {
+  const { cardDef } = await import('../src/data/cards');
+  expect(cardDef('duo-entrave').keywords).toContain('epuisee');
+  const c = mk(Array(10).fill('duo-eclair'));
+  const e = c.enemies[0];
+  e.statuses.etourdi = 1;
+  e.intent = { id: 'x', name: 'Coup', weight: 1, intent: 'attaque', damage: 10 } as never;
+  const hp = c.player.hp;
+  c.endPlayerTurn();
+  c.enemyAct(e.uid);
+  expect(c.player.hp).toBe(hp);
+  expect(e.statuses.etourdi).toBeUndefined();
+});

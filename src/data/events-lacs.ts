@@ -13,8 +13,19 @@ export const LAC_GUIDES: Record<LacGuide, { name: string; dex: number; card: str
     say: 'Créfadet te fixe d’un regard brûlant : « Pour affronter Dialga, il faut une volonté inébranlable. Montre-moi la tienne ! »' },
 };
 
+/** Le gardien qui te parle : au hasard, mais jamais le même que lors de la run précédente. */
+function pickGuide(): LacGuide {
+  const all: LacGuide[] = ['crehelf', 'crefollet', 'crefadet'];
+  let last = '';
+  try { last = localStorage.getItem('sps-dernier-lac') ?? ''; } catch { /* pas de stockage */ }
+  const pool = all.filter((g) => g !== last);
+  const g = pool[Math.floor(Math.random() * pool.length)];
+  try { localStorage.setItem('sps-dernier-lac', g); } catch { /* pas de stockage */ }
+  return g;
+}
+
 export function lacsEvent(run: Run): GameEvent {
-  const id = (run.lacGuide ??= run.rng.pick(['crehelf', 'crefollet', 'crefadet'] as LacGuide[])) as LacGuide;
+  const id = (run.lacGuide ??= pickGuide()) as LacGuide;
   const g = LAC_GUIDES[id];
   const third = id === 'crehelf'
     ? { label: 'Méditer sur ton savoir', detail: 'Améliore 2 cartes de ton deck', apply: () => ({ pick: 'ameliorer' as const, count: 2, text: 'Créhelf partage ses souvenirs millénaires. Quelles capacités veux-tu perfectionner ?' }) }

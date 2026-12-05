@@ -294,7 +294,7 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
       case 'statut': {
         const s = STATUS_INFO[STATUS_ALIAS[e.status] ?? e.status].label;
         if (e.status === 'tenace') parts.push('<b>Tenace</b> : pas de K.O. avant ton prochain tour.');
-        else if (e.status === 'etourdi') parts.push('<b>Étourdi</b> : tu passes ton prochain tour.');
+        else if (e.status === 'etourdi') parts.push(e.on === 'soi' ? '<b>Étourdi</b> : tu passes ton prochain tour.' : `<b>Étourdi</b> : ${e.on === 'tous' ? 'les ennemis passent' : 'la cible passe'} son prochain tour (pas les gardiens).`);
         else if (e.status === 'affutage') parts.push(`Ta prochaine attaque inflige <b>+${e.stacks}</b> dégâts à chaque coup.`);
         else if (e.on === 'soi' && (e.status === 'attaque' || e.status === 'defense')) {
           // Valeur brute affichée (Contestation inverse l'effet en combat pour Vipélierre)
