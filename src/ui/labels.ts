@@ -245,7 +245,7 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
         break;
       }
       case 'duo-inversion': parts.push('Échange les PV de Posipi et Négapi.'); break;
-      case 'duo-relais': parts.push('Ton partenaire passe en première ligne (effet d’entrée compris).'); break;
+      case 'duo-relais': parts.push('Ton partenaire passe en première ligne et cette carte compte comme une des siennes (entrée, Plus et Moins, Pile Synchro).'); break;
       case 'duo-soin': parts.push(`Soigne ${e.amount} PV à ton partenaire en retrait.`); break;
       case 'epine-tour': parts.push(`${e.amount} Épine jusqu’à ton prochain tour.`); break;
       case 'trame': {

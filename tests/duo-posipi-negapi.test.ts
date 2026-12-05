@@ -131,3 +131,20 @@ it('Duo : la Protection est partagée entre Posipi et Négapi (elle reste après
   expect(c.duo!.front).toBe('posipi');
   expect(c.player.block).toBe(block);
 });
+
+describe('Carte Relais', () => {
+  it('compte comme une carte de celui qui passe devant : Moins, puis Pile Synchro', () => {
+    const c = mk(['duo-eclair', 'duo-relais', 'duo-eclair', ...Array(7).fill('duo-relais')], { relics: ['pile-synchro'] });
+    const all = [...c.hand, ...c.drawPile];
+    c.hand = [all.find((k) => k.uid === 1)!, all.find((k) => k.uid === 2)!, all.find((k) => k.uid === 3)!];
+    c.drawPile = all.filter((k) => k.uid > 3);
+    play(c, 'duo-eclair'); // Posipi
+    const block = c.player.block;
+    play(c, 'duo-relais'); // Négapi passe devant : +3 (entrée) +2 (Moins)
+    expect(c.duo!.front).toBe('negapi');
+    expect(c.player.block).toBe(block + 5);
+    expect(c.duo!.minus).toBe(1);
+    play(c, 'duo-eclair'); // Posipi revient : Posipi → Négapi → Posipi
+    expect(c.player.statuses.attaque).toBe(1);
+  });
+});

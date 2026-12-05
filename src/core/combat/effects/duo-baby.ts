@@ -13,8 +13,12 @@ export const DUO_BABY_EFFECTS: EffectHandlers = {
     c.duo.hp[o] = Math.min(c.duo.max, a);
     c.events.push({ type: 'player-move', name: 'Inversion de Pôles : les PV sont échangés !' });
   },
-  'duo-relais': (c) => {
-    if (c.duo && c.duo.hp[c.duoOther(c.duo.front)] > 0) { c.duoSwap('relais'); c.duoRelayed = true; }
+  'duo-relais': (c, _eff, d) => {
+    if (!c.duo || c.duo.hp[c.duoOther(c.duo.front)] <= 0) return;
+    c.duoSwap('relais');
+    c.duoRelayed = true;
+    // La carte compte comme une carte de celui qui passe devant : bonus Plus et Moins, Pile Synchro, Surcharge
+    if (c.phase === 'joueur') c.duoAfterCard({ ...d, duoSide: c.duo.front, cost: 0 });
   },
   'duo-soin': (c, eff) => {
     if (!c.duo) return void c.healPlayer(eff.amount);
