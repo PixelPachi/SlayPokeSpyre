@@ -80,6 +80,17 @@ export const UNLOCKS: Partial<Record<CharacterId, Record<number, string[]>>> = {
     9: ['mun-hantise-giratina', 'mun-lien-du-destin', 'mun-ombre-eternelle', 'mun-pacte-outre-tombe', 'mun-linceul-spectral', 'mun-rayon-spectre', 'mun-banquet-ames'],
     10: ['mun-roi-maledictions', 'mun-ningale-eternel'],
   },
+  zorua: {
+    1: ['zor-imitation', 'zor-faux-semblant', 'zor-machination', 'zor-groz-yeux', 'zor-poursuite', 'zor-feinte', 'zor-coup-fourbe', 'zor-role'],
+    2: ['zor-leurre', 'zor-copie-conforme'],
+    3: ['zor-larcin-sournois', 'zor-metamorphe'],
+    4: ['zor-vibrobscur', 'zor-mauvais-sort'],
+    5: ['zor-multi-masques', 'zor-retour-de-baton'],
+    6: ['zor-fausse-identite'],
+    7: ['zor-tricherie-totale', 'zor-permutation'],
+    8: ['zor-illusion-parfaite', 'zor-comedien'],
+    10: ['zor-mille-visages', 'zor-cauchemar-illusoire'],
+  },
   duo: {
     1: ['duo-decharge-x', 'duo-rempart-x', 'duo-orage-x', 'duo-surtension-x', 'duo-champ-magnetique-x', 'duo-pole-x', 'duo-coup-main', 'duo-etincelle', 'duo-etincelle-relais', 'duo-vive-attaque', 'duo-cage-magnetique', 'duo-ecran-lumiere', 'duo-inversion-poles', 'duo-relais', 'duo-feinte', 'duo-entrave'],
     2: ['duo-rayon-signal', 'duo-torgnoles', 'duo-chargeur', 'duo-machoire-electrique', 'duo-tonnerre', 'duo-mur-lumiere'],
@@ -115,6 +126,7 @@ export const RELIC_UNLOCKS: Partial<Record<CharacterId, Record<number, string[]>
   quelorior: { 2: ['poudre-metal'], 4: ['encens-veine'], 7: ['poudre-vite'] },
   mime: { 2: ['poudre-claire'], 4: ['herbe-mental'], 7: ['room-service'] },
   duo: { 2: ['aimant'], 4: ['graine-electrik'], 7: ['balle-lumiere'] },
+  zorua: { 2: ['joyau-tenebres'], 5: ['herbe-miroir'], 8: ['masque-rechange'] },
   munja: { 2: ['tissu-fauche'], 4: ['rune-purifiante'], 6: ['poudre-argentee'], 8: ['pierre-nuit'] },
 };
 

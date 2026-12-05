@@ -962,7 +962,7 @@ const NPC_FORMS: Record<string, { id: string; name: string; dex: number; types: 
 
 /** Le talent Imposteur de Zorua sert une fois par acte. */
 function canDisguise(run: Run): boolean {
-  return run.character === 'zorua' && run.disguiseAct !== run.act;
+  return run.canDisguise;
 }
 
 /** Demande à Zorua s'il prend la forme de ce Pokémon (hors combat). */
@@ -979,7 +979,7 @@ function askDisguise(root: HTMLElement, run: Run, npc: (typeof NPC_FORMS)[string
     ev.stopPropagation();
     if (t.closest('.disguise-yes')) {
       run.disguise = { enemyId: npc.id, dex: npc.dex, types: [...npc.types], cards: npc.cards };
-      run.disguiseAct = run.act;
+      run.useDisguise();
       box.remove();
       // le héros change d'apparence tout de suite
       root.querySelectorAll<HTMLImageElement>('.shop-hero, .welcome-hero').forEach((im) => { im.src = asset(`sprites/pokemon/front/${npc.dex}.png`); });

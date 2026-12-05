@@ -109,3 +109,72 @@ describe('Zorua : déguisements hors combat et Zorua sauvage', () => {
     expect(playableCharacters({ characters: ['zorua'] } as never)).toContain('zorua');
   });
 });
+
+describe('Zorua : nouvelles cartes', () => {
+  it('Imitation donne une copie améliorée ; Multi-Masques met une copie de plus dans la pioche ; Copie Conforme', () => {
+    const c = mk(['zor-imitation', 'zor-multi-masques', 'zor-tricherie', 'zor-copie-conforme']);
+    c.play(c.hand[0].uid); c.pickCard(c.hand[2].uid);
+    expect(c.hand[0].defId).toBe('zor-tricherie');
+    expect(c.hand[0].upgraded).toBe(true);
+    const draw = c.drawPile.length;
+    c.play(c.hand[1].uid); c.pickCard(c.hand[2].uid);
+    expect(c.drawPile.length).toBe(draw + 1);
+    c.play(c.hand.find((k) => k.defId === 'zor-copie-conforme')!.uid);
+    expect(c.hand.filter((k) => k.defId === 'zor-tricherie').length).toBe(4);
+  });
+
+  it('Illusion Parfaite : +1 PA et la copie est gratuite', () => {
+    const c = mk(['zor-illusion-parfaite', 'zor-possessif', 'zor-vibrobscur']);
+    c.play(c.hand[0].uid);
+    const pa = c.player.energy;
+    c.play(c.hand[0].uid); c.pickCard(c.hand[1].uid);
+    expect(c.player.energy).toBe(pa + 1);
+    expect(c.costOf(c.hand[0])).toBe(0);
+  });
+
+  it('Fourberie : Machination, Larcin Sournois, Retour de Bâton, Tricherie Totale', () => {
+    const c = mk(['zor-machination', 'zor-larcin-sournois', 'zor-retour-de-baton', 'zor-tricherie-totale']);
+    const e = c.aliveEnemies()[0]; e.hp = e.maxHp = 300; e.types = ['eau']; e.statuses = { attaque: 5, defense: 2 };
+    c.player.energy = 10;
+    c.play(c.hand[0].uid, e.uid); // +2, puis l'écart (5 - 2 = 3)
+    expect(c.player.statuses.attaque).toBe(5);
+    c.play(c.hand[0].uid, e.uid);
+    expect(c.player.statuses.attaque).toBe(10);
+    expect(e.statuses.attaque).toBeUndefined();
+    e.intent = { id: 'x', name: 'Coup', weight: 1, intent: 'attaque', damage: 6, hits: 2 } as never;
+    const hp = e.hp;
+    c.play(c.hand[0].uid, e.uid);
+    expect(hp - e.hp).toBe(12);
+  });
+
+  it('Poursuite double sous Tourmente ; Coup Fourbe contre une attaque ; Leurre ; Cauchemar Illusoire', () => {
+    const c = mk(['zor-poursuite', 'zor-coup-fourbe', 'zor-leurre']);
+    const e = c.aliveEnemies()[0]; e.hp = e.maxHp = 300; e.types = ['eau']; e.statuses = { tourmente: 1 };
+    e.intent = { id: 'x', name: 'Coup', weight: 1, intent: 'attaque', damage: 10 } as never;
+    c.play(c.hand[0].uid, e.uid);
+    expect(300 - e.hp).toBe(Math.floor(14 * 1.25));
+    const hp = e.hp;
+    c.play(c.hand[0].uid, e.uid);
+    expect(hp - e.hp).toBe(Math.floor(14 * 1.25));
+    c.play(c.hand[0].uid, e.uid);
+    expect(e.statuses.leurre).toBe(1);
+    c.endPlayerTurn();
+    const php = c.player.hp, ehp = e.hp;
+    c.enemyAct(e.uid);
+    expect(c.player.hp).toBe(php);
+    expect(e.hp).toBeLessThan(ehp);
+  });
+
+  it('Masque de Rechange : le talent sert deux fois par acte', () => {
+    const r = new Run('ZM', 'zorua');
+    expect(r.canDisguise).toBe(true);
+    r.useDisguise();
+    expect(r.canDisguise).toBe(false);
+    r.relics.push('masque-rechange');
+    expect(r.canDisguise).toBe(true);
+    r.useDisguise();
+    expect(r.canDisguise).toBe(false);
+    r.nextAct();
+    expect(r.canDisguise).toBe(true);
+  });
+});

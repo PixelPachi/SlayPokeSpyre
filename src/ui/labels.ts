@@ -40,6 +40,7 @@ export const STATUS_INFO: Record<StatusId, { label: string; color: string; text:
   'mur-lumiere': { label: 'Mur Lumière', color: '#ffe98a', text: (n) => `Mur Lumière : chaque coup que tu subis fait 5 dégâts de moins. Encore ${n} tour${n > 1 ? 's' : ''}.` },
   affutage: { label: 'Charge', color: '#9d7bff', text: (n) => `Ta prochaine attaque inflige <b>${n}</b> dégâts de plus à chaque coup.` },
   etincelle: { label: 'Étincelles', color: '#ffe066', text: (n) => `${n}/5 — à 5 Étincelles, ta prochaine carte devient <b>chromatique</b> : ses dégâts, sa Protection, sa pioche, ses soins et ses statuts sont doublés.` },
+  leurre: { label: 'Leurre', color: '#c98bff', text: () => 'Sa prochaine attaque frappe un autre ennemi (ou lui-même s’il est seul).' },
   tourmente: { label: 'Tourmente', color: '#b0344e', text: (n) => `Inflige 25 % de dégâts en moins pendant ${n} tour${n > 1 ? 's' : ''}.` },
   'abri-total': { label: 'Abri total', color: '#8fd3ff', text: () => 'Les attaques ennemies sont annulées jusqu’à ton prochain tour. Épuisement éternel : la carte ne revient jamais des cartes épuisées.' },
   intangible: { label: 'Intangible', color: '#9b8cff', text: () => 'Les attaques et techniques ennemies passent à travers toi jusqu’à ton prochain tour.' },
@@ -89,6 +90,11 @@ export const POWER_INFO: Record<PowerId, { label: string; text: (n: number) => s
   'jet-de-sable': { label: 'Jet de Sable', text: (n) => `Au début de ton tour, ${n} Faiblesse (−1 Attaque) à un ennemi au hasard.` },
   malediction: { label: 'Malédiction', text: (n) => `Début de tour : tous les ennemis perdent ${n} PV, malgré leur Protection.` },
   'esprit-frappeur': { label: 'Esprit Frappeur', text: (n) => `Un ennemi qui brise une Mue ou déclenche la Ceinture Force subit ${n} dégâts.` },
+  'illusion-parfaite': { label: 'Illusion Parfaite', text: (n) => `Chaque fois qu’une carte Imposteur se transforme : +${n} PA, et la copie coûte 0 ce tour.` },
+  'mille-visages': { label: 'Mille Visages', text: () => 'Au début de ton tour, une carte au hasard de ta main devient une copie de ta meilleure carte en main.' },
+  'fausse-identite': { label: 'Fausse Identité', text: (n) => `Les capacités imitées coûtent ${n} PA de moins.` },
+  comedien: { label: 'Comédien', text: () => 'Les capacités imitées ne disparaissent plus : elles restent dans ton deck jusqu’à la fin du combat.' },
+  'cauchemar-illusoire': { label: 'Cauchemar Illusoire', text: (n) => `Les ennemis sous Tourmente se blessent de ${25 * n} % des dégâts qu’ils veulent t’infliger.` },
   'pacte-spectral': { label: 'Pacte Spectral', text: (n) => `Quand tu pioches une malédiction, pioche ${n > 1 ? `${n} cartes` : 'une carte'} de plus.` },
   'miroir-spectral': { label: 'Miroir Spectral', text: (n) => `Chaque fois qu’une carte est épuisée, pioche ${n > 1 ? `${n} cartes` : 'une carte'}.` },
   malefice: { label: 'Maléfice', text: (n) => `Fin de tour : chaque malédiction en main inflige ${n} dégâts à tous les ennemis.` },
@@ -152,7 +158,9 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
         if (e.cumul) parts.push(`+${e.cumul} dégâts à chaque utilisation.`);
         if (e.parMalediction) parts.push(`+${e.parMalediction} par malédiction dans ton deck.`);
         if (e.parEpuisee) parts.push(`+${e.parEpuisee} par carte épuisée.`);
-        if (e.attaqueCible) parts.push('Utilise l’<b>Attaque de la cible</b> à la place de la tienne.');
+        if (e.attaqueCible) parts.push(`Utilise l’<b>Attaque de la cible</b>${(e.attaqueCibleX ?? 1) > 1 ? ` ×${e.attaqueCibleX}` : ''} à la place de la tienne.`);
+        if (e.doubleSiStatut) parts.push(`Doublés si la cible a ${STATUS_INFO[e.doubleSiStatut].label}.`);
+        if (e.siIntentAttaque) parts.push(`<b>${e.siIntentAttaque}</b> si la cible prépare une attaque.`);
         if (e.siAffaibli) parts.push('Cible affaiblie seulement.');
         if (e.seuilEpuisee) parts.push(`Avec au moins ${e.seuilEpuisee.min} cartes épuisées : <b>${e.seuilEpuisee.amount}</b> dégâts à la place.`);
         if (e.parCopie) parts.push(`+${e.parCopie} par exemplaire de <b>${d.name.replace(/\+$/, '')}</b> dans ton deck.`);
@@ -241,6 +249,14 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
       case 'ceinture-force': parts.push('Récupère la <b>Ceinture Force</b> pour ce combat.'); break;
       case 'epuise-malediction': parts.push(`Épuise ${e.count > 1 ? `${e.count} malédictions` : 'une malédiction'} de ta main.`); break;
       case 'rejoue-epuisees': parts.push(`Déclenche les effets de ${e.count} cartes épuisées au hasard.`); break;
+      case 'copie-imitee': parts.push('Ajoute en main une copie de la dernière carte imitée.'); break;
+      case 'pioche-si-imite': parts.push(`Si une carte s’est transformée ce tour, pioche ${e.count} cartes.`); break;
+      case 'machination': parts.push('Si la cible a plus d’Attaque que toi, gagne la différence.'); break;
+      case 'vol-bonus': parts.push('Vole les bonus d’Attaque et de Défense de la cible.'); break;
+      case 'retour-baton': parts.push('Inflige autant de dégâts que l’attaque prévue par la cible.'); break;
+      case 'permutation': parts.push('Échange tes statuts et bonus avec ceux de la cible.'); break;
+      case 'metamorphe': parts.push('Déguisé : 2 capacités du Pokémon imité arrivent en main. Sinon : une capacité de la cible.'); break;
+      case 'role': parts.push('Prends le type de la cible jusqu’à la fin du tour.'); break;
       case 'perte-pv-pct': parts.push(`Perds <b class="down">${e.pct} %</b> de tes PV max (Munja : rien).`); break;
       case 'recupere-epuisee': parts.push(`${e.count > 1 ? `${e.count} cartes épuisées` : '1 carte épuisée'} au hasard ${e.count > 1 ? 'reviennent' : 'revient'} en main.`); break;
       case 'lien-destin': parts.push(`Si tu as au moins ${e.min} cartes épuisées, la cible tombe à 1 PV.`); break;
@@ -333,6 +349,8 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
   if (d.requires?.aura && !d.effects.some((e) => e.kind === 'consomme-aura')) parts.push(`<i>Demande ${d.requires.aura} Aura.</i>`);
   if (d.id === 'g-ecaille-poudreuse') parts.push('Tant qu’elle encombre ta main au début de ton tour, tu ne pioches que <b>3</b> cartes.');
   if (d.id === 'voeu-brise') parts.push('Malédiction. À la fin de ton tour, si elle est dans ta main : perds <b class="down">2</b> PV.');
+  if (d.imposteur?.upgraded) parts.push('La copie est <b>améliorée</b>.');
+  if (d.imposteur?.extraToDraw) parts.push(`Une copie de plus va dans ta pioche.`);
   if (d.onExhaust?.length) parts.push(`<b>Si cette carte est épuisée</b> : ${cardText({ ...d, effects: d.onExhaust, onExhaust: undefined, keywords: undefined }, null, null)}`);
   for (const k of d.keywords ?? []) parts.push(`<i>${KEYWORD_LABELS[k]}.</i>`);
   if (d.xCost) parts.push('<i>Coût X : × les PA dépensés.</i>');

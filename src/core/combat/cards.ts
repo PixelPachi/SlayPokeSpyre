@@ -54,6 +54,11 @@ export function costOf(c: Combat, card: Card): number {
   if (d.xCost) return c.player.energy;
   if (c.freeUids.has(card.uid)) return 0;
   let cost = d.cost;
+  // Zorua : capacités imitées (Herbe Miroir : la première de chaque tour est gratuite ; Fausse Identité : moins chères)
+  if (c.fleeting.has(card.uid)) {
+    if (c.has('herbe-miroir') && !c.mirrorTurn) return 0;
+    cost = Math.max(0, cost - (c.player.powers['fausse-identite'] ?? 0));
+  }
   // Orbe Adrénaline : la première carte à 1 PA de chaque tour est gratuite
   if (cost === 1 && c.has('orbe-adrenaline') && c.adrenalineTurn !== c.turn) return 0;
   // Herbe Pouvoir : une fois par combat, la première carte à 2 PA ou plus est gratuite
@@ -281,7 +286,9 @@ export function playCard(self: Combat, cardUid: number, targetUid?: number): boo
     const alive = self.aliveEnemies();
     if (alive.length) { const e = self.rng.pick(alive); self.events.push({ type: 'player-move', name: 'Possession !' }); self.dealDamage(e, e.uid, self.player.powers.possession!, 'normal'); }
   }
-  if (self.fleeting.delete(card.uid)) { /* capacité imitée par Zorua : elle disparaît une fois jouée */ }
+  const fleeting = self.fleeting.has(card.uid);
+  if (fleeting && self.has('herbe-miroir') && !self.mirrorTurn) { self.mirrorTurn = true; self.relicFired('herbe-miroir'); }
+  if (fleeting && !self.player.powers.comedien) self.fleeting.delete(card.uid); // capacité imitée : elle disparaît une fois jouée
   else if (d.category === 'talent' || d.keywords?.includes('epuisee') || possessed) self.exhaustCard(card);
   else self.discardPile.push(card);
 
@@ -567,10 +574,18 @@ export function imitate(c: Combat, srcUid: number, targetUid: number): void {
   const model = c.hand.find((k) => k.uid === targetUid && k.uid !== srcUid);
   if (i < 0 || !model || !imitable(c, model)) return;
   const src = c.hand[i];
+  const sd = c.def(src);
   c.pendingPick = null;
-  const copy = { uid: c.nextTempUid++, defId: model.defId, upgraded: model.upgraded };
+  const copy = { uid: c.nextTempUid++, defId: model.defId, upgraded: model.upgraded || !!sd.imposteur?.upgraded };
   c.hand[i] = copy;
-  c.events.push({ type: 'player-move', name: `${c.def(src).name} devient ${c.def(copy).name} !` });
+  c.lastImitated = { defId: copy.defId, upgraded: copy.upgraded };
+  c.imitatedTurn++;
+  c.events.push({ type: 'player-move', name: `${sd.name} devient ${c.def(copy).name} !` });
+  // Multi-Masques : d'autres copies vont dans la pioche
+  for (let n = 0; n < (sd.imposteur?.extraToDraw ?? 0); n++) c.drawPile.splice(c.rng.int(0, c.drawPile.length), 0, { uid: c.nextTempUid++, defId: copy.defId, upgraded: copy.upgraded });
+  // Illusion Parfaite : +1 PA et la copie est gratuite ce tour
+  const ip = c.player.powers['illusion-parfaite'] ?? 0;
+  if (ip) { c.changeEnergy(ip, 'Illusion Parfaite'); c.freeUids.add(copy.uid); }
   // Masque Illusion : le premier effet Imposteur du combat se déclenche deux fois
   if (c.has('masque-illusion') && !c.used.has('masque-illusion')) {
     c.used.add('masque-illusion');
@@ -591,6 +606,7 @@ export function disguiseAs(c: Combat, uid: number): boolean {
   c.player.dex = e.dex;
   c.player.types = [...def.types];
   c.events.push({ type: 'player-move', name: `Imposteur : Zorua prend la forme de ${e.name} !` });
+  if (c.has('joyau-tenebres')) c.relicFired('joyau-tenebres', () => c.addStatus(c.player, 'player', 'attaque', 1));
   giveDisguiseCard(c);
   return true;
 }

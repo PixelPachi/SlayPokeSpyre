@@ -482,6 +482,19 @@ export class Run {
   /** Zorua sauvage affronté (déblocage de Zorua). */
   metZorua = false;
   disguiseAct = 0;
+  /** Utilisations du talent Imposteur pendant l'acte disguiseAct. */
+  disguiseUses = 0;
+  /** Le talent Imposteur est-il encore disponible dans cet acte ? (Masque de Rechange : deux fois) */
+  get canDisguise(): boolean {
+    if (this.character !== 'zorua') return false;
+    const used = this.disguiseAct === this.act ? this.disguiseUses : 0;
+    return used < (this.relics.includes('masque-rechange') ? 2 : 1);
+  }
+  /** Note une utilisation du talent Imposteur. */
+  useDisguise(): void {
+    if (this.disguiseAct !== this.act) { this.disguiseAct = this.act; this.disguiseUses = 0; }
+    this.disguiseUses++;
+  }
   get duoMax(): number { return Math.floor(this.maxHp / 2); }
 
   /** Remet d'accord les PV du Duo avec `hp` (soins ou dégâts appliqués ailleurs) : un K.O. ne se relève pas ici. */

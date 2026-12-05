@@ -882,7 +882,7 @@ export class CombatView {
 
   /** Zorua : le talent Imposteur sert une fois par acte. */
   private canDisguise(): boolean {
-    return this.run.character === 'zorua' && this.run.disguiseAct !== this.run.act && !this.busy && this.combat.phase === 'joueur' && !this.combat.pendingPick;
+    return this.run.canDisguise && !this.busy && this.combat.phase === 'joueur' && !this.combat.pendingPick;
   }
 
   private offerDisguise(uid: number): void {
@@ -901,7 +901,7 @@ export class CombatView {
         const def = ENEMY_DEFS[e.defId];
         if (this.combat.disguiseAs(uid)) {
           this.run.disguise = { enemyId: def.id, dex: e.dex, types: [...def.types] };
-          this.run.disguiseAct = this.run.act;
+          this.run.useDisguise();
           sfx('carte');
         }
         box.remove();

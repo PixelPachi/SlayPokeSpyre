@@ -58,6 +58,18 @@ export function runMove(c: Combat, e: EnemyState, uid: number, mv: EnemyMove, fr
   if (ghost && (m.damage !== undefined || m.playerStatus || m.addCards || m.discard)) c.events.push({ type: 'enemy-move', uid, name: 'Ça passe à travers !' });
   else if (sheltered && m.damage !== undefined) c.events.push({ type: 'enemy-move', uid, name: 'Abri : l’attaque est annulée !' });
   c.attacker = e;
+  // Leurre (Zorua) : l'attaque frappe un autre ennemi, ou l'attaquant lui-même s'il est seul
+  if (m.damage !== undefined && e.statuses.leurre) {
+    delete e.statuses.leurre;
+    c.events.push({ type: 'status', target: uid, status: 'leurre', stacks: -1 });
+    const others = c.aliveEnemies().filter((x) => x.uid !== uid);
+    const victim = others.length ? c.rng.pick(others) : e;
+    c.events.push({ type: 'enemy-move', uid, name: others.length ? `Leurré : ${e.name} frappe ${victim.name} !` : `Leurré : ${e.name} se frappe lui-même !` });
+    for (let i = 0; i < (m.hits ?? 1) && victim.hp > 0; i++) c.dealDamage(victim, victim.uid, computeDamage(m.damage + extra, e, victim, m.pokeType ?? 'normal').amount, 'normal');
+    c.checkEnd();
+    c.attacker = null;
+    return;
+  }
   if (m.damage !== undefined && !sheltered) {
     // Le Bébé Kangourex peut être visé (3 chances sur 10)
     const fam = c.player.familiar;
@@ -81,6 +93,9 @@ export function runMove(c: Combat, e: EnemyState, uid: number, mv: EnemyMove, fr
       c.player.block -= hidden;
       c.dealDamage(c.player, 'player', amount, effectiveness);
       c.player.block += hidden;
+      // Cauchemar Illusoire (Zorua) : sous Tourmente, l'ennemi se blesse d'une partie du coup
+      const ci = c.player.powers['cauchemar-illusoire'] ?? 0;
+      if (ci && (e.statuses.tourmente ?? 0) > 0 && amount > 0 && e.hp > 0) c.dealDamage(e, uid, Math.floor(amount * 0.25 * ci), 'normal');
       // Vulné-Assurance : une attaque super efficace subie donne Attaque +3 (une fois par combat)
       if (effectiveness === 'super' && !c.weaknessPolicyUsed && c.has('vulne-assurance') && c.player.hp > 0) {
         c.weaknessPolicyUsed = true;

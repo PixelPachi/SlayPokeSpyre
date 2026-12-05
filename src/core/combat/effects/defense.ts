@@ -45,6 +45,44 @@ export const DEFENSE_EFFECTS: EffectHandlers = {
     if ((p.statuses[eff.mur] ?? 0) < turns) { p.statuses[eff.mur] = turns; c.events.push({ type: 'status', target: 'player', status: eff.mur, stacks: turns }); }
     if (c.has('poudre-claire')) c.relicFired('poudre-claire', () => c.gainBlock(p, 'player', 4));
   },
+  machination: (c, _eff, _d, target, p) => {
+    if (!target || target.hp <= 0) return;
+    const gap = (target.statuses.attaque ?? 0) - (p.statuses.attaque ?? 0);
+    if (gap > 0) c.addStatus(p, 'player', 'attaque', gap);
+  },
+  'vol-bonus': (c, _eff, _d, target, p) => {
+    if (!target || target.hp <= 0) return;
+    for (const s of ['attaque', 'defense'] as const) {
+      const v = target.statuses[s] ?? 0;
+      if (v > 0) { delete target.statuses[s]; c.events.push({ type: 'status', target: target.uid, status: s, stacks: -v }); c.addStatus(p, 'player', s, v); }
+    }
+  },
+  'retour-baton': (c, _eff, _d, target) => {
+    if (!target || target.hp <= 0) return;
+    const m = target.intent;
+    if (m.damage === undefined) { c.events.push({ type: 'player-move', name: 'La cible ne prépare pas d’attaque' }); return; }
+    const total = (m.damage + c.moveBonus(target, m)) * (m.hits ?? 1);
+    c.events.push({ type: 'player-move', name: 'Retour de Bâton !' });
+    c.dealDamage(target, target.uid, total, 'normal');
+    c.checkEnd();
+  },
+  permutation: (c, _eff, _d, target, p) => {
+    if (!target || target.hp <= 0) return;
+    const KEYS = ['attaque', 'defense', 'poison', 'brulure', 'paralysie', 'peur', 'confusion', 'attraction', 'tourmente', 'gel', 'vampigraine'] as const;
+    for (const s of KEYS) {
+      const a = p.statuses[s as never] ?? 0, b = target.statuses[s as never] ?? 0;
+      if (a === b) continue;
+      if (b) (p.statuses as Record<string, number>)[s] = b; else delete (p.statuses as Record<string, number>)[s];
+      if (a) (target.statuses as Record<string, number>)[s] = a; else delete (target.statuses as Record<string, number>)[s];
+    }
+    c.events.push({ type: 'player-move', name: 'Permutation !' });
+  },
+  role: (c, _eff, _d, target, p) => {
+    if (!target || target.hp <= 0) return;
+    c.roleRestore ??= [...p.types];
+    p.types = [...target.types];
+    c.events.push({ type: 'player-move', name: `Rôle : tu prends le type de ${target.name}` });
+  },
   'mue-si-multi': (c, eff, _d, target, p) => {
     if (target && target.hp > 0 && target.intent.damage !== undefined && (target.intent.hits ?? 1) > 1) c.addStatus(p, 'player', 'mue', eff.amount);
   },

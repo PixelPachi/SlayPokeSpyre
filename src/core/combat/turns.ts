@@ -130,6 +130,9 @@ export function startPlayerTurn(self: Combat): void {
   if (photo) self.relicFired(photoId);
   self.draw(scales ? 3 : HAND_SIZE - (self.has('orbe-platine') ? 1 : 0) + (self.turn === 1 && self.has('pierre-ovale') ? 1 : 0) + (pw['lumi-queue'] ?? 0) + photo + (pw['danse-lames'] ?? 0));
   if (self.disguise) self.giveDisguiseCard(); // Zorua déguisé : une capacité du Pokémon imité
+  self.imitatedTurn = 0;
+  self.mirrorTurn = false;
+  if (pw['mille-visages']) milleVisages(self); // Zorua
   // Roi des Malédictions : une malédiction arrive en main ; Linceul Spectral : une Mue par malédiction en main
   if (pw['roi-maudit']) self.resolve({ kind: 'ajoute-malediction', count: 1, to: 'main' }, cardDef('mun-griffe'), undefined);
   if (pw.linceul) { const n = self.hand.filter((k) => CURSES.includes(k.defId)).length * pw.linceul; if (n) self.addStatus(self.player, 'player', 'mue', n); }
@@ -160,6 +163,7 @@ export function startPlayerTurn(self: Combat): void {
 export function endPlayerTurn(self: Combat): void {
   if (self.phase !== 'joueur') return;
   self.endingTurn = true;
+  if (self.roleRestore) { self.player.types = self.roleRestore; self.roleRestore = null; } // Rôle (Zorua) : fin du tour
   self.savedEnergy = Math.min(3, self.player.energy);
   // Pierre Lune : à la fin du 7e tour, 52 dégâts à tous les ennemis
   if (self.turn === 7 && self.has('pierre-lune')) { self.relicFired('pierre-lune', () => { for (const e of self.aliveEnemies()) self.dealDamage(e, e.uid, 52, 'normal'); }); self.checkEnd(); if ((self.phase as string) !== 'joueur') return; }
@@ -173,7 +177,7 @@ export function endPlayerTurn(self: Combat): void {
   if (curses && self.player.powers.malefice) { self.events.push({ type: 'player-move', name: 'Maléfice !' }); for (const e of self.aliveEnemies()) self.dealDamage(e, e.uid, curses * self.player.powers.malefice, 'normal'); self.checkEnd(); if ((self.phase as string) !== 'joueur') return; }
   for (const c of self.hand) {
     const d = self.def(c);
-    if (self.fleeting.delete(c.uid)) continue; // capacité imitée par Zorua : elle disparaît
+    if (!self.player.powers.comedien && self.fleeting.delete(c.uid)) continue; // capacité imitée par Zorua : elle disparaît (sauf Comédien)
     if (d.keywords?.includes('conservee')) continue;
     if (d.keywords?.includes('ephemere')) self.exhaustCard(c);
     else self.discardPile.push(c);
@@ -228,4 +232,18 @@ export function fireTrames(c: Combat, trigger: string): void {
     }
     c.checkEnd();
   }
+}
+
+/** Mille Visages (Zorua) : une carte au hasard de la main devient une copie de la meilleure (la plus chère, puis la plus rare). */
+function milleVisages(self: Combat): void {
+  const rank = { depart: 0, commune: 1, 'peu-commune': 2, rare: 3, legendaire: 4 } as Record<string, number>;
+  const ok = self.hand.filter((k) => { const d = self.def(k); return d.category !== 'statut' && !CURSES.includes(k.defId) && !d.keywords?.includes('injouable'); });
+  if (ok.length < 2) return;
+  const best = [...ok].sort((a, b) => { const x = self.def(a), y = self.def(b); return (y.cost - x.cost) || ((rank[y.rarity] ?? 0) - (rank[x.rarity] ?? 0)); })[0];
+  const pool = self.hand.filter((k) => k.uid !== best.uid && k.defId !== best.defId);
+  if (!pool.length) return;
+  const k = self.rng.pick(pool);
+  const i = self.hand.indexOf(k);
+  self.hand[i] = { uid: self.nextTempUid++, defId: best.defId, upgraded: best.upgraded };
+  self.events.push({ type: 'player-move', name: `Mille Visages : ${self.def(k).name} devient ${self.def(best).name}` });
 }

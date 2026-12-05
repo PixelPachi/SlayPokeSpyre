@@ -120,7 +120,9 @@ export function previewCardDamage(c: Combat, card: Card, targetUid?: number): nu
   if (hit?.contreStatut && target && hasAnyStatus(target)) base += hit.amount;
   if (hit?.contre && target && (target.statuses[hit.contre] ?? 0) > 0) base += hit.amount;
   if (hit?.parStatut && target) base += (target.statuses[hit.parStatut] ?? 0) * (hit.parStatutX ?? 1);
-  if (hit?.attaqueCible && target) base += (target.statuses.attaque ?? 0) - (c.player.statuses.attaque ?? 0); // Tricherie
+  if (hit?.attaqueCible && target) base += (target.statuses.attaque ?? 0) * (hit.attaqueCibleX ?? 1) - (c.player.statuses.attaque ?? 0); // Tricherie
+  if (hit?.siIntentAttaque && target && target.intent.damage !== undefined) base += hit.siIntentAttaque - hit.amount; // Coup Bas
+  if (hit?.doubleSiStatut && target && (target.statuses[hit.doubleSiStatut] ?? 0) > 0) base *= 2; // Poursuite
   if (hit) base += c.babyBonus(hit);
   if (!target) {
     // Sans cible : bonus de type et statuts du joueur seulement

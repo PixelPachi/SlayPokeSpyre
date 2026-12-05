@@ -30,6 +30,7 @@ export type StatusId =
   | 'attraction' // sous le charme : 1 chance sur 3 de rater son action
   | 'clone' // Clonage : Protection persistante, ne disparaît que si elle est cassée
   | 'elan' // Caninos : +1 dégât par point à toutes ses attaques, divisé par deux à la fin du tour
+  | 'leurre' // Zorua (Leurre) : la prochaine attaque de l'ennemi frappe un autre ennemi (ou lui-même)
   | 'tourmente' // Zorua (Tourmente) : l'ennemi inflige 25 % de dégâts en moins (1 tour par cumul)
   | 'abri-total' // Munja (Abri) : les attaques ennemies sont annulées jusqu'à son prochain tour
   | 'intangible' // Munja (Hantise Giratina) : ignore les actions ennemies jusqu'à son prochain tour
@@ -55,7 +56,8 @@ export type PowerId =
   | 'pantomime' | 'zone-magique' // M. Mime
   | 'eclosion-fantome' // Munja : une Mue au début de chaque tour
   | 'voile-nocturne' | 'danse-lames' | 'larcin' | 'jet-de-sable' | 'malediction' | 'esprit-frappeur' // Munja
-  | 'pacte-spectral' | 'miroir-spectral' | 'malefice' | 'possession' | 'carapace-vide' | 'ombre-eternelle' | 'linceul' | 'roi-maudit' | 'ningale-eternel' // Munja : malédictions et Mue
+  | 'pacte-spectral' | 'miroir-spectral' | 'malefice' | 'possession' | 'carapace-vide' | 'ombre-eternelle' | 'linceul' | 'roi-maudit' | 'ningale-eternel'
+  | 'illusion-parfaite' | 'mille-visages' | 'fausse-identite' | 'comedien' | 'cauchemar-illusoire' // Zorua // Munja : malédictions et Mue
   | 'cristal-adamant' | 'coeur-du-temps' // skins Primordial
   | 'souvenir' | 'telekinesie'; // Mew
 
@@ -64,6 +66,9 @@ export type Effect =
       kind: 'degats'; amount: number;
       parEpuisee?: number; // Munja : + X dégâts par carte épuisée
       attaqueCible?: boolean; // Tricherie : l'Attaque de la cible remplace la tienne
+      attaqueCibleX?: number; // Tricherie Totale : … multipliée
+      doubleSiStatut?: StatusId; // Poursuite : dégâts doublés si la cible a ce statut
+      siIntentAttaque?: number; // Coup Bas : dégâts remplacés si la cible prépare une attaque
       parMalediction?: number; // Munja : + X dégâts par malédiction dans ton deck (main, pioche, défausse)
       siAffaibli?: boolean; // Mauvais Rêve : ne frappe qu'une cible avec un statut ou une baisse de stat
       seuilEpuisee?: { min: number; amount: number }; // Munja : dégâts remplacés s'il y a assez de cartes épuisées
@@ -173,6 +178,14 @@ export type Effect =
   | { kind: 'ceinture-force' } // récupère la Ceinture Force pour ce combat
   | { kind: 'epuise-malediction'; count: number } // Poing Ombre : épuise une malédiction de ta main
   | { kind: 'rejoue-epuisees'; count: number } // Danse Macabre : rejoue les effets de cartes épuisées au hasard
+  | { kind: 'copie-imitee' } // Copie Conforme : une copie de la dernière carte imitée
+  | { kind: 'pioche-si-imite'; count: number } // Faux-Semblant : pioche si une carte s'est transformée ce tour
+  | { kind: 'machination' } // gagne l'écart d'Attaque si la cible en a plus que toi
+  | { kind: 'vol-bonus' } // Larcin Sournois : vole les bonus d'Attaque et de Défense de la cible
+  | { kind: 'retour-baton' } // inflige les dégâts de l'attaque prévue par la cible
+  | { kind: 'permutation' } // échange tes statuts et bonus avec ceux de la cible
+  | { kind: 'metamorphe' } // capacités imitées en plus
+  | { kind: 'role' } // prend le type de la cible jusqu'à la fin du tour
   | { kind: 'perte-pv-pct'; pct: number } // perd X % de ses PV max (Garde Mystik : rien pour Munja)
   | { kind: 'recupere-epuisee'; count: number } // des cartes épuisées au hasard reviennent en main
   | { kind: 'mue-differee'; amount: number } // Ténacité : Mue au prochain tour s'il n'y a plus de carte Mue en pioche ni en défausse
@@ -248,6 +261,8 @@ export interface CardDef {
   /** Carte spéciale : jamais proposée en récompense ni en boutique (condition d'obtention unique, à venir). */
   special?: boolean;
   /** Version améliorée (Centre Pokémon). */
+  /** Imposteur (Zorua) : la copie est améliorée, et/ou d'autres copies vont dans la pioche. */
+  imposteur?: { upgraded?: boolean; extraToDraw?: number };
   /** Effets déclenchés quand cette carte est épuisée (Munja). */
   onExhaust?: Effect[];
   upgrade: Partial<Pick<CardDef, 'cost' | 'effects' | 'keywords'>>;

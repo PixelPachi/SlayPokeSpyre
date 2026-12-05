@@ -301,6 +301,7 @@ export class Combat {
     if (this.has('veste-combat')) this.relicFired('veste-combat', () => this.gainBlock(this.player, 'player', 10));
     // Carton Rouge, Boule Fumée, Assurance Échec : le combat commence par un coup d'éclat
     if (this.has('carton-rouge')) this.relicFired('carton-rouge', () => { for (const e of this.aliveEnemies()) this.dealDamage(e, e.uid, 5, 'normal'); this.checkEnd(); });
+    if (this.has('joyau-tenebres') && this.disguise) this.relicFired('joyau-tenebres', () => this.addStatus(this.player, 'player', 'attaque', 1)); // Joyau Ténèbres (Zorua)
     if (this.has('tissu-fauche')) this.relicFired('tissu-fauche', () => this.addStatus(this.player, 'player', 'mue', 1)); // Tissu Fauche (Munja)
     if (this.has('boule-fumee')) this.relicFired('boule-fumee', () => { for (const e of this.aliveEnemies()) this.addStatus(e, e.uid, 'poison', 2); });
     if (this.has('assurance-echec')) this.relicFired('assurance-echec', () => { for (const e of this.aliveEnemies()) this.addStatus(e, e.uid, 'attaque', -1); });
@@ -645,6 +646,11 @@ export class Combat {
   /** Un Zorua sauvage s'est révélé pendant ce combat. */
   metZorua = false;
   fleeting = new Set<number>();
+  /** Zorua : dernière carte imitée, transformations ce tour, types d'avant Rôle, Herbe Miroir utilisée ce tour. @internal */
+  lastImitated: { defId: string; upgraded: boolean } | null = null;
+  imitatedTurn = 0;
+  roleRestore: import('../types').PokeType[] | null = null;
+  mirrorTurn = false;
   /** Zorua : prend la forme d'un ennemi. */
   disguiseAs(uid: number): boolean { return disguiseAsFn(this, uid); }
   /** @internal */

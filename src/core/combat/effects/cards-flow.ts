@@ -3,7 +3,7 @@ import type { EffectHandlers } from './types';
 import { CARD_DEFS, CURSES, rollEnchant, enchantId, ENCHANTS, cardDef } from '../../../data/cards';
 import { MAX_HAND } from '../constants';
 import { ENEMY_DEFS } from '../../../data/enemies';
-import { copyId } from '../../../data/copies';
+import { copyDef, copyId } from '../../../data/copies';
 
 export const CARDS_FLOW_EFFECTS: EffectHandlers = {
   pioche: (c, eff) => {
@@ -86,6 +86,26 @@ export const CARDS_FLOW_EFFECTS: EffectHandlers = {
     if (junk.length) c.events.push({ type: 'player-move', name: `${junk.length} carte${junk.length > 1 ? 's' : ''} consumée${junk.length > 1 ? 's' : ''}` });
     if (junk.length && target && target.hp > 0 && eff.burn) c.addStatus(target, target.uid, 'brulure', eff.burn * junk.length);
     if (junk.length && target && target.hp > 0 && eff.dmg) { c.dealDamage(target, target.uid, eff.dmg * junk.length, 'normal'); c.checkEnd(); }
+  },
+  'copie-imitee': (c) => {
+    const l = c.lastImitated;
+    if (!l) { c.events.push({ type: 'player-move', name: 'Aucune carte imitée' }); return; }
+    const k = { uid: c.nextTempUid++, defId: l.defId, upgraded: l.upgraded };
+    if (c.hand.length < MAX_HAND) c.hand.push(k); else c.discardPile.push(k);
+    c.events.push({ type: 'player-move', name: `Copie : ${cardDef(l.defId).name}` });
+  },
+  'pioche-si-imite': (c, eff) => { if (c.imitatedTurn > 0) c.draw(eff.count); },
+  metamorphe: (c, _eff, _d, target) => {
+    if (c.disguise) { c.giveDisguiseCard(); c.giveDisguiseCard(); return; }
+    if (!target || target.hp <= 0 || c.hand.length >= MAX_HAND) return;
+    const def = ENEMY_DEFS[target.defId];
+    const moves = def.moves.filter((m) => !m.mirrorOf && copyDef(copyId(def.id, m.id), false));
+    if (!moves.length) return;
+    const m = c.rng.pick(moves);
+    const k = { uid: c.nextTempUid++, defId: copyId(def.id, m.id), upgraded: false };
+    c.fleeting.add(k.uid);
+    c.hand.push(k);
+    c.events.push({ type: 'player-move', name: `Métamorphe : ${m.name}` });
   },
   'epuise-malediction': (c, eff) => {
     for (let i = 0; i < eff.count; i++) {
