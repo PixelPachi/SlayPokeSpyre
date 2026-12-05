@@ -5,6 +5,7 @@ import { cardDef, CURSES } from './cards';
 import { relicDef } from './relics';
 import type { GameEvent } from './events';
 import { CHARACTERS } from './characters';
+import { skinDef } from './skins';
 
 const loseMax = (r: Run, n: number) => {
   r.maxHp = Math.max(1, r.maxHp - n);
@@ -367,8 +368,21 @@ export const TAROT_EVENTS: GameEvent[] = [
 ];
 
 // ——— Arcanes inversés : la carte apparaît à l'envers, avec des effets extrêmes ———
-const STARTER_ATTACKS = ['ruse', 'charge', 'ecras-face', 'griffe', 'mew-ecras-face'];
-const STARTER_SHIELDS = ['abri', 'detection'];
+const BASE_ATTACKS = ['ruse', 'charge', 'ecras-face', 'griffe', 'mew-ecras-face'];
+const BASE_SHIELDS = ['abri', 'detection'];
+/** Cartes de base du deck de départ du personnage (ou de son skin) : les attaques et les défenses en plusieurs exemplaires. */
+function starterSets(r: Run): { attacks: string[]; shields: string[] } {
+  const deck = skinDef(r.character, r.skin)?.deck ?? CHARACTERS[r.character]?.starterDeck ?? [];
+  const count = (id: string) => deck.filter((x) => x === id).length;
+  const ids = [...new Set(deck)].filter((id) => count(id) >= 3);
+  const attacks = new Set(BASE_ATTACKS), shields = new Set(BASE_SHIELDS);
+  for (const id of ids) {
+    const d = cardDef(id);
+    if (d.category === 'attaque') attacks.add(id);
+    else if (d.category === 'technique' && d.effects.some((e) => e.kind === 'protection' || e.kind === 'prot-deguise' || e.kind === 'mur')) shields.add(id);
+  }
+  return { attacks: [...attacks], shields: [...shields] };
+}
 const leave = (text: string) => ({ label: 'Remettre la carte à l’endroit', detail: 'Rien ne se passe', apply: () => text });
 /** Remplace chaque carte du deck par une autre de ton Pokémon (l'amélioration est gardée). */
 const transformAll = (r: Run): number => {
@@ -476,7 +490,8 @@ const REVERSED: Record<string, NonNullable<GameEvent['reversed']>> = {
     text: 'L’Ermite inversé, c’est l’exil : Noarfang éteint sa lanterne, et tu dois avancer sans protection.',
     choices: [
       { label: 'Partir en exil', detail: 'Retire toutes tes protections de départ, +10 PV max', apply: (r) => {
-        const shields = r.deck.filter((c) => STARTER_SHIELDS.includes(c.defId));
+        const { shields: base } = starterSets(r);
+        const shields = r.deck.filter((c) => base.includes(c.defId));
         for (const c of shields) r.removeCard(c.uid);
         gainMax(r, 10);
         return `${shields.length} protection${shields.length > 1 ? 's' : ''} de départ abandonnée${shields.length > 1 ? 's' : ''}. +10 PV max.`;
@@ -539,10 +554,13 @@ const REVERSED: Record<string, NonNullable<GameEvent['reversed']>> = {
     choices: [
       { label: 'Briser les chaînes', detail: 'Attaques de départ → Vampirisme (4 dégâts, soin 2) ; protections de départ → Soin (5 PV)', apply: (r) => {
         let a = 0, d = 0;
-        for (const c of r.deck) {
-          if (STARTER_ATTACKS.includes(c.defId)) { c.defId = 'diable-vampirisme'; a++; }
-          else if (STARTER_SHIELDS.includes(c.defId)) { c.defId = 'diable-soin'; d++; }
-        }
+        const { attacks, shields } = starterSets(r);
+        // (on remplace l'objet carte : il peut être partagé avec un combat)
+        r.deck = r.deck.map((c) => {
+          if (attacks.includes(c.defId)) { a++; return { ...c, defId: 'diable-vampirisme' }; }
+          if (shields.includes(c.defId)) { d++; return { ...c, defId: 'diable-soin' }; }
+          return c;
+        });
         return `${a} attaque${a > 1 ? 's' : ''} devenue${a > 1 ? 's' : ''} Vampirisme, ${d} protection${d > 1 ? 's' : ''} devenue${d > 1 ? 's' : ''} Soin.`;
       } },
       leave('Tu ne touches pas aux chaînes.'),
