@@ -8,7 +8,8 @@ export function technicien(effects: Effect[]): Effect[] {
     switch (e.kind) {
       case 'degats': case 'protection': case 'soin': return { ...e, amount: e.amount + 3 };
       case 'statut': return { ...e, stacks: e.stacks + (e.stacks < 0 ? -3 : 3) };
-      case 'brise': return { ...e, protection: technicien(e.protection), lumiere: technicien(e.lumiere) };
+      case 'brise': case 'brise-tout': case 'selon-mur': return { ...e, protection: technicien(e.protection), lumiere: technicien(e.lumiere) };
+      case 'degats-murs': return { ...e, per: e.per + 1 };
       default: return e;
     }
   });

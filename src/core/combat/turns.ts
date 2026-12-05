@@ -94,6 +94,8 @@ export function startPlayerTurn(self: Combat): void {
   if (pw.croissance) self.invoke(pw.croissance);
   if (pw.turbo) self.addStatus(self.player, 'player', 'elan', pw.turbo);
   self.ningaleTurn = 0;
+  self.rebuilt = 0;
+  if (pw['mur-invisible'] && !self.player.statuses['mur-protection'] && !self.player.statuses['mur-lumiere']) self.resolve({ kind: 'mur', mur: 'mur-protection' }, cardDef('mime-protection'), undefined); // Mur Invisible (M. Mime)
   if (pw['ombre-eternelle']) self.resolve({ kind: 'recupere-epuisee', count: pw['ombre-eternelle'] }, cardDef('mun-griffe'), undefined); // Ombre Éternelle (Munja)
   if (pw['jet-de-sable']) for (let i = 0; i < pw['jet-de-sable']; i++) { const alive = self.aliveEnemies(); if (alive.length) { const e = self.rng.pick(alive); self.addStatus(e, e.uid, 'attaque', -1); } } // Jet de Sable (Munja)
   if (pw.malediction) { for (const e of self.aliveEnemies()) self.loseHp(e, e.uid, pw.malediction, 'carte'); self.checkEnd(); } // Malédiction (Munja)

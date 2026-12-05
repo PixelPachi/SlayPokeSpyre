@@ -85,6 +85,12 @@ export const POWER_INFO: Record<PowerId, { label: string; text: (n: number) => s
   'coeur-du-temps': { label: 'Cœur du Temps', text: (n) => `Tous les 3 tours, gagne ${n} PA au début de ton tour.` },
   pantomime: { label: 'Pantomime', text: (n) => `Quand un de tes murs est brisé, gagne ${n} PA et pioche ${n} carte${n > 1 ? 's' : ''}.` },
   'zone-magique': { label: 'Zone Magique', text: () => 'Tes murs (Protection, Mur Lumière) ne s’usent plus.' },
+  vitrail: { label: 'Vitrail', text: (n) => `Quand un de tes murs est brisé, inflige ${4 * n} dégâts à tous les ennemis.` },
+  maconnerie: { label: 'Maçonnerie', text: (n) => `Chaque mur posé te donne ${3 * n} Protection.` },
+  reconstruction: { label: 'Reconstruction', text: (n) => `${n > 1 ? `Les ${n} premiers murs brisés` : 'Le premier mur brisé'} de chaque tour se reforme${n > 1 ? 'nt' : ''} pour 2 tours.` },
+  'double-vitrage': { label: 'Double Vitrage', text: (n) => `Avec tes deux murs, chaque coup subi fait encore ${3 * n} dégâts de moins.` },
+  'scene-ouverte': { label: 'Scène Ouverte', text: (n) => `Chaque carte à 0 PA jouée inflige ${3 * n} dégâts à un ennemi au hasard.` },
+  'mur-invisible': { label: 'Mur Invisible', text: () => 'Au début de ton tour, si tu n’as aucun mur, pose un Mur Protection.' },
   'eclosion-fantome': { label: 'Éclosion Fantôme', text: (n) => `Au début de chaque tour, gagne ${n} Mue.` },
   'voile-nocturne': { label: 'Voile Nocturne', text: (n) => `Chaque carte épuisée inflige ${4 * n} dégâts à un ennemi au hasard et donne ${2 * n} Protection.` },
   larcin: { label: 'Larcin', text: (n) => `Chaque carte épuisée donne ${3 * n} Protection et inflige ${3 * n} dégâts à un ennemi au hasard.` },
@@ -234,9 +240,25 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
       case 'mur': parts.push(`Pose un ${e.mur === 'mur-lumiere' ? 'Mur Lumière' : 'Mur Protection'} pendant 5 tours : chaque coup subi fait 5 dégâts de moins.`); break;
       case 'brise': {
         const sub = (l: Effect[]) => cardText({ ...d, effects: l, keywords: undefined, requires: undefined }, null, null).replace(/<\/?p[^>]*>/g, ' ').trim();
-        parts.push(`<b>Brisé</b> : brise ton mur le plus usé. Mur Protection → ${sub(e.protection)} Mur Lumière → ${sub(e.lumiere)}`);
+        if (e.mur) parts.push(`<b>Brisé</b> : brise ton ${e.mur === 'mur-protection' ? 'Mur Protection' : 'Mur Lumière'} → ${sub(e.mur === 'mur-protection' ? e.protection : e.lumiere)}`);
+        else parts.push(`<b>Brisé</b> : brise ton mur le plus usé. Mur Protection → ${sub(e.protection)} Mur Lumière → ${sub(e.lumiere)}`);
         break;
       }
+      case 'brise-tout': {
+        const sub = (l: Effect[]) => cardText({ ...d, effects: l, keywords: undefined, requires: undefined }, null, null).replace(/<\/?p[^>]*>/g, ' ').trim();
+        parts.push(`<b>Brisé</b> : brise <b>tous</b> tes murs. Mur Protection → ${sub(e.protection)} Mur Lumière → ${sub(e.lumiere)}`);
+        break;
+      }
+      case 'selon-mur': {
+        const sub = (l: Effect[]) => cardText({ ...d, effects: l, keywords: undefined, requires: undefined }, null, null).replace(/<\/?p[^>]*>/g, ' ').trim();
+        const pr = e.protection.length ? `Sous Mur Protection : ${sub(e.protection)}` : '';
+        const lu = e.lumiere.length ? `Sous Mur Lumière : ${sub(e.lumiere)}` : '';
+        parts.push([pr, lu].filter(Boolean).join(' '));
+        break;
+      }
+      case 'prolonge-murs': parts.push(`Tes murs durent <b>${e.amount}</b> tour${e.amount > 1 ? 's' : ''} de plus.`); break;
+      case 'degats-murs': parts.push(`Inflige <b>${e.per}</b> dégâts par tour restant de tes murs${d.target === 'tous' ? ' à tous les ennemis' : ''}.`); break;
+      case 'mur-manquant': parts.push('Pose le mur qui te manque (Mur Protection si tu n’en as aucun) pendant 5 tours.'); break;
       case 'ameliore-main': parts.push('Améliore les cartes de ta main pour ce combat.'); break;
       case 'etincelle': parts.push(`Gagne <b>${e.amount}</b> Étincelle${e.amount > 1 ? 's' : ''}.`); break;
       case 'chroma-main': parts.push(`${e.siChroma ? 'Si cette carte est chromatique, ' : ''}${e.count > 1 ? `${e.count} cartes au hasard de ta main deviennent` : `${e.siChroma ? 'une' : 'Une'} carte au hasard de ta main devient`} <b>chromatique${e.count > 1 ? 's' : ''}</b>.`); break;

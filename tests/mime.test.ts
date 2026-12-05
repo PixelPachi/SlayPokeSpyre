@@ -120,3 +120,23 @@ it('Cristal Adamant et Cœur du Temps', () => {
   c.play(take('prim-coeur-du-temps').uid);
   expect(c.player.powers['coeur-du-temps']).toBe(2);
 });
+
+it('nouvelles cartes : Brisé total, effet selon le mur, dégâts par tour de mur, Vitrail', () => {
+  const { c, take } = mk(['mime-protection', 'mime-mur-lumiere', 'mime-poussee-murale', 'mime-bris-glace', 'mime-vitrail', 'mime-effet-rebond', 'abri', 'abri', 'abri', 'abri', 'abri', 'abri']);
+  const e = c.enemies[0];
+  c.play(take('mime-protection').uid);
+  c.play(take('mime-mur-lumiere').uid);
+  const hand = c.hand.length;
+  c.play(take('mime-effet-rebond').uid); // Protection 8 + pioche 2
+  expect(c.player.block).toBe(8);
+  expect(c.hand.length).toBe(hand + 1); // la carte part, 2 arrivent
+  let hp = e.hp;
+  c.play(take('mime-poussee-murale').uid, e.uid); // 2 × (5 + 5) = 20
+  expect(hp - e.hp).toBeGreaterThanOrEqual(20);
+  c.play(take('mime-vitrail').uid);
+  hp = e.hp;
+  c.play(take('mime-bris-glace').uid, e.uid); // deux murs brisés : 2 × (10 + 4 Vitrail)
+  expect(hp - e.hp).toBeGreaterThanOrEqual(28);
+  expect(c.player.statuses['mur-protection']).toBeUndefined();
+  expect(c.player.statuses['mur-lumiere']).toBeUndefined();
+});

@@ -54,7 +54,7 @@ export type PowerId =
   | 'eclat-eternel' // cartes chromatiques
   | 'voile-aurore' | 'aqua-anneau' | 'piege-de-roc' | 'pics-toxik' | 'lumi-queue' | 'aiguisage' // talents neutres
   | 'feu-enfer' // Caninos
-  | 'pantomime' | 'zone-magique' // M. Mime
+  | 'pantomime' | 'zone-magique' | 'vitrail' | 'maconnerie' | 'reconstruction' | 'double-vitrage' | 'scene-ouverte' | 'mur-invisible' // M. Mime
   | 'eclosion-fantome' // Munja : une Mue au début de chaque tour
   | 'voile-nocturne' | 'danse-lames' | 'larcin' | 'jet-de-sable' | 'malediction' | 'esprit-frappeur' // Munja
   | 'pacte-spectral' | 'miroir-spectral' | 'malefice' | 'possession' | 'carapace-vide' | 'ombre-eternelle' | 'linceul' | 'roi-maudit' | 'ningale-eternel'
@@ -137,7 +137,12 @@ export type Effect =
   | { kind: 'declenche-poison' } // le Poison de chaque ennemi agit tout de suite
   | { kind: 'etincelle'; amount: number } // gagne des Étincelles (skin chromatique)
   | { kind: 'chroma-main'; count: number; siChroma?: boolean } // des cartes au hasard de la main deviennent chromatiques
-  | { kind: 'brise'; protection: Effect[]; lumiere: Effect[] } // Brisé : brise le mur le plus usé, effet selon le mur
+  | { kind: 'brise'; protection: Effect[]; lumiere: Effect[]; mur?: 'mur-protection' | 'mur-lumiere' } // Brisé : brise le mur le plus usé (ou celui indiqué), effet selon le mur
+  | { kind: 'brise-tout'; protection: Effect[]; lumiere: Effect[] } // brise tous tes murs : chaque mur brisé déclenche son effet
+  | { kind: 'selon-mur'; protection: Effect[]; lumiere: Effect[] } // effet de chaque mur actif, sans le briser
+  | { kind: 'prolonge-murs'; amount: number } // tes murs durent N tours de plus
+  | { kind: 'degats-murs'; per: number } // dégâts = N × tours restants de tes murs
+  | { kind: 'mur-manquant' } // pose le mur qui te manque (Mur Protection si tu n'en as aucun)
   | { kind: 'copie-protection' } // Dépit (Munja) : gagne la Protection annoncée par l'intention de l'ennemi ciblé
   | { kind: 'mur'; mur: 'mur-protection' | 'mur-lumiere' } // active un mur pendant 5 tours (7 avec Lumargile)
   | { kind: 'ameliore-main' } // les cartes en main sont améliorées pour ce combat

@@ -7,6 +7,14 @@ const c = cardMaker('mime', 'mime');
 /** Brisé : brise ton mur le plus usé ; l'effet dépend du mur brisé. */
 const brise = (protection: Effect[], lumiere: Effect[]): Effect => ({ kind: 'brise', protection, lumiere });
 const sousMur = { requires: { mur: true } };
+/** Brisé qui vise un mur précis. */
+const briseMur = (mur: 'mur-protection' | 'mur-lumiere', subs: Effect[]): Effect => ({ kind: 'brise', mur, protection: mur === 'mur-protection' ? subs : [], lumiere: mur === 'mur-lumiere' ? subs : [] });
+const briseTout = (protection: Effect[], lumiere: Effect[]): Effect => ({ kind: 'brise-tout', protection, lumiere });
+/** Effet de chaque mur actif, sans le briser. */
+const selonMur = (protection: Effect[], lumiere: Effect[]): Effect => ({ kind: 'selon-mur', protection, lumiere });
+const prolonge = (amount: number): Effect => ({ kind: 'prolonge-murs', amount });
+const degatsMurs = (per: number): Effect => ({ kind: 'degats-murs', per });
+const murManquant: Effect = { kind: 'mur-manquant' };
 
 export const MIME_CARDS: CardDef[] = [
   // ——— Deck de départ ———
@@ -50,6 +58,50 @@ export const MIME_CARDS: CardDef[] = [
   c('exploforce', 'Exploforce', 'combat', 'attaque', 'rare', 2, 'ennemi', [dmg(22)], { effects: [dmg(28)] }, ['ephemere']),
   c('force-ajoutee', 'Force Ajoutée', 'psy', 'attaque', 'rare', 2, 'ennemi', [dmg(6, { parSoi: 'attaque', parSoiX: 3 })], { effects: [dmg(9, { parSoi: 'attaque', parSoiX: 4 })] }),
   c('champ-psychique', 'Champ Psychique', 'psy', 'technique', 'rare', 1, 'soi', [{ kind: 'meteo', id: 'champ-psychique', turns: 5 }, draw(1)], { cost: 0 }),
+  // ——— Nouvelle vague : murs, Brisé selon le mur, Technicien ———
+  c('gifle-verre', 'Gifle de Verre', 'psy', 'attaque', 'commune', 0, 'ennemi', [dmg(2), brise([dmg(4)], [prot(4)])], { effects: [dmg(4), brise([dmg(6)], [prot(6)])] }),
+  c('paroi-psy', 'Paroi Psy', 'psy', 'technique', 'commune', 1, 'soi', [wall('mur-lumiere'), prot(4)], { effects: [wall('mur-lumiere'), prot(7)] }),
+  c('barricade', 'Barricade', 'normal', 'technique', 'commune', 1, 'soi', [wall('mur-protection'), prot(4)], { effects: [wall('mur-protection'), prot(7)] }),
+  c('coup-de-coude', 'Coup de Coude', 'combat', 'attaque', 'commune', 1, 'ennemi', [dmg(8), selonMur([dmg(4)], [draw(1)])], { effects: [dmg(11), selonMur([dmg(5)], [draw(1)])] }),
+  c('ecras-face', 'Écras’Face', 'normal', 'attaque', 'commune', 0, 'ennemi', [dmg(4)], { effects: [dmg(6)] }),
+  c('pas-de-cote', 'Pas de Côté', 'fee', 'technique', 'commune', 0, 'soi', [prot(3), selonMur([], [draw(1)])], { effects: [prot(5), selonMur([], [draw(1)])] }),
+  c('charme', 'Doux Charme', 'fee', 'technique', 'commune', 0, 'ennemi', [st('attaque', -2)], { effects: [st('attaque', -3)] }, ['epuisee']),
+  { ...c('geste-invisible', 'Geste Invisible', 'normal', 'technique', 'commune', 0, 'soi', [selonMur([prot(3)], [draw(1)])], { effects: [selonMur([prot(5)], [draw(2)])] }), ...sousMur },
+  c('eclat-miroir', 'Éclat de Miroir', 'psy', 'attaque', 'commune', 1, 'tous', [dmg(4), brise([dmg(5)], [st('confusion', 1, 'tous')])], { effects: [dmg(6), brise([dmg(7)], [st('confusion', 1, 'tous')])] }),
+  c('renfort', 'Renfort', 'normal', 'technique', 'commune', 1, 'soi', [prolonge(2), prot(5)], { effects: [prolonge(2), prot(8)] }),
+  c('coup-epaule', 'Coup d’Épaule', 'combat', 'attaque', 'commune', 1, 'ennemi', [dmg(9), brise([prot(6)], [dmg(6)])], { effects: [dmg(12), brise([prot(8)], [dmg(8)])] }),
+  c('mastic', 'Mastic', 'normal', 'technique', 'commune', 0, 'soi', [prolonge(1), prot(2)], { effects: [prolonge(2), prot(3)] }),
+  c('rideau-scene', 'Rideau de Scène', 'fee', 'technique', 'commune', 1, 'soi', [wall('mur-lumiere'), draw(1)], { cost: 0 }),
+  c('balayette', 'Balayette', 'combat', 'attaque', 'commune', 1, 'tous', [dmg(5), selonMur([st('attaque', -1, 'tous')], [prot(4)])], { effects: [dmg(7), selonMur([st('attaque', -1, 'tous')], [prot(6)])] }),
+  c('feuille-magik', 'Feuille Magik', 'plante', 'attaque', 'commune', 1, 'ennemi', [dmg(8), selonMur([], [dmg(3)])], { effects: [dmg(11), selonMur([], [dmg(4)])] }),
+  c('danse-folle', 'Danse-Folle', 'psy', 'technique', 'commune', 1, 'tous', [st('confusion', 1, 'tous')], { cost: 0 }),
+  c('double-baffe', 'Double Baffe', 'normal', 'attaque', 'peu-commune', 0, 'ennemi', [multi(2, 2)], { effects: [multi(3, 2)] }),
+  c('bris-glace', 'Bris de Glace', 'psy', 'attaque', 'peu-commune', 1, 'ennemi', [briseTout([dmg(10)], [dmg(10)])], { effects: [briseTout([dmg(14)], [dmg(14)])] }),
+  { ...c('effet-rebond', 'Effet Rebond', 'psy', 'technique', 'peu-commune', 1, 'soi', [selonMur([prot(8)], [draw(2)])], { effects: [selonMur([prot(11)], [draw(3)])] }), ...sousMur },
+  c('mortier', 'Mortier', 'normal', 'technique', 'peu-commune', 1, 'soi', [prolonge(3), draw(1)], { cost: 0 }),
+  c('echo-vitre', 'Écho Vitré', 'psy', 'technique', 'peu-commune', 0, 'soi', [brise([pa(1)], [draw(2)])], { effects: [brise([pa(1), draw(1)], [draw(3)])] }),
+  c('brise-ecran', 'Brise-Écran', 'psy', 'attaque', 'peu-commune', 0, 'ennemi', [brise([dmg(3), draw(1)], [dmg(3), draw(1)])], { effects: [brise([dmg(5), draw(1)], [dmg(5), draw(1)])] }),
+  c('miroir-brise', 'Miroir Brisé', 'psy', 'attaque', 'peu-commune', 2, 'ennemi', [dmg(10), brise([dmg(10)], [pa(1)])], { effects: [dmg(14), brise([dmg(14)], [pa(1)])] }),
+  c('poussee-murale', 'Poussée Murale', 'combat', 'attaque', 'peu-commune', 2, 'ennemi', [degatsMurs(2)], { effects: [degatsMurs(3)] }),
+  c('garde-large', 'Garde Large', 'normal', 'technique', 'peu-commune', 2, 'tous', [wall('mur-protection'), st('attaque', -1, 'tous')], { cost: 1 }),
+  c('prevention', 'Prévention', 'normal', 'technique', 'peu-commune', 1, 'soi', [murManquant, prot(3)], { effects: [murManquant, prot(6)] }),
+  c('prisme-eclate', 'Prisme Éclaté', 'psy', 'attaque', 'peu-commune', 1, 'ennemi', [dmg(5), briseMur('mur-lumiere', [dmg(9), draw(1)])], { effects: [dmg(7), briseMur('mur-lumiere', [dmg(12), draw(1)])] }),
+  c('briseur-garde', 'Briseur de Garde', 'combat', 'attaque', 'peu-commune', 1, 'ennemi', [dmg(5), briseMur('mur-protection', [dmg(6), prot(8)])], { effects: [dmg(7), briseMur('mur-protection', [dmg(8), prot(11)])] }),
+  c('onde-vitree', 'Onde Vitrée', 'psy', 'attaque', 'peu-commune', 1, 'tous', [degatsMurs(1)], { effects: [degatsMurs(2)] }),
+  c('eclat-magique', 'Lueur Féerique', 'fee', 'attaque', 'peu-commune', 2, 'tous', [dmg(9), selonMur([], [dmg(5)])], { effects: [dmg(12), selonMur([], [dmg(7)])] }),
+  c('permuforce', 'Permuforce', 'psy', 'technique', 'peu-commune', 1, 'ennemi', [{ kind: 'vol-attaque', amount: 2 }], { effects: [{ kind: 'vol-attaque', amount: 3 }] }, ['epuisee']),
+  c('permugarde', 'Permugarde', 'psy', 'technique', 'peu-commune', 1, 'soi', [st('defense', 2, 'soi')], { effects: [st('defense', 3, 'soi')] }, ['epuisee']),
+  c('recyclage', 'Recyclage', 'normal', 'technique', 'peu-commune', 1, 'soi', [{ kind: 'recupere-epuisee', count: 1 }], { cost: 0 }),
+  c('maconnerie', 'Maçonnerie', 'normal', 'talent', 'rare', 1, 'soi', [power('maconnerie', 1)], { cost: 0 }),
+  c('vitrail', 'Vitrail', 'psy', 'talent', 'rare', 1, 'soi', [power('vitrail', 1)], { cost: 0 }),
+  c('scene-ouverte', 'Scène Ouverte', 'fee', 'talent', 'rare', 1, 'soi', [power('scene-ouverte', 1)], { cost: 0 }),
+  c('reconstruction', 'Reconstruction', 'psy', 'talent', 'rare', 2, 'soi', [power('reconstruction', 1)], { cost: 1 }),
+  c('effondrement', 'Effondrement', 'combat', 'attaque', 'rare', 2, 'tous', [briseTout([dmg(12)], [dmg(12)])], { effects: [briseTout([dmg(16)], [dmg(16)])] }),
+  c('forteresse', 'Forteresse', 'psy', 'technique', 'rare', 2, 'soi', [murManquant, murManquant, prolonge(2)], { cost: 1 }, ['epuisee']),
+  { ...c('grand-numero', 'Grand Numéro', 'psy', 'technique', 'rare', 0, 'soi', [selonMur([pa(1)], [draw(2)]), prolonge(1)], { effects: [selonMur([pa(2)], [draw(3)]), prolonge(1)] }, ['epuisee']), ...sousMur },
+  c('double-vitrage', 'Double Vitrage', 'psy', 'talent', 'rare', 2, 'soi', [power('double-vitrage', 1)], { cost: 1 }),
+  c('mur-invisible', 'Mur Invisible', 'normal', 'talent', 'rare', 2, 'soi', [power('mur-invisible', 1)], { cost: 1 }),
+  c('rideau-final', 'Rideau Final', 'fee', 'attaque', 'rare', 3, 'ennemi', [degatsMurs(4), briseTout([pa(1)], [draw(2)])], { effects: [degatsMurs(5), briseTout([pa(1)], [draw(2)])] }),
   // ——— Légendaire ———
   c('zone-magique', 'Zone Magique', 'psy', 'talent', 'legendaire', 3, 'soi', [power('zone-magique', 1)], { cost: 2 }),
 ];

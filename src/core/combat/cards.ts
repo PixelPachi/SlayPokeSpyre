@@ -193,6 +193,9 @@ export function playCard(self: Combat, cardUid: number, targetUid?: number): boo
   }
   if (!d.effects.some((e) => e.kind === 'copie')) self.lastPlayed = d;
   if (self.duo && d.duoSide && self.phase === 'joueur') self.duoAfterCard(d);
+  // Scène Ouverte (M. Mime) : chaque carte à 0 PA frappe un ennemi au hasard
+  const so = self.player.powers['scene-ouverte'];
+  if (so && d.cost === 0 && !d.xCost && self.phase === 'joueur') { const alive = self.aliveEnemies(); if (alive.length) { self.strike(self.rng.pick(alive), 3 * so, d); self.checkEnd(); } }
   if (self.chromaCharm && self.phase === 'joueur') {
     // Flamme Dorée (Caninos chromatique) : la carte chromatique fait exploser la Brûlure de sa cible
     if (self.chromaPlaying && self.player.character === 'caninos' && target && target.hp > 0 && (target.statuses.brulure ?? 0) > 0) {
@@ -201,6 +204,13 @@ export function playCard(self: Combat, cardUid: number, targetUid?: number): boo
       self.events.push({ type: 'player-move', name: `Flamme Dorée : la Brûlure explose (${b * 2}) !` });
       self.dealDamage(target, target.uid, b * 2, 'normal');
       self.checkEnd();
+    }
+    if (self.chromaPlaying && self.shinySkin && self.player.character === 'munja') { self.addStatus(self.player, 'player', 'mue', 1); self.events.push({ type: 'player-move', name: 'Mue Dorée : +1 Mue !' }); }
+    // Illusion Prismatique (Zorua chromatique) : la carte chromatique laisse une copie Fugace d'elle-même
+    if (self.chromaPlaying && self.shinySkin && self.player.character === 'zorua' && !self.fleeting.has(card.uid) && self.hand.length < 10) {
+      const k = { uid: self.nextTempUid++, defId: card.defId, upgraded: card.upgraded };
+      self.hand.push(k); self.fleeting.add(k.uid); self.copyUids.add(k.uid);
+      self.events.push({ type: 'player-move', name: 'Illusion Prismatique : un reflet apparaît !' });
     }
     self.gainSpark((paid === 0 ? 1 : 0) + (self.player.powers['eclat-absolu'] ?? 0));
   }
@@ -479,6 +489,7 @@ export function exhaustCard(c: Combat, card: Card): void {
   if (c.def(card).category === 'talent') return;
   if (c.phase !== 'joueur') return;
   const d = c.def(card);
+  if (c.shinySkin && c.chromaCharm && c.player.character === 'munja') c.gainSpark(1); // Mue Dorée
   // Voile Nocturne et Larcin : dégâts à un ennemi au hasard et Protection
   const hit = 4 * (c.player.powers['voile-nocturne'] ?? 0) + 3 * (c.player.powers.larcin ?? 0);
   const guard = 2 * (c.player.powers['voile-nocturne'] ?? 0) + 3 * (c.player.powers.larcin ?? 0);
@@ -618,6 +629,7 @@ export function imitate(c: Combat, srcUid: number, targetUid: number): void {
   c.hand[i] = copy;
   c.copyUids.add(copy.uid);
   c.lastImitated = { defId: copy.defId, upgraded: copy.upgraded };
+  if (c.shinySkin && c.chromaCharm) c.gainSpark(2); // Illusion Prismatique
   if (sd.imposteur?.block && c.phase === 'joueur') c.gainBlock(c.player, 'player', sd.imposteur.block + (c.player.statuses.defense ?? 0)); // Reflet Trompeur
   if (sd.imposteur?.discount) c.turnDiscount.set(copy.uid, sd.imposteur.discount); // Contrefaçon
   if (c.plagiat > 0) { c.plagiat--; c.discardPile.push({ uid: c.nextTempUid++, defId: copy.defId, upgraded: copy.upgraded }); } // Plagiat

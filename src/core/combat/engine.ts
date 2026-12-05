@@ -650,6 +650,7 @@ export class Combat {
   curseCount(): number { return curseCountFn(this); }
   /** Ningale Éternel : Mue gagnées ce tour. @internal */
   ningaleTurn = 0;
+  /** @internal */ rebuilt = 0;
   /** Zorua : ennemi imité (id) et capacités imitées qui disparaissent en fin de tour. */
   disguise: string | undefined;
   disguiseCards: string[] | undefined;

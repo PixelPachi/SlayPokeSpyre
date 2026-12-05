@@ -1,5 +1,24 @@
 // Effets de défense : Protection sous toutes ses formes, murs, Brisé, Clonage, Épine.
 import type { EffectHandlers } from './types';
+import type { Combat } from '../engine';
+import type { CardDef, Effect } from '../../model';
+
+/** Brise un mur précis et déclenche son effet (et tous les bonus liés aux murs brisés). */
+function breakWall(c: Combat, which: 'mur-protection' | 'mur-lumiere', subs: Effect[], d: CardDef, target: Parameters<Combat['resolve']>[2]): void {
+  const p = c.player;
+  delete p.statuses[which];
+  c.achAdd('brise');
+  if (c.shinySkin && p.character === 'mime') c.gainSpark(2); // Rideau Scintillant
+  c.events.push({ type: 'player-move', name: `${which === 'mur-protection' ? 'Mur Protection' : 'Mur Lumière'} brisé !` });
+  if (p.powers.pantomime) { p.energy += p.powers.pantomime; c.draw(p.powers.pantomime); }
+  if (c.has('room-service')) c.relicFired('room-service', () => { for (const e of c.aliveEnemies()) c.strike(e, 6, d); c.checkEnd(); });
+  if (p.powers.vitrail) { for (const e of c.aliveEnemies()) c.strike(e, 4 * p.powers.vitrail, d); c.checkEnd(); } // Vitrail
+  for (const sub of subs) { if (c.phase !== 'joueur') break; c.resolve(sub, d, target && target.hp > 0 ? target : c.aliveEnemies()[0]); }
+  // Reconstruction : le mur se reforme pour 2 tours (N fois par tour)
+  if (p.powers.reconstruction && c.rebuilt < p.powers.reconstruction && c.phase === 'joueur' && !p.statuses[which]) {
+    c.rebuilt++; p.statuses[which] = 2; c.events.push({ type: 'player-move', name: 'Reconstruction !' });
+  }
+}
 
 export const DEFENSE_EFFECTS: EffectHandlers = {
   'aura-protection': (c, eff, _d, _target, p) => {
@@ -24,20 +43,37 @@ export const DEFENSE_EFFECTS: EffectHandlers = {
     if (n > 0) c.gainBlock(p, 'player', n);
   },
   brise: (c, eff, d, target, p) => {
-    // Brisé : le mur le plus usé (Protection en cas d'égalité) est brisé
+    // Brisé : le mur le plus usé (Protection en cas d'égalité) est brisé, ou celui que la carte vise
     const pr = p.statuses['mur-protection'] ?? 0;
     const lu = p.statuses['mur-lumiere'] ?? 0;
-    if (!pr && !lu) return;
-    const which = pr && (!lu || pr <= lu) ? 'mur-protection' : 'mur-lumiere';
-    delete p.statuses[which];
-    c.achAdd('brise');
-    if (c.shinySkin && p.character === 'mime') c.gainSpark(2); // Rideau Scintillant
-    c.events.push({ type: 'player-move', name: `${which === 'mur-protection' ? 'Mur Protection' : 'Mur Lumière'} brisé !` });
-    if (p.powers.pantomime) { p.energy += p.powers.pantomime; c.draw(p.powers.pantomime); }
-    if (c.has('room-service')) c.relicFired('room-service', () => { for (const e of c.aliveEnemies()) c.strike(e, 6, d); c.checkEnd(); });
-    for (const sub of which === 'mur-protection' ? eff.protection : eff.lumiere) { if (c.phase !== 'joueur') break; c.resolve(sub, d, target && target.hp > 0 ? target : c.aliveEnemies()[0]); }
+    const which = eff.mur ? (p.statuses[eff.mur] ? eff.mur : null) : !pr && !lu ? null : pr && (!lu || pr <= lu) ? 'mur-protection' : 'mur-lumiere';
+    if (which) breakWall(c, which, which === 'mur-protection' ? eff.protection : eff.lumiere, d, target);
+  },
+  'brise-tout': (c, eff, d, target, p) => {
+    for (const w of ['mur-protection', 'mur-lumiere'] as const) if (p.statuses[w] && c.phase === 'joueur') breakWall(c, w, w === 'mur-protection' ? eff.protection : eff.lumiere, d, target);
+  },
+  'selon-mur': (c, eff, d, target, p) => {
+    for (const w of ['mur-protection', 'mur-lumiere'] as const) {
+      if (!p.statuses[w]) continue;
+      for (const sub of w === 'mur-protection' ? eff.protection : eff.lumiere) { if (c.phase !== 'joueur') return; c.resolve(sub, d, target && target.hp > 0 ? target : c.aliveEnemies()[0]); }
+    }
+  },
+  'prolonge-murs': (c, eff, _d, _target, p) => {
+    for (const w of ['mur-protection', 'mur-lumiere'] as const) if (p.statuses[w]) { p.statuses[w]! += eff.amount; c.events.push({ type: 'status', target: 'player', status: w, stacks: eff.amount }); }
+  },
+  'degats-murs': (c, eff, d, target, p) => {
+    const n = eff.per * ((p.statuses['mur-protection'] ?? 0) + (p.statuses['mur-lumiere'] ?? 0));
+    if (!n) return;
+    const hit = (e: NonNullable<typeof target>) => { if (e.hp > 0) c.strike(e, n, d); };
+    if (d.target === 'tous') c.aliveEnemies().forEach(hit); else if (target) hit(target);
+    c.checkEnd();
+  },
+  'mur-manquant': (c, _eff, d, target, p) => {
+    const w = !p.statuses['mur-protection'] ? 'mur-protection' : !p.statuses['mur-lumiere'] ? 'mur-lumiere' : null;
+    if (w) c.resolve({ kind: 'mur', mur: w }, d, target);
   },
   mur: (c, eff, _d, _target, p) => {
+    if (p.powers.maconnerie) c.gainBlock(p, 'player', 3 * p.powers.maconnerie); // Maçonnerie
     const turns = c.has('lumargile') ? 7 : 5;
     c.achPeak(eff.mur, turns);
     c.achAdd('murs-poses'); // M. Mime : se débloque après 5 murs posés
