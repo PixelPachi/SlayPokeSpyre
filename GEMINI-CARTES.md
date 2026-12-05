@@ -36,8 +36,8 @@ Prompt commun :
 
 Puis, selon la colonne « Pokémon dans l'image » :
 
-- **Capacité exclusive (344 images)** — un seul personnage l'apprend, il apparaît dans l'image : *« Le Pokémon <nom> lance la capacité <capacité> : <ambiance visuelle>. Le Pokémon est fidèle à son apparence officielle, en pleine action, l'effet de la capacité occupe une grande partie de l'image. »*
-- **Capacité partagée (211 images)** — plusieurs Pokémon l'apprennent, l'image sert pour tous : *« Capacité <capacité> : <ambiance visuelle>. Aucun Pokémon ni personnage : on montre la capacité elle-même (énergie, élément, impact, geste). »*
+- **Capacité exclusive (343 images)** — un seul personnage l'apprend, il apparaît dans l'image : *« Le Pokémon <nom> lance la capacité <capacité> : <ambiance visuelle>. Le Pokémon est fidèle à son apparence officielle, en pleine action, l'effet de la capacité occupe une grande partie de l'image. »*
+- **Capacité partagée (212 images)** — plusieurs Pokémon l'apprennent, l'image sert pour tous : *« Capacité <capacité> : <ambiance visuelle>. Aucun Pokémon ni personnage : on montre la capacité elle-même (énergie, élément, impact, geste). »*
 
 Mew utilise les cartes de tous les personnages : une capacité que seuls Riolu et Mew apprennent (comme Aurasphère) montre Riolu, et Mew n'apparaît que sur ses propres capacités (Morphing, Métronome…).
 
@@ -56,7 +56,7 @@ Mew utilise les cartes de tous les personnages : une capacité que seuls Riolu e
 | `aiguisage.png` | Aiguisage | Ténèbres · Talent | Neutre | Aucun (capacité seule) | ténèbres, griffes d’ombre, lueurs rouges | ☐ |
 | `aile-d-acier.png` | Aile d'Acier | Acier · Attaque | Neutre | Aucun (capacité seule) | métal brillant, reflets argentés, étincelles | ☐ |
 | `aire-d-herbe.png` | Aire d'Herbe | Plante · Attaque | Vipélierre | **Vipélierre** lance la capacité | lianes, feuilles, graines et lumière verte | ☐ |
-| `ame.png` | Âme | Spectre · Technique | Caninos | **Caninos** lance la capacité | ombres violettes, flammes fantomatiques | ☐ |
+| `ame.png` | Âme | Spectre · Technique | Caninos, Munja | Aucun (capacité seule) | ombres violettes, flammes fantomatiques | ☐ |
 | `ame-tourmentee.png` | Âme Tourmentée | Spectre · Statut | Neutre | Aucun (capacité seule) | ombres violettes, flammes fantomatiques | ☐ |
 | `amnesie.png` | Amnésie | Psy · Technique | Mew | **Mew** lance la capacité | ondes psychiques roses et violettes, distorsion | ☐ |
 | `anneau-hydro.png` | Anneau Hydro | Eau · Talent | Neutre | Aucun (capacité seule) | jets et vagues d’eau bleue, éclaboussures | ☐ |
@@ -182,7 +182,7 @@ Mew utilise les cartes de tous les personnages : une capacité que seuls Riolu e
 | `danse-draco.png` | Danse Draco | Dragon · Technique | Neutre | Aucun (capacité seule) | énergie draconique bleue et violette, écailles | ☐ |
 | `danse-flammes.png` | Danse Flammes | Feu · Talent | Caninos | **Caninos** lance la capacité | flammes orange et rouges, braises, chaleur | ☐ |
 | `danse-lames.png` | Danse Lames | Normal · Technique | Riolu, Vipélierre, Mew, Munja | Aucun (capacité seule) | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
-| `danse-macabre.png` | Danse Macabre | Spectre · Attaque | Munja | **Munja** lance la capacité | ombres violettes, flammes fantomatiques | ☐ |
+| `danse-macabre.png` | Danse Macabre | Spectre · Technique | Munja | **Munja** lance la capacité | ombres violettes, flammes fantomatiques | ☐ |
 | `danse-pluie.png` | Danse Pluie | Eau · Technique | Neutre | Aucun (capacité seule) | jets et vagues d’eau bleue, éclaboussures | ☐ |
 | `dard-de-soie.png` | Dard de Soie | Psy · Attaque | Vipélierre | **Vipélierre** lance la capacité | ondes psychiques roses et violettes, distorsion | ☐ |
 | `dard-venimeux.png` | Dard Venimeux | Poison · Statut | Neutre | Aucun (capacité seule) | liquide et fumée violets, bulles toxiques | ☐ |
@@ -378,7 +378,7 @@ Mew utilise les cartes de tous les personnages : une capacité que seuls Riolu e
 | `metronome.png` | Métronome | Normal · Technique | Riolu, Mew, Neutre | Aucun (capacité seule) | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
 | `mimi-queue.png` | Mimi-Queue | Normal · Technique | Kangourex | **Kangourex** (avec son Bébé dans la poche) lance la capacité | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
 | `mimique.png` | Mimique | Normal · Technique | Mew, M. Mime | **M. Mime** lance la capacité | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
-| `miroir-spectral.png` | Miroir Spectral | Psy · Technique | Munja | **Munja** lance la capacité | ondes psychiques roses et violettes, distorsion | ☐ |
+| `miroir-spectral.png` | Miroir Spectral | Psy · Talent | Munja | **Munja** lance la capacité | ondes psychiques roses et violettes, distorsion | ☐ |
 | `mitra-poing.png` | Mitra-Poing | Combat · Attaque | Riolu, Kangourex | Aucun (capacité seule) | poings et coups, aura bleue, impact martial | ☐ |
 | `moi-d-abord.png` | Moi d'Abord | Normal · Attaque | Mew | **Mew** lance la capacité | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
 | `moins-synchro.png` | Moins Synchro | Électrik · Talent | Posipi & Négapi | **Posipi & Négapi** lance la capacité | éclairs jaunes, étincelles, arcs électriques | ☐ |
@@ -395,7 +395,7 @@ Mew utilise les cartes de tous les personnages : une capacité que seuls Riolu e
 | `ningale-eternel.png` | Ningale Éternel | Insecte · Talent | Munja | **Munja** lance la capacité | élytres, fils de soie, nuée verte | ☐ |
 | `nitrocharge.png` | Nitrocharge | Feu · Attaque | Caninos, Riolu | Aucun (capacité seule) | flammes orange et rouges, braises, chaleur | ☐ |
 | `noeud-herbe.png` | Nœud Herbe | Plante · Attaque | Vipélierre | **Vipélierre** lance la capacité | lianes, feuilles, graines et lumière verte | ☐ |
-| `nuee-d-esprits.png` | Nuée d’Esprits | Spectre · Attaque | Munja | **Munja** lance la capacité | ombres violettes, flammes fantomatiques | ☐ |
+| `nuee-d-esprits.png` | Nuée d’Esprits | Spectre · Technique | Munja | **Munja** lance la capacité | ombres violettes, flammes fantomatiques | ☐ |
 | `oeil-spectral.png` | Œil Spectral | Spectre · Talent | Caninos | **Caninos** lance la capacité | ombres violettes, flammes fantomatiques | ☐ |
 | `ombre-errante.png` | Ombre Errante | Spectre · Attaque | Caninos | **Caninos** lance la capacité | ombres violettes, flammes fantomatiques | ☐ |
 | `ombre-eternelle.png` | Ombre Éternelle | Spectre · Talent | Munja | **Munja** lance la capacité | ombres violettes, flammes fantomatiques | ☐ |

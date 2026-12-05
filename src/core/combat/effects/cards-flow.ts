@@ -87,6 +87,28 @@ export const CARDS_FLOW_EFFECTS: EffectHandlers = {
     if (junk.length && target && target.hp > 0 && eff.burn) c.addStatus(target, target.uid, 'brulure', eff.burn * junk.length);
     if (junk.length && target && target.hp > 0 && eff.dmg) { c.dealDamage(target, target.uid, eff.dmg * junk.length, 'normal'); c.checkEnd(); }
   },
+  'epuise-malediction': (c, eff) => {
+    for (let i = 0; i < eff.count; i++) {
+      const k = c.hand.find((x) => CURSES.includes(x.defId));
+      if (!k) return;
+      c.hand.splice(c.hand.indexOf(k), 1);
+      c.events.push({ type: 'player-move', name: `${cardDef(k.defId).name} est épuisée` });
+      c.exhaustCard(k);
+    }
+  },
+  'rejoue-epuisees': (c, eff, d) => {
+    const pool = c.exhaustPile.filter((k) => { const x = c.def(k); return x.category !== 'talent' && !x.effects.some((e) => e.kind === 'rejoue-epuisees') && !CURSES.includes(k.defId) && x.category !== 'statut'; });
+    for (const k of c.rng.shuffle(pool).slice(0, eff.count)) {
+      const x = c.def(k);
+      c.events.push({ type: 'player-move', name: `${d.name} : ${x.name}` });
+      for (const e of x.effects) {
+        if (c.phase !== 'joueur') return;
+        const alive = c.aliveEnemies();
+        c.resolve(e, x, alive.length ? c.rng.pick(alive) : undefined);
+      }
+    }
+    c.checkEnd();
+  },
   'ajoute-malediction': (c, eff) => {
     for (let i = 0; i < eff.count; i++) c.addBossCards(c.rng.pick(CURSES), 1, eff.to);
   },

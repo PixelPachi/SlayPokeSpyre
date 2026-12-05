@@ -13,6 +13,7 @@ import { trameFx } from '../../data/tissage';
 import type { CardDef } from '../model';
 
 export function startPlayerTurn(self: Combat): void {
+  self.endingTurn = false;
   // Photo de Ningale (Munja) : aucune Mue au début du tour → une carte de plus
   const noMue = !((self.player.statuses.mue ?? 0) > 0);
   self.turn++;
@@ -157,6 +158,7 @@ export function startPlayerTurn(self: Combat): void {
 
 export function endPlayerTurn(self: Combat): void {
   if (self.phase !== 'joueur') return;
+  self.endingTurn = true;
   self.savedEnergy = Math.min(3, self.player.energy);
   // Pierre Lune : à la fin du 7e tour, 52 dégâts à tous les ennemis
   if (self.turn === 7 && self.has('pierre-lune')) { self.relicFired('pierre-lune', () => { for (const e of self.aliveEnemies()) self.dealDamage(e, e.uid, 52, 'normal'); }); self.checkEnd(); if ((self.phase as string) !== 'joueur') return; }

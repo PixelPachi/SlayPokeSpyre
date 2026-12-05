@@ -626,6 +626,8 @@ export class Combat {
   curseCount(): number { return curseCountFn(this); }
   /** Ningale Éternel : Mue gagnées ce tour. @internal */
   ningaleTurn = 0;
+  /** Fin du tour du joueur en cours (Miroir Spectral ne pioche pas). @internal */
+  endingTurn = false;
   /** Carte en train d'être épuisée (ses effets « si épuisée » ne la récupèrent pas). @internal */
   exhaustingUid = -1;
   /** Ennemi en train d'attaquer (Esprit Frappeur). @internal */

@@ -88,7 +88,8 @@ export const POWER_INFO: Record<PowerId, { label: string; text: (n: number) => s
   'jet-de-sable': { label: 'Jet de Sable', text: (n) => `Au début de ton tour, ${n} Faiblesse (−1 Attaque) à un ennemi au hasard.` },
   malediction: { label: 'Malédiction', text: (n) => `Début de tour : tous les ennemis perdent ${n} PV, malgré leur Protection.` },
   'esprit-frappeur': { label: 'Esprit Frappeur', text: (n) => `Un ennemi qui brise une Mue ou déclenche la Ceinture Force subit ${n} dégâts.` },
-  'pacte-spectral': { label: 'Pacte Spectral', text: (n) => `Quand tu pioches une malédiction : ${3 * n} Protection et une carte de plus.` },
+  'pacte-spectral': { label: 'Pacte Spectral', text: (n) => `Quand tu pioches une malédiction, pioche ${n > 1 ? `${n} cartes` : 'une carte'} de plus.` },
+  'miroir-spectral': { label: 'Miroir Spectral', text: (n) => `Chaque fois qu’une carte est épuisée, pioche ${n > 1 ? `${n} cartes` : 'une carte'}.` },
   malefice: { label: 'Maléfice', text: (n) => `Fin de tour : chaque malédiction en main inflige ${n} dégâts à tous les ennemis.` },
   possession: { label: 'Possession', text: (n) => `Tes malédictions se jouent (0 PA) : elles infligent ${n} dégâts à un ennemi au hasard et sont épuisées.` },
   'carapace-vide': { label: 'Carapace Vide', text: (n) => `Chaque Mue perdue donne ${n} Protection.` },
@@ -236,6 +237,8 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
       case 'malediction-en-carte': parts.push('Chaque malédiction de ta main devient une carte de Munja au hasard, gratuite ce tour.'); break;
       case 'purge-maledictions': parts.push(`Épuise toutes les malédictions de ta main, ta pioche et ta défausse. ${e.block} Protection par carte.`); break;
       case 'ceinture-force': parts.push('Récupère la <b>Ceinture Force</b> pour ce combat.'); break;
+      case 'epuise-malediction': parts.push(`Épuise ${e.count > 1 ? `${e.count} malédictions` : 'une malédiction'} de ta main.`); break;
+      case 'rejoue-epuisees': parts.push(`Déclenche les effets de ${e.count} cartes épuisées au hasard.`); break;
       case 'perte-pv-pct': parts.push(`Perds <b class="down">${e.pct} %</b> de tes PV max (Munja : rien).`); break;
       case 'recupere-epuisee': parts.push(`${e.count > 1 ? `${e.count} cartes épuisées` : '1 carte épuisée'} au hasard ${e.count > 1 ? 'reviennent' : 'revient'} en main.`); break;
       case 'lien-destin': parts.push(`Si tu as au moins ${e.min} cartes épuisées, la cible tombe à 1 PV.`); break;
@@ -324,6 +327,7 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
   if (d.requires?.block) parts.push('<i>Jouable seulement avec de la Protection.</i>');
   if (d.requires?.asleep) parts.push('<i>Jouable seulement endormi.</i>');
   if (d.requires?.mur) parts.push('<i>Jouable seulement sous un mur.</i>');
+  if (d.requires?.mue) parts.push('<i>Jouable seulement avec au moins 1 Mue.</i>');
   if (d.requires?.aura && !d.effects.some((e) => e.kind === 'consomme-aura')) parts.push(`<i>Demande ${d.requires.aura} Aura.</i>`);
   if (d.id === 'g-ecaille-poudreuse') parts.push('Tant qu’elle encombre ta main au début de ton tour, tu ne pioches que <b>3</b> cartes.');
   if (d.id === 'voeu-brise') parts.push('Malédiction. À la fin de ton tour, si elle est dans ta main : perds <b class="down">2</b> PV.');

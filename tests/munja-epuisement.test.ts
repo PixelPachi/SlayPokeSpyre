@@ -249,3 +249,34 @@ it('Carapace Vide et Ningale Éternel', () => {
   expect(c.player.statuses.mue).toBe(1);
   expect(c.player.block).toBe(4);
 });
+
+it('Ajustements : Poing Ombre, Brise-Âme, Nuée d’Esprits, Miroir Spectral, Danse Macabre', () => {
+  const c = mk(['mun-poing-ombre', 'poisse', 'mun-brise-ame', 'mun-nuee-esprits', 'mun-miroir-spectral', 'mun-danse-macabre']);
+  const e = c.aliveEnemies()[0]; e.hp = e.maxHp = 500;
+  c.player.energy = 10;
+  play(c, 'mun-poing-ombre');
+  expect(c.hand.some((k) => k.defId === 'poisse')).toBe(false);
+  expect(c.exhaustPile.some((k) => k.defId === 'poisse')).toBe(true);
+  expect(c.canPlay(c.hand.find((k) => k.defId === 'mun-brise-ame')!)).toBe(false);
+  c.player.statuses.mue = 1;
+  expect(c.canPlay(c.hand.find((k) => k.defId === 'mun-brise-ame')!)).toBe(true);
+  play(c, 'mun-nuee-esprits');
+  expect(c.drawPile.filter((k) => k.defId === 'mun-ame').length).toBe(3);
+  play(c, 'mun-miroir-spectral');
+  const n = c.hand.length;
+  c.exhaustPile.push({ uid: 991, defId: 'mun-coupe', upgraded: false });
+  const hp = e.hp;
+  play(c, 'mun-danse-macabre'); // rejoue Coupe (9 à tous)
+  expect(e.hp).toBeLessThan(hp);
+  expect(c.hand.length).toBe(n - 1);
+});
+
+it('Vent Argenté et Sombre Présage épuisés', () => {
+  const c = mk(['mun-tri-spectral', 'mun-vent-argente', 'mun-sombre-presage']);
+  play(c, 'mun-tri-spectral');
+  c.pickCard(c.hand.find((k) => k.defId === 'mun-vent-argente')!.uid);
+  c.pickCard(c.hand.find((k) => k.defId === 'mun-sombre-presage')!.uid);
+  expect(c.player.statuses.attaque).toBe(2);
+  expect(c.player.statuses.defense).toBe(2);
+  expect(c.aliveEnemies()[0].statuses.poison).toBe(4);
+});

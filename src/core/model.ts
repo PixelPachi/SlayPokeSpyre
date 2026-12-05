@@ -54,7 +54,7 @@ export type PowerId =
   | 'pantomime' | 'zone-magique' // M. Mime
   | 'eclosion-fantome' // Munja : une Mue au début de chaque tour
   | 'voile-nocturne' | 'danse-lames' | 'larcin' | 'jet-de-sable' | 'malediction' | 'esprit-frappeur' // Munja
-  | 'pacte-spectral' | 'malefice' | 'possession' | 'carapace-vide' | 'ombre-eternelle' | 'linceul' | 'roi-maudit' | 'ningale-eternel' // Munja : malédictions et Mue
+  | 'pacte-spectral' | 'miroir-spectral' | 'malefice' | 'possession' | 'carapace-vide' | 'ombre-eternelle' | 'linceul' | 'roi-maudit' | 'ningale-eternel' // Munja : malédictions et Mue
   | 'cristal-adamant' | 'coeur-du-temps' // skins Primordial
   | 'souvenir' | 'telekinesie'; // Mew
 
@@ -169,6 +169,8 @@ export type Effect =
   | { kind: 'malediction-en-carte' } // chaque malédiction de ta main devient une carte de Munja au hasard, gratuite ce tour
   | { kind: 'purge-maledictions'; block: number } // épuise toutes les malédictions du combat, Protection par carte
   | { kind: 'ceinture-force' } // récupère la Ceinture Force pour ce combat
+  | { kind: 'epuise-malediction'; count: number } // Poing Ombre : épuise une malédiction de ta main
+  | { kind: 'rejoue-epuisees'; count: number } // Danse Macabre : rejoue les effets de cartes épuisées au hasard
   | { kind: 'perte-pv-pct'; pct: number } // perd X % de ses PV max (Garde Mystik : rien pour Munja)
   | { kind: 'recupere-epuisee'; count: number } // des cartes épuisées au hasard reviennent en main
   | { kind: 'mue-differee'; amount: number } // Ténacité : Mue au prochain tour s'il n'y a plus de carte Mue en pioche ni en défausse
@@ -220,7 +222,7 @@ export interface CardDef {
   effects: Effect[];
   keywords?: Keyword[];
   /** Conditions pour jouer la carte. */
-  requires?: { block?: number; aura?: number; notBoss?: boolean; asleep?: boolean; mur?: boolean };
+  requires?: { block?: number; aura?: number; notBoss?: boolean; asleep?: boolean; mur?: boolean; mue?: boolean };
   /** Cartes de gardien : effet subi quand on la pioche. */
   onDraw?: Effect[];
   /** Illustration d'une autre carte (cartes fusionnées à la Pension). */

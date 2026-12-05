@@ -78,6 +78,7 @@ export function canPlay(c: Combat, card: Card): boolean {
   if (c.has('encens-plein') && c.cardsThisTurn >= 5) return false; // Encens Plein
   if (d.requires?.mur && !c.player.statuses['mur-protection'] && !c.player.statuses['mur-lumiere']) return false;
   if (d.requires?.aura && c.player.aura < d.requires.aura) return false;
+  if (d.requires?.mue && !(c.player.statuses.mue ?? 0)) return false;
   if (d.requires?.notBoss && c.boss) return false;
   // Endormi : seules les cartes qui le permettent (Ronflement, Blabla Dodo) sont jouables
   const asleep = (c.player.statuses.sommeil ?? 0) > 0;
@@ -309,7 +310,7 @@ export function drawCards(c: Combat, n: number): void {
     c.hand.push(card);
     // Pacte Spectral (Munja) : piocher une malédiction donne de la Protection et une carte de plus
     const pact = c.player.powers['pacte-spectral'] ?? 0;
-    if (pact && isCurse(card) && c.phase === 'joueur') { c.gainBlock(c.player, 'player', 3 * pact); n++; }
+    if (pact && isCurse(card) && c.phase === 'joueur') n += pact;
     const od = c.def(card).onDraw;
     if (od?.length && c.phase === 'joueur') {
       c.events.push({ type: 'player-move', name: `${c.def(card).name} !` });
@@ -456,6 +457,8 @@ export function exhaustCard(c: Combat, card: Card): void {
   if (guard) c.gainBlock(c.player, 'player', guard);
   // Ningale Éternel : chaque carte épuisée donne une Mue (3 par tour au plus)
   if (c.player.powers['ningale-eternel'] && c.ningaleTurn < 3 * c.player.powers['ningale-eternel']) { c.ningaleTurn++; c.addStatus(c.player, 'player', 'mue', 1); }
+  // Miroir Spectral : chaque carte épuisée fait piocher
+  if (c.player.powers['miroir-spectral'] && c.phase === 'joueur' && !c.endingTurn) c.draw(c.player.powers['miroir-spectral']);
   // Effets « si cette carte est épuisée »
   if (d.onExhaust && c.phase === 'joueur') {
     c.exhaustingUid = card.uid;
