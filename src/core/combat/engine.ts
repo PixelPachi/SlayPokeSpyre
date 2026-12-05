@@ -291,6 +291,7 @@ export class Combat {
     if (this.has('veste-combat')) this.relicFired('veste-combat', () => this.gainBlock(this.player, 'player', 10));
     // Carton Rouge, Boule Fumée, Assurance Échec : le combat commence par un coup d'éclat
     if (this.has('carton-rouge')) this.relicFired('carton-rouge', () => { for (const e of this.aliveEnemies()) this.dealDamage(e, e.uid, 5, 'normal'); this.checkEnd(); });
+    if (this.has('tissu-fauche')) this.relicFired('tissu-fauche', () => this.addStatus(this.player, 'player', 'mue', 1)); // Tissu Fauche (Munja)
     if (this.has('boule-fumee')) this.relicFired('boule-fumee', () => { for (const e of this.aliveEnemies()) this.addStatus(e, e.uid, 'poison', 2); });
     if (this.has('assurance-echec')) this.relicFired('assurance-echec', () => { for (const e of this.aliveEnemies()) this.addStatus(e, e.uid, 'attaque', -1); });
     if (this.has('vive-griffe')) { this.handDraw = true; this.relicFired('vive-griffe', () => this.draw(2)); this.handDraw = false; }
@@ -626,6 +627,8 @@ export class Combat {
   curseCount(): number { return curseCountFn(this); }
   /** Ningale Éternel : Mue gagnées ce tour. @internal */
   ningaleTurn = 0;
+  /** Pierre Nuit (Munja) : déjà utilisée ce combat. @internal */
+  pierreNuit = false;
   /** Fin du tour du joueur en cours (Miroir Spectral ne pioche pas). @internal */
   endingTurn = false;
   /** Carte en train d'être épuisée (ses effets « si épuisée » ne la récupèrent pas). @internal */

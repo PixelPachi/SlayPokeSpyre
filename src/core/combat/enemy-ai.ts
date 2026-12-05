@@ -63,6 +63,7 @@ export function runMove(c: Combat, e: EnemyState, uid: number, mv: EnemyMove, fr
     const fam = c.player.familiar;
     let dealt = 0;
     for (let i = 0; i < (m.hits ?? 1) && c.phase === 'ennemi'; i++) {
+      if (c.player.statuses.intangible) { c.events.push({ type: 'enemy-move', uid, name: 'Ça passe à travers !' }); break; } // Pierre Nuit : Intangible en plein enchaînement
       // Le Bébé fait bouclier : tant qu'il est debout, il encaisse les coups ; le surplus touche Kangourex
       if (fam && fam.hp > 0) {
         const { amount, effectiveness } = computeDamage(m.damage + extra, e, BABY_FIGHTER, m.pokeType ?? 'normal');

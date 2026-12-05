@@ -280,3 +280,18 @@ it('Vent Argenté et Sombre Présage épuisés', () => {
   expect(c.player.statuses.defense).toBe(2);
   expect(c.aliveEnemies()[0].statuses.poison).toBe(4);
 });
+
+it('Objets de Munja : Tissu Fauche, Poudre Argentée, Pierre Nuit', () => {
+  const c = mk(['mun-mue', 'mun-mue', 'mun-mue', 'mun-mue'], { relics: ['tissu-fauche', 'poudre-argentee', 'pierre-nuit'] });
+  expect(c.player.statuses.mue).toBe(1);
+  c.player.energy = 4;
+  for (let i = 0; i < 4; i++) play(c, 'mun-mue');
+  expect(c.player.energy).toBe(1); // 4 Mue à 1 PA, puis +1 PA à la 4e carte épuisée
+  c.player.statuses.mue = 1;
+  c.endPlayerTurn();
+  const e = c.aliveEnemies()[0];
+  e.intent = { id: 'x', name: 'Coup', weight: 1, intent: 'attaque', damage: 5, hits: 3 } as never;
+  c.enemyAct(e.uid);
+  expect(c.player.statuses.intangible).toBe(1);
+  expect(c.player.hp).toBe(1);
+});

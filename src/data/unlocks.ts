@@ -115,6 +115,7 @@ export const RELIC_UNLOCKS: Partial<Record<CharacterId, Record<number, string[]>
   quelorior: { 2: ['poudre-metal'], 4: ['encens-veine'], 7: ['poudre-vite'] },
   mime: { 2: ['poudre-claire'], 4: ['herbe-mental'], 7: ['room-service'] },
   duo: { 2: ['aimant'], 4: ['graine-electrik'], 7: ['balle-lumiere'] },
+  munja: { 2: ['tissu-fauche'], 4: ['rune-purifiante'], 6: ['poudre-argentee'], 8: ['pierre-nuit'] },
 };
 
 export function unlockedRelics(character: CharacterId, level: number): string[] {

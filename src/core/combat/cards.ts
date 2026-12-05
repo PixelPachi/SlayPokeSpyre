@@ -311,6 +311,11 @@ export function drawCards(c: Combat, n: number): void {
     // Pacte Spectral (Munja) : piocher une malédiction donne de la Protection et une carte de plus
     const pact = c.player.powers['pacte-spectral'] ?? 0;
     if (pact && isCurse(card) && c.phase === 'joueur') n += pact;
+    // Rune Purifiante (Munja) : une malédiction piochée frappe un ennemi au hasard
+    if (isCurse(card) && c.has('rune-purifiante') && c.phase === 'joueur') {
+      const alive = c.aliveEnemies();
+      if (alive.length) { const e = c.rng.pick(alive); c.relicFired('rune-purifiante', () => c.dealDamage(e, e.uid, 5, 'normal')); c.checkEnd(); }
+    }
     const od = c.def(card).onDraw;
     if (od?.length && c.phase === 'joueur') {
       c.events.push({ type: 'player-move', name: `${c.def(card).name} !` });
@@ -457,6 +462,8 @@ export function exhaustCard(c: Combat, card: Card): void {
   if (guard) c.gainBlock(c.player, 'player', guard);
   // Ningale Éternel : chaque carte épuisée donne une Mue (3 par tour au plus)
   if (c.player.powers['ningale-eternel'] && c.ningaleTurn < 3 * c.player.powers['ningale-eternel']) { c.ningaleTurn++; c.addStatus(c.player, 'player', 'mue', 1); }
+  // Poudre Argentée (Munja) : toutes les 4 cartes épuisées, 1 PA
+  if (c.has('poudre-argentee') && c.exhaustCount() % 4 === 0) c.relicFired('poudre-argentee', () => c.resolve({ kind: 'pa', amount: 1 }, d, undefined));
   // Miroir Spectral : chaque carte épuisée fait piocher
   if (c.player.powers['miroir-spectral'] && c.phase === 'joueur' && !c.endingTurn) c.draw(c.player.powers['miroir-spectral']);
   // Effets « si cette carte est épuisée »
