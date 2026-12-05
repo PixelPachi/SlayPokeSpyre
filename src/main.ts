@@ -616,6 +616,11 @@ function endRun(run: Run, victory: boolean): void {
     ...Object.fromEntries(Object.entries(run.typeKills ?? {}).map(([t, n]) => [`ko-${t}`, n])),
     maxMoney: Math.max(run.maxMoney ?? 0, run.money),
   }, run.bossIds);
+  // Mew Onirique : les Pokémon endormis comptent quel que soit le personnage joué
+  if (run.character !== 'mew' && run.typeKills.sommeil) {
+    const mewSkins = recordRunStats(save, 'mew', { 'ko-sommeil': run.typeKills.sommeil });
+    if (mewSkins.length) toast(`Nouveau skin débloqué pour Mew : ${mewSkins.map((k) => k.name).join(', ')} !`);
+  }
   const fresh = unlockCharacters(save, run.bossesDefeated, victory, run.bossIds.includes('arceus'));
   announce(checkAchievements({ save, run, runEnd: { victory } }));
   if (fresh.length) toast(`Nouveau Pokémon jouable : ${fresh.map((c) => CHARACTERS[c].name).join(', ')} !`);
