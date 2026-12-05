@@ -17,7 +17,7 @@ export interface DotDef {
 }
 
 /** Ordre de résolution au début du tour. */
-export const DOT_ORDER: StatusId[] = ['poison', 'brulure', 'vampigraine'];
+export const DOT_ORDER: StatusId[] = ['poison', 'brulure', 'magma', 'vampigraine'];
 
 export const DOT_DEFS: Partial<Record<StatusId, DotDef>> = {
   poison: {
@@ -36,6 +36,11 @@ export const DOT_DEFS: Partial<Record<StatusId, DotDef>> = {
     extraDamage: (c, who) => (who !== 'player' && c.has('charbon') ? 1 : 0), // Charbon
     keepsStacks: (c, who) => who !== 'player' && !!c.player.powers['brasier-eternel'], // Brasier Éternel
   },
+  // Magma : se consume comme la Brûlure
+  magma: {
+    extraDamage: (c, who) => (who !== 'player' && c.has('charbon') ? 1 : 0),
+    keepsStacks: (c, who) => who !== 'player' && !!c.player.powers['brasier-eternel'],
+  },
   vampigraine: {
     extraDamage: (c, who) => (who !== 'player' && c.has('bande-etreinte') ? 1 : 0), // Bande Étreinte
     // On ne récupère que la moitié des PV vraiment perdus par la cible
@@ -53,4 +58,6 @@ export const DOT_DEFS: Partial<Record<StatusId, DotDef>> = {
 };
 
 /** Brûlure : le porteur inflige aussi 25 % de dégâts en moins. */
-export const burnMult = (attacker: Fighter) => ((attacker.statuses.brulure ?? 0) > 0 ? 0.75 : 1);
+export const burnMult = (attacker: Fighter) => ((attacker.statuses.brulure ?? 0) > 0 || (attacker.statuses.magma ?? 0) > 0 ? 0.75 : 1);
+/** Magma : le porteur subit 25 % de dégâts en plus. */
+export const magmaMult = (defender: Fighter) => ((defender.statuses.magma ?? 0) > 0 ? 1.25 : 1);

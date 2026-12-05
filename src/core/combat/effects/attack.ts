@@ -23,8 +23,9 @@ export const ATTACK_EFFECTS: EffectHandlers = {
       else bonus = c.auraFor(d, targets);
       for (const t of targets) {
         if (eff.siAffaibli && !hasAnyStatus(t) && (t.statuses.attaque ?? 0) >= 0 && (t.statuses.defense ?? 0) >= 0) { c.events.push({ type: 'player-move', name: 'La cible n’est pas affaiblie' }); continue; }
-        let b = (eff.contreStatut && hasAnyStatus(t)) || (eff.contre && (t.statuses[eff.contre] ?? 0) > 0) ? base * 2 : base;
-        if (eff.parStatut) b += (t.statuses[eff.parStatut] ?? 0) * (eff.parStatutX ?? 1);
+        const sv = (id: string) => (t.statuses[id as keyof typeof t.statuses] ?? 0) + (id === 'brulure' ? t.statuses.magma ?? 0 : 0); // le Magma compte comme de la Brûlure
+        let b = (eff.contreStatut && hasAnyStatus(t)) || (eff.contre && sv(eff.contre) > 0) ? base * 2 : base;
+        if (eff.parStatut) b += sv(eff.parStatut) * (eff.parStatutX ?? 1);
         b += c.babyBonus(eff);
         if (eff.recul && t.block > 0) recoil = true;
         c.nonLethal = !!eff.nonLetal;
@@ -36,9 +37,9 @@ export const ATTACK_EFFECTS: EffectHandlers = {
         if (eff.parAttaqueCible) b += Math.max(0, t.statuses.attaque ?? 0) * eff.parAttaqueCible; // Riposte Sournoise
         if (d.category === 'attaque' && p.powers['amour-fou'] && (t.statuses.attraction ?? 0) > 0) b += 3 * p.powers['amour-fou']; // Amour Fou (Lucario Féerique)
         let hitDmg = b + bonus + cheat;
-        if (eff.doubleSiStatut && (t.statuses[eff.doubleSiStatut] ?? 0) > 0) hitDmg *= 2; // Poursuite
+        if (eff.doubleSiStatut && sv(eff.doubleSiStatut) > 0) hitDmg *= 2; // Poursuite
         if (eff.doubleSiFrappe && t.attackedTurn !== undefined && t.attackedTurn >= c.turn - 1) hitDmg *= 2; // Représailles
-        if (eff.multParStatut) hitDmg *= 1 + (t.statuses[eff.multParStatut] ?? 0); // Supercherie
+        if (eff.multParStatut) hitDmg *= 1 + sv(eff.multParStatut); // Supercherie
         dealt += c.strike(t, hitDmg, d);
         c.nonLethal = false;
         if (d.target === 'aleatoire') c.lastRandomHit = t;
@@ -80,9 +81,11 @@ export const ATTACK_EFFECTS: EffectHandlers = {
   },
   detonation: (c, eff, d, target, p) => {
     for (const t of d.target === 'tous' ? c.aliveEnemies() : target ? [target] : []) {
-      const v = t.statuses[eff.status] ?? 0;
+      const withMagma = eff.status === 'brulure';
+      const v = (t.statuses[eff.status] ?? 0) + (withMagma ? t.statuses.magma ?? 0 : 0);
       if (v <= 0) continue;
       delete t.statuses[eff.status];
+      if (withMagma) delete t.statuses.magma; // le Magma explose comme la Brûlure
       c.achAdd('detonation');
       const per = eff.per + (p.powers['feu-enfer'] ?? 0); // Feu d'Enfer
       c.achPeak('detonationDmg', v * per);

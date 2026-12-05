@@ -45,3 +45,19 @@ describe('Mew Onirique', () => {
     expect(c.player.energy).toBeGreaterThanOrEqual(5);
   });
 });
+
+describe('Riolu Cramoisi : Orbe Rouge', () => {
+  it('la Brûlure devient du Magma et la cible subit 25 % de dégâts en plus', async () => {
+    const { Combat, computeDamage } = await import('../src/core/combat');
+    const deck = ['rio-etincelle-ardente', 'abri', 'abri', 'abri', 'abri', 'abri'].map((defId, i) => ({ uid: i + 1, defId, upgraded: false }));
+    const c = new Combat({ character: 'riolu', deck, enemies: ['onix'], seed: 'MAG', relics: ['orbe-rouge'], skin: 'magma' } as never);
+    c.player.energy = 9;
+    const k = [...c.hand, ...c.drawPile].find((x) => x.defId === 'rio-etincelle-ardente')!; if (!c.hand.includes(k)) c.hand.push(k);
+    const e = c.enemies[0];
+    const before = computeDamage(20, c.player, e, 'normal').amount;
+    c.play(k.uid, e.uid);
+    expect(e.statuses.magma).toBe(2);
+    expect(e.statuses.brulure ?? 0).toBe(0);
+    expect(computeDamage(20, c.player, e, 'normal').amount).toBeGreaterThan(before);
+  });
+});

@@ -23,6 +23,7 @@ export type StatusId =
   | 'gel' // à 3 Gel : passe son tour (un gardien inflige seulement la moitié de ses dégâts)
   | 'concentration' // Mitra-Poing : frappe au début du prochain tour si aucun dégât n'est subi d'ici là
   | 'etourdi' // passe son prochain tour
+  | 'magma' // Riolu Cramoisi (Orbe Rouge) : comme la Brûlure, et la cible subit 25 % de dégâts en plus
   | 'somnolence' // Mew Onirique : chaque Rêve joué en donne 1 ; à 5, Mew s'endort
   | 'rage' // Kangourex : gagnée en perdant des PV, renforce les cartes de Rage
   | 'abri' // annule entièrement le prochain coup subi

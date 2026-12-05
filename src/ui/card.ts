@@ -25,7 +25,7 @@ export interface CardRenderOptions {
 function frameKey(d: CardDef): string {
   if (d.character === 'duo') return duoKey(d);
   if (d.character === 'vipelierre' && (d.skin === 'tisserand' || d.id.includes('vip-permucoeur'))) return 'vip-tisserand';
-  if (d.character === 'riolu' && d.skin === 'magma') return 'rio-magma';
+  if (d.character === 'riolu' && d.skin === 'magma') return 'rio-magma'; // (cadre déjà propre aux cartes du skin)
   // Cadres propres aux cartes d'un skin
   if (d.skin === 'onirique') return 'mew-onirique';
   if (d.skin === 'oceanique') return 'kan-oceanique';

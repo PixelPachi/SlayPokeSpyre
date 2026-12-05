@@ -270,8 +270,8 @@ describe('objets tenus', async () => {
     return c;
   };
 
-  it('Riolu a 101 cartes (dont 20 de skin) possibles en récompense', () => {
-    expect(rewardPool('riolu')).toHaveLength(101);
+  it('Riolu a 111 cartes (dont 30 de skin) possibles en récompense', () => {
+    expect(rewardPool('riolu')).toHaveLength(111);
   });
 
   it('chaque objet a un sprite et un texte', () => {
@@ -403,7 +403,7 @@ describe('cartes de tous les personnages', async () => {
   const chars = ['riolu', 'vipelierre', 'kangourex', 'caninos', 'mew'] as const;
 
   it('toutes les cartes de récompense sont débloquables, sans doublon de nom (75 + cartes de Protection ajoutées)', () => {
-    const extra: Record<string, number> = { riolu: 26, vipelierre: 26, kangourex: 26, caninos: 25, mew: 13 }; // + les 2 cartes non basiques du deck de départ
+    const extra: Record<string, number> = { riolu: 36, vipelierre: 26, kangourex: 26, caninos: 25, mew: 13 }; // + les 2 cartes non basiques du deck de départ
     for (const ch of chars) {
       const n = 75 + extra[ch];
       const pool = rewardPool(ch);

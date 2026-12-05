@@ -33,6 +33,7 @@ export const STATUS_INFO: Record<StatusId, { label: string; color: string; text:
   concentration: { label: 'Concentration', color: '#ff8a5c', text: (n) => `Au début du prochain tour, inflige ${n} dégâts… si aucun dégât n'est subi d'ici là.` },
   etourdi: { label: 'Étourdi', color: '#c9c9c9', text: () => 'Passe son prochain tour.' },
   abri: { label: 'Abri', color: '#9fe7a8', text: () => 'Le prochain coup subi est entièrement annulé.' },
+  magma: { label: 'Magma', color: '#ff5a1f', text: (n) => `Perd ${n} PV au début de son tour (puis −1). Inflige 25 % de dégâts en moins et en subit 25 % de plus.` },
   somnolence: { label: 'Somnolence', color: '#f2a7d8', text: (n) => `${n} Somnolence. Chaque Rêve joué en donne 1 ; à 5, Mew s’endort à son prochain tour (il ne joue que les Rêves et les cartes de sommeil), puis se réveille avec +2 PA et 2 cartes.` },
   rage: { label: 'Rage', color: '#e5484d', text: (n) => `${n} Rage. Kangourex en gagne 1 chaque fois qu’il perd des PV ; les cartes de Rage s’en servent.` },
   ligote: { label: 'Ligoté', color: '#c49a6c', text: (n) => `Perd ${6 * n} PV au début du tour (6 par cumul). Chaque cumul disparaît au bout de 3 tours.` },

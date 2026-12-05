@@ -9,6 +9,8 @@ const isStat = (s: string) => s === 'attaque' || s === 'defense';
 export const BEFORE_APPLY: ApplyRule[] = [
   // Contestation (Vipélierre) : ses baisses de stats deviennent des hausses, et inversement
   (x) => { if (x.who === 'player' && x.c.player.character === 'vipelierre' && !x.c.weaver && !x.c.alchemist && !x.c.shinySkin && isStat(x.status)) x.stacks = -x.stacks; },
+  // Orbe Rouge (Riolu Cramoisi) : la Brûlure posée sur un ennemi devient du Magma
+  (x) => { if (x.who !== 'player' && x.status === 'brulure' && x.stacks > 0 && x.c.has('orbe-rouge')) x.status = 'magma'; },
   // Grain Miracle : +2 Vampigraine posée sur un ennemi
   (x) => { if (x.who !== 'player' && x.status === 'vampigraine' && x.stacks > 0 && x.c.has('grain-miracle')) x.stacks += 2; },
   // Roche Chaude : +1 Brûlure posée sur un ennemi

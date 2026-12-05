@@ -23,7 +23,7 @@ export function baseName(name: string): string {
 /** A au moins un statut négatif « classique » (pour les cartes « contre un ennemi sous statut »). */
 export function hasAnyStatus(f: Fighter): boolean {
   const s = f.statuses;
-  return ['poison', 'brulure', 'vampigraine', 'paralysie', 'peur', 'confusion', 'sommeil', 'ligote'].some((k) => (s[k as StatusId] ?? 0) > 0);
+  return ['poison', 'brulure', 'magma', 'vampigraine', 'paralysie', 'peur', 'confusion', 'sommeil', 'ligote'].some((k) => (s[k as StatusId] ?? 0) > 0);
 }
 
 /** Crée les cartes d'un deck de départ. */

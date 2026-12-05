@@ -45,6 +45,17 @@ export const SKIN_CARDS: CardDef[] = [
     rio('nitrocharge', 'Nitrocharge', 'feu', 'attaque', 'commune', 1, 'ennemi', [dmg(6), st('brulure', 2)], { effects: [dmg(8), st('brulure', 3)] }),
     rio('roue-de-feu', 'Roue de Feu', 'feu', 'attaque', 'commune', 1, 'tous', [dmg(3), st('brulure', 1, 'tous')], { effects: [dmg(5), st('brulure', 2, 'tous')] }),
     rio('coeur-de-magma', 'Cœur de Magma', 'feu', 'talent', 'legendaire', 3, 'soi', [power('coeur-magma', 1)], { cost: 2 }),
+    // Cartes du Cramoisi : Brûlure / Magma (Orbe Rouge) et Aura ardente
+    rio('coulee-de-lave', 'Coulée de Lave', 'feu', 'attaque', 'commune', 1, 'tous', [dmg(3), st('brulure', 2, 'tous')], { effects: [dmg(4), st('brulure', 3, 'tous')] }),
+    rio('poing-volcan', 'Poing Volcan', 'feu', 'attaque', 'commune', 1, 'ennemi', [dmg(6, { contre: 'brulure' })], { effects: [dmg(9, { contre: 'brulure' })] }),
+    rio('bouclier-de-lave', 'Bouclier de Lave', 'feu', 'technique', 'commune', 1, 'soi', [prot(6), aura(2)], { effects: [prot(9), aura(2)] }),
+    rio('etincelle-ardente', 'Étincelle Ardente', 'feu', 'technique', 'commune', 0, 'ennemi', [st('brulure', 2)], { effects: [st('brulure', 3)] }),
+    rio('eruption', 'Éruption', 'feu', 'attaque', 'peu-commune', 2, 'ennemi', [{ kind: 'detonation', status: 'brulure', per: 3 }], { effects: [{ kind: 'detonation', status: 'brulure', per: 4 }] }),
+    rio('flammes-jumelles', 'Flammes Jumelles', 'feu', 'attaque', 'peu-commune', 1, 'ennemi', [{ kind: 'degats', amount: 3, hits: 2, parCoup: { status: 'brulure', stacks: 1 } }], { effects: [{ kind: 'degats', amount: 4, hits: 2, parCoup: { status: 'brulure', stacks: 1 } }] }),
+    rio('coeur-ardent', 'Cœur Ardent', 'feu', 'technique', 'peu-commune', 1, 'soi', [aura(4)], { effects: [aura(6)] }),
+    rio('roche-fondue', 'Roche Fondue', 'roche', 'attaque', 'peu-commune', 1, 'ennemi', [dmg(4, { parStatut: 'brulure', parStatutX: 2 })], { effects: [dmg(5, { parStatut: 'brulure', parStatutX: 3 })] }),
+    rio('magma-primordial', 'Magma Primordial', 'feu', 'talent', 'rare', 1, 'soi', [power('braises', 2)], { cost: 0 }),
+    rio('super-volcan', 'Super-Volcan', 'feu', 'attaque', 'rare', 3, 'tous', [{ kind: 'detonation', status: 'brulure', per: 4 }, aura(3)], { cost: 2 }, ['epuisee']),
   ]),
   // ——— Lucario Féerique : attaques Fée et Attraction ———
   ...skin('riolu', 'rio', 'feerique', [
