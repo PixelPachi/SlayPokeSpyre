@@ -1,7 +1,7 @@
 // Modèle de données du jeu (section 10 du GDD).
 import type { PokeType } from './types';
 
-export type CharacterId = 'riolu' | 'vipelierre' | 'kangourex' | 'caninos' | 'mew' | 'quelorior' | 'duo' | 'mime' | 'munja';
+export type CharacterId = 'riolu' | 'vipelierre' | 'kangourex' | 'caninos' | 'mew' | 'quelorior' | 'duo' | 'mime' | 'munja' | 'zorua';
 /** Duo Posipi & Négapi : côté d'une carte (aucun = carte Duo bicolore). */
 export type DuoSide = 'posipi' | 'negapi';
 
@@ -30,6 +30,7 @@ export type StatusId =
   | 'attraction' // sous le charme : 1 chance sur 3 de rater son action
   | 'clone' // Clonage : Protection persistante, ne disparaît que si elle est cassée
   | 'elan' // Caninos : +1 dégât par point à toutes ses attaques, divisé par deux à la fin du tour
+  | 'tourmente' // Zorua (Tourmente) : l'ennemi inflige 25 % de dégâts en moins (1 tour par cumul)
   | 'abri-total' // Munja (Abri) : les attaques ennemies sont annulées jusqu'à son prochain tour
   | 'intangible' // Munja (Hantise Giratina) : ignore les actions ennemies jusqu'à son prochain tour
   | 'mue'; // Munja : empêche la prochaine perte de PV (un cumul par coup), ne disparaît que consommée
@@ -62,6 +63,7 @@ export type Effect =
   | {
       kind: 'degats'; amount: number;
       parEpuisee?: number; // Munja : + X dégâts par carte épuisée
+      attaqueCible?: boolean; // Tricherie : l'Attaque de la cible remplace la tienne
       parMalediction?: number; // Munja : + X dégâts par malédiction dans ton deck (main, pioche, défausse)
       siAffaibli?: boolean; // Mauvais Rêve : ne frappe qu'une cible avec un statut ou une baisse de stat
       seuilEpuisee?: { min: number; amount: number }; // Munja : dégâts remplacés s'il y a assez de cartes épuisées
@@ -201,7 +203,7 @@ export type Effect =
   | { kind: 'auto-degats'; amount: number } // le lanceur subit ces dégâts (la Protection compte)
   | { kind: 'consomme-aura'; amount: number };
 
-export type Keyword = 'epuisee' | 'conservee' | 'ephemere' | 'innee' | 'injouable' | 'echo' | 'eternelle';
+export type Keyword = 'epuisee' | 'conservee' | 'ephemere' | 'innee' | 'injouable' | 'echo' | 'eternelle' | 'imposteur';
 
 export type CardCategory = 'attaque' | 'technique' | 'talent' | 'statut';
 export type Rarity = 'depart' | 'commune' | 'peu-commune' | 'rare' | 'legendaire';

@@ -4,10 +4,10 @@ import type { Combat } from '../engine';
 import type { EnemyState, Fighter } from '../types';
 
 /** Ordre de décompte en fin de tour. */
-export const DURATION_ORDER: StatusId[] = ['paralysie', 'peur', 'attraction'];
+export const DURATION_ORDER: StatusId[] = ['paralysie', 'peur', 'attraction', 'tourmente'];
 
 /** Paralysie d'un ennemi : 25 % de dégâts en moins (le joueur, lui, perd 1 PA). */
-export const paralysisMult = (attacker: Fighter) => ((attacker.statuses.paralysie ?? 0) > 0 && !('character' in attacker) ? 0.75 : 1);
+export const paralysisMult = (attacker: Fighter) => (((attacker.statuses.paralysie ?? 0) > 0 || (attacker.statuses.tourmente ?? 0) > 0) && !('character' in attacker) ? 0.75 : 1);
 /** Peur : le porteur subit 50 % de dégâts en plus. */
 export const fearMult = (defender: Fighter) => ((defender.statuses.peur ?? 0) > 0 ? 1.5 : 1);
 

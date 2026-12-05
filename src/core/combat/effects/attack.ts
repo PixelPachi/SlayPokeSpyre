@@ -28,7 +28,9 @@ export const ATTACK_EFFECTS: EffectHandlers = {
         b += c.babyBonus(eff);
         if (eff.recul && t.block > 0) recoil = true;
         c.nonLethal = !!eff.nonLetal;
-        dealt += c.strike(t, b + bonus, d);
+        // Tricherie (Zorua) : l'Attaque de la cible remplace la tienne
+        const cheat = eff.attaqueCible ? (t.statuses.attaque ?? 0) - (p.statuses.attaque ?? 0) : 0;
+        dealt += c.strike(t, b + bonus + cheat, d);
         c.nonLethal = false;
         if (d.target === 'aleatoire') c.lastRandomHit = t;
         if (eff.peurChance && t.hp > 0 && c.rng.next() < eff.peurChance) c.addStatus(t, t.uid, 'peur', 1);

@@ -1,3 +1,4 @@
+import type { PokeType } from './types';
 import { UNREMOVABLE } from '../data/cards-spiritomb';
 import { primordialTypes, skinDef } from '../data/skins';
 // État d'une run : carte de l'acte, deck, PV, Pokédollars (sections 3 et 6 du GDD).
@@ -236,6 +237,7 @@ export class Run {
 
   get form(): Form {
     if (this.duoFused) return { dex: 9311, name: 'Multipi', types: ['electrik'] };
+    if (this.character === 'zorua' && this.disguise) return { dex: this.disguise.dex, name: 'Zorua', types: [...this.disguise.types] };
     const ch = CHARACTERS[this.character];
     const evo = this.evolutions.filter((e) => e.act <= this.act).pop();
     const f = evo ? { dex: evo.dex, name: evo.name, types: evo.types } : { dex: ch.dex[0], name: ch.name, types: ch.types };
@@ -341,6 +343,7 @@ export class Run {
   /** Passe à l'acte suivant : nouvelle zone, nouvelle carte, PV restaurés. */
   nextAct(): void {
     this.act++;
+    this.disguise = null; // Zorua reprend sa vraie forme
     const evo = this.evolutions.find((e) => e.act === this.act);
     if (evo) this.maxHp += evo.hp;
     this.zone = this.rng.pick(zonesOfAct(this.act));
@@ -474,6 +477,9 @@ export class Run {
   /** Duo : PV de Posipi et Négapi (0 = K.O.), et qui porte chaque objet tenu. */
   duoHp: Record<DuoSide, number> | null = null;
   relicOwner: Record<string, DuoSide> = {};
+  /** Zorua : forme empruntée à un ennemi (jusqu'au début de l'acte suivant) et acte où le talent a servi. */
+  disguise: { enemyId: string; dex: number; types: PokeType[] } | null = null;
+  disguiseAct = 0;
   get duoMax(): number { return Math.floor(this.maxHp / 2); }
 
   /** Remet d'accord les PV du Duo avec `hp` (soins ou dégâts appliqués ailleurs) : un K.O. ne se relève pas ici. */

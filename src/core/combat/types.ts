@@ -99,6 +99,8 @@ export type Phase = 'joueur' | 'ennemi' | 'victoire' | 'defaite';
 
 export interface CombatOptions {
   character: CharacterId;
+  /** Zorua : ennemi dont il a pris la forme (id). */
+  disguise?: string;
   deck: Card[];
   enemies: string[];
   seed: string;

@@ -174,7 +174,7 @@ export function renderGlossary(root: HTMLElement, save: SaveData, onBack: () => 
   draw();
 }
 
-const ROSTER: CharacterId[] = ['riolu', 'vipelierre', 'kangourex', 'caninos', 'mew', 'quelorior', 'duo', 'mime', 'munja'];
+const ROSTER: CharacterId[] = ['riolu', 'vipelierre', 'kangourex', 'caninos', 'mew', 'quelorior', 'duo', 'mime', 'munja', 'zorua'];
 
 /** Glossaire › Cartes : par Pokémon (et skin), les cartes neutres, et les capacités des ennemis croisés. */
 function cardsHtml(save: SaveData, who: CharacterId | 'neutres' | 'ennemis', skinSel: string, seen: Set<number>, up: Set<string>): string {

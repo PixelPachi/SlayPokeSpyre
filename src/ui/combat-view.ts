@@ -81,7 +81,7 @@ export class CombatView {
       duoHp: run.duoHp ?? undefined, relicOwner: run.relicOwner, duoFused: run.duoFused,
       character: run.character, deck: run.deck, enemies: opts.enemies, seed: opts.seed,
       hp: run.hp, maxHp: run.maxHp, relics: run.relics,
-      form: run.form, act: run.act, money: run.money, familiarBonus: (run.act - 1) * 3, enemyPower: opts.enemyPower, boss: opts.boss, elite: opts.elite, skin: run.skin, oneHp: opts.oneHp,
+      form: run.form, disguise: run.disguise?.enemyId, act: run.act, money: run.money, familiarBonus: (run.act - 1) * 3, enemyPower: opts.enemyPower, boss: opts.boss, elite: opts.elite, skin: run.skin, oneHp: opts.oneHp,
     });
     // Test : ?meteo=neige,champ-herbu installe une météo / un champ dès le début
     for (const id of (new URLSearchParams(location.search).get('meteo') ?? '').split(',').filter(Boolean)) this.combat.setField(id as never);
@@ -244,6 +244,7 @@ export class CombatView {
   private render(): void {
     if (this.ended) return;
     const c = this.combat;
+    this.el.classList.toggle('can-disguise', this.canDisguise());
     if (c.phase === 'victoire' && !c.fled && !this.endSfx) setTimeout(() => this.finish(), 1300);
     if ((c.phase === 'victoire' || c.phase === 'defaite') && !this.endSfx) {
       this.endSfx = true;
@@ -877,6 +878,37 @@ export class CombatView {
     if (this.combat.pendingPick) this.showPickChoice();
   }
 
+  /** Zorua : le talent Imposteur sert une fois par acte. */
+  private canDisguise(): boolean {
+    return this.run.character === 'zorua' && this.run.disguiseAct !== this.run.act && !this.busy && this.combat.phase === 'joueur' && !this.combat.pendingPick;
+  }
+
+  private offerDisguise(uid: number): void {
+    const e = this.combat.enemy(uid);
+    if (!e || this.root.querySelector('.disguise-ask')) return;
+    const box = document.createElement('div');
+    box.className = 'card-choice disguise-ask';
+    box.innerHTML = `<div class="card-choice-title">Imposteur : prendre la forme de ${esc(e.name)} ?</div>
+      <img class="disguise-preview" src="${asset(`sprites/pokemon/front/${e.dex}.png`)}" alt="">
+      <p class="disguise-note">Zorua prend son apparence et son type jusqu’au début de l’acte suivant. Une seule fois par acte.</p>
+      <div class="disguise-btns"><button class="btn disguise-yes">Prendre sa forme</button><button class="btn ghost disguise-no">Non</button></div>`;
+    box.addEventListener('click', (ev) => {
+      const t = ev.target as HTMLElement;
+      ev.stopPropagation();
+      if (t.closest('.disguise-yes')) {
+        const def = ENEMY_DEFS[e.defId];
+        if (this.combat.disguiseAs(uid)) {
+          this.run.disguise = { enemyId: def.id, dex: e.dex, types: [...def.types] };
+          this.run.disguiseAct = this.run.act;
+          sfx('carte');
+        }
+        box.remove();
+        this.refresh();
+      } else if (t.closest('.disguise-no')) box.remove();
+    });
+    this.root.appendChild(box);
+  }
+
   /** Munja : choisir une carte de la main à épuiser, ou une carte épuisée à reprendre. */
   private showPickChoice(): void {
     const c = this.combat;
@@ -887,7 +919,7 @@ export class CombatView {
     box.className = 'card-choice top-choice pick-choice';
     box.innerHTML = `<div class="card-choice-title">${p.title}</div>
       <div class="card-row card-choice-row top-choice-row">${cards.map((x) => renderCard(c.def(x), { classes: 'pickable' }).replace('<div class="card', `<div data-pk="${x.uid}" class="card`)).join('')}</div>
-      ${p.optional ? '<button class="btn pick-done">Terminer</button>' : ''}`;
+      ${p.optional ? `<button class="btn pick-done">${p.imposteur !== undefined ? 'Annuler' : 'Terminer'}</button>` : ''}`;
     box.addEventListener('click', (ev) => {
       if ((ev.target as HTMLElement).closest('.pick-done')) { ev.stopPropagation(); c.finishPick(); box.remove(); this.refresh(); return; }
       const el = (ev.target as HTMLElement).closest<HTMLElement>('[data-pk]');
@@ -1266,6 +1298,9 @@ export class CombatView {
       if (t.closest('.pile.draw')) return c.player.powers['pioche-visible'] ? openDeckOverlay(this.root, { title: `Pioche · ${c.drawPile.length} carte(s), dans l'ordre (la prochaine en premier)`, cards: [...c.drawPile].reverse(), keepOrder: true }, this.run) : openDeckOverlay(this.root, { title: `Pioche · ${c.drawPile.length} carte(s), dans le désordre`, cards: c.drawPile }, this.run);
       if (t.closest('.pile.discard')) return openDeckOverlay(this.root, { title: `Défausse · ${c.discardPile.length} carte(s)`, cards: c.discardPile }, this.run);
       if (t.closest('.pile.exhaust')) return openDeckOverlay(this.root, { title: `Cartes épuisées · ${c.exhaustPile.length}`, cards: c.exhaustPile }, this.run);
+      // Zorua (Imposteur) : cliquer sur un ennemi propose de prendre sa forme
+      const foe = t.closest<HTMLElement>('.enemy[data-who]:not(.dead)');
+      if (foe && this.canDisguise()) return this.offerDisguise(Number(foe.dataset.who));
     });
 
     this.el.addEventListener('contextmenu', (ev) => {

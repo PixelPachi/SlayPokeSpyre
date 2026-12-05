@@ -2,6 +2,8 @@
 import type { Combat } from './engine';
 import type { CardDef, Card, DuoSide, Effect } from '../model';
 import { cardDef, scaleX, CARD_DEFS, CURSES } from '../../data/cards';
+import { ENEMY_DEFS } from '../../data/enemies';
+import { copyDef, copyId } from '../../data/copies';
 import { technicien, baseName, hasAnyStatus } from './utils';
 import { isCopy } from '../../data/copies';
 import type { EnemyState } from './types';
@@ -79,6 +81,7 @@ export function canPlay(c: Combat, card: Card): boolean {
   if (d.requires?.mur && !c.player.statuses['mur-protection'] && !c.player.statuses['mur-lumiere']) return false;
   if (d.requires?.aura && c.player.aura < d.requires.aura) return false;
   if (d.requires?.mue && !(c.player.statuses.mue ?? 0)) return false;
+  if (d.keywords?.includes('imposteur') && !c.hand.some((k) => k.uid !== card.uid && imitable(c, k))) return false;
   if (d.requires?.notBoss && c.boss) return false;
   // Endormi : seules les cartes qui le permettent (Ronflement, Blabla Dodo) sont jouables
   const asleep = (c.player.statuses.sommeil ?? 0) > 0;
@@ -109,6 +112,12 @@ export function playCard(self: Combat, cardUid: number, targetUid?: number): boo
   const card = self.hand[idx];
   if (!self.canPlay(card)) return false;
   const d = self.def(card);
+
+  // Imposteur (Zorua) : gratuit, la carte reste en main et devient celle qu'on choisit
+  if (d.keywords?.includes('imposteur')) {
+    self.pendingPick = { from: 'main', count: 1, imposteur: card.uid, optional: true, title: `${d.name} : quelle carte imiter jusqu’à la fin du combat ?` };
+    return true;
+  }
 
   let target: EnemyState | undefined;
   if (d.target === 'ennemi') {
@@ -272,7 +281,8 @@ export function playCard(self: Combat, cardUid: number, targetUid?: number): boo
     const alive = self.aliveEnemies();
     if (alive.length) { const e = self.rng.pick(alive); self.events.push({ type: 'player-move', name: 'Possession !' }); self.dealDamage(e, e.uid, self.player.powers.possession!, 'normal'); }
   }
-  if (d.category === 'talent' || d.keywords?.includes('epuisee') || possessed) self.exhaustCard(card);
+  if (self.fleeting.delete(card.uid)) { /* capacité imitée par Zorua : elle disparaît une fois jouée */ }
+  else if (d.category === 'talent' || d.keywords?.includes('epuisee') || possessed) self.exhaustCard(card);
   else self.discardPile.push(card);
 
   self.checkEnd();
@@ -490,6 +500,7 @@ export function exhaustCount(c: Combat): number {
 export function pickPool(c: Combat): Card[] {
   const p = c.pendingPick;
   if (!p) return [];
+  if (p.imposteur !== undefined) return c.hand.filter((k) => k.uid !== p.imposteur && imitable(c, k));
   return p.from === 'main' ? c.hand : p.from === 'defausse' ? c.discardPile : c.exhaustPile.filter((k) => retrievable(c, k));
 }
 
@@ -497,6 +508,7 @@ export function pickPool(c: Combat): Card[] {
 export function pickCard(c: Combat, uid: number): void {
   const p = c.pendingPick;
   if (!p) return;
+  if (p.imposteur !== undefined) return imitate(c, p.imposteur, uid);
   if (p.from === 'epuisement') {
     const i = c.exhaustPile.findIndex((k) => k.uid === uid && retrievable(c, k));
     if (i < 0) return;
@@ -541,4 +553,56 @@ export function isCurse(card: Card): boolean {
 /** Malédictions dans le deck du combat (main, pioche, défausse). */
 export function curseCount(c: Combat): number {
   return [...c.hand, ...c.drawPile, ...c.discardPile].filter(isCurse).length;
+}
+
+/** Carte qu'un Imposteur peut imiter (pas un autre Imposteur). */
+export function imitable(c: Combat, k: Card): boolean {
+  return !c.def(k).keywords?.includes('imposteur');
+}
+
+/** Imposteur (Zorua) : la carte imposteur devient une copie de la carte choisie jusqu'à la fin du combat.
+ *  Une nouvelle carte remplace l'ancienne dans la main : le deck de la run, lui, ne change pas. */
+export function imitate(c: Combat, srcUid: number, targetUid: number): void {
+  const i = c.hand.findIndex((k) => k.uid === srcUid);
+  const model = c.hand.find((k) => k.uid === targetUid && k.uid !== srcUid);
+  if (i < 0 || !model || !imitable(c, model)) return;
+  const src = c.hand[i];
+  c.pendingPick = null;
+  const copy = { uid: c.nextTempUid++, defId: model.defId, upgraded: model.upgraded };
+  c.hand[i] = copy;
+  c.events.push({ type: 'player-move', name: `${c.def(src).name} devient ${c.def(copy).name} !` });
+  // Masque Illusion : le premier effet Imposteur du combat se déclenche deux fois
+  if (c.has('masque-illusion') && !c.used.has('masque-illusion')) {
+    c.used.add('masque-illusion');
+    c.relicFired('masque-illusion', () => {
+      const extra = { uid: c.nextTempUid++, defId: copy.defId, upgraded: copy.upgraded };
+      if (c.hand.length < MAX_HAND) c.hand.push(extra); else c.discardPile.push(extra);
+    });
+  }
+}
+
+/** Zorua : prend la forme d'un ennemi (une fois par acte, géré par la run). */
+export function disguiseAs(c: Combat, uid: number): boolean {
+  const e = c.enemy(uid);
+  if (!e || e.hp <= 0 || c.player.character !== 'zorua' || c.phase !== 'joueur') return false;
+  const def = ENEMY_DEFS[e.defId];
+  c.disguise = e.defId;
+  c.player.dex = e.dex;
+  c.player.types = [...def.types];
+  c.events.push({ type: 'player-move', name: `Imposteur : Zorua prend la forme de ${e.name} !` });
+  giveDisguiseCard(c);
+  return true;
+}
+
+/** Sous un déguisement : une capacité au hasard du Pokémon imité arrive en main (elle disparaît en fin de tour). */
+export function giveDisguiseCard(c: Combat): void {
+  const def = c.disguise ? ENEMY_DEFS[c.disguise] : undefined;
+  if (!def || c.hand.length >= MAX_HAND) return;
+  const moves = def.moves.filter((m) => !m.mirrorOf && copyDef(copyId(def.id, m.id), false));
+  if (!moves.length) return;
+  const m = c.rng.pick(moves);
+  const card = { uid: c.nextTempUid++, defId: copyId(def.id, m.id), upgraded: false };
+  c.fleeting.add(card.uid);
+  c.hand.push(card);
+  c.events.push({ type: 'player-move', name: `Imposteur : ${m.name}` });
 }

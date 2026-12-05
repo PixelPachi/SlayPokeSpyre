@@ -103,6 +103,8 @@ import {
   pickCard as pickCardFn,
   finishPick as finishPickFn,
   pickPool as pickPoolFn,
+  disguiseAs as disguiseAsFn,
+  giveDisguiseCard as giveDisguiseCardFn,
   curseCount as curseCountFn,
   retrievable as retrievableFn,
   changeEnergy as changeEnergyFn,
@@ -178,6 +180,7 @@ export class Combat {
     this.rng = new Rng(opts.seed);
     const ch = CHARACTERS[opts.character];
     const form = opts.form ?? { dex: ch.dex[0], name: ch.name, types: ch.types };
+    this.disguise = opts.disguise;
     this.player = {
       character: ch.id, name: form.name, dex: form.dex, types: [...form.types],
       hp: opts.hp ?? ch.maxHp, maxHp: opts.maxHp ?? ch.maxHp, block: 0, statuses: {},
@@ -616,6 +619,8 @@ export class Combat {
     draw?: number;
     /** On peut s'arrêter avant (« jusqu'à X cartes »). */
     optional?: boolean;
+    /** Imposteur (Zorua) : la carte qui va imiter celle qu'on choisit. */
+    imposteur?: number;
   } | null = null;
   /** Termine un choix facultatif. */
   finishPick(): void { finishPickFn(this); }
@@ -627,6 +632,13 @@ export class Combat {
   curseCount(): number { return curseCountFn(this); }
   /** Ningale Éternel : Mue gagnées ce tour. @internal */
   ningaleTurn = 0;
+  /** Zorua : ennemi imité (id) et capacités imitées qui disparaissent en fin de tour. */
+  disguise: string | undefined;
+  fleeting = new Set<number>();
+  /** Zorua : prend la forme d'un ennemi. */
+  disguiseAs(uid: number): boolean { return disguiseAsFn(this, uid); }
+  /** @internal */
+  giveDisguiseCard(): void { giveDisguiseCardFn(this); }
   /** Pierre Nuit (Munja) : déjà utilisée ce combat. @internal */
   pierreNuit = false;
   /** Fin du tour du joueur en cours (Miroir Spectral ne pioche pas). @internal */

@@ -129,6 +129,7 @@ export function startPlayerTurn(self: Combat): void {
   const photo = noMue && photoId ? 1 : 0;
   if (photo) self.relicFired(photoId);
   self.draw(scales ? 3 : HAND_SIZE - (self.has('orbe-platine') ? 1 : 0) + (self.turn === 1 && self.has('pierre-ovale') ? 1 : 0) + (pw['lumi-queue'] ?? 0) + photo + (pw['danse-lames'] ?? 0));
+  if (self.disguise) self.giveDisguiseCard(); // Zorua déguisé : une capacité du Pokémon imité
   // Roi des Malédictions : une malédiction arrive en main ; Linceul Spectral : une Mue par malédiction en main
   if (pw['roi-maudit']) self.resolve({ kind: 'ajoute-malediction', count: 1, to: 'main' }, cardDef('mun-griffe'), undefined);
   if (pw.linceul) { const n = self.hand.filter((k) => CURSES.includes(k.defId)).length * pw.linceul; if (n) self.addStatus(self.player, 'player', 'mue', n); }
@@ -172,6 +173,7 @@ export function endPlayerTurn(self: Combat): void {
   if (curses && self.player.powers.malefice) { self.events.push({ type: 'player-move', name: 'Maléfice !' }); for (const e of self.aliveEnemies()) self.dealDamage(e, e.uid, curses * self.player.powers.malefice, 'normal'); self.checkEnd(); if ((self.phase as string) !== 'joueur') return; }
   for (const c of self.hand) {
     const d = self.def(c);
+    if (self.fleeting.delete(c.uid)) continue; // capacité imitée par Zorua : elle disparaît
     if (d.keywords?.includes('conservee')) continue;
     if (d.keywords?.includes('ephemere')) self.exhaustCard(c);
     else self.discardPile.push(c);

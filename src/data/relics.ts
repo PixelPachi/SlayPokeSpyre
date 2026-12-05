@@ -71,6 +71,8 @@ const RELICS: RelicDef[] = [
     text: 'Toutes les 4 cartes épuisées, gagne 1 PA.' },
   { id: 'pierre-nuit', name: 'Pierre Nuit', sprite: 'dusk-stone', rarity: 'rare', owner: 'munja',
     text: 'La première fois par combat que tu perds ta dernière Mue, tu deviens Intangible jusqu’à ton prochain tour.' },
+  { id: 'masque-illusion', name: 'Masque Illusion', sprite: 'masque-illusion', rarity: 'depart', owner: 'zorua',
+    text: 'Le premier effet Imposteur de chaque combat se déclenche deux fois : tu reçois en plus une copie de la carte imitée.' },
   { id: 'gants-blancs', name: 'Gants Blancs', sprite: 'gants-blancs', rarity: 'depart', owner: 'mime',
     text: 'Sous un Mur Protection, tes attaques infligent 2 dégâts de plus à chaque coup. Sous un Mur Lumière, tes Techniques qui donnent de la Protection en donnent 2 de plus.' },
   { id: 'poudre-claire', name: 'Poudre Claire', sprite: 'bright-powder', rarity: 'commun', owner: 'mime',

@@ -186,11 +186,11 @@ export const saveHooks: { encounter?: (list: { dex: number; shiny: boolean }[]) 
 /** Personnages jouables. `?tous` dans l'adresse les débloque tous (pour tester). */
 export function playableCharacters(s: SaveData): CharacterId[] {
   if (typeof location !== 'undefined' && new URLSearchParams(location.search).has('tous')) {
-    return ['riolu', 'vipelierre', 'kangourex', 'caninos', 'mew', 'quelorior', 'duo', 'mime', 'munja'];
+    return ['riolu', 'vipelierre', 'kangourex', 'caninos', 'mew', 'quelorior', 'duo', 'mime', 'munja', 'zorua'];
   }
   // Munja : débloqué par une victoire à 1 PV (le succès « Sur le fil » obtenu avant compte aussi)
   const munja = s.achievements?.kamikaze && !(s.characters ?? []).includes('munja') ? ['munja' as CharacterId] : [];
-  return ['riolu', ...(s.characters ?? []).filter((c) => c !== 'riolu'), ...munja];
+  return ['riolu', 'zorua', ...(s.characters ?? []).filter((c) => c !== 'riolu' && c !== 'zorua'), ...munja];
 }
 
 /** Débloque les personnages : gardien de l'acte 1 → Vipélierre, la tour gagnée avec Riolu, Vipélierre et Caninos → Posipi & Négapi, acte 2 → Kangourex, sommet atteint → Caninos, Dialga Primal apaisé → Mew. */
@@ -238,7 +238,7 @@ export function characterLevel(s: SaveData, c: CharacterId): number {
 export function characterUnlocks(s: SaveData, c: CharacterId): string[] {
   if (c !== 'mew') return unlockedCards(c, characterLevel(s, c));
   // Gène ancestral : Mew a ses cartes et celles que chaque personnage a débloquées
-  const all: CharacterId[] = ['riolu', 'vipelierre', 'kangourex', 'caninos', 'mew', 'quelorior', 'duo', 'mime', 'munja'];
+  const all: CharacterId[] = ['riolu', 'vipelierre', 'kangourex', 'caninos', 'mew', 'quelorior', 'duo', 'mime', 'munja', 'zorua'];
   return all.flatMap((ch) => unlockedCards(ch, characterLevel(s, ch)));
 }
 

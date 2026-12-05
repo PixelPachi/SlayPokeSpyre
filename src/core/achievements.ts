@@ -46,7 +46,7 @@ export interface AchievementDef {
   check: (c: AchievementCtx) => boolean;
 }
 
-const ALL_CHARS: CharacterId[] = ['riolu', 'vipelierre', 'kangourex', 'caninos', 'mew', 'quelorior', 'duo', 'mime', 'munja'];
+const ALL_CHARS: CharacterId[] = ['riolu', 'vipelierre', 'kangourex', 'caninos', 'mew', 'quelorior', 'duo', 'mime', 'munja', 'zorua'];
 const won = (c: AchievementCtx) => !!c.runEnd?.victory && !!c.run;
 /** Compteur `k` du dernier combat, si on jouait `ch` (0 sinon). */
 const n = (c: AchievementCtx, ch: CharacterId, k: string) => (c.fight?.char === ch ? c.fight.c?.[k] ?? 0 : 0);

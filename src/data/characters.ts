@@ -58,6 +58,12 @@ export const CHARACTERS: Record<CharacterId, CharacterDef> = {
     starterRelic: 'photo-ningale',
     starterDeck: ['mun-griffe', 'mun-griffe', 'mun-griffe', 'mun-mue', 'mun-mue', 'mun-mue', 'mun-faux-chage', 'mun-faux-chage', 'mun-depit', 'mun-depit'],
   },
+  zorua: {
+    id: 'zorua', name: 'Zorua', dex: [570], types: ['tenebres'], maxHp: 65,
+    talent: { name: 'Imposteur', text: 'Une fois par acte, clique sur un ennemi pour prendre sa forme jusqu’au début de l’acte suivant : Zorua prend son apparence et son type. Sous un déguisement, au début de chaque tour, une capacité de ce Pokémon arrive dans ta main (si tu ne la joues pas, elle disparaît en fin de tour).' },
+    starterRelic: 'masque-illusion',
+    starterDeck: ['zor-tricherie', 'zor-tricherie', 'zor-tricherie', 'zor-tricherie', 'zor-tourmente', 'zor-tourmente', 'zor-tourmente', 'zor-tourmente', 'zor-possessif', 'zor-possessif'],
+  },
   duo: {
     id: 'duo', name: 'Posipi & Négapi', dex: [311, 312], types: ['electrik'], maxHp: 80,
     talent: { name: 'Plus & Moins', text: 'Deux combattants de 40 PV (+3 PV max chacun à chaque acte) : celui en première ligne encaisse les coups. Jouer une carte de celui en retrait le fait passer devant (Relais). Posipi : +2 dégâts à la prochaine carte Négapi. Négapi : +2 Protection et −1 PA à la prochaine carte Posipi à 2 PA ou plus. Alterner Posipi → Négapi → Posipi → Négapi dans un tour crée une Décharge Synchro.' },
