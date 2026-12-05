@@ -35,6 +35,14 @@ export const DUO_BABY_EFFECTS: EffectHandlers = {
   'bebe-garde': (c, _eff, _d, _target, p) => {
     if (p.familiar && p.familiar.hp > 0) { c.babyTaunt = true; c.events.push({ type: 'player-move', name: 'Le Bébé protège sa maman !' }); }
   },
+  'bebe-perd-pv': (c, eff, _d, _target, p) => {
+    const f = p.familiar;
+    if (!f || f.hp <= 1) return;
+    const n = Math.min(eff.amount, f.hp - 1);
+    f.hp -= n;
+    c.events.push({ type: 'damage', target: 'bebe', amount: n, blocked: 0, effectiveness: 'normal' });
+    if (p.character === 'kangourex') c.addStatus(p, 'player', 'rage', 1 + (p.powers.rancune ?? 0));
+  },
   'bebe-vers-joueur': (c, _eff, _d, _target, p) => {
     if (p.familiar && p.familiar.block > 0) c.gainBlock(p, 'player', p.familiar.block);
   },

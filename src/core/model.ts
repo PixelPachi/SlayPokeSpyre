@@ -45,7 +45,7 @@ export type Target = 'ennemi' | 'tous' | 'aleatoire' | 'soi';
 export type PowerId =
   | 'plenitude' | 'lire-esprit' // Riolu
   | 'champ-herbu' | 'racines' | 'zenith-plante' | 'peau-dure' // Vipélierre
-  | 'amour-filial' | 'eveil' | 'rancune' | 'croissance' // Kangourex
+  | 'amour-filial' | 'eveil' | 'rancune' | 'croissance' | 'furie-maternelle' | 'garde-parentale' | 'duo-de-choc' // Kangourex
   | 'zenith' | 'braises' | 'turbo' | 'elan-persistant' | 'brasier-eternel' // Caninos
   | 'plus-synchro' | 'moins-synchro' // Duo
   | 'pioche-visible' | 'creation-reduite' | 'eclat-absolu' | 'coeur-aura' | 'frotte-frimousse' | 'surtension'
@@ -157,6 +157,7 @@ export type Effect =
   | { kind: 'propage-statut'; status: StatusId } // copie le statut de la cible sur tous les autres ennemis
   | { kind: 'pioche-si-statut'; status: StatusId; amount: number } // pioche si la cible a ce statut
   | { kind: 'protection-par-bebe'; mult: number } // Protection = Puissance du Bébé × mult
+  | { kind: 'bebe-perd-pv'; amount: number } // le Bébé perd des PV (Kangourex gagne de la Rage), sans le mettre K.O.
   | { kind: 'bebe-garde' } // le Bébé attire toutes les attaques ennemies ce tour-ci
   | { kind: 'bebe-vers-joueur' } // tu gagnes autant de Protection que le Bébé en a
   | { kind: 'bebe-puissance'; amount: number }

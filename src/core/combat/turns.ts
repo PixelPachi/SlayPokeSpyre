@@ -93,6 +93,8 @@ export function startPlayerTurn(self: Combat): void {
   if (pw.eveil && self.player.familiar) self.player.familiar.power += pw.eveil;
   if (pw.croissance) self.invoke(pw.croissance);
   if (pw.turbo) self.addStatus(self.player, 'player', 'elan', pw.turbo);
+  // Garde Parentale (Kangourex) : le Bébé gagne 3 Protection + 1 par Rage
+  if (pw['garde-parentale'] && self.player.familiar && self.player.familiar.hp > 0) { const g = (3 + (self.player.statuses.rage ?? 0)) * pw['garde-parentale']; self.player.familiar.block += g; self.events.push({ type: 'block', target: 'bebe', amount: g }); }
   self.ningaleTurn = 0;
   self.rebuilt = 0;
   if (pw['mur-invisible'] && !self.player.statuses['mur-protection'] && !self.player.statuses['mur-lumiere']) self.resolve({ kind: 'mur', mur: 'mur-protection' }, cardDef('mime-protection'), undefined); // Mur Invisible (M. Mime)

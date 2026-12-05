@@ -69,6 +69,8 @@ export const AFTER_APPLY: AfterApplyRule[] = [
       x.c.spreading = true; x.c.addStatus(x.f, x.who, 'peur', 1); x.c.spreading = false;
     }
   },
+  // Colère Maternelle (Kangourex) : chaque Rage gagnée donne +1 Puissance au Bébé
+  (x) => { const f = x.c.player.familiar; const n = x.c.player.powers['furie-maternelle']; if (x.who === 'player' && x.status === 'rage' && x.stacks > 0 && n && f && f.hp > 0) f.power += x.stacks * n; },
   // Balle Fer : gagner de la Rage donne de la Protection
   (x) => { if (x.who === 'player' && x.status === 'rage' && x.stacks > 0 && x.c.has('balle-fer')) x.c.gainBlock(x.c.player, 'player', 2 * x.stacks); },
 ];

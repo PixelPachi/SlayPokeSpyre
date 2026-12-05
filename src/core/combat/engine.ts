@@ -651,6 +651,7 @@ export class Combat {
   /** Ningale Éternel : Mue gagnées ce tour. @internal */
   ningaleTurn = 0;
   /** @internal */ rebuilt = 0;
+  /** @internal */ duoChocTurn = -1;
   /** Zorua : ennemi imité (id) et capacités imitées qui disparaissent en fin de tour. */
   disguise: string | undefined;
   disguiseCards: string[] | undefined;

@@ -403,7 +403,7 @@ describe('cartes de tous les personnages', async () => {
   const chars = ['riolu', 'vipelierre', 'kangourex', 'caninos', 'mew'] as const;
 
   it('toutes les cartes de récompense sont débloquables, sans doublon de nom (75 + cartes de Protection ajoutées)', () => {
-    const extra: Record<string, number> = { riolu: 16, vipelierre: 16, kangourex: 12, caninos: 25, mew: 3 }; // + les 2 cartes non basiques du deck de départ
+    const extra: Record<string, number> = { riolu: 16, vipelierre: 16, kangourex: 16, caninos: 25, mew: 3 }; // + les 2 cartes non basiques du deck de départ
     for (const ch of chars) {
       const n = 75 + extra[ch];
       const pool = rewardPool(ch);
@@ -1158,5 +1158,25 @@ describe('sommeil', () => {
     expect(c.hand.some((x) => /ronflement|blabla|devoreve|cauchemar|baillement/.test(x.defId))).toBe(true);
     (c as unknown as { dealDamage(f: unknown, w: unknown, n: number, e: string): void }).dealDamage(c.player, 'player', 5, 'normal');
     expect(c.player.statuses.sommeil ?? 0).toBe(0);
+  });
+});
+
+describe('Kangourex : liens Rage et Bébé', () => {
+  it('Entraînement Intensif, Colère Maternelle et Duo de Choc', () => {
+    const deck = ['kan-entrainement', 'kan-colere-maternelle', 'kan-duo-de-choc', 'kan-coup-double', 'abri', 'abri', 'abri', 'abri', 'abri', 'abri'].map((defId, i) => ({ uid: i + 1, defId, upgraded: false }));
+    const c = new Combat({ character: 'kangourex', deck, enemies: ['onix'], seed: 'KAN', relics: [], hp: 85, maxHp: 85 } as never);
+    c.player.energy = 9;
+    const take = (id: string) => { const k = [...c.hand, ...c.drawPile].find((x) => x.defId === id)!; if (!c.hand.includes(k)) { c.drawPile = c.drawPile.filter((x) => x !== k); c.hand.push(k); } return k; };
+    const f = c.player.familiar!;
+    c.play(take('kan-colere-maternelle').uid);
+    const pow = f.power, hp = f.hp;
+    c.play(take('kan-entrainement').uid);
+    expect(f.hp).toBe(hp - 3);
+    expect(c.player.statuses.rage).toBe(1);
+    expect(f.power).toBe(pow + 1 + 1); // +1 Entraînement, +1 Colère Maternelle
+    c.play(take('kan-duo-de-choc').uid);
+    const before = c.babyHits;
+    c.play(take('kan-coup-double').uid, c.enemies[0].uid);
+    expect(c.babyHits).toBe(before + 1);
   });
 });

@@ -193,6 +193,8 @@ export function playCard(self: Combat, cardUid: number, targetUid?: number): boo
   }
   if (!d.effects.some((e) => e.kind === 'copie')) self.lastPlayed = d;
   if (self.duo && d.duoSide && self.phase === 'joueur') self.duoAfterCard(d);
+  // Duo de Choc (Kangourex) : ta première attaque de chaque tour fait aussi attaquer le Bébé
+  if (self.player.powers['duo-de-choc'] && d.category === 'attaque' && self.phase === 'joueur' && self.duoChocTurn !== self.turn) { self.duoChocTurn = self.turn; self.familiarAttack(self.player.powers['duo-de-choc'], target && target.hp > 0 ? target : undefined); }
   // Scène Ouverte (M. Mime) : chaque carte à 0 PA frappe un ennemi au hasard
   const so = self.player.powers['scene-ouverte'];
   if (so && d.cost === 0 && !d.xCost && self.phase === 'joueur') { const alive = self.aliveEnemies(); if (alive.length) { self.strike(self.rng.pick(alive), 3 * so, d); self.checkEnd(); } }
