@@ -184,28 +184,6 @@
       "zor-maitre-illusion : carte signature full art 600×844 (src/assets/cartes/full/zor-maitre-illusion.webp)"
     ]
   },
-  "evenements_de_zone": [
-    "zone-pikachu-jade",
-    "zone-canarticho-chenes",
-    "zone-balignon-clematis",
-    "zone-chateau-vestigion",
-    "zone-manternel-empoigne",
-    "zone-fresque-ruines",
-    "zone-ossatueur-lavanville",
-    "zone-melofee-selenite",
-    "zone-queues-ramoloss",
-    "zone-sources-chimnee",
-    "zone-colonne-couronne",
-    "zone-electrolithe",
-    "zone-artikodin-ecume",
-    "zone-veteran-victoire",
-    "zone-sommet-argente",
-    "zone-meteore-celeste",
-    "zone-magma-abrupt",
-    "zone-pierres-dragospire",
-    "zone-coffre-rocket",
-    "relique capsule-memoire"
-  ],
   "cartes_mime_nouvelle_vague": [
     "mime-gifle-verre (Gifle de Verre)",
     "mime-paroi-psy (Paroi Psy)",
@@ -250,11 +228,5 @@
     "mime-double-vitrage (Double Vitrage)",
     "mime-mur-invisible (Mur Invisible)",
     "mime-rideau-final (Rideau Final)"
-  ],
-  "skins_chromatiques": [
-    "illustrations/skins/munja-shiny.webp",
-    "illustrations/skins/zorua-shiny.webp",
-    "illustrations/skins/mime-shiny.webp"
-  ],
-  "evenements_de_zone_format": "src/assets/evenements/<id>.webp, 720x964, même style que les autres scènes (image à gauche, choix à droite)"
+  ]
 }
