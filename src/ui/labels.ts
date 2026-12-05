@@ -212,7 +212,7 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
       case 'ameliore-main': parts.push('Améliore les cartes de ta main pour ce combat.'); break;
       case 'etincelle': parts.push(`Gagne <b>${e.amount}</b> Étincelle${e.amount > 1 ? 's' : ''}.`); break;
       case 'chroma-main': parts.push(`${e.siChroma ? 'Si cette carte est chromatique, ' : ''}${e.count > 1 ? `${e.count} cartes au hasard de ta main deviennent` : `${e.siChroma ? 'une' : 'Une'} carte au hasard de ta main devient`} <b>chromatique${e.count > 1 ? 's' : ''}</b>.`); break;
-      case 'ajoute-pioche': parts.push(`Ajoute <b>${e.count}</b> ${e.id === 'can-ame' ? `<b>Âme${e.count > 1 ? 's' : ''}</b>` : e.id} à ta pioche.`); break;
+      case 'ajoute-pioche': { const nm = e.id === 'can-ame' || e.id === 'mun-ame' ? 'Âme' : e.id; parts.push(`Ajoute <b>${e.count}</b> <b>${nm}${e.count > 1 && nm === 'Âme' ? 's' : ''}</b> à ta pioche${e.id === 'mun-ame' ? ' (0 PA : pioche 2 cartes, épuisée)' : ''}.`); break; }
       case 'pioche-spectre': parts.push(`Pioche <b>${e.count}</b> carte${e.count > 1 ? 's' : ''}. Chaque Âme ou carte Spectre piochée : gagne <b>${e.block}</b> Protection.`); break;
       case 'pioche-ame': parts.push(`Pioche ${e.count} cartes. Si tu pioches une <b>Âme</b>, inflige ${e.dmg} dégâts à tous les ennemis.`); break;
       case 'choix-dessus': parts.push('Ce tour, choisis une carte de ta pioche à mettre au-dessus.'); break;
