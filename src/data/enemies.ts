@@ -11,6 +11,16 @@ import { SUMMIT_ENEMIES } from './enemies-sommet';
 import { ORIGIN_ENEMIES } from './enemies-originel';
 
 const ENEMIES: EnemyDef[] = [
+  // Zorua sauvage : se cache sous l'apparence d'un autre Pokémon (1 chance sur 100), se révèle au premier coup
+  {
+    id: 'zorua', name: 'Zorua', dex: 570, types: ['tenebres'], hp: [30, 34],
+    moves: [
+      { id: 'griffe', name: 'Griffe', weight: 30, intent: 'attaque', pokeType: 'normal', damage: 6 },
+      { id: 'tricherie', name: 'Tricherie', weight: 30, intent: 'attaque', pokeType: 'tenebres', damage: 8 },
+      { id: 'tourmente', name: 'Tourmente', weight: 20, intent: 'handicap', playerStatus: { status: 'attaque', stacks: -1 }, block: 4 },
+      { id: 'coup-bas', name: 'Coup Bas', weight: 20, intent: 'attaque', pokeType: 'tenebres', damage: 10 },
+    ],
+  },
   {
     id: 'chenipan', name: 'Chenipan', dex: 10, types: ['insecte'], hp: [11, 15],
     moves: [

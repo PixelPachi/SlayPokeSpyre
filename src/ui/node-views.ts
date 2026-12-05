@@ -353,7 +353,7 @@ export function renderShop(root: HTMLElement, run: Run, done: Done, onAttack?: (
       keeper: looted ? '' : asset(`sprites/pokemon/${shiny ? 'shiny' : 'front'}/352.png`), bg: 'backgrounds/marche-kecleon.jpg', heroHtml: heroImgs(run, 'shop-hero'),
       bubble: looted ? 'Kecleon a pris la fuite… Les étals sont à toi (clique dessus).' : shiny ? '★ Kecleon chromatique ! Tout est à moitié prix. Clique sur moi !' : 'Bienvenue ! Clique sur moi pour voir mes articles !',
       title: looted ? 'Marché Kecleon… pillé !' : 'Marché Kecleon',
-      actions: `${onAttack && !looted ? '<button class="btn danger attack-kecleon">Attaquer Kecleon</button>' : ''}<button class="btn primary leave">Quitter le marché</button>`,
+      actions: `${!looted && canDisguise(run) ? '<button class="btn disguise-kecleon">🦊 Prendre la forme de Kecleon</button>' : ''}${onAttack && !looted ? '<button class="btn danger attack-kecleon">Attaquer Kecleon</button>' : ''}<button class="btn primary leave">Quitter le marché</button>`,
       carpet: carpetOpen ? carpet : '',
     }), `shop-screen shop-place ${carpetShown ? 'carpet-stay' : ''}`);
     if (carpetOpen) {
@@ -365,6 +365,7 @@ export function renderShop(root: HTMLElement, run: Run, done: Done, onAttack?: (
     } else carpetShown = false;
     root.querySelector<HTMLElement>('.carpet')?.addEventListener('scroll', (ev) => { carpetScroll = (ev.target as HTMLElement).scrollTop; });
     root.querySelector('.shop-keeper')?.addEventListener('click', () => { carpetOpen = true; draw(); });
+    root.querySelector('.disguise-kecleon')?.addEventListener('click', () => askDisguise(root, run, NPC_FORMS.kecleon, draw));
     root.querySelector('.shop-stall')?.addEventListener('click', () => { carpetOpen = true; draw(); });
     root.querySelector('.close-carpet')?.addEventListener('click', () => { carpetOpen = false; picked = pickedItem = pickedBerry = null; draw(); });
     root.querySelectorAll<HTMLElement>('.shop-berry').forEach((el) =>
@@ -572,7 +573,7 @@ export function renderEvent(root: HTMLElement, run: Run, done: Done, forcedId?: 
       <div class="welcome-scene" style="background-image:url('${asset(run.zone.background)}');${fr ? `background-size:${fr[0]}px auto;background-position:center ${fr[1]}px` : ''}">
         <div class="weather weather-${run.zone.weather}">${weatherParticles(run.zone.weather)}</div>
         ${heroImgs(run, 'welcome-hero')}
-        <div class="welcome-guild">${ev.images.map((im, i) => `<img class="welcome-npc n${i}" src="${asset(im)}" alt="">`).join('')}</div>
+        <div class="welcome-guild ${canDisguise(run) ? 'can-disguise' : ''}">${ev.images.map((im, i) => `<img class="welcome-npc n${i}" data-npc="${i ? 'pijako' : 'grodoudou'}" src="${asset(im)}" alt="" ${canDisguise(run) ? `title="Imposteur : prendre sa forme"` : ''}>`).join('')}</div>
         <div class="welcome-dialog"><b>${esc(title)}</b><p class="event-text">${esc(text)}</p></div>
         <div class="event-choices welcome-choices">
           ${choices.map((c, i) => `<button class="choice" data-i="${i}" ${choiceOk(c, run) ? '' : 'disabled'}><b>${esc(c.label)}</b><span>${esc(c.detail)}</span></button>`).join('')}
@@ -593,6 +594,8 @@ export function renderEvent(root: HTMLElement, run: Run, done: Done, forcedId?: 
       </div>
     </div>`, 'event');
   bindDeck(root, run);
+  // Zorua : à l'accueil, cliquer sur Grodoudou ou Pijako propose de prendre sa forme
+  root.querySelectorAll<HTMLElement>('.welcome-npc[data-npc]').forEach((im) => im.addEventListener('click', () => askDisguise(root, run, NPC_FORMS[im.dataset.npc!], () => {})));
   const results: string[] = [];
   const doPick = (p: EventPick, left: number) => {
     let cards = p.pick === 'ameliorer' ? run.deck.filter((c) => !c.upgraded && !CURSES.includes(c.defId))
@@ -948,4 +951,42 @@ function choiceOk(c: { available?: (r: Run) => boolean; detail: string }, run: R
   // (sauf carte signature — Célébi, Pokémon des lacs — et récompenses mixtes avec un objet tenu ou des ₽ : il garde l'objet et les ₽)
   if (run.noCardGain && !/dupli|duel|combat contre|signature|objet|₽/i.test(c.detail) && /(gagne|ajoute)[^.·]*carte|carte rare|transforme|deviennent des cartes|au hasard : ₽, objet, carte/i.test(c.detail)) return false;
   return true;
+}
+
+/** Zorua : formes qu'il peut prendre hors combat (Kecleon au marché, la Guilde à l'accueil). */
+const NPC_FORMS: Record<string, { id: string; name: string; dex: number; types: import('../core/types').PokeType[]; cards?: string[] }> = {
+  kecleon: { id: 'kecleon', name: 'Kecleon', dex: 352, types: ['normal'] },
+  grodoudou: { id: 'grodoudou', name: 'Grodoudou', dex: 40, types: ['normal', 'fee'], cards: ['rdd-torgnoles', 'rdd-abri', 'rdd-berceuse', 'rdd-metronome'] },
+  pijako: { id: 'pijako', name: 'Pijako', dex: 441, types: ['normal', 'vol'], cards: ['zor-babil', 'zor-chant-canon'] },
+};
+
+/** Le talent Imposteur de Zorua sert une fois par acte. */
+function canDisguise(run: Run): boolean {
+  return run.character === 'zorua' && run.disguiseAct !== run.act;
+}
+
+/** Demande à Zorua s'il prend la forme de ce Pokémon (hors combat). */
+function askDisguise(root: HTMLElement, run: Run, npc: (typeof NPC_FORMS)[string], after: () => void): void {
+  if (!canDisguise(run) || root.querySelector('.disguise-ask')) return;
+  const box = document.createElement('div');
+  box.className = 'card-choice disguise-ask';
+  box.innerHTML = `<div class="card-choice-title">Imposteur : prendre la forme de ${esc(npc.name)} ?</div>
+    <img class="disguise-preview" src="${asset(`sprites/pokemon/front/${npc.dex}.png`)}" alt="">
+    <p class="disguise-note">Zorua prend son apparence et son type jusqu’au début de l’acte suivant. Au début de chaque tour de combat, une capacité de ${esc(npc.name)} arrive dans ta main. Une seule fois par acte.</p>
+    <div class="disguise-btns"><button class="btn disguise-yes">Prendre sa forme</button><button class="btn ghost disguise-no">Non</button></div>`;
+  box.addEventListener('click', (ev) => {
+    const t = ev.target as HTMLElement;
+    ev.stopPropagation();
+    if (t.closest('.disguise-yes')) {
+      run.disguise = { enemyId: npc.id, dex: npc.dex, types: [...npc.types], cards: npc.cards };
+      run.disguiseAct = run.act;
+      box.remove();
+      // le héros change d'apparence tout de suite
+      root.querySelectorAll<HTMLImageElement>('.shop-hero, .welcome-hero').forEach((im) => { im.src = asset(`sprites/pokemon/front/${npc.dex}.png`); });
+      root.querySelector('.disguise-kecleon')?.remove();
+      root.querySelector('.welcome-guild')?.classList.remove('can-disguise');
+      after();
+    } else if (t.closest('.disguise-no')) box.remove();
+  });
+  (root.querySelector('.node-screen') ?? root).appendChild(box);
 }

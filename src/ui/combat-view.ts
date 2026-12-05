@@ -81,7 +81,7 @@ export class CombatView {
       duoHp: run.duoHp ?? undefined, relicOwner: run.relicOwner, duoFused: run.duoFused,
       character: run.character, deck: run.deck, enemies: opts.enemies, seed: opts.seed,
       hp: run.hp, maxHp: run.maxHp, relics: run.relics,
-      form: run.form, disguise: run.disguise?.enemyId, act: run.act, money: run.money, familiarBonus: (run.act - 1) * 3, enemyPower: opts.enemyPower, boss: opts.boss, elite: opts.elite, skin: run.skin, oneHp: opts.oneHp,
+      form: run.form, disguise: run.disguise?.enemyId, disguiseCards: run.disguise?.cards, act: run.act, money: run.money, familiarBonus: (run.act - 1) * 3, enemyPower: opts.enemyPower, boss: opts.boss, elite: opts.elite, skin: run.skin, oneHp: opts.oneHp,
     });
     // Test : ?meteo=neige,champ-herbu installe une météo / un champ dès le début
     for (const id of (new URLSearchParams(location.search).get('meteo') ?? '').split(',').filter(Boolean)) this.combat.setField(id as never);
@@ -229,6 +229,7 @@ export class CombatView {
       char: this.combat.player.character, mega: !!this.combat.player.isMega, fused: this.combat.fused,
       c: { ...(st.ach ?? {}), autres: new Set(Object.keys(st.cards).map((id) => { try { return cardDef(id).character; } catch { return 'normal'; } }).filter((x) => x !== 'normal' && x !== this.combat.player.character)).size },
     };
+    if (this.combat.metZorua) { this.run.metZorua = true; saveHooks.encounter?.([{ dex: 570, shiny: false }]); }
     runHooks.fightEnded?.(this.run);
     // Duo : on garde les PV de chacun pour la suite de la run
     if (this.combat.duo && this.run.duoHp) this.run.duoHp = this.combat.duoHp();

@@ -478,7 +478,9 @@ export class Run {
   duoHp: Record<DuoSide, number> | null = null;
   relicOwner: Record<string, DuoSide> = {};
   /** Zorua : forme empruntée à un ennemi (jusqu'au début de l'acte suivant) et acte où le talent a servi. */
-  disguise: { enemyId: string; dex: number; types: PokeType[] } | null = null;
+  disguise: { enemyId: string; dex: number; types: PokeType[]; cards?: string[] } | null = null;
+  /** Zorua sauvage affronté (déblocage de Zorua). */
+  metZorua = false;
   disguiseAct = 0;
   get duoMax(): number { return Math.floor(this.maxHp / 2); }
 

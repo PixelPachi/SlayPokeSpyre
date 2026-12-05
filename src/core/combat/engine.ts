@@ -2,6 +2,7 @@
 // et les événements produits, et appelle les actions (jouer une carte, finir le tour…).
 import type { Card, CardDef, DuoSide, EnemyMove, Effect, StatusId } from '../model';
 import { Rng } from '../rng';
+import { ENEMY_DEFS } from '../../data/enemies';
 import { type Effectiveness, type PokeType } from '../types';
 import { CARD_DEFS } from '../../data/cards';
 import { CHARACTERS } from '../../data/characters';
@@ -181,6 +182,7 @@ export class Combat {
     const ch = CHARACTERS[opts.character];
     const form = opts.form ?? { dex: ch.dex[0], name: ch.name, types: ch.types };
     this.disguise = opts.disguise;
+    this.disguiseCards = opts.disguiseCards;
     this.player = {
       character: ch.id, name: form.name, dex: form.dex, types: [...form.types],
       hp: opts.hp ?? ch.maxHp, maxHp: opts.maxHp ?? ch.maxHp, block: 0, statuses: {},
@@ -224,6 +226,11 @@ export class Combat {
     this.alchemist = ch.id === 'vipelierre' && opts.skin === 'alchimiste';
     this.enemyPower = opts.enemyPower;
     this.enemies = opts.enemies.map((id) => this.spawnEnemy(id));
+    // Zorua sauvage : 1 chance sur 100 qu'un Pokémon d'un combat ordinaire soit un Zorua déguisé
+    if (!opts.boss && !opts.elite) {
+      const luck = new Rng(`${opts.seed}:zorua`);
+      for (const e of this.enemies) if (luck.next() < (opts.zoruaChance ?? 0.01) && !ENEMY_DEFS[e.defId].gimmick) e.zorua = true;
+    }
     // Gardiens renforcés : +20 % de PV et Attaque +2 (+1 par acte au-delà du premier)
     if (this.boss) for (const e of this.enemies) {
       e.maxHp = e.hp = Math.round(e.hp * 1.2);
@@ -634,6 +641,9 @@ export class Combat {
   ningaleTurn = 0;
   /** Zorua : ennemi imité (id) et capacités imitées qui disparaissent en fin de tour. */
   disguise: string | undefined;
+  disguiseCards: string[] | undefined;
+  /** Un Zorua sauvage s'est révélé pendant ce combat. */
+  metZorua = false;
   fleeting = new Set<number>();
   /** Zorua : prend la forme d'un ennemi. */
   disguiseAs(uid: number): boolean { return disguiseAsFn(this, uid); }

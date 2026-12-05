@@ -587,6 +587,7 @@ export function disguiseAs(c: Combat, uid: number): boolean {
   if (!e || e.hp <= 0 || c.player.character !== 'zorua' || c.phase !== 'joueur') return false;
   const def = ENEMY_DEFS[e.defId];
   c.disguise = e.defId;
+  c.disguiseCards = undefined;
   c.player.dex = e.dex;
   c.player.types = [...def.types];
   c.events.push({ type: 'player-move', name: `Imposteur : Zorua prend la forme de ${e.name} !` });
@@ -596,8 +597,17 @@ export function disguiseAs(c: Combat, uid: number): boolean {
 
 /** Sous un déguisement : une capacité au hasard du Pokémon imité arrive en main (elle disparaît en fin de tour). */
 export function giveDisguiseCard(c: Combat): void {
+  if (c.hand.length >= MAX_HAND) return;
+  // Déguisement en PNJ (Grodoudou, Pijako) : une de ses cartes
+  if (c.disguiseCards?.length) {
+    const card = { uid: c.nextTempUid++, defId: c.rng.pick(c.disguiseCards), upgraded: false };
+    c.fleeting.add(card.uid);
+    c.hand.push(card);
+    c.events.push({ type: 'player-move', name: `Imposteur : ${cardDef(card.defId).name}` });
+    return;
+  }
   const def = c.disguise ? ENEMY_DEFS[c.disguise] : undefined;
-  if (!def || c.hand.length >= MAX_HAND) return;
+  if (!def) return;
   const moves = def.moves.filter((m) => !m.mirrorOf && copyDef(copyId(def.id, m.id), false));
   if (!moves.length) return;
   const m = c.rng.pick(moves);

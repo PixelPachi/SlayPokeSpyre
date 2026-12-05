@@ -1,3 +1,4 @@
+import { ENEMY_DEFS } from '../../data/enemies';
 // PV et Protection : dégâts reçus, pertes de PV, soins, Protection, Aura.
 import type { Combat } from './engine';
 import type { Fighter, Who, EnemyState, CombatEvent } from './types';
@@ -14,6 +15,8 @@ export function dealDamage(c: Combat, f: Fighter, who: Who, amount: number, effe
   blocked += absorbWithClone(f, amount - blocked); // Clonage
   const rest = amount - blocked;
   c.events.push({ type: 'damage', target: who, amount: rest, blocked, effectiveness });
+  // Zorua sauvage : son déguisement tombe au premier coup
+  if (amount > 0 && typeof who === 'number' && (f as EnemyState).zorua) revealZorua(c, f as EnemyState);
   // Double Tête (Girafarig) : la tête de sa queue mord celui qui le frappe
   if (amount > 0 && typeof who === 'number' && c.phase === 'joueur' && c.gimmickOf(f as EnemyState) === 'double-tete' && c.player.hp > 0 && c.biteCard !== c.cardsThisTurn + c.turn * 100) {
     c.biteCard = c.cardsThisTurn + c.turn * 100; // une seule morsure par carte jouée (même à coups multiples)
@@ -171,4 +174,18 @@ export function checkLucarite(c: Combat): void {
     c.draw(2);
     c.changeEnergy(1, 'Lucarite');
   });
+}
+
+/** Zorua sauvage démasqué : il reprend son apparence, son type et ses propres capacités. */
+export function revealZorua(c: Combat, e: EnemyState): void {
+  e.zorua = false;
+  const z = ENEMY_DEFS.zorua;
+  e.defId = z.id;
+  e.dex = z.dex;
+  e.name = z.name;
+  e.types = [...z.types];
+  e.form = undefined;
+  c.metZorua = true;
+  c.events.push({ type: 'enemy-move', uid: e.uid, name: 'C’était un Zorua déguisé !' });
+  c.rollIntent(e);
 }

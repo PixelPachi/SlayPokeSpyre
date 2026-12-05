@@ -41,6 +41,8 @@ export interface Familiar {
 
 export interface EnemyState extends Fighter {
   uid: number;
+  /** Zorua sauvage déguisé : se révèle au premier coup reçu. */
+  zorua?: boolean;
   defId: string;
   intent: EnemyMove;
   /** Miroir Originel : actions jouées en plus de `intent` dans le même tour. */
@@ -101,6 +103,10 @@ export interface CombatOptions {
   character: CharacterId;
   /** Zorua : ennemi dont il a pris la forme (id). */
   disguise?: string;
+  /** Zorua déguisé en PNJ (Grodoudou, Pijako) : les cartes qu'il peut recevoir. */
+  disguiseCards?: string[];
+  /** Chance qu'un ennemi soit un Zorua déguisé (tests). */
+  zoruaChance?: number;
   deck: Card[];
   enemies: string[];
   seed: string;

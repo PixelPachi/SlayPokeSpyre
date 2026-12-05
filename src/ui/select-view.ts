@@ -42,7 +42,7 @@ const UNLOCK_TEXT: Record<CharacterId, string> = {
   duo: 'Gagner la Tour du Temps (apaiser Dialga Primal) avec Riolu, Vipélierre et Caninos',
   mime: 'Poser un Mur Protection de 7 tours et un Mur Lumière de 7 tours',
   munja: 'Remporter un combat avec 1 PV',
-  zorua: '',
+  zorua: 'Affronter un Zorua sauvage (il se cache parfois sous l’apparence d’un autre Pokémon)',
 };
 
 export function renderSelect(root: HTMLElement, save: SaveData, onStart: (c: CharacterId) => void, onBack?: () => void): void {

@@ -74,3 +74,38 @@ describe('Zorua', () => {
     expect(r.form.types).toEqual(['tenebres']);
   });
 });
+
+describe('Zorua : déguisements hors combat et Zorua sauvage', () => {
+  it('déguisé en Pijako : Babil et Chant Canon arrivent en main ; Chant Canon grandit', () => {
+    const c = mk(['zor-tricherie'], { disguise: 'pijako', disguiseCards: ['zor-chant-canon'] });
+    c.giveDisguiseCard();
+    const e = c.aliveEnemies()[0]; e.hp = e.maxHp = 200; e.types = ['eau']; e.statuses = {};
+    const k1 = c.hand.find((x) => x.defId === 'zor-chant-canon')!;
+    c.play(k1.uid, e.uid);
+    c.giveDisguiseCard();
+    const k2 = c.hand.find((x) => x.defId === 'zor-chant-canon')!;
+    const hp = e.hp;
+    c.play(k2.uid, e.uid);
+    expect(hp - e.hp).toBe(6); // 3 + 3 (déjà joué une fois), sans bonus de type (Zorua est Ténèbres)
+  });
+
+  it('un Zorua sauvage se cache sous l’apparence d’un ennemi et se révèle au premier coup', () => {
+    const c = mk(['zor-tricherie'], { zoruaChance: 1 });
+    const e = c.aliveEnemies()[0];
+    expect(e.zorua).toBe(true);
+    expect(e.name).toBe('Rattata');
+    e.hp = e.maxHp = 100;
+    c.play(c.hand[0].uid, e.uid);
+    expect(e.zorua).toBe(false);
+    expect(e.name).toBe('Zorua');
+    expect(e.dex).toBe(570);
+    expect(e.types).toEqual(['tenebres']);
+    expect(c.metZorua).toBe(true);
+  });
+
+  it('Zorua se débloque en affrontant un Zorua sauvage', async () => {
+    const { playableCharacters } = await import('../src/core/save');
+    expect(playableCharacters({} as never)).not.toContain('zorua');
+    expect(playableCharacters({ characters: ['zorua'] } as never)).toContain('zorua');
+  });
+});
