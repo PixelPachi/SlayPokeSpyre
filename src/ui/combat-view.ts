@@ -7,7 +7,7 @@ import { playCry, sfx, sfxType } from '../audio/audio';
 import type { BerryFx } from '../data/berries';
 // Écran de combat : affichage, glisser-déposer des cartes, animations des chiffres.
 import { saveHooks } from '../core/save';
-import { backUrl, iconImg, iconUrl, orbUrl } from './card-assets';
+import { backUrl, iconImg, iconUrl, orbUrl, playerOrbKey } from './card-assets';
 import { ENEMY_DEFS } from '../data/enemies';
 import { Combat, type CombatEvent, type EnemyState, type Fighter, type Who } from '../core/combat';
 import type { Card, CardDef, Effect, EnemyMove, PowerId, StatusId } from '../core/model';
@@ -283,7 +283,7 @@ export class CombatView {
         </div>
       </div>
       <div class="hud">
-        <div class="energy ${orbUrl(c.fused ? 'duo-fusion' : p.character) ? 'has-orb' : ''} ${p.energy === 0 ? 'empty' : ''}" ${orbUrl(c.fused ? 'duo-fusion' : p.character) ? `style="--orb:url('${orbUrl(c.fused ? 'duo-fusion' : p.character)}')"` : ''} data-tip="Points d'Action (PA) : ${p.energy} sur ${p.maxEnergy}. Chaque carte coûte des PA ; ils se rechargent à chaque tour.">
+        <div class="energy ${orbUrl(c.fused ? 'duo-fusion' : playerOrbKey(p.character)) ? 'has-orb' : ''} ${p.energy === 0 ? 'empty' : ''}" ${orbUrl(c.fused ? 'duo-fusion' : playerOrbKey(p.character)) ? `style="--orb:url('${orbUrl(c.fused ? 'duo-fusion' : playerOrbKey(p.character))}')"` : ''} data-tip="Points d'Action (PA) : ${p.energy} sur ${p.maxEnergy}. Chaque carte coûte des PA ; ils se rechargent à chaque tour.">
           <span class="energy-num">${p.energy}</span>
         </div>
         ${c.chromaCharm ? this.sparkCounter() : ''}

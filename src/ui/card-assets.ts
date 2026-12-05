@@ -62,11 +62,15 @@ export function artSlug(name: string): string {
 let cardSkin: string | undefined;
 /** Skin de la run en cours qui change les cadres et les orbes (Nectar et Venin : rose nacré / violet-vert toxique). */
 export function setCardSkin(skin: string | undefined): void { cardSkin = skin; }
+/** Orbe de PA du joueur en combat : suit le skin joué (contrairement aux cadres, liés aux cartes). */
+export function playerOrbKey(character: string): string {
+  if (cardSkin === 'nectar' && character === 'duo') return 'duo-nectar-both';
+  if (cardSkin === 'tisserand' && character === 'vipelierre') return 'vip-tisserand';
+  if (cardSkin === 'magma' && character === 'riolu') return 'rio-magma';
+  return character;
+}
 export function frameFile(character: string): string {
-  if (cardSkin === 'nectar' && (character === 'duo' || ['duo-posipi', 'duo-negapi', 'duo-both'].includes(character))) return `duo-nectar-${character === 'duo' ? 'both' : character.slice(4)}`;
-  if (character === 'vip-tisserand' || (cardSkin === 'tisserand' && character === 'vipelierre')) return 'vip-tisserand';
-  // Riolu Cramoisi : cadre noir veiné de magma, orbe de lave
-  if (character === 'rio-magma' || (cardSkin === 'magma' && character === 'riolu')) return 'rio-magma';
+  // Le cadre suit la carte (clé donnée par frameKey), jamais le skin joué
   if (character === 'duo') return 'duo-both';
   if (character === 'chroma') return 'chroma';
   return character === 'normal' || character === 'quelorior' ? 'neutre' : character;
