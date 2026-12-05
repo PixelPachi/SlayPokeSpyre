@@ -6,57 +6,6 @@
  "optionnel": [],
  "a_refaire": {
   "_note": "Discussion Gemini de Munja, sans photo de référence. 640×478 → src/assets/cartes/illustrations/zorua/possessif.webp",
-  "zorua-possessif": "Zorua enlace jalousement une carte lumineuse comme un trésor, ses yeux brillent, la carte prend son apparence dans une brume violette d'illusion (grenier plein de masques)",
-  "riolu_feerique": {
-   "_note": "640×357 → src/assets/cartes/illustrations/riolu/feerique/<slug>.webp ; Riolu Féerique = Riolu rose pâle/framboise, masque rose foncé, écharpe rose, cœurs",
-   "slugs": [
-    "frappe-caline",
-    "voile-coeur",
-    "coeur-a-coeur",
-    "baiser-volant",
-    "calin-repete",
-    "oeillade",
-    "garde-caline",
-    "coup-de-foudre",
-    "pluie-de-petales",
-    "coeur-brise",
-    "amour-fou",
-    "rayon-lunaire-rose",
-    "danse-charmante"
-   ]
-  },
-  "vipelierre_alchimiste": {
-   "_note": "640×357 → src/assets/cartes/illustrations/vipelierre/alchimiste/<slug>.webp ; Vipélierre alchimiste (fioles, poison violet)",
-   "slugs": [
-    "dard-chimique",
-    "melange-protecteur",
-    "goutte-acide",
-    "fiole-explosive",
-    "elixir-de-garde",
-    "precipite",
-    "reaction-en-chaine",
-    "corrosion",
-    "alambic",
-    "concentre-mortel",
-    "grand-oeuvre",
-    "toxine-instable"
-   ]
-  },
-  "riolu_magma": {
-   "_note": "640×357 → src/assets/cartes/illustrations/riolu/magma/<slug>.webp ; Riolu Cramoisi = Riolu noir et rouge veiné de magma",
-   "slugs": [
-    "coulee-de-lave",
-    "poing-volcan",
-    "bouclier-de-lave",
-    "etincelle-ardente",
-    "eruption",
-    "flammes-jumelles",
-    "coeur-ardent",
-    "roche-fondue",
-    "magma-primordial",
-    "super-volcan"
-   ]
-  },
   "caninos_lanterne": {
    "_note": "640×357 → src/assets/cartes/illustrations/caninos/lanterne/<slug>.webp ; Caninos de la Lanterne = Caninos aux flammes bleu spectral, lanterne bleue, âmes / feux follets bleus",
    "slugs": [
