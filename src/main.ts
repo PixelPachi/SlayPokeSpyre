@@ -345,14 +345,14 @@ function announce(list: AchievementDef[]): void {
 }
 setSkinCounter((s) => Object.entries(SKINS).reduce((n, [ch, list]) => n + list.filter((k) => skinUnlocked(s, ch as CharacterId, k)).length, 0));
 runHooks.fightEnded = (run) => {
-  // M. Mime : se débloque après avoir posé un Mur Protection de 7 tours et un Mur Lumière de 7 tours
+  // M. Mime : se débloque après avoir posé un Mur Protection de 7 tours ou un Mur Lumière de 7 tours
   const c = run.lastFight?.c ?? {};
   const w = (save.walls7 ??= {});
   if ((c['mur-protection'] ?? 0) >= 7) w.protection = true;
   if ((c['mur-lumiere'] ?? 0) >= 7) w.lumiere = true;
-  if (w.protection && w.lumiere && !(save.characters ?? []).includes('mime')) {
+  if ((w.protection || w.lumiere) && !(save.characters ?? []).includes('mime')) {
     save.characters = [...(save.characters ?? []), 'mime'];
-    showAchievement({ name: 'Nouveau Pokémon : M. Mime', icon: '🤡', text: 'Murs de 7 tours maîtrisés : M. Mime rejoint l’équipe !', hard: true }, 300);
+    showAchievement({ name: 'Nouveau Pokémon : M. Mime', icon: '🤡', text: 'Mur de 7 tours maîtrisé : M. Mime rejoint l’équipe !', hard: true }, 300);
   }
   // Zorua : se débloque en battant un Zorua sauvage (caché sous l'apparence d'un autre Pokémon)
   if (run.metZorua && run.lastFight?.won && !(save.characters ?? []).includes('zorua')) {
