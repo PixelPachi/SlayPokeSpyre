@@ -577,7 +577,13 @@ export class Run {
     // Skins Chromatique et Primordial : leurs cartes communes à tous les Pokémon
     if (this.skin) own = [...own, ...allCards().filter((c) => c.skin === this.skin && c.character === 'normal')];
     // Cartes propres au skin joué : toujours disponibles (sans attendre le niveau), et mises en avant
-    const skinPool = this.skin ? allCards().filter((c) => c.skin === this.skin && (c.character === this.character || c.character === 'normal') && c.rarity !== 'depart' && !c.special) : [];
+    let skinPool = this.skin ? allCards().filter((c) => c.skin === this.skin && (c.character === this.character || c.character === 'normal') && c.rarity !== 'depart' && !c.special) : [];
+    // Mew Onirique : les cartes liées au sommeil sortent plus facilement
+    if (this.skin === 'onirique') {
+      const sleepy = (c: CardDef) => !!c.requires?.asleep || c.effects.some((e) => (e.kind === 'statut' && e.status === 'sommeil') || e.kind === 'reve');
+      const ids = new Set(skinPool.map((c) => c.id));
+      skinPool = [...skinPool, ...[...own, ...neutralPool()].filter((c) => sleepy(c) && !c.skin && !ids.has(c.id) && c.rarity !== 'depart')];
+    }
     if (skinPool.length) { const ids = new Set(own.map((c) => c.id)); own = [...own, ...skinPool.filter((c) => !ids.has(c.id))]; }
     const out: string[] = [];
     // Une carte de skin au moins une fois sur deux par récompense (hors boutique)

@@ -2004,3 +2004,7 @@ img.sprite, .roster img { image-rendering: pixelated; }
 .disguise-ask .disguise-btns { display: flex; gap: 12px; justify-content: center; }
 .card-text .kw[style*="#b46bff"] { color: #c98bff; font-style: normal; font-weight: 800; }
 .welcome-npc[data-npc] { pointer-events: auto; }
+
+/* Mew Onirique : cartes Rêve (valeurs doublées, s'évaporent en fin de tour) */
+.hand .card.dream-card { filter: drop-shadow(0 0 10px #ffb8e6) drop-shadow(0 0 22px rgba(190, 160, 255, .7)); opacity: .93; }
+.hand .card.dream-card::after { content: '☾ Rêve'; position: absolute; top: -10px; left: 50%; transform: translateX(-50%); padding: 1px 8px; border-radius: 10px; background: linear-gradient(90deg, #ffc4ea, #c9b4ff); color: #5a2d6e; font-size: 11px; font-weight: 800; z-index: 5; pointer-events: none; }

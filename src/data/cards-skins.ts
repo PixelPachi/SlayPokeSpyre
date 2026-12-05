@@ -18,6 +18,8 @@ function skin(character: CharacterId, prefix: string, id: string, cards: CardDef
 const rio = cardMaker('riolu', 'rio');
 const vip = cardMaker('vipelierre', 'vip');
 const kan = cardMaker('kangourex', 'kan');
+const mew = cardMaker('mew', 'mew');
+const reve = (count: number): Effect => ({ kind: 'reve', count });
 const can = cardMaker('caninos', 'can');
 const duo = cardMaker('duo', 'duo');
 const duoSide = (s: 'posipi' | 'negapi'): CardMaker => (...a) => ({ ...duo(...a), duoSide: s });
@@ -91,6 +93,19 @@ export const SKIN_CARDS: CardDef[] = [
     kan('bouclier-nacre', 'Bouclier de Nacre', 'eau', 'technique', 'commune', 0, 'soi', [bebeProt(4)], { effects: [bebeProt(6)] }),
     kan('maree-haute', 'Marée Haute', 'eau', 'technique', 'peu-commune', 1, 'soi', [{ kind: 'double-prot-bebe' }], { cost: 0 }, ['epuisee']),
     kan('danse-pluie', 'Danse de la Pluie', 'eau', 'technique', 'rare', 1, 'soi', [{ kind: 'meteo', id: 'pluie', turns: 5 }, bebeProt(5)], { effects: [{ kind: 'meteo', id: 'pluie', turns: 5 }, bebeProt(8), draw(1)] }),
+  ]),
+  // ——— Mew Onirique : Rêves (copies aux valeurs doublées) et Somnolence ———
+  ...skin('mew', 'mew', 'onirique', [
+    mew('songe', 'Songe', 'psy', 'technique', 'commune', 1, 'soi', [reve(1), prot(4)], { effects: [reve(1), prot(7)] }),
+    mew('reve-eveille', 'Rêve Éveillé', 'fee', 'technique', 'commune', 0, 'soi', [reve(1)], { effects: [reve(1), draw(1)] }),
+    mew('poussiere-de-lune', 'Poussière de Lune', 'fee', 'attaque', 'commune', 1, 'ennemi', [dmg(6), st('somnolence', 1, 'soi')], { effects: [dmg(9), st('somnolence', 1, 'soi')] }),
+    mew('nuage-duveteux', 'Nuage Duveteux', 'fee', 'technique', 'commune', 1, 'soi', [prot(6), st('somnolence', 1, 'soi')], { effects: [prot(9), st('somnolence', 1, 'soi')] }),
+    mew('berceuse-lunaire', 'Berceuse Lunaire', 'psy', 'technique', 'peu-commune', 1, 'ennemi', [st('sommeil', 1), st('somnolence', 1, 'soi')], { cost: 0 }, ['epuisee']),
+    mew('songe-prophetique', 'Songe Prophétique', 'psy', 'technique', 'peu-commune', 1, 'soi', [reve(2)], { cost: 0 }),
+    mew('marchand-de-sable', 'Marchand de Sable', 'psy', 'attaque', 'peu-commune', 2, 'tous', [dmg(5, { parSoi: 'somnolence', parSoiX: 3 })], { effects: [dmg(7, { parSoi: 'somnolence', parSoiX: 3 })] }),
+    mew('reve-lucide', 'Rêve Lucide', 'psy', 'talent', 'rare', 1, 'soi', [power('reve-lucide', 1)], { cost: 0 }),
+    mew('sommeil-profond', 'Sommeil Profond', 'psy', 'technique', 'rare', 1, 'soi', [st('somnolence', 3, 'soi'), prot(8)], { effects: [st('somnolence', 3, 'soi'), prot(12)] }),
+    mew('monde-des-reves', 'Monde des Rêves', 'fee', 'talent', 'legendaire', 3, 'soi', [power('monde-des-reves', 1)], { cost: 2 }),
   ]),
   // ——— Caninos Chien de la Lanterne : la pioche brûle les ennemis ———
   ...skin('caninos', 'can', 'lanterne', [

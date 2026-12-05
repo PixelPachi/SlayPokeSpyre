@@ -33,6 +33,7 @@ export const STATUS_INFO: Record<StatusId, { label: string; color: string; text:
   concentration: { label: 'Concentration', color: '#ff8a5c', text: (n) => `Au début du prochain tour, inflige ${n} dégâts… si aucun dégât n'est subi d'ici là.` },
   etourdi: { label: 'Étourdi', color: '#c9c9c9', text: () => 'Passe son prochain tour.' },
   abri: { label: 'Abri', color: '#9fe7a8', text: () => 'Le prochain coup subi est entièrement annulé.' },
+  somnolence: { label: 'Somnolence', color: '#f2a7d8', text: (n) => `${n} Somnolence. Chaque Rêve joué en donne 1 ; à 5, Mew s’endort à son prochain tour (il ne joue que les Rêves et les cartes de sommeil), puis se réveille avec +2 PA et 2 cartes.` },
   rage: { label: 'Rage', color: '#e5484d', text: (n) => `${n} Rage. Kangourex en gagne 1 chaque fois qu’il perd des PV ; les cartes de Rage s’en servent.` },
   ligote: { label: 'Ligoté', color: '#c49a6c', text: (n) => `Perd ${6 * n} PV au début du tour (6 par cumul). Chaque cumul disparaît au bout de 3 tours.` },
   epine: { label: 'Épine', color: '#7fbf5a', text: (n) => `Chaque coup reçu d’un ennemi lui inflige ${n} dégât${n > 1 ? 's' : ''}. Dure tout le combat.` },
@@ -85,6 +86,8 @@ export const POWER_INFO: Record<PowerId, { label: string; text: (n: number) => s
   'coeur-du-temps': { label: 'Cœur du Temps', text: (n) => `Tous les 3 tours, gagne ${n} PA au début de ton tour.` },
   'furie-maternelle': { label: 'Colère Maternelle', text: (n) => `Chaque Rage gagnée donne ${n > 1 ? `+${n}` : '+1'} Puissance au Bébé.` },
   'garde-parentale': { label: 'Garde Parentale', text: (n) => `Au début de ton tour, le Bébé gagne ${3 * n} Protection, +${n} par Rage.` },
+  'reve-lucide': { label: 'Rêve Lucide', text: (n) => `Tes cartes Rêve coûtent ${n} PA de moins.` },
+  'monde-des-reves': { label: 'Monde des Rêves', text: (n) => `Au début de ton tour, ${n > 1 ? `${n} cartes Rêve arrivent` : 'une carte Rêve arrive'} dans ta main.` },
   'courant-marin': { label: 'Courant Marin', text: (n) => `Au début de ton tour, le Bébé gagne ${4 * n} Protection.` },
   'duo-de-choc': { label: 'Duo de Choc', text: (n) => `Ta première attaque de chaque tour fait aussi attaquer le Bébé${n > 1 ? ` ${n} fois` : ''}.` },
   pantomime: { label: 'Pantomime', text: (n) => `Quand un de tes murs est brisé, gagne ${n} PA et pioche ${n} carte${n > 1 ? 's' : ''}.` },
@@ -358,6 +361,7 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
       case 'bebe-garde': parts.push('Ce tour-ci, le Bébé attire toutes les attaques ennemies.'); break;
       case 'degats-prot-bebe': parts.push(`<b>Ressac</b> : inflige ${e.mult === 1 ? '' : e.mult === 0.5 ? 'la moitié de ' : `${e.mult} × `}la Protection du Bébé en dégâts${d.target === 'tous' ? ' à tous les ennemis' : ''}${e.consume ? ' ; le Bébé perd sa Protection' : ' (il la garde)'}.`); break;
       case 'double-prot-bebe': parts.push('Double la Protection du Bébé.'); break;
+      case 'reve': parts.push(`Ajoute ${e.count > 1 ? `${e.count} cartes <b>Rêve</b>` : 'une carte <b>Rêve</b>'} à ta main : la copie d’une carte de ta pioche, valeurs doublées. Elle s’évapore en fin de tour.`); break;
       case 'bebe-perd-pv': parts.push(`Le Bébé perd <b class="down">${e.amount}</b> PV (sans tomber K.O.) : Kangourex gagne de la Rage.`); break;
       case 'bebe-vers-joueur': parts.push('Gagne autant de Protection que le Bébé.'); break;
       case 'bebe-puissance': parts.push(`Le Bébé gagne <b>${e.amount}</b> Puissance.`); break;

@@ -116,7 +116,13 @@ export const SKINS: Record<CharacterId, SkinDef[]> = {
     types: ['feu', 'roche'], relic: 'pierre-dure', typeCards: ['roche'],
     evolutions: [{ act: 2, dex: 59, name: 'Arcanin d’Hisui', types: ['feu', 'roche'], hp: 12 }],
   }],
-  mew: [shinyPassive('Mirage : garde l’accès aux cartes de tous les personnages ; les cartes créées pendant le combat ont 1 chance sur 4 d’arriver déjà chromatiques.'), primordial('Mew', [151])],
+  mew: [shinyPassive('Mirage : garde l’accès aux cartes de tous les personnages ; les cartes créées pendant le combat ont 1 chance sur 4 d’arriver déjà chromatiques.'), primordial('Mew', [151]), {
+    id: 'onirique', name: 'Mew Onirique', stat: 'ko-sommeil', goal: 30, dex: [151], types: ['psy', 'fee'],
+    goalText: 'Endormir 30 Pokémon en jouant Mew (toutes runs confondues). Mew devient Psy/Fée et joue avec les Rêves : des copies de ta pioche aux valeurs doublées. Chaque Rêve joué donne de la Somnolence ; à 5, Mew s’endort un tour (il ne joue que les Rêves et les cartes de sommeil) puis se réveille avec +2 PA et 2 cartes.',
+    talent: { name: 'Gène ancestral · Onirisme', text: 'A accès aux cartes de tous les personnages. Chaque Rêve joué donne 1 Somnolence ; à 5, Mew s’endort à son prochain tour (il ne peut jouer que les Rêves et les cartes de sommeil), puis se réveille avec +2 PA et pioche 2 cartes.' },
+    extraCards: ['mew-reve-eveille'],
+    perks: ['Les cartes liées au sommeil sont plus souvent proposées en récompense.', '10 cartes Rêve propres au skin.'],
+  }],
   duo: [shinyPassive('Pôles Inversés : Posipi donne la Protection et le coût réduit, Négapi les dégâts bonus ; une Surcharge donne 5 Étincelles.'), primordial('Posipi et Négapi', [311, 312, 9311]), {
     id: 'nectar', name: 'Nectar et Venin', stat: 'bosses', goal: 1, bosses: [], kills: { type: 'poison', goal: 15 }, dex: [311, 312], types: ['fee', 'poison'],
     goalText: 'Mettre K.O. 15 Pokémon de type Poison en jouant Posipi et Négapi. Posipi devient Fée (soins, Protection, soutien) et Négapi Poison (Poison cumulatif). Pas de bonus Plus et Moins. Leur deck de départ change (Dard Venin, Voile Nacré, Doux Parfum, Purédpois), ils peuvent apprendre les cartes Fée et Poison, la Fiole Nectar-Venin remplace la Pile Synchro, et le Relais soigne (Posipi) ou empoisonne (Négapi).',

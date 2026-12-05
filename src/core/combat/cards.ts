@@ -21,6 +21,8 @@ export function copiesOf(self: Combat, d: CardDef): number {
 }
 
 export function def(c: Combat, card: Card): CardDef {
+  // Carte Rêve (Mew Onirique) : valeurs doublées
+  if (c.dreamUids.has(card.uid)) { const base = cardDef(card.defId, card.upgraded); return scaleX({ ...base, name: `${base.name} (Rêve)` }, 2, true); }
   const d = cardDef(card.defId, card.upgraded);
   // Zorua : ses attaques Ténèbres prennent le type de son déguisement
   if (c.player.character === 'zorua' && d.category === 'attaque' && d.pokeType === 'tenebres' && c.player.types[0] && c.player.types[0] !== 'tenebres') return { ...d, pokeType: c.player.types[0] };
@@ -57,6 +59,8 @@ export function costOf(c: Combat, card: Card): number {
   if (d.xCost) return c.player.energy;
   if (d.freeIfEnemyStatus && c.aliveEnemies().some((e) => (e.statuses[d.freeIfEnemyStatus!] ?? 0) > 0)) return 0; // Illusion Ultime
   let cost = Math.max(0, d.cost - (c.turnDiscount.get(card.uid) ?? 0)); // Contrefaçon
+  // Rêve Lucide (Mew Onirique) : les cartes Rêve coûtent moins
+  if (c.dreamUids.has(card.uid) && c.player.powers['reve-lucide']) cost = Math.max(0, cost - c.player.powers['reve-lucide']);
   // Zorua : capacités imitées (Herbe Miroir : la première de chaque tour est gratuite ; Fausse Identité : moins chères)
   if (c.fleeting.has(card.uid)) {
     if (c.has('herbe-miroir') && !c.mirrorTurn) return 0;
@@ -94,7 +98,7 @@ export function canPlay(c: Combat, card: Card): boolean {
   // Endormi : seules les cartes qui le permettent (Ronflement, Blabla Dodo) sont jouables
   const asleep = (c.player.statuses.sommeil ?? 0) > 0;
   if (d.requires?.asleep && !asleep) return false;
-  if (asleep && !d.requires?.asleep && !c.sleepBypass) return false;
+  if (asleep && !d.requires?.asleep && !c.sleepBypass && !c.dreamUids.has(card.uid)) return false; // les Rêves se jouent endormi
   if (c.has('bandeau-choix') && d.category === 'attaque' && c.attacksThisTurn >= 1) return false;
   return c.costOf(card) <= c.player.energy;
 }
@@ -193,6 +197,14 @@ export function playCard(self: Combat, cardUid: number, targetUid?: number): boo
   }
   if (!d.effects.some((e) => e.kind === 'copie')) self.lastPlayed = d;
   if (self.duo && d.duoSide && self.phase === 'joueur') self.duoAfterCard(d);
+  // Mew Onirique : un Rêve joué donne 1 Somnolence ; à 5, Mew sombre dans le sommeil (à son prochain tour)
+  if (self.dreamUids.delete(card.uid) && self.oniric && self.phase === 'joueur') self.addStatus(self.player, 'player', 'somnolence', 1);
+  if (self.oniric && (self.player.statuses.somnolence ?? 0) >= 5 && !self.dreamSleepPending) {
+    self.player.statuses.somnolence! -= 5;
+    if (!self.player.statuses.somnolence) delete self.player.statuses.somnolence;
+    self.dreamSleepPending = true;
+    self.events.push({ type: 'player-move', name: 'Mew sombre doucement dans le sommeil…' });
+  }
   // Duo de Choc (Kangourex) : ta première attaque de chaque tour fait aussi attaquer le Bébé
   if (self.player.powers['duo-de-choc'] && d.category === 'attaque' && self.phase === 'joueur' && self.duoChocTurn !== self.turn) { self.duoChocTurn = self.turn; self.familiarAttack(self.player.powers['duo-de-choc'], target && target.hp > 0 ? target : undefined); }
   // Scène Ouverte (M. Mime) : chaque carte à 0 PA frappe un ennemi au hasard

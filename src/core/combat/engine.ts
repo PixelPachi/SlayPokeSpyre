@@ -258,6 +258,7 @@ export class Combat {
     if (ch.id === 'riolu' && !this.pixilate && !this.shinySkin) this.gainAura(3);
     this.soulDog = ch.id === 'caninos' && opts.skin === 'lanterne';
     this.oceanBaby = ch.id === 'kangourex' && opts.skin === 'oceanique';
+    this.oniric = ch.id === 'mew' && opts.skin === 'onirique';
     this.nectar = ch.id === 'duo' && opts.skin === 'nectar';
     if (this.nectar && this.duo) this.duoForm();
     this.weaver = ch.id === 'vipelierre' && opts.skin === 'tisserand';
@@ -652,6 +653,11 @@ export class Combat {
   ningaleTurn = 0;
   /** @internal */ rebuilt = 0;
   /** @internal */ duoChocTurn = -1;
+  /** Mew Onirique : cartes Rêve en main (valeurs doublées, disparaissent en fin de tour). */
+  dreamUids = new Set<number>();
+  /** @internal */ oniric = false;
+  /** @internal */ dreamSleepPending = false;
+  /** @internal */ dreamWake = false;
   /** Zorua : ennemi imité (id) et capacités imitées qui disparaissent en fin de tour. */
   disguise: string | undefined;
   disguiseCards: string[] | undefined;

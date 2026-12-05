@@ -136,6 +136,19 @@ export const CARDS_FLOW_EFFECTS: EffectHandlers = {
     if (!target || target.hp <= 0 || !c.disguiseAs(target.uid)) return;
     if (eff.act) c.costume = { enemyId: target.defId, dex: target.dex, types: [...target.types] }; // Changement de Costume : jusqu'à l'acte suivant
   },
+  // Mew Onirique : copies Rêve (valeurs doublées) de cartes de ta pioche, qui disparaissent en fin de tour
+  reve: (c, eff) => {
+    const ok = (k: { defId: string; upgraded: boolean }) => { const d = cardDef(k.defId, k.upgraded); return !CURSES.includes(k.defId) && d.category !== 'statut' && !d.keywords?.includes('injouable') && !d.xCost; };
+    for (let i = 0; i < eff.count && c.hand.length < MAX_HAND; i++) {
+      const pool = c.drawPile.filter(ok).length ? c.drawPile.filter(ok) : c.discardPile.filter(ok);
+      if (!pool.length) return;
+      const src = c.rng.pick(pool);
+      const k = { uid: c.nextTempUid++, defId: src.defId, upgraded: src.upgraded };
+      c.dreamUids.add(k.uid);
+      c.hand.push(k);
+      c.events.push({ type: 'player-move', name: `Rêve : ${cardDef(k.defId, k.upgraded).name}` });
+    }
+  },
   metamorphe: (c, eff, _d, target) => {
     if (c.disguise) { for (let i = 0; i < (eff.count ?? 2); i++) c.giveDisguiseCard(); return; }
     if (!target || target.hp <= 0 || c.hand.length >= MAX_HAND) return;

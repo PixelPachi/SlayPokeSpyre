@@ -23,6 +23,7 @@ export type StatusId =
   | 'gel' // à 3 Gel : passe son tour (un gardien inflige seulement la moitié de ses dégâts)
   | 'concentration' // Mitra-Poing : frappe au début du prochain tour si aucun dégât n'est subi d'ici là
   | 'etourdi' // passe son prochain tour
+  | 'somnolence' // Mew Onirique : chaque Rêve joué en donne 1 ; à 5, Mew s'endort
   | 'rage' // Kangourex : gagnée en perdant des PV, renforce les cartes de Rage
   | 'abri' // annule entièrement le prochain coup subi
   | 'ligote' // perd 6 PV par cumul au début du tour ; chaque cumul disparaît au bout de 3 tours
@@ -46,6 +47,7 @@ export type PowerId =
   | 'plenitude' | 'lire-esprit' // Riolu
   | 'champ-herbu' | 'racines' | 'zenith-plante' | 'peau-dure' // Vipélierre
   | 'amour-filial' | 'eveil' | 'rancune' | 'croissance' | 'furie-maternelle' | 'garde-parentale' | 'duo-de-choc' | 'courant-marin' // Kangourex
+  | 'reve-lucide' | 'monde-des-reves' // Mew Onirique
   | 'zenith' | 'braises' | 'turbo' | 'elan-persistant' | 'brasier-eternel' // Caninos
   | 'plus-synchro' | 'moins-synchro' // Duo
   | 'pioche-visible' | 'creation-reduite' | 'eclat-absolu' | 'coeur-aura' | 'frotte-frimousse' | 'surtension'
@@ -160,6 +162,7 @@ export type Effect =
   | { kind: 'bebe-perd-pv'; amount: number } // le Bébé perd des PV (Kangourex gagne de la Rage), sans le mettre K.O.
   | { kind: 'degats-prot-bebe'; mult: number; consume: boolean } // dégâts = Protection du Bébé × mult
   | { kind: 'double-prot-bebe' } // double la Protection du Bébé
+  | { kind: 'reve'; count: number } // copies Rêve de cartes de ta pioche : valeurs doublées, disparaissent en fin de tour
   | { kind: 'bebe-garde' } // le Bébé attire toutes les attaques ennemies ce tour-ci
   | { kind: 'bebe-vers-joueur' } // tu gagnes autant de Protection que le Bébé en a
   | { kind: 'bebe-puissance'; amount: number }

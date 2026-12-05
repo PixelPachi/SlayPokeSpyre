@@ -67,6 +67,7 @@ export function frameFile(character: string): string {
   if (character === 'vip-tisserand' || (cardSkin === 'tisserand' && character === 'vipelierre')) return 'vip-tisserand';
   // Riolu Cramoisi : cadre noir veiné de magma, orbe de lave
   if (character === 'rio-magma' || (cardSkin === 'magma' && character === 'riolu')) return 'rio-magma';
+  if (cardSkin === 'onirique' && character === 'mew') return 'mew-onirique'; // Mew Onirique : nuages roses
   if (character === 'duo') return 'duo-both';
   if (character === 'chroma') return 'chroma';
   return character === 'normal' || character === 'quelorior' ? 'neutre' : character;

@@ -219,6 +219,8 @@ export class CombatView {
       for (const t of e.types) this.run.typeKills[t] = (this.run.typeKills[t] ?? 0) + 1;
       for (const combo of killCombos()) if (e.types.some((t) => combo.includes(t))) { const k = killKey(combo); this.run.typeKills[k] = (this.run.typeKills[k] ?? 0) + 1; }
     }
+    const slept = this.combat.stats.ach?.endormis ?? 0;
+    if (slept) this.run.typeKills.sommeil = (this.run.typeKills.sommeil ?? 0) + slept;
     this.run.addFightStats(this.combat.stats, this.combat.turn);
     const st = this.combat.stats;
     const hpNow = this.combat.duo ? this.combat.duoHp().posipi + this.combat.duoHp().negapi : this.combat.player.hp;
@@ -481,7 +483,7 @@ export class CombatView {
     }
     return renderCard(d, {
       uid: card.uid,
-      classes: `${playable ? 'playable' : 'unplayable'} ${this.selected === card.uid ? 'selected' : ''} ${eff} ${c.duo && d.duoSide && d.duoSide !== c.duo.front && playable ? `duo-relay ${c.nectar ? `relay-${d.duoSide}` : ''}` : ''} ${c.chromaCharm && ((c.player.statuses.etincelle ?? 0) >= 5 || c.isChromaCard(card.uid)) && playable ? 'chroma-next' : ''}`,
+      classes: `${playable ? 'playable' : 'unplayable'} ${this.selected === card.uid ? 'selected' : ''} ${eff} ${c.duo && d.duoSide && d.duoSide !== c.duo.front && playable ? `duo-relay ${c.nectar ? `relay-${d.duoSide}` : ''}` : ''} ${c.chromaCharm && ((c.player.statuses.etincelle ?? 0) >= 5 || c.isChromaCard(card.uid)) && playable ? 'chroma-next' : ''} ${c.dreamUids.has(card.uid) ? 'dream-card' : ''}`,
       style: `--rot:${(i - mid) * 4}deg;--lift:${Math.abs(i - mid) * 6}px`,
       text: cardText(d, dmg, base && base.kind === 'degats' ? base.amount : null),
       stab: c.player.types.includes(d.pokeType),

@@ -71,6 +71,8 @@ export const AFTER_APPLY: AfterApplyRule[] = [
   },
   // Colère Maternelle (Kangourex) : chaque Rage gagnée donne +1 Puissance au Bébé
   (x) => { const f = x.c.player.familiar; const n = x.c.player.powers['furie-maternelle']; if (x.who === 'player' && x.status === 'rage' && x.stacks > 0 && n && f && f.hp > 0) f.power += x.stacks * n; },
+  // Pokémon endormis (objectif du skin Mew Onirique)
+  (x) => { if (x.who !== 'player' && x.status === 'sommeil' && x.stacks > 0 && x.c.phase === 'joueur') x.c.achAdd('endormis'); },
   // Balle Fer : gagner de la Rage donne de la Protection
   (x) => { if (x.who === 'player' && x.status === 'rage' && x.stacks > 0 && x.c.has('balle-fer')) x.c.gainBlock(x.c.player, 'player', 2 * x.stacks); },
 ];

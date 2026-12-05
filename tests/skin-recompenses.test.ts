@@ -19,3 +19,29 @@ describe('récompenses des skins', () => {
     }
   });
 });
+
+describe('Mew Onirique', () => {
+  it('Rêve : copie doublée, Somnolence, sommeil puis réveil avec +2 PA', async () => {
+    const { Combat } = await import('../src/core/combat');
+    const deck = ['mew-songe-prophetique', 'mew-ecras-face', 'mew-ecras-face', 'mew-ecras-face', 'mew-ecras-face', 'abri', 'abri', 'abri', 'abri', 'abri', 'abri', 'abri'].map((defId, i) => ({ uid: i + 1, defId, upgraded: false }));
+    const c = new Combat({ character: 'mew', deck, enemies: ['onix'], seed: 'ONI', relics: [], skin: 'onirique', hp: 200, maxHp: 200 } as never);
+    c.player.energy = 20;
+    const take = (id: string) => { const k = [...c.hand, ...c.drawPile].find((x) => x.defId === id)!; if (!c.hand.includes(k)) { c.drawPile = c.drawPile.filter((x) => x !== k); c.hand.push(k); } return k; };
+    c.play(take('mew-songe-prophetique').uid);
+    const dreams = c.hand.filter((k) => c.dreamUids.has(k.uid));
+    expect(dreams.length).toBe(2);
+    const dd = c.def(dreams[0]);
+    expect(dd.name).toContain('Rêve');
+    for (const k of dreams) c.play(k.uid, c.enemies[0].uid);
+    expect(c.player.statuses.somnolence).toBe(2);
+    c.player.statuses.somnolence = 4;
+    c.resolve({ kind: 'reve', count: 1 }, c.def(c.hand[0]), undefined);
+    const d2 = c.hand.find((k) => c.dreamUids.has(k.uid))!;
+    c.play(d2.uid, c.enemies[0].uid);
+    expect(c.dreamSleepPending).toBe(true);
+    c.endPlayerTurn(); c.endEnemyTurn();
+    expect((c.player.statuses.sommeil ?? 0) > 0).toBe(true);
+    c.endPlayerTurn(); c.endEnemyTurn();
+    expect(c.player.energy).toBeGreaterThanOrEqual(5);
+  });
+});

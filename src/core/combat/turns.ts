@@ -109,6 +109,8 @@ export function startPlayerTurn(self: Combat): void {
   if (pw['charme-celeste']) for (const e of self.aliveEnemies()) self.addStatus(e, e.uid, 'attraction', pw['charme-celeste']);
   if (pw.souvenir) self.resolve({ kind: 'ajoute-carte', from: 'tous', count: pw.souvenir }, cardDef('abri'), undefined);
   if (pw.telekinesie) self.draw(pw.telekinesie);
+  // Monde des Rêves (Mew Onirique) : un Rêve arrive dans ta main
+  if (pw['monde-des-reves']) self.resolve({ kind: 'reve', count: pw['monde-des-reves'] }, cardDef('mew-morphing'), undefined);
   // Talents neutres
   if (pw['voile-aurore']) self.gainBlock(self.player, 'player', pw['voile-aurore']);
   if (pw['aqua-anneau']) self.healPlayer(pw['aqua-anneau']);
@@ -134,6 +136,8 @@ export function startPlayerTurn(self: Combat): void {
   const photo = noMue && photoId ? 1 : 0;
   if (photo) self.relicFired(photoId);
   self.draw(scales ? 3 : HAND_SIZE - (self.has('orbe-platine') ? 1 : 0) + (self.turn === 1 && self.has('pierre-ovale') ? 1 : 0) + (pw['lumi-queue'] ?? 0) + photo + (pw['danse-lames'] ?? 0));
+  // Réveil de Mew Onirique : +2 PA et 2 cartes
+  if (self.dreamWake) { self.dreamWake = false; self.player.energy += 2; self.draw(2); self.events.push({ type: 'player-move', name: 'Mew se réveille, plein d’énergie ! (+2 PA, +2 cartes)' }); }
   if (self.disguise) self.giveDisguiseCard(); // Zorua déguisé : une capacité du Pokémon imité
   self.imitatedTurn = 0;
   self.mirrorTurn = false;
@@ -198,6 +202,7 @@ export function endPlayerTurn(self: Combat): void {
   if (curses && self.player.powers.malefice) { self.events.push({ type: 'player-move', name: 'Maléfice !' }); for (const e of self.aliveEnemies()) self.dealDamage(e, e.uid, curses * self.player.powers.malefice, 'normal'); self.checkEnd(); if ((self.phase as string) !== 'joueur') return; }
   for (const c of self.hand) {
     const d = self.def(c);
+    if (self.dreamUids.delete(c.uid)) continue; // un Rêve non joué s'évapore
     if (!self.player.powers.comedien && self.fleeting.delete(c.uid)) continue; // capacité imitée par Zorua : elle disparaît (sauf Comédien)
     if (d.keywords?.includes('conservee')) continue;
     if (d.keywords?.includes('ephemere')) self.exhaustCard(c);
@@ -218,7 +223,11 @@ export function endPlayerTurn(self: Combat): void {
   if (self.player.energy > 0 && self.bossAlive('sol-brulant')) self.addStatus(self.player, 'player', 'brulure', self.player.energy);
   decayElan(self);
   self.tickDurations(self.player);
+  const wasAsleep = (self.player.statuses.sommeil ?? 0) > 0;
   playerSleepTick(self);
+  // Mew Onirique : réveil après le tour de sommeil → +2 PA et 2 cartes au prochain tour ; ou endormissement
+  if (self.oniric && wasAsleep && !self.player.statuses.sommeil) self.dreamWake = true;
+  if (self.dreamSleepPending) { self.dreamSleepPending = false; self.player.statuses.sommeil = 1; self.events.push({ type: 'status', target: 'player', status: 'sommeil', stacks: 1 }); }
   self.phase = 'ennemi';
   self.logMark({ type: 'turn', who: 'ennemi' });
   self.player.freeTurn = false;
