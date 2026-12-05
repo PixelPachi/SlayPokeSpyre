@@ -177,6 +177,9 @@ export function renderGlossary(root: HTMLElement, save: SaveData, onBack: () => 
 const ROSTER: CharacterId[] = ['riolu', 'vipelierre', 'kangourex', 'caninos', 'mew', 'quelorior', 'duo', 'mime', 'munja', 'zorua'];
 
 /** Glossaire › Cartes : par Pokémon (et skin), les cartes neutres, et les capacités des ennemis croisés. */
+/** Capacités de Pijako (déguisement de Zorua) : rangées avec les ennemis. */
+const PIJAKO_CARDS = ['zor-babil', 'zor-chant-canon'];
+
 function cardsHtml(save: SaveData, who: CharacterId | 'neutres' | 'ennemis', skinSel: string, seen: Set<number>, up: Set<string>): string {
   // Clic sur une carte : elle se retourne sur sa version améliorée
   const fc = (d: CardDef): string => {
@@ -202,6 +205,9 @@ function cardsHtml(save: SaveData, who: CharacterId | 'neutres' | 'ennemis', ski
     return `${chips}<p class="gl-note">Les capacités des Pokémon que tu as croisés (${new Set(enemies.map(([, e]) => e.dex)).size} / ${total}). Gribouille peut les copier.</p>
       <h3>Malédictions et cartes de gardien</h3>
       <div class="deck-grid gl-cards">${CURSES.map((id) => fc(cardDef(id))).join('')}${allCards().filter((d) => d.onDraw && !CURSES.includes(d.id)).map((d) => fc(d)).join('')}</div>
+      <h3 class="glc-enemy"><img src="${asset('sprites/pokemon/front/441.png')}" alt="">Pijako (Guilde de Grodoudou)</h3>
+      <div class="deck-grid gl-cards">${PIJAKO_CARDS.map((id) => fc(cardDef(id))).join('')}</div>
+      
       ${enemies.map(([id, e]) => `<h3 class="glc-enemy"><img src="${asset(`sprites/pokemon/front/${e.dex}.png`)}" alt="">${esc(e.name)}</h3>
         <div class="deck-grid gl-cards">${e.moves.map((m) => { const d = copyDef(copyId(id, m.id), false); return d ? renderCard(d) : ''; }).join('')}</div>`).join('')}`;
   }
@@ -232,7 +238,7 @@ function cardsHtml(save: SaveData, who: CharacterId | 'neutres' | 'ennemis', ski
   // Les cartes propres à un skin sont rangées sous ce skin, pas avec le Pokémon de base
   const skinOnly = new Set((SKINS[c] ?? []).flatMap((k) => [...(k.cards ?? []), ...(k.deck ?? []), ...(k.firstCard ? [k.firstCard] : []), ...(k.extraCards ?? [])])
     .filter((id) => !CHARACTERS[c].starterDeck.includes(id) && !Object.values(UNLOCKS[c] ?? {}).flat().includes(id)));
-  const cards = allCards().filter((d) => d.character === c && d.id !== 'duo-decharge-synchro' && !skinOnly.has(d.id) && !d.skin)
+  const cards = allCards().filter((d) => d.character === c && d.id !== 'duo-decharge-synchro' && !skinOnly.has(d.id) && !d.skin && !PIJAKO_CARDS.includes(d.id))
     .sort((a, b) => Number(!!a.special) - Number(!!b.special) || (levelOf.get(a.id) ?? 0) - (levelOf.get(b.id) ?? 0) || order.indexOf(a.rarity) - order.indexOf(b.rarity));
   const unlocked = cards.filter((d) => (levelOf.get(d.id) ?? 0) <= lvl).length;
   return `${chips}${skinChips}

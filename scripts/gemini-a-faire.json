@@ -3,5 +3,9 @@
   "cartes_sans_illustration": [],
   "cartes_qui_empruntent": [],
   "attaques_ennemies": [],
-  "optionnel": []
+  "optionnel": [],
+  "a_refaire": {
+    "_note": "Discussion Gemini de Munja, sans photo de référence. 640×478 → src/assets/cartes/illustrations/zorua/possessif.webp",
+    "zorua-possessif": "Zorua enlace jalousement une carte lumineuse comme un trésor, ses yeux brillent, la carte prend son apparence dans une brume violette d'illusion (grenier plein de masques)"
+  }
 }
