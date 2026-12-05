@@ -26,8 +26,21 @@ const duoSide = (s: 'posipi' | 'negapi'): CardMaker => (...a) => ({ ...duo(...a)
 const PF = duoSide('posipi');
 const NP = duoSide('negapi');
 const purge: Effect = { kind: 'purge' };
+const quel = cardMaker('quelorior', 'quel');
+/** Carte signature full art d'un skin (bénédiction de Célébi) : jamais proposée en récompense. */
+const sig = (d: CardDef, skinId: string): CardDef => ({ ...d, skin: skinId, fullArt: true, special: true });
 
 export const SKIN_CARDS: CardDef[] = [
+  // ——— Cartes signature full art des skins (bénédiction de Célébi) ———
+  sig(rio('fournaise-cramoisie', 'Fournaise Cramoisie', 'feu', 'attaque', 'rare', 2, 'tous', [dmg(8), st('brulure', 4, 'tous'), aura(3)], { cost: 1 }), 'magma'),
+  sig(rio('etreinte-feerique', 'Étreinte Féerique', 'fee', 'attaque', 'rare', 2, 'ennemi', [multi(4, 4), st('attraction', 2)], { effects: [multi(5, 4), st('attraction', 3)] }), 'feerique'),
+  sig(vip('grand-elixir', 'Grand Élixir', 'poison', 'technique', 'rare', 2, 'tous', [st('vampigraine', 5, 'tous'), prot(8)], { cost: 1 }), 'alchimiste'),
+  sig(kan('maree-du-gardien', 'Marée du Gardien', 'eau', 'technique', 'rare', 2, 'soi', [prot(12), bebeProt(8), { kind: 'double-prot-bebe' }], { cost: 1 }), 'oceanique'),
+  sig(can('procession-des-ames', 'Procession des Âmes', 'spectre', 'technique', 'rare', 1, 'soi', [{ kind: 'ajoute-main', id: 'can-ame-ardente', count: 1 }, { kind: 'ajoute-main', id: 'can-ame-maudite', count: 1 }, { kind: 'ajoute-main', id: 'can-ame-gardienne', count: 1 }], { cost: 0 }), 'lanterne'),
+  sig(can('roc-ancestral', 'Roc Ancestral', 'roche', 'attaque', 'rare', 3, 'ennemi', [dmg(30, { recul: 8 })], { effects: [dmg(40, { recul: 8 })] }), 'hisui'),
+  sig(mew('songe-infini', 'Songe Infini', 'fee', 'technique', 'rare', 2, 'soi', [reve(3), draw(1)], { cost: 1 }), 'onirique'),
+  sig(duo('nectar-venimeux', 'Nectar Venimeux', 'poison', 'technique', 'rare', 2, 'tous', [st('poison', 4, 'tous'), heal(6)], { effects: [st('poison', 6, 'tous'), heal(8)] }), 'nectar'),
+  sig(quel('banco', 'Banco !', 'normal', 'attaque', 'rare', 2, 'ennemi', [dmg(10), { kind: 'argent', amount: 15 }], { effects: [dmg(14), { kind: 'argent', amount: 20 }] }), 'flambeur'),
   // ——— Vipélierre Tisserand de Soie Astrale : remplace Tempête Verte ———
   { ...vip('dard-de-soie', 'Dard de Soie', 'psy', 'attaque', 'depart', 1, 'ennemi', [dmg(6)], { effects: [dmg(9)] }), skin: 'tisserand' },
   { ...vip('abri-de-soie', 'Abri de Soie', 'psy', 'technique', 'depart', 1, 'soi', [prot(5)], { effects: [prot(8)] }), skin: 'tisserand' },
@@ -169,7 +182,7 @@ export const SKIN_CARDS: CardDef[] = [
     can('malefice-des-ames', 'Maléfice des Âmes', 'spectre', 'technique', 'commune', 1, 'ennemi', [st('maudit', 3), draw(1)], { effects: [st('maudit', 4), draw(1)] }),
     can('lanterne-gardienne', 'Lanterne Gardienne', 'feu', 'technique', 'commune', 1, 'soi', [prot(7), { kind: 'ajoute-pioche', id: 'can-ame-gardienne', count: 1 }], { effects: [prot(10), { kind: 'ajoute-pioche', id: 'can-ame-gardienne', count: 1 }] }),
     can('flamme-fantome', 'Flamme Fantôme', 'spectre', 'attaque', 'commune', 1, 'tous', [dmg(3), draw(1)], { effects: [dmg(5), draw(1)] }),
-    can('cortege-des-ames', 'Cortège des Âmes', 'spectre', 'technique', 'peu-commune', 1, 'soi', [{ kind: 'ajoute-pioche', id: 'can-ame-ardente', count: 1 }, { kind: 'ajoute-pioche', id: 'can-ame-maudite', count: 1 }, { kind: 'ajoute-pioche', id: 'can-ame-gardienne', count: 1 }, draw(1)], { cost: 0 }),
+    can('cortege-des-ames', 'Cortège des Âmes', 'spectre', 'technique', 'peu-commune', 2, 'soi', [{ kind: 'ajoute-pioche', id: 'can-ame-ardente', count: 1 }, { kind: 'ajoute-pioche', id: 'can-ame-maudite', count: 1 }, { kind: 'ajoute-pioche', id: 'can-ame-gardienne', count: 1 }], { cost: 1 }),
     can('hurlement-spectral', 'Hurlement Spectral', 'spectre', 'attaque', 'peu-commune', 1, 'ennemi', [dmg(5), st('maudit', 2), { kind: 'ajoute-pioche', id: 'can-ame-maudite', count: 1 }], { effects: [dmg(7), st('maudit', 3), { kind: 'ajoute-pioche', id: 'can-ame-maudite', count: 1 }] }),
     can('danse-des-feux-follets', 'Danse des Feux Follets', 'spectre', 'technique', 'peu-commune', 0, 'tous', [st('maudit', 1, 'tous'), draw(2)], { effects: [st('maudit', 2, 'tous'), draw(2)] }),
     can('pacte-des-ames', 'Pacte des Âmes', 'spectre', 'technique', 'peu-commune', 1, 'soi', [{ kind: 'ajoute-main', id: 'can-ame-ardente', count: 2 }], { effects: [{ kind: 'ajoute-main', id: 'can-ame-ardente', count: 3 }] }, ['epuisee']),
