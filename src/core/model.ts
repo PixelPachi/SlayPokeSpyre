@@ -54,7 +54,7 @@ export type PowerId =
   | 'zenith' | 'braises' | 'turbo' | 'elan-persistant' | 'brasier-eternel' // Caninos
   | 'plus-synchro' | 'moins-synchro' // Duo
   | 'pioche-visible' | 'creation-reduite' | 'eclat-absolu' | 'coeur-aura' | 'frotte-frimousse' | 'surtension'
-  | 'coeur-magma' | 'charme-celeste' | 'pierre-philosophale' | 'trame-destin' | 'maree-protectrice' | 'bucher-ames' | 'lanterne-defunts' | 'avalanche' | 'venin-corrosif' // talents légendaires de skin
+  | 'coeur-magma' | 'charme-celeste' | 'pierre-philosophale' | 'trame-destin' | 'maree-protectrice' | 'bucher-ames' | 'lanterne-defunts' | 'soie-eternelle' | 'avalanche' | 'venin-corrosif' // talents légendaires de skin
   | 'savoir-crehelf' | 'volonte-crefadet' // Pokémon des lacs
   | 'eclat-eternel' // cartes chromatiques
   | 'voile-aurore' | 'aqua-anneau' | 'piege-de-roc' | 'pics-toxik' | 'lumi-queue' | 'aiguisage' // talents neutres
@@ -110,6 +110,8 @@ export type Effect =
       parSoiX?: number;
       /** Dégâts en plus par enchantement présent sur la carte (Tempête de Soie). */
       parEnchant?: number;
+      /** Dégâts en plus par carte enchantée dans ta main (Tisserand). */
+      parEnchantMain?: number;
     }
   | { kind: 'protection'; amount: number }
   | { kind: 'statut'; status: StatusId; stacks: number; on: 'cible' | 'soi' | 'tous'; si?: StatusId } // si : seulement si la cible a ce statut
@@ -185,6 +187,8 @@ export type Effect =
   | { kind: 'choix-dessus' } // choisis une carte de ta pioche à mettre au-dessus
   | { kind: 'degats-differes'; amount: number; name?: string } // Prescience : dégâts au début de ton prochain tour
   | { kind: 'double-tisse' } // Fil Astral : la prochaine carte tissée a ses valeurs doublées
+  | { kind: 'protection-enchant-main'; amount: number; per: number } // Voile Étoilé : Protection + par carte enchantée en main
+  | { kind: 'pioche-enchant-main'; max: number } // Tapisserie Céleste : pioche 1 carte par carte enchantée en main
   | { kind: 'double-enchant' } // Toile Onirique : la prochaine carte enchantée a ses valeurs doublées
   | { kind: 'epuise-main'; perCard: number } // Lame du Néant : épuise la main, dégâts par carte épuisée
   | { kind: 'epuise-choix'; count: number; draw?: number } // Munja : choisis des cartes de ta main à épuiser (puis pioche)

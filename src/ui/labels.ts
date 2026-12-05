@@ -141,6 +141,7 @@ export const POWER_INFO: Record<PowerId, { label: string; text: (n: number) => s
   'savoir-crehelf': { label: 'Savoir de Créhelf', text: (n) => `Au début de chaque tour, ajoute à ta main ${n > 1 ? `${n} talents` : 'un talent'} de ton Pokémon au hasard, qui coûte 0 PA.` },
   'volonte-crefadet': { label: 'Volonté de Créfadet', text: (n) => `Au début de chaque tour, gagne ${10 * n} Protection et Défense ou Attaque +${n} (au hasard).` },
   'venin-corrosif': { label: 'Venin Corrosif', text: (n) => `Au début de chaque tour, chaque ennemi empoisonné gagne ${n} Poison, et le duo récupère 1 PV par ennemi empoisonné.` },
+  'soie-eternelle': { label: 'Soie Éternelle', text: (n) => `Au début de ton tour, enchante ${n > 1 ? `${n} fois ` : ''}une carte de ta main au hasard pour le reste de la run (Permucœur).` },
   'lanterne-defunts': { label: 'Lanterne des Défunts', text: (n) => `Au début de ton tour, ${n} Âme${n > 1 ? 's' : ''} au hasard (Ardente, Maudite ou Gardienne) arrive${n > 1 ? 'nt' : ''} dans ta main.` },
   'bucher-ames': { label: 'Bûcher des Âmes', text: (n) => `Feu des Âmes inflige ${n} dégâts de plus.` },
   avalanche: { label: 'Avalanche', text: (n) => `Chaque attaque Roche que tu joues inflige aussi ${n} dégâts à tous les ennemis.` },
@@ -181,10 +182,12 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
         const v = dmg ?? e.amount;
         const who = d.target === 'tous' ? ' à tous les ennemis' : d.target === 'aleatoire' ? ' à un ennemi au hasard' : '';
         const times = e.hitsMax ? ` ${e.hits ?? 1} à ${e.hitsMax} fois` : e.hits && e.hits > 1 ? ` ${e.hits} fois` : '';
-        if (e.parEnchant && !e.amount && dmg === null) parts.push(`Inflige <b>${e.parEnchant}</b> dégâts par enchantement présent sur cette carte${who}.`);
+        if (e.parEnchantMain && !e.amount && dmg === null) parts.push(`Inflige <b>${e.parEnchantMain}</b> dégâts${who} par carte enchantée dans ta main.`);
+        else if (e.parEnchant && !e.amount && dmg === null) parts.push(`Inflige <b>${e.parEnchant}</b> dégâts par enchantement présent sur cette carte${who}.`);
         else if (e.parProtection && dmg === null) parts.push(`Inflige ${e.amount ? `${e.amount} + ` : ''}ta Protection en dégâts${who}${times}.`);
         else parts.push(`Inflige ${hl(v, base ?? e.amount)} dégâts${who}${times}.`);
         if (e.parEnchant && dmg !== null) parts.push(`<i>(${e.parEnchant} par enchantement sur cette carte)</i>`);
+        if (e.parEnchantMain && (e.amount || dmg !== null)) parts.push(`+${e.parEnchantMain} par carte enchantée dans ta main.`);
         if (e.parProtection && dmg !== null) parts.push(`<i>(${e.amount ? `${e.amount} + ` : ''}ta Protection)</i>`);
         if (e.noAura) parts.push('<i>Sans bonus d’Aura.</i>');
         if (e.cumul) parts.push(`+${e.cumul} dégâts à chaque utilisation.`);
@@ -282,6 +285,8 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
       case 'choix-dessus': parts.push('Ce tour, choisis une carte de ta pioche à mettre au-dessus.'); break;
       case 'degats-differes': parts.push(`Inflige ${e.amount} dégâts au début de ton prochain tour.`); break;
       case 'double-tisse': parts.push('Double les valeurs de la prochaine carte <b>tissée</b> que tu joues.'); break;
+      case 'protection-enchant-main': parts.push(`Gagne <b>${e.amount}</b> Protection, +${e.per} par carte enchantée dans ta main.`); break;
+      case 'pioche-enchant-main': parts.push(`Pioche 1 carte par carte enchantée dans ta main (${e.max} max).`); break;
       case 'double-enchant': parts.push('Double les valeurs de la prochaine carte <b>enchantée</b> que tu joues.'); break;
       case 'epuise-main': parts.push(`Épuise ta main et inflige ${e.perCard} dégâts par carte détruite.`); break;
       case 'epuise-choix': parts.push(`Épuise ${e.count > 1 ? `${e.count} cartes` : '1 carte'} de ta main.${e.draw ? ` Pioche ${e.draw} cartes.` : ''}`); break;

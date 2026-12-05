@@ -75,3 +75,17 @@ describe('Caninos Lanterne : Maudit et Âmes', () => {
     expect(e.hp).toBeLessThan(hp); // la pioche de la carte a déclenché Maudit
   });
 });
+
+describe('Vipélierre Tisserand : cartes enchantées en main', () => {
+  it('Voile Étoilé donne plus de Protection par carte enchantée en main', async () => {
+    const { Combat } = await import('../src/core/combat');
+    const deck = ['vip-voile-etoile', 'ench:force:vip-dard-de-soie', 'ench:garde:vip-dard-de-soie', 'abri', 'abri'].map((defId, i) => ({ uid: i + 1, defId, upgraded: false }));
+    const c = new Combat({ character: 'vipelierre', deck, enemies: ['onix'], seed: 'TIS', relics: [], skin: 'tisserand' } as never);
+    c.player.energy = 9;
+    expect(c.enchantedInHand()).toBe(2);
+    const k = c.hand.find((x) => x.defId === 'vip-voile-etoile')!;
+    const b = c.player.block;
+    c.play(k.uid, undefined);
+    expect(c.player.block - b).toBe(8);
+  });
+});
