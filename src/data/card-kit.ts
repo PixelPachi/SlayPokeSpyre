@@ -7,7 +7,7 @@ export const multi = (amount: number, hits: number, hitsMax?: number): Effect =>
 export const st = (status: StatusId, stacks: number, on: 'cible' | 'soi' | 'tous' = 'cible'): Effect => ({ kind: 'statut', status, stacks, on });
 export const prot = (amount: number): Effect => ({ kind: 'protection', amount });
 export const draw = (amount: number): Effect => ({ kind: 'pioche', amount });
-/** Murs : Protection ou Mur Lumière, dégâts subis divisés par deux pendant 5 tours. */
+/** Murs : Protection ou Mur Lumière, chaque coup subi fait 5 dégâts de moins pendant 5 tours. */
 export const wall = (mur: 'mur-protection' | 'mur-lumiere'): Effect => ({ kind: 'mur', mur });
 export const pa = (amount: number): Effect => ({ kind: 'pa', amount });
 export const hpLoss = (amount: number): Effect => ({ kind: 'perte-pv', amount });

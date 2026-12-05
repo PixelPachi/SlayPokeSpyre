@@ -1,11 +1,13 @@
-// Murs (Protection, Mur Lumière) : dégâts subis divisés par deux (ne se cumulent pas), X tours.
+// Murs (Protection, Mur Lumière) : chaque coup subi fait 5 dégâts de moins (ne se cumulent pas), X tours.
 import type { Combat } from '../engine';
 import type { Fighter } from '../types';
 
 export const WALLS = ['mur-protection', 'mur-lumiere'] as const;
 
 export const hasWall = (f: Fighter) => (f.statuses['mur-protection'] ?? 0) > 0 || (f.statuses['mur-lumiere'] ?? 0) > 0;
-export const wallMult = (defender: Fighter) => (hasWall(defender) ? 0.5 : 1);
+/** Réduction de chaque coup subi sous un mur. */
+export const WALL_REDUCTION = 5;
+export const wallCut = (defender: Fighter) => (hasWall(defender) ? WALL_REDUCTION : 0);
 
 /** Après chaque tour ennemi, les murs perdent un tour (sauf Zone Magique). */
 export function tickWalls(c: Combat): void {

@@ -40,6 +40,7 @@ export const DEFENSE_EFFECTS: EffectHandlers = {
   mur: (c, eff, _d, _target, p) => {
     const turns = c.has('lumargile') ? 7 : 5;
     c.achPeak(eff.mur, turns);
+    c.achAdd('murs-poses'); // M. Mime : se débloque après 5 murs posés
     if (c.shinySkin && p.character === 'mime') c.gainSpark(2); // Rideau Scintillant
     if ((p.statuses[eff.mur] ?? 0) < turns) { p.statuses[eff.mur] = turns; c.events.push({ type: 'status', target: 'player', status: eff.mur, stacks: turns }); }
     if (c.has('poudre-claire')) c.relicFired('poudre-claire', () => c.gainBlock(p, 'player', 4));

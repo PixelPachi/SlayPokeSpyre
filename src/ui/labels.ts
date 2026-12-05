@@ -36,8 +36,8 @@ export const STATUS_INFO: Record<StatusId, { label: string; color: string; text:
   rage: { label: 'Rage', color: '#e5484d', text: (n) => `${n} Rage. Kangourex en gagne 1 chaque fois qu’il perd des PV ; les cartes de Rage s’en servent.` },
   ligote: { label: 'Ligoté', color: '#c49a6c', text: (n) => `Perd ${6 * n} PV au début du tour (6 par cumul). Chaque cumul disparaît au bout de 3 tours.` },
   epine: { label: 'Épine', color: '#7fbf5a', text: (n) => `Chaque coup reçu d’un ennemi lui inflige ${n} dégât${n > 1 ? 's' : ''}. Dure tout le combat.` },
-  'mur-protection': { label: 'Mur Protection', color: '#ffb36b', text: (n) => `Mur Protection : les dégâts que tu subis sont divisés par deux. Encore ${n} tour${n > 1 ? 's' : ''}.` },
-  'mur-lumiere': { label: 'Mur Lumière', color: '#ffe98a', text: (n) => `Mur Lumière : les dégâts que tu subis sont divisés par deux. Encore ${n} tour${n > 1 ? 's' : ''}.` },
+  'mur-protection': { label: 'Mur Protection', color: '#ffb36b', text: (n) => `Mur Protection : chaque coup que tu subis fait 5 dégâts de moins. Encore ${n} tour${n > 1 ? 's' : ''}.` },
+  'mur-lumiere': { label: 'Mur Lumière', color: '#ffe98a', text: (n) => `Mur Lumière : chaque coup que tu subis fait 5 dégâts de moins. Encore ${n} tour${n > 1 ? 's' : ''}.` },
   affutage: { label: 'Charge', color: '#9d7bff', text: (n) => `Ta prochaine attaque inflige <b>${n}</b> dégâts de plus à chaque coup.` },
   etincelle: { label: 'Étincelles', color: '#ffe066', text: (n) => `${n}/5 — à 5 Étincelles, ta prochaine carte devient <b>chromatique</b> : ses dégâts, sa Protection, sa pioche, ses soins et ses statuts sont doublés.` },
   tourmente: { label: 'Tourmente', color: '#b0344e', text: (n) => `Inflige 25 % de dégâts en moins pendant ${n} tour${n > 1 ? 's' : ''}.` },
@@ -205,7 +205,7 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
       case 'pouvoir': parts.push(POWER_INFO[e.power].text(e.amount)); break;
       case 'declenche-poison': parts.push('Le <b>Poison</b> de chaque ennemi agit tout de suite (sans diminuer).'); break;
       case 'purge': parts.push('Retire tous tes statuts négatifs.'); break;
-      case 'mur': parts.push(`Pose un ${e.mur === 'mur-lumiere' ? 'Mur Lumière' : 'Mur Protection'} pendant 5 tours : les dégâts subis sont divisés par deux.`); break;
+      case 'mur': parts.push(`Pose un ${e.mur === 'mur-lumiere' ? 'Mur Lumière' : 'Mur Protection'} pendant 5 tours : chaque coup subi fait 5 dégâts de moins.`); break;
       case 'brise': {
         const sub = (l: Effect[]) => cardText({ ...d, effects: l, keywords: undefined, requires: undefined }, null, null).replace(/<\/?p[^>]*>/g, ' ').trim();
         parts.push(`<b>Brisé</b> : brise ton mur le plus usé. Mur Protection → ${sub(e.protection)} Mur Lumière → ${sub(e.lumiere)}`);

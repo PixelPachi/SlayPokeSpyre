@@ -40,7 +40,7 @@ const UNLOCK_TEXT: Record<CharacterId, string> = {
   mew: '???',
   quelorior: '???',
   duo: 'Gagner la Tour du Temps (apaiser Dialga Primal) avec Riolu, Vipélierre et Caninos',
-  mime: 'Poser un Mur Protection de 7 tours ou un Mur Lumière de 7 tours',
+  mime: 'Poser 5 fois un Mur Protection ou un Mur Lumière',
   munja: 'Remporter un combat avec 1 PV',
   zorua: 'Battre un Zorua sauvage',
 };

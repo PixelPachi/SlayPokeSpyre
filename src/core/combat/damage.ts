@@ -1,3 +1,4 @@
+import { wallCut } from './statuses/walls';
 import { CURSES } from '../../data/cards';
 // Dégâts : calcul pur d'un coup, bonus des objets, prévisualisations affichées sur les cartes et les intentions.
 import { SAME_TYPE_BONUS, effectivenessOf, hasImmunity, typeMultiplier, type PokeType } from '../types';
@@ -15,9 +16,10 @@ export function computeDamage(base: number, attacker: Fighter, defender: Fighter
   if (attacker.types.includes(type)) dmg *= SAME_TYPE_BONUS;
   const mult = typeMultiplier(type, defender.types);
   dmg *= mult;
-  dmg = applyDamageModifiers(dmg, attacker, defender); // Paralysie, Brûlure, Peur, murs (statuses/modifiers.ts)
+  dmg = applyDamageModifiers(dmg, attacker, defender); // Paralysie, Brûlure, Peur (statuses/modifiers.ts)
+  const floor = base > 0 ? Math.max(1, Math.floor(dmg + 1e-9)) : Math.floor(dmg + 1e-9); // au moins 1 dégât
   return {
-    amount: base > 0 ? Math.max(1, Math.floor(dmg + 1e-9)) : Math.floor(dmg + 1e-9), // au moins 1 dégât
+    amount: Math.max(0, floor - wallCut(defender)), // murs : 5 dégâts de moins par coup
     effectiveness: effectivenessOf(mult, hasImmunity(type, defender.types)),
   };
 }

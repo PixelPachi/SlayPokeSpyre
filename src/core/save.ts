@@ -25,6 +25,8 @@ export interface SaveData {
   achievements?: Record<string, number>;
   /** Déblocage de M. Mime : murs de 7 tours déjà posés. */
   walls7?: { protection?: boolean; lumiere?: boolean };
+  /** M. Mime : murs posés (Mur Protection ou Mur Lumière), toutes runs confondues. */
+  wallsPosed?: number;
 }
 
 export interface RunRecord {
@@ -190,8 +192,8 @@ export function playableCharacters(s: SaveData): CharacterId[] {
   }
   // Munja : débloqué par une victoire à 1 PV (le succès « Sur le fil » obtenu avant compte aussi)
   const munja = s.achievements?.kamikaze && !(s.characters ?? []).includes('munja') ? ['munja' as CharacterId] : [];
-  // M. Mime : un seul des deux murs de 7 tours suffit (une moitié déjà faite compte)
-  const mime = (s.walls7?.protection || s.walls7?.lumiere) && !(s.characters ?? []).includes('mime') ? ['mime' as CharacterId] : [];
+  // M. Mime : 5 murs posés (un ancien mur de 7 tours réussi compte aussi)
+  const mime = ((s.wallsPosed ?? 0) >= 5 || s.walls7?.protection || s.walls7?.lumiere) && !(s.characters ?? []).includes('mime') ? ['mime' as CharacterId] : [];
   return ['riolu', ...(s.characters ?? []).filter((c) => c !== 'riolu'), ...munja, ...mime];
 }
 

@@ -117,13 +117,14 @@ it('Draco-Charge : +5 par coup sur la prochaine attaque seulement', () => {
   expect(boosted - normal).toBe(10);
 });
 
-it('les murs divisent les dégâts subis par deux, sans se cumuler, et s’usent après chaque tour ennemi', async () => {
+it('les murs retirent 5 dégâts à chaque coup subi, sans se cumuler, et s’usent après chaque tour ennemi', async () => {
   const { computeDamage } = await import('../src/core/combat');
   const att = { statuses: {}, types: ['normal'] } as never;
   const def = (s: Record<string, number>) => ({ statuses: s, types: ['combat'] }) as never;
   const base = computeDamage(20, att, def({}), 'eau').amount;
-  expect(computeDamage(20, att, def({ 'mur-protection': 3 }), 'eau').amount).toBe(Math.floor(base / 2));
-  expect(computeDamage(20, att, def({ 'mur-protection': 3, 'mur-lumiere': 2 }), 'eau').amount).toBe(Math.floor(base / 2));
+  expect(computeDamage(20, att, def({ 'mur-protection': 3 }), 'eau').amount).toBe(base - 5);
+  expect(computeDamage(20, att, def({ 'mur-protection': 3, 'mur-lumiere': 2 }), 'eau').amount).toBe(base - 5);
+  expect(computeDamage(3, att, def({ 'mur-lumiere': 1 }), 'eau').amount).toBe(0);
   const d = ['protection', 'abri', 'abri', 'abri', 'abri', 'abri', 'abri', 'abri'].map((defId, i) => ({ uid: i + 1, defId, upgraded: false }));
   const c = new Combat({ character: 'riolu', deck: d, enemies: ['rattata'], seed: 'MUR', relics: [], hp: 200, maxHp: 200 } as never);
   const k = [...c.hand, ...c.drawPile].find((x) => x.defId === 'protection')!; if (!c.hand.includes(k)) c.hand.push(k);
