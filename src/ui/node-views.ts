@@ -494,7 +494,7 @@ export function shopScene(o: { keeper: string; keeperCls?: string; bubble: strin
 export function renderEvent(root: HTMLElement, run: Run, done: Done, forcedId?: string, onFight?: (f: EventFight) => void): void {
   // Environ 4 événements sur 10 sont des arcanes majeurs, les autres des rencontres Pokémon ; jamais deux fois le même dans une run
   const fresh = (list: GameEvent[]) => list.filter((e) => !run.seenEvents.includes(e.id));
-  const tarot = fresh(TAROT_EVENTS), classic = fresh(EVENTS).filter((e) => !e.zone || e.zone === run.zone.id); // les événements de zone restent dans leur zone
+  const tarot = fresh(TAROT_EVENTS), classic = fresh(EVENTS).filter((e) => (!e.zone || e.zone === run.zone.id) && (!e.chance || run.rng.next() < e.chance)); // les événements de zone restent dans leur zone
   // Ruines Alpha : les événements des Zarbi sortent bien plus souvent (1 chance sur 2 tant qu'il en reste)
   const unown = run.zone.id === 'ruines-alpha' ? classic.filter((e) => e.id === 'zarbi-mots' || e.id === 'miroir-zarbi') : [];
   const pool = unown.length && run.rng.next() < 0.5 ? unown : tarot.length && (run.rng.next() < 0.4 || !classic.length) ? tarot : classic.length ? classic : EVENTS.filter((e) => !e.zone);

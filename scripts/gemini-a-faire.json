@@ -5,12 +5,6 @@
  "attaques_ennemies": [],
  "optionnel": [],
  "a_refaire": {
-  "_note": "Discussion Gemini de Munja, sans photo de référence. 640×478 → src/assets/cartes/illustrations/zorua/possessif.webp",
-  "evenement_farfuret": {
-   "_note": "720×964 → src/assets/evenements/farfuret-voleur.webp ; scène d'événement (même style que les autres), discussion Munja",
-   "slugs": [
-    "farfuret-voleur"
-   ]
-  }
+  "_note": "Discussion Gemini de Munja, sans photo de référence. 640×478 → src/assets/cartes/illustrations/zorua/possessif.webp"
  }
 }

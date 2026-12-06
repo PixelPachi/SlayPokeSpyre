@@ -46,6 +46,8 @@ export interface GameEvent {
   reversed?: { text: string; choices: EventChoice[] };
   text: string;
   choices: EventChoice[];
+  /** Événement rare : chance de faire partie du tirage à chaque case « ? » (ex. 0.15). */
+  chance?: number;
 }
 
 export const EVENTS: GameEvent[] = [

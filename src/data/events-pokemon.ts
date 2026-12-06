@@ -75,7 +75,7 @@ export const POKEMON_EVENTS: GameEvent[] = [
     ],
   },
   {
-    id: 'farfuret-voleur', title: 'Le Farfuret receleur', image: poke(215),
+    id: 'farfuret-voleur', title: 'Le Farfuret receleur', image: poke(215), chance: 0.15, // très rare
     text: 'Un Farfuret surgit d’un buisson, une carte étincelante entre les griffes. « Trouvée… euh, ramassée ! C’est une carte signature, une vraie. Je te la laisse pour 200 ₽, pas un de moins. »',
     choices: [
       {
