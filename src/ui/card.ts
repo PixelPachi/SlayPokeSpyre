@@ -29,6 +29,7 @@ function frameKey(d: CardDef): string {
   // Cadres propres aux cartes d'un skin
   if (d.skin === 'onirique') return 'mew-onirique';
   if (d.skin === 'lanterne') return 'can-lanterne';
+  if (d.skin === 'hisui') return 'can-hisui';
   if (d.skin === 'oceanique') return 'kan-oceanique';
   if (d.skin === 'feerique') return 'rio-feerique';
   if (d.skin === 'alchimiste' || d.id === 'vip-catalyse') return 'vip-alchimiste';
