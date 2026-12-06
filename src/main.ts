@@ -15,6 +15,7 @@ import { renderMap } from './ui/map-view';
 import { renderActIntro, renderSummit, renderCentre, renderEvent, renderReward, renderRunEnd, renderShop, renderTreasure } from './ui/node-views';
 import { renderSelect } from './ui/select-view';
 import { asset, fitStage, installTooltips, showAchievement, toast } from './ui/util';
+import { installMobile } from './ui/mobile';
 import { checkAchievements, setSkinCounter, type AchievementDef } from './core/achievements';
 import { CHARACTERS } from './data/characters';
 import { addHistory, beatenBosses, equippedSkin, skinUnlocked, recordRunStats, characterRelics, characterUnlocks, clearRun, exportAll, grantExp, importAll, loadRunData, loadSave, recordEncounter, saveHooks, saveRun, unlockCharacters, writeSave } from './core/save';
@@ -54,6 +55,7 @@ runHooks.relicPicked = (run, id) => {
 };
 fitStage(stage);
 installTooltips(stage);
+installMobile(stage);
 installAudioUnlock();
 
 // Bouton son (barre du haut, écran titre) : musique + effets → effets seuls → muet

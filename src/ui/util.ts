@@ -37,10 +37,12 @@ export function installTooltips(stage: HTMLElement): void {
 /** Garde la scène 1280×720 à la taille de la fenêtre, sans déformer. */
 export function fitStage(stage: HTMLElement): void {
   const fit = () => {
-    const s = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
+    const w = window.visualViewport?.width ?? window.innerWidth, h = window.visualViewport?.height ?? window.innerHeight;
+    const s = Math.min(w / 1280, h / 720);
     stage.style.transform = `translate(-50%, -50%) scale(${s})`;
   };
   window.addEventListener('resize', fit);
+  window.visualViewport?.addEventListener('resize', fit);
   fit();
 }
 
