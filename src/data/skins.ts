@@ -113,10 +113,11 @@ export const SKINS: Record<CharacterId, SkinDef[]> = {
     ],
   }, {
     id: 'hisui', name: 'Caninos d’Hisui', stat: 'bosses', goal: 1, bosses: [], kills: { type: 'roche', goal: 15 }, dex: [58, 59],
-    goalText: 'Mettre K.O. 15 Pokémon de type Roche en jouant Caninos. Il devient Feu/Roche, Tête de Roc remplace Intimidation (aucun contrecoup de ses attaques), la Pierre Dure remplace son objet de départ (ses attaques Normal deviennent Roche) et il peut apprendre toutes les cartes Roche du jeu.',
-    talent: { name: 'Tête de Roc', text: 'Il ne perd aucun PV à cause de ses propres attaques (Bélier, Fracass’Tête…). Remplace Intimidation.' },
+    goalText: 'Mettre K.O. 15 Pokémon de type Roche en jouant Caninos. Il devient Feu/Roche, Tête de Roc remplace Intimidation (aucun contrecoup de ses attaques), la Pierre Dure remplace son objet de départ (ses attaques Normal deviennent Roche) et il peut apprendre toutes les cartes Roche du jeu. Ses cartes jouent sur le contrecoup : chaque contrecoup évité nourrit ses talents et ses attaques.',
+    talent: { name: 'Tête de Roc', text: 'Il ne perd aucun PV à cause de ses propres attaques (Bélier, Fracass’Tête…) : chaque contrecoup évité compte pour ses cartes de skin. Remplace Intimidation.' },
     perks: ['Peut obtenir toutes les cartes Roche du jeu.', 'Évolue en Arcanin d’Hisui (Feu/Roche).'],
     types: ['feu', 'roche'], relic: 'pierre-dure', typeCards: ['roche'],
+    deck: ['can-charge-rocheuse', 'can-charge-rocheuse', 'can-charge-rocheuse', 'can-charge-rocheuse', 'can-garde-de-granite', 'can-garde-de-granite', 'can-garde-de-granite', 'can-garde-de-granite', 'can-coup-de-boule-ancestral'],
     evolutions: [{ act: 2, dex: 59, name: 'Arcanin d’Hisui', types: ['feu', 'roche'], hp: 12 }],
   }],
   mew: [shinyPassive('Mirage : garde l’accès aux cartes de tous les personnages ; les cartes créées pendant le combat ont 1 chance sur 4 d’arriver déjà chromatiques.'), primordial('Mew', [151]), {

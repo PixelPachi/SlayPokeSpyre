@@ -119,3 +119,18 @@ describe('Événement Farfuret receleur', () => {
     r.money = 100; expect(ev.choices[0].available!(r)).toBe(false);
   });
 });
+
+describe('Caninos d’Hisui : contrecoup évité', () => {
+  it('Tête de Roc annule le contrecoup, le compte et nourrit Ardeur Rocheuse et Tête Dure', async () => {
+    const { Combat } = await import('../src/core/combat');
+    const deck = ['can-charge-rocheuse', 'can-ardeur-rocheuse', 'abri', 'abri', 'abri'].map((defId, i) => ({ uid: i + 1, defId, upgraded: false }));
+    const c = new Combat({ character: 'caninos', deck, enemies: ['onix'], seed: 'HIS', relics: [], skin: 'hisui' } as never);
+    c.player.energy = 9; c.player.powers['tete-dure'] = 3;
+    const hp = c.player.hp; const e = c.enemies[0]; e.hp = e.maxHp = 999;
+    const k = c.hand.find((x) => x.defId === 'can-charge-rocheuse')!;
+    c.play(k.uid, e.uid);
+    expect(c.player.hp).toBe(hp);
+    expect(c.recoilAvoided).toBe(1);
+    expect(c.player.block).toBe(3);
+  });
+});

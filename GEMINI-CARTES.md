@@ -26,7 +26,7 @@ Puis préciser la couleur :
 
 Quand les cadres seront faits, envoie-les-moi : j'ajusterai la position du nom, du coût et de la description pour qu'ils tombent pile dans les zones du cadre.
 
-## 2. Les illustrations des capacités (771 images)
+## 2. Les illustrations des capacités (780 images)
 
 Dossier : `src/assets/cartes/illustrations/`, format paysage **800 × 600** (4:3). Où déposer l'image : `neutres/<slug>.webp` pour une version sans Pokémon utilisée par des cartes du joueur (elle sert à tous les Pokémon qui apprennent la capacité, par exemple Façade), `ennemis/<slug>.webp` pour une version sans Pokémon réservée aux ennemis, `<perso>/<slug>.webp` pour une version dessinée avec le Pokémon du personnage, et `<perso>/<skin>/<slug>.webp` pour une carte propre à un skin (id du skin dans `src/data/skins.ts`).
 
@@ -36,7 +36,7 @@ Prompt commun :
 
 Puis, selon la colonne « Pokémon dans l'image » :
 
-- **Capacité exclusive (549 images)** — un seul personnage l'apprend, il apparaît dans l'image : *« Le Pokémon <nom> lance la capacité <capacité> : <ambiance visuelle>. Le Pokémon est fidèle à son apparence officielle, en pleine action, l'effet de la capacité occupe une grande partie de l'image. »*
+- **Capacité exclusive (558 images)** — un seul personnage l'apprend, il apparaît dans l'image : *« Le Pokémon <nom> lance la capacité <capacité> : <ambiance visuelle>. Le Pokémon est fidèle à son apparence officielle, en pleine action, l'effet de la capacité occupe une grande partie de l'image. »*
 - **Capacité partagée (222 images)** — plusieurs Pokémon l'apprennent, l'image sert pour tous : *« Capacité <capacité> : <ambiance visuelle>. Aucun Pokémon ni personnage : on montre la capacité elle-même (énergie, élément, impact, geste). »*
 
 Mew utilise les cartes de tous les personnages : une capacité que seuls Riolu et Mew apprennent (comme Aurasphère) montre Riolu, et Mew n'apparaît que sur ses propres capacités (Morphing, Métronome…).
@@ -72,6 +72,7 @@ Mew utilise les cartes de tous les personnages : une capacité que seuls Riolu e
 | `aqua-garde.png` | Aqua-Garde | Eau · Technique | Kangourex | **Kangourex** (avec son Bébé dans la poche) lance la capacité | jets et vagues d’eau bleue, éclaboussures | ☐ |
 | `aqua-jet.png` | Aqua-Jet | Eau · Attaque | Neutre | Aucun (capacité seule) | jets et vagues d’eau bleue, éclaboussures | ☐ |
 | `aqua-queue.png` | Aqua-Queue | Eau · Attaque | Kangourex | **Kangourex** (avec son Bébé dans la poche) lance la capacité | jets et vagues d’eau bleue, éclaboussures | ☐ |
+| `ardeur-rocheuse.png` | Ardeur Rocheuse | Roche · Attaque | Caninos | **Caninos** lance la capacité | blocs de pierre, éclats de roche, poussière | ☐ |
 | `armure.png` | Armure | Normal · Technique | Posipi & Négapi | **Posipi & Négapi** lance la capacité | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
 | `armure-magma.png` | Armure Magma | Feu · Technique | Riolu | **Riolu** lance la capacité | flammes orange et rouges, braises, chaleur | ☐ |
 | `aromabrume.png` | Aromabrume | Fée · Technique | Neutre | Aucun (capacité seule) | lumière rose et blanche, étoiles, paillettes | ☐ |
@@ -163,6 +164,7 @@ Mew utilise les cartes de tous les personnages : une capacité que seuls Riolu e
 | `charge.png` | Charge | Normal · Attaque | Vipélierre, Munja | Aucun (capacité seule) | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
 | `charge-foudre.png` | Charge Foudre | Électrik · Attaque | Posipi & Négapi | **Posipi & Négapi** lance la capacité | éclairs jaunes, étincelles, arcs électriques | ☐ |
 | `charge-os.png` | Charge Os | Sol · Attaque | Riolu | **Riolu** lance la capacité | terre, sable, roches qui jaillissent du sol | ☐ |
+| `charge-rocheuse.png` | Charge Rocheuse | Roche · Attaque | Caninos | **Caninos** lance la capacité | blocs de pierre, éclats de roche, poussière | ☐ |
 | `chargeur.png` | Chargeur | Électrik · Technique | Posipi & Négapi | **Posipi & Négapi** lance la capacité | éclairs jaunes, étincelles, arcs électriques | ☐ |
 | `charme.png` | Charme | Fée · Technique | Neutre | Aucun (capacité seule) | lumière rose et blanche, étoiles, paillettes | ☐ |
 | `charme-calin.png` | Charme Câlin | Fée · Technique | Posipi & Négapi | **Posipi & Négapi** lance la capacité | lumière rose et blanche, étoiles, paillettes | ☐ |
@@ -210,6 +212,7 @@ Mew utilise les cartes de tous les personnages : une capacité que seuls Riolu e
 | `coup-d-boule.png` | Coup d'Boule | Normal · Attaque | Kangourex | **Kangourex** (avec son Bébé dans la poche) lance la capacité | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
 | `coup-d-epaule.png` | Coup d’Épaule | Combat · Attaque | M. Mime | **M. Mime** lance la capacité | poings et coups, aura bleue, impact martial | ☐ |
 | `coup-d-main.png` | Coup d'Main | Normal · Technique | Riolu, Vipélierre, Kangourex, Caninos, Mew, Posipi & Négapi | Aucun (capacité seule) | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
+| `coup-de-boule-ancestral.png` | Coup de Boule Ancestral | Roche · Attaque | Caninos | **Caninos** lance la capacité | blocs de pierre, éclats de roche, poussière | ☐ |
 | `coup-de-coude.png` | Coup de Coude | Combat · Attaque | M. Mime | **M. Mime** lance la capacité | poings et coups, aura bleue, impact martial | ☐ |
 | `coup-de-foudre.png` | Coup de Foudre | Fée · Attaque | Riolu | **Riolu** lance la capacité | lumière rose et blanche, étoiles, paillettes | ☐ |
 | `coup-double.png` | Coup Double | Normal · Attaque | Kangourex, Posipi & Négapi | Aucun (capacité seule) | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
@@ -303,6 +306,7 @@ Mew utilise les cartes de tous les personnages : une capacité que seuls Riolu e
 | `eclair-pole-x.png` | Éclair Pôle X | Électrik · Attaque | Posipi & Négapi | **Posipi & Négapi** lance la capacité | éclairs jaunes, étincelles, arcs électriques | ☐ |
 | `eclat-absolu.png` | Éclat Absolu | Fée · Talent | Neutre | Aucun (capacité seule) | lumière rose et blanche, étoiles, paillettes | ☐ |
 | `eclat-chromatique.png` | Éclat Chromatique | Normal · Attaque | Neutre | Aucun (capacité seule) | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
+| `eclat-de-granite.png` | Éclat de Granite | Roche · Attaque | Caninos | **Caninos** lance la capacité | blocs de pierre, éclats de roche, poussière | ☐ |
 | `eclat-de-miroir.png` | Éclat de Miroir | Psy · Attaque | M. Mime | **M. Mime** lance la capacité | ondes psychiques roses et violettes, distorsion | ☐ |
 | `eclat-dore.png` | Éclat Doré | Normal · Attaque | Neutre | Aucun (capacité seule) | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
 | `eclat-eternel.png` | Éclat Éternel | Fée · Talent | Neutre | Aucun (capacité seule) | lumière rose et blanche, étoiles, paillettes | ☐ |
@@ -387,9 +391,11 @@ Mew utilise les cartes de tous les personnages : une capacité que seuls Riolu e
 | `frotte-frimousse.png` | Frotte-Frimousse | Électrik · Talent | Posipi & Négapi | **Posipi & Négapi** lance la capacité | éclairs jaunes, étincelles, arcs électriques | ☐ |
 | `frustration.png` | Frustration | Normal · Attaque | Vipélierre, Caninos | Aucun (capacité seule) | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
 | `funerailles.png` | Funérailles | Spectre · Technique | Munja | **Munja** lance la capacité | ombres violettes, flammes fantomatiques | ☐ |
+| `fureur-ancestrale.png` | Fureur Ancestrale | Feu · Talent | Caninos | **Caninos** lance la capacité | flammes orange et rouges, braises, chaleur | ☐ |
 | `furie.png` | Furie | Normal · Attaque | Kangourex | **Kangourex** (avec son Bébé dans la poche) lance la capacité | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
 | `garde-aura.png` | Garde Aura | Combat · Technique | Riolu | **Riolu** lance la capacité | poings et coups, aura bleue, impact martial | ☐ |
 | `garde-caline.png` | Garde Câline | Fée · Technique | Riolu | **Riolu** lance la capacité | lumière rose et blanche, étoiles, paillettes | ☐ |
+| `garde-de-granite.png` | Garde de Granite | Roche · Technique | Caninos | **Caninos** lance la capacité | blocs de pierre, éclats de roche, poussière | ☐ |
 | `garde-feerique.png` | Garde Féerique | Fée · Technique | Posipi & Négapi | **Posipi & Négapi** lance la capacité | lumière rose et blanche, étoiles, paillettes | ☐ |
 | `garde-florale.png` | Garde Florale | Fée · Technique | Vipélierre | **Vipélierre** lance la capacité | lumière rose et blanche, étoiles, paillettes | ☐ |
 | `garde-illusoire.png` | Garde Illusoire | Ténèbres · Technique | Zorua | **Zorua** lance la capacité | ténèbres, griffes d’ombre, lueurs rouges | ☐ |
@@ -459,6 +465,7 @@ Mew utilise les cartes de tous les personnages : une capacité que seuls Riolu e
 | `lame-maudite.png` | Lame Maudite | Spectre · Attaque | Munja | **Munja** lance la capacité | ombres violettes, flammes fantomatiques | ☐ |
 | `lame-nocturne.png` | Lame Nocturne | Ténèbres · Attaque | Zorua | **Zorua** lance la capacité | ténèbres, griffes d’ombre, lueurs rouges | ☐ |
 | `lance-flammes.png` | Lance-Flammes | Feu · Attaque | Kangourex, Caninos, Mew | Aucun (capacité seule) | flammes orange et rouges, braises, chaleur | ☐ |
+| `lance-roc-ardent.png` | Lance-Roc Ardent | Feu · Attaque | Caninos | **Caninos** lance la capacité | flammes orange et rouges, braises, chaleur | ☐ |
 | `lance-soleil.png` | Lance-Soleil | Plante · Attaque | Vipélierre, Kangourex, Caninos, Mew | Aucun (capacité seule) | lianes, feuilles, graines et lumière verte | ☐ |
 | `lanterne-des-defunts.png` | Lanterne des Défunts | Feu · Talent | Caninos | **Caninos** lance la capacité | flammes orange et rouges, braises, chaleur | ☐ |
 | `lanterne-gardienne.png` | Lanterne Gardienne | Feu · Technique | Caninos | **Caninos** lance la capacité | flammes orange et rouges, braises, chaleur | ☐ |
@@ -506,6 +513,7 @@ Mew utilise les cartes de tous les personnages : une capacité que seuls Riolu e
 | `melange-protecteur.png` | Mélange Protecteur | Poison · Technique | Vipélierre | **Vipélierre** lance la capacité | liquide et fumée violets, bulles toxiques | ☐ |
 | `metalaser.png` | Métalaser | Acier · Attaque | Riolu | **Riolu** lance la capacité | métal brillant, reflets argentés, étincelles | ☐ |
 | `metamorphe.png` | Métamorphe | Normal · Technique | Zorua | **Zorua** lance la capacité | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
+| `meteore-roc.png` | Météore Roc | Roche · Attaque | Caninos | **Caninos** lance la capacité | blocs de pierre, éclats de roche, poussière | ☐ |
 | `meteores.png` | Météores | Normal · Attaque | Riolu, Vipélierre, Caninos, Mew | Aucun (capacité seule) | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
 | `metier-a-tisser.png` | Métier à Tisser | Psy · Technique | Vipélierre | **Vipélierre** lance la capacité | ondes psychiques roses et violettes, distorsion | ☐ |
 | `metronome.png` | Métronome | Normal · Technique | Riolu, Mew, Neutre | Aucun (capacité seule) | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
@@ -744,6 +752,7 @@ Mew utilise les cartes de tous les personnages : une capacité que seuls Riolu e
 | `tenacite.png` | Ténacité | Normal · Technique | Riolu, Vipélierre, Kangourex, Caninos, Mew, Munja | Aucun (capacité seule) | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
 | `tera-explosion.png` | Téra Explosion | Normal · Attaque | Caninos, Mew | **Caninos** lance la capacité | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
 | `tete-de-fer.png` | Tête de Fer | Acier · Attaque | Neutre | Aucun (capacité seule) | métal brillant, reflets argentés, étincelles | ☐ |
+| `tete-de-pierre.png` | Tête de Pierre | Roche · Talent | Caninos | **Caninos** lance la capacité | blocs de pierre, éclats de roche, poussière | ☐ |
 | `toile-elek.png` | Toile Élek | Électrik · Attaque | Posipi & Négapi | **Posipi & Négapi** lance la capacité | éclairs jaunes, étincelles, arcs électriques | ☐ |
 | `toile-onirique.png` | Toile Onirique | Psy · Technique | Vipélierre | **Vipélierre** lance la capacité | ondes psychiques roses et violettes, distorsion | ☐ |
 | `tomberoche.png` | Tomberoche | Roche · Attaque | Riolu, Kangourex | Aucun (capacité seule) | blocs de pierre, éclats de roche, poussière | ☐ |

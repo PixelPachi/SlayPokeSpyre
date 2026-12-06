@@ -13,6 +13,7 @@ export const ATTACK_EFFECTS: EffectHandlers = {
     if (eff.parSoi) base += (p.statuses[eff.parSoi] ?? 0) * (eff.parSoiX ?? 1);
     if (eff.parEnchant) base += eff.parEnchant * (d.enchants?.length ?? (d.enchant ? 1 : 0)); // Tempête de Soie
     if (eff.parEnchantDistinct) base += eff.parEnchantDistinct * c.distinctEnchantsInHand(); // Constellation Tissée
+    if (eff.parContrecoup) base += eff.parContrecoup * c.recoilAvoided; // Caninos d'Hisui
     if (eff.parEnchantMain) base += eff.parEnchantMain * c.enchantedInHand(); // Tisserand
     if (d.category === 'attaque') base += (p.statuses.affutage ?? 0) + (c.has('gants-blancs') && p.statuses['mur-protection'] ? 2 : 0) + ((d.pokeType === 'dragon' || d.pokeType === 'acier') ? p.powers['cristal-adamant'] ?? 0 : 0); // Charge, Gants Blancs, Cristal Adamant
     let dealt = 0;
@@ -51,7 +52,7 @@ export const ATTACK_EFFECTS: EffectHandlers = {
       }
     }
     if (eff.drain) c.healPlayer(Math.floor(dealt / 2));
-    if (recoil && c.phase === 'joueur' && !c.rockHead) c.loseHp(p, 'player', eff.recul!, 'carte');
+    if (recoil && c.phase === 'joueur') { if (c.rockHead) c.avoidRecoil(); else c.loseHp(p, 'player', eff.recul!, 'carte'); }
   },
   'degats-aura': (c, eff, d, target, p) => {
     const t = c.targetsFor(d, target)[0];

@@ -226,6 +226,7 @@ export const CARDS_FLOW_EFFECTS: EffectHandlers = {
   'choix-dessus': (c) => {
     if (c.drawPile.length) c.pendingTop = true;
   },
+  'protection-contrecoup': (c, eff, _d, _t, p) => { c.gainBlock(p, 'player', eff.amount + eff.per * c.recoilAvoided + (p.statuses.defense ?? 0)); },
   'protection-enchant-main': (c, eff, _d, _t, p) => { c.gainBlock(p, 'player', eff.amount + eff.per * c.enchantedInHand() + (p.statuses.defense ?? 0)); },
   'pioche-enchant-main': (c, eff) => { const n = Math.min(eff.max, c.enchantedInHand()); if (n) c.draw(n); },
   'double-enchant': (c) => {

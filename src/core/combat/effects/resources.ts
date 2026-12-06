@@ -10,7 +10,7 @@ export const RESOURCES_EFFECTS: EffectHandlers = {
   },
   'perte-pv': (c, eff, d, _target, p) => {
     // Tête de Roc (Caninos d'Hisui) : pas de contrecoup de ses attaques (Bélier, Fracass'Tête…)
-    if (c.rockHead && d.category === 'attaque') { c.events.push({ type: 'player-move', name: 'Tête de Roc !' }); return; }
+    if (c.rockHead && d.category === 'attaque') { c.avoidRecoil(); return; }
     c.loseHp(p, 'player', eff.amount, 'carte');
   },
   aura: (c, eff) => {

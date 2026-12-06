@@ -1,7 +1,7 @@
 // Cartes de skin : 4 communes liées à la mécanique du skin + 1 talent légendaire.
 // Proposées uniquement quand on joue avec ce skin (champ `skin`).
 import type { CardDef, CharacterId, Effect } from '../core/model';
-import { bebeAtk, bebeProt, cardMaker, dmg, draw, heal, multi, power, prot, smult, st } from './card-kit';
+import { bebeAtk, bebeProt, cardMaker, dmg, draw, heal, hpLoss, multi, power, prot, smult, st } from './card-kit';
 import type { CardMaker } from './card-kit';
 
 const aura = (amount: number): Effect => ({ kind: 'aura', amount });
@@ -37,7 +37,7 @@ export const SKIN_CARDS: CardDef[] = [
   sig(vip('grand-elixir', 'Grand Élixir', 'poison', 'technique', 'rare', 2, 'tous', [st('vampigraine', 5, 'tous'), prot(8)], { cost: 1 }), 'alchimiste'),
   sig(kan('maree-du-gardien', 'Marée du Gardien', 'eau', 'technique', 'rare', 2, 'soi', [prot(12), bebeProt(8), { kind: 'double-prot-bebe' }], { cost: 1 }), 'oceanique'),
   sig(can('procession-des-ames', 'Procession des Âmes', 'spectre', 'technique', 'rare', 2, 'soi', [{ kind: 'ames-trio', to: 'main' }], { keywords: ['innee'] }), 'lanterne'),
-  sig(can('roc-ancestral', 'Roc Ancestral', 'roche', 'attaque', 'rare', 3, 'ennemi', [dmg(30, { recul: 8 })], { effects: [dmg(40, { recul: 8 })] }), 'hisui'),
+  sig(can('roc-ancestral', 'Roc Ancestral', 'roche', 'attaque', 'rare', 3, 'ennemi', [dmg(30), hpLoss(8)], { effects: [dmg(40), hpLoss(8)] }), 'hisui'),
   sig(mew('songe-infini', 'Songe Infini', 'fee', 'technique', 'rare', 2, 'soi', [reve(3), draw(1)], { cost: 1 }), 'onirique'),
   sig(duo('nectar-venimeux', 'Nectar Venimeux', 'poison', 'technique', 'rare', 2, 'tous', [st('poison', 4, 'tous'), heal(6)], { effects: [st('poison', 6, 'tous'), heal(8)] }), 'nectar'),
   sig(quel('banco', 'Banco !', 'normal', 'attaque', 'rare', 2, 'ennemi', [dmg(10), { kind: 'argent', amount: 15 }], { effects: [dmg(14), { kind: 'argent', amount: 20 }] }), 'flambeur'),
@@ -202,10 +202,21 @@ export const SKIN_CARDS: CardDef[] = [
   ]),
   // ——— Caninos d'Hisui : Roche et contrecoup sans danger (Tête de Roc) ———
   ...skin('caninos', 'can', 'hisui', [
-    can('fracass-roc', 'Fracass’Roc', 'roche', 'attaque', 'commune', 1, 'ennemi', [dmg(9, { recul: 3 })], { effects: [dmg(12, { recul: 3 })] }),
-    can('eboulis', 'Éboulis', 'roche', 'attaque', 'commune', 2, 'ennemi', [multi(3, 3), st('peur', 3)], { effects: [multi(4, 3), st('peur', 3)] }),
-    can('roc-boulet', 'Roc-Boulet', 'roche', 'attaque', 'commune', 2, 'tous', [dmg(9, { recul: 4 })], { effects: [dmg(12, { recul: 4 })] }),
-    can('carapace-roc', 'Carapace de Roc', 'roche', 'technique', 'commune', 1, 'soi', [prot(6), st('defense', 1, 'soi')], { effects: [prot(9), st('defense', 1, 'soi')] }),
+    // Départ : contrecoup sans danger grâce à Tête de Roc
+    can('charge-rocheuse', 'Charge Rocheuse', 'roche', 'attaque', 'depart', 1, 'ennemi', [dmg(6), hpLoss(2)], { effects: [dmg(9), hpLoss(2)] }),
+    can('garde-de-granite', 'Garde de Granite', 'roche', 'technique', 'depart', 1, 'soi', [prot(5)], { effects: [prot(8)] }),
+    can('coup-de-boule-ancestral', 'Coup de Boule Ancestral', 'roche', 'attaque', 'depart', 2, 'ennemi', [dmg(16), hpLoss(5)], { effects: [dmg(21), hpLoss(5)] }),
+    // Contrecoup : chaque PV qu'il aurait perdu nourrit le skin
+    can('fracass-roc', 'Fracass’Roc', 'roche', 'attaque', 'commune', 1, 'ennemi', [dmg(9), hpLoss(3)], { effects: [dmg(12), hpLoss(3)] }),
+    can('eboulis', 'Éboulis', 'roche', 'attaque', 'commune', 2, 'ennemi', [multi(3, 3), st('peur', 2), hpLoss(2)], { effects: [multi(4, 3), st('peur', 2), hpLoss(2)] }),
+    can('roc-boulet', 'Roc-Boulet', 'roche', 'attaque', 'commune', 2, 'tous', [dmg(9), hpLoss(4)], { effects: [dmg(12), hpLoss(4)] }),
+    can('carapace-roc', 'Carapace de Roc', 'roche', 'technique', 'commune', 1, 'soi', [{ kind: 'protection-contrecoup', amount: 5, per: 2 }], { effects: [{ kind: 'protection-contrecoup', amount: 8, per: 2 }] }),
+    can('ardeur-rocheuse', 'Ardeur Rocheuse', 'roche', 'attaque', 'commune', 1, 'ennemi', [dmg(4, { parContrecoup: 2 })], { effects: [dmg(6, { parContrecoup: 3 })] }),
+    can('lance-roc-ardent', 'Lance-Roc Ardent', 'feu', 'attaque', 'peu-commune', 1, 'ennemi', [dmg(6), st('brulure', 2), hpLoss(2)], { effects: [dmg(8), st('brulure', 3), hpLoss(2)] }),
+    can('eclat-de-granite', 'Éclat de Granite', 'roche', 'attaque', 'peu-commune', 0, 'ennemi', [dmg(5), hpLoss(2)], { effects: [dmg(8), hpLoss(2)] }),
+    can('tete-de-pierre', 'Tête de Pierre', 'roche', 'talent', 'peu-commune', 1, 'soi', [power('tete-dure', 3)], { effects: [power('tete-dure', 5)] }),
+    can('meteore-roc', 'Météore Roc', 'roche', 'attaque', 'rare', 3, 'tous', [dmg(14), hpLoss(10)], { effects: [dmg(19), hpLoss(10)] }),
+    can('fureur-ancestrale', 'Fureur Ancestrale', 'feu', 'talent', 'rare', 2, 'soi', [power('fureur-ancestrale', 1)], { cost: 1 }),
     can('avalanche', 'Avalanche', 'roche', 'talent', 'legendaire', 3, 'soi', [power('avalanche', 3)], { cost: 2, keywords: ['innee'] }),
   ]),
   // ——— Posipi & Négapi Nectar et Venin : Posipi (Fée) soutient, Négapi (Poison) empoisonne ———

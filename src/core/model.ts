@@ -54,7 +54,7 @@ export type PowerId =
   | 'zenith' | 'braises' | 'turbo' | 'elan-persistant' | 'brasier-eternel' // Caninos
   | 'plus-synchro' | 'moins-synchro' // Duo
   | 'pioche-visible' | 'creation-reduite' | 'eclat-absolu' | 'coeur-aura' | 'frotte-frimousse' | 'surtension'
-  | 'coeur-magma' | 'charme-celeste' | 'pierre-philosophale' | 'trame-destin' | 'maree-protectrice' | 'bucher-ames' | 'lanterne-defunts' | 'soie-eternelle' | 'avalanche' | 'venin-corrosif' // talents légendaires de skin
+  | 'coeur-magma' | 'charme-celeste' | 'pierre-philosophale' | 'trame-destin' | 'maree-protectrice' | 'bucher-ames' | 'lanterne-defunts' | 'soie-eternelle' | 'avalanche' | 'tete-dure' | 'fureur-ancestrale' | 'venin-corrosif' // talents légendaires de skin
   | 'savoir-crehelf' | 'volonte-crefadet' // Pokémon des lacs
   | 'eclat-eternel' // cartes chromatiques
   | 'voile-aurore' | 'aqua-anneau' | 'piege-de-roc' | 'pics-toxik' | 'lumi-queue' | 'aiguisage' // talents neutres
@@ -112,6 +112,8 @@ export type Effect =
       parEnchant?: number;
       /** Dégâts en plus par carte enchantée dans ta main (Tisserand). */
       parEnchantMain?: number;
+      /** Dégâts en plus par contrecoup évité ce combat (Caninos d'Hisui, Tête de Roc). */
+      parContrecoup?: number;
       /** Dégâts par enchantement différent présent sur les cartes de ta main (Constellation Tissée). */
       parEnchantDistinct?: number;
     }
@@ -189,6 +191,7 @@ export type Effect =
   | { kind: 'choix-dessus' } // choisis une carte de ta pioche à mettre au-dessus
   | { kind: 'degats-differes'; amount: number; name?: string } // Prescience : dégâts au début de ton prochain tour
   | { kind: 'double-tisse' } // Fil Astral : la prochaine carte tissée a ses valeurs doublées
+  | { kind: 'protection-contrecoup'; amount: number; per: number } // Carapace de Roc : Protection + par contrecoup évité ce combat
   | { kind: 'protection-enchant-main'; amount: number; per: number } // Voile Étoilé : Protection + par carte enchantée en main
   | { kind: 'pioche-enchant-main'; max: number } // Tapisserie Céleste : pioche 1 carte par carte enchantée en main
   | { kind: 'double-enchant' } // Toile Onirique : la prochaine carte enchantée a ses valeurs doublées
