@@ -103,3 +103,19 @@ describe('Dégâts en trop', () => {
     expect(b.hp).toBe(hpB);
   });
 });
+
+describe('Événement Farfuret receleur', () => {
+  it('vend une carte signature au hasard pour 200 ₽', async () => {
+    const { Run } = await import('../src/core/run');
+    const { EVENTS } = await import('../src/data/events');
+    const { cardDef } = await import('../src/data/cards');
+    const ev = EVENTS.find((e) => e.id === 'farfuret-voleur')!;
+    const r = new Run('FARF', 'riolu'); r.money = 250; const n = r.deck.length;
+    expect(ev.choices[0].available!(r)).toBe(true);
+    ev.choices[0].apply(r);
+    expect(r.money).toBe(50);
+    expect(r.deck.length).toBe(n + 1);
+    expect(cardDef(r.deck[r.deck.length - 1].defId).rarity).not.toBe('commune');
+    r.money = 100; expect(ev.choices[0].available!(r)).toBe(false);
+  });
+});

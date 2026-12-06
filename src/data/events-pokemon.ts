@@ -3,6 +3,7 @@ import type { Run } from '../core/run';
 import { cardDef } from './cards';
 import { relicDef } from './relics';
 import { BERRY_DEFS } from './berries';
+import { SIGNATURE_CARDS, SKIN_SIGNATURE_CARDS } from './events-celebi';
 import type { GameEvent } from './events';
 
 const poke = (dex: number) => `sprites/pokemon/front/${dex}.png`;
@@ -71,6 +72,24 @@ export const POKEMON_EVENTS: GameEvent[] = [
       { label: 'Acheter un objet mystère', detail: '−90 ₽, gagne un objet tenu au hasard', available: (r) => r.money >= 90, apply: (r) => { r.money -= 90; return `Spinda te tend : ${giveRelic(r)}.`; } },
       { label: 'Acheter un sac de baies', detail: '−40 ₽, gagne une baie', available: (r) => r.money >= 40, apply: (r) => { r.money -= 40; return `Dans le sac : ${giveBerry(r)}.`; } },
       { label: 'Lui vendre une capacité', detail: 'Retire une carte, gagne 50 ₽', available: (r) => r.deck.length > 5, apply: (r) => { r.money += 50; return { pick: 'retirer', text: 'Quelle capacité vends-tu à Spinda ?' }; } },
+    ],
+  },
+  {
+    id: 'farfuret-voleur', title: 'Le Farfuret receleur', image: poke(215),
+    text: 'Un Farfuret surgit d’un buisson, une carte étincelante entre les griffes. « Trouvée… euh, ramassée ! C’est une carte signature, une vraie. Je te la laisse pour 200 ₽, pas un de moins. »',
+    choices: [
+      {
+        label: 'Acheter la carte volée', detail: '−200 ₽, gagne une carte signature au hasard', available: (r) => r.money >= 200,
+        apply: (r) => {
+          const owned = new Set(r.deck.map((k) => k.defId));
+          const pool = [...new Set([...Object.values(SIGNATURE_CARDS), ...Object.values(SKIN_SIGNATURE_CARDS), 'duo-surtension'])].filter((id): id is string => !!id && !owned.has(id));
+          const id = r.rng.pick(pool.length ? pool : Object.values(SIGNATURE_CARDS) as string[]);
+          r.money -= 200; r.addCard(id);
+          return `Farfuret empoche tes 200 ₽ et file sans demander son reste. Tu obtiens ${cardDef(id).name} !`;
+        },
+      },
+      { label: 'Lui reprendre la carte', detail: 'Duel : carte rare et ₽ si tu gagnes', apply: () => ({ fight: 'farfuret', text: 'Farfuret sort les griffes : « Elle est à moi ! »', power: 1.3 }) },
+      { label: 'Passer ton chemin', detail: 'Il ne se passe rien', apply: () => 'Farfuret hausse les épaules et disparaît dans les fourrés.' },
     ],
   },
   {
