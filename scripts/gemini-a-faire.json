@@ -11,6 +11,15 @@
    "slugs": [
     "farfuret-voleur"
    ]
+  },
+  "caninos_hisui": {
+   "_note": "discussion « Référence Caninos Hisui » ; cartes 640×357 → src/assets/cartes/illustrations/caninos/hisui/<slug>.webp ; full art 600×844 → full/can-roc-ancestral.webp ; sélection 1280×720 → public/illustrations/skins/caninos-hisui.webp",
+   "slugs": [
+    "fureur-ancestrale",
+    "avalanche",
+    "full:can-roc-ancestral",
+    "selection:caninos-hisui"
+   ]
   }
  }
 }
