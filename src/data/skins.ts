@@ -138,7 +138,14 @@ export const SKINS: Record<CharacterId, SkinDef[]> = {
     typeCards: ['fee', 'poison'],
     cards: ['duo-dard-venin', 'duo-voile-nacre', 'duo-doux-parfum', 'duo-puredpois', 'duo-decharge-relais'],
   }],
-  mime: [shinyPassive('Rideau Scintillant : +2 Étincelles chaque fois qu’un mur est posé ou brisé.'), primordial('M. Mime', [122])],
+  mime: [shinyPassive('Rideau Scintillant : +2 Étincelles chaque fois qu’un mur est posé ou brisé.'), primordial('M. Mime', [122]), {
+    id: 'galar', name: 'M. Mime de Galar', stat: 'bosses', goal: 1, bosses: [], kills: { type: 'glace', goal: 15 }, dex: [122, 866], types: ['glace', 'psy'],
+    goalText: 'Mettre K.O. 15 Pokémon de type Glace en jouant M. Mime. Il devient Glace/Psy et perd Technicien : son talent Mur de Glace transforme ses murs en murs de glace. Chaque attaque ennemie subie sous un mur inflige 1 Gel à l’attaquant, et chaque mur brisé tombe en Stalactite de Glace dans ta main. Il évolue en M. Glaquette.',
+    talent: { name: 'Mur de Glace', text: 'Tes murs sont des murs de glace : chaque attaque ennemie subie sous un mur inflige 1 Gel à l’attaquant, et chaque mur brisé fait tomber une Stalactite de Glace dans ta main (0 PA : 4 dégâts et 1 Gel, épuisée). Remplace Technicien.' },
+    perks: ['Évolue en M. Glaquette (Glace/Psy).', 'Brise-Glace : ses cartes frappent plus fort les ennemis gelés.'],
+    deck: ['mime-eclats-givres', 'mime-eclats-givres', 'mime-eclats-givres', 'mime-eclats-givres', 'mime-garde-givree', 'mime-garde-givree', 'mime-garde-givree', 'mime-garde-givree', 'mime-mur-de-givre', 'mime-miroir-de-glace'],
+    evolutions: [{ act: 2, dex: 866, name: 'M. Glaquette', types: ['glace', 'psy'], hp: 12 }],
+  }],
   munja: [shinyPassive('Garde Mystik Dorée : garde Garde Mystik ; +1 Étincelle chaque fois qu’une carte est épuisée ; une carte chromatique te donne 1 Mue.')],
   zorua: [shinyPassive('Imposteur Prismatique : garde son déguisement Imposteur ; +2 Étincelles à chaque imitation (Imposteur) ; une carte chromatique laisse dans ta main une copie Fugace d’elle-même.')],
   quelorior: [shinyPassive('Chef-d’œuvre : +2 Étincelles par copie de Gribouille ; une copie faite par une carte chromatique est améliorée pour la run.'), primordial('Quelorior', [235]), {

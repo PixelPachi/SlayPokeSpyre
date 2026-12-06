@@ -145,6 +145,7 @@ export function startPlayerTurn(self: Combat): void {
   self.doubleFleeting = false;
   if (pw.carnaval) for (let i = 0; i < pw.carnaval; i++) if (self.hand.length < MAX_HAND) { const k = { uid: self.nextTempUid++, defId: 'zor-imitation', upgraded: false }; self.hand.push(k); } // Carnaval
   if (pw['echo-trompeur']) for (let i = 0; i < pw['echo-trompeur']; i++) { const alive = self.aliveEnemies(); if (alive.length) { const e = self.rng.pick(alive); self.addStatus(e, e.uid, 'tourmente', 1); } } // Écho Trompeur
+  if (pw['ere-glaciaire']) for (const e of self.aliveEnemies()) self.addStatus(e, e.uid, 'gel', pw['ere-glaciaire']); // Ère Glaciaire
   if (pw['soie-eternelle']) for (let i = 0; i < pw['soie-eternelle']; i++) self.resolve({ kind: 'permucoeur' }, cardDef('vip-soie-eternelle'), undefined); // Soie Éternelle
   if (pw['lanterne-defunts']) for (let i = 0; i < pw['lanterne-defunts']; i++) self.addBossCards(self.rng.pick(['can-ame-ardente', 'can-ame-maudite', 'can-ame-gardienne']), 1, 'main'); // Lanterne des Défunts
   if (pw['mille-visages']) milleVisages(self); // Zorua

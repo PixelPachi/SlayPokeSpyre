@@ -5,7 +5,7 @@ import type { CardDef, Effect, PowerId, StatusId } from '../core/model';
 import type { PokeType } from '../core/types';
 
 /** Noms des cartes Âme (créées en combat) pour les textes « Ajoute… ». */
-const SOUL_NAMES: Record<string, string> = { 'can-ame': 'Âme', 'mun-ame': 'Âme', 'can-ame-ardente': 'Âme Ardente', 'can-ame-maudite': 'Âme Maudite', 'can-ame-gardienne': 'Âme Gardienne' };
+const SOUL_NAMES: Record<string, string> = { 'can-ame': 'Âme', 'mun-ame': 'Âme', 'can-ame-ardente': 'Âme Ardente', 'can-ame-maudite': 'Âme Maudite', 'can-ame-gardienne': 'Âme Gardienne', 'mime-stalactite': 'Stalactite de Glace' };
 
 export const TYPE_COLORS: Record<PokeType, string> = {
   normal: '#A8A77A', feu: '#EE8130', eau: '#6390F0', electrik: '#F7D02C', plante: '#7AC74C',
@@ -141,6 +141,8 @@ export const POWER_INFO: Record<PowerId, { label: string; text: (n: number) => s
   'savoir-crehelf': { label: 'Savoir de Créhelf', text: (n) => `Au début de chaque tour, ajoute à ta main ${n > 1 ? `${n} talents` : 'un talent'} de ton Pokémon au hasard, qui coûte 0 PA.` },
   'volonte-crefadet': { label: 'Volonté de Créfadet', text: (n) => `Au début de chaque tour, gagne ${10 * n} Protection et Défense ou Attaque +${n} (au hasard).` },
   'venin-corrosif': { label: 'Venin Corrosif', text: (n) => `Au début de chaque tour, chaque ennemi empoisonné gagne ${n} Poison, et le duo récupère 1 PV par ennemi empoisonné.` },
+  'palais-glace': { label: 'Palais de Glace', text: (n) => `Chaque mur brisé fait tomber ${n} Stalactite${n > 1 ? 's' : ''} de plus dans ta main.` },
+  'ere-glaciaire': { label: 'Ère Glaciaire', text: (n) => `Au début de ton tour, inflige ${n} Gel à tous les ennemis.` },
   'tete-dure': { label: 'Tête Dure', text: (n) => `Chaque contrecoup évité par Tête de Roc te donne ${n} Protection.` },
   'fureur-ancestrale': { label: 'Fureur Ancestrale', text: (n) => `Chaque contrecoup évité par Tête de Roc te donne +${n} Attaque.` },
   'soie-eternelle': { label: 'Soie Éternelle', text: (n) => `Au début de ton tour, enchante ${n > 1 ? `${n} fois ` : ''}une carte de ta main au hasard pour le reste de la run (Permucœur).` },
@@ -267,7 +269,7 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
       }
       case 'brise-tout': {
         const sub = (l: Effect[]) => cardText({ ...d, effects: l, keywords: undefined, requires: undefined }, null, null).replace(/<\/?p[^>]*>/g, ' ').trim();
-        parts.push(`<b>Brisé</b> : brise <b>tous</b> tes murs. Mur Protection → ${sub(e.protection)} Mur Lumière → ${sub(e.lumiere)}`);
+        parts.push(!e.protection.length && !e.lumiere.length ? `<b>Brisé</b> : brise <b>tous</b> tes murs.` : `<b>Brisé</b> : brise <b>tous</b> tes murs. Mur Protection → ${sub(e.protection)} Mur Lumière → ${sub(e.lumiere)}`);
         break;
       }
       case 'selon-mur': {

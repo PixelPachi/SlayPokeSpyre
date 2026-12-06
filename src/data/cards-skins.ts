@@ -26,6 +26,8 @@ const duoSide = (s: 'posipi' | 'negapi'): CardMaker => (...a) => ({ ...duo(...a)
 const PF = duoSide('posipi');
 const NP = duoSide('negapi');
 const purge: Effect = { kind: 'purge' };
+const mime = cardMaker('mime', 'mime');
+const mur = (m: 'mur-protection' | 'mur-lumiere'): Effect => ({ kind: 'mur', mur: m });
 const quel = cardMaker('quelorior', 'quel');
 /** Carte signature full art d'un skin (bénédiction de Célébi) : jamais proposée en récompense. */
 const sig = (d: CardDef, skinId: string): CardDef => ({ ...d, skin: skinId, fullArt: true, special: true });
@@ -218,6 +220,25 @@ export const SKIN_CARDS: CardDef[] = [
     can('meteore-roc', 'Météore Roc', 'roche', 'attaque', 'rare', 3, 'tous', [dmg(14), hpLoss(10)], { effects: [dmg(19), hpLoss(10)] }),
     can('fureur-ancestrale', 'Fureur Ancestrale', 'feu', 'talent', 'rare', 2, 'soi', [power('fureur-ancestrale', 1)], { cost: 1 }),
     can('avalanche', 'Avalanche', 'roche', 'talent', 'legendaire', 3, 'soi', [power('avalanche', 3)], { cost: 2, keywords: ['innee'] }),
+  ]),
+  // ——— M. Mime de Galar : murs de glace, Gel, Brise-Glace et Stalactites ———
+  ...skin('mime', 'mime', 'galar', [
+    mime('eclats-givres', 'Éclats Givrés', 'glace', 'attaque', 'depart', 1, 'ennemi', [dmg(5), st('gel', 1)], { effects: [dmg(7), st('gel', 1)] }),
+    mime('garde-givree', 'Garde Givrée', 'glace', 'technique', 'depart', 1, 'soi', [prot(5)], { effects: [prot(8)] }),
+    mime('mur-de-givre', 'Mur de Givre', 'glace', 'technique', 'depart', 1, 'soi', [mur('mur-protection')], { cost: 0 }),
+    mime('miroir-de-glace', 'Miroir de Glace', 'psy', 'technique', 'depart', 1, 'soi', [mur('mur-lumiere')], { cost: 0 }),
+    { ...mime('stalactite', 'Stalactite de Glace', 'glace', 'attaque', 'depart', 0, 'ennemi', [dmg(4), st('gel', 1)], { effects: [dmg(6), st('gel', 1)] }, ['epuisee']), special: true },
+    mime('brise-glace', 'Brise-Glace', 'glace', 'attaque', 'commune', 1, 'ennemi', [dmg(6, { contre: 'gel' })], { effects: [dmg(9, { contre: 'gel' })] }),
+    mime('bise-glaciale', 'Bise Glaciale', 'glace', 'attaque', 'commune', 1, 'tous', [dmg(3), st('gel', 1, 'tous')], { effects: [dmg(5), st('gel', 1, 'tous')] }),
+    mime('lyophilisation', 'Lyophilisation', 'glace', 'attaque', 'commune', 1, 'ennemi', [dmg(5, { parStatut: 'gel', parStatutX: 3 })], { effects: [dmg(7, { parStatut: 'gel', parStatutX: 4 })] }),
+    mime('rideau-de-neige', 'Rideau de Neige', 'glace', 'technique', 'commune', 1, 'soi', [prot(6), { kind: 'prolonge-murs', amount: 1 }], { effects: [prot(9), { kind: 'prolonge-murs', amount: 1 }] }),
+    mime('triple-axel-givre', 'Triple Axel Givré', 'glace', 'attaque', 'peu-commune', 2, 'ennemi', [{ kind: 'degats', amount: 4, hits: 3, contre: 'gel' }], { effects: [{ kind: 'degats', amount: 5, hits: 3, contre: 'gel' }] }),
+    mime('pluie-de-stalactites', 'Pluie de Stalactites', 'glace', 'attaque', 'peu-commune', 1, 'tous', [{ kind: 'brise-tout', protection: [], lumiere: [] }, dmg(5), st('gel', 1, 'tous')], { effects: [{ kind: 'brise-tout', protection: [], lumiere: [] }, dmg(8), st('gel', 1, 'tous')] }),
+    mime('froid-mordant', 'Froid Mordant', 'glace', 'attaque', 'peu-commune', 2, 'ennemi', [dmg(8), st('gel', 2)], { effects: [dmg(11), st('gel', 2)] }),
+    mime('reflet-givre', 'Reflet Givré', 'psy', 'technique', 'peu-commune', 1, 'soi', [mur('mur-lumiere'), mur('mur-protection')], { cost: 0 }, ['epuisee']),
+    mime('tempete-de-neige', 'Tempête de Neige', 'glace', 'attaque', 'rare', 3, 'tous', [dmg(12), st('gel', 2, 'tous')], { effects: [dmg(16), st('gel', 2, 'tous')] }),
+    mime('palais-de-glace', 'Palais de Glace', 'glace', 'talent', 'rare', 2, 'soi', [power('palais-glace', 1)], { cost: 1 }),
+    mime('ere-glaciaire', 'Ère Glaciaire', 'glace', 'talent', 'legendaire', 3, 'soi', [power('ere-glaciaire', 1)], { cost: 2 }),
   ]),
   // ——— Posipi & Négapi Nectar et Venin : Posipi (Fée) soutient, Négapi (Poison) empoisonne ———
   ...skin('duo', 'duo', 'nectar', [

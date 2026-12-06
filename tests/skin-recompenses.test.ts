@@ -134,3 +134,41 @@ describe('Caninos d’Hisui : contrecoup évité', () => {
     expect(c.player.block).toBe(3);
   });
 });
+
+describe('M. Mime de Galar : murs de glace', () => {
+  it('une attaque subie sous un mur gèle l’attaquant, un mur brisé donne une Stalactite, sans Technicien', async () => {
+    const { Combat } = await import('../src/core/combat');
+    const deck = ['mime-mur-de-givre', 'mime-pluie-de-stalactites', 'mime-eclats-givres', 'abri', 'abri'].map((defId, i) => ({ uid: i + 1, defId, upgraded: false }));
+    const c = new Combat({ character: 'mime', deck, enemies: ['rattata'], seed: 'GAL', relics: [], skin: 'galar' } as never);
+    c.player.energy = 9; c.player.hp = c.player.maxHp = 999;
+    const e = c.enemies[0]; e.hp = e.maxHp = 999;
+    c.play(c.hand.find((x) => x.defId === 'mime-mur-de-givre')!.uid, undefined);
+    expect(c.player.statuses['mur-protection']).toBeGreaterThan(0);
+    // la Stalactite (0 PA) ne profite pas de Technicien
+    expect(c.def(c.hand.find((x) => x.defId === 'mime-eclats-givres')!).effects).toEqual([{ kind: 'degats', amount: 5 }, { kind: 'statut', status: 'gel', stacks: 1, on: 'cible' }]);
+    c.play(c.hand.find((x) => x.defId === 'mime-pluie-de-stalactites')!.uid, undefined);
+    expect(c.player.statuses['mur-protection'] ?? 0).toBe(0);
+    expect(c.hand.some((x) => x.defId === 'mime-stalactite')).toBe(true);
+    c.play(c.hand.find((x) => x.defId === 'mime-mur-de-givre')?.uid ?? -1, undefined);
+  });
+});
+
+describe('M. Mime de Galar : Gel à l’attaque', () => {
+  it('l’ennemi qui attaque à travers un mur de glace prend 1 Gel', async () => {
+    const { Combat } = await import('../src/core/combat');
+    const deck = Array.from({ length: 6 }, (_, i) => ({ uid: i + 1, defId: 'abri', upgraded: false }));
+    const c = new Combat({ character: 'mime', deck, enemies: ['rattata'], seed: 'GEL', relics: [], skin: 'galar' } as never);
+    c.player.hp = c.player.maxHp = 999;
+    const e = c.enemies[0]; e.hp = e.maxHp = 999;
+    let froze = false;
+    for (let t = 0; t < 6 && !froze; t++) {
+      c.player.statuses['mur-protection'] = 5;
+      const attacks = e.intent.damage !== undefined;
+      const g = e.statuses.gel ?? 0;
+      c.endPlayerTurn(); if ((c.phase as string) === 'ennemi') c.enemyAct(e.uid); if ((c.phase as string) === 'ennemi') c.endEnemyTurn();
+      const ev = c.drainEvents() as { name?: string }[];
+      if (attacks) { expect(ev.some((x) => x.name === 'Le mur de glace gèle l’attaquant !'), String(g)).toBe(true); froze = true; }
+    }
+    expect(froze).toBe(true);
+  });
+});

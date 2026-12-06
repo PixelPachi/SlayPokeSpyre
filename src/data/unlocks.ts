@@ -60,7 +60,7 @@ export const UNLOCKS: Partial<Record<CharacterId, Record<number, string[]>>> = {
   },
   quelorior: { 1: ['quel-atout'] },
   mime: {
-    1: ['mime-choc-mental', 'mime-bluff', 'mime-bouclier', 'mime-brise-mur', 'mime-eclats-verre', 'mime-vibra-soin', 'mime-rune-protect', 'mime-choc-psy', 'mime-mimique', 'mime-gifle-verre', 'mime-paroi-psy', 'mime-barricade', 'mime-coup-de-coude', 'mime-ecras-face', 'mime-pas-de-cote', 'mime-charme'],
+    1: ['mime-brise-glace', 'mime-bise-glaciale', 'mime-lyophilisation', 'mime-rideau-de-neige', 'mime-triple-axel-givre', 'mime-pluie-de-stalactites', 'mime-froid-mordant', 'mime-reflet-givre', 'mime-tempete-de-neige', 'mime-palais-de-glace', 'mime-ere-glaciaire', 'mime-choc-mental', 'mime-bluff', 'mime-bouclier', 'mime-brise-mur', 'mime-eclats-verre', 'mime-vibra-soin', 'mime-rune-protect', 'mime-choc-psy', 'mime-mimique', 'mime-gifle-verre', 'mime-paroi-psy', 'mime-barricade', 'mime-coup-de-coude', 'mime-ecras-face', 'mime-pas-de-cote', 'mime-charme'],
     2: ['mime-encore', 'mime-copie', 'mime-rafale-psy', 'mime-poing-de-feu', 'mime-poing-glace', 'mime-poing-eclair', 'mime-geste-invisible', 'mime-eclat-miroir', 'mime-renfort', 'mime-coup-epaule', 'mime-mastic'],
     3: ['mime-voile-miroir', 'mime-reflet-magik', 'mime-vampibaiser', 'mime-rayon-charge', 'mime-tour-de-magie', 'mime-rideau-scene', 'mime-balayette', 'mime-feuille-magik', 'mime-danse-folle', 'mime-double-baffe'],
     4: ['mime-psyko', 'mime-vague-psy', 'mime-feu-ensorcele', 'mime-ball-ombre', 'mime-bris-glace', 'mime-effet-rebond', 'mime-mortier', 'mime-echo-vitre', 'mime-brise-ecran'],

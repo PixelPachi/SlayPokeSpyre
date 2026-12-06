@@ -6,6 +6,7 @@ import type { EnemyMove, CardDef, Card, StatusId } from '../model';
 import { computeDamage } from './damage';
 import { TYPE_NAMES, BABY_FIGHTER, SHINY_CHANCE, MIRROR_X, ALL_TYPES, MAX_HAND } from './constants';
 import { prickAttacker } from './statuses/shields';
+import { hasWall } from './statuses/walls';
 import { confusedEnemyAttack } from './statuses/confusion';
 import { ENEMY_DEFS } from '../../data/enemies';
 import { scaleX, cardDef } from '../../data/cards';
@@ -67,6 +68,8 @@ export function runMove(c: Combat, e: EnemyState, uid: number, mv: EnemyMove, fr
     return;
   }
   if (m.damage !== undefined) e.attackedTurn = c.turn;
+  // Mur de Glace (M. Mime de Galar) : attaquer à travers un mur donne 1 Gel
+  if (m.damage !== undefined && c.iceWalls && !sheltered && hasWall(c.player)) { c.events.push({ type: 'enemy-move', uid, name: 'Le mur de glace gèle l’attaquant !' }); c.addStatus(e, uid, 'gel', 1); }
   // Leurre (Zorua) : l'attaque frappe un autre ennemi, ou l'attaquant lui-même s'il est seul
   if (m.damage !== undefined && e.statuses.leurre) {
     delete e.statuses.leurre;

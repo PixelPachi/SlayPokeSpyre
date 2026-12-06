@@ -265,6 +265,7 @@ export class Combat {
     this.moneyStart = opts.money ?? 0;
     // Intimidation (Caninos) ; le Chien de la Lanterne a Feu des Âmes à la place
     this.rockHead = ch.id === 'caninos' && opts.skin === 'hisui';
+    this.iceWalls = ch.id === 'mime' && opts.skin === 'galar';
     if (ch.id === 'caninos' && !this.soulDog && !this.rockHead && !this.shinySkin) for (const e of this.enemies) this.addStatus(e, e.uid, 'attaque', -1);
 
     // Reliques de gardien : +1 PA par tour chacune, avec leur contrepartie
@@ -452,6 +453,8 @@ export class Combat {
   pixilate = false;
   /** Caninos d'Hisui (Tête de Roc) : aucun contrecoup de ses propres attaques. */
   rockHead = false;
+  /** M. Mime de Galar : murs de glace (Gel à chaque attaque subie sous un mur, Stalactites quand un mur se brise), sans Technicien. */
+  iceWalls = false;
   /** Contrecoups annulés par Tête de Roc pendant ce combat (Caninos d'Hisui). */
   recoilAvoided = 0;
   /** Tête de Roc annule un contrecoup : compteur + talents du skin. @internal */

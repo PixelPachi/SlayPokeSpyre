@@ -11,6 +11,7 @@ function breakWall(c: Combat, which: 'mur-protection' | 'mur-lumiere', subs: Eff
   if (c.shinySkin && p.character === 'mime') c.gainSpark(2); // Rideau Scintillant
   c.events.push({ type: 'player-move', name: `${which === 'mur-protection' ? 'Mur Protection' : 'Mur Lumière'} brisé !` });
   if (p.powers.pantomime) { p.energy += p.powers.pantomime; c.draw(p.powers.pantomime); }
+  if (c.iceWalls) c.addBossCards('mime-stalactite', 1 + (p.powers['palais-glace'] ?? 0), 'main'); // Mur de Glace : le mur brisé tombe en Stalactites
   if (c.has('room-service')) c.relicFired('room-service', () => { for (const e of c.aliveEnemies()) c.strike(e, 6, d); c.checkEnd(); });
   if (p.powers.vitrail) { for (const e of c.aliveEnemies()) c.strike(e, 4 * p.powers.vitrail, d); c.checkEnd(); } // Vitrail
   for (const sub of subs) { if (c.phase !== 'joueur') break; c.resolve(sub, d, target && target.hp > 0 ? target : c.aliveEnemies()[0]); }
