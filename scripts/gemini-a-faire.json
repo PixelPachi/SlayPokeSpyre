@@ -20,6 +20,28 @@
     "full:can-roc-ancestral",
     "selection:caninos-hisui"
    ]
+  },
+  "mime_galar": {
+   "_note": "640×357 → src/assets/cartes/illustrations/mime/galar/<slug>.webp ; sélection 1280×720 → public/illustrations/skins/mime-galar.webp",
+   "slugs": [
+    "eclats-givres",
+    "garde-givree",
+    "mur-de-givre",
+    "miroir-de-glace",
+    "stalactite",
+    "brise-glace",
+    "bise-glaciale",
+    "lyophilisation",
+    "rideau-de-neige",
+    "triple-axel-givre",
+    "pluie-de-stalactites",
+    "froid-mordant",
+    "reflet-givre",
+    "tempete-de-neige",
+    "palais-de-glace",
+    "ere-glaciaire",
+    "selection:mime-galar"
+   ]
   }
  }
 }
