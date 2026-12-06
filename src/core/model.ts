@@ -54,7 +54,7 @@ export type PowerId =
   | 'zenith' | 'braises' | 'turbo' | 'elan-persistant' | 'brasier-eternel' // Caninos
   | 'plus-synchro' | 'moins-synchro' // Duo
   | 'pioche-visible' | 'creation-reduite' | 'eclat-absolu' | 'coeur-aura' | 'frotte-frimousse' | 'surtension'
-  | 'coeur-magma' | 'charme-celeste' | 'pierre-philosophale' | 'trame-destin' | 'maree-protectrice' | 'bucher-ames' | 'lanterne-defunts' | 'soie-eternelle' | 'avalanche' | 'tete-dure' | 'fureur-ancestrale' | 'palais-glace' | 'ere-glaciaire' | 'venin-corrosif' // talents légendaires de skin
+  | 'coeur-magma' | 'charme-celeste' | 'pierre-philosophale' | 'trame-destin' | 'maree-protectrice' | 'bucher-ames' | 'lanterne-defunts' | 'soie-eternelle' | 'avalanche' | 'tete-dure' | 'fureur-ancestrale' | 'palais-glace' | 'ere-glaciaire' | 'roc-ancestral' | 'venin-corrosif' // talents légendaires de skin
   | 'savoir-crehelf' | 'volonte-crefadet' // Pokémon des lacs
   | 'eclat-eternel' // cartes chromatiques
   | 'voile-aurore' | 'aqua-anneau' | 'piege-de-roc' | 'pics-toxik' | 'lumi-queue' | 'aiguisage' // talents neutres

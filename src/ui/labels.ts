@@ -141,6 +141,7 @@ export const POWER_INFO: Record<PowerId, { label: string; text: (n: number) => s
   'savoir-crehelf': { label: 'Savoir de Créhelf', text: (n) => `Au début de chaque tour, ajoute à ta main ${n > 1 ? `${n} talents` : 'un talent'} de ton Pokémon au hasard, qui coûte 0 PA.` },
   'volonte-crefadet': { label: 'Volonté de Créfadet', text: (n) => `Au début de chaque tour, gagne ${10 * n} Protection et Défense ou Attaque +${n} (au hasard).` },
   'venin-corrosif': { label: 'Venin Corrosif', text: (n) => `Au début de chaque tour, chaque ennemi empoisonné gagne ${n} Poison, et le duo récupère 1 PV par ennemi empoisonné.` },
+  'roc-ancestral': { label: 'Roc Ancestral', text: (n) => `Les PV de contrecoup de tes attaques s'ajoutent à leurs dégâts${n > 1 ? ` (×${n})` : ''}.` },
   'palais-glace': { label: 'Palais de Glace', text: (n) => `Chaque mur brisé fait tomber ${n} Stalactite${n > 1 ? 's' : ''} de plus dans ta main.` },
   'ere-glaciaire': { label: 'Ère Glaciaire', text: (n) => `Au début de ton tour, inflige ${n} Gel à tous les ennemis.` },
   'tete-dure': { label: 'Tête Dure', text: (n) => `Chaque contrecoup évité par Tête de Roc te donne ${n} Protection.` },

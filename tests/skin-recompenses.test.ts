@@ -172,3 +172,18 @@ describe('M. Mime de Galar : Gel à l’attaque', () => {
     expect(froze).toBe(true);
   });
 });
+
+describe('Roc Ancestral (talent full art de Caninos d’Hisui)', () => {
+  it('le contrecoup de la carte s’ajoute aux dégâts', async () => {
+    const { Combat } = await import('../src/core/combat');
+    const { cardDef } = await import('../src/data/cards');
+    expect(cardDef('can-roc-ancestral', true).keywords).toContain('innee');
+    const deck = ['can-charge-rocheuse', 'abri', 'abri', 'abri', 'abri'].map((defId, i) => ({ uid: i + 1, defId, upgraded: false }));
+    const c = new Combat({ character: 'caninos', deck, enemies: ['onix'], seed: 'ROC', relics: [], skin: 'hisui' } as never);
+    c.player.energy = 9; c.player.powers['roc-ancestral'] = 1; c.player.statuses = {};
+    const e = c.enemies[0]; e.hp = e.maxHp = 999; e.block = 0; e.statuses = {}; e.types = ['normal'];
+    c.play(c.hand.find((x) => x.defId === 'can-charge-rocheuse')!.uid, e.uid);
+    const { computeDamage } = await import('../src/core/combat');
+    expect(999 - e.hp).toBe(computeDamage(8, c.player, e, 'roche').amount); // 6 dégâts + 2 de contrecoup
+  });
+});
