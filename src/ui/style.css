@@ -2023,3 +2023,9 @@ html.mobile, html.mobile body { overscroll-behavior: none; -webkit-touch-callout
 .m-fullscreen.on { opacity: .35; }
 .m-zoom { position: absolute; inset: 0; z-index: 900; display: flex; align-items: center; justify-content: center; background: #0009; pointer-events: none; }
 .m-zoom .card { position: relative !important; left: auto !important; top: auto !important; transform: scale(1.75) !important; opacity: 1 !important; transition: none !important; margin: 0 !important; }
+.m-install { position: fixed; right: calc(max(8px, env(safe-area-inset-right)) + 42px); top: 8px; z-index: 9000; height: 34px; padding: 0 12px; border-radius: 10px; border: 1px solid #ffd76a; background: #000a; color: #ffd76a; font: 800 13px var(--font); }
+.m-install-help { position: fixed; inset: 0; z-index: 9500; display: flex; align-items: center; justify-content: center; background: #000c; padding: 16px; }
+.m-install-help > div { max-width: 420px; background: #141a24; border: 1px solid #ffffff30; border-radius: 14px; padding: 18px 20px; color: #fff; font-family: var(--font); }
+.m-install-help b { color: #ffd76a; }
+.m-install-help p { margin: 8px 0; font-size: 14px; }
+.m-install-help button { margin-top: 8px; width: 100%; height: 38px; border-radius: 10px; border: 0; background: #ffd76a; color: #000; font: 800 14px var(--font); }

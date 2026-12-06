@@ -37,6 +37,29 @@ export function installMobile(stage: HTMLElement): void {
     document.addEventListener('fullscreenchange', () => fs.classList.toggle('on', !!document.fullscreenElement));
   }
 
+  // Installer comme une appli (écran d'accueil), sauf si on y est déjà
+  const standalone = window.matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || (navigator as Navigator & { standalone?: boolean }).standalone;
+  if (!standalone) {
+    let prompt: (Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> }) | null = null;
+    window.addEventListener('beforeinstallprompt', (ev) => { ev.preventDefault(); prompt = ev as typeof prompt; });
+    const ins = document.createElement('button');
+    ins.className = 'm-install';
+    ins.textContent = '📲 Installer';
+    ins.addEventListener('click', async () => {
+      if (prompt) { await prompt.prompt(); const r = await prompt.userChoice; if (r.outcome === 'accepted') ins.remove(); prompt = null; return; }
+      const ios = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+      const box = document.createElement('div');
+      box.className = 'm-install-help';
+      box.innerHTML = `<div><b>Mettre SlayPokeSpyre sur ton téléphone</b>${ios
+        ? '<p>1. Touche le bouton <b>Partager</b> de Safari (le carré avec une flèche vers le haut).</p><p>2. Choisis <b>« Sur l’écran d’accueil »</b>.</p><p>3. Touche <b>Ajouter</b> : le jeu s’ouvrira en plein écran, comme une appli.</p>'
+        : '<p>1. Ouvre le menu <b>⋮</b> du navigateur (en haut à droite).</p><p>2. Choisis <b>« Installer l’application »</b> ou <b>« Ajouter à l’écran d’accueil »</b>.</p><p>3. Le jeu s’ouvrira en plein écran, comme une appli.</p>'}<button>Compris</button></div>`;
+      box.addEventListener('click', () => box.remove());
+      document.body.appendChild(box);
+    });
+    document.body.appendChild(ins);
+  }
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(() => {});
+
   // Appui long : infobulle de l'élément, ou la carte en grand
   const tip = stage.querySelector<HTMLElement>('.tooltip');
   let timer = 0, start: { x: number; y: number } | null = null, zoom: HTMLElement | null = null, shown = false;
