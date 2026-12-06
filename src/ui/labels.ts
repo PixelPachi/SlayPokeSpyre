@@ -261,7 +261,13 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
       case 'pouvoir': parts.push(POWER_INFO[e.power].text(e.amount)); break;
       case 'declenche-poison': parts.push('Le <b>Poison</b> de chaque ennemi agit tout de suite (sans diminuer).'); break;
       case 'purge': parts.push('Retire tous tes statuts négatifs.'); break;
-      case 'mur': parts.push(`Pose un ${e.mur === 'mur-lumiere' ? 'Mur Lumière' : 'Mur Protection'} pendant 5 tours : chaque coup subi fait 5 dégâts de moins.`); break;
+      case 'mur': {
+        // deux murs sur la même carte : une seule phrase courte
+        const both = d.effects.filter((x) => x.kind === 'mur').length > 1;
+        if (both) { if (d.effects.find((x) => x.kind === 'mur') === e) parts.push('Pose tes deux murs : Mur Protection et Mur Lumière.'); }
+        else parts.push(`Pose un ${e.mur === 'mur-lumiere' ? 'Mur Lumière' : 'Mur Protection'} pendant 5 tours : chaque coup subi fait 5 dégâts de moins.`);
+        break;
+      }
       case 'brise': {
         const sub = (l: Effect[]) => cardText({ ...d, effects: l, keywords: undefined, requires: undefined }, null, null).replace(/<\/?p[^>]*>/g, ' ').trim();
         if (e.mur) parts.push(`<b>Brisé</b> : brise ton ${e.mur === 'mur-protection' ? 'Mur Protection' : 'Mur Lumière'} → ${sub(e.mur === 'mur-protection' ? e.protection : e.lumiere)}`);
