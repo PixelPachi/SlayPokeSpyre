@@ -208,3 +208,20 @@ describe('MissingNo. : cartes glitchées', () => {
     expect(seen.size).toBeGreaterThan(3);
   });
 });
+
+describe('Arme de la Destinée', () => {
+  it('grandit à chaque Pokémon mis K.O. et le garde pour la run', async () => {
+    const { Combat } = await import('../src/core/combat');
+    const { cardDef } = await import('../src/data/cards');
+    const d0 = cardDef('destinee:0:lame:venin'), d3 = cardDef('destinee:3:lame:venin');
+    expect((d3.effects[0] as { amount: number }).amount - (d0.effects[0] as { amount: number }).amount).toBe(6);
+    const deck = [{ uid: 7, defId: 'nom:Excalibur:destinee:0:lame:venin', upgraded: false }, ...Array.from({ length: 4 }, (_, i) => ({ uid: i + 1, defId: 'abri', upgraded: false }))];
+    const c = new Combat({ character: 'riolu', deck, enemies: ['rattata', 'rattata'], seed: 'DES', relics: [] } as never);
+    c.player.energy = 9;
+    const k = [...c.hand, ...c.drawPile].find((x) => x.uid === 7)!; if (!c.hand.includes(k)) c.hand.push(k);
+    const e = c.enemies[0]; e.hp = 1; e.block = 0;
+    c.play(7, e.uid);
+    expect(k.defId).toBe('nom:Excalibur:destinee:1:lame:venin');
+    expect(c.enchantedCards.at(-1)).toEqual({ uid: 7, defId: 'nom:Excalibur:destinee:1:lame:venin' });
+  });
+});

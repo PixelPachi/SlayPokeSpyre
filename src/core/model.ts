@@ -274,6 +274,8 @@ export type CardCategory = 'attaque' | 'technique' | 'talent' | 'statut';
 export type Rarity = 'depart' | 'commune' | 'peu-commune' | 'rare' | 'legendaire';
 
 export interface CardDef {
+  /** Arme de la Destinée : nombre de Pokémon mis K.O. (ses valeurs grandissent à chaque K.O.). */
+  destinee?: number;
   /** Carte corrompue par MissingNo. : coût, valeurs et statuts tirés au hasard à chaque pioche. */
   glitch?: boolean;
   id: string;

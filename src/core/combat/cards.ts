@@ -187,6 +187,7 @@ export function playCard(self: Combat, cardUid: number, targetUid?: number): boo
     reps += 1;
     self.events.push({ type: 'player-move', name: `Écho : ${d.name} × 2` });
   }
+  const aliveBefore = self.enemies.filter((e) => e.hp > 0);
   for (let r = 0; r < reps; r++) {
     self.cardAuraUsed = false;
     const t = target && target.hp > 0 ? target : d.target === 'ennemi' ? self.aliveEnemies()[0] : undefined;
@@ -196,6 +197,15 @@ export function playCard(self: Combat, cardUid: number, targetUid?: number): boo
     }
     const hit = d.effects.find((e): e is Extract<Effect, { kind: 'degats' }> => e.kind === 'degats');
     if (hit?.cumul) self.cumul[baseName(d.name)] = (self.cumul[baseName(d.name)] ?? 0) + hit.cumul;
+  }
+  // Arme de la Destinée : chaque Pokémon mis K.O. par la carte la renforce pour le reste de la run
+  if (card.defId.includes('destinee:')) {
+    const ko = aliveBefore.filter((e) => e.hp <= 0).length;
+    if (ko) {
+      card.defId = card.defId.replace(/destinee:(\d+):/, (_, k) => `destinee:${parseInt(k, 10) + ko}:`);
+      self.enchantedCards.push({ uid: card.uid, defId: card.defId });
+      self.events.push({ type: 'player-move', name: `L’Arme de la Destinée s’aiguise (+${ko} K.O.) !` });
+    }
   }
   if (!d.effects.some((e) => e.kind === 'copie')) self.lastPlayed = d;
   if (self.duo && d.duoSide && self.phase === 'joueur') self.duoAfterCard(d);

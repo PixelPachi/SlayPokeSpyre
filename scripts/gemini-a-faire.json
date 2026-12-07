@@ -5,6 +5,13 @@
  "attaques_ennemies": [],
  "optionnel": [],
  "a_refaire": {
-  "_note": "Discussion Gemini de Munja, sans photo de référence. 640×478 → src/assets/cartes/illustrations/zorua/possessif.webp"
+  "_note": "Discussion Gemini de Munja, sans photo de référence. 640×478 → src/assets/cartes/illustrations/zorua/possessif.webp",
+  "arme_destinee": {
+   "_note": "discussion Munja ; carte 640×357 → src/assets/cartes/illustrations/neutres/arme-de-la-destinee.webp ; scène 720×964 → src/assets/evenements/arme-destinee.webp",
+   "slugs": [
+    "arme-de-la-destinee",
+    "evenement:arme-destinee"
+   ]
+  }
  }
 }

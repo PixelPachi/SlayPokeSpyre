@@ -110,3 +110,26 @@ export function triggerChoices(rand: () => number): string[] {
   while (out.length < 3 && pool.length) out.push(pool.splice(Math.floor(rand() * pool.length), 1)[0]);
   return out;
 }
+
+// ——— Arme de la Destinée (événement rare) : carte tissée qui grandit à chaque Pokémon mis K.O. ———
+// Identifiant : « destinee:<K.O.>:<effet 1>:<effet 2> ».
+export const destineeId = (kills: number, a: string, b: string): string => `destinee:${kills}:${a}:${b}`;
+/** Effets d'attaque proposés pour le premier fil (l'arme doit pouvoir mettre K.O.). */
+export const DESTINY_BLADES = ['lame', 'rafale', 'aiguilles', 'tornade'];
+
+export function destineeDef(defId: string, upgraded: boolean): CardDef | undefined {
+  const [, k, a, b] = defId.split(':');
+  const base = weaveDef(`tissage:${a}:${b}`, upgraded);
+  if (!base) return undefined;
+  const n = Math.max(0, parseInt(k, 10) || 0);
+  // Chaque K.O. : +2 dégâts par coup, +2 Protection, +1 soin, +3 ₽, +1 cumul de statut
+  const effects = base.effects.map((e): Effect => {
+    if (e.kind === 'degats') return { ...e, amount: e.amount + 2 * n };
+    if (e.kind === 'protection') return { ...e, amount: e.amount + 2 * n };
+    if (e.kind === 'soin') return { ...e, amount: e.amount + n };
+    if (e.kind === 'argent') return { ...e, amount: e.amount + 3 * n };
+    if (e.kind === 'statut') return { ...e, stacks: e.stacks + (e.stacks < 0 ? -n : n) };
+    return e;
+  });
+  return { ...base, id: defId, name: `Arme de la Destinée${upgraded ? '+' : ''}`, character: 'normal', pokeType: 'acier', rarity: 'rare', effects, destinee: n, artName: 'Arme de la Destinée' };
+}

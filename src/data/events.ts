@@ -16,7 +16,7 @@ export interface EventChoice {
   card?: string;
 }
 
-export type PickKind = 'retirer' | 'ameliorer' | 'dupliquer' | 'transformer' | 'monde' | 'enchanter' | 'glitcher';
+export type PickKind = 'retirer' | 'ameliorer' | 'dupliquer' | 'transformer' | 'monde' | 'enchanter' | 'glitcher' | 'destinee';
 export interface EventPick {
   pick: PickKind; text: string; count?: number; then?: PickKind;
   /** Enchanter : un enchantement précis (ex. Pérenne), ou une rareté minimale. */

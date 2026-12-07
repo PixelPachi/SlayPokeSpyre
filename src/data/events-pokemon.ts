@@ -75,6 +75,14 @@ export const POKEMON_EVENTS: GameEvent[] = [
     ],
   },
   {
+    id: 'arme-destinee', title: 'L’Arme de la Destinée', image: poke(681), chance: 0.25, // rare
+    text: 'Au détour d’un couloir, une lame ancienne flotte au-dessus d’un autel, entourée de fils de lumière. Une voix grave résonne : « Je suis l’arme qui attend son porteur. Tisse ma forme… et chaque adversaire vaincu me rendra plus redoutable. »',
+    choices: [
+      { label: 'Forger l’arme', detail: 'Crée une carte tissée (une attaque + un effet) qui gagne en puissance à chaque Pokémon qu’elle met K.O.', apply: () => ({ pick: 'destinee', text: '' }) },
+      { label: 'Laisser la lame à son sommeil', detail: 'Il ne se passe rien', apply: () => 'La lame retombe doucement sur l’autel. Elle attendra un autre porteur.' },
+    ],
+  },
+  {
     id: 'missingno', title: 'M̷i̴s̸s̵i̶n̷g̸N̵o̶.', image: 'sprites/pokemon/front/missingno.png', chance: 0.05, // easter egg ultra rare
     text: 'Le décor se met à grésiller. Des blocs de pixels se détachent du mur et s’assemblent en une silhouette impossible… MissingNo. te fixe. Tes cartes se mettent à trembler dans ton sac.',
     choices: [

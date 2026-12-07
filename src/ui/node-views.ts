@@ -6,7 +6,7 @@ import { spiritombEvent } from '../data/events-spiritomb';
 import { photoEvent } from '../data/events-munja';
 import { isCopy } from '../data/copies';
 import { UNREMOVABLE } from '../data/cards-spiritomb';
-import { TRIGGERS, WEAVE_FX, trameFx, trameId, triggerChoices, weaveChoices, weaveId } from '../data/tissage';
+import { DESTINY_BLADES, TRIGGERS, WEAVE_FX, destineeId, trameFx, trameId, triggerChoices, weaveChoices, weaveId } from '../data/tissage';
 import { ZONE_BG } from '../data/zone-bg';
 import { babySprite, skinSprite } from '../data/skins';
 import { sfx } from '../audio/audio';
@@ -598,6 +598,28 @@ export function renderEvent(root: HTMLElement, run: Run, done: Done, forcedId?: 
   root.querySelectorAll<HTMLElement>('.welcome-npc[data-npc]').forEach((im) => im.addEventListener('click', () => askDisguise(root, run, NPC_FORMS[im.dataset.npc!], () => {})));
   const results: string[] = [];
   const doPick = (p: EventPick, left: number) => {
+    // Arme de la Destinée : on tisse l'arme (un fil d'attaque, puis un fil au choix) et on la nomme
+    if (p.pick === 'destinee') {
+      const step = (title: string, keys: string[], onPick: (k: string) => void) => {
+        root.querySelector('.weave-layer')?.remove();
+        const layer = document.createElement('div');
+        layer.className = 'weave-layer';
+        layer.innerHTML = `<div class="weave-box"><h2>${title}</h2><div class="choice-row">${keys.map((k) => {
+          const e = WEAVE_FX[k];
+          return `<button class="choice" data-k="${k}"><b>${e.name}</b><span>${cardText({ ...cardDef(weaveId(k, k)), effects: [e.make(false)] }, null, null)}</span></button>`;
+        }).join('')}</div></div>`;
+        (root.querySelector('.node-screen') ?? root).appendChild(layer);
+        layer.querySelectorAll<HTMLElement>('[data-k]').forEach((b) => b.addEventListener('click', () => onPick(b.dataset.k!)));
+      };
+      const blades = [...DESTINY_BLADES].sort(() => run.rng.next() - 0.5).slice(0, 3);
+      step('Le tranchant de l’arme : choisis son attaque', blades, (a) => step('L’âme de l’arme : choisis un second effet', weaveChoices(() => run.rng.next()), (b) => {
+        run.addCard(destineeId(0, a, b));
+        const layer = root.querySelector('.weave-layer')!;
+        layer.innerHTML = `<div class="weave-box"><h2>L’Arme de la Destinée est forgée !</h2><p>Elle deviendra plus forte à chaque Pokémon qu’elle mettra K.O.</p><div class="weave-result"></div></div>`;
+        nameCreatedCard(layer.querySelector('.weave-result')!, run, run.deck[run.deck.length - 1].uid, () => { layer.remove(); showResult('L’arme vibre entre tes mains, impatiente de servir.'); }, 'Prendre l’arme');
+      }));
+      return;
+    }
     let cards = p.pick === 'ameliorer' ? run.deck.filter((c) => !c.upgraded && !CURSES.includes(c.defId))
       : p.pick === 'enchanter' && p.enchant ? run.deck.filter((c) => ENCHANTS[p.enchant!]?.ok(cardDef(c.defId, c.upgraded)) && !cardDef(c.defId, c.upgraded).enchants?.includes(p.enchant!))
       : p.pick === 'glitcher' ? run.deck.filter((c) => { const d = cardDef(c.defId, c.upgraded); return !d.glitch && d.category !== 'statut' && !CURSES.includes(c.defId) && !d.keywords?.includes('injouable'); })
