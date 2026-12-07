@@ -1,4 +1,5 @@
 import { it, expect } from 'vitest';
+// @ts-ignore (module Node, utilisé seulement par les tests)
 import { existsSync } from 'fs';
 import { EVENTS } from '../src/data/events';
 import { TAROT_EVENTS } from '../src/data/events-tarot';
