@@ -453,6 +453,8 @@ export class Combat {
   pixilate = false;
   /** Caninos d'Hisui (Tête de Roc) : aucun contrecoup de ses propres attaques. */
   rockHead = false;
+  /** Cartes glitchées (MissingNo.) : version tirée au hasard à la dernière pioche. */
+  glitchDefs = new Map<number, CardDef>();
   /** M. Mime de Galar : murs de glace (Gel à chaque attaque subie sous un mur, Stalactites quand un mur se brise), sans Technicien. */
   iceWalls = false;
   /** Contrecoups annulés par Tête de Roc pendant ce combat (Caninos d'Hisui). */

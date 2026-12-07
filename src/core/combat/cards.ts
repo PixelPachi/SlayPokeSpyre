@@ -1,6 +1,6 @@
 // Cartes : coût, jouabilité, jouer une carte, pioche, choix, baies, PA.
 import type { Combat } from './engine';
-import type { CardDef, Card, DuoSide, Effect } from '../model';
+import type { CardDef, Card, DuoSide, Effect, StatusId } from '../model';
 import { cardDef, scaleX, CARD_DEFS, CURSES, enchantId } from '../../data/cards';
 import { ENEMY_DEFS } from '../../data/enemies';
 import { copyDef, copyId } from '../../data/copies';
@@ -22,6 +22,8 @@ export function copiesOf(self: Combat, d: CardDef): number {
 
 export function def(c: Combat, card: Card): CardDef {
   // Carte Rêve (Mew Onirique) : valeurs doublées
+  // Carte glitchée (MissingNo.) : la version tirée au hasard à la pioche
+  const g = c.glitchDefs.get(card.uid); if (g) return g;
   if (c.dreamUids.has(card.uid)) { const base = cardDef(card.defId, card.upgraded); return scaleX({ ...base, name: `${base.name} (Rêve)` }, 2, true); }
   const d = cardDef(card.defId, card.upgraded);
   // Zorua : ses attaques Ténèbres prennent le type de son déguisement
@@ -365,6 +367,8 @@ export function drawCards(c: Combat, n: number): void {
     }
     const card = c.drawPile.pop()!;
     c.hand.push(card);
+    // Glitchée (MissingNo.) : nouvelles valeurs à chaque pioche
+    if (cardDef(card.defId, card.upgraded).glitch) c.glitchDefs.set(card.uid, glitchRoll(c, cardDef(card.defId, card.upgraded)));
     // Pacte Spectral (Munja) : piocher une malédiction donne de la Protection et une carte de plus
     const pact = c.player.powers['pacte-spectral'] ?? 0;
     if (pact && isCurse(card) && c.phase === 'joueur') n += pact;
@@ -722,3 +726,20 @@ export function imitateCard(c: Combat, srcUid: number, targetUid: number): boole
   imitate(c, srcUid, targetUid);
   return true;
 }
+
+const GLITCH_FOE: StatusId[] = ['brulure', 'poison', 'peur', 'gel', 'paralysie', 'vampigraine', 'maudit', 'attraction'];
+const GLITCH_SELF: StatusId[] = ['attaque', 'defense'];
+/** MissingNo. : coût de 0 à 3, chaque valeur et chaque statut tirés au hasard (le type d'effet reste le même). */
+export function glitchRoll(c: Combat, d: CardDef): CardDef {
+  const r = (v: number) => (v > 0 ? c.rng.int(1, Math.max(3, Math.round(v * 2))) : v);
+  const fx = (e: Effect): Effect => {
+    const o: Record<string, unknown> = { ...e };
+    for (const k of ['amount', 'stacks', 'per', 'count']) if (typeof o[k] === 'number') o[k] = r(o[k] as number);
+    if (typeof o.hits === 'number') o.hits = c.rng.int(1, 4);
+    if (e.kind === 'statut') o.status = c.rng.pick(e.on === 'soi' ? GLITCH_SELF : GLITCH_FOE);
+    for (const k of ['protection', 'lumiere', 'effects', 'then']) if (Array.isArray(o[k])) o[k] = (o[k] as Effect[]).map(fx);
+    return o as Effect;
+  };
+  return { ...d, cost: c.rng.int(0, 3), xCost: false, effects: d.effects.map(fx) };
+}
+

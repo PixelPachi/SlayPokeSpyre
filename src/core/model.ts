@@ -268,12 +268,14 @@ export type Effect =
   | { kind: 'auto-degats'; amount: number } // le lanceur subit ces dégâts (la Protection compte)
   | { kind: 'consomme-aura'; amount: number };
 
-export type Keyword = 'epuisee' | 'conservee' | 'ephemere' | 'innee' | 'injouable' | 'echo' | 'eternelle' | 'imposteur';
+export type Keyword = 'epuisee' | 'conservee' | 'ephemere' | 'innee' | 'injouable' | 'echo' | 'eternelle' | 'imposteur' | 'glitchee';
 
 export type CardCategory = 'attaque' | 'technique' | 'talent' | 'statut';
 export type Rarity = 'depart' | 'commune' | 'peu-commune' | 'rare' | 'legendaire';
 
 export interface CardDef {
+  /** Carte corrompue par MissingNo. : coût, valeurs et statuts tirés au hasard à chaque pioche. */
+  glitch?: boolean;
   id: string;
   name: string;
   character: CharacterId | 'normal';

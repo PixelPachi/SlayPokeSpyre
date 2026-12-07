@@ -600,6 +600,7 @@ export function renderEvent(root: HTMLElement, run: Run, done: Done, forcedId?: 
   const doPick = (p: EventPick, left: number) => {
     let cards = p.pick === 'ameliorer' ? run.deck.filter((c) => !c.upgraded && !CURSES.includes(c.defId))
       : p.pick === 'enchanter' && p.enchant ? run.deck.filter((c) => ENCHANTS[p.enchant!]?.ok(cardDef(c.defId, c.upgraded)) && !cardDef(c.defId, c.upgraded).enchants?.includes(p.enchant!))
+      : p.pick === 'glitcher' ? run.deck.filter((c) => { const d = cardDef(c.defId, c.upgraded); return !d.glitch && d.category !== 'statut' && !CURSES.includes(c.defId) && !d.keywords?.includes('injouable'); })
       : p.pick === 'enchanter' ? run.deck.filter((c) => { const d = cardDef(c.defId, c.upgraded); return (!d.enchant || run.weaver) && d.category !== 'statut' && !d.keywords?.includes('injouable'); })
       : run.deck.filter((c) => (p.pick !== 'retirer' && p.pick !== 'transformer' && p.pick !== 'monde') || !UNREMOVABLE.includes(c.defId));
     if (p.filter === 'enchantee') cards = cards.filter((c) => !!cardDef(c.defId, c.upgraded).enchants?.length);
@@ -613,6 +614,7 @@ export function renderEvent(root: HTMLElement, run: Run, done: Done, forcedId?: 
         if (p.pick === 'ameliorer') { run.upgradeCard(uid); results.push(`${name} est améliorée !`); }
         else if (p.pick === 'retirer') { run.removeCard(uid); results.push(`Tu as oublié ${name}.`); }
         else if (p.pick === 'dupliquer') { run.addCard(card.defId, card.upgraded); results.push(`${name} est dupliquée.`); }
+        else if (p.pick === 'glitcher') { card.defId = `glitch:${card.defId}`; results.push(`M̷i̴s̸s̵i̶n̷g̸N̵o̶. corrompt ${name} : elle devient Glitchée !`); }
         else if (p.pick === 'enchanter') {
           const k = run.enchantCard(uid, { force: p.enchant, min: p.minRarity });
           const tier = k ? (ENCHANTS[k].rarity === 'legendaire' ? ' ★ LÉGENDAIRE !' : ENCHANTS[k].rarity === 'epique' ? ' ◆ Épique !' : ENCHANTS[k].rarity === 'rare' ? ' ◆ Rare !' : '') : '';

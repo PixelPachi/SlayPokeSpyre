@@ -75,6 +75,14 @@ export const POKEMON_EVENTS: GameEvent[] = [
     ],
   },
   {
+    id: 'missingno', title: 'M̷i̴s̸s̵i̶n̷g̸N̵o̶.', image: 'sprites/pokemon/front/missingno.png', chance: 0.05, // easter egg ultra rare
+    text: 'Le décor se met à grésiller. Des blocs de pixels se détachent du mur et s’assemblent en une silhouette impossible… MissingNo. te fixe. Tes cartes se mettent à trembler dans ton sac.',
+    choices: [
+      { label: 'Lui tendre une carte', detail: 'Une carte de ton choix devient Glitchée : coût, valeurs et statuts aléatoires à chaque pioche', apply: () => ({ pick: 'glitcher', text: 'MissingNo. tend un bras de pixels. Quelle carte lui laisses-tu corrompre ?' }) },
+      { label: 'Fermer les yeux et reculer', detail: 'Il ne se passe rien', apply: () => 'Quand tu rouvres les yeux, le mur est redevenu normal. Avais-tu rêvé ?' },
+    ],
+  },
+  {
     id: 'farfuret-voleur', title: 'Le Farfuret receleur', image: poke(215), chance: 0.15, // très rare
     text: 'Un Farfuret surgit d’un buisson, une carte étincelante entre les griffes. « Trouvée… euh, ramassée ! C’est une carte signature, une vraie. Je te la laisse pour 200 ₽, pas un de moins. »',
     choices: [

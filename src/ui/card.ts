@@ -92,7 +92,7 @@ export function renderCard(d: CardDef, o: CardRenderOptions = {}): string {
   }
   const orb = orbUrl(frameKey(d));
   return `
-    <div class="card ${d.character === 'duo' ? `duo-card duo-${d.duoFusion ? 'fusion' : d.duoSide ?? 'both'}` : ''} ${d.enchant ? `enchanted ench-${ENCHANTS[d.enchant]?.rarity ?? 'commun'}` : ''} rarity-${d.rarity} ${d.chroma ? 'chroma-card' : ''} ${frame ? 'has-frame' : ''} ${enemy ? 'enemy-move-card' : ''} ${artSource(d).id.includes('copie:') ? 'copy-card' : ''} ${o.classes ?? ''}" ${o.uid !== undefined ? `data-uid="${o.uid}"` : ''}
+    <div class="card ${d.character === 'duo' ? `duo-card duo-${d.duoFusion ? 'fusion' : d.duoSide ?? 'both'}` : ''} ${d.enchant ? `enchanted ench-${ENCHANTS[d.enchant]?.rarity ?? 'commun'}` : ''} rarity-${d.rarity} ${d.chroma ? 'chroma-card' : ''} ${d.glitch ? 'glitch-card' : ''} ${frame ? 'has-frame' : ''} ${enemy ? 'enemy-move-card' : ''} ${artSource(d).id.includes('copie:') ? 'copy-card' : ''} ${o.classes ?? ''}" ${o.uid !== undefined ? `data-uid="${o.uid}"` : ''}
          style="--tc:${CHARACTER_COLORS[d.character]};--type:${TYPE_COLORS[d.pokeType]};${frame ? `--frame:url('${frame}');` : ''}${o.style ?? ''}">
       <div class="card-inner">
         <div class="card-window">
@@ -156,6 +156,7 @@ const EXTRA_KW = [
   // mots-clés des cartes
   kw('Épuisée', '#c9a0ff', 'Une fois jouée, la carte est retirée pour le reste du combat.'),
   kw('Conservée', '#c9a0ff', 'La carte reste dans ta main à la fin du tour au lieu d’être défaussée.'),
+  kw('Glitchée', '#ff4fd8', 'Corrompue par MissingNo. : à chaque pioche, son coût (0 à 3), ses valeurs et ses statuts changent au hasard.'),
   kw('Éphémère', '#c9a0ff', 'Si la carte est encore dans ta main à la fin du tour, elle est épuisée.'),
   kw('Innée', '#c9a0ff', 'La carte est toujours dans ta main au début du combat.'),
   kw('Injouable', '#c9a0ff', 'Cette carte ne peut pas être jouée.'),

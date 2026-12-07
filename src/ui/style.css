@@ -2029,3 +2029,16 @@ html.mobile, html.mobile body { overscroll-behavior: none; -webkit-touch-callout
 .m-install-help b { color: #ffd76a; }
 .m-install-help p { margin: 8px 0; font-size: 14px; }
 .m-install-help button { margin-top: 8px; width: 100%; height: 38px; border-radius: 10px; border: 0; background: #ffd76a; color: #000; font: 800 14px var(--font); }
+
+/* ——— Cartes glitchées (MissingNo.) ——— */
+.glitch-card .card-art, .glitch-card .card-name { animation: glitch-shift 2.4s steps(1) infinite; }
+.glitch-card::after { content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; z-index: 3;
+  background: repeating-linear-gradient(0deg, transparent 0 6px, rgba(255, 79, 216, 0.10) 6px 8px, transparent 8px 13px, rgba(79, 216, 255, 0.10) 13px 15px);
+  mix-blend-mode: screen; animation: glitch-scan 1.7s steps(4) infinite; }
+@keyframes glitch-shift {
+  0%, 82%, 100% { transform: none; filter: none; }
+  84% { transform: translate(-3px, 1px); filter: hue-rotate(90deg) saturate(2); }
+  87% { transform: translate(3px, -1px); filter: invert(0.15) hue-rotate(-60deg); }
+  90% { transform: translate(-1px, 0); filter: contrast(1.6); }
+}
+@keyframes glitch-scan { 0% { background-position: 0 0; } 100% { background-position: 0 30px; } }

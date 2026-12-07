@@ -188,3 +188,23 @@ describe('Roc Ancestral (talent full art de Caninos d’Hisui)', () => {
   });
 });
 
+
+describe('MissingNo. : cartes glitchées', () => {
+  it('une carte glitchée change de coût, de valeurs et de statuts à chaque pioche', async () => {
+    const { Combat } = await import('../src/core/combat');
+    const { cardDef } = await import('../src/data/cards');
+    expect(cardDef('glitch:vip-dard-chimique').keywords).toContain('glitchee');
+    const deck = [{ uid: 1, defId: 'glitch:vip-dard-chimique', upgraded: false }];
+    const c = new Combat({ character: 'vipelierre', deck, enemies: ['onix'], seed: 'GLI', relics: [] } as never);
+    const seen = new Set<string>();
+    for (let i = 0; i < 12; i++) {
+      const k = c.hand[0] ?? c.drawPile[0] ?? c.discardPile[0];
+      c.hand = []; c.drawPile = [k]; c.discardPile = [];
+      c.drawCards(1);
+      const d = c.def(c.hand[0]);
+      expect(d.cost).toBeGreaterThanOrEqual(0); expect(d.cost).toBeLessThanOrEqual(3);
+      seen.add(JSON.stringify([d.cost, d.effects]));
+    }
+    expect(seen.size).toBeGreaterThan(3);
+  });
+});

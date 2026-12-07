@@ -265,6 +265,10 @@ export const chromaId = (id: string): string => (id.startsWith('chroma:') ? id :
 export const isChroma = (id: string): boolean => id.startsWith('chroma:') || id.includes(':chroma:');
 
 export function cardDef(defId: string, upgraded = false): CardDef {
+  if (defId.startsWith('glitch:')) {
+    const inner = cardDef(defId.slice(7), upgraded);
+    return { ...inner, id: defId, artName: inner.artName ?? inner.name.replace(/\+$/, ''), glitch: true, keywords: [...(inner.keywords ?? []).filter((k) => k !== 'glitchee'), 'glitchee'] };
+  }
   if (defId.startsWith('chroma:')) {
     const inner = cardDef(defId.slice(7), upgraded);
     return { ...chromaScale(inner), id: defId, artName: inner.artName ?? inner.name.replace(/\+$/, ''), chroma: true };
