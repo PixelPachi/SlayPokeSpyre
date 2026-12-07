@@ -455,6 +455,7 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
   if (d.freeIfEnemyStatus) parts.push(`<i>Coûte 0 si un ennemi a ${STATUS_INFO[d.freeIfEnemyStatus].label}.</i>`);
   if (d.onExhaust?.length) parts.push(`<b>Si cette carte est épuisée</b> : ${cardText({ ...d, effects: d.onExhaust, onExhaust: undefined, keywords: undefined }, null, null)}`);
   for (const k of d.keywords ?? []) parts.push(`<i>${KEYWORD_LABELS[k]}.</i>`);
+  if (d.destinee !== undefined) parts.push(`<i>Grandit à chaque K.O. (${d.destinee} K.O.)</i>`);
   if (d.xCost) parts.push('<i>Coût X : × les PA dépensés.</i>');
   return parts.join(' ');
 }
