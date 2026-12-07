@@ -187,3 +187,4 @@ describe('Roc Ancestral (talent full art de Caninos d’Hisui)', () => {
     expect(999 - e.hp).toBe(computeDamage(8, c.player, e, 'roche').amount); // 6 dégâts + 2 de contrecoup
   });
 });
+

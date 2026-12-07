@@ -528,7 +528,8 @@ function fight(run: Run, type: 'combat' | 'elite' | 'boss'): void {
           money: run.moneyReward(type, r.shinies), cards: run.cardChoices(type), shinyUp: r.shinies > 0, label: labels[type],
           title: type === 'elite' ? 'Pokémon dominant vaincu !' : 'Victoire !',
           // Premier Pokémon dominant vaincu : le Rouage de l'Espace (si Dialga a été apaisé avec 3 Pokémon)
-          relic: type === 'elite' ? (run.cogsUnlocked && !run.relics.includes('rouage-espace') ? 'rouage-espace' : run.rollRelics(1)[0]) : undefined,
+          // Rouage de l'Espace : au choix avec un objet au hasard (s'il n'est pas pris, il revient au prochain Pokémon dominant)
+          ...(type === 'elite' ? (run.cogsUnlocked && !run.relics.includes('rouage-espace') ? { relicChoices: ['rouage-espace', run.rollRelics(1)[0]] } : { relic: run.rollRelics(1)[0] }) : {}),
           berry: run.rng.next() < (type === 'elite' ? 0.6 : 0.35) ? run.rollBerry() : undefined,
         },
         () => showMap(run),
