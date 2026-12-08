@@ -37,6 +37,7 @@ export function familiarAttack(c: Combat, times: number, target?: EnemyState, st
 /** Le Bébé encaisse un coup ; renvoie les dégâts qu'il n'a pas pu absorber. */
 export function hitFamiliar(c: Combat, amount: number, effectiveness: Effectiveness): number {
   const f = c.player.familiar!;
+  amount = Math.max(0, amount - (f.defense ?? 0));
   const blocked = Math.min(f.block, amount);
   f.block -= blocked;
   const rest = Math.min(f.hp, amount - blocked);

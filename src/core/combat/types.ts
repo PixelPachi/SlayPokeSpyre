@@ -35,6 +35,8 @@ export interface Familiar {
   maxHp: number;
   power: number;
   block: number;
+  /** Défense (Œuf de Dragon) : réduit chaque coup encaissé de X. */
+  defense?: number;
   /** Méga-Kangourex : le Bébé attaque 2 fois. */
   mega: boolean;
 }

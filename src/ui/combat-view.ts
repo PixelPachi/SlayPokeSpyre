@@ -316,10 +316,11 @@ export class CombatView {
     const pct = (f.hp / f.maxHp) * 100;
     const plan = this.combat.babyPlan();
     return `
-      <div class="fighter bebe" data-who="bebe" data-tip="<b>${this.run.character === 'mew' ? 'Bébé Mew' : 'Bébé Kangourex'}</b><br>• <b>Fin de ton tour</b> : attaque un ennemi au hasard (${plan ? `${plan.dmg} dégâts${plan.times > 1 ? ` × ${plan.times}` : ''}` : '—'}).<br>• <b>Puissance ${f.power}</b> : ses dégâts, et le bonus des cartes « Bébé ».<br>• <b>Bouclier</b> : il encaisse les attaques ennemies à ta place tant qu'il a des PV.<br>• S'il est K.O., Kangourex gagne Attaque +2.">
+      <div class="fighter bebe" data-who="bebe" data-tip="<b>${this.run.character === 'mew' ? 'Bébé Mew' : 'Bébé Kangourex'}</b><br>• <b>Fin de ton tour</b> : attaque un ennemi au hasard (${plan ? `${plan.dmg} dégâts${plan.times > 1 ? ` × ${plan.times}` : ''}` : '—'}).<br>• <b>Puissance ${f.power}</b> : ses dégâts, et le bonus des cartes « Bébé ».<br>${f.defense ? `• <b>Défense ${f.defense}</b> : chaque coup qu'il encaisse est réduit de ${f.defense}.<br>` : ''}• <b>Bouclier</b> : il encaisse les attaques ennemies à ta place tant qu'il a des PV.<br>• S'il est K.O., Kangourex gagne Attaque +2.">
         <div class="bebe-tags">
           <span class="bebe-tag atk" title="">⚔ ${plan ? `${plan.dmg}${plan.times > 1 ? `×${plan.times}` : ''}` : 0}<small>fin du tour</small></span>
           <span class="bebe-tag pow">✦ ${f.power}<small>Puissance</small></span>
+          ${f.defense ? `<span class="bebe-tag pow">⛨ ${f.defense}<small>Défense</small></span>` : ''}
           <span class="bebe-tag shield">🛡<small>te protège</small></span>
         </div>
         <img class="sprite bebe-sprite" src="${asset(this.run.character === 'mew' ? 'sprites/pokemon/bebe-mew.png' : babySprite(this.run.skin, this.run.act))}" alt="Bébé">
