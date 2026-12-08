@@ -876,7 +876,9 @@ function showLevelUp(
 function evolutionHtml(run: Run): string {
   const evo = run.justEvolved;
   if (run.character === 'kangourex' && run.act <= 4) {
-    return `<div class="act-evo"><img src="${asset(babySprite(run.skin))}" alt=""><p>Le Bébé grandit : <b>+3 PV max</b> pour lui à chaque combat.</p></div>`;
+    return run.skin === 'dragon'
+      ? `<div class="act-evo"><img src="${asset(babySprite(run.skin, run.act))}" alt=""><p>Le Bébé évolue en <b>${run.act >= 3 ? 'Drattak' : 'Drackhaus'}</b> ! ${run.act >= 3 ? 'Son attaque de fin de tour devient un <b>Lance-Flammes</b> sur tous les ennemis.' : 'Sa carapace lui donne <b>3 Protection</b> chaque tour.'}</p></div>`
+      : `<div class="act-evo"><img src="${asset(babySprite(run.skin))}" alt=""><p>Le Bébé grandit : <b>+3 PV max</b> pour lui à chaque combat.</p></div>`;
   }
   if (!evo) return '';
   const gain = run.evolutions.find((e) => e.act === run.act)!.hp;

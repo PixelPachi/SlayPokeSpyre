@@ -322,7 +322,7 @@ export class CombatView {
           <span class="bebe-tag pow">✦ ${f.power}<small>Puissance</small></span>
           <span class="bebe-tag shield">🛡<small>te protège</small></span>
         </div>
-        <img class="sprite bebe-sprite" src="${asset(this.run.character === 'mew' ? 'sprites/pokemon/bebe-mew.png' : babySprite(this.run.skin))}" alt="Bébé">
+        <img class="sprite bebe-sprite" src="${asset(this.run.character === 'mew' ? 'sprites/pokemon/bebe-mew.png' : babySprite(this.run.skin, this.run.act))}" alt="Bébé">
         <div class="hpbar small">
           ${f.block > 0 ? `<div class="block-badge ${iconUrl('protection') ? 'has-ico' : ''}" ${iconUrl('protection') ? `style="--ico:url('${iconUrl('protection')}')"` : ''}>${f.block}</div>` : ''}
           <div class="hp-track"><div class="hp-fill" style="width:${pct}%;background:var(--hp-green)"></div></div>

@@ -37,6 +37,7 @@ export function startPlayerTurn(self: Combat): void {
   if (self.player.familiar) self.player.familiar.block = 0;
   // Corail (Gardien Océanique) : le Bébé se protège à chaque tour
   if (self.has('corail') && self.player.familiar && self.player.familiar.hp > 0) self.player.familiar.block += 3;
+  if (self.dragonStage() >= 2 && self.player.familiar && self.player.familiar.hp > 0) self.player.familiar.block += 3; // Drackhaus : carapace
   self.babyHits = 0;
   // Lumargile : la Protection n'est que divisée par deux au lieu de disparaître
   self.player.block = 0;

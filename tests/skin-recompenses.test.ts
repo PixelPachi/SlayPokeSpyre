@@ -225,3 +225,17 @@ describe('Arme de la Destinée', () => {
     expect(c.enchantedCards.at(-1)).toEqual({ uid: 7, defId: 'nom:Excalibur:destinee:1:lame:venin' });
   });
 });
+
+describe('Kangourex Mère Dragon', () => {
+  it('Draby à l’acte 1, Drattak à l’acte 3 : Lance-Flammes sur tous les ennemis avec Brûlure', async () => {
+    const { Combat } = await import('../src/core/combat');
+    const deck = Array.from({ length: 6 }, (_, i) => ({ uid: i + 1, defId: 'abri', upgraded: false }));
+    const c1 = new Combat({ character: 'kangourex', deck, enemies: ['onix', 'onix'], seed: 'DR1', relics: [], skin: 'dragon', act: 1 } as never);
+    expect(c1.dragonStage()).toBe(1);
+    const c3 = new Combat({ character: 'kangourex', deck, enemies: ['rattata', 'rattata'], seed: 'DR3', relics: [], skin: 'dragon', act: 3 } as never);
+    expect(c3.dragonStage()).toBe(3);
+    for (const e of c3.enemies) { e.hp = e.maxHp = 999; e.block = 0; }
+    c3.familiarAttack(1);
+    expect(c3.enemies.every((e) => e.hp < 999 && (e.statuses.brulure ?? 0) >= 1)).toBe(true);
+  });
+});

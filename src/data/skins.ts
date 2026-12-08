@@ -99,6 +99,13 @@ export const SKINS: Record<CharacterId, SkinDef[]> = {
     types: ['eau'], relic: 'corail', typeCards: ['eau'],
     perks: ['Peut obtenir toutes les cartes Eau du jeu.', 'Pas de Méga-Évolution avec ce skin.'],
     deck: ['kan-pistolet-a-o', 'kan-pistolet-a-o', 'kan-pistolet-a-o', 'kan-pistolet-a-o', 'kan-aqua-garde', 'kan-aqua-garde', 'kan-aqua-garde', 'kan-aqua-garde', 'kan-ressac', 'kan-coquillage-natal'],
+  }, {
+    id: 'dragon', name: 'Mère Dragon', stat: 'bosses', goal: 1, bosses: [], kills: { type: 'dragon', goal: 10 }, dex: [115], baby: true,
+    goalText: 'Mettre K.O. 10 Pokémon de type Dragon en jouant Kangourex. Elle devient Normal/Dragon et couve un Draby, qui évolue à chaque acte : Drackhaus à l’acte 2 (carapace : 3 Protection chaque tour), puis Drattak à l’acte 3 (Lance-Flammes : son attaque de fin de tour touche tous les ennemis et brûle). Pas de Méga-Évolution avec ce skin.',
+    types: ['normal', 'dragon'],
+    talent: { name: 'Couvée Draconique', text: 'Le Bébé est un Draby (type Dragon, Puissance +0). Acte 2 : il évolue en Drackhaus (+1 Puissance, +4 PV, 3 Protection au début de chaque tour). Acte 3 : il évolue en Drattak (+2 Puissance) et son attaque de fin de tour devient un Lance-Flammes qui frappe tous les ennemis et inflige 1 Brûlure.' },
+    perks: ['Le Bébé évolue : Draby → Drackhaus → Drattak.', 'Pas de Méga-Évolution avec ce skin.'],
+    deck: ['kan-dracogriffe', 'kan-dracogriffe', 'kan-dracogriffe', 'kan-dracogriffe', 'kan-couvaison', 'kan-couvaison', 'kan-couvaison', 'kan-couvaison', 'kan-oeuf-draconique', 'kan-souffle-du-petit'],
   }],
   caninos: [shinyPassive('Flamme Dorée : +1 Étincelle par Brûlure infligée ; une carte chromatique fait exploser la Brûlure de sa cible (2 dégâts par cumul, la Brûlure est consommée).'), primordial('Caninos', [58, 59]), {
     id: 'lanterne', name: 'Chien de la Lanterne', stat: 'bosses', goal: 1, bosses: ['ossatueur-gardien'], dex: [58, 59, 9059],
@@ -175,7 +182,8 @@ export function skinSprite(dex: number, skin?: string): string {
 }
 
 /** Sprite du Bébé de Kangourex selon le skin. */
-export function babySprite(skin?: string): string {
+export function babySprite(skin?: string, act = 1): string {
+  if (skin === 'dragon') return `sprites/pokemon/skins/dragon/bebe-${Math.min(3, Math.max(1, act))}.png`;
   return skin && SKINS.kangourex?.some((k) => k.id === skin && k.baby) ? `sprites/pokemon/skins/${skin}/bebe.png` : 'sprites/pokemon/bebe-kangourex-v2.png';
 }
 

@@ -10,16 +10,18 @@ import type { Effectiveness } from '../types';
 export function familiarAttack(c: Combat, times: number, target?: EnemyState, status?: StatusId, stacks?: number): void {
   const f = c.player.familiar;
   if (!f || f.hp <= 0) return;
-  const type = c.oceanBaby ? 'eau' : 'normal';
-  // Marée Protectrice : le Bébé frappe toutes les cibles
-  const wide = !!c.player.powers['maree-protectrice'];
+  const stage = c.dragonStage();
+  const type = c.oceanBaby ? 'eau' : stage >= 3 ? 'feu' : stage ? 'dragon' : 'normal';
+  // Marée Protectrice (ou Lance-Flammes de Drattak) : le Bébé frappe toutes les cibles
+  const wide = !!c.player.powers['maree-protectrice'] || stage >= 3;
+  if (stage >= 3 && !status) { status = 'brulure'; stacks = 1; }
   for (let i = 0; i < times; i++) {
     c.achAdd('bebe');
     const alive = c.aliveEnemies();
     if (!alive.length) return;
     const targets = wide ? alive : [target && target.hp > 0 ? target : c.rng.pick(alive)];
-    const baby = { ...BABY_FIGHTER, types: c.oceanBaby ? ['eau' as const] : BABY_FIGHTER.types, statuses: { attaque: c.player.statuses.attaque ?? 0 } };
-    c.events.push({ type: 'player-move', name: 'Le Bébé attaque !' });
+    const baby = { ...BABY_FIGHTER, types: c.oceanBaby ? ['eau' as const] : stage >= 3 ? ['dragon' as const, 'vol' as const] : stage ? ['dragon' as const] : BABY_FIGHTER.types, statuses: { attaque: c.player.statuses.attaque ?? 0 } };
+    c.events.push({ type: 'player-move', name: stage >= 3 ? 'Drattak utilise Lance-Flammes !' : stage === 2 ? 'Drackhaus charge !' : stage ? 'Draby attaque !' : 'Le Bébé attaque !' });
     c.babyHits++;
     if (c.shinySkin) c.moneyGained += 3; // Bébé Porte-Bonheur
     for (const t of targets) {

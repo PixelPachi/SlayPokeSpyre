@@ -1,7 +1,7 @@
 // Cartes de skin : 4 communes liées à la mécanique du skin + 1 talent légendaire.
 // Proposées uniquement quand on joue avec ce skin (champ `skin`).
 import type { CardDef, CharacterId, Effect } from '../core/model';
-import { bebeAtk, bebeProt, cardMaker, dmg, draw, heal, hpLoss, multi, power, prot, smult, st } from './card-kit';
+import { bebeAtk, bebePow, bebeProt, cardMaker, dmg, draw, heal, hpLoss, multi, power, prot, smult, st } from './card-kit';
 import type { CardMaker } from './card-kit';
 
 const aura = (amount: number): Effect => ({ kind: 'aura', amount });
@@ -39,6 +39,7 @@ export const SKIN_CARDS: CardDef[] = [
   sig(vip('grand-elixir', 'Grand Élixir', 'poison', 'technique', 'rare', 2, 'tous', [st('vampigraine', 5, 'tous'), prot(8)], { cost: 1 }), 'alchimiste'),
   sig(kan('maree-du-gardien', 'Marée du Gardien', 'eau', 'technique', 'rare', 2, 'soi', [prot(12), bebeProt(8), { kind: 'double-prot-bebe' }], { cost: 1 }), 'oceanique'),
   sig(can('procession-des-ames', 'Procession des Âmes', 'spectre', 'technique', 'rare', 2, 'soi', [{ kind: 'ames-trio', to: 'main' }], { keywords: ['innee'] }), 'lanterne'),
+  sig(kan('embrasement-familial', 'Embrasement Familial', 'feu', 'attaque', 'rare', 2, 'tous', [dmg(10), st('brulure', 2, 'tous'), bebeAtk(1)], { cost: 1 }), 'dragon'),
   sig(can('roc-ancestral', 'Roc Ancestral', 'roche', 'talent', 'rare', 2, 'soi', [power('roc-ancestral', 1)], { keywords: ['innee'] }), 'hisui'),
   sig(mime('grand-gala-de-glace', 'Grand Gala de Glace', 'glace', 'technique', 'rare', 2, 'tous', [{ kind: 'mur', mur: 'mur-protection' }, { kind: 'mur', mur: 'mur-lumiere' }, prot(10), st('gel', 2, 'tous')], { cost: 1 }), 'galar'),
   sig(mew('songe-infini', 'Songe Infini', 'fee', 'technique', 'rare', 2, 'soi', [reve(3), draw(1)], { cost: 1 }), 'onirique'),
@@ -160,6 +161,24 @@ export const SKIN_CARDS: CardDef[] = [
     kan('bouclier-nacre', 'Bouclier de Nacre', 'eau', 'technique', 'commune', 0, 'soi', [bebeProt(4)], { effects: [bebeProt(6)] }),
     kan('maree-haute', 'Marée Haute', 'eau', 'technique', 'peu-commune', 1, 'soi', [{ kind: 'double-prot-bebe' }], { cost: 0 }, ['epuisee']),
     kan('danse-pluie', 'Danse de la Pluie', 'eau', 'technique', 'rare', 1, 'soi', [{ kind: 'meteo', id: 'pluie', turns: 5 }, bebeProt(5)], { effects: [{ kind: 'meteo', id: 'pluie', turns: 5 }, bebeProt(8), draw(1)] }),
+  ]),
+  // ——— Kangourex Mère Dragon : le Bébé Draby grandit (Drackhaus, Drattak) ———
+  ...skin('kangourex', 'kan', 'dragon', [
+    kan('dracogriffe', 'Griffe de Mère Dragon', 'dragon', 'attaque', 'depart', 1, 'ennemi', [dmg(6)], { effects: [dmg(9)] }),
+    kan('couvaison', 'Couvaison', 'dragon', 'technique', 'depart', 1, 'soi', [prot(4), bebeProt(3)], { effects: [prot(6), bebeProt(4)] }),
+    kan('oeuf-draconique', 'Œuf Draconique', 'dragon', 'technique', 'depart', 1, 'soi', [{ kind: 'bebe-pvmax', amount: 4 }, bebePow(1)], { effects: [{ kind: 'bebe-pvmax', amount: 6 }, bebePow(1)] }, ['epuisee']),
+    kan('souffle-du-petit', 'Souffle du Petit', 'dragon', 'attaque', 'depart', 1, 'ennemi', [bebeAtk(2)], { cost: 0 }),
+    kan('dracosouffle', 'Souffle Draconique', 'dragon', 'attaque', 'commune', 1, 'ennemi', [dmg(4), bebeAtk(1)], { effects: [dmg(7), bebeAtk(1)] }),
+    kan('ecaille-maternelle', 'Écaille Maternelle', 'dragon', 'technique', 'commune', 1, 'soi', [prot(7), bebeProt(4)], { effects: [prot(10), bebeProt(6)] }),
+    kan('flammeche-du-petit', 'Flammèche du Petit', 'feu', 'attaque', 'commune', 1, 'ennemi', [{ kind: 'bebe-attaque', times: 1, status: 'brulure', stacks: 2 }], { effects: [{ kind: 'bebe-attaque', times: 2, status: 'brulure', stacks: 2 }] }),
+    kan('nid-de-dragon', 'Nid de Dragon', 'dragon', 'technique', 'commune', 1, 'soi', [bebeSoin(6), { kind: 'bebe-pvmax', amount: 2 }], { effects: [bebeSoin(9), { kind: 'bebe-pvmax', amount: 3 }] }),
+    kan('danse-draco-maternelle', 'Danse Draco Maternelle', 'dragon', 'technique', 'peu-commune', 1, 'soi', [bebePow(2), st('attaque', 1, 'soi')], { effects: [bebePow(3), st('attaque', 1, 'soi')] }),
+    kan('colere-draconique', 'Colère Draconique', 'dragon', 'attaque', 'peu-commune', 2, 'ennemi', [dmg(8, { parBebe: 1 })], { effects: [dmg(11, { parBebe: 1 })] }),
+    kan('vol-plane', 'Vol Plané', 'vol', 'technique', 'peu-commune', 1, 'soi', [prot(6), { kind: 'bebe-garde' }], { effects: [prot(9), { kind: 'bebe-garde' }] }),
+    kan('charge-draco', 'Charge Draco', 'dragon', 'attaque', 'peu-commune', 2, 'tous', [dmg(8), bebeAtk(1)], { effects: [dmg(11), bebeAtk(1)] }),
+    kan('draco-meteore-maternel', 'Météore Maternel', 'dragon', 'attaque', 'rare', 3, 'tous', [dmg(16), bebeAtk(1)], { effects: [dmg(22), bebeAtk(1)] }),
+    kan('lien-draconique', 'Lien Draconique', 'dragon', 'talent', 'rare', 2, 'soi', [power('amour-filial', 1)], { cost: 1 }),
+    kan('eveil-du-dragon', 'Éveil du Dragon', 'feu', 'talent', 'legendaire', 3, 'soi', [power('eveil-dragon', 1)], { cost: 2 }),
   ]),
   // ——— Mew Onirique : Rêves (copies aux valeurs doublées) et Somnolence ———
   ...skin('mew', 'mew', 'onirique', [

@@ -63,6 +63,7 @@ export const POWER_INFO: Record<PowerId, { label: string; text: (n: number) => s
   croissance: { label: 'Croissance', text: (n) => `Au début de chaque tour, Invocation ${n}.` },
   'peau-dure': { label: 'Peau Dure', text: (n) => `Au début de chaque tour, gagne ${n} Épine.` },
   'zenith-plante': { label: 'Zénith', text: (n) => `Tes attaques Plante infligent ${n} dégâts de plus.` },
+  'eveil-dragon': { label: 'Éveil du Dragon', text: () => 'Le Bébé devient Drattak pour ce combat : son attaque de fin de tour est un Lance-Flammes sur tous les ennemis (1 Brûlure).' },
   'amour-filial': { label: 'Amour Filial', text: (n) => `Le Bébé attaque ${n} fois de plus à la fin de chaque tour.` },
   eveil: { label: 'Éveil', text: (n) => `Au début de chaque tour, le Bébé gagne ${n} Puissance.` },
   zenith: { label: 'Zénith', text: (n) => `Tes attaques Feu infligent ${n} dégâts de plus.` },
