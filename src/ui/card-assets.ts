@@ -70,6 +70,7 @@ export function playerOrbKey(character: string): string {
   if (cardSkin === 'lanterne' && character === 'caninos') return 'can-lanterne';
   if (cardSkin === 'hisui' && character === 'caninos') return 'can-hisui';
   if (cardSkin === 'galar' && character === 'mime') return 'mime-galar';
+  if (cardSkin === 'dragon' && character === 'kangourex') return 'kan-dragon';
   return character;
 }
 export function frameFile(character: string): string {
