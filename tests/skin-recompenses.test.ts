@@ -239,3 +239,17 @@ describe('Kangourex Mère Dragon', () => {
     expect(c3.enemies.every((e) => e.hp < 999 && (e.statuses.brulure ?? 0) >= 1)).toBe(true);
   });
 });
+
+describe('Œuf de Dragon', () => {
+  it('chaque couvée donne au Bébé +1 Puissance et +1 Protection par tour', async () => {
+    const { Combat } = await import('../src/core/combat');
+    const { Run } = await import('../src/core/run');
+    const r = new Run('EGG', 'kangourex'); r.skin = 'dragon';
+    const deck = Array.from({ length: 6 }, (_, i) => ({ uid: i + 1, defId: 'abri', upgraded: false }));
+    const base = new Combat({ character: 'kangourex', deck, enemies: ['onix'], seed: 'E0', relics: [], skin: 'dragon', act: 1 } as never);
+    const c = new Combat({ character: 'kangourex', deck, enemies: ['onix'], seed: 'E0', relics: [], skin: 'dragon', act: 1, dragonEgg: 2 } as never);
+    expect(c.player.familiar!.power - base.player.familiar!.power).toBe(2);
+    expect(c.eggArmor).toBe(2);
+    expect(r.dragonEgg).toBe(0);
+  });
+});

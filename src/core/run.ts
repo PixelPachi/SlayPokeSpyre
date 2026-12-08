@@ -277,6 +277,8 @@ export class Run {
   introAct = 0;
   /** Rencontre obligatoire avec Célébi au début de l'acte 2. */
   celebiDone = false;
+  /** Mère Dragon : nombre de couvées de l'Œuf de Dragon au Centre Pokémon (+1 Puissance et +1 Protection par tour au Bébé chacune). */
+  dragonEgg = 0;
   /** Première case de l'acte 3 : les Pokémon des lacs (et lequel des trois te parle). */
   lacsDone = false;
   lacGuide?: string;

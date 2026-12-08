@@ -260,7 +260,7 @@ export class Combat {
     this.oceanBaby = ch.id === 'kangourex' && opts.skin === 'oceanique';
     // Mère Dragon : le Bébé est un Draby qui évolue à chaque acte (Drackhaus, puis Drattak)
     this.dragonBaby = ch.id === 'kangourex' && opts.skin === 'dragon' ? Math.min(3, Math.max(1, opts.act ?? 1)) : 0;
-    if (this.dragonBaby && this.player.familiar) { this.player.familiar.power += this.dragonBaby - 1; if (this.dragonBaby >= 2) { this.player.familiar.maxHp += 4; this.player.familiar.hp += 4; } }
+    if (this.dragonBaby && this.player.familiar) { this.eggArmor = opts.dragonEgg ?? 0; this.player.familiar.power += this.dragonBaby - 1 + this.eggArmor; if (this.dragonBaby >= 2) { this.player.familiar.maxHp += 4; this.player.familiar.hp += 4; } }
     this.oniric = ch.id === 'mew' && opts.skin === 'onirique';
     this.nectar = ch.id === 'duo' && opts.skin === 'nectar';
     if (this.nectar && this.duo) this.duoForm();
@@ -518,6 +518,8 @@ export class Combat {
   oceanBaby = false;
   /** Mère Dragon : stade du Bébé (1 Draby, 2 Drackhaus, 3 Drattak) ; 0 = autre skin. */
   dragonBaby = 0;
+  /** Couvées de l'Œuf de Dragon : Protection gagnée par le Bébé au début de chaque tour. */
+  eggArmor = 0;
   /** Stade effectif (Éveil du Dragon le fait passer à Drattak pour le combat). */
   dragonStage(): number { return this.dragonBaby && this.player.powers['eveil-dragon'] ? 3 : this.dragonBaby; }
   /** Nectar et Venin : Posipi Fée (soins), Négapi Poison. */

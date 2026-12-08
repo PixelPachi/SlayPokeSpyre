@@ -165,6 +165,7 @@ export function renderCentre(root: HTMLElement, run: Run, done: Done): void {
       ${run.character === 'munja'
         ? `<button class="choice centre-act meditate" ${run.relics.includes('ceinture-force') ? 'disabled' : ''}><img src="${asset('sprites/items/focus-sash.png')}" alt=""><b>Méditation de Munja</b><span>${run.relics.includes('ceinture-force') ? 'Tu tiens déjà une Ceinture Force' : 'Ajoute une Ceinture Force à tes objets tenus'}</span></button>`
         : `<button class="choice centre-act heal" ${run.relics.includes('cendre-sacree') ? 'disabled' : ''}><img src="${asset('ui/centre/soin.webp')}" alt=""><b>Se soigner</b><span>${run.relics.includes('cendre-sacree') ? 'Impossible : la Cendre Sacrée t’en empêche' : `Récupère ${Math.min(heal, run.maxHp - run.hp)} PV (30 % des PV max)`}</span></button>`}
+      ${run.relics.includes('oeuf-de-dragon') ? `<button class="choice centre-act couver"><img src="${asset('sprites/items/oeuf-de-dragon.png')}" alt=""><b>Couver l’œuf</b><span>Œuf de Dragon : Draby gagne +1 Puissance et +1 Protection par tour pour la run (couvé ${run.dragonEgg} fois)</span></button>` : ''}
       <button class="choice centre-act upgrade" ${upgradable.length ? '' : 'disabled'}><img src="${asset('ui/centre/entrainement.webp')}" alt=""><b>S'entraîner</b><span>Améliore une carte de ton deck</span></button>
       ${run.relics.includes('noeud-destin') ? `<button class="choice centre-act weave"><img src="${asset('ui/centre/tissage.webp')}" alt=""><b>Tisser une carte</b><span>Nœud Destin : crée une carte en choisissant deux effets</span></button>` : ''}
       ${run.relics.includes('pointeau-adn') && run.duoHp ? `<button class="choice centre-act fuse"><img src="${asset('ui/centre/fusion.webp')}" onerror="this.src='${asset('sprites/items/dna-splicers.png')}'" alt=""><b>Fusionner</b><span>Pointeau ADN : Posipi et Négapi deviennent Multipi pour le reste de la run</span></button>` : ''}
@@ -172,6 +173,8 @@ export function renderCentre(root: HTMLElement, run: Run, done: Done): void {
       ${run.relics.includes('noeud-destin-plus') ? `<button class="choice centre-act weave-talent"><img src="${asset('ui/centre/talent.webp')}" alt=""><b>Tisser un talent</b><span>Nœud Destin + : une condition qui déclenche deux effets</span></button>` : ''}
     </div>`, 'centre');
   root.querySelector<HTMLElement>('.node-screen')!.style.setProperty('--centre-bg', `url("${new URL(asset('ui/centre/fond.webp'), location.href).href}")`);
+  // Œuf de Dragon (Mère Dragon) : couver l'œuf
+  root.querySelector('.couver')?.addEventListener('click', () => { run.dragonEgg++; sfx('baie'); done(); });
   // Nœud Destin : premier effet parmi 3, second parmi 3 autres, puis la carte rejoint le deck
   root.querySelector('.weave')?.addEventListener('click', () => {
     const first = weaveChoices(() => run.rng.next());

@@ -101,8 +101,8 @@ export const SKINS: Record<CharacterId, SkinDef[]> = {
     deck: ['kan-pistolet-a-o', 'kan-pistolet-a-o', 'kan-pistolet-a-o', 'kan-pistolet-a-o', 'kan-aqua-garde', 'kan-aqua-garde', 'kan-aqua-garde', 'kan-aqua-garde', 'kan-ressac', 'kan-coquillage-natal'],
   }, {
     id: 'dragon', name: 'Mère Dragon', stat: 'bosses', goal: 1, bosses: [], kills: { type: 'dragon', goal: 10 }, dex: [115], baby: true,
-    goalText: 'Mettre K.O. 10 Pokémon de type Dragon en jouant Kangourex. Elle devient Normal/Dragon et couve un Draby, qui évolue à chaque acte : Drackhaus à l’acte 2 (carapace : 3 Protection chaque tour), puis Drattak à l’acte 3 (Lance-Flammes : son attaque de fin de tour touche tous les ennemis et brûle). Pas de Méga-Évolution avec ce skin.',
-    types: ['normal', 'dragon'],
+    goalText: 'Mettre K.O. 10 Pokémon de type Dragon en jouant Kangourex. Elle devient Normal/Dragon et couve un Draby, qui évolue à chaque acte : Drackhaus à l’acte 2 (carapace : 3 Protection chaque tour), puis Drattak à l’acte 3 (Lance-Flammes : son attaque de fin de tour touche tous les ennemis et brûle). L’Œuf de Dragon remplace le Lait Meumeu : au Centre Pokémon, couver l’œuf donne au Bébé +1 Puissance et +1 Protection par tour pour la run. Pas de Méga-Évolution avec ce skin.',
+    types: ['normal', 'dragon'], relic: 'oeuf-de-dragon',
     talent: { name: 'Couvée Draconique', text: 'Le Bébé est un Draby (type Dragon, Puissance +0). Acte 2 : il évolue en Drackhaus (+1 Puissance, +4 PV, 3 Protection au début de chaque tour). Acte 3 : il évolue en Drattak (+2 Puissance) et son attaque de fin de tour devient un Lance-Flammes qui frappe tous les ennemis et inflige 1 Brûlure.' },
     perks: ['Le Bébé évolue : Draby → Drackhaus → Drattak.', 'Pas de Méga-Évolution avec ce skin.'],
     deck: ['kan-dracogriffe', 'kan-dracogriffe', 'kan-dracogriffe', 'kan-dracogriffe', 'kan-couvaison', 'kan-couvaison', 'kan-couvaison', 'kan-couvaison', 'kan-oeuf-draconique', 'kan-souffle-du-petit'],

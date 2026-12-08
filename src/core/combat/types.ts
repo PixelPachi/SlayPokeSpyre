@@ -120,6 +120,8 @@ export interface CombatOptions {
   relics?: string[];
   /** PV max en plus pour le Bébé Kangourex (il grandit à chaque acte). */
   familiarBonus?: number;
+  /** Mère Dragon : couvées de l'Œuf de Dragon. */
+  dragonEgg?: number;
   mega?: boolean;
   /** Multiplie les PV des ennemis et leur donne de l'Attaque (duels des arcanes selon l'acte). */
   enemyPower?: number;
