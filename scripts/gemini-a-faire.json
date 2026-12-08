@@ -1,30 +1,10 @@
 {
- "_note": "Illustrations à générer avec Gemini. « pokemon » : avec le Pokémon du personnage (gabarit spsTplP) ; « sans » : sans Pokémon (gabarit spsTpl). Fichiers : <perso>-<slug> → illustrations/<perso>/<slug>.webp, carte-<slug> → illustrations/<slug>.webp (arts.py). Retirer l'artName de la carte une fois l'image installée. | IMPORTANT : ne pas envoyer de photo de référence à Gemini.",
- "cartes_sans_illustration": [],
- "cartes_qui_empruntent": [],
- "attaques_ennemies": [],
- "optionnel": [],
- "a_refaire": {
-  "_note": "Discussion Gemini de Munja, sans photo de référence. 640×478 → src/assets/cartes/illustrations/zorua/possessif.webp",
-  "kangourex_dragon": {
-   "_note": "640×357 → src/assets/cartes/illustrations/kangourex/dragon/<slug>.webp ; full art 600×844 → full/kan-embrasement-familial.webp ; sélection 1280×720 → public/illustrations/skins/kangourex-dragon.webp",
-   "slugs": [
-    "griffe-de-mere-dragon",
-    "couvaison",
-    "oeuf-draconique",
-    "souffle-du-petit",
-    "souffle-draconique",
-    "ecaille-maternelle",
-    "flammeche-du-petit",
-    "nid-de-dragon",
-    "danse-draco-maternelle",
-    "colere-draconique",
-    "vol-plane",
-    "charge-draco",
-    "meteore-maternel",
-    "lien-draconique",
-    "eveil-du-dragon"
-   ]
+  "_note": "Illustrations à générer avec Gemini. « pokemon » : avec le Pokémon du personnage (gabarit spsTplP) ; « sans » : sans Pokémon (gabarit spsTpl). Fichiers : <perso>-<slug> → illustrations/<perso>/<slug>.webp, carte-<slug> → illustrations/<slug>.webp (arts.py). Retirer l'artName de la carte une fois l'image installée. | IMPORTANT : ne pas envoyer de photo de référence à Gemini.",
+  "cartes_sans_illustration": [],
+  "cartes_qui_empruntent": [],
+  "attaques_ennemies": [],
+  "optionnel": [],
+  "a_refaire": {
+    "_note": "Discussion Gemini de Munja, sans photo de référence. 640×478 → src/assets/cartes/illustrations/zorua/possessif.webp"
   }
- }
 }
