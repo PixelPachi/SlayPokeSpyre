@@ -518,7 +518,7 @@ export class Combat {
   oceanBaby = false;
   /** Mère Dragon : stade du Bébé (1 Draby, 2 Drackhaus, 3 Drattak) ; 0 = autre skin. */
   dragonBaby = 0;
-  /** Couvées de l'Œuf de Dragon : Protection gagnée par le Bébé au début de chaque tour. */
+  /** Couvées de l'Œuf de Dragon : le Bébé commence le combat avec autant de Puissance et de Protection en plus. */
   eggArmor = 0;
   /** Stade effectif (Éveil du Dragon le fait passer à Drattak pour le combat). */
   dragonStage(): number { return this.dragonBaby && this.player.powers['eveil-dragon'] ? 3 : this.dragonBaby; }

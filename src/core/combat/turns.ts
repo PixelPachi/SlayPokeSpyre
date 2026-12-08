@@ -35,10 +35,10 @@ export function startPlayerTurn(self: Combat): void {
   self.pileAtk = false; self.pileDef = false; self.fusedSeq = [];
   if (self.tempEpine) { self.player.statuses.epine = Math.max(0, (self.player.statuses.epine ?? 0) - self.tempEpine); self.tempEpine = 0; }
   if (self.player.familiar) self.player.familiar.block = 0;
+  if (self.turn === 1 && self.eggArmor && self.player.familiar) self.player.familiar.block += self.eggArmor; // Œuf de Dragon couvé : Protection de départ
   // Corail (Gardien Océanique) : le Bébé se protège à chaque tour
   if (self.has('corail') && self.player.familiar && self.player.familiar.hp > 0) self.player.familiar.block += 3;
   if (self.dragonStage() >= 2 && self.player.familiar && self.player.familiar.hp > 0) self.player.familiar.block += 3; // Drackhaus : carapace
-  if (self.eggArmor && self.player.familiar && self.player.familiar.hp > 0) self.player.familiar.block += self.eggArmor; // Œuf de Dragon couvé
   self.babyHits = 0;
   // Lumargile : la Protection n'est que divisée par deux au lieu de disparaître
   self.player.block = 0;
