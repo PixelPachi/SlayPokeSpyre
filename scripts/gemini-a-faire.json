@@ -5,6 +5,28 @@
  "attaques_ennemies": [],
  "optionnel": [],
  "a_refaire": {
-  "_note": "Discussion Gemini de Munja, sans photo de référence. 640×478 → src/assets/cartes/illustrations/zorua/possessif.webp"
+  "_note": "Discussion Gemini de Munja, sans photo de référence. 640×478 → src/assets/cartes/illustrations/zorua/possessif.webp",
+  "kangourex_dragon": {
+   "_note": "640×357 → src/assets/cartes/illustrations/kangourex/dragon/<slug>.webp ; full art 600×844 → full/kan-embrasement-familial.webp ; sélection 1280×720 → public/illustrations/skins/kangourex-dragon.webp",
+   "slugs": [
+    "griffe-de-mere-dragon",
+    "couvaison",
+    "oeuf-draconique",
+    "souffle-du-petit",
+    "souffle-draconique",
+    "ecaille-maternelle",
+    "flammeche-du-petit",
+    "nid-de-dragon",
+    "danse-draco-maternelle",
+    "colere-draconique",
+    "vol-plane",
+    "charge-draco",
+    "meteore-maternel",
+    "lien-draconique",
+    "eveil-du-dragon",
+    "full:kan-embrasement-familial",
+    "selection:kangourex-dragon"
+   ]
+  }
  }
 }
