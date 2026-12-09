@@ -661,7 +661,8 @@ export function imitate(c: Combat, srcUid: number, targetUid: number): void {
   const src = c.hand[i];
   const sd = c.def(src);
   c.pendingPick = null;
-  const copy = { uid: c.nextTempUid++, defId: model.defId, upgraded: model.upgraded || !!sd.imposteur?.upgraded };
+  const md = c.def(model);
+  const copy = { uid: c.nextTempUid++, defId: md.keywords?.includes('imposteur') ? `leurre:${model.defId}` : model.defId, upgraded: model.upgraded || !!sd.imposteur?.upgraded };
   // Maître de l'Illusion : la copie gagne l'enchantement Écho pour le combat
   if (c.player.powers['maitre-illusion'] && !copy.defId.startsWith('ench:')) copy.defId = enchantId('echo', copy.defId);
   c.hand[i] = copy;
@@ -669,6 +670,8 @@ export function imitate(c: Combat, srcUid: number, targetUid: number): void {
   c.lastImitated = { defId: copy.defId, upgraded: copy.upgraded };
   if (c.shinySkin && c.chromaCharm) c.gainSpark(2); // Illusion Prismatique
   if (sd.imposteur?.block && c.phase === 'joueur') c.gainBlock(c.player, 'player', sd.imposteur.block + (c.player.statuses.defense ?? 0)); // Reflet Trompeur
+  if (sd.imposteur?.boost) c.addStatus(c.player, 'player', sd.imposteur.boost.status, sd.imposteur.boost.stacks);
+  if (sd.imposteur?.inflict) { const foes = c.aliveEnemies(); if (foes.length) { const t = foes[c.rng.int(0, foes.length - 1)]; c.addStatus(t, t.uid, sd.imposteur.inflict.status, sd.imposteur.inflict.stacks); } }
   if (sd.imposteur?.discount) c.turnDiscount.set(copy.uid, sd.imposteur.discount); // Contrefaçon
   if (c.plagiat > 0) { c.plagiat--; c.discardPile.push({ uid: c.nextTempUid++, defId: copy.defId, upgraded: copy.upgraded }); } // Plagiat
   if (c.player.powers.faussaire) c.gainBlock(c.player, 'player', 3 * c.player.powers.faussaire); // Faussaire

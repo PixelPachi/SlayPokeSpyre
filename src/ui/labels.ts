@@ -452,6 +452,8 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
   if (d.imposteur?.upgraded) parts.push('La copie est <b>améliorée</b>.');
   if (d.imposteur?.extraToDraw) parts.push(`Une copie de plus va dans ta pioche.`);
   if (d.imposteur?.block) parts.push(`En se transformant : ${d.imposteur.block} Protection.`);
+  if (d.imposteur?.boost) parts.push(`En se transformant : ${STATUS_INFO[d.imposteur.boost.status].label} +${d.imposteur.boost.stacks}.`);
+  if (d.imposteur?.inflict) parts.push(`En se transformant : ${d.imposteur.inflict.stacks} ${STATUS_INFO[d.imposteur.inflict.status].label} à un ennemi au hasard.`);
   if (d.imposteur?.discount) parts.push(`La copie coûte ${d.imposteur.discount} PA de moins ce tour.`);
   if (d.freeIfEnemyStatus) parts.push(`<i>Coûte 0 si un ennemi a ${STATUS_INFO[d.freeIfEnemyStatus].label}.</i>`);
   if (d.onExhaust?.length) parts.push(`<b>Si cette carte est épuisée</b> : ${cardText({ ...d, effects: d.onExhaust, onExhaust: undefined, keywords: undefined }, null, null)}`);

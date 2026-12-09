@@ -273,6 +273,11 @@ export function cardDef(defId: string, upgraded = false): CardDef {
     const inner = cardDef(defId.slice(7), upgraded);
     return { ...chromaScale(inner), id: defId, artName: inner.artName ?? inner.name.replace(/\+$/, ''), chroma: true };
   }
+  if (defId.startsWith('leurre:')) {
+    // Copie d'une carte Imposteur : elle perd Imposteur (et ne peut donc plus se transformer)
+    const inner = cardDef(defId.slice(7), upgraded);
+    return { ...inner, id: defId, artName: inner.artName ?? inner.name.replace(/\+$/, ''), imposteur: undefined, keywords: (inner.keywords ?? []).filter((k) => k !== 'imposteur') };
+  }
   if (defId.startsWith('nom:')) {
     const [, enc, ...rest] = defId.split(':');
     const inner = cardDef(rest.join(':'), upgraded);

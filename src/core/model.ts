@@ -322,10 +322,10 @@ export interface CardDef {
   /** Coûte 0 si un ennemi a ce statut (Illusion Ultime). */
   freeIfEnemyStatus?: StatusId;
   /** Imposteur (Zorua) : la copie est améliorée, et/ou d'autres copies vont dans la pioche. */
-  imposteur?: { upgraded?: boolean; extraToDraw?: number; block?: number; discount?: number };
+  imposteur?: { upgraded?: boolean; extraToDraw?: number; block?: number; discount?: number; boost?: { status: StatusId; stacks: number }; inflict?: { status: StatusId; stacks: number } };
   /** Effets déclenchés quand cette carte est épuisée (Munja). */
   onExhaust?: Effect[];
-  upgrade: Partial<Pick<CardDef, 'cost' | 'effects' | 'keywords'>>;
+  upgrade: Partial<Pick<CardDef, 'cost' | 'effects' | 'keywords' | 'imposteur'>>;
 }
 
 /** Une carte dans un deck : une définition + son état. */

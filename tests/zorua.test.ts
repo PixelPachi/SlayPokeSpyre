@@ -266,7 +266,21 @@ describe('Imposteur sur Imposteur', () => {
     const c = new Combat({ character: 'zorua', deck, enemies: ['onix'], seed: 'IMP', relics: [] } as never);
     const [a, b] = c.hand;
     expect(c.imitateCard(a.uid, b.uid)).toBe(true);
-    expect(c.hand.map((k) => k.defId)).toEqual(['zor-possessif', 'zor-possessif']);
-    expect(c.hand.some((k) => k.uid === a.uid)).toBe(false);
+    const copy = c.hand.find((k) => k.uid !== b.uid)!;
+    expect(copy.defId).toBe('leurre:zor-possessif');
+    expect(c.def(copy).keywords ?? []).not.toContain('imposteur');
+    expect(c.imitateCard(copy.uid, b.uid)).toBe(false); // la copie ne peut plus se transformer
+  });
+
+  it('améliorations Imposteur : statut infligé et boost de stat à la transformation', async () => {
+    const { Combat } = await import('../src/core/combat');
+    const deck = [{ uid: 1, defId: 'zor-imitation', upgraded: true }, { uid: 2, defId: 'zor-contrefacon', upgraded: true }, { uid: 3, defId: 'zor-tricherie', upgraded: false }, { uid: 4, defId: 'zor-tricherie', upgraded: false }];
+    const c = new Combat({ character: 'zorua', deck, enemies: ['onix'], seed: 'IMP2', relics: [] } as never);
+    const tri = c.hand.find((k) => k.defId === 'zor-tricherie')!;
+    c.imitateCard(c.hand.find((k) => k.defId === 'zor-imitation')!.uid, tri.uid);
+    expect(c.aliveEnemies()[0].statuses.tourmente ?? 0).toBeGreaterThanOrEqual(1);
+    c.imitateCard(c.hand.find((k) => k.defId === 'zor-contrefacon')!.uid, tri.uid);
+    expect(c.player.statuses.attaque).toBe(1);
+    expect(c.def(c.hand.find((k) => k.defId === 'zor-contrefacon') ?? tri).keywords ?? []).not.toContain('innee');
   });
 });
