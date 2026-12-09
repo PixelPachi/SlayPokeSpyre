@@ -647,9 +647,9 @@ export function curseCount(c: Combat): number {
   return [...c.hand, ...c.drawPile, ...c.discardPile].filter(isCurse).length;
 }
 
-/** Carte qu'un Imposteur peut imiter (pas un autre Imposteur). */
-export function imitable(c: Combat, k: Card): boolean {
-  return !c.def(k).keywords?.includes('imposteur');
+/** Carte qu'un Imposteur peut imiter : n'importe quelle carte de la main, y compris un autre Imposteur. */
+export function imitable(_c: Combat, _k: Card): boolean {
+  return true;
 }
 
 /** Imposteur (Zorua) : la carte imposteur devient une copie de la carte choisie jusqu'à la fin du combat.

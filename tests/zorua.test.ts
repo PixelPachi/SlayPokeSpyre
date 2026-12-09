@@ -258,3 +258,15 @@ describe('Capsule Mémoire et événements de zone', () => {
     expect(ZONE_EVENTS.filter(pick).length).toBe(1);
   });
 });
+
+describe('Imposteur sur Imposteur', () => {
+  it('une carte Imposteur peut copier une autre carte Imposteur', async () => {
+    const { Combat } = await import('../src/core/combat');
+    const deck = [{ uid: 1, defId: 'zor-possessif', upgraded: false }, { uid: 2, defId: 'zor-possessif', upgraded: false }];
+    const c = new Combat({ character: 'zorua', deck, enemies: ['onix'], seed: 'IMP', relics: [] } as never);
+    const [a, b] = c.hand;
+    expect(c.imitateCard(a.uid, b.uid)).toBe(true);
+    expect(c.hand.map((k) => k.defId)).toEqual(['zor-possessif', 'zor-possessif']);
+    expect(c.hand.some((k) => k.uid === a.uid)).toBe(false);
+  });
+});
