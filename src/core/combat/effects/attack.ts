@@ -35,7 +35,7 @@ export const ATTACK_EFFECTS: EffectHandlers = {
         if (eff.recul && t.block > 0) recoil = true;
         c.nonLethal = !!eff.nonLetal;
         // Tricherie (Zorua) : l'Attaque de la cible remplace la tienne
-        const cheat = eff.attaqueCible ? (t.statuses.attaque ?? 0) * (eff.attaqueCibleX ?? 1) - (p.statuses.attaque ?? 0) : 0;
+        const cheat = eff.attaqueCible ? Math.max(0, t.statuses.attaque ?? 0) * (eff.attaqueCibleX ?? 1) - (p.statuses.attaque ?? 0) : 0;
         if (eff.siIntentAttaque && t.intent.damage !== undefined) b += eff.siIntentAttaque - eff.amount; // Coup Bas
         if (eff.siCopieEnMain && c.hand.some((k) => c.isCopy(k))) b += eff.siCopieEnMain - eff.amount; // Double Jeu
         if (eff.bonusSiStatut && hasAnyStatus(t)) b += eff.bonusSiStatut; // Lame Nocturne

@@ -55,6 +55,13 @@ describe('Zorua', () => {
     expect(before - (c.player.hp + c.player.block)).toBe(15);
   });
 
+  it('Tricherie : une Attaque négative de la cible compte pour 0 (4 dégâts)', () => {
+    const c = mk(['zor-tricherie']);
+    const e = c.aliveEnemies()[0]; e.hp = e.maxHp = 100; e.types = ['eau']; e.statuses = { attaque: -3 };
+    c.play(c.hand[0].uid, e.uid);
+    expect(e.hp).toBe(100 - Math.floor(4 * 1.25));
+  });
+
   it('Déguisement : type et apparence de l’ennemi, une capacité imitée chaque tour qui disparaît', () => {
     const c = mk(['zor-tricherie']);
     const e = c.aliveEnemies()[0];

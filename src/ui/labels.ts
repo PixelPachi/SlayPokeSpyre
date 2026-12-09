@@ -201,7 +201,7 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
         if (e.cumul) parts.push(`+${e.cumul} dégâts à chaque utilisation.`);
         if (e.parMalediction) parts.push(`+${e.parMalediction} par malédiction dans ton deck.`);
         if (e.parEpuisee) parts.push(`+${e.parEpuisee} par carte épuisée.`);
-        if (e.attaqueCible) parts.push(`Utilise l’<b>Attaque de la cible</b>${(e.attaqueCibleX ?? 1) > 1 ? ` ×${e.attaqueCibleX}` : ''} à la place de la tienne.`);
+        if (e.attaqueCible) parts.push(`Utilise l’<b>Attaque de la cible</b>${(e.attaqueCibleX ?? 1) > 1 ? ` ×${e.attaqueCibleX}` : ''} à la place de la tienne (si elle est négative, elle compte pour 0).`);
         if (e.doubleSiStatut) parts.push(`Doublés si la cible a ${STATUS_INFO[e.doubleSiStatut].label}.`);
         if (e.siCopieEnMain) parts.push(`<b>${e.siCopieEnMain}</b> si tu as une carte copie en main.`);
         if (e.bonusSiStatut) parts.push(`+${e.bonusSiStatut} si la cible a un statut.`);
