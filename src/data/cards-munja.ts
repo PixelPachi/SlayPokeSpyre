@@ -127,5 +127,5 @@ export const MUNJA_CARDS: CardDef[] = [
   // Âme (Nuée d'Esprits) : gratuite, pioche 2 cartes, épuisée
   { ...c('ame', 'Âme', 'spectre', 'technique', 'depart', 0, 'soi', [draw(2)], {}, ['epuisee']), special: true },
   // ——— Carte signature full art (bénédiction de Célébi) ———
-  { ...c('eclosion-fantome', 'Éclosion Fantôme', 'spectre', 'talent', 'rare', 2, 'soi', [power('eclosion-fantome', 1)], { cost: 1 }), fullArt: true, special: true },
+  { ...c('eclosion-fantome', 'Éclosion Fantôme', 'spectre', 'talent', 'rare', 3, 'soi', [power('eclosion-fantome', 1)], { keywords: ['innee'] }), fullArt: true, special: true },
 ];
