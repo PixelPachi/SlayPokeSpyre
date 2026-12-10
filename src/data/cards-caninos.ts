@@ -39,6 +39,9 @@ export const CANINOS_CARDS: CardDef[] = [
   c('eclate-roc', 'Éclate-Roc', 'combat', 'attaque', 'commune', 1, 'ennemi', [dmg(5), st('defense', -1), st('elan', 1, 'soi')], { effects: [dmg(7), st('defense', -2), st('elan', 1, 'soi')] }),
   c('rune-protect', 'Rune Protect', 'normal', 'technique', 'commune', 1, 'ennemi', [prot(4), { kind: 'detonation', status: 'brulure', per: 2, garde: 1 }], { effects: [prot(7), { kind: 'detonation', status: 'brulure', per: 2, garde: 1 }] }),
   // Chien de la Lanterne : attaque de départ spectrale et Âmes de la Lanterne Bleue
+  c('pelage-ardent', 'Pelage Ardent', 'feu', 'technique', 'depart', 1, 'soi', [prot(5)], { effects: [prot(8)] }), // remplace Abri dans le deck de départ
+  { ...c('voile-ectoplasme', 'Voile d’Ectoplasme', 'spectre', 'technique', 'depart', 1, 'soi', [prot(5)], { effects: [prot(7), { kind: 'ajoute-pioche', id: 'can-ame', count: 1 }] }), skin: 'lanterne' },
+  { ...c('morsure-spectrale', 'Morsure Spectrale', 'spectre', 'attaque', 'depart', 1, 'ennemi', [dmg(5), st('maudit', 2)], { effects: [dmg(7), st('maudit', 3)] }), skin: 'lanterne' },
   { ...c('lechouille-ame', 'Léchouille des Âmes', 'spectre', 'attaque', 'depart', 1, 'ennemi', [dmg(2), draw(1)], { effects: [dmg(4), draw(1)] }), skin: 'lanterne' }, // cartes du skin Chien de la Lanterne
   { ...c('ame', 'Âme', 'spectre', 'technique', 'depart', 0, 'soi', [draw(2)], { effects: [draw(3)] }, ['epuisee']), skin: 'lanterne' },
   c('aboiement', 'Aboiement', 'tenebres', 'attaque', 'commune', 1, 'tous', [dmg(3), st('attaque', -1, 'tous')], { effects: [dmg(5), st('attaque', -1, 'tous')] }, ['epuisee']),

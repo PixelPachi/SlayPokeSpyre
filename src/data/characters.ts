@@ -33,7 +33,7 @@ export const CHARACTERS: Record<CharacterId, CharacterDef> = {
     evolutions: [{ act: 2, dex: 59, name: 'Arcanin', types: ['feu'], hp: 12 }],
     talent: { name: 'Intimidation', text: 'Au premier tour, tous les ennemis ont Attaque −1.' },
     starterRelic: 'charbon',
-    starterDeck: ['griffe', 'griffe', 'griffe', 'griffe', 'abri', 'abri', 'abri', 'abri', 'flammeche', 'morsure'],
+    starterDeck: ['griffe', 'griffe', 'griffe', 'griffe', 'can-pelage-ardent', 'can-pelage-ardent', 'can-pelage-ardent', 'can-pelage-ardent', 'flammeche', 'morsure'],
   },
   mew: {
     id: 'mew', name: 'Mew', dex: [151], types: ['psy'], maxHp: 70,

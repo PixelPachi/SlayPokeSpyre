@@ -112,8 +112,8 @@ export const SKINS: Record<CharacterId, SkinDef[]> = {
     goalText: 'Vaincre le gardien de la Tour Pokémon de Lavanville (Ossatueur) en jouant Caninos. Feu des Âmes remplace Intimidation (chaque pioche pendant ton tour inflige 2 dégâts à tous les ennemis), la Lanterne Bleue remplace le Charbon (3 Âmes par combat), ses attaques de départ deviennent des Léchouilles des Âmes (Spectre, 2 dégâts, pioche 1) et il peut obtenir toutes les cartes Spectre du jeu.',
     talent: { name: 'Feu des Âmes', text: 'Chaque fois qu’il pioche pendant son tour (pas la main de départ), inflige 2 dégâts à tous les ennemis.' },
     perks: ['Peut obtenir toutes les cartes Spectre du jeu.', 'Évolue en Arcanin puis en Arcanâme (Feu/Spectre).'],
-    cards: ['can-lechouille-ame', 'can-ame'],
-    relic: 'lanterne-bleue', deck: ['can-lechouille-ame', 'can-lechouille-ame', 'can-lechouille-ame', 'can-lechouille-ame', 'abri', 'abri', 'abri', 'abri', 'flammeche', 'morsure'], typeCards: ['spectre'],
+    cards: ['can-lechouille-ame', 'can-voile-ectoplasme', 'can-morsure-spectrale', 'can-ame'],
+    relic: 'lanterne-bleue', deck: ['can-lechouille-ame', 'can-lechouille-ame', 'can-lechouille-ame', 'can-lechouille-ame', 'can-voile-ectoplasme', 'can-voile-ectoplasme', 'can-voile-ectoplasme', 'can-voile-ectoplasme', 'flammeche', 'can-morsure-spectrale'], typeCards: ['spectre'],
     evolutions: [
       { act: 2, dex: 59, name: 'Arcanin', types: ['feu'], hp: 12 },
       { act: 3, dex: 9059, name: 'Arcanâme', types: ['feu', 'spectre'], hp: 8 },
