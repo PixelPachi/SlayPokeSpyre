@@ -620,6 +620,8 @@ export class Run {
     pool = pool.filter((c) => (!c.skin || c.skin === this.skin) && !(c as { special?: boolean }).special);
     // Munja : aucune carte à recul (perte de PV pour soi), Garde Mystik les rendrait gratuites
     if (this.character === 'munja') pool = pool.filter((c) => !hasRecoil(c as unknown as CardDef));
+    // Cartes jouables endormi : seulement si le deck contient une carte qui t'endort (sauf Mew Onirique)
+    if (this.skin !== 'onirique' && !this.deck.some((k) => putsSelfToSleep(cardDef(k.defId, k.upgraded)))) pool = pool.filter((c) => !playableAsleep(c as unknown as CardDef));
     if (this.character === 'duo') return pool.filter((c) => !c.duoFusion || this.duoFused);
     return this.character === 'quelorior' ? pool.filter((c) => c.category !== 'attaque') : pool;
   }
@@ -746,4 +748,14 @@ function mewPool(unlocked?: string[]): CardDef[] {
     && (!unlocked || unlocked.includes(c.id))
     && !c.effects.some((e) => e.kind.startsWith('bebe-')
       || (c.character === 'vipelierre' && e.kind === 'statut' && e.on === 'soi' && e.stacks < 0)));
+}
+
+/** Carte jouable endormi (Ronflement, Blabla Dodo, Dévorêve, Griffe Onirique…). */
+export function playableAsleep(d: CardDef): boolean {
+  return !!d.requires?.asleep || !!d.sleepOk;
+}
+
+/** Carte qui t'inflige le Sommeil (Repos, Paresse, Somnolence, Sommeil sur soi). */
+export function putsSelfToSleep(d: CardDef): boolean {
+  return [...d.effects, ...(d.upgrade?.effects ?? [])].some((e) => e.kind === 'repos' || (e.kind === 'statut' && e.on === 'soi' && (e.status === 'sommeil' || e.status === 'somnolence')));
 }
