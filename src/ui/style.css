@@ -2042,3 +2042,15 @@ html.mobile, html.mobile body { overscroll-behavior: none; -webkit-touch-callout
   90% { transform: translate(-1px, 0); filter: contrast(1.6); }
 }
 @keyframes glitch-scan { 0% { background-position: 0 0; } 100% { background-position: 0 30px; } }
+
+/* Choix d'une carte dans la main (Tour de Magie, Rancune, Imposteur…) : directement dans la main */
+.hand-pick-dim { position: absolute; inset: 40px 0 0 0; background: #050914b3; z-index: 40; pointer-events: none; animation: fadeIn 0.2s; }
+.hand-pick .hand { z-index: 45; }
+.hand-pick-banner { position: absolute; left: 50%; top: 36%; transform: translate(-50%, -50%); z-index: 46; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 10px; animation: fadeIn 0.2s; max-width: 80%; }
+.hand-pick-title { font-family: 'Lilita One', sans-serif; font-size: 36px; color: #ffd76a; text-shadow: 0 3px 0 #000, 0 0 16px #000; }
+.hand-pick-hint { font-size: 18px; color: #fff; opacity: 0.85; animation: pickPulse 1.2s ease-in-out infinite; }
+@keyframes pickPulse { 50% { opacity: 0.45; transform: translateY(4px); } }
+.hand .card.pick-ok { --lift: -22px; }
+.hand .card.pick-ok .card-inner { filter: drop-shadow(0 0 6px #ffd75e) drop-shadow(0 0 14px #ffd75e); }
+.hand .card.pick-ok:hover { transform: translateY(-50px) scale(1.15); }
+.hand .card.pick-no { filter: grayscale(0.8) brightness(0.45); cursor: default; }

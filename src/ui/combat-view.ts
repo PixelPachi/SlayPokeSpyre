@@ -304,6 +304,7 @@ export class CombatView {
       </div>
       ${(c.phase === 'victoire' && !c.fled) ? '' : c.phase === 'victoire' || c.phase === 'defaite' ? this.endOverlay() : ''}
     `;
+    if (c.pendingPick?.from === 'main' && !this.root.querySelector('.card-choice')) this.showPickChoice(); else this.el.classList.remove('hand-pick');
     this.animateHand(prevHand);
     this.lastAura = this.combat.player.aura;
     // Carte choisie au toucher (sans glisser) : on montre les dégâts sur chaque ennemi
@@ -921,6 +922,7 @@ export class CombatView {
     const p = c.pendingPick;
     if (!p || this.root.querySelector('.card-choice')) return;
     const cards = c.pickOptions();
+    if (p.from === 'main') return this.showHandPick(p, cards.map((x) => x.uid));
     const box = document.createElement('div');
     box.className = 'card-choice top-choice pick-choice';
     box.innerHTML = `<div class="card-choice-title">${p.title}</div>
@@ -937,6 +939,33 @@ export class CombatView {
       this.refresh();
     });
     this.root.appendChild(box);
+  }
+
+  /** Choix dans la main : pas de fenêtre, on clique directement sur la carte voulue. */
+  private showHandPick(p: { title: string; optional?: boolean; playNormal?: unknown; imposteur?: number }, ok: number[]): void {
+    if (this.el.querySelector('.hand-pick-banner')) return;
+    this.el.classList.add('hand-pick');
+    this.el.querySelectorAll<HTMLElement>('.hand .card').forEach((el) => el.classList.add(ok.includes(Number(el.dataset.uid)) ? 'pick-ok' : 'pick-no'));
+    const dim = document.createElement('div');
+    dim.className = 'hand-pick-dim';
+    const banner = document.createElement('div');
+    banner.className = 'hand-pick-banner';
+    banner.innerHTML = `<div class="hand-pick-title">${p.title}</div><div class="hand-pick-hint">Clique sur une carte de ta main ↓</div>
+      ${p.optional ? `<button class="btn pick-done">${p.playNormal ? 'Jouer normalement' : p.imposteur !== undefined ? 'Annuler' : 'Terminer'}</button>` : ''}`;
+    banner.addEventListener('click', (ev) => {
+      if (!(ev.target as HTMLElement).closest('.pick-done')) return;
+      ev.stopPropagation();
+      this.clearHandPick();
+      this.combat.finishPick();
+      this.refresh();
+    });
+    this.el.append(dim, banner);
+  }
+
+  private clearHandPick(): void {
+    this.el.classList.remove('hand-pick');
+    this.el.querySelectorAll('.hand-pick-dim, .hand-pick-banner').forEach((x) => x.remove());
+    this.el.querySelectorAll('.pick-ok, .pick-no').forEach((x) => x.classList.remove('pick-ok', 'pick-no'));
   }
 
   /** Don Ancestral (Mew) : choisir un type ; des cartes de ce type arrivent en main, gratuites ce tour. */
@@ -1313,6 +1342,17 @@ export class CombatView {
     this.el.addEventListener('pointerdown', (ev) => {
       if (ev.button !== 0 || this.busy || this.combat.phase !== 'joueur') return;
       const cardEl = (ev.target as HTMLElement).closest<HTMLElement>('.hand .card');
+      if (this.combat.pendingPick?.from === 'main') {
+        // Choix dans la main : un clic sur une carte valide la choisit
+        if (cardEl?.classList.contains('pick-ok')) {
+          ev.preventDefault();
+          this.clearHandPick();
+          this.combat.pickCard(Number(cardEl.dataset.uid));
+          sfx('carte');
+          this.refresh();
+        }
+        return;
+      }
       if (!cardEl) return;
       ev.preventDefault();
       this.drag = { uid: Number(cardEl.dataset.uid), startX: ev.clientX, startY: ev.clientY, mode: 'pending' };
