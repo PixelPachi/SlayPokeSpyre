@@ -98,7 +98,7 @@ export const ZORUA_CARDS: CardDef[] = [
   c('ombre-trompeuse', 'Ombre Trompeuse', 'tenebres', 'technique', 'commune', 1, 'ennemi', [prot(4), st('tourmente', 1)], { effects: [prot(7), st('tourmente', 1)] }),
   c('oeil-trouble', 'Œil Trouble', 'tenebres', 'technique', 'commune', 0, 'ennemi', [st('tourmente', 1), draw(1)], { effects: [st('tourmente', 2), draw(1)] }),
   c('mirage', 'Mirage', 'tenebres', 'attaque', 'commune', 1, 'ennemi', [dmg(6), { kind: 'prot-si-statut', status: 'tourmente', amount: 4 }], { effects: [dmg(8), { kind: 'prot-si-statut', status: 'tourmente', amount: 6 }] }),
-  c('torpeur', 'Torpeur', 'tenebres', 'technique', 'commune', 1, 'ennemi', [st('tourmente', 2)], { effects: [st('tourmente', 3)] }),
+  c('torpeur', 'Torpeur', 'tenebres', 'technique', 'commune', 1, 'ennemi', [st('tourmente', 2), st('sommeil', 1)], { effects: [st('tourmente', 3), st('sommeil', 1)] }),
   c('brouillard-noir', 'Brouillard Noir', 'tenebres', 'technique', 'commune', 2, 'tous', [st('tourmente', 1, 'tous'), prot(6)], { effects: [st('tourmente', 1, 'tous'), prot(10)] }),
   c('hallucination', 'Hallucination', 'psy', 'technique', 'peu-commune', 1, 'ennemi', [st('confusion', 3), st('tourmente', 1)], { effects: [st('confusion', 4), st('tourmente', 2)] }),
   c('supercherie', 'Supercherie', 'tenebres', 'attaque', 'peu-commune', 2, 'ennemi', [dmg(10, { multParStatut: 'tourmente' })], { effects: [dmg(13, { multParStatut: 'tourmente' })] }),
