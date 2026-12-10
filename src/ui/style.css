@@ -2056,3 +2056,10 @@ html.mobile, html.mobile body { overscroll-behavior: none; -webkit-touch-callout
 .hand .card.pick-ok .card-inner { filter: drop-shadow(0 0 6px #ffd75e) drop-shadow(0 0 14px #ffd75e); }
 .hand .card.pick-ok:hover { transform: translateY(-50px) scale(1.15); }
 .hand .card.pick-no { filter: grayscale(0.8) brightness(0.45); cursor: default; }
+
+/* Succès › Complétion */
+.comp-bar { height: 10px; border-radius: 6px; background: #0d1124; border: 1px solid #3a4470; margin: 0 0 14px; overflow: hidden; }
+.comp-bar i { display: block; height: 100%; background: linear-gradient(90deg, #7fa8ff, #ffd76a); }
+.comp-card .comp-ico { width: 64px; height: 64px; margin: -10px -4px -10px -8px; object-fit: contain; image-rendering: pixelated; flex: none; }
+.comp-card.locked .comp-ico { filter: brightness(0) opacity(0.45); }
+.comp-card.locked { opacity: 0.75; }

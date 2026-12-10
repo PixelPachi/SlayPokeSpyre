@@ -241,6 +241,14 @@ function title(): void {
       clear();
       renderGlossary(screen, save, title);
     },
+    onAchievements: () => {
+      clear();
+      renderGlossary(screen, save, title, 'succes');
+    },
+    onHistory: () => {
+      clear();
+      renderGlossary(screen, save, title, 'historique');
+    },
     onSave: saveScreen,
   });
 }

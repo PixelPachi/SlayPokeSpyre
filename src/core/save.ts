@@ -27,6 +27,8 @@ export interface SaveData {
   walls7?: { protection?: boolean; lumiere?: boolean };
   /** M. Mime : murs posés (Mur Protection ou Mur Lumière), toutes runs confondues. */
   wallsPosed?: number;
+  /** Complétion : runs gagnées par personnage (« riolu ») et par skin (« riolu:magma ») → date de la 1re victoire (0 = date inconnue). */
+  completions?: Record<string, number>;
 }
 
 export interface RunRecord {
@@ -50,7 +52,21 @@ export interface RunRecord {
 
 export function addHistory(s: SaveData, r: RunRecord): void {
   s.history = [r, ...(s.history ?? [])].slice(0, 5);
+  if (r.victory) markCompletion(s, r.character, r.skin, r.date);
   writeSave(s);
+}
+
+/** Note une run gagnée avec ce personnage (et ce skin). */
+export function markCompletion(s: SaveData, c: CharacterId, skin: string | undefined, date: number): void {
+  const comp = (s.completions ??= {});
+  comp[c] ??= date;
+  if (skin && skin !== 'normal') comp[`${c}:${skin}`] ??= date;
+}
+
+/** Anciennes sauvegardes : on retrouve les victoires déjà faites (historique, statistiques). */
+export function backfillCompletions(s: SaveData): void {
+  for (const r of s.history ?? []) if (r.victory) markCompletion(s, r.character, r.skin, r.date);
+  for (const [c, st] of Object.entries(s.stats ?? {})) if ((st?.wins ?? 0) > 0) (s.completions ??= {})[c] ??= 0;
 }
 
 export function statOf(s: SaveData, c: CharacterId, stat: SkinStat): number {
@@ -219,7 +235,7 @@ export function unlockCharacters(s: SaveData, bosses: number, victory: boolean, 
 export function loadSave(): SaveData {
   try {
     const raw = localStorage.getItem(KEY);
-    if (raw) return { exp: {}, runs: 0, ...JSON.parse(raw) };
+    if (raw) { const s: SaveData = { exp: {}, runs: 0, ...JSON.parse(raw) }; backfillCompletions(s); return s; }
   } catch {
     // stockage indisponible : progression non sauvegardée
   }

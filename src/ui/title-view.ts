@@ -26,6 +26,8 @@ export interface TitleActions {
   onContinue: () => void;
   onPlay: () => void;
   onGlossary: () => void;
+  onAchievements: () => void;
+  onHistory: () => void;
   onSave: () => void;
 }
 
@@ -34,6 +36,8 @@ export function renderTitle(root: HTMLElement, a: TitleActions): void {
     ...(a.resume ? [{ cls: 't-continue', label: 'Continuer', sub: a.resume }] : []),
     { cls: 't-play', label: a.resume ? 'Nouvelle partie' : 'Jouer' },
     { cls: 't-glossary', label: 'Glossaire' },
+    { cls: 't-achievements', label: 'Succès' },
+    { cls: 't-history', label: 'Historique' },
     { cls: 't-save', label: 'Sauvegarde' },
   ];
   // Poussières de temps qui montent doucement
@@ -64,6 +68,8 @@ export function renderTitle(root: HTMLElement, a: TitleActions): void {
       return a.onPlay();
     }
     if (t.closest('.t-glossary')) return a.onGlossary();
+    if (t.closest('.t-achievements')) return a.onAchievements();
+    if (t.closest('.t-history')) return a.onHistory();
     if (t.closest('.t-save')) return a.onSave();
   };
 }
@@ -79,10 +85,18 @@ export function confirmBox(root: HTMLElement, title: string, text: string, ok: s
   root.appendChild(box);
 }
 
-type Tab = 'cartes' | 'motscles' | 'objets' | 'baies' | 'pokemon' | 'succes' | 'historique';
+type Tab = 'cartes' | 'motscles' | 'objets' | 'baies' | 'pokemon' | 'succes' | 'completion' | 'historique';
+const TAB_LABELS: Record<Tab, string> = { cartes: 'Cartes', motscles: 'Mots-clés', objets: 'Objets tenus', baies: 'Baies', pokemon: 'Pokémon', succes: 'Succès', completion: 'Complétion', historique: 'Historique' };
+/** Écrans ouverts depuis l'écran titre : le Glossaire, les Succès (avec la Complétion) et l'Historique. */
+const SECTIONS = {
+  glossaire: { title: 'Glossaire', tabs: ['cartes', 'motscles', 'objets', 'baies', 'pokemon'] as Tab[] },
+  succes: { title: 'Succès', tabs: ['succes', 'completion'] as Tab[] },
+  historique: { title: 'Historique', tabs: [] as Tab[] },
+};
 
-export function renderGlossary(root: HTMLElement, save: SaveData, onBack: () => void): void {
-  let tab: Tab = 'cartes';
+export function renderGlossary(root: HTMLElement, save: SaveData, onBack: () => void, section: keyof typeof SECTIONS = 'glossaire'): void {
+  const sec = SECTIONS[section];
+  let tab: Tab = section === 'historique' ? 'historique' : sec.tabs[0];
   let openDeck = -1;
   let termQuery = '';
   // Onglet Cartes : un Pokémon (ou « neutres » / « ennemis ») et un skin
@@ -107,6 +121,7 @@ export function renderGlossary(root: HTMLElement, save: SaveData, onBack: () => 
       }).join('');
     }
     if (tab === 'historique') return historyHtml(save, openDeck);
+    if (tab === 'completion') return completionHtml(save);
     if (tab === 'succes') {
       const got = save.achievements ?? {};
       const n = ACHIEVEMENTS.filter((a) => got[a.id]).length;
@@ -141,9 +156,9 @@ export function renderGlossary(root: HTMLElement, save: SaveData, onBack: () => 
       <div class="glossary">
         <div class="gl-head">
           <button class="btn gl-back">← Retour</button>
-          <h1>Glossaire</h1>
+          <h1>${sec.title}</h1>
           <div class="gl-tabs">
-            ${(['cartes', 'motscles', 'objets', 'baies', 'pokemon', 'succes', 'historique'] as Tab[]).map((t) => `<button class="gl-tab ${t === tab ? 'on' : ''}" data-tab="${t}">${({ cartes: 'Cartes', motscles: 'Mots-clés', objets: 'Objets tenus', baies: 'Baies', pokemon: 'Pokémon', succes: 'Succès', historique: 'Historique' })[t]}</button>`).join('')}
+            ${sec.tabs.map((t) => `<button class="gl-tab ${t === tab ? 'on' : ''}" data-tab="${t}">${TAB_LABELS[t]}</button>`).join('')}
           </div>
         </div>
         <div class="gl-body">${body()}</div>
@@ -172,6 +187,32 @@ export function renderGlossary(root: HTMLElement, save: SaveData, onBack: () => 
     if (t.closest('.gl-back')) { root.onclick = null; root.oninput = null; onBack(); }
   };
   draw();
+}
+
+/** Complétion : un succès par personnage (gagner une run) et un par skin (gagner une run avec ce skin). */
+function completionHtml(save: SaveData): string {
+  const comp = save.completions ?? {};
+  const owned = new Set(playableCharacters(save));
+  const entries = ROSTER.map((c) => ({ c, list: [{ key: c, skin: undefined as string | undefined, name: CHARACTERS[c].name, dex: CHARACTERS[c].dex[0] }, ...SKINS[c].map((k) => ({ key: `${c}:${k.id}`, skin: k.id, name: k.name, dex: k.dex?.[0] ?? CHARACTERS[c].dex[0] }))] }));
+  const total = entries.reduce((n, e) => n + e.list.length, 0);
+  const got = entries.reduce((n, e) => n + e.list.filter((x) => x.key in comp).length, 0);
+  const pct = Math.round((got / Math.max(1, total)) * 100);
+  return `<p class="gl-note">Complétion : <b>${got} / ${total}</b> (${pct} %) · gagne une run avec chaque Pokémon et avec chacun de ses skins.</p>
+    <div class="comp-bar"><i style="width:${pct}%"></i></div>
+    ${entries.map(({ c, list }) => {
+      const known = owned.has(c);
+      const n = list.filter((x) => x.key in comp).length;
+      return `<h3>${known ? esc(CHARACTERS[c].name) : '???'} · ${n} / ${list.length}</h3>
+      <div class="ach-grid">${list.map((x) => {
+        const done = x.key in comp;
+        const date = comp[x.key] ? `Obtenu le ${new Date(comp[x.key]).toLocaleDateString('fr-FR')}` : 'Obtenu';
+        const sprite = asset(skinSprite(x.dex, x.skin));
+        return `<div class="ach-card comp-card ${done ? 'got' : 'locked'}">
+          <img class="comp-ico" src="${sprite}" alt="">
+          <div><b>${known ? esc(x.skin ? x.name : 'Run gagnée') : '???'}</b><em>${x.skin ? `Gagner une run avec le skin ${known ? esc(x.name) : '???'}.` : `Gagner une run avec ${known ? esc(CHARACTERS[c].name) : 'ce Pokémon'}.`}</em>${done ? `<small>${date}</small>` : ''}</div>
+        </div>`;
+      }).join('')}</div>`;
+    }).join('')}`;
 }
 
 const ROSTER: CharacterId[] = ['riolu', 'vipelierre', 'kangourex', 'caninos', 'mew', 'quelorior', 'duo', 'mime', 'munja', 'zorua'];
