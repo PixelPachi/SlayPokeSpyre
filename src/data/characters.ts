@@ -19,14 +19,14 @@ export const CHARACTERS: Record<CharacterId, CharacterDef> = {
     evolutions: [{ act: 2, dex: 496, name: 'Lianaja', types: ['plante'], hp: 6 }, { act: 3, dex: 497, name: 'Majaspic', types: ['plante'], hp: 8 }],
     talent: { name: 'Contestation', text: 'Ses baisses d’Attaque et de Défense deviennent des hausses, et inversement.' },
     starterRelic: 'grain-miracle',
-    starterDeck: ['charge', 'charge', 'charge', 'charge', 'abri', 'abri', 'abri', 'abri', 'vampigraine', 'tempete-verte'],
+    starterDeck: ['charge', 'charge', 'charge', 'charge', 'vip-ecran-de-feuilles', 'vip-ecran-de-feuilles', 'vip-ecran-de-feuilles', 'vip-ecran-de-feuilles', 'vampigraine', 'tempete-verte'],
   },
   kangourex: {
     id: 'kangourex', name: 'Kangourex', dex: [115], types: ['normal'], maxHp: 85,
     mega: { stone: 'kangourexite', dex: 10039, name: 'Méga-Kangourex', types: ['normal'], fromAct: 1 },
     talent: { name: 'Instinct maternel', text: 'Le Bébé Kangourex apparaît au début de chaque combat et encaisse les attaques à ta place tant qu’il est debout. Chaque fois que Kangourex ou son Bébé perd des PV, Kangourex gagne 1 Rage.' },
     starterRelic: 'lait-meumeu',
-    starterDeck: ['ecras-face', 'ecras-face', 'ecras-face', 'ecras-face', 'abri', 'abri', 'abri', 'abri', 'kan-coup-main', 'kan-coup-double'],
+    starterDeck: ['ecras-face', 'ecras-face', 'ecras-face', 'ecras-face', 'kan-garde-maternelle', 'kan-garde-maternelle', 'kan-garde-maternelle', 'kan-garde-maternelle', 'kan-coup-main', 'kan-coup-double'],
   },
   caninos: {
     id: 'caninos', name: 'Caninos', dex: [58, 59], types: ['feu'], maxHp: 78,
@@ -38,7 +38,7 @@ export const CHARACTERS: Record<CharacterId, CharacterDef> = {
   mew: {
     id: 'mew', name: 'Mew', dex: [151], types: ['psy'], maxHp: 70,
     talent: { name: 'Gène ancestral', text: 'A accès aux cartes de tous les personnages.' },
-    starterDeck: ['mew-ecras-face', 'mew-ecras-face', 'mew-ecras-face', 'mew-ecras-face', 'abri', 'abri', 'abri', 'abri', 'mew-morphing', 'mew-choc-mental'],
+    starterDeck: ['mew-ecras-face', 'mew-ecras-face', 'mew-ecras-face', 'mew-ecras-face', 'mew-bulle-psychique', 'mew-bulle-psychique', 'mew-bulle-psychique', 'mew-bulle-psychique', 'mew-morphing', 'mew-choc-mental'],
   },
   quelorior: {
     id: 'quelorior', name: 'Quelorior', dex: [235], types: ['normal'], maxHp: 72,

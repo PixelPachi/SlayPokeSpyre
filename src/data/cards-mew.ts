@@ -10,6 +10,7 @@ export const MEW_CARDS: CardDef[] = [
   { ...c('don-ancestral', 'Don Ancestral', 'psy', 'technique', 'rare', 1, 'soi', [{ kind: 'choix-type', count: 1 }], { effects: [{ kind: 'choix-type', count: 2 }] }), fullArt: true, special: true },
   // ——— Départ ———
   c('ecras-face', "Écras'Face", 'normal', 'attaque', 'depart', 1, 'ennemi', [dmg(6)], { effects: [dmg(9)] }),
+  c('bulle-psychique', 'Bulle Psychique', 'psy', 'technique', 'depart', 1, 'soi', [prot(5)], { effects: [prot(8)] }), // remplace Abri au départ
   c('morphing', 'Morphing', 'normal', 'technique', 'commune', 1, 'soi', [addCards(1)], { cost: 0 }),
   c('choc-mental', 'Choc Mental', 'psy', 'attaque', 'commune', 1, 'ennemi', [dmg(6), st('confusion', 1)], { effects: [dmg(9), st('confusion', 1)] }),
 
