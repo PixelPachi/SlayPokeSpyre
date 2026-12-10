@@ -70,11 +70,11 @@ describe('cartes chromatiques (rareté arc-en-ciel)', () => {
   });
 });
 
-it('le Charme Chroma peut se trouver en run sans skin chromatique (objet rare)', () => {
+it('le Charme Chroma ne se trouve jamais en run : exclusif aux skins chromatiques', () => {
   const plain = new Run('CHARME', 'caninos');
-  expect(plain.relicPool()).toContain('charme-chroma');
+  expect(plain.relicPool()).not.toContain('charme-chroma');
   const shiny = new Run('CHARME', 'caninos'); shiny.applySkin('shiny');
-  expect(shiny.relicPool()).not.toContain('charme-chroma');
+  expect(shiny.relics).toContain('charme-chroma');
 });
 
 it('Pérenne (enchantement violet) retire Épuisée et ne va que sur les cartes épuisées', async () => {
