@@ -44,7 +44,7 @@ const UNLOCK_TEXT: Record<CharacterId, string> = {
   mime: 'Poser 5 fois un Mur Protection ou un Mur Lumière',
   munja: 'Remporter un combat avec 1 PV',
   zorua: 'Battre un Zorua sauvage',
-  evoli: '',
+  evoli: 'Avoir 8 types de cartes différents dans un même deck',
 };
 
 export function renderSelect(root: HTMLElement, save: SaveData, onStart: (c: CharacterId) => void, onBack?: () => void): void {

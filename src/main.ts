@@ -1,3 +1,4 @@
+import { cardDef } from './data/cards';
 import { openDeckOverlay } from './ui/run-ui';
 import { setEeveeForm } from './data/evoli';
 import { UNREMOVABLE } from './data/cards-spiritomb';
@@ -371,6 +372,11 @@ runHooks.fightEnded = (run) => {
   if ((save.wallsPosed ?? 0) >= 5 && !(save.characters ?? []).includes('mime')) {
     save.characters = [...(save.characters ?? []), 'mime'];
     showAchievement({ name: 'Nouveau Pokémon : M. Mime', icon: '🤡', text: '5 murs posés : M. Mime rejoint l’équipe !', hard: true }, 300);
+  }
+  // Évoli : se débloque avec 8 types de cartes différents dans le même deck
+  if (!(save.characters ?? []).includes('evoli') && new Set(run.deck.map((k) => cardDef(k.defId, k.upgraded).pokeType)).size >= 8) {
+    save.characters = [...(save.characters ?? []), 'evoli'];
+    showAchievement({ name: 'Nouveau Pokémon : Évoli', icon: '🌈', text: '8 types de cartes dans un même deck : Évoli, qui s’adapte à tout, rejoint l’équipe !', hard: true }, 300);
   }
   // Zorua : se débloque en battant un Zorua sauvage (caché sous l'apparence d'un autre Pokémon)
   if (run.metZorua && run.lastFight?.won && !(save.characters ?? []).includes('zorua')) {

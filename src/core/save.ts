@@ -216,8 +216,7 @@ export function playableCharacters(s: SaveData): CharacterId[] {
   const munja = s.achievements?.kamikaze && !(s.characters ?? []).includes('munja') ? ['munja' as CharacterId] : [];
   // M. Mime : 5 murs posés (un ancien mur de 7 tours réussi compte aussi)
   const mime = ((s.wallsPosed ?? 0) >= 5 || s.walls7?.protection || s.walls7?.lumiere) && !(s.characters ?? []).includes('mime') ? ['mime' as CharacterId] : [];
-  // Évoli : jouable dès le départ
-  return ['riolu', ...(s.characters ?? []).filter((c) => c !== 'riolu' && c !== 'evoli'), ...munja, ...mime, 'evoli'];
+  return ['riolu', ...(s.characters ?? []).filter((c) => c !== 'riolu'), ...munja, ...mime];
 }
 
 /** Débloque les personnages : gardien de l'acte 1 → Vipélierre, la tour gagnée avec Riolu, Vipélierre et Caninos → Posipi & Négapi, acte 2 → Kangourex, sommet atteint → Caninos, Dialga Primal apaisé → Mew. */
