@@ -9,7 +9,7 @@ import type { GameEvent } from './events';
 export const SIGNATURE_CARDS: Partial<Record<CharacterId, string>> = { munja: 'mun-eclosion-fantome', zorua: 'zor-maitre-illusion', evoli: 'evo-atout-evolutif', kangourex: 'kan-assaut-du-petit', caninos: 'can-detonation-arcanine', riolu: 'coeur-d-aura', mew: 'mew-don-ancestral', quelorior: 'quel-inspiration', duo: 'duo-frotte-frimousse', vipelierre: 'vip-tempete-majestueuse' };
 
 /** Carte signature full art propre à un skin (remplace celle du personnage quand on joue ce skin). */
-export const SKIN_SIGNATURE_CARDS: Record<string, string> = { tisserand: 'vip-apocalypsis-luminis', magma: 'rio-fournaise-cramoisie', feerique: 'rio-etreinte-feerique', alchimiste: 'vip-grand-elixir', oceanique: 'kan-maree-du-gardien', lanterne: 'can-procession-des-ames', hisui: 'can-roc-ancestral', galar: 'mime-grand-gala-de-glace', dragon: 'kan-embrasement-familial', onirique: 'mew-songe-infini', nectar: 'duo-nectar-venimeux', flambeur: 'quel-banco' };
+export const SKIN_SIGNATURE_CARDS: Record<string, string> = { tisserand: 'vip-apocalypsis-luminis', magma: 'rio-fournaise-cramoisie', feerique: 'rio-etreinte-feerique', alchimiste: 'vip-grand-elixir', oceanique: 'kan-maree-du-gardien', lanterne: 'can-procession-des-ames', hisui: 'can-roc-ancestral', galar: 'mime-grand-gala-de-glace', dragon: 'kan-embrasement-familial', onirique: 'mew-songe-infini', nectar: 'duo-nectar-venimeux', flambeur: 'quel-banco', zhisui: 'zor-masque-de-rancune' };
 
 export function celebiEvent(run: Run): GameEvent {
   const sig = run.duoFused ? 'duo-surtension' : (run.skin && SKIN_SIGNATURE_CARDS[run.skin]) || SIGNATURE_CARDS[run.character];

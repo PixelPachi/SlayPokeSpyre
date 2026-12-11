@@ -29,6 +29,8 @@ const purge: Effect = { kind: 'purge' };
 const mime = cardMaker('mime', 'mime');
 const mur = (m: 'mur-protection' | 'mur-lumiere'): Effect => ({ kind: 'mur', mur: m });
 const quel = cardMaker('quelorior', 'quel');
+const zor = cardMaker('zorua', 'zor');
+const grief = (n: number, on: 'cible' | 'soi' | 'tous' = 'cible'): Effect => st('rancoeur', n, on);
 /** Carte signature full art d'un skin (bénédiction de Célébi) : jamais proposée en récompense. */
 const sig = (d: CardDef, skinId: string): CardDef => ({ ...d, skin: skinId, fullArt: true, special: true });
 
@@ -274,4 +276,23 @@ export const SKIN_CARDS: CardDef[] = [
     NP('choc-venin', 'Choc Venin', 'poison', 'attaque', 'commune', 1, 'ennemi', [dmg(2, { parStatut: 'poison', parStatutX: 1 })], { effects: [dmg(4, { parStatut: 'poison', parStatutX: 1 })] }),
     duo('venin-corrosif', 'Venin Corrosif', 'poison', 'talent', 'legendaire', 3, 'soi', [power('venin-corrosif', 2)], { cost: 2 }),
   ]),
+  // ——— Zorua d'Hisui : la Rancœur exécute les ennemis dont elle dépasse les PV ———
+  ...skin('zorua', 'zor', 'zhisui', [
+    zor('griffe-rancuniere', 'Griffe Rancunière', 'spectre', 'attaque', 'depart', 1, 'ennemi', [dmg(5), grief(2)], { effects: [dmg(7), grief(3)] }),
+    zor('voile-spectral', 'Voile Spectral', 'spectre', 'technique', 'depart', 1, 'soi', [prot(5)], { effects: [prot(8)] }),
+    { ...zor('masque-kitsune', 'Masque de Kitsune', 'spectre', 'technique', 'depart', 0, 'soi', [], { imposteur: { inflict: { status: 'rancoeur', stacks: 4 } } }, ['imposteur']), imposteur: { inflict: { status: 'rancoeur', stacks: 2 } } },
+    zor('malediction-hisui', 'Malédiction d’Hisui', 'spectre', 'technique', 'commune', 1, 'ennemi', [grief(6)], { effects: [grief(9)] }),
+    zor('ombre-rancuniere', 'Ombre Rancunière', 'spectre', 'attaque', 'commune', 1, 'ennemi', [dmg(6), { kind: 'statut', status: 'rancoeur', stacks: 3, on: 'cible', si: 'rancoeur' }], { effects: [dmg(8), { kind: 'statut', status: 'rancoeur', stacks: 4, on: 'cible', si: 'rancoeur' }] }),
+    zor('cri-spectral', 'Cri Spectral', 'spectre', 'attaque', 'commune', 1, 'tous', [dmg(3), grief(2, 'tous')], { effects: [dmg(4), grief(3, 'tous')] }),
+    zor('garde-du-grief', 'Garde du Grief', 'normal', 'technique', 'commune', 1, 'soi', [prot(6), grief(1, 'tous')], { effects: [prot(9), grief(2, 'tous')] }),
+    zor('ressentiment', 'Ressentiment', 'spectre', 'attaque', 'peu-commune', 1, 'ennemi', [dmg(8), st('attaque', -1), grief(2)], { effects: [dmg(11), st('attaque', -1), grief(3)] }),
+    zor('grief-redouble', 'Grief Redoublé', 'spectre', 'technique', 'peu-commune', 1, 'ennemi', [smult('rancoeur', 2)], { cost: 0, keywords: ['epuisee'] }, ['epuisee']),
+    zor('esprit-vengeur', 'Esprit Vengeur', 'spectre', 'attaque', 'peu-commune', 2, 'ennemi', [dmg(5, { parStatut: 'rancoeur', parStatutX: 1 })], { effects: [dmg(8, { parStatut: 'rancoeur', parStatutX: 1 })] }),
+    { ...zor('danse-des-masques', 'Danse des Masques', 'spectre', 'technique', 'peu-commune', 0, 'soi', [], { imposteur: { block: 5, inflict: { status: 'rancoeur', stacks: 4 } } }, ['imposteur']), imposteur: { block: 3, inflict: { status: 'rancoeur', stacks: 3 } } },
+    zor('rancune-contagieuse', 'Rancune Contagieuse', 'spectre', 'technique', 'rare', 1, 'ennemi', [{ kind: 'propage-statut', status: 'rancoeur' }], { cost: 0, keywords: ['epuisee'] }, ['epuisee']),
+    zor('coup-de-grace', 'Coup de Grâce', 'spectre', 'attaque', 'rare', 2, 'ennemi', [dmg(10), { kind: 'execute-rancoeur' }], { effects: [dmg(14), { kind: 'execute-rancoeur' }] }),
+    zor('rancune-eternelle', 'Rancune Éternelle', 'spectre', 'talent', 'rare', 2, 'soi', [power('rancune-eternelle', 1)], { cost: 1 }),
+    zor('grief-absolu', 'Grief Absolu', 'spectre', 'talent', 'legendaire', 3, 'soi', [power('grief-absolu', 1)], { cost: 2 }),
+  ]),
+  sig({ ...zor('masque-de-rancune', 'Masque de la Rancune', 'spectre', 'attaque', 'rare', 2, 'tous', [dmg(6), grief(8, 'tous'), { kind: 'execute-rancoeur' }], { cost: 1 }) }, 'zhisui'),
 ];

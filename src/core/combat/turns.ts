@@ -1,4 +1,5 @@
 // Déroulement des tours : début et fin du tour du joueur, fin du tour ennemi, trames du Tisserand.
+import { checkGrudge } from './cards';
 import { triggerAdaptable } from './evoli';
 import type { Combat } from './engine';
 import { CHARACTERS } from '../../data/characters';
@@ -119,6 +120,7 @@ export function startPlayerTurn(self: Combat): void {
   // Évoli et ses évolutions
   if (pw['coeur-ocean']) { self.healPlayer(3 * pw['coeur-ocean']); self.gainBlock(self.player, 'player', 3 * pw['coeur-ocean']); }
   if (pw['corps-lunaire']) self.addStatus(self.player, 'player', 'defense', pw['corps-lunaire']);
+  if (pw['rancune-eternelle']) for (const e of self.aliveEnemies()) self.addStatus(e, e.uid, 'rancoeur', 2 * pw['rancune-eternelle']);
   if (pw.floraison) for (const e of self.aliveEnemies()) self.addStatus(e, e.uid, 'vampigraine', pw.floraison);
   for (const [p, s] of [['electrisation', 'paralysie'], ['hiver-eternel', 'gel'], ['rubans-feeriques', 'attraction']] as const) {
     if (pw[p]) { const alive = self.aliveEnemies(); if (alive.length) { const e = self.rng.pick(alive); self.addStatus(e, e.uid, s, pw[p]!); } }
@@ -205,6 +207,7 @@ export function endPlayerTurn(self: Combat): void {
   self.endingTurn = true;
   if (self.roleRestore) { self.player.types = self.roleRestore; self.roleRestore = null; } // Rôle (Zorua) : fin du tour
   self.savedEnergy = Math.min(3, self.player.energy);
+  if (self.player.powers['grief-absolu']) { checkGrudge(self); if (self.phase !== 'joueur') return; } // Grief Absolu : la Rancœur frappe aussi à la fin de ton tour
   // Pierre Lune : à la fin du 7e tour, 52 dégâts à tous les ennemis
   if (self.turn === 7 && self.has('pierre-lune')) { self.relicFired('pierre-lune', () => { for (const e of self.aliveEnemies()) self.dealDamage(e, e.uid, 52, 'normal'); }); self.checkEnd(); if ((self.phase as string) !== 'joueur') return; }
   self.fireTrames('fin-tour');
@@ -256,6 +259,7 @@ export function endEnemyTurn(c: Combat): void {
   // Abattage : la baisse d'Attaque ne durait que ce tour
   for (const w of c.weakened.splice(0)) { const e = c.enemy(w.uid); if (e && e.hp > 0) c.addStatus(e, e.uid, 'attaque', w.amount); }
   // Murs : un tour de moins après chaque tour ennemi
+  checkGrudge(c); // Rancœur : à la fin du tour ennemi
   tickWalls(c);
   tickEnemyWalls(c);
   c.tickField();

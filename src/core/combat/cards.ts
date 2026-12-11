@@ -666,7 +666,22 @@ export function imitable(_c: Combat, _k: Card): boolean {
 
 /** Imposteur (Zorua) : la carte imposteur devient une copie de la carte choisie jusqu'à la fin du combat.
  *  Une nouvelle carte remplace l'ancienne dans la main : le deck de la run, lui, ne change pas. */
+/** Rancœur (Zorua d'Hisui) : exécute les ennemis dont la Rancœur dépasse les PV restants (ou les égale avec Grief Absolu). */
+export function checkGrudge(c: Combat): void {
+  const absolute = !!c.player.powers['grief-absolu'];
+  for (const e of c.aliveEnemies()) {
+    const r = e.statuses.rancoeur ?? 0;
+    if (r > 0 && (r > e.hp || (absolute && r >= e.hp))) {
+      c.events.push({ type: 'enemy-move', uid: e.uid, name: 'La Rancœur l’emporte !' });
+      c.loseHp(e, e.uid, e.hp, 'carte');
+    }
+  }
+  c.checkEnd();
+}
+
 export function imitate(c: Combat, srcUid: number, targetUid: number): void {
+  // Rancœur (Zorua d'Hisui) : chaque Imposteur déclenché maudit tous les ennemis
+  if (c.grudge) for (const e of c.aliveEnemies()) c.addStatus(e, e.uid, 'rancoeur', 2);
   const i = c.hand.findIndex((k) => k.uid === srcUid);
   const model = c.hand.find((k) => k.uid === targetUid && k.uid !== srcUid);
   if (i < 0 || !model || !imitable(c, model)) return;

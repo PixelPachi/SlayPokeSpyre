@@ -271,6 +271,7 @@ export class Combat {
     // Intimidation (Caninos) ; le Chien de la Lanterne a Feu des Âmes à la place
     this.rockHead = ch.id === 'caninos' && opts.skin === 'hisui';
     this.iceWalls = ch.id === 'mime' && opts.skin === 'galar';
+    this.grudge = ch.id === 'zorua' && opts.skin === 'zhisui';
     if (ch.id === 'caninos' && !this.soulDog && !this.rockHead && !this.shinySkin) for (const e of this.enemies) this.addStatus(e, e.uid, 'attaque', -1);
 
     // Reliques de gardien : +1 PA par tour chacune, avec leur contrepartie
@@ -462,6 +463,8 @@ export class Combat {
   glitchDefs = new Map<number, CardDef>();
   /** M. Mime de Galar : murs de glace (Gel à chaque attaque subie sous un mur, Stalactites quand un mur se brise), sans Technicien. */
   iceWalls = false;
+  /** Zorua d'Hisui : chaque effet Imposteur donne 2 Rancœur à tous les ennemis. */
+  grudge = false;
   /** Contrecoups annulés par Tête de Roc pendant ce combat (Caninos d'Hisui). */
   recoilAvoided = 0;
   /** Tête de Roc annule un contrecoup : compteur + talents du skin. @internal */

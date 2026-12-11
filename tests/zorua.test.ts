@@ -188,7 +188,7 @@ describe('Zorua : grande vague', () => {
   it('92 cartes de récompense, toutes débloquables, 31 au niveau 1', async () => {
     const { rewardPool } = await import('../src/data/cards');
     const { UNLOCKS } = await import('../src/data/unlocks');
-    const pool = rewardPool('zorua');
+    const pool = rewardPool('zorua').filter((c) => !c.skin);
     const ids = Object.values(UNLOCKS.zorua!).flat();
     expect(pool.length).toBe(92);
     expect(new Set(ids).size).toBe(ids.length);
@@ -294,5 +294,35 @@ describe('Tricherie : minimum caché', () => {
     const e = c.aliveEnemies()[0]; e.hp = e.maxHp = 100; e.types = ['combat']; e.statuses = { attaque: -3 }; e.block = 0;
     c.play(1, e.uid);
     expect(100 - e.hp).toBe(5);
+  });
+});
+
+describe('Zorua d’Hisui : Rancœur', () => {
+  const mkH = async (hand: string[]) => {
+    const { Combat } = await import('../src/core/combat');
+    const deck = [...hand, ...Array.from({ length: 10 }, () => 'zor-voile-spectral')].map((defId, i) => ({ uid: i + 1, defId, upgraded: false }));
+    const c = new Combat({ character: 'zorua', deck, enemies: ['rattata', 'rattata'], seed: 'ZH', relics: [], skin: 'zhisui' } as never);
+    const all = [...c.hand, ...c.drawPile];
+    c.hand = hand.map((_, i) => all.find((k) => k.uid === i + 1)!);
+    c.drawPile = all.filter((k) => k.uid > hand.length);
+    c.player.energy = 5;
+    return c;
+  };
+  it('un effet Imposteur donne 2 Rancœur à tous les ennemis', async () => {
+    const c = await mkH(['zor-masque-kitsune', 'zor-griffe-rancuniere']);
+    c.imitateCard(c.hand[0].uid, c.hand[1].uid);
+    for (const e of c.aliveEnemies()) expect(e.statuses.rancoeur ?? 0).toBeGreaterThanOrEqual(2);
+  });
+  it('la Rancœur exécute à la fin du tour ennemi si elle dépasse les PV', async () => {
+    const c = await mkH(['zor-griffe-rancuniere']);
+    const [a, b] = c.aliveEnemies();
+    a.hp = 5; a.statuses.rancoeur = 6;
+    b.hp = 10; b.statuses.rancoeur = 10;
+    c.endPlayerTurn();
+    for (const e of c.aliveEnemies()) e.intent = { id: 't', name: 'T', weight: 1, intent: 'defense', block: 1 };
+    for (const e of c.aliveEnemies()) c.enemyAct(e.uid);
+    c.endEnemyTurn();
+    expect(a.hp).toBe(0);
+    expect(b.hp).toBeGreaterThan(0);
   });
 });

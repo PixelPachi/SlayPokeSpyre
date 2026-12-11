@@ -495,7 +495,7 @@ export class Run {
   disguiseUses = 0;
   /** Le talent Imposteur est-il encore disponible dans cet acte ? (Masque de Rechange : deux fois) */
   get canDisguise(): boolean {
-    if (this.character !== 'zorua') return false;
+    if (this.character !== 'zorua' || this.skin === 'zhisui') return false; // Zorua d'Hisui : la Rancœur remplace le déguisement
     const used = this.disguiseAct === this.act ? this.disguiseUses : 0;
     return used < (this.relics.includes('masque-rechange') ? 2 : 1);
   }

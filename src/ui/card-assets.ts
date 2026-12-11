@@ -71,6 +71,7 @@ export function playerOrbKey(character: string): string {
   if (cardSkin === 'lanterne' && character === 'caninos') return 'can-lanterne';
   if (cardSkin === 'hisui' && character === 'caninos') return 'can-hisui';
   if (cardSkin === 'galar' && character === 'mime') return 'mime-galar';
+  if (cardSkin === 'zhisui' && character === 'zorua') return 'zor-hisui';
   if (cardSkin === 'dragon' && character === 'kangourex') return 'kan-dragon';
   if (character === 'evoli' && currentEeveeForm()) return `evo-${currentEeveeForm()}`;
   return character;

@@ -38,6 +38,7 @@ export const STATUS_INFO: Record<StatusId, { label: string; color: string; text:
   etourdi: { label: 'Étourdi', color: '#c9c9c9', text: () => 'Passe son prochain tour.' },
   abri: { label: 'Abri', color: '#9fe7a8', text: () => 'Le prochain coup subi est entièrement annulé.' },
   magma: { label: 'Magma', color: '#ff5a1f', text: (n) => `Perd ${n} PV au début de son tour (puis −1). Inflige 25 % de dégâts en moins et en subit 25 % de plus.` },
+  rancoeur: { label: 'Rancœur', color: '#d23a5a', text: (n) => `À la fin de son tour, s’il lui reste moins de ${n} PV, il est exécuté. Ne diminue pas.` },
   maudit: { label: 'Maudit', color: '#5fd3ff', text: (n) => `Perd ${n} PV chaque fois que tu pioches une carte pendant ton tour. Diminue de 1 chaque tour.` },
   somnolence: { label: 'Somnolence', color: '#f2a7d8', text: (n) => `${n} Somnolence. Chaque Rêve joué en donne 1 ; à 5, Mew s’endort à son prochain tour (il ne joue que les Rêves et les cartes de sommeil), puis se réveille avec +2 PA et 2 cartes.` },
   rage: { label: 'Rage', color: '#e5484d', text: (n) => `${n} Rage. Kangourex en gagne 1 chaque fois qu’il perd des PV ; les cartes de Rage s’en servent.` },
@@ -84,6 +85,8 @@ export const POWER_INFO: Record<PowerId, { label: string; text: (n: number) => s
   'trame-destin': { label: 'Trame du Destin', text: (n) => `Au début de chaque tour, enchante ${n > 1 ? `${n} cartes` : 'une carte'} de ta main pour la run.` },
   'maree-protectrice': { label: 'Marée Protectrice', text: () => 'Chaque fois que tu gagnes de la Protection, le Bébé en gagne autant. Le Bébé attaque toutes les cibles.' },
   'voile-aurore': { label: 'Voile Aurore', text: (n) => `Au début de chaque tour, gagne ${n} Protection.` },
+  'rancune-eternelle': { label: 'Rancune Éternelle', text: (n) => `Au début de chaque tour, ${2 * n} Rancœur à tous les ennemis.` },
+  'grief-absolu': { label: 'Grief Absolu', text: () => 'La Rancœur exécute dès qu’elle égale les PV restants, et aussi à la fin de ton tour.' },
   polyvalence: { label: 'Polyvalence', text: (n) => `Chaque fois qu’un effet Adaptable se déclenche, gagne ${2 * n} Protection.` },
   'heritage-evoli': { label: 'Héritage Évolutif', text: (n) => `Au début de chaque tour, déclenche ${n > 1 ? `${n} fois ` : ''}l’effet Adaptable.` },
   'evolution-ultime': { label: 'Évolution Ultime', text: () => 'Une fois évolué, tes effets Adaptable déclenchent aussi celui d’Évoli (pioche 1 carte) et celui d’une autre évolution au hasard.' },
@@ -267,6 +270,7 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
       case 'adaptable': parts.push(`Déclenche l’effet Adaptable (${adaptableText()}).`); break;
       case 'adaptable-main': parts.push('Les cartes de ta main gagnent <b>Adaptable</b> pour ce combat.'); break;
       case 'soigne-statut': parts.push('Soigne un de tes statuts.'); break;
+      case 'execute-rancoeur': parts.push('Exécute tout de suite les ennemis dont la <b>Rancœur</b> dépasse les PV restants.'); break;
       case 'atout-evolutif': parts.push('Déclenche l’effet <b>Adaptable</b> des 8 évolutions d’Évoli.'); break;
       case 'protection-cible': parts.push('Gagne autant de Protection que la cible en a.'); break;
       case 'copie-protection': parts.push('Gagne autant de Protection que la moitié des dégâts que la cible prépare (rien si elle n’attaque pas).'); break;

@@ -10,6 +10,7 @@ import { STATUS_EFFECTS } from './status';
 import { CARDS_FLOW_EFFECTS } from './cards-flow';
 import { RESOURCES_EFFECTS } from './resources';
 import { DUO_BABY_EFFECTS } from './duo-baby';
+import { checkGrudge } from '../cards';
 import { allAdaptables, cureOneStatus, triggerAdaptable } from '../evoli';
 
 const HANDLERS: EffectHandlers = {
@@ -23,6 +24,7 @@ const HANDLERS: EffectHandlers = {
   adaptable: (c, _eff, _d, target) => triggerAdaptable(c, target),
   'adaptable-main': (c) => { for (const k of c.hand) c.adaptableUids.add(k.uid); c.events.push({ type: 'player-move', name: 'Cœur Adaptable : ta main devient Adaptable !' }); },
   'soigne-statut': (c) => cureOneStatus(c),
+  'execute-rancoeur': (c) => checkGrudge(c),
   'atout-evolutif': (c, _eff, _d, target) => allAdaptables(c, target),
 };
 

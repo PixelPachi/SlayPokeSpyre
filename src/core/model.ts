@@ -40,6 +40,7 @@ export type StatusId =
   | 'abri-total' // Munja (Abri) : les attaques ennemies sont annulées jusqu'à son prochain tour
   | 'intangible' // Munja (Hantise Giratina) : ignore les actions ennemies jusqu'à son prochain tour
   | 'maudit' // Caninos Lanterne : perd X PV à chaque carte que tu pioches pendant ton tour, -1 par tour
+  | 'rancoeur' // Zorua d'Hisui : à la fin de son tour, la cible est exécutée si sa Rancœur dépasse ses PV restants
   | 'mue'; // Munja : empêche la prochaine perte de PV (un cumul par coup), ne disparaît que consommée
 
 export type Statuses = Partial<Record<StatusId, number>>;
@@ -69,7 +70,8 @@ export type PowerId =
   | 'maitre-illusion' | 'faussaire' | 'carnaval' | 'grand-imposteur' | 'escroquerie' | 'typage' | 'brume-illusoire' | 'role-principal' | 'echo-trompeur' | 'malice' | 'labyrinthe' // Zorua // Munja : malédictions et Mue
   | 'cristal-adamant' | 'coeur-du-temps' // skins Primordial
   | 'souvenir' | 'telekinesie' // Mew
-  | 'polyvalence' | 'heritage-evoli' | 'evolution-ultime' | 'coeur-ocean' | 'electrisation' | 'corps-lunaire' | 'floraison' | 'hiver-eternel' | 'rubans-feeriques'; // Évoli
+  | 'polyvalence' | 'heritage-evoli' | 'evolution-ultime' | 'coeur-ocean' | 'electrisation' | 'corps-lunaire' | 'floraison' | 'hiver-eternel' | 'rubans-feeriques' // Évoli
+  | 'rancune-eternelle' | 'grief-absolu'; // Zorua d'Hisui
 
 export type Effect =
   | {
@@ -272,6 +274,7 @@ export type Effect =
   | { kind: 'adaptable-main' } // Cœur Adaptable : les cartes de ta main gagnent Adaptable pour ce combat
   | { kind: 'soigne-statut' } // retire un de tes statuts négatifs
   | { kind: 'atout-evolutif' } // déclenche l'effet Adaptable de chacune des 8 évolutions
+  | { kind: 'execute-rancoeur' } // exécute tout de suite les ennemis dont la Rancœur dépasse les PV
   | { kind: 'souvenir' } // le Bébé tombe K.O. : ses PV sont infligés à tous les ennemis et donnés en Protection
   | { kind: 'protection-pv-bebe'; mult: number } // Protection = PV actuels du Bébé × mult
   | { kind: 'protection-cible' } // gagne autant de Protection que la cible en a
