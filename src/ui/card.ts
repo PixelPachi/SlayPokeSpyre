@@ -72,7 +72,9 @@ export function renderCard(d: CardDef, o: CardRenderOptions = {}): string {
   const enemy = isEnemyCard(artSource(d)); // une fusion garde le cadre de sa première carte
   // Duo : même cadre que les autres, recoloré (bordeaux / turquoise / bicolore, liserés dorés)
   // Carte chromatique : le cadre classique en arc-en-ciel
-  const frame = enemy ? frameUrl('ennemi') : d.chroma ? frameUrl('chroma') : frameUrl(frameKey(d));
+  // Toile de Quelorior (copie d'une capacité ennemie) : cadre toile / éclaboussure / graffiti, pas le cadre ennemi
+  const copied = artSource(d).copiedFrom ? artSource(d) : undefined;
+  const frame = d.chroma ? frameUrl('chroma') : copied ? frameUrl(frameKey(copied)) : enemy ? frameUrl('ennemi') : frameUrl(frameKey(d));
   const art = cardArt(d);
   // Full art : l'illustration remplit toute la carte, nom en haut et texte en bas sur un dégradé
   const full = d.fullArt && !enemy ? fullArtUrl(d.id) : undefined;
@@ -97,7 +99,7 @@ export function renderCard(d: CardDef, o: CardRenderOptions = {}): string {
   }
   const orb = orbUrl(frameKey(d));
   return `
-    <div class="card ${d.character === 'duo' ? `duo-card duo-${d.duoFusion ? 'fusion' : d.duoSide ?? 'both'}` : ''} ${d.enchant ? `enchanted ench-${ENCHANTS[d.enchant]?.rarity ?? 'commun'}` : ''} rarity-${d.rarity} ${d.chroma ? 'chroma-card' : ''} ${d.glitch ? 'glitch-card' : ''} ${frame ? 'has-frame' : ''} ${enemy ? 'enemy-move-card' : ''} ${artSource(d).id.includes('copie:') ? 'copy-card' : ''} ${o.classes ?? ''}" ${o.uid !== undefined ? `data-uid="${o.uid}"` : ''}
+    <div class="card ${d.character === 'duo' ? `duo-card duo-${d.duoFusion ? 'fusion' : d.duoSide ?? 'both'}` : ''} ${d.enchant ? `enchanted ench-${ENCHANTS[d.enchant]?.rarity ?? 'commun'}` : ''} rarity-${d.rarity} ${d.chroma ? 'chroma-card' : ''} ${d.glitch ? 'glitch-card' : ''} ${frame ? 'has-frame' : ''} ${enemy && !copied ? 'enemy-move-card' : ''} ${artSource(d).id.includes('copie:') ? 'copy-card' : ''} ${o.classes ?? ''}" ${o.uid !== undefined ? `data-uid="${o.uid}"` : ''}
          style="--tc:${CHARACTER_COLORS[d.character]};--type:${TYPE_COLORS[d.pokeType]};${frame ? `--frame:url('${frame}');` : ''}${o.style ?? ''}">
       <div class="card-inner">
         <div class="card-window">
