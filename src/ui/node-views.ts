@@ -335,6 +335,7 @@ export function renderShop(root: HTMLElement, run: Run, done: Done, onAttack?: (
         <span class="carpet-money">${run.money} ₽</span>
         <button class="btn close-carpet">← Retour à l’échoppe</button>
       </div>
+      <h3 class="carpet-sec-title">Capacités</h3>
       <div class="card-row shop">
         ${offers.map((o, i) => `
           <div class="shop-item ${o.sold ? 'sold' : ''} ${cardsLocked || (!o.sold && run.money < o.price) ? 'poor' : ''} ${cardsLocked ? 'locked-card' : ''} ${picked === i ? 'picked' : ''}" data-i="${i}" ${cardsLocked ? 'data-tip="Quelorior n’apprend pas de capacités : il ne peut que les copier avec Gribouille."' : ''}>
@@ -347,27 +348,35 @@ export function renderShop(root: HTMLElement, run: Run, done: Done, onAttack?: (
         const pr = looted ? 0 : toileBuyPrice(t);
         return `<div class="shop-item toile ${run.money < pr ? 'poor' : ''}" data-t="${i}">${renderCard(cardDef(t.defId, t.upgraded))}<div class="price ${run.money < pr ? 'too-expensive' : ''}">${pr} ₽</div>${run.money >= pr ? '<button class="btn primary buy-toile">Acheter</button>' : ''}</div>`;
       }).join('')}</div>` : ''}
-      <div class="carpet-bottom">
+      <div class="carpet-bottom v2">
+        <div class="carpet-sec"><h3 class="carpet-sec-title">Objets tenus</h3><div class="carpet-tiles">
         ${items.map((o, i) => { const r = relicDef(o.id); return `
           <div class="shop-tile shop-relic ${o.sold ? 'sold' : ''} ${!o.sold && run.money < o.price ? 'poor' : ''} ${pickedItem === i ? 'picked' : ''}" data-i="${i}" ${tip(r.name, r.text)}>
             <img src="${asset(`sprites/items/${r.sprite}.png`)}" alt=""><span class="tile-name">${esc(r.name)}</span>
             ${priceTag(o)}
             ${pickedItem === i && !o.sold && run.money >= o.price ? '<button class="btn primary buy-relic">Acheter</button>' : ''}
           </div>`; }).join('')}
+        </div></div>
+        <div class="carpet-sec"><h3 class="carpet-sec-title">Baies</h3><div class="carpet-tiles">
         ${berries.map((o, i) => { const b = BERRY_DEFS[o.id]; const blocked = !o.sold && (run.money < o.price || full); return `
           <div class="shop-tile shop-berry ${o.sold ? 'sold' : ''} ${blocked ? 'poor' : ''} ${pickedBerry === i ? 'picked' : ''}" data-i="${i}" ${tip(b.name, full && !o.sold ? `${b.text} — Sac plein : jette une baie (clic sur une baie en haut) pour en acheter.` : b.text)}>
             <img src="${asset(`sprites/items/${b.sprite}.png`)}" alt=""><span class="tile-name">${esc(b.name)}</span>
             ${full && !o.sold ? '<div class="price too-expensive">Sac plein</div>' : priceTag(o)}
             ${pickedBerry === i && !blocked ? '<button class="btn primary buy-berry">Acheter</button>' : ''}
           </div>`; }).join('')}
+        </div></div>
+        <div class="carpet-sec services"><h3 class="carpet-sec-title">Services</h3>
         ${run.character === 'quelorior' ? `<button class="choice sell-art" ${artSold < 3 && run.deck.some((c) => isCopy(c.defId)) ? '' : 'disabled'}><b>Vendre des toiles</b><span>${artSold >= 3 ? 'Déjà 3 toiles vendues ici' : `Lunatique : vends une carte copiée (${TOILE_PRICE} ₽, ${TOILE_PRICE * 2} ₽ si elle coûte 2 PA ou plus, +15 ₽ améliorée) — encore ${3 - artSold}`}</span></button>` : ''}
         ${toiles().length ? `<button class="choice open-stall ${stallOpen ? 'on' : ''}"><b>🎨 Étal de Quelorior</b><span>${stallOpen ? 'Fermer l’étal' : `Ses ${toiles().length} dernières toiles vendues`}</span></button>` : ''}
         <button class="choice remove ${removed || run.money < removeCost ? 'poor' : ''}" ${removed || run.money < removeCost ? 'disabled' : ''}>
           <b>Oublier une capacité</b><span class="${!removed && run.money < removeCost ? 'too-expensive' : ''}">${removed ? 'Déjà fait ici' : `${removeCost} ₽ — retire une carte du deck`}</span>
         </button>
+        </div>
       </div>`;
     root.innerHTML = shell(run, 'Marché Kecleon', shopScene({
-      keeper: looted ? '' : asset(`sprites/pokemon/${shiny ? 'shiny' : 'front'}/352.png`), bg: 'backgrounds/marche-kecleon.jpg', heroHtml: heroImgs(run, 'shop-hero'),
+      keeper: looted ? '' : asset(`sprites/pokemon/${shiny ? 'shiny' : 'front'}/352.png`), heroHtml: heroImgs(run, 'shop-hero'),
+      scenic: true, bg: looted ? 'backgrounds/marche-kecleon-vide.webp' : shiny ? 'backgrounds/marche-kecleon-shiny.webp' : 'backgrounds/marche-kecleon-v2.webp',
+      carpetImg: 'illustrations/tapis-kecleon-v2.webp', carpetCls: 'v2',
       bubble: looted ? 'Kecleon a pris la fuite… Les étals sont à toi (clique dessus).' : shiny ? '★ Kecleon chromatique ! Tout est à moitié prix. Clique sur moi !' : 'Bienvenue ! Clique sur moi pour voir mes articles !',
       title: looted ? 'Marché Kecleon… pillé !' : 'Marché Kecleon',
       actions: `${!looted && canDisguise(run) ? '<button class="btn disguise-kecleon">🦊 Prendre la forme de Kecleon</button>' : ''}${onAttack && !looted ? '<button class="btn danger attack-kecleon">Attaquer Kecleon</button>' : ''}<button class="btn primary leave">Quitter le marché</button>`,
@@ -493,9 +502,9 @@ export function renderShop(root: HTMLElement, run: Run, done: Done, onAttack?: (
 }
 
 /** Place du marché : décor d'échoppe, le marchand à droite (on clique dessus pour ouvrir le tapis d'articles). */
-export function shopScene(o: { keeper: string; keeperCls?: string; bubble: string; title: string; actions: string; carpet: string; theme?: string; bg?: string; hero?: string; heroHtml?: string }): string {
+export function shopScene(o: { keeper: string; keeperCls?: string; bubble: string; title: string; actions: string; carpet: string; theme?: string; bg?: string; hero?: string; heroHtml?: string; scenic?: boolean; carpetImg?: string; carpetCls?: string }): string {
   return `
-    <div class="shop-scene ${o.theme ?? ''} ${o.bg ? 'has-bg' : ''}" ${o.bg ? `style="background-image:url('${asset(o.bg)}')"` : ''}>
+    <div class="shop-scene ${o.theme ?? ''} ${o.bg ? 'has-bg' : ''} ${o.scenic ? 'scenic' : ''}" ${o.bg ? `style="background-image:url('${asset(o.bg)}')"` : ''}>
       <svg class="shop-decor" viewBox="0 0 1280 640" preserveAspectRatio="xMidYMax slice">
         <defs>
           <linearGradient id="wood" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="var(--wood1)"/><stop offset="1" stop-color="var(--wood2)"/></linearGradient>
@@ -528,9 +537,10 @@ export function shopScene(o: { keeper: string; keeperCls?: string; bubble: strin
       <div class="shop-title"><h1 class="node-title">${o.title}</h1></div>
       <div class="shop-stall" title="Voir les articles"></div>
       ${o.heroHtml ?? (o.hero ? `<img class="shop-hero" src="${o.hero}" alt="">` : '')}
-      ${o.keeper ? `<button class="shop-keeper ${o.keeperCls ?? ''}"><img src="${o.keeper}" alt=""><span class="shop-bubble">${o.bubble}</span></button>` : `<p class="shop-bubble alone">${o.bubble}</p>`}
+      ${o.scenic ? (o.keeper ? `<button class="shop-keeper hotspot" aria-label="Voir les articles"><span class="shop-bubble">${o.bubble}</span></button>` : `<p class="shop-bubble alone">${o.bubble}</p>`)
+        : o.keeper ? `<button class="shop-keeper ${o.keeperCls ?? ''}"><img src="${o.keeper}" alt=""><span class="shop-bubble">${o.bubble}</span></button>` : `<p class="shop-bubble alone">${o.bubble}</p>`}
       <div class="shop-scene-actions">${o.actions}</div>
-      ${o.carpet ? `<div class="carpet-wrap"><div class="carpet painted" style="background-image:url('${asset(o.theme === 'dark' ? 'illustrations/tapis-marche-noir.webp' : 'illustrations/tapis-kecleon.webp')}')">${o.carpet}</div></div>` : ''}
+      ${o.carpet ? `<div class="carpet-wrap"><div class="carpet painted ${o.carpetCls ?? ''}" style="background-image:url('${asset(o.carpetImg ?? (o.theme === 'dark' ? 'illustrations/tapis-marche-noir.webp' : 'illustrations/tapis-kecleon.webp'))}')">${o.carpet}</div></div>` : ''}
     </div>`;
 }
 

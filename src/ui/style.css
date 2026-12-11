@@ -2075,3 +2075,31 @@ html.mobile, html.mobile body { overscroll-behavior: none; -webkit-touch-callout
 .eevee-opt small { font-size: 12px; line-height: 1.3; opacity: .9; text-align: center; }
 .eevee-solo { width: 140px; height: 140px; image-rendering: pixelated; }
 .card-text b.adaptable { color: #ffc98a; }
+
+/* ——— Marchés illustrés (Kecleon dessiné dans le décor) ——— */
+.shop-scene.scenic { background-size: cover; background-position: center; }
+.shop-scene.scenic .shop-stall { display: none; }
+.shop-scene.scenic .shop-hero { left: 7%; bottom: 5%; width: 280px; height: 280px; animation: hero-enter-left 0.6s ease-out both; }
+@keyframes hero-enter-left { from { left: -12%; opacity: 0; } to { left: 7%; opacity: 1; } }
+.shop-keeper.hotspot { right: 3%; bottom: 8%; width: 44%; height: 72%; border-radius: 40%; transition: background .2s, box-shadow .2s; }
+.shop-keeper.hotspot:hover { background: radial-gradient(ellipse at 55% 55%, #ffe9a833 0, transparent 70%); }
+.shop-scene.dark .shop-keeper.hotspot:hover { background: radial-gradient(ellipse at 55% 55%, #c98bff33 0, transparent 70%); }
+.shop-keeper.hotspot .shop-bubble { right: auto; left: -32%; top: 6%; }
+.shop-keeper.hotspot .shop-bubble::after { right: -14px; }
+.shop-scene.scenic .shop-title { top: 10px; }
+.shop-scene.scenic .shop-title .node-title { font-size: 46px; }
+.shop-scene.scenic::after { content: ''; position: absolute; inset: auto 0 0 0; height: 22%; background: linear-gradient(transparent, #0008); pointer-events: none; }
+.shop-scene.scenic .shop-scene-actions { z-index: 3; }
+
+/* Tapis v2 : sections claires */
+.carpet.painted.v2 { padding: clamp(40px, 6.5%, 90px) clamp(60px, 9.5%, 130px) clamp(36px, 5.5%, 80px); background-size: 100% 100%; border: 0; outline: 0; box-shadow: 0 24px 50px #000c; width: min(1200px, 96%); max-height: 96%; }
+.carpet.v2 .carpet-head { background: #0007; border-radius: 14px; padding: 8px 14px; margin-bottom: 8px; }
+.carpet-sec-title { font-family: 'Lilita One', sans-serif; font-size: 18px; letter-spacing: .5px; color: #ffe2a0; text-shadow: 0 2px 0 #000; margin: 6px 0 4px; display: flex; align-items: center; gap: 8px; }
+.carpet-sec-title::after { content: ''; flex: 1; height: 2px; background: linear-gradient(90deg, #ffe2a088, transparent); }
+.carpet.v2 .card-row.shop { background: #0005; border-radius: 16px; padding: 10px 6px 4px; }
+.carpet-bottom.v2 { display: grid; grid-template-columns: auto auto 1fr; gap: 14px; align-items: start; justify-content: stretch; }
+.carpet-bottom.v2 .carpet-sec { background: #0005; border-radius: 16px; padding: 4px 12px 12px; }
+.carpet-tiles { display: flex; gap: 10px; flex-wrap: wrap; }
+.carpet-sec.services { display: flex; flex-direction: column; gap: 8px; }
+.carpet-sec.services .choice { max-width: none !important; width: 100%; text-align: left; padding: 8px 12px; }
+.carpet.v2 .stall-title { color: #ffe2a0; }

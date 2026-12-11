@@ -173,7 +173,8 @@ export function renderBlackMarket(root: HTMLElement, run: Run, done: Done): void
           <small class="ench-tag ${ENCHANTS[o.k].rarity ?? 'commun'}">${ENCHANTS[o.k].rarity === 'legendaire' ? '★ Légendaire — ' : ENCHANTS[o.k].rarity === 'epique' ? '◆ Épique — ' : ENCHANTS[o.k].rarity === 'rare' ? '◆ Rare — ' : ''}✦ ${esc(ENCHANTS[o.k].name)} : ${esc(ENCHANTS[o.k].text)}</small>
         </div>`).join('')}</div>`;
     root.innerHTML = shell(run, label, shopScene({
-      keeper: asset('sprites/pokemon/kecleon-violet.png'), keeperCls: 'hd', theme: 'dark', title: 'Marché noir', bg: 'backgrounds/marche-noir.jpg', heroHtml: heroImgs(run, 'shop-hero'),
+      keeper: asset('sprites/pokemon/kecleon-violet.png'), keeperCls: 'hd', theme: 'dark', title: 'Marché noir', heroHtml: heroImgs(run, 'shop-hero'),
+      scenic: true, bg: 'backgrounds/marche-noir-v2.webp', carpetImg: 'illustrations/tapis-marche-noir-v2.webp', carpetCls: 'v2',
       bubble: 'Psst… Des capacités enchantées, introuvables ailleurs. Clique sur moi…',
       actions: '<button class="btn primary leave">Repartir</button>', carpet: open ? carpet : '',
     }), 'shop-screen shop-place');
