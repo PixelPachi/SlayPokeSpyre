@@ -1,4 +1,5 @@
 // Déroulement des tours : début et fin du tour du joueur, fin du tour ennemi, trames du Tisserand.
+import { triggerAdaptable } from './evoli';
 import type { Combat } from './engine';
 import { CHARACTERS } from '../../data/characters';
 import { expireTenace, mysticGuard } from './statuses/shields';
@@ -115,6 +116,14 @@ export function startPlayerTurn(self: Combat): void {
   // Talents neutres
   if (pw['voile-aurore']) self.gainBlock(self.player, 'player', pw['voile-aurore']);
   if (pw['aqua-anneau']) self.healPlayer(pw['aqua-anneau']);
+  // Évoli et ses évolutions
+  if (pw['coeur-ocean']) { self.healPlayer(3 * pw['coeur-ocean']); self.gainBlock(self.player, 'player', 3 * pw['coeur-ocean']); }
+  if (pw['corps-lunaire']) self.addStatus(self.player, 'player', 'defense', pw['corps-lunaire']);
+  if (pw.floraison) for (const e of self.aliveEnemies()) self.addStatus(e, e.uid, 'vampigraine', pw.floraison);
+  for (const [p, s] of [['electrisation', 'paralysie'], ['hiver-eternel', 'gel'], ['rubans-feeriques', 'attraction']] as const) {
+    if (pw[p]) { const alive = self.aliveEnemies(); if (alive.length) { const e = self.rng.pick(alive); self.addStatus(e, e.uid, s, pw[p]!); } }
+  }
+  if (self.player.evoTalent === 'givrali' && (self.weatherActive() === 'neige' || self.weatherActive() === 'grele')) self.healPlayer(5); // Corps Gel
   if (pw['pics-toxik']) for (const e of self.aliveEnemies()) self.addStatus(e, e.uid, 'poison', pw['pics-toxik']);
   if (pw.aiguisage) self.addStatus(self.player, 'player', 'attaque', pw.aiguisage);
   if (pw['piege-de-roc']) { for (const e of self.aliveEnemies()) self.strike(e, pw['piege-de-roc'], cardDef('n-piege-de-roc')); self.checkEnd(); }
@@ -137,6 +146,8 @@ export function startPlayerTurn(self: Combat): void {
   const photo = noMue && photoId ? 1 : 0;
   if (photo) self.relicFired(photoId);
   self.draw(scales ? 3 : HAND_SIZE - (self.has('orbe-platine') ? 1 : 0) + (self.turn === 1 && self.has('pierre-ovale') ? 1 : 0) + (pw['lumi-queue'] ?? 0) + photo + (pw['danse-lames'] ?? 0));
+  // Héritage Évolutif (Évoli) : l'effet Adaptable au début du tour
+  for (let i = 0; i < (pw['heritage-evoli'] ?? 0); i++) triggerAdaptable(self);
   // Réveil de Mew Onirique : +2 PA et 2 cartes
   if (self.dreamWake) { self.dreamWake = false; self.player.energy += 2; self.draw(2); self.events.push({ type: 'player-move', name: 'Mew se réveille, plein d’énergie ! (+2 PA, +2 cartes)' }); }
   if (self.disguise) self.giveDisguiseCard(); // Zorua déguisé : une capacité du Pokémon imité

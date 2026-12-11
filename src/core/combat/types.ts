@@ -3,6 +3,8 @@ import type { Card, CardDef, CharacterId, DuoSide, EnemyMove, Form, PowerId, Sta
 import type { Effectiveness, PokeType } from '../types';
 
 export interface Fighter {
+  /** Évoli : talent d'évolution actif (Célébi). */
+  evoTalent?: import('../model').EeveeEvo;
   name: string;
   dex: number;
   types: PokeType[];
@@ -105,6 +107,10 @@ export type Phase = 'joueur' | 'ennemi' | 'victoire' | 'defaite';
 
 export interface CombatOptions {
   character: CharacterId;
+  /** Évoli : évolution choisie, talent accepté (Célébi), resté Évoli. */
+  eeveeEvo?: import('../model').EeveeEvo | null;
+  eeveeTalent?: boolean;
+  eeveeStayed?: boolean;
   /** Zorua : ennemi dont il a pris la forme (id). */
   disguise?: string;
   /** Zorua déguisé en PNJ (Grodoudou, Pijako) : les cartes qu'il peut recevoir. */

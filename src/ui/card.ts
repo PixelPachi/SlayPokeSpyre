@@ -24,6 +24,7 @@ export interface CardRenderOptions {
 /** Cadre et orbe d'une carte : les cartes propres au skin Tisserand gardent leur cadre astral partout (glossaire compris). */
 function frameKey(d: CardDef): string {
   if (d.character === 'duo') return duoKey(d);
+  if (d.eeveeForm) return `evo-${d.eeveeForm}`; // cartes d'une évolution d'Évoli : cadre de son type
   if (d.character === 'vipelierre' && (d.skin === 'tisserand' || d.id.includes('vip-permucoeur'))) return 'vip-tisserand';
   if (d.character === 'riolu' && d.skin === 'magma') return 'rio-magma'; // (cadre déjà propre aux cartes du skin)
   // Cadres propres aux cartes d'un skin
@@ -167,6 +168,7 @@ const EXTRA_KW = [
   kw('Âme Ardente', '#5fd3ff', 'Carte créée pendant le combat (0 PA, épuisée) : inflige 5 dégâts à un ennemi au hasard et pioche 1 carte.'),
   kw('Âme Maudite', '#5fd3ff', 'Carte créée pendant le combat (0 PA, épuisée) : applique 2 Maudit et pioche 1 carte.'),
   kw('Âme Gardienne', '#5fd3ff', 'Carte créée pendant le combat (0 PA, épuisée) : donne 4 Protection et pioche 1 carte.'),
+  kw('Adaptable', '#e0a35a', 'Évoli : un effet en plus selon sa forme. Évoli : pioche 1 carte · Aquali : 3 Protection · Pyroli : Détonation de la Brûlure · Voltali : 4 dégâts · Mentali : +1 Attaque · Noctali : +1 Défense · Phyllali : 2 Vampigraine · Givrali : 1 Gel · Nymphali : soigne un statut.'),
   kw('Écho', '#ffd76a', 'La première fois que la carte est jouée dans un combat, elle se joue deux fois.'),
 ];
 const KW_INFOS = [...Object.values(STATUS_INFO), ...EXTRA_KW];

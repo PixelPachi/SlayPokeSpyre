@@ -1,4 +1,5 @@
 import { SIGNATURE_CARDS } from '../data/events-celebi';
+import { EEVEE_EVOS } from '../data/evoli';
 import { soundIcon } from '../audio/audio';
 // Écran titre et Glossaire (objets tenus, baies, Pokémon croisés et leur version chromatique).
 import type { SaveData } from '../core/save';
@@ -215,7 +216,7 @@ function completionHtml(save: SaveData): string {
     }).join('')}`;
 }
 
-const ROSTER: CharacterId[] = ['riolu', 'vipelierre', 'kangourex', 'caninos', 'mew', 'quelorior', 'duo', 'mime', 'munja', 'zorua'];
+const ROSTER: CharacterId[] = ['riolu', 'vipelierre', 'kangourex', 'caninos', 'mew', 'quelorior', 'duo', 'mime', 'munja', 'zorua', 'evoli'];
 
 /** Glossaire › Cartes : par Pokémon (et skin), les cartes neutres, et les capacités des ennemis croisés. */
 /** Capacités de Pijako (déguisement de Zorua) : rangées avec les ennemis. */
@@ -282,9 +283,7 @@ function cardsHtml(save: SaveData, who: CharacterId | 'neutres' | 'ennemis', ski
   const cards = allCards().filter((d) => d.character === c && d.id !== 'duo-decharge-synchro' && !skinOnly.has(d.id) && !d.skin && !PIJAKO_CARDS.includes(d.id))
     .sort((a, b) => Number(!!a.special) - Number(!!b.special) || (levelOf.get(a.id) ?? 0) - (levelOf.get(b.id) ?? 0) || order.indexOf(a.rarity) - order.indexOf(b.rarity));
   const unlocked = cards.filter((d) => (levelOf.get(d.id) ?? 0) <= lvl).length;
-  return `${chips}${skinChips}
-    <p class="gl-note">${unlocked} / ${cards.length} cartes débloquées (niveau ${lvl}). Gagne de l'EXP en fin de run pour en débloquer de nouvelles dans les récompenses.</p>
-    <div class="deck-grid gl-cards">${cards.map((d) => {
+  const cell = (d: CardDef): string => {
       const need = levelOf.get(d.id) ?? 0;
       const locked = need > lvl;
       // Étiquettes : « Départ » seulement pour le deck de départ, « Bénédiction de Célébi » seulement pour la carte signature
@@ -293,7 +292,17 @@ function cardsHtml(save: SaveData, who: CharacterId | 'neutres' | 'ennemis', ski
         : d.id === 'mun-mue-innee' ? '<span class="tag celebi-tag">Photo Encadrée</span>'
         : d.rarity === 'depart' || CHARACTERS[c].starterDeck.includes(d.id) ? '<span class="tag">Départ</span>' : '';
       return `<div class="collect ${locked ? 'locked' : ''}">${fc(d)}${tag}</div>`;
-    }).join('')}</div>`;
+  };
+  const note = `<p class="gl-note">${unlocked} / ${cards.length} cartes débloquées (niveau ${lvl}). Gagne de l'EXP en fin de run pour en débloquer de nouvelles dans les récompenses.</p>`;
+  // Évoli : ses propres cartes, puis les cartes de chaque évolution
+  if (c === 'evoli') {
+    return `${chips}${skinChips}${note}
+      <h3>Évoli</h3><div class="deck-grid gl-cards">${cards.filter((d) => !d.eeveeForm).map(cell).join('')}</div>
+      ${EEVEE_EVOS.map((e) => `<h3 class="glc-enemy"><img src="${asset(`sprites/pokemon/front/${e.dex}.png`)}" alt="">${e.name} <small>· ${esc(e.talent.name)} : ${esc(e.talent.text)}</small></h3>
+        <div class="deck-grid gl-cards">${cards.filter((d) => d.eeveeForm === e.id).map(cell).join('')}</div>`).join('')}`;
+  }
+  return `${chips}${skinChips}${note}
+    <div class="deck-grid gl-cards">${cards.map(cell).join('')}</div>`;
 }
 
 /** Écran Sauvegarde : sauvegarde automatique, export / import d'un fichier. */

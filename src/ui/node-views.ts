@@ -1,4 +1,6 @@
 import { ENEMY_DEFS } from '../data/enemies';
+import { EEVEE_EVOS, setEeveeForm } from '../data/evoli';
+import type { EeveeEvo } from '../core/model';
 import { welcomeEvent } from '../data/events-accueil';
 import { celebiEvent } from '../data/events-celebi';
 import { lacsEvent } from '../data/events-lacs';
@@ -27,6 +29,7 @@ import { cardText } from './labels';
 import { ENCHANTS } from '../data/cards';
 import { MAX_BERRIES, berryPrice } from '../data/berries';
 import { TYPE_LABELS } from '../core/types';
+import { TYPE_COLORS } from './labels';
 import { SHINY_CHANCE } from '../core/combat';
 import { heroImgs, openDeckOverlay, relicCard, relicIcon, relicTrayHtml, topbar, berryIcon, berrySlots } from './run-ui';
 import { relicDef } from '../data/relics';
@@ -878,6 +881,11 @@ function showLevelUp(
 /** Évolution entre deux actes : « Riolu évolue en Lucario ! » avec les deux sprites. */
 function evolutionHtml(run: Run): string {
   const evo = run.justEvolved;
+  if (run.character === 'evoli' && run.act === 2 && run.eeveeEvo) {
+    const e = EEVEE_EVOS.find((x) => x.id === run.eeveeEvo)!;
+    return `<div class="act-evo"><img class="evo-from" src="${asset('sprites/pokemon/front/133.png')}" alt=""><span class="evo-arrow">➜</span><img class="evo-to" src="${asset(`sprites/pokemon/front/${e.dex}.png`)}" alt="">
+      <p><b>Évoli évolue en ${e.name} !</b><br>PV max +10 · type ${TYPE_LABELS[e.type]} · ses cartes Adaptable : ${e.adaptable}.</p></div>`;
+  }
   if (run.character === 'kangourex' && run.act <= 4) {
     return run.skin === 'dragon'
       ? `<div class="act-evo"><img src="${asset(babySprite(run.skin, run.act))}" alt=""><p>Le Bébé évolue en <b>${run.act >= 3 ? 'Drattak' : 'Drackhaus'}</b> ! ${run.act >= 3 ? 'Son attaque de fin de tour devient un <b>Lance-Flammes</b> sur tous les ennemis.' : 'Sa carapace lui donne <b>3 Protection</b> chaque tour.'}</p></div>`
@@ -894,11 +902,45 @@ function evolutionHtml(run: Run): string {
     </div>`;
 }
 
+/** Évoli, acte 2 : il évolue selon les attaques Évo de son deck (ou reste Évoli avec la Pierre Stase). */
+function renderEeveeChoice(root: HTMLElement, run: Run, done: Done): void {
+  const opts = run.eeveeOptions();
+  const stase = run.relics.includes('pierre-stase');
+  if (!opts.length && !stase) {
+    run.chooseEevee(null);
+    root.innerHTML = `<div class="act-intro eevee-choice"><h1>Évoli reste Évoli</h1>
+      <img class="eevee-solo" src="${asset('sprites/pokemon/front/133.png')}" alt="">
+      <p>Aucune attaque Évo dans ton deck : Évoli ne trouve pas de forme qui lui ressemble… pour l’instant, il reste lui-même.</p>
+      <button class="btn primary go">Continuer</button></div>`;
+    root.querySelector('.go')!.addEventListener('click', done);
+    return;
+  }
+  const evos = EEVEE_EVOS.filter((e) => opts.includes(e.id));
+  root.innerHTML = `<div class="act-intro eevee-choice">
+    <p class="act-num">Acte 2</p>
+    <h1>Évoli va évoluer !</h1>
+    <p>Chaque attaque Évo de ton deck éveille une forme possible. Choisis la sienne.</p>
+    <div class="eevee-options">
+      ${evos.map((e) => `<button class="eevee-opt" data-evo="${e.id}" style="--evo:${e.color}">
+        <img src="${asset(`sprites/pokemon/front/${e.dex}.png`)}" alt=""><b>${e.name}</b>
+        <span class="type-badge" style="background:${TYPE_COLORS[e.type]}">${TYPE_LABELS[e.type]}</span>
+        <small>Adaptable : ${e.adaptable}.</small><small><i>${e.talent.name}</i> : ${e.talent.text}</small></button>`).join('')}
+      ${stase ? `<button class="eevee-opt" data-evo="" style="--evo:#c8874a"><img src="${asset('sprites/pokemon/front/133.png')}" alt=""><b>Rester Évoli</b><span class="type-badge" style="background:${TYPE_COLORS.normal}">Normal</span><small>Pierre Stase : tes effets Adaptable se déclenchent deux fois.</small></button>` : ''}
+    </div></div>`;
+  root.querySelectorAll<HTMLElement>('.eevee-opt').forEach((b) => b.addEventListener('click', () => {
+    run.chooseEevee((b.dataset.evo || null) as EeveeEvo | null);
+    setEeveeForm(run.eeveeEvo);
+    sfx('shiny');
+    done();
+  }));
+}
+
 const ACT_TITLES: Record<number, string> = { 1: 'La base de la tour', 2: 'Le cœur de la tour', 3: 'Les hauteurs', 4: 'Le sommet' };
 
 /** Écran de passage d'un acte à l'autre. */
 export function renderActIntro(root: HTMLElement, run: Run, done: Done): void {
   const z = run.zone;
+  if (run.eeveeChoicePending) return renderEeveeChoice(root, run, () => renderActIntro(root, run, done));
   root.innerHTML = `
     <div class="act-intro" style="--sky:${z.palette[0]};--ground:${z.palette[1]};--shade:${z.palette[2]}">
       <p class="act-num">${run.act > 4 ? 'Acte secret' : run.act >= 4 ? 'Dernière étape' : `Acte ${run.act}`}</p>

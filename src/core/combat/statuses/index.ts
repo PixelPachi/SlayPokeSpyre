@@ -48,7 +48,12 @@ const STATUS_DEFS: Partial<Record<StatusId, StatusDef>> = {
 };
 
 /** Pose (ou retire, si négatif) des cumuls d'un statut sur un combattant. */
+const BAD = new Set<StatusId>(['brulure', 'poison', 'vampigraine', 'paralysie', 'peur', 'confusion', 'sommeil', 'gel', 'etourdi', 'magma', 'attraction', 'maudit', 'ligote', 'tourmente', 'ratage', 'leurre']);
+
 export function addStatus(c: Combat, f: Fighter, who: Who, status: StatusId, stacks: number): void {
+  // Feuille Garde (Phyllali) : aucun statut négatif
+  if (f === c.player && f.evoTalent === 'phyllali' && stacks > 0 && (BAD.has(status) || ((status === 'attaque' || status === 'defense') && stacks < 0))) return;
+  if (f === c.player && f.evoTalent === 'phyllali' && (status === 'attaque' || status === 'defense') && stacks < 0) return;
   const x: ApplyCtx = { c, f, who, status, stacks, requested: stacks };
   for (const rule of BEFORE_APPLY) if (rule(x)) return;
   STATUS_DEFS[x.status]?.beforeStack?.(x);
@@ -60,6 +65,8 @@ export function addStatus(c: Combat, f: Fighter, who: Who, status: StatusId, sta
   // Zorua : Escroquerie (un ennemi gagne de l'Attaque → toi aussi), Malice (chaque Tourmente posée → +1 Attaque)
   if (who !== 'player' && f !== c.player) {
     if (x.status === 'attaque' && x.stacks > 0 && c.player.powers.escroquerie) addStatus(c, c.player, 'player', 'attaque', x.stacks * c.player.powers.escroquerie);
+    // Synchro (Mentali) : un ennemi gagne de l'Attaque ou de la Défense → toi aussi
+    if ((x.status === 'attaque' || x.status === 'defense') && x.stacks > 0 && c.player.evoTalent === 'mentali') addStatus(c, c.player, 'player', x.status, x.stacks);
     if (x.status === 'tourmente' && x.stacks > 0 && c.player.powers.malice && c.phase === 'joueur') addStatus(c, c.player, 'player', 'attaque', c.player.powers.malice);
   }
 }

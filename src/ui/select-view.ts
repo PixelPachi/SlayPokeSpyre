@@ -17,9 +17,9 @@ import { asset, esc } from './util';
 const ICON_FILES = import.meta.glob<string>('../assets/ui/icones/*.png', { eager: true, query: '?url', import: 'default' });
 const ICONS: Partial<Record<string, string>> = Object.fromEntries(Object.entries(ICON_FILES).map(([p, u]) => [p.split('/').pop()!.replace('.png', ''), u]));
 
-const ORDER: CharacterId[] = ['riolu', 'vipelierre', 'kangourex', 'caninos', 'mew', 'quelorior', 'duo', 'mime', 'munja', 'zorua'];
+const ORDER: CharacterId[] = ['riolu', 'vipelierre', 'kangourex', 'caninos', 'mew', 'quelorior', 'duo', 'mime', 'munja', 'zorua', 'evoli'];
 /** Carré de sélection sur deux lignes : la nouvelle ligne (Munja) au-dessus de la première. */
-const ROSTER_ROWS: CharacterId[][] = [['munja', 'zorua'], ORDER.filter((id) => id !== 'munja' && id !== 'zorua')];
+const ROSTER_ROWS: CharacterId[][] = [['munja', 'zorua', 'evoli'], ORDER.filter((id) => id !== 'munja' && id !== 'zorua' && id !== 'evoli')];
 const ILLUSTRATIONS: Partial<Record<CharacterId, string>> = {
   riolu: 'illustrations/riolu.webp',
   vipelierre: 'illustrations/vipelierre.webp',
@@ -43,6 +43,7 @@ const UNLOCK_TEXT: Record<CharacterId, string> = {
   mime: 'Poser 5 fois un Mur Protection ou un Mur Lumière',
   munja: 'Remporter un combat avec 1 PV',
   zorua: 'Battre un Zorua sauvage',
+  evoli: '',
 };
 
 export function renderSelect(root: HTMLElement, save: SaveData, onStart: (c: CharacterId) => void, onBack?: () => void): void {

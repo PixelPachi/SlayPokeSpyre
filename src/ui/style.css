@@ -2062,3 +2062,16 @@ html.mobile, html.mobile body { overscroll-behavior: none; -webkit-touch-callout
 .comp-card .comp-ico { width: 64px; height: 64px; margin: -10px -4px -10px -8px; object-fit: contain; image-rendering: pixelated; flex: none; }
 .comp-card.locked .comp-ico { filter: brightness(0) opacity(0.45); }
 .comp-card.locked { opacity: 0.75; }
+
+/* Évoli : choix de l'évolution à l'acte 2 */
+.eevee-choice { background: radial-gradient(ellipse at 50% 30%, #3a2a1c, #0f0c14); }
+.eevee-choice h1 { color: #ffe2b0; }
+.eevee-options { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; max-width: 1100px; margin-top: 10px; }
+.eevee-opt { width: 200px; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 10px 12px; border-radius: 16px; cursor: pointer; color: #fff;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--evo) 45%, #1a1420), #15111b); border: 2px solid var(--evo); box-shadow: 0 6px 18px #0008; transition: transform .15s, box-shadow .15s; font: inherit; }
+.eevee-opt:hover { transform: translateY(-6px) scale(1.04); box-shadow: 0 0 22px var(--evo); }
+.eevee-opt img { width: 96px; height: 96px; image-rendering: pixelated; }
+.eevee-opt b { font-size: 20px; }
+.eevee-opt small { font-size: 12px; line-height: 1.3; opacity: .9; text-align: center; }
+.eevee-solo { width: 140px; height: 140px; image-rendering: pixelated; }
+.card-text b.adaptable { color: #ffc98a; }

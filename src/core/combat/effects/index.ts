@@ -10,6 +10,7 @@ import { STATUS_EFFECTS } from './status';
 import { CARDS_FLOW_EFFECTS } from './cards-flow';
 import { RESOURCES_EFFECTS } from './resources';
 import { DUO_BABY_EFFECTS } from './duo-baby';
+import { allAdaptables, cureOneStatus, triggerAdaptable } from '../evoli';
 
 const HANDLERS: EffectHandlers = {
   ...ATTACK_EFFECTS,
@@ -18,6 +19,11 @@ const HANDLERS: EffectHandlers = {
   ...CARDS_FLOW_EFFECTS,
   ...RESOURCES_EFFECTS,
   ...DUO_BABY_EFFECTS,
+  // Évoli
+  adaptable: (c, _eff, _d, target) => triggerAdaptable(c, target),
+  'adaptable-main': (c) => { for (const k of c.hand) c.adaptableUids.add(k.uid); c.events.push({ type: 'player-move', name: 'Cœur Adaptable : ta main devient Adaptable !' }); },
+  'soigne-statut': (c) => cureOneStatus(c),
+  'atout-evolutif': (c, _eff, _d, target) => allAdaptables(c, target),
 };
 
 /** Applique un effet de carte. */

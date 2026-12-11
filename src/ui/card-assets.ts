@@ -1,3 +1,4 @@
+import { currentEeveeForm } from '../data/evoli';
 // Images des cartes faites avec Gemini : un cadre par personnage (+ neutre) et une illustration par capacité.
 // Il suffit de déposer les PNG dans src/assets/cartes/ : seules les images présentes sont utilisées,
 // sinon la carte garde son cadre dessiné en CSS et l'icône de sa catégorie.
@@ -71,6 +72,7 @@ export function playerOrbKey(character: string): string {
   if (cardSkin === 'hisui' && character === 'caninos') return 'can-hisui';
   if (cardSkin === 'galar' && character === 'mime') return 'mime-galar';
   if (cardSkin === 'dragon' && character === 'kangourex') return 'kan-dragon';
+  if (character === 'evoli' && currentEeveeForm()) return `evo-${currentEeveeForm()}`;
   return character;
 }
 export function frameFile(character: string): string {

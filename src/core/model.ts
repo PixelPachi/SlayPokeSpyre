@@ -1,7 +1,9 @@
 // Modèle de données du jeu (section 10 du GDD).
 import type { PokeType } from './types';
 
-export type CharacterId = 'riolu' | 'vipelierre' | 'kangourex' | 'caninos' | 'mew' | 'quelorior' | 'duo' | 'mime' | 'munja' | 'zorua';
+export type CharacterId = 'riolu' | 'vipelierre' | 'kangourex' | 'caninos' | 'mew' | 'quelorior' | 'duo' | 'mime' | 'munja' | 'zorua' | 'evoli';
+/** Évolutions d'Évoli (choisies au passage à l'acte 2). */
+export type EeveeEvo = 'aquali' | 'voltali' | 'pyroli' | 'mentali' | 'noctali' | 'phyllali' | 'givrali' | 'nymphali';
 /** Duo Posipi & Négapi : côté d'une carte (aucun = carte Duo bicolore). */
 export type DuoSide = 'posipi' | 'negapi';
 
@@ -66,7 +68,8 @@ export type PowerId =
   | 'illusion-parfaite' | 'mille-visages' | 'fausse-identite' | 'comedien' | 'cauchemar-illusoire' // Zorua
   | 'maitre-illusion' | 'faussaire' | 'carnaval' | 'grand-imposteur' | 'escroquerie' | 'typage' | 'brume-illusoire' | 'role-principal' | 'echo-trompeur' | 'malice' | 'labyrinthe' // Zorua // Munja : malédictions et Mue
   | 'cristal-adamant' | 'coeur-du-temps' // skins Primordial
-  | 'souvenir' | 'telekinesie'; // Mew
+  | 'souvenir' | 'telekinesie' // Mew
+  | 'polyvalence' | 'heritage-evoli' | 'evolution-ultime' | 'coeur-ocean' | 'electrisation' | 'corps-lunaire' | 'floraison' | 'hiver-eternel' | 'rubans-feeriques'; // Évoli
 
 export type Effect =
   | {
@@ -116,6 +119,12 @@ export type Effect =
       parContrecoup?: number;
       /** Dégâts par enchantement différent présent sur les cartes de ta main (Constellation Tissée). */
       parEnchantDistinct?: number;
+      /** Évo-Chardasso : dégâts en plus par carte de ton deck. */
+      parTailleDeck?: number;
+      /** Retour : dégâts en plus par carte Adaptable jouée ce combat. */
+      parAdaptable?: number;
+      /** Prisme Évolutif : dégâts par type différent parmi les cartes de ta main. */
+      parTypesMain?: number;
     }
   | { kind: 'protection'; amount: number }
   | { kind: 'statut'; status: StatusId; stacks: number; on: 'cible' | 'soi' | 'tous'; si?: StatusId } // si : seulement si la cible a ce statut
@@ -257,6 +266,10 @@ export type Effect =
   | { kind: 'gribouille'; enchant: boolean } // copie la capacité de l'ennemi ciblé : elle rejoint le deck (enchantée si amélioré)
   | { kind: 'invocation'; amount: number } // le Bébé gagne X PV max et X PV ; s'il est K.O., il revient avec X PV
   | { kind: 'bebe-furie'; bonus: number } // le Bébé attaque 1 fois + 1 fois par attaque du Bébé déjà faite ce tour (+ bonus)
+  | { kind: 'adaptable' } // Évoli : déclenche l'effet Adaptable (selon l'évolution)
+  | { kind: 'adaptable-main' } // Cœur Adaptable : les cartes de ta main gagnent Adaptable pour ce combat
+  | { kind: 'soigne-statut' } // retire un de tes statuts négatifs
+  | { kind: 'atout-evolutif' } // déclenche l'effet Adaptable de chacune des 8 évolutions
   | { kind: 'souvenir' } // le Bébé tombe K.O. : ses PV sont infligés à tous les ennemis et donnés en Protection
   | { kind: 'protection-pv-bebe'; mult: number } // Protection = PV actuels du Bébé × mult
   | { kind: 'protection-cible' } // gagne autant de Protection que la cible en a
@@ -268,7 +281,7 @@ export type Effect =
   | { kind: 'auto-degats'; amount: number } // le lanceur subit ces dégâts (la Protection compte)
   | { kind: 'consomme-aura'; amount: number };
 
-export type Keyword = 'epuisee' | 'conservee' | 'ephemere' | 'innee' | 'injouable' | 'echo' | 'eternelle' | 'imposteur' | 'glitchee';
+export type Keyword = 'epuisee' | 'conservee' | 'ephemere' | 'innee' | 'injouable' | 'echo' | 'eternelle' | 'imposteur' | 'glitchee' | 'adaptable';
 
 export type CardCategory = 'attaque' | 'technique' | 'talent' | 'statut';
 export type Rarity = 'depart' | 'commune' | 'peu-commune' | 'rare' | 'legendaire';
@@ -293,7 +306,7 @@ export interface CardDef {
   effects: Effect[];
   keywords?: Keyword[];
   /** Conditions pour jouer la carte. */
-  requires?: { block?: number; aura?: number; notBoss?: boolean; asleep?: boolean; mur?: boolean; mue?: boolean };
+  requires?: { block?: number; aura?: number; notBoss?: boolean; asleep?: boolean; mur?: boolean; mue?: boolean; seule?: boolean };
   /** Peut aussi être jouée endormi (Mew Onirique). */
   sleepOk?: boolean;
   /** Cartes de gardien : effet subi quand on la pioche. */
@@ -306,6 +319,10 @@ export interface CardDef {
   enchant?: string;
   /** Duo : carte de Posipi ou de Négapi (aucune = carte Duo). */
   duoSide?: DuoSide;
+  /** Carte d'une évolution d'Évoli : proposée seulement à cette forme. */
+  eeveeForm?: EeveeEvo;
+  /** Peau Féerique : attaque Normal devenue Fée (+25 %). */
+  peauFeerique?: boolean;
   /** Carte réservée à un skin (proposée seulement quand on le porte). */
   skin?: string;
   /** Carte de Multipi (Duo fusionné par le Pointeau ADN) : cadre violet, proposée seulement après la fusion. */

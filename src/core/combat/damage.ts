@@ -12,8 +12,12 @@ import { baseName, hasAnyStatus } from './utils';
 
 /** Dégâts d'un coup : base + Attaque → bonus de type → table des types → Paralysie/Brûlure/Peur → arrondi. */
 export function computeDamage(base: number, attacker: Fighter, defender: Fighter, type: PokeType) {
-  let dmg = Math.max(0, base + (attacker.statuses.attaque ?? 0));
+  // Lueur Lunaire (Noctali) : la Défense s'ajoute à l'Attaque
+  let dmg = Math.max(0, base + (attacker.statuses.attaque ?? 0) + (attacker.evoTalent === 'noctali' ? Math.max(0, attacker.statuses.defense ?? 0) : 0));
+  if (defender.evoTalent === 'pyroli' && type === 'feu') return { amount: 0, effectiveness: effectivenessOf(0, true) }; // Torche
   if (attacker.types.includes(type)) dmg *= SAME_TYPE_BONUS;
+  if (attacker.evoTalent === 'voltali' && (defender.statuses.paralysie ?? 0) > 0) dmg *= 1.25; // Absorb Volt
+  if (defender.evoTalent === 'givrali' && (attacker.statuses.gel ?? 0) > 0) dmg *= 0.75; // Corps Gel
   const mult = typeMultiplier(type, defender.types);
   dmg *= mult;
   dmg = applyDamageModifiers(dmg, attacker, defender); // Paralysie, Brûlure, Peur (statuses/modifiers.ts)
@@ -75,7 +79,9 @@ export function relicMult(c: Combat, super_: boolean): number {
 export function playerDamage(c: Combat, base: number, d: CardDef, t: Fighter) {
   const r = computeDamage(base + c.relicFlat(d), c.player, t, d.pokeType);
   // Lunatique (Quelorior) : les attaques copiées frappent 25 % plus fort
-  const tech = c.player.character === 'quelorior' && !c.shinySkin && isCopy(d.id) ? 1.25 : 1;
+  let tech = c.player.character === 'quelorior' && !c.shinySkin && isCopy(d.id) ? 1.25 : 1;
+  if (c.adaptability && c.player.types.includes(d.pokeType)) tech *= 1.35; // Adaptabilité (Évoli)
+  if (d.peauFeerique) tech *= 1.25; // Peau Féerique (Nymphali)
   return { amount: Math.floor(r.amount * tech * c.relicMult(r.effectiveness === 'super') * c.fieldMult(d.pokeType, c.has('lunettes-filtre')) + 1e-9), effectiveness: r.effectiveness };
 }
 
@@ -93,6 +99,9 @@ export function baseDamage(c: Combat, d: CardDef): number | null {
         if (e.revanche && p.hpLostEnemyTurn > 0) base *= 2;
         if (e.parSoi) base += (p.statuses[e.parSoi] ?? 0) * (e.parSoiX ?? 1);
         if (e.parEnchant) base += e.parEnchant * (d.enchants?.length ?? (d.enchant ? 1 : 0));
+        if (e.parTailleDeck) base += e.parTailleDeck * c.deckSize;
+        if (e.parAdaptable) base += e.parAdaptable * c.adaptableCount;
+        if (e.parTypesMain) base += e.parTypesMain * new Set(c.hand.map((k) => c.def(k).pokeType)).size;
         if (d.category === 'attaque') base += (p.statuses.affutage ?? 0) + (c.has('gants-blancs') && p.statuses['mur-protection'] ? 2 : 0) + ((d.pokeType === 'dragon' || d.pokeType === 'acier') ? p.powers['cristal-adamant'] ?? 0 : 0);
         return base + (e.noAura || (c.crimson && !mult) ? 0 : p.aura * (mult ? mult.amount : 1));
       }
@@ -134,6 +143,8 @@ export function previewCardDamage(c: Combat, card: Card, targetUid?: number): nu
     // Sans cible : bonus de type et statuts du joueur seulement
     let dmg = Math.max(0, base + c.relicFlat(d) + (c.player.statuses.attaque ?? 0));
     if (c.player.types.includes(d.pokeType)) dmg *= SAME_TYPE_BONUS;
+    if (c.adaptability && c.player.types.includes(d.pokeType)) dmg *= 1.35;
+    if (d.peauFeerique) dmg *= 1.25;
     if ((c.player.statuses.brulure ?? 0) > 0) dmg *= 0.75;
     return Math.floor(Math.floor(dmg + 1e-9) * c.relicMult(false) + 1e-9);
   }

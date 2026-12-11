@@ -154,6 +154,7 @@ export const SKINS: Record<CharacterId, SkinDef[]> = {
     evolutions: [{ act: 2, dex: 866, name: 'M. Glaquette', types: ['glace', 'psy'], hp: 12 }],
   }],
   munja: [shinyPassive('Garde Mystik Dorée : garde Garde Mystik ; +1 Étincelle chaque fois qu’une carte est épuisée ; une carte chromatique te donne 1 Mue.')],
+  evoli: [],
   zorua: [shinyPassive('Imposteur Prismatique : garde son déguisement Imposteur ; +2 Étincelles à chaque imitation (Imposteur) ; une carte chromatique laisse dans ta main une copie Fugace d’elle-même.')],
   quelorior: [shinyPassive('Chef-d’œuvre : +2 Étincelles par copie de Gribouille ; une copie faite par une carte chromatique est améliorée pour la run.'), primordial('Quelorior', [235]), {
     id: 'flambeur', name: 'Flambeur', stat: 'maxMoney', goal: 500, maxMoney: 500, dex: [235],

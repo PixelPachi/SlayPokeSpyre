@@ -13,6 +13,9 @@ export const ATTACK_EFFECTS: EffectHandlers = {
     if (eff.parSoi) base += (p.statuses[eff.parSoi] ?? 0) * (eff.parSoiX ?? 1);
     if (eff.parEnchant) base += eff.parEnchant * (d.enchants?.length ?? (d.enchant ? 1 : 0)); // Tempête de Soie
     if (eff.parEnchantDistinct) base += eff.parEnchantDistinct * c.distinctEnchantsInHand(); // Constellation Tissée
+    if (eff.parTailleDeck) base += eff.parTailleDeck * c.deckSize; // Évo-Chardasso
+    if (eff.parAdaptable) base += eff.parAdaptable * c.adaptableCount; // Retour Affectueux
+    if (eff.parTypesMain) base += eff.parTypesMain * new Set(c.hand.map((k) => c.def(k).pokeType)).size; // Prisme Évolutif
     // Roc Ancestral (Caninos d'Hisui) : le contrecoup de la carte s'ajoute à ses dégâts
     if (p.powers['roc-ancestral'] && d.category === 'attaque') base += p.powers['roc-ancestral'] * (d.effects.reduce((t, e) => t + (e.kind === 'perte-pv' ? e.amount : 0), 0) + (eff.recul ?? 0));
     if (eff.parContrecoup) base += eff.parContrecoup * c.recoilAvoided; // Caninos d'Hisui

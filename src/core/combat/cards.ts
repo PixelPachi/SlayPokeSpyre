@@ -12,6 +12,7 @@ import { GEMS, MAX_HAND } from './constants';
 import type { PokeType } from '../types';
 import type { BerryFx } from '../../data/berries';
 import { BAD_STATUSES } from '../../data/berries';
+import { triggerAdaptable } from './evoli';
 
 export function copiesOf(self: Combat, d: CardDef): number {
   const id = d.id.replace(/^.*:/, '');
@@ -27,6 +28,7 @@ export function def(c: Combat, card: Card): CardDef {
   if (c.dreamUids.has(card.uid)) { const base = cardDef(card.defId, card.upgraded); return scaleX({ ...base, name: `${base.name} (Rêve)` }, 2, true); }
   const d = cardDef(card.defId, card.upgraded);
   // Zorua : ses attaques Ténèbres prennent le type de son déguisement
+  if (c.player.evoTalent === 'nymphali' && d.category === 'attaque' && d.pokeType === 'normal') return { ...d, pokeType: 'fee', peauFeerique: true };
   if (c.player.character === 'zorua' && d.category === 'attaque' && d.pokeType === 'tenebres' && c.player.types[0] && c.player.types[0] !== 'tenebres') return { ...d, pokeType: c.player.types[0] };
   // Pierre Dure : les attaques Normal deviennent Roche
   if (d.category === 'attaque' && d.pokeType === 'normal' && c.has('pierre-dure')) return { ...d, pokeType: 'roche' };
@@ -95,6 +97,7 @@ export function canPlay(c: Combat, card: Card): boolean {
   if (d.requires?.mur && !c.player.statuses['mur-protection'] && !c.player.statuses['mur-lumiere']) return false;
   if (d.requires?.aura && c.player.aura < d.requires.aura) return false;
   if (d.requires?.mue && !(c.player.statuses.mue ?? 0)) return false;
+  if (d.requires?.seule && c.hand.length > 1) return false; // Dernier Recours : seule carte de ta main
   if (d.keywords?.includes('imposteur') && !d.effects.length) return false; // Possessif : elle ne se joue pas, on la glisse sur une carte de la main
   if (d.requires?.notBoss && c.boss) return false;
   // Endormi : seules les cartes qui le permettent (Ronflement, Blabla Dodo) sont jouables
@@ -195,6 +198,14 @@ export function playCard(self: Combat, cardUid: number, targetUid?: number): boo
       if (self.phase !== 'joueur') break;
       self.resolve(eff, xd, t);
     }
+    // Talents d'évolution (Évoli, Célébi) : Torche, Absorb Eau, Absorb Volt
+    if (xd.category === 'attaque' && self.phase === 'joueur' && self.player.evoTalent) {
+      const ev = self.player.evoTalent;
+      if (ev === 'pyroli' && xd.pokeType === 'normal') for (const e of d.target === 'tous' ? self.aliveEnemies() : t && t.hp > 0 ? [t] : []) self.addStatus(e, e.uid, 'brulure', 1);
+      if ((ev === 'aquali' && xd.pokeType === 'eau') || (ev === 'voltali' && xd.pokeType === 'electrik')) self.healPlayer(3);
+    }
+    // Adaptable (Évoli) : un effet en plus selon sa forme
+    if ((xd.keywords?.includes('adaptable') || self.adaptableUids.has(card.uid)) && self.phase === 'joueur') triggerAdaptable(self, t, { fromCard: true });
     const hit = d.effects.find((e): e is Extract<Effect, { kind: 'degats' }> => e.kind === 'degats');
     if (hit?.cumul) self.cumul[baseName(d.name)] = (self.cumul[baseName(d.name)] ?? 0) + hit.cumul;
   }

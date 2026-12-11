@@ -64,6 +64,12 @@ export const CHARACTERS: Record<CharacterId, CharacterDef> = {
     starterRelic: 'masque-illusion',
     starterDeck: ['zor-tricherie', 'zor-tricherie', 'zor-tricherie', 'zor-tricherie', 'zor-tourmente', 'zor-tourmente', 'zor-tourmente', 'zor-tourmente', 'zor-possessif', 'zor-possessif'],
   },
+  evoli: {
+    id: 'evoli', name: 'Évoli', dex: [133], types: ['normal'], maxHp: 70,
+    talent: { name: 'Adaptabilité', text: 'Les attaques de ton type infligent 35 % de dégâts en plus. À l’acte 2, Évoli évolue selon les attaques Évo de son deck.' },
+    starterRelic: 'queue-evoli',
+    starterDeck: ['evo-vive-queue', 'evo-vive-queue', 'evo-vive-queue', 'evo-vive-queue', 'evo-pelage-doux', 'evo-pelage-doux', 'evo-pelage-doux', 'evo-pelage-doux', 'evo-regard-touchant', 'evo-adaptation'],
+  },
   duo: {
     id: 'duo', name: 'Posipi & Négapi', dex: [311, 312], types: ['electrik'], maxHp: 80,
     talent: { name: 'Plus & Moins', text: 'Deux combattants de 40 PV (+3 PV max chacun à chaque acte) : celui en première ligne encaisse les coups. Jouer une carte de celui en retrait le fait passer devant (Relais). Posipi : +2 dégâts à la prochaine carte Négapi. Négapi : +2 Protection et −1 PA à la prochaine carte Posipi à 2 PA ou plus. Alterner Posipi → Négapi → Posipi → Négapi dans un tour crée une Décharge Synchro.' },

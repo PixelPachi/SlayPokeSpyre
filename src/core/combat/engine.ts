@@ -259,6 +259,8 @@ export class Combat {
     this.soulDog = ch.id === 'caninos' && opts.skin === 'lanterne';
     this.oceanBaby = ch.id === 'kangourex' && opts.skin === 'oceanique';
     // Mère Dragon : le Bébé est un Draby qui évolue à chaque acte (Drackhaus, puis Drattak)
+    if (ch.id === 'evoli') { this.eeveeEvo = opts.eeveeEvo ?? null; this.eeveeTalent = !!opts.eeveeTalent && !!this.eeveeEvo; this.eeveeStayed = !!opts.eeveeStayed; if (this.eeveeTalent) this.player.evoTalent = this.eeveeEvo!; }
+    this.deckSize = opts.deck.length;
     this.dragonBaby = ch.id === 'kangourex' && opts.skin === 'dragon' ? Math.min(3, Math.max(1, opts.act ?? 1)) : 0;
     if (this.dragonBaby && this.player.familiar) { this.eggArmor = opts.dragonEgg ?? 0; this.player.familiar.power += this.dragonBaby - 1 + this.eggArmor; this.player.familiar.defense = this.eggArmor; if (this.dragonBaby >= 2) { this.player.familiar.maxHp += 4; this.player.familiar.hp += 4; } }
     this.oniric = ch.id === 'mew' && opts.skin === 'onirique';
@@ -518,6 +520,20 @@ export class Combat {
   oceanBaby = false;
   /** Mère Dragon : stade du Bébé (1 Draby, 2 Drackhaus, 3 Drattak) ; 0 = autre skin. */
   dragonBaby = 0;
+  /** Évoli : forme, talent d'évolution accepté, resté Évoli (Pierre Stase). */
+  eeveeEvo: import('../model').EeveeEvo | null = null;
+  eeveeTalent = false;
+  eeveeStayed = false;
+  /** Taille du deck au début du combat (Évo-Chardasso). */
+  deckSize = 0;
+  /** Effets Adaptable déclenchés ce combat (Retour Affectueux, Queue d'Évoli). */
+  adaptableCount = 0;
+  /** Cartes qui ont gagné Adaptable pour ce combat (Cœur Adaptable). */
+  adaptableUids = new Set<number>();
+  /** Talent d'évolution actif (Célébi : « accepter sa nouvelle forme »). */
+  evoTalent(e: import('../model').EeveeEvo): boolean { return this.eeveeTalent && this.eeveeEvo === e; }
+  /** Adaptabilité (Évoli, sans talent d'évolution) : +35 % aux attaques de son type. */
+  get adaptability(): boolean { return this.player.character === 'evoli' && !this.eeveeTalent; }
   /** Couvées de l'Œuf de Dragon : le Bébé commence le combat avec autant de Puissance et de Protection en plus. */
   eggArmor = 0;
   /** Stade effectif (Éveil du Dragon le fait passer à Drattak pour le combat). */

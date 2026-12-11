@@ -2,7 +2,8 @@ import type { PokeType } from './types';
 import { UNREMOVABLE } from '../data/cards-spiritomb';
 import { primordialTypes, skinDef } from '../data/skins';
 // État d'une run : carte de l'acte, deck, PV, Pokédollars (sections 3 et 6 du GDD).
-import type { Form, Card, CardDef, CharacterId, DuoSide } from './model';
+import type { Form, Card, CardDef, CharacterId, DuoSide, EeveeEvo } from './model';
+import { EEVEE_EVOS, eeveeEvo } from '../data/evoli';
 
 /** Rappels vers l'interface (Duo : choisir qui tient un nouvel objet). */
 export const runHooks: { relicPicked?: (run: Run, id: string) => void; fightEnded?: (run: Run) => void } = {};
@@ -238,6 +239,8 @@ export class Run {
   get form(): Form {
     if (this.duoFused) return { dex: 9311, name: 'Multipi', types: ['electrik'] };
     if (this.character === 'zorua' && this.disguise) return { dex: this.disguise.dex, name: 'Zorua', types: [...this.disguise.types] };
+    const ev = this.character === 'evoli' ? eeveeEvo(this.eeveeEvo) : undefined;
+    if (ev) return { dex: ev.dex, name: ev.name, types: [ev.type] };
     const ch = CHARACTERS[this.character];
     const evo = this.evolutions.filter((e) => e.act <= this.act).pop();
     const f = evo ? { dex: evo.dex, name: evo.name, types: evo.types } : { dex: ch.dex[0], name: ch.name, types: ch.types };
@@ -346,6 +349,7 @@ export class Run {
   nextAct(): void {
     this.act++;
     this.disguise = null; // Zorua reprend sa vraie forme
+    if (this.character === 'evoli' && this.act === 2 && !this.eeveeEvo && !this.eeveeStayed) this.eeveeChoicePending = true;
     const evo = this.evolutions.find((e) => e.act === this.act);
     if (evo) this.maxHp += evo.hp;
     this.zone = this.rng.pick(zonesOfAct(this.act));
@@ -607,6 +611,29 @@ export class Run {
     return out.map((id) => this.maybeChroma(id));
   }
 
+  /** Évoli : évolution choisie à l'acte 2 (null tant qu'il est Évoli). */
+  eeveeEvo: EeveeEvo | null = null;
+  /** Évoli est resté Évoli (Pierre Stase, ou aucune attaque Évo dans le deck). */
+  eeveeStayed = false;
+  /** Le choix d'évolution reste à faire (écran de l'acte 2). */
+  eeveeChoicePending = false;
+  /** Célébi : a accepté sa nouvelle forme (talent de l'évolution au lieu d'Adaptabilité). */
+  eeveeTalent = false;
+
+  /** Évolutions possibles : une par attaque Évo présente dans le deck. */
+  eeveeOptions(): EeveeEvo[] {
+    return EEVEE_EVOS.filter((e) => this.deck.some((k) => k.defId === e.evoCard || k.defId.endsWith(`:${e.evoCard}`))).map((e) => e.id);
+  }
+
+  /** Fait évoluer Évoli (ou le laisse Évoli avec null). */
+  chooseEevee(evo: EeveeEvo | null): void {
+    this.eeveeChoicePending = false;
+    if (!evo) { this.eeveeStayed = true; return; }
+    this.eeveeEvo = evo;
+    this.maxHp += 10;
+    this.hp = this.maxHp;
+  }
+
   /** Carte chromatique (contour arc-en-ciel, valeurs doublées) : 1 chance sur 100, 2 avec le Charme Chroma. */
   maybeChroma(id: string): string {
     return this.rng.next() < (this.relics.includes('charme-chroma') ? 0.02 : 0.01) ? chromaId(id) : id;
@@ -621,6 +648,8 @@ export class Run {
     // Munja : aucune carte à recul (perte de PV pour soi), Garde Mystik les rendrait gratuites
     if (this.character === 'munja') pool = pool.filter((c) => !hasRecoil(c as unknown as CardDef));
     // Cartes jouables endormi : seulement si le deck contient une carte qui t'endort (sauf Mew Onirique)
+    // Cartes d'une évolution d'Évoli : seulement pour Évoli, et sous cette forme
+    pool = pool.filter((c) => { const f = (c as unknown as CardDef).eeveeForm; return !f || (this.character === 'evoli' && this.eeveeEvo === f); });
     if (this.skin !== 'onirique' && !this.deck.some((k) => putsSelfToSleep(cardDef(k.defId, k.upgraded)))) pool = pool.filter((c) => !playableAsleep(c as unknown as CardDef));
     if (this.character === 'duo') return pool.filter((c) => !c.duoFusion || this.duoFused);
     return this.character === 'quelorior' ? pool.filter((c) => c.category !== 'attaque') : pool;

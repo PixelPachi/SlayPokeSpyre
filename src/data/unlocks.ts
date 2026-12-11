@@ -71,6 +71,17 @@ export const UNLOCKS: Partial<Record<CharacterId, Record<number, string[]>>> = {
     9: ['mime-double-vitrage', 'mime-mur-invisible'],
     10: ['mime-rideau-final'],
   },
+  evoli: {
+    1: ['evo-charge-duveteuse', 'evo-double-queue', 'evo-bond-vif', 'evo-morsure-espiegle', 'evo-patte-agile', 'evo-roulade-duvet', 'evo-boule-de-poils', 'evo-regard-curieux', 'evo-reniflage', 'evo-cache-cache', 'evo-mimi-queue', 'evo-pas-de-cote', 'evo-thalasso', 'evo-dynamo', 'evo-flambo', 'evo-psycho', 'evo-tenebro', 'evo-ecolo', 'evo-congelo', 'evo-fabulo', 'evo-chardasso', 'evo-aqu-hydroqueue', 'evo-aqu-deferlante', 'evo-aqu-siphon', 'evo-aqu-acidarmure', 'evo-aqu-chant-de-pluie', 'evo-aqu-brume-apaisante', 'evo-aqu-coeur-ocean', 'evo-pyr-crocs-ardents', 'evo-pyr-boutefeu', 'evo-pyr-combustion', 'evo-pyr-rugissement-ardent', 'evo-pyr-voile-ardent', 'evo-pyr-ardeur', 'evo-pyr-brasier-interieur', 'evo-vol-foudre-fatale', 'evo-vol-eclair-vif', 'evo-vol-aiguillon-volt', 'evo-vol-cage-electrique', 'evo-vol-hate-eclair', 'evo-vol-charge-statique', 'evo-vol-electrisation', 'evo-men-force-ajoutee', 'evo-men-onde-psy', 'evo-men-premonition', 'evo-men-meditation', 'evo-men-regard-hypnotique', 'evo-men-reflet-psy', 'evo-men-troisieme-oeil', 'evo-noc-croc-lunaire', 'evo-noc-eclipse', 'evo-noc-riposte-nocturne', 'evo-noc-garde-lunaire', 'evo-noc-clair-de-lune', 'evo-noc-regard-noir', 'evo-noc-corps-lunaire', 'evo-phy-lame-sylvestre', 'evo-phy-tempete-florale', 'evo-phy-seve-vorace', 'evo-phy-bain-de-soleil', 'evo-phy-pluie-de-graines', 'evo-phy-feuillage', 'evo-phy-floraison', 'evo-giv-poudreuse', 'evo-giv-laser-givre', 'evo-giv-crocs-givre', 'evo-giv-chute-de-grele', 'evo-giv-voile-givre', 'evo-giv-souffle-givre', 'evo-giv-hiver-eternel', 'evo-nym-eclat-feerique', 'evo-nym-calinerie', 'evo-nym-ruban-charmeur', 'evo-nym-oeillade', 'evo-nym-voile-brumeux', 'evo-nym-bisou-soignant', 'evo-nym-rubans-feeriques'],
+    2: ['evo-retour', 'evo-joie-de-vivre'],
+    3: ['evo-rugissement-mignon', 'evo-mimique'],
+    4: ['evo-coup-du-sort', 'evo-queue-de-fer'],
+    5: ['evo-eclat-polychrome', 'evo-polyvalence'],
+    6: ['evo-pierre-evolutive'],
+    7: ['evo-prisme-evolutif', 'evo-dernier-recours'],
+    8: ['evo-heritage', 'evo-coeur-adaptable'],
+    10: ['evo-evolution-ultime'],
+  },
   munja: {
     1: ['mun-coupe', 'mun-piqure', 'mun-vive-attaque', 'mun-griffe-ombre', 'mun-vole-vie', 'mun-ombre-rampante', 'mun-vantardise', 'mun-reflet', 'mun-hantise', 'mun-chatiment-spectral', 'mun-hurlement-outre-tombe', 'mun-mauvais-reve', 'mun-brume-spectrale', 'mun-coquille-vide', 'mun-durcissement', 'mun-ombre-nocturne', 'mun-poing-ombre', 'mun-griffe-spectrale', 'mun-charge', 'mun-tunnel', 'mun-pas-fantome', 'mun-mue-express', 'mun-rayon-signal', 'mun-taillade', 'mun-morsure', 'mun-tour-de-magie', 'mun-exuviation', 'mun-feu-follet', 'mun-rancune', 'mun-danse-lames', 'mun-brise-ame', 'mun-tenacite'],
     2: ['mun-sort-maudit', 'mun-esprit-errant', 'mun-cri-maudit', 'mun-coquille-hantee', 'mun-carapace-fantome', 'mun-resonance-spectrale', 'mun-feinte', 'mun-regard-vide'],
@@ -131,6 +142,7 @@ export const RELIC_UNLOCKS: Partial<Record<CharacterId, Record<number, string[]>
   quelorior: { 2: ['poudre-metal'], 4: ['encens-veine'], 7: ['poudre-vite'] },
   mime: { 2: ['poudre-claire'], 4: ['herbe-mental'], 7: ['room-service'] },
   duo: { 2: ['aimant'], 4: ['graine-electrik'], 7: ['balle-lumiere'] },
+  evoli: { 3: ['pierre-stase'] },
   zorua: { 2: ['joyau-tenebres'], 5: ['herbe-miroir'], 8: ['masque-rechange'] },
   munja: { 2: ['tissu-fauche'], 4: ['rune-purifiante'], 6: ['poudre-argentee'], 8: ['pierre-nuit'] },
 };

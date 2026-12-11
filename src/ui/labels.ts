@@ -1,4 +1,5 @@
 import { TRIGGERS, trameFx } from '../data/tissage';
+import { adaptableText } from '../data/evoli';
 import { TERRAINS, WEATHER, isWeather } from '../core/weather';
 // Textes et couleurs affichés à l'écran.
 import type { CardDef, Effect, PowerId, StatusId } from '../core/model';
@@ -16,7 +17,7 @@ export const TYPE_COLORS: Record<PokeType, string> = {
 
 /** Code couleur des cartes de chaque personnage (les cartes communes restent grises). */
 export const CHARACTER_COLORS: Record<string, string> = {
-  riolu: '#3a7bd5', vipelierre: '#3f9f45', kangourex: '#8b6343', caninos: '#d6402b', mew: '#e57bb8', quelorior: '#d9c08a', duo: '#e8c33a', mime: '#f08fb8', munja: '#b8965a', zorua: '#b0344e', normal: '#8f8f8f',
+  riolu: '#3a7bd5', vipelierre: '#3f9f45', kangourex: '#8b6343', caninos: '#d6402b', mew: '#e57bb8', evoli: '#c8874a', quelorior: '#d9c08a', duo: '#e8c33a', mime: '#f08fb8', munja: '#b8965a', zorua: '#b0344e', normal: '#8f8f8f',
 };
 
 export const STATUS_INFO: Record<StatusId, { label: string; color: string; text: (n: number) => string }> = {
@@ -83,6 +84,15 @@ export const POWER_INFO: Record<PowerId, { label: string; text: (n: number) => s
   'trame-destin': { label: 'Trame du Destin', text: (n) => `Au début de chaque tour, enchante ${n > 1 ? `${n} cartes` : 'une carte'} de ta main pour la run.` },
   'maree-protectrice': { label: 'Marée Protectrice', text: () => 'Chaque fois que tu gagnes de la Protection, le Bébé en gagne autant. Le Bébé attaque toutes les cibles.' },
   'voile-aurore': { label: 'Voile Aurore', text: (n) => `Au début de chaque tour, gagne ${n} Protection.` },
+  polyvalence: { label: 'Polyvalence', text: (n) => `Chaque fois qu’un effet Adaptable se déclenche, gagne ${2 * n} Protection.` },
+  'heritage-evoli': { label: 'Héritage Évolutif', text: (n) => `Au début de chaque tour, déclenche ${n > 1 ? `${n} fois ` : ''}l’effet Adaptable.` },
+  'evolution-ultime': { label: 'Évolution Ultime', text: () => 'Une fois évolué, tes effets Adaptable déclenchent aussi celui d’Évoli (pioche 1 carte) et celui d’une autre évolution au hasard.' },
+  'coeur-ocean': { label: 'Cœur d’Océan', text: (n) => `Au début de chaque tour, récupère ${3 * n} PV et gagne ${3 * n} Protection.` },
+  electrisation: { label: 'Électrisation', text: (n) => `Au début de chaque tour, ${n} Paralysie à un ennemi au hasard.` },
+  'corps-lunaire': { label: 'Corps Lunaire', text: (n) => `Au début de chaque tour, gagne ${n} Défense.` },
+  floraison: { label: 'Floraison', text: (n) => `Au début de chaque tour, ${n} Vampigraine à tous les ennemis.` },
+  'hiver-eternel': { label: 'Hiver Éternel', text: (n) => `Au début de chaque tour, ${n} Gel à un ennemi au hasard.` },
+  'rubans-feeriques': { label: 'Rubans Féeriques', text: (n) => `Au début de chaque tour, ${n} Attraction à un ennemi au hasard.` },
   'aqua-anneau': { label: 'Anneau Hydro', text: (n) => `Au début de chaque tour, récupère ${n} PV.` },
   'piege-de-roc': { label: 'Piège de Roc', text: (n) => `Au début de chaque tour, inflige ${n} dégâts à tous les ennemis.` },
   'pics-toxik': { label: 'Pics Toxik', text: (n) => `Au début de chaque tour, applique ${n} Poison à tous les ennemis.` },
@@ -167,7 +177,7 @@ let STATUS_ALIAS: Partial<Record<StatusId, StatusId>> = {};
 export function setStatusAlias(alias: Partial<Record<StatusId, StatusId>>): void { STATUS_ALIAS = alias; }
 
 const KEYWORD_LABELS: Record<NonNullable<CardDef['keywords']>[number], string> = {
-  epuisee: 'Épuisée', conservee: 'Conservée', ephemere: 'Éphémère', innee: 'Innée', injouable: 'Injouable', echo: 'Écho', eternelle: 'Épuisement éternel', imposteur: 'Imposteur', glitchee: 'Glitchée',
+  epuisee: 'Épuisée', conservee: 'Conservée', ephemere: 'Éphémère', innee: 'Innée', injouable: 'Injouable', echo: 'Écho', eternelle: 'Épuisement éternel', imposteur: 'Imposteur', glitchee: 'Glitchée', adaptable: 'Adaptable',
 };
 
 const signed = (n: number) => (n > 0 ? `+${n}` : `−${-n}`);
@@ -188,12 +198,17 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
         const v = dmg ?? e.amount;
         const who = d.target === 'tous' ? ' à tous les ennemis' : d.target === 'aleatoire' ? ' à un ennemi au hasard' : '';
         const times = e.hitsMax ? ` ${e.hits ?? 1} à ${e.hitsMax} fois` : e.hits && e.hits > 1 ? ` ${e.hits} fois` : '';
-        if (e.parEnchantDistinct && !e.amount && dmg === null) parts.push(`Inflige <b>${e.parEnchantDistinct}</b> dégâts${who} par enchantement différent sur les cartes de ta main.`);
+        if (e.parTailleDeck && !e.amount && dmg === null) parts.push(`Inflige <b>${e.parTailleDeck}</b> dégâts${who} par carte de ton deck.`);
+        else if (e.parTypesMain && !e.amount && dmg === null) parts.push(`Inflige <b>${e.parTypesMain}</b> dégâts${who} par type différent parmi les cartes de ta main.`);
+        else if (e.parEnchantDistinct && !e.amount && dmg === null) parts.push(`Inflige <b>${e.parEnchantDistinct}</b> dégâts${who} par enchantement différent sur les cartes de ta main.`);
         else if (e.parEnchantMain && !e.amount && dmg === null) parts.push(`Inflige <b>${e.parEnchantMain}</b> dégâts${who} par carte enchantée dans ta main.`);
         else if (e.parEnchant && !e.amount && dmg === null) parts.push(`Inflige <b>${e.parEnchant}</b> dégâts par enchantement présent sur cette carte${who}.`);
         else if (e.parProtection && dmg === null) parts.push(`Inflige ${e.amount ? `${e.amount} + ` : ''}ta Protection en dégâts${who}${times}.`);
         else parts.push(`Inflige ${hl(v, base ?? e.amount)} dégâts${who}${times}.`);
         if (e.parEnchant && dmg !== null) parts.push(`<i>(${e.parEnchant} par enchantement sur cette carte)</i>`);
+        if (e.parAdaptable) parts.push(`+${e.parAdaptable} par effet Adaptable déclenché ce combat.`);
+        if (e.parTailleDeck && dmg !== null) parts.push(`<i>(${e.parTailleDeck} par carte de ton deck)</i>`);
+        if (e.parTypesMain && dmg !== null) parts.push(`<i>(${e.parTypesMain} par type différent dans ta main)</i>`);
         if (e.parContrecoup) parts.push(`+${e.parContrecoup} par contrecoup évité ce combat.`);
         if (e.parEnchantMain && (e.amount || dmg !== null)) parts.push(`+${e.parEnchantMain} par carte enchantée dans ta main.`);
         if (e.parProtection && dmg !== null) parts.push(`<i>(${e.amount ? `${e.amount} + ` : ''}ta Protection)</i>`);
@@ -249,6 +264,10 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
       case 'casse-protection': parts.push(d.target === 'tous' ? 'Retire la Protection de tous les ennemis.' : 'Retire la Protection de la cible.'); break;
       case 'soin': parts.push(`Récupère <b>${e.amount}</b> PV.`); break;
       case 'copie': parts.push('Rejoue la dernière carte jouée.'); break;
+      case 'adaptable': parts.push(`Déclenche l’effet Adaptable (${adaptableText()}).`); break;
+      case 'adaptable-main': parts.push('Les cartes de ta main gagnent <b>Adaptable</b> pour ce combat.'); break;
+      case 'soigne-statut': parts.push('Soigne un de tes statuts.'); break;
+      case 'atout-evolutif': parts.push('Déclenche l’effet <b>Adaptable</b> des 8 évolutions d’Évoli.'); break;
       case 'protection-cible': parts.push('Gagne autant de Protection que la cible en a.'); break;
       case 'copie-protection': parts.push('Gagne autant de Protection que la moitié des dégâts que la cible prépare (rien si elle n’attaque pas).'); break;
       case 'soin-cible': parts.push(`La cible récupère aussi <b>${e.amount}</b> PV.`); break;
@@ -446,6 +465,7 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
   if (d.sleepOk) parts.push('<i>Jouable même endormi.</i>');
   if (d.requires?.mur) parts.push('<i>Jouable seulement sous un mur.</i>');
   if (d.requires?.mue) parts.push('<i>Jouable seulement avec au moins 1 Mue.</i>');
+  if (d.requires?.seule) parts.push('<i>Jouable seulement si c’est la dernière carte de ta main.</i>');
   if (d.requires?.aura && !d.effects.some((e) => e.kind === 'consomme-aura')) parts.push(`<i>Demande ${d.requires.aura} Aura.</i>`);
   if (d.id === 'g-ecaille-poudreuse') parts.push('Tant qu’elle encombre ta main au début de ton tour, tu ne pioches que <b>3</b> cartes.');
   if (d.id === 'voeu-brise') parts.push('Malédiction. À la fin de ton tour, si elle est dans ta main : perds <b class="down">2</b> PV.');
@@ -457,7 +477,7 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
   if (d.imposteur?.discount) parts.push(`La copie coûte ${d.imposteur.discount} PA de moins ce tour.`);
   if (d.freeIfEnemyStatus) parts.push(`<i>Coûte 0 si un ennemi a ${STATUS_INFO[d.freeIfEnemyStatus].label}.</i>`);
   if (d.onExhaust?.length) parts.push(`<b>Si cette carte est épuisée</b> : ${cardText({ ...d, effects: d.onExhaust, onExhaust: undefined, keywords: undefined }, null, null)}`);
-  for (const k of d.keywords ?? []) parts.push(`<i>${KEYWORD_LABELS[k]}.</i>`);
+  for (const k of d.keywords ?? []) parts.push(k === 'adaptable' ? `<b class="adaptable">Adaptable</b> : ${adaptableText()}.` : `<i>${KEYWORD_LABELS[k]}.</i>`);
   if (d.destinee !== undefined) parts.push(`<i>Grandit à chaque K.O. (${d.destinee} K.O.)</i>`);
   if (d.xCost) parts.push('<i>Coût X : × les PA dépensés.</i>');
   return parts.join(' ');
