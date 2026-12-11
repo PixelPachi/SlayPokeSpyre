@@ -326,3 +326,39 @@ describe('Zorua d’Hisui : Rancœur', () => {
     expect(b.hp).toBeGreaterThan(0);
   });
 });
+
+describe('Masque Kitsune (Zorua d’Hisui)', () => {
+  const mk = async (enemies: string[], extra: object = {}) => {
+    const { Combat } = await import('../src/core/combat');
+    const deck = Array.from({ length: 10 }, (_, i) => ({ uid: i + 1, defId: 'zor-voile-spectral', upgraded: false }));
+    return new Combat({ character: 'zorua', deck, enemies, seed: 'KIT', relics: ['masque-kitsune'], skin: 'zhisui', hp: 500, maxHp: 500, ...extra } as never);
+  };
+  it('une exécution par la Rancœur donne une capacité de l’ennemi à 0 PA', async () => {
+    const c = await mk(['rattata', 'rattata']);
+    const n = c.hand.length;
+    const [a] = c.aliveEnemies();
+    a.hp = 3; a.statuses.rancoeur = 5;
+    const { checkGrudge } = await import('../src/core/combat/cards');
+    checkGrudge(c as never);
+    expect(a.hp).toBe(0);
+    const got = c.hand.slice(n);
+    expect(got.length).toBe(1);
+    expect(got[0].defId.startsWith('copie:rattata:')).toBe(true);
+    expect(c.costOf(got[0])).toBe(0);
+  });
+  it('un gardien à 50 Rancœur cède sa capacité signature à 0 PA', async () => {
+    const c = await mk(['kecleon'], { boss: true });
+    const [k] = c.aliveEnemies();
+    k.hp = 9999; k.maxHp = 9999;
+    const n = c.hand.length;
+    c.addStatus(k, k.uid, 'rancoeur', 49);
+    expect(c.hand.length).toBe(n);
+    c.addStatus(k, k.uid, 'rancoeur', 1);
+    expect(c.hand.length).toBe(n + 1);
+    const card = c.hand[n];
+    expect(['copie:kecleon:facture-salee', 'copie:kecleon:couleur-cameleon']).toContain(card.defId);
+    expect(c.costOf(card)).toBe(0);
+    c.addStatus(k, k.uid, 'rancoeur', 10);
+    expect(c.hand.length).toBe(n + 1);
+  });
+});

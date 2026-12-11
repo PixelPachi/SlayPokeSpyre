@@ -86,6 +86,7 @@ import {
   def as defFn,
   needsTarget as needsTargetFn,
   costOf as costOfFn,
+  kitsuneSignature,
   canPlay as canPlayFn,
   play as playFn,
   playCard as playCardFn,
@@ -193,6 +194,7 @@ export class Combat {
     };
     this.relics = new Set(opts.relics ?? []);
     this.boss = !!opts.boss;
+    this.elite = !!opts.elite;
     // Duo : deux combattants de 40 PV, celui en première ligne encaisse
     this.fused = ch.id === 'duo' && !!opts.duoFused;
     if (ch.id === 'duo' && !this.fused) {
@@ -423,6 +425,8 @@ export class Combat {
 
   /** Coût réel d'une carte (0 pendant un tour de Lire-Esprit). */
   costOf(card: Card): number { return costOfFn(this, card); }
+  /** Masque Kitsune : 50 Rancœur sur un gardien ou un dominant → sa capacité signature. */
+  kitsuneCheck(f: Fighter): void { if (this.has('masque-kitsune')) kitsuneSignature(this, f as EnemyState); }
 
   canPlay(card: Card): boolean { return canPlayFn(this, card); }
 
@@ -499,6 +503,11 @@ export class Combat {
   /** @internal */ auraSpark = 0;
   /** Cartes gratuites jusqu'à la fin du tour (Machination de Mew). @internal */
   freeUids = new Set<number>();
+  /** Cartes gratuites pour tout le combat (Masque Kitsune). */
+  freeCombat = new Set<number>();
+  /** Ennemis dont la capacité signature a déjà été volée (Masque Kitsune). */
+  kitsuneSig = new Set<number>();
+  /** @internal */ elite = false;
   /** Prescience : dégâts qui tombent au début de ton prochain tour. @internal */
   delayed: { uid: number; amount: number; name?: string }[] = [];
   /** Ténacité (Munja) : Mue gagnée au début du prochain tour. @internal */

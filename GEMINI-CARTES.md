@@ -584,7 +584,7 @@ Mew utilise les cartes de tous les personnages : une capacité que seuls Riolu e
 | `marto-poing.png` | Marto-Poing | Combat · Attaque | Kangourex | **Kangourex** (avec son Bébé dans la poche) lance la capacité | poings et coups, aura bleue, impact martial | ☐ |
 | `mascarade.png` | Mascarade | Ténèbres · Technique | Zorua | **Zorua** lance la capacité | ténèbres, griffes d’ombre, lueurs rouges | ☐ |
 | `masque-de-kitsune.png` | Masque de Kitsune | Spectre · Technique | Zorua | **Zorua** lance la capacité | ombres violettes, flammes fantomatiques | ☐ |
-| `masque-de-la-rancune.png` | Masque de la Rancune | Spectre · Attaque | Zorua | **Zorua** lance la capacité | ombres violettes, flammes fantomatiques | ☐ |
+| `masque-de-la-rancune.png` | Masque de la Rancune | Spectre · Technique | Zorua | **Zorua** lance la capacité | ombres violettes, flammes fantomatiques | ☐ |
 | `masque-use.png` | Masque Usé | Ténèbres · Technique | Zorua | **Zorua** lance la capacité | ténèbres, griffes d’ombre, lueurs rouges | ☐ |
 | `mastic.png` | Mastic | Normal · Technique | M. Mime | **M. Mime** lance la capacité | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
 | `mauvais-oeil.png` | Mauvais Œil | Ténèbres · Statut | Neutre | Aucun (capacité seule) | ténèbres, griffes d’ombre, lueurs rouges | ☐ |

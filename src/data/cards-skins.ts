@@ -294,5 +294,5 @@ export const SKIN_CARDS: CardDef[] = [
     zor('rancune-eternelle', 'Rancune Éternelle', 'spectre', 'talent', 'rare', 2, 'soi', [power('rancune-eternelle', 1)], { cost: 1 }),
     zor('grief-absolu', 'Grief Absolu', 'spectre', 'talent', 'legendaire', 3, 'soi', [power('grief-absolu', 1)], { cost: 2 }),
   ]),
-  sig({ ...zor('masque-de-rancune', 'Masque de la Rancune', 'spectre', 'attaque', 'rare', 2, 'tous', [dmg(4), grief(8, 'tous'), { kind: 'execute-rancoeur' }], { cost: 1 }) }, 'zhisui'),
+  sig({ ...zor('masque-de-rancune', 'Masque de la Rancune', 'spectre', 'technique', 'rare', 2, 'tous', [grief(8, 'tous'), { kind: 'execute-rancoeur' }], { cost: 1 }) }, 'zhisui'),
 ];

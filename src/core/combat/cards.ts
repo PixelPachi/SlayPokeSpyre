@@ -58,7 +58,7 @@ export function needsTarget(c: Combat, card: Card): boolean {
 export function costOf(c: Combat, card: Card): number {
   if (c.player.freeTurn) return 0;
   const d = c.def(card);
-  if (c.freeUids.has(card.uid)) return 0;
+  if (c.freeUids.has(card.uid) || c.freeCombat.has(card.uid)) return 0;
   // Coût X : tous les PA restants
   if (d.xCost) return c.player.energy;
   if (d.freeIfEnemyStatus && c.aliveEnemies().some((e) => (e.statuses[d.freeIfEnemyStatus!] ?? 0) > 0)) return 0; // Illusion Ultime
@@ -667,6 +667,25 @@ export function imitable(_c: Combat, _k: Card): boolean {
 /** Imposteur (Zorua) : la carte imposteur devient une copie de la carte choisie jusqu'à la fin du combat.
  *  Une nouvelle carte remplace l'ancienne dans la main : le deck de la run, lui, ne change pas. */
 /** Rancœur (Zorua d'Hisui) : exécute les ennemis dont la Rancœur dépasse les PV restants (ou les égale avec Grief Absolu). */
+/** Masque Kitsune : ajoute à la main la capacité d'un ennemi, gratuite jusqu'à la fin du combat. */
+export function giveKitsuneCard(c: Combat, enemyId: string, moveId: string): void {
+  const card = { uid: c.nextTempUid++, defId: copyId(enemyId, moveId), upgraded: false };
+  if (!cardDef(card.defId)) return;
+  c.freeCombat.add(card.uid);
+  if (c.hand.length < MAX_HAND) c.hand.push(card); else c.discardPile.push(card);
+}
+
+/** Masque Kitsune : un gardien ou un Pokémon dominant à 50 Rancœur te cède sa capacité signature. */
+export function kitsuneSignature(c: Combat, e: EnemyState): void {
+  if (!c.has('masque-kitsune') || !(c.boss || c.elite) || c.kitsuneSig.has(e.uid) || (e.statuses.rancoeur ?? 0) < 50) return;
+  const moves = ENEMY_DEFS[e.defId]?.moves ?? [];
+  const sig = moves.find((m) => m.signature) ?? [...moves].sort((a, b) => (b.damage ?? 0) - (a.damage ?? 0))[0];
+  if (!sig) return;
+  c.kitsuneSig.add(e.uid);
+  giveKitsuneCard(c, e.defId, sig.id);
+  c.relicFired('masque-kitsune');
+}
+
 export function checkGrudge(c: Combat): void {
   const absolute = !!c.player.powers['grief-absolu'];
   for (const e of c.aliveEnemies()) {
@@ -674,6 +693,11 @@ export function checkGrudge(c: Combat): void {
     if (r > 0 && (r > e.hp || (absolute && r >= e.hp))) {
       c.events.push({ type: 'enemy-move', uid: e.uid, name: 'La Rancœur l’emporte !' });
       c.loseHp(e, e.uid, e.hp, 'carte');
+      // Masque Kitsune : l'ennemi exécuté laisse une de ses capacités, gratuite pour le combat
+      if (c.has('masque-kitsune')) {
+        const moves = (ENEMY_DEFS[e.defId]?.moves ?? []).filter((m) => !m.signature);
+        if (moves.length) { giveKitsuneCard(c, e.defId, c.rng.pick(moves).id); c.relicFired('masque-kitsune'); }
+      }
     }
   }
   c.checkEnd();

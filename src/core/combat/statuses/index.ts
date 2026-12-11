@@ -64,6 +64,7 @@ export function addStatus(c: Combat, f: Fighter, who: Who, status: StatusId, sta
   for (const rule of AFTER_APPLY) rule(x, v);
   // Zorua : Escroquerie (un ennemi gagne de l'Attaque → toi aussi), Malice (chaque Tourmente posée → +1 Attaque)
   if (who !== 'player' && f !== c.player) {
+    if (x.status === 'rancoeur' && x.stacks > 0) c.kitsuneCheck(f);
     if (x.status === 'attaque' && x.stacks > 0 && c.player.powers.escroquerie) addStatus(c, c.player, 'player', 'attaque', x.stacks * c.player.powers.escroquerie);
     // Synchro (Mentali) : un ennemi gagne de l'Attaque ou de la Défense → toi aussi
     if ((x.status === 'attaque' || x.status === 'defense') && x.stacks > 0 && c.player.evoTalent === 'mentali') addStatus(c, c.player, 'player', x.status, x.stacks);
