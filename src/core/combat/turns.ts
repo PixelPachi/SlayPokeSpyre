@@ -9,7 +9,7 @@ import { playerTurnSkips, playerSleepTick } from './statuses/skip-turn';
 import { cardDef, CARD_DEFS, CURSES } from '../../data/cards';
 import { HAND_SIZE, MAX_HAND } from './constants';
 import { decayElan } from './statuses/stats';
-import { tickWalls } from './statuses/walls';
+import { tickEnemyWalls, tickWalls } from './statuses/walls';
 import { trameFx } from '../../data/tissage';
 import type { CardDef } from '../model';
 
@@ -257,6 +257,7 @@ export function endEnemyTurn(c: Combat): void {
   for (const w of c.weakened.splice(0)) { const e = c.enemy(w.uid); if (e && e.hp > 0) c.addStatus(e, e.uid, 'attaque', w.amount); }
   // Murs : un tour de moins après chaque tour ennemi
   tickWalls(c);
+  tickEnemyWalls(c);
   c.tickField();
   if ((c.phase as string) !== 'ennemi') return;
   c.startPlayerTurn();

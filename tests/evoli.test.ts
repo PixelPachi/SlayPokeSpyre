@@ -19,7 +19,7 @@ const mk = (hand: string[], extra: Record<string, unknown> = {}, enemies = ['rat
 describe('Évoli', () => {
   it('40 cartes Évoli, 9 attaques Évo rares, 7 cartes par évolution', () => {
     const own = allCards().filter((d) => d.character === 'evoli' && !d.eeveeForm);
-    expect(own).toHaveLength(40);
+    expect(own).toHaveLength(41);
     expect(own.filter((d) => d.name.startsWith('Évo-') && d.rarity === 'rare' && d.category === 'attaque')).toHaveLength(9);
     for (const e of EEVEE_EVOS) {
       const evo = allCards().filter((d) => d.eeveeForm === e.id);
@@ -96,5 +96,28 @@ describe('Évoli', () => {
     expect(cardText(cardDef('evo-adaptation'), null, null)).toContain('1 Gel');
     setEeveeForm(null);
     expect(cardText(cardDef('evo-adaptation'), null, null)).toContain('pioche 1 carte');
+  });
+});
+
+describe('Quelorior : copies fidèles', () => {
+  it('une copie de Champ Psychique pose le terrain, une copie de Mur Lumière pose le mur', async () => {
+    const { copyDef, copyId } = await import('../src/data/copies');
+    const { ENEMY_DEFS } = await import('../src/data/enemies');
+    const withField = Object.values(ENEMY_DEFS).find((e) => e.moves.some((m) => m.meteo === 'champ-psychique'))!;
+    const fm = withField.moves.find((m) => m.meteo === 'champ-psychique')!;
+    expect(copyDef(copyId(withField.id, fm.id), false)!.effects.some((e) => e.kind === 'meteo' && e.id === 'champ-psychique')).toBe(true);
+    const withWall = Object.values(ENEMY_DEFS).find((e) => e.moves.some((m) => m.name === 'Mur Lumière' && !m.ally))!;
+    const wm = withWall.moves.find((m) => m.name === 'Mur Lumière' && !m.ally)!;
+    expect(wm.selfStatus?.status).toBe('mur-lumiere');
+    expect(copyDef(copyId(withWall.id, wm.id), false)!.effects.some((e) => e.kind === 'mur' && e.mur === 'mur-lumiere')).toBe(true);
+  });
+});
+
+describe('Skins : une carte du skin parmi les récompenses', () => {
+  it('Chien de la Lanterne : toujours au moins une carte du skin sur 3', async () => {
+    const { cardDef: cd } = await import('../src/data/cards');
+    const r = new Run('SKN', 'caninos');
+    r.applySkin('lanterne');
+    for (let i = 0; i < 30; i++) expect(r.cardChoices('combat').some((id) => cd(id.replace(/^chroma:/, '')).skin === 'lanterne')).toBe(true);
   });
 });

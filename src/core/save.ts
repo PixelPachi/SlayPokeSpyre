@@ -29,6 +29,8 @@ export interface SaveData {
   wallsPosed?: number;
   /** Complétion : runs gagnées par personnage (« riolu ») et par skin (« riolu:magma ») → date de la 1re victoire (0 = date inconnue). */
   completions?: Record<string, number>;
+  /** Étal de Quelorior : ses 3 dernières toiles vendues (achetables par tous au Marché Kecleon). */
+  toiles?: { defId: string; upgraded: boolean }[];
 }
 
 export interface RunRecord {
@@ -199,7 +201,11 @@ export function importAll(text: string): boolean {
 }
 
 /** Rappel pour les écrans qui veulent noter une rencontre sans connaître la sauvegarde. */
-export const saveHooks: { encounter?: (list: { dex: number; shiny: boolean }[]) => void } = {};
+export const saveHooks: {
+  encounter?: (list: { dex: number; shiny: boolean }[]) => void;
+  /** Étal de Quelorior (toiles vendues, gardées d'une run à l'autre). */
+  toiles?: { list: () => { defId: string; upgraded: boolean }[]; sell: (c: { defId: string; upgraded: boolean }) => void; buy: (i: number) => void };
+} = {};
 
 /** Personnages jouables. `?tous` dans l'adresse les débloque tous (pour tester). */
 export function playableCharacters(s: SaveData): CharacterId[] {

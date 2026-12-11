@@ -16,3 +16,8 @@ export function tickWalls(c: Combat): void {
   if (c.player.powers['zone-magique']) return;
   for (const s of WALLS) { const v = c.player.statuses[s] ?? 0; if (v > 1) c.player.statuses[s] = v - 1; else delete c.player.statuses[s]; }
 }
+
+/** Murs des ennemis (Mur Lumière, Protection) : un tour de moins après chaque tour ennemi. */
+export function tickEnemyWalls(c: Combat): void {
+  for (const e of c.enemies) for (const s of WALLS) { const v = e.statuses[s] ?? 0; if (!v) continue; if (v > 1) e.statuses[s] = v - 1; else delete e.statuses[s]; }
+}

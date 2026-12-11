@@ -592,11 +592,11 @@ export class Run {
     }
     if (skinPool.length) { const ids = new Set(own.map((c) => c.id)); own = [...own, ...skinPool.filter((c) => !ids.has(c.id))]; }
     const out: string[] = [];
-    // Une carte de skin au moins une fois sur deux par récompense (hors boutique)
-    if (skinPool.length && kind !== 'boutique' && this.rng.next() < 0.5) {
+    // Toujours une carte du skin parmi les récompenses (hors boutique)
+    if (skinPool.length && kind !== 'boutique') {
       const rarity = this.rollRarity(kind);
       const opts = this.offerable(skinPool);
-      const pick = opts.filter((c) => c.rarity === rarity)[0] ? this.rng.pick(opts.filter((c) => c.rarity === rarity)) : opts.filter((c) => c.rarity === 'commune' || c.rarity === 'peu-commune').length ? this.rng.pick(opts.filter((c) => c.rarity === 'commune' || c.rarity === 'peu-commune')) : undefined;
+      const pick = opts.filter((c) => c.rarity === rarity)[0] ? this.rng.pick(opts.filter((c) => c.rarity === rarity)) : opts.filter((c) => c.rarity === 'commune' || c.rarity === 'peu-commune').length ? this.rng.pick(opts.filter((c) => c.rarity === 'commune' || c.rarity === 'peu-commune')) : opts.length ? this.rng.pick(opts) : undefined;
       if (pick) out.push(pick.id);
     }
     for (let i = 0; i < count * 10 && out.length < count; i++) {

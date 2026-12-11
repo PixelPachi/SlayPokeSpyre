@@ -169,6 +169,9 @@ function fusionDef(defId: string, upgraded: boolean): CardDef {
     upgrade: {}, artName: A.artName ?? A.name.replace(/\+$/, ''), fusion: [ra, rb],
     // Duo : deux cartes Négapi (ou deux Posipi) restent de ce côté (le Relais marche) ; un mélange donne une carte double
     duoSide: A.duoSide && A.duoSide === B.duoSide ? A.duoSide : undefined,
+    // Deux cartes d'un même skin (ou d'une même évolution d'Évoli) : la fusion garde leur cadre
+    skin: A.skin && A.skin === B.skin ? A.skin : undefined,
+    eeveeForm: A.eeveeForm && A.eeveeForm === B.eeveeForm ? A.eeveeForm : undefined,
   };
 }
 

@@ -9,7 +9,7 @@ const ADAPT: Effect = { kind: 'adaptable' };
 
 export const EVOLI_CARDS: CardDef[] = [
   // ——— Départ ———
-  c('vive-queue', 'Vive-Queue', 'normal', 'attaque', 'depart', 1, 'ennemi', [dmg(6)], ad([dmg(9)])),
+  c('meteore', 'Météores', 'normal', 'attaque', 'depart', 1, 'tous', [dmg(4)], ad([dmg(6)])),
   c('pelage-doux', 'Pelage Doux', 'normal', 'technique', 'depart', 1, 'soi', [prot(5)], ad([prot(8)])),
   c('regard-touchant', 'Regard Touchant', 'fee', 'technique', 'depart', 0, 'ennemi', [st('attaque', -1)], { effects: [st('attaque', -2)] }, [...A]),
   c('adaptation', 'Adaptation', 'normal', 'technique', 'depart', 1, 'soi', [draw(1)], { cost: 0 }, [...A]),
@@ -47,6 +47,7 @@ export const EVOLI_CARDS: CardDef[] = [
   c('mimique', 'Mimique', 'normal', 'technique', 'peu-commune', 1, 'soi', [{ kind: 'copie' }], { cost: 0 }),
   c('eclat-polychrome', 'Éclat Polychrome', 'normal', 'attaque', 'peu-commune', 1, 'tous', [dmg(4)], { effects: [dmg(6)] }, [...A]),
   // ——— Rares ———
+  c('megaphone', 'Mégaphone', 'normal', 'attaque', 'rare', 3, 'tous', [dmg(34)], { effects: [dmg(44)] }),
   c('heritage', 'Héritage Évolutif', 'normal', 'talent', 'rare', 2, 'soi', [power('heritage-evoli', 1)], { cost: 1 }),
   c('prisme-evolutif', 'Prisme Évolutif', 'normal', 'attaque', 'rare', 1, 'ennemi', [dmg(0, { parTypesMain: 4 })], { effects: [dmg(0, { parTypesMain: 6 })] }),
   { ...c('dernier-recours', 'Dernier Recours', 'normal', 'attaque', 'rare', 1, 'ennemi', [dmg(20)], { effects: [dmg(26)] }), requires: { seule: true } },

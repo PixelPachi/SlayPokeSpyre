@@ -179,6 +179,11 @@ stage.addEventListener('click', (ev) => {
 });
 const save = loadSave();
 saveHooks.encounter = (list) => recordEncounter(save, list);
+saveHooks.toiles = {
+  list: () => save.toiles ?? [],
+  sell: (c) => { save.toiles = [{ defId: c.defId, upgraded: c.upgraded }, ...(save.toiles ?? [])].slice(0, 3); writeSave(save); },
+  buy: (i) => { save.toiles = (save.toiles ?? []).filter((_, j) => j !== i); writeSave(save); },
+};
 
 /** Sauvegarde automatique : à chaque étape de la run (inNode = le nœud est commencé mais pas fini). */
 function persist(run: Run, inNode: boolean): void {

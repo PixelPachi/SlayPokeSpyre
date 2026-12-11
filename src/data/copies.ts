@@ -19,7 +19,11 @@ export function copyDef(defId: string, upgraded: boolean): CardDef | undefined {
   if (m.damage !== undefined) effects.push({ kind: 'degats', amount: up(m.damage), hits: m.hits, drain: m.drain });
   if (m.recoil) effects.push({ kind: 'perte-pv', amount: m.recoil });
   if (m.playerStatus) effects.push({ kind: 'statut', status: m.playerStatus.status, stacks: stk(m.playerStatus.stacks), on: 'cible' });
-  if (m.selfStatus) effects.push({ kind: 'statut', status: m.selfStatus.status, stacks: stk(m.selfStatus.stacks), on: 'soi' });
+  // Mur Lumière / Protection : la copie pose le vrai mur
+  if (m.selfStatus && (m.selfStatus.status === 'mur-lumiere' || m.selfStatus.status === 'mur-protection')) effects.push({ kind: 'mur', mur: m.selfStatus.status });
+  else if (m.selfStatus) effects.push({ kind: 'statut', status: m.selfStatus.status, stacks: stk(m.selfStatus.stacks), on: 'soi' });
+  // Météo ou terrain (Champ Psychique, Grêle…) : la copie la déclenche aussi
+  if (m.meteo) effects.push({ kind: 'meteo', id: m.meteo, turns: 5 });
   if (m.block) effects.push({ kind: 'protection', amount: up(m.block) });
   if (m.heal) effects.push({ kind: 'soin', amount: up(m.heal) });
   if (!effects.length) effects.push({ kind: 'protection', amount: up(5) });

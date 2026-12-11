@@ -78,7 +78,7 @@ export const UNLOCKS: Partial<Record<CharacterId, Record<number, string[]>>> = {
     4: ['evo-coup-du-sort', 'evo-queue-de-fer'],
     5: ['evo-eclat-polychrome', 'evo-polyvalence'],
     6: ['evo-pierre-evolutive'],
-    7: ['evo-prisme-evolutif', 'evo-dernier-recours'],
+    7: ['evo-prisme-evolutif', 'evo-dernier-recours', 'evo-megaphone'],
     8: ['evo-heritage', 'evo-coeur-adaptable'],
     10: ['evo-evolution-ultime'],
   },

@@ -9,7 +9,7 @@ import type { PokeType } from '../types';
 
 /** Carte « source » pour les dégâts et statuts d'un effet Adaptable (type de la forme). */
 function source(type: PokeType): CardDef {
-  return { ...cardDef('evo-vive-queue'), pokeType: type, target: 'ennemi', effects: [] };
+  return { ...cardDef('evo-meteore'), pokeType: type, target: 'ennemi', effects: [] };
 }
 
 function pickTarget(c: Combat, t?: EnemyState): EnemyState | undefined {

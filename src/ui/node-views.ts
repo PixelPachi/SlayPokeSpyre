@@ -1,4 +1,5 @@
 import { ENEMY_DEFS } from '../data/enemies';
+import { saveHooks } from '../core/save';
 import { EEVEE_EVOS, setEeveeForm } from '../data/evoli';
 import type { EeveeEvo } from '../core/model';
 import { welcomeEvent } from '../data/events-accueil';
@@ -151,7 +152,7 @@ export function renderReward(
 }
 
 /** Centre Pokémon : soigner 30 % des PV max OU améliorer une carte. */
-/** Prix d'une toile de Quelorior (carte copiée) vendue au Centre Pokémon. */
+/** Prix d'une toile de Quelorior (carte copiée) vendue au Marché Kecleon. */
 const TOILE_PRICE = 35;
 function toilePrice(defId: string, upgraded: boolean): number {
   const d = cardDef(defId, upgraded);
@@ -172,7 +173,6 @@ export function renderCentre(root: HTMLElement, run: Run, done: Done): void {
       <button class="choice centre-act upgrade" ${upgradable.length ? '' : 'disabled'}><img src="${asset('ui/centre/entrainement.webp')}" alt=""><b>S'entraîner</b><span>Améliore une carte de ton deck</span></button>
       ${run.relics.includes('noeud-destin') ? `<button class="choice centre-act weave"><img src="${asset('ui/centre/tissage.webp')}" alt=""><b>Tisser une carte</b><span>Nœud Destin : crée une carte en choisissant deux effets</span></button>` : ''}
       ${run.relics.includes('pointeau-adn') && run.duoHp ? `<button class="choice centre-act fuse"><img src="${asset('ui/centre/fusion.webp')}" onerror="this.src='${asset('sprites/items/dna-splicers.png')}'" alt=""><b>Fusionner</b><span>Pointeau ADN : Posipi et Négapi deviennent Multipi pour le reste de la run</span></button>` : ''}
-      ${run.character === 'quelorior' ? `<button class="choice centre-act sell-art" ${run.deck.some((c) => isCopy(c.defId)) ? '' : 'disabled'}><img src="${asset('ui/centre/toiles.webp')}" alt=""><b>Vendre des toiles</b><span>Lunatique : vends jusqu’à 3 cartes copiées contre des Pokédollars (${TOILE_PRICE} ₽, ${TOILE_PRICE * 2} ₽ pour une signature, +15 ₽ si améliorée)</span></button>` : ''}
       ${run.relics.includes('noeud-destin-plus') ? `<button class="choice centre-act weave-talent"><img src="${asset('ui/centre/talent.webp')}" alt=""><b>Tisser un talent</b><span>Nœud Destin + : une condition qui déclenche deux effets</span></button>` : ''}
     </div>`, 'centre');
   root.querySelector<HTMLElement>('.node-screen')!.style.setProperty('--centre-bg', `url("${new URL(asset('ui/centre/fond.webp'), location.href).href}")`);
@@ -318,6 +318,11 @@ export function renderShop(root: HTMLElement, run: Run, done: Done, onAttack?: (
 
   let carpetOpen = false;
   let carpetShown = false;
+  // Quelorior : toiles vendues ici (3 au plus) ; les autres : l'Étal de Quelorior (ses 3 dernières toiles, d'une run à l'autre)
+  let artSold = 0;
+  let stallOpen = false;
+  const toiles = () => (run.character === 'quelorior' ? [] : saveHooks.toiles?.list() ?? []);
+  const toileBuyPrice = (t: { defId: string; upgraded: boolean }) => price(cardPrice(t.defId) + (t.upgraded ? 25 : 0));
   let carpetScroll = 0;
   const draw = () => {
     const removeCost = looted ? 0 : price(75 + 25 * run.removals);
@@ -338,6 +343,10 @@ export function renderShop(root: HTMLElement, run: Run, done: Done, onAttack?: (
             ${!cardsLocked && picked === i && !o.sold && run.money >= o.price ? '<button class="btn primary buy">Acheter</button>' : ''}
           </div>`).join('')}
       </div>
+      ${stallOpen && toiles().length ? `<h3 class="stall-title">🎨 L’étal de Quelorior <small>(améliorations et enchantements compris)</small></h3><div class="card-row shop stall">${toiles().map((t, i) => {
+        const pr = looted ? 0 : toileBuyPrice(t);
+        return `<div class="shop-item toile ${run.money < pr ? 'poor' : ''}" data-t="${i}">${renderCard(cardDef(t.defId, t.upgraded))}<div class="price ${run.money < pr ? 'too-expensive' : ''}">${pr} ₽</div>${run.money >= pr ? '<button class="btn primary buy-toile">Acheter</button>' : ''}</div>`;
+      }).join('')}</div>` : ''}
       <div class="carpet-bottom">
         ${items.map((o, i) => { const r = relicDef(o.id); return `
           <div class="shop-tile shop-relic ${o.sold ? 'sold' : ''} ${!o.sold && run.money < o.price ? 'poor' : ''} ${pickedItem === i ? 'picked' : ''}" data-i="${i}" ${tip(r.name, r.text)}>
@@ -351,6 +360,8 @@ export function renderShop(root: HTMLElement, run: Run, done: Done, onAttack?: (
             ${full && !o.sold ? '<div class="price too-expensive">Sac plein</div>' : priceTag(o)}
             ${pickedBerry === i && !blocked ? '<button class="btn primary buy-berry">Acheter</button>' : ''}
           </div>`; }).join('')}
+        ${run.character === 'quelorior' ? `<button class="choice sell-art" ${artSold < 3 && run.deck.some((c) => isCopy(c.defId)) ? '' : 'disabled'}><b>Vendre des toiles</b><span>${artSold >= 3 ? 'Déjà 3 toiles vendues ici' : `Lunatique : vends une carte copiée (${TOILE_PRICE} ₽, ${TOILE_PRICE * 2} ₽ si elle coûte 2 PA ou plus, +15 ₽ améliorée) — encore ${3 - artSold}`}</span></button>` : ''}
+        ${toiles().length ? `<button class="choice open-stall ${stallOpen ? 'on' : ''}"><b>🎨 Étal de Quelorior</b><span>${stallOpen ? 'Fermer l’étal' : `Ses ${toiles().length} dernières toiles vendues`}</span></button>` : ''}
         <button class="choice remove ${removed || run.money < removeCost ? 'poor' : ''}" ${removed || run.money < removeCost ? 'disabled' : ''}>
           <b>Oublier une capacité</b><span class="${!removed && run.money < removeCost ? 'too-expensive' : ''}">${removed ? 'Déjà fait ici' : `${removeCost} ₽ — retire une carte du deck`}</span>
         </button>
@@ -449,6 +460,33 @@ export function renderShop(root: HTMLElement, run: Run, done: Done, onAttack?: (
           draw();
         },
       }, run));
+    root.querySelector('.open-stall')?.addEventListener('click', () => { stallOpen = !stallOpen; draw(); });
+    root.querySelectorAll<HTMLElement>('.buy-toile').forEach((b) => b.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      const i = Number(b.closest<HTMLElement>('.toile')!.dataset.t);
+      const t = toiles()[i];
+      const pr = looted ? 0 : toileBuyPrice(t);
+      if (!t || run.money < pr) return;
+      run.money -= pr;
+      run.addCard(t.defId, t.upgraded);
+      saveHooks.toiles?.buy(i);
+      sfx('baie');
+      draw();
+    }));
+    root.querySelector('.sell-art')?.addEventListener('click', () => {
+      openDeckOverlay(root, {
+        title: 'Quelle toile vendre ?', cards: run.deck.filter((c) => isCopy(c.defId)), cancelLabel: 'Retour',
+        onPick: (uid) => {
+          const c = run.deck.find((x) => x.uid === uid)!;
+          run.money += toilePrice(c.defId, c.upgraded);
+          saveHooks.toiles?.sell({ defId: c.defId, upgraded: c.upgraded });
+          run.removeCard(uid);
+          artSold++;
+          sfx('baie');
+          draw();
+        },
+      }, run);
+    });
     root.querySelector('.leave')?.addEventListener('click', done);
   };
   draw();

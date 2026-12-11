@@ -167,9 +167,9 @@ export function renderBlackMarket(root: HTMLElement, run: Run, done: Done): void
     const carpet = `
       <div class="carpet-head"><h2>Capacités enchantées</h2><button class="btn close-carpet">← Retour à l’échoppe</button></div>
       <div class="card-row shop">${offers.map((o, i) => `
-        <div class="shop-item ${o.sold ? 'sold' : ''} ${!o.sold && run.money < o.price ? 'poor' : ''}" data-i="${i}">
+        <div class="shop-item ${o.sold ? 'sold' : ''} ${run.noCardGain || (!o.sold && run.money < o.price) ? 'poor' : ''} ${run.noCardGain ? 'locked-card' : ''}" data-i="${i}" ${run.noCardGain ? 'data-tip="Quelorior n’apprend pas de capacités : il ne peut que les copier avec Gribouille."' : ''}>
           ${renderCard(cardDef(o.id))}
-          <div class="price">${o.sold ? 'Vendu' : `${o.price} ₽`}</div>
+          <div class="price ${run.noCardGain ? 'too-expensive' : ''}">${run.noCardGain ? 'Indisponible' : o.sold ? 'Vendu' : `${o.price} ₽`}</div>
           <small class="ench-tag ${ENCHANTS[o.k].rarity ?? 'commun'}">${ENCHANTS[o.k].rarity === 'legendaire' ? '★ Légendaire — ' : ENCHANTS[o.k].rarity === 'epique' ? '◆ Épique — ' : ENCHANTS[o.k].rarity === 'rare' ? '◆ Rare — ' : ''}✦ ${esc(ENCHANTS[o.k].name)} : ${esc(ENCHANTS[o.k].text)}</small>
         </div>`).join('')}</div>`;
     root.innerHTML = shell(run, label, shopScene({
@@ -184,7 +184,7 @@ export function renderBlackMarket(root: HTMLElement, run: Run, done: Done): void
     root.querySelector('.close-carpet')?.addEventListener('click', () => { open = false; draw(); });
     root.querySelectorAll<HTMLElement>('.shop-item').forEach((el) => el.addEventListener('click', () => {
       const o = offers[Number(el.dataset.i)];
-      if (o.sold || run.money < o.price) return;
+      if (o.sold || run.noCardGain || run.money < o.price) return;
       run.money -= o.price;
       run.addCard(o.id);
       o.sold = true;

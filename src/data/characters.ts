@@ -42,7 +42,7 @@ export const CHARACTERS: Record<CharacterId, CharacterDef> = {
   },
   quelorior: {
     id: 'quelorior', name: 'Quelorior', dex: [235], types: ['normal'], maxHp: 72,
-    talent: { name: 'Lunatique', text: 'Les attaques copiées avec Gribouille infligent 25 % de dégâts en plus. Au Centre Pokémon, il peut vendre jusqu’à 3 de ses toiles (cartes copiées) contre des Pokédollars.' },
+    talent: { name: 'Lunatique', text: 'Les attaques copiées avec Gribouille infligent 25 % de dégâts en plus. Au Marché Kecleon, il peut vendre jusqu’à 3 de ses toiles (cartes copiées) contre des Pokédollars : ses 3 dernières toiles vendues se retrouvent sur l’Étal de Quelorior, achetables par tous les Pokémon dans les runs suivantes.' },
     starterRelic: 'pinceau',
     starterDeck: ['quel-gribouille', 'quel-gribouille'],
   },
@@ -68,7 +68,7 @@ export const CHARACTERS: Record<CharacterId, CharacterDef> = {
     id: 'evoli', name: 'Évoli', dex: [133], types: ['normal'], maxHp: 70,
     talent: { name: 'Adaptabilité', text: 'Les attaques de ton type infligent 35 % de dégâts en plus. À l’acte 2, Évoli évolue selon les attaques Évo de son deck.' },
     starterRelic: 'queue-evoli',
-    starterDeck: ['evo-vive-queue', 'evo-vive-queue', 'evo-vive-queue', 'evo-vive-queue', 'evo-pelage-doux', 'evo-pelage-doux', 'evo-pelage-doux', 'evo-pelage-doux', 'evo-regard-touchant', 'evo-adaptation'],
+    starterDeck: ['evo-meteore', 'evo-meteore', 'evo-meteore', 'evo-meteore', 'evo-pelage-doux', 'evo-pelage-doux', 'evo-pelage-doux', 'evo-pelage-doux', 'evo-regard-touchant', 'evo-adaptation'],
   },
   duo: {
     id: 'duo', name: 'Posipi & Négapi', dex: [311, 312], types: ['electrik'], maxHp: 80,

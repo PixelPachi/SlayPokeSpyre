@@ -304,4 +304,13 @@ const ENEMIES: EnemyDef[] = [
   },
 ];
 
-export const ENEMY_DEFS: Record<string, EnemyDef> = Object.fromEntries([...ENEMIES, ...ACT2_ENEMIES, ...ACT3_ENEMIES, ...ROCKET_ENEMIES, ...ALPHA_ENEMIES, ...ECUME_ENEMIES, ...SUMMIT_ENEMIES, ...ORIGIN_ENEMIES, ...DOMINANT_ENEMIES, ...WILD_ENEMIES].map((e) => [e.id, e]));
+export const ENEMY_DEFS: Record<string, EnemyDef> = Object.fromEntries([...ENEMIES, ...ACT2_ENEMIES, ...ACT3_ENEMIES, ...ROCKET_ENEMIES, ...ALPHA_ENEMIES, ...ECUME_ENEMIES, ...SUMMIT_ENEMIES, ...ORIGIN_ENEMIES, ...DOMINANT_ENEMIES, ...WILD_ENEMIES].map((e) => [e.id, withWalls(e)]));
+
+/** Les capacités « Mur Lumière » et « Protection » posent vraiment leur mur (3 tours), en plus de leur Protection. */
+function withWalls(e: EnemyDef): EnemyDef {
+  for (const m of e.moves) {
+    const wall = m.name === 'Mur Lumière' ? 'mur-lumiere' : m.name === 'Protection' ? 'mur-protection' : null;
+    if (wall && !m.selfStatus && !m.ally) m.selfStatus = { status: wall, stacks: 3 };
+  }
+  return e;
+}

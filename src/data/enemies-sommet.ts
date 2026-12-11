@@ -11,6 +11,9 @@ export const SUMMIT_ENEMIES: EnemyDef[] = [
       { id: 'queue-de-fer', name: 'Queue de Fer', weight: 20, intent: 'attaque', pokeType: 'acier', damage: 16, playerStatus: { status: 'defense', stacks: -1 } },
       { id: 'camouflage', name: 'Camouflage', weight: 20, intent: 'boost', selfStatus: { status: 'defense', stacks: 2 }, block: 18 },
       { id: 'grimace', name: 'Grimace', weight: 15, intent: 'handicap', playerStatus: { status: 'paralysie', stacks: 2 } },
+      // Capacités signature, exclusives au Kecleon du marché
+      { id: 'facture-salee', name: 'Facture Salée', weight: 15, intent: 'attaque', pokeType: 'normal', damage: 10, perMoney: 1, signature: true },
+      { id: 'couleur-cameleon', name: 'Couleur Caméléon', weight: 15, intent: 'boost', block: 22, selfStatus: { status: 'attaque', stacks: 3 }, signature: true },
     ],
   },
   // ——— Duels des arcanes (L'Empereur, La Force) : plus forts à chaque acte ———
