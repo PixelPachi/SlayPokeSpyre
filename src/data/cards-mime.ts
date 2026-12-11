@@ -17,6 +17,8 @@ const degatsMurs = (per: number): Effect => ({ kind: 'degats-murs', per });
 const murManquant: Effect = { kind: 'mur-manquant' };
 
 export const MIME_CARDS: CardDef[] = [
+  // ——— Signature (Célébi) : le grand numéro de pantomime ———
+  { ...c('grand-numero', 'Grand Numéro', 'psy', 'attaque', 'rare', 2, 'tous', [wall('mur-protection'), wall('mur-lumiere'), degatsMurs(2)], { cost: 1 }, ['epuisee']), fullArt: true, special: true },
   // ——— Deck de départ ———
   c('torgnoles', 'Torgnoles', 'normal', 'attaque', 'depart', 1, 'ennemi', [multi(3, 2)], { effects: [multi(4, 2)] }),
   c('protection', 'Protection', 'normal', 'technique', 'depart', 1, 'soi', [wall('mur-protection')], { cost: 0 }),
