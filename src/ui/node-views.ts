@@ -924,7 +924,7 @@ function renderEeveeChoice(root: HTMLElement, run: Run, done: Done): void {
       ${evos.map((e) => `<button class="eevee-opt" data-evo="${e.id}" style="--evo:${e.color}">
         <img src="${asset(`sprites/pokemon/front/${e.dex}.png`)}" alt=""><b>${e.name}</b>
         <span class="type-badge" style="background:${TYPE_COLORS[e.type]}">${TYPE_LABELS[e.type]}</span>
-        <small>Adaptable : ${e.adaptable}.</small><small><i>${e.talent.name}</i> : ${e.talent.text}</small></button>`).join('')}
+        <small>Adaptable : ${e.adaptable}.</small></button>`).join('')}
       ${stase ? `<button class="eevee-opt" data-evo="" style="--evo:#c8874a"><img src="${asset('sprites/pokemon/front/133.png')}" alt=""><b>Rester Évoli</b><span class="type-badge" style="background:${TYPE_COLORS.normal}">Normal</span><small>Pierre Stase : tes effets Adaptable se déclenchent deux fois.</small></button>` : ''}
     </div></div>`;
   root.querySelectorAll<HTMLElement>('.eevee-opt').forEach((b) => b.addEventListener('click', () => {
