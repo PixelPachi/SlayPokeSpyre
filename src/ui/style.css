@@ -2103,3 +2103,4 @@ html.mobile, html.mobile body { overscroll-behavior: none; -webkit-touch-callout
 .carpet-sec.services { display: flex; flex-direction: column; gap: 8px; }
 .carpet-sec.services .choice { max-width: none !important; width: 100%; text-align: left; padding: 8px 12px; }
 .carpet.v2 .stall-title { color: #ffe2a0; }
+.shop-scene.dark .carpet.v2 .shop-item { background: #000b; border-radius: 14px; padding: 6px 6px 8px; box-shadow: 0 0 18px #000a; }
