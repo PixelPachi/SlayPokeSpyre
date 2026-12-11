@@ -280,7 +280,7 @@ export const SKIN_CARDS: CardDef[] = [
   ...skin('zorua', 'zor', 'zhisui', [
     zor('griffe-rancuniere', 'Griffe Rancunière', 'spectre', 'attaque', 'depart', 1, 'ennemi', [dmg(5), grief(2)], { effects: [dmg(7), grief(3)] }),
     zor('voile-spectral', 'Voile Spectral', 'spectre', 'technique', 'depart', 1, 'soi', [prot(5)], { effects: [prot(8)] }),
-    { ...zor('masque-kitsune', 'Masque de Kitsune', 'spectre', 'technique', 'depart', 0, 'soi', [], { imposteur: { inflict: { status: 'rancoeur', stacks: 4 } } }, ['imposteur']), imposteur: { inflict: { status: 'rancoeur', stacks: 2 } } },
+    { ...zor('masque-kitsune', 'Masque de Kitsune', 'spectre', 'technique', 'depart', 0, 'soi', [], { imposteur: { inflict: { status: 'rancoeur', stacks: 2 } } }, ['imposteur']), imposteur: {} },
     zor('malediction-hisui', 'Malédiction d’Hisui', 'spectre', 'technique', 'commune', 1, 'ennemi', [grief(6)], { effects: [grief(9)] }),
     zor('ombre-rancuniere', 'Ombre Rancunière', 'spectre', 'attaque', 'commune', 1, 'ennemi', [dmg(6), { kind: 'statut', status: 'rancoeur', stacks: 3, on: 'cible', si: 'rancoeur' }], { effects: [dmg(8), { kind: 'statut', status: 'rancoeur', stacks: 4, on: 'cible', si: 'rancoeur' }] }),
     zor('cri-spectral', 'Cri Spectral', 'spectre', 'attaque', 'commune', 1, 'tous', [dmg(3), grief(2, 'tous')], { effects: [dmg(4), grief(3, 'tous')] }),
