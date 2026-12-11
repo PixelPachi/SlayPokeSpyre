@@ -284,3 +284,15 @@ describe('Imposteur sur Imposteur', () => {
     expect(c.def(c.hand.find((k) => k.defId === 'zor-contrefacon') ?? tri).keywords ?? []).not.toContain('innee');
   });
 });
+
+describe('Tricherie : minimum caché', () => {
+  it('fait toujours au moins 5 dégâts, même contre un type qui résiste', async () => {
+    const { Combat } = await import('../src/core/combat');
+    const deck = [{ uid: 1, defId: 'zor-tricherie', upgraded: false }, ...Array.from({ length: 9 }, (_, i) => ({ uid: i + 2, defId: 'zor-tourmente', upgraded: false }))];
+    const c = new Combat({ character: 'zorua', deck, enemies: ['rattata'], seed: 'MIN', relics: [] } as never);
+    const all = [...c.hand, ...c.drawPile]; c.hand = [all.find((k) => k.uid === 1)!]; c.player.energy = 3;
+    const e = c.aliveEnemies()[0]; e.hp = e.maxHp = 100; e.types = ['combat']; e.statuses = { attaque: -3 }; e.block = 0;
+    c.play(1, e.uid);
+    expect(100 - e.hp).toBe(5);
+  });
+});

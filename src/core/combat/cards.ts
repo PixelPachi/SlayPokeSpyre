@@ -424,6 +424,7 @@ export function targetsFor(c: Combat, d: CardDef, target: EnemyState | undefined
 export function strike(c: Combat, t: EnemyState, base: number, d: CardDef): number {
   const before = t.hp;
   let { amount, effectiveness } = c.playerDamage(base, d, t);
+  if (c.minHit) amount = Math.max(amount, c.minHit); // Tricherie : jamais moins que son minimum
   const g = c.gimmickOf(t);
   if (g === 'cuirasse' && t.flags.cuirasse !== c.turn) { t.flags.cuirasse = c.turn; amount = Math.floor(amount / 2); }
   if (g === 'fantome-inconnu') {

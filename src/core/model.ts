@@ -125,6 +125,8 @@ export type Effect =
       parAdaptable?: number;
       /** Prisme Évolutif : dégâts par type différent parmi les cartes de ta main. */
       parTypesMain?: number;
+      /** Mécanique cachée (Tricherie) : chaque coup inflige au moins ces dégâts, même contre une résistance. */
+      minDegats?: number;
     }
   | { kind: 'protection'; amount: number }
   | { kind: 'statut'; status: StatusId; stacks: number; on: 'cible' | 'soi' | 'tous'; si?: StatusId } // si : seulement si la cible a ce statut

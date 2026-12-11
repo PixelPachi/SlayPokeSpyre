@@ -48,7 +48,9 @@ export const ATTACK_EFFECTS: EffectHandlers = {
         if (eff.doubleSiStatut && sv(eff.doubleSiStatut) > 0) hitDmg *= 2; // Poursuite
         if (eff.doubleSiFrappe && t.attackedTurn !== undefined && t.attackedTurn >= c.turn - 1) hitDmg *= 2; // Représailles
         if (eff.multParStatut) hitDmg *= 1 + sv(eff.multParStatut); // Supercherie
+        c.minHit = eff.minDegats ?? 0;
         dealt += c.strike(t, hitDmg, d);
+        c.minHit = 0;
         c.nonLethal = false;
         if (d.target === 'aleatoire') c.lastRandomHit = t;
         if (eff.peurChance && t.hp > 0 && c.rng.next() < eff.peurChance) c.addStatus(t, t.uid, 'peur', 1);

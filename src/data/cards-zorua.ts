@@ -5,7 +5,7 @@ import { breakBlock, cardMaker, dmg, draw, multi, power, prot, st } from './card
 const c = cardMaker('zorua', 'zor');
 
 export const ZORUA_CARDS: CardDef[] = [
-  c('tricherie', 'Tricherie', 'tenebres', 'attaque', 'depart', 1, 'ennemi', [dmg(4, { attaqueCible: true })], { effects: [dmg(7, { attaqueCible: true })] }),
+  c('tricherie', 'Tricherie', 'tenebres', 'attaque', 'depart', 1, 'ennemi', [dmg(4, { attaqueCible: true, minDegats: 5 })], { effects: [dmg(7, { attaqueCible: true, minDegats: 5 })] }),
   c('tourmente', 'Tourmente', 'tenebres', 'technique', 'depart', 1, 'ennemi', [prot(3), st('tourmente', 1)], { effects: [prot(6), st('tourmente', 1)] }),
   // Déguisement en Pijako (accueil de la Guilde) : ses deux capacités
   { ...c('babil', 'Babil', 'normal', 'technique', 'depart', 1, 'soi', [{ kind: 'copie' }], { cost: 0 }), special: true },

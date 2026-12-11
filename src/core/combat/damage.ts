@@ -149,6 +149,7 @@ export function previewCardDamage(c: Combat, card: Card, targetUid?: number): nu
     return Math.floor(Math.floor(dmg + 1e-9) * c.relicMult(false) + 1e-9);
   }
   let amount = c.playerDamage(base, d, target).amount;
+  if (hit?.minDegats) amount = Math.max(amount, hit.minDegats); // Tricherie
   // Talents de gardien qui réduisent les dégâts (aperçu, sans effet de bord)
   const g = c.gimmickOf(target);
   if (g === 'cuirasse' && target.flags.cuirasse !== c.turn) amount = Math.floor(amount / 2);

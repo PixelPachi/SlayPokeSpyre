@@ -520,6 +520,8 @@ export class Combat {
   oceanBaby = false;
   /** Mère Dragon : stade du Bébé (1 Draby, 2 Drackhaus, 3 Drattak) ; 0 = autre skin. */
   dragonBaby = 0;
+  /** Dégâts minimum du coup en cours (Tricherie). */
+  minHit = 0;
   /** Évoli : forme, talent d'évolution accepté, resté Évoli (Pierre Stase). */
   eeveeEvo: import('../model').EeveeEvo | null = null;
   eeveeTalent = false;
