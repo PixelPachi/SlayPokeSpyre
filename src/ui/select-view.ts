@@ -31,6 +31,7 @@ const ILLUSTRATIONS: Partial<Record<CharacterId, string>> = {
   mime: 'illustrations/mime.webp',
   munja: 'illustrations/munja.webp',
   zorua: 'illustrations/zorua.webp',
+  evoli: 'illustrations/evoli.webp',
 };
 const UNLOCK_TEXT: Record<CharacterId, string> = {
   riolu: '',
