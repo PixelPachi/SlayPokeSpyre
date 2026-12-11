@@ -26,7 +26,7 @@ function frameKey(d: CardDef): string {
   if (d.character === 'duo') return duoKey(d);
   if (d.eeveeForm) return `evo-${d.eeveeForm}`;
   // Toiles de Quelorior : une attaque copiée sur toile tendue, une technique copiée éclaboussée de peinture
-  if (d.copiedFrom) return d.category === 'attaque' ? 'quel-toile' : 'quel-eclabousse';
+  if (d.copiedFrom) return d.copiedSignature ? 'quel-graffiti' : d.category === 'attaque' ? 'quel-toile' : 'quel-eclabousse';
   if (d.character === 'vipelierre' && (d.skin === 'tisserand' || d.id.includes('vip-permucoeur'))) return 'vip-tisserand';
   if (d.character === 'riolu' && d.skin === 'magma') return 'rio-magma'; // (cadre déjà propre aux cartes du skin)
   // Cadres propres aux cartes d'un skin

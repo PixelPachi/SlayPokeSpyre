@@ -328,6 +328,8 @@ export interface CardDef {
   eeveeForm?: EeveeEvo;
   /** Peau Féerique : attaque Normal devenue Fée (+25 %). */
   peauFeerique?: boolean;
+  /** Toile de Quelorior : copie d'une capacité signature d'ennemi (cadre graffiti néon). */
+  copiedSignature?: boolean;
   /** Carte réservée à un skin (proposée seulement quand on le porte). */
   skin?: string;
   /** Carte de Multipi (Duo fusionné par le Pointeau ADN) : cadre violet, proposée seulement après la fusion. */
