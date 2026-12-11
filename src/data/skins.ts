@@ -153,9 +153,9 @@ export const SKINS: Record<CharacterId, SkinDef[]> = {
     deck: ['mime-eclats-givres', 'mime-eclats-givres', 'mime-eclats-givres', 'mime-eclats-givres', 'mime-garde-givree', 'mime-garde-givree', 'mime-garde-givree', 'mime-garde-givree', 'mime-mur-de-givre', 'mime-miroir-de-glace'],
     evolutions: [{ act: 2, dex: 866, name: 'M. Glaquette', types: ['glace', 'psy'], hp: 12 }],
   }],
-  munja: [shinyPassive('Garde Mystik Dorée : garde Garde Mystik ; +1 Étincelle chaque fois qu’une carte est épuisée ; une carte chromatique te donne 1 Mue.')],
-  evoli: [],
-  zorua: [shinyPassive('Imposteur Prismatique : garde son déguisement Imposteur ; +2 Étincelles à chaque imitation (Imposteur) ; une carte chromatique laisse dans ta main une copie Fugace d’elle-même.'), {
+  munja: [shinyPassive('Garde Mystik Dorée : garde Garde Mystik ; +1 Étincelle chaque fois qu’une carte est épuisée ; une carte chromatique te donne 1 Mue.'), primordial('Munja', [])],
+  evoli: [shinyPassive('Évolution Prismatique : garde Adaptabilité ; +1 Étincelle à chaque effet Adaptable déclenché ; une carte chromatique déclenche en plus l’effet Adaptable d’une autre évolution au hasard.'), primordial('Évoli', [133, 134, 135, 136, 196, 197, 470])],
+  zorua: [shinyPassive('Imposteur Prismatique : garde son déguisement Imposteur ; +2 Étincelles à chaque imitation (Imposteur) ; une carte chromatique laisse dans ta main une copie Fugace d’elle-même.'), primordial('Zorua', [570]), {
     id: 'zhisui', name: 'Zorua d’Hisui', stat: 'bosses', goal: 1, bosses: [], kills: { type: ['normal', 'spectre'], goal: 15 }, relic: 'masque-kitsune', dex: [570], types: ['normal', 'spectre'],
     goalText: 'Mettre K.O. 15 Pokémon de type Normal ou Spectre en jouant Zorua. Il devient Normal/Spectre et remplace son déguisement par la Rancœur : chaque effet Imposteur donne 2 Rancœur à tous les ennemis, et un ennemi dont la Rancœur dépasse les PV restants à la fin de son tour est exécuté.',
     talent: { name: 'Rancœur', text: 'Chaque fois qu’un effet Imposteur se déclenche, tous les ennemis reçoivent 2 Rancœur. À la fin de son tour, un ennemi dont la Rancœur dépasse les PV restants est exécuté. Remplace le déguisement Imposteur.' },

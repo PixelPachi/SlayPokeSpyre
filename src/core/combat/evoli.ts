@@ -60,6 +60,11 @@ export function triggerAdaptable(c: Combat, t?: EnemyState, opts: { fromCard?: b
       applyForm(c, c.rng.pick(others).id, t);
     }
     if (c.player.powers.polyvalence) c.gainBlock(c.player, 'player', 2 * c.player.powers.polyvalence);
+    // Évolution Prismatique (Évoli chromatique) : +1 Étincelle ; une carte chromatique ajoute l'effet d'une autre évolution
+    if (c.shinySkin) {
+      c.gainSpark(1);
+      if (c.chromaPlaying) applyForm(c, c.rng.pick(EEVEE_EVOS.filter((e) => e.id !== c.eeveeEvo)).id, t);
+    }
   }
 }
 
