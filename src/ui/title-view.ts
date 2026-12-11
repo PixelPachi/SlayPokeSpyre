@@ -194,7 +194,7 @@ export function renderGlossary(root: HTMLElement, save: SaveData, onBack: () => 
 function completionHtml(save: SaveData): string {
   const comp = save.completions ?? {};
   const owned = new Set(playableCharacters(save));
-  const entries = ROSTER.map((c) => ({ c, list: [{ key: c, skin: undefined as string | undefined, name: CHARACTERS[c].name, dex: CHARACTERS[c].dex[0] }, ...SKINS[c].map((k) => ({ key: `${c}:${k.id}`, skin: k.id, name: k.name, dex: k.dex?.[0] ?? CHARACTERS[c].dex[0] }))] }));
+  const entries = ROSTER.map((c) => ({ c, list: [{ key: c, skin: undefined as string | undefined, name: CHARACTERS[c].name, dex: CHARACTERS[c].dex[0], form: false }, ...SKINS[c].map((k) => ({ key: `${c}:${k.id}`, skin: k.id as string | undefined, name: k.name, dex: k.dex?.[0] ?? CHARACTERS[c].dex[0], form: false })), ...(c === 'evoli' ? EEVEE_EVOS.map((e) => ({ key: `evoli:forme:${e.id}`, skin: undefined, name: e.name, dex: e.dex, form: true })) : [])] }));
   const total = entries.reduce((n, e) => n + e.list.length, 0);
   const got = entries.reduce((n, e) => n + e.list.filter((x) => x.key in comp).length, 0);
   const pct = Math.round((got / Math.max(1, total)) * 100);
@@ -210,7 +210,7 @@ function completionHtml(save: SaveData): string {
         const sprite = asset(skinSprite(x.dex, x.skin));
         return `<div class="ach-card comp-card ${done ? 'got' : 'locked'}">
           <img class="comp-ico" src="${sprite}" alt="">
-          <div><b>${known ? esc(x.skin ? x.name : 'Run gagnée') : '???'}</b><em>${x.skin ? `Gagner une run avec le skin ${known ? esc(x.name) : '???'}.` : `Gagner une run avec ${known ? esc(CHARACTERS[c].name) : 'ce Pokémon'}.`}</em>${done ? `<small>${date}</small>` : ''}</div>
+          <div><b>${known ? esc(x.skin || x.form ? x.name : 'Run gagnée') : '???'}</b><em>${x.form ? `Gagner une run en ayant évolué en ${known ? esc(x.name) : '???'}.` : x.skin ? `Gagner une run avec le skin ${known ? esc(x.name) : '???'}.` : `Gagner une run avec ${known ? esc(CHARACTERS[c].name) : 'ce Pokémon'}.`}</em>${done ? `<small>${date}</small>` : ''}</div>
         </div>`;
       }).join('')}</div>`;
     }).join('')}`;

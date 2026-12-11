@@ -121,3 +121,13 @@ describe('Skins : une carte du skin parmi les récompenses', () => {
     for (let i = 0; i < 30; i++) expect(r.cardChoices('combat').some((id) => cd(id.replace(/^chroma:/, '')).skin === 'lanterne')).toBe(true);
   });
 });
+
+describe('Complétion : formes d’Évoli', () => {
+  it('une victoire en Givrali donne le succès de la forme', async () => {
+    const { markCompletion } = await import('../src/core/save');
+    const s = { exp: {}, runs: 0 } as never as import('../src/core/save').SaveData;
+    markCompletion(s, 'evoli', undefined, 1, 'Givrali');
+    expect(s.completions!['evoli:forme:givrali']).toBe(1);
+    expect(s.completions!.evoli).toBe(1);
+  });
+});

@@ -1,4 +1,5 @@
 // Progression sauvegardée dans le navigateur (EXP de chaque Pokémon).
+import { EEVEE_EVOS } from '../data/evoli';
 import type { CharacterId } from './model';
 import { levelFor, unlockedCards, unlockedRelics } from '../data/unlocks';
 import { SKINS, killKey, type SkinDef, type SkinStat } from '../data/skins';
@@ -54,20 +55,23 @@ export interface RunRecord {
 
 export function addHistory(s: SaveData, r: RunRecord): void {
   s.history = [r, ...(s.history ?? [])].slice(0, 5);
-  if (r.victory) markCompletion(s, r.character, r.skin, r.date);
+  if (r.victory) markCompletion(s, r.character, r.skin, r.date, r.form);
   writeSave(s);
 }
 
 /** Note une run gagnée avec ce personnage (et ce skin). */
-export function markCompletion(s: SaveData, c: CharacterId, skin: string | undefined, date: number): void {
+export function markCompletion(s: SaveData, c: CharacterId, skin: string | undefined, date: number, form?: string): void {
   const comp = (s.completions ??= {});
   comp[c] ??= date;
   if (skin && skin !== 'normal') comp[`${c}:${skin}`] ??= date;
+  // Évoli : un succès par forme (évolution choisie à l'acte 2)
+  const evo = c === 'evoli' ? EEVEE_EVOS.find((e) => e.name === form) : undefined;
+  if (evo) comp[`evoli:forme:${evo.id}`] ??= date;
 }
 
 /** Anciennes sauvegardes : on retrouve les victoires déjà faites (historique, statistiques). */
 export function backfillCompletions(s: SaveData): void {
-  for (const r of s.history ?? []) if (r.victory) markCompletion(s, r.character, r.skin, r.date);
+  for (const r of s.history ?? []) if (r.victory) markCompletion(s, r.character, r.skin, r.date, r.form);
   for (const [c, st] of Object.entries(s.stats ?? {})) if ((st?.wins ?? 0) > 0) (s.completions ??= {})[c] ??= 0;
 }
 
