@@ -6,5 +6,56 @@
   "optionnel": [],
   "a_refaire": {
     "_note": "Discussion Gemini de Munja, sans photo de référence. 640×478 → src/assets/cartes/illustrations/zorua/possessif.webp"
+  },
+  "en_attente": {
+    "_note": "Limite Gemini atteinte le 11 déc. : à générer dès la réinitialisation. Une discussion par groupe. Sprites : détourer le magenta avec /home/claude/tools/primsprite.py (96×96, calé sur front/<dex>.png) puis remettre le dex dans skins.ts. Icônes : détourer le magenta, 256×256 PNG → src/assets/ui/icones/<perso>.png. Sélection : 1024×572 webp → public/illustrations/skins/<perso>-<skin>.webp.",
+    "icones_selection": [
+      [
+        "munja",
+        "Génère une image : icône carrée 1:1 de sélection de personnage, style artwork officiel Pokémon (illustration de Ken Sugimori, couleurs plates et ombrage doux), cadrage SERRÉ en gros plan qui coupe le Pokémon aux bords (tête et haut du corps remplissent tout le carré), sur un fond MAGENTA UNI (#FF00FF), aucun texte, aucun cadre. Munja (Pokémon insecte-spectre à carapace dorée brune, une auréole blanche flottant au-dessus de la tête, petits yeux sombres dans la fente), vu de face, légèrement penché, l'auréole bien visible en haut du cadre.",
+        "src/assets/ui/icones/munja.png"
+      ],
+      [
+        "zorua",
+        "Génère une image : icône carrée 1:1 de sélection de personnage, style artwork officiel Pokémon (illustration de Ken Sugimori, couleurs plates et ombrage doux), cadrage SERRÉ en gros plan qui coupe le Pokémon aux bords (tête et haut du corps remplissent tout le carré), sur un fond MAGENTA UNI (#FF00FF), aucun texte, aucun cadre. Zorua (petit renard noir et gris à touffe rouge, yeux bleu-vert), regard malicieux et sourire en coin, tête légèrement inclinée.",
+        "src/assets/ui/icones/zorua.png"
+      ],
+      [
+        "evoli",
+        "Génère une image : icône carrée 1:1 de sélection de personnage, style artwork officiel Pokémon (illustration de Ken Sugimori, couleurs plates et ombrage doux), cadrage SERRÉ en gros plan qui coupe le Pokémon aux bords (tête et haut du corps remplissent tout le carré), sur un fond MAGENTA UNI (#FF00FF), aucun texte, aucun cadre. Évoli (renard brun au col crème duveteux et grandes oreilles), joyeux, oreilles dressées, col bien visible.",
+        "src/assets/ui/icones/evoli.png"
+      ]
+    ],
+    "evoli_primordial (discussion « Prompt Évoli Primordial »)": [
+      [
+        "evp__471",
+        "Génère une image : SPRITE pixel art de jeu Pokémon génération 5 (Noir et Blanc), un seul Pokémon entier vu de face légèrement de 3/4, pose de combat, contour sombre net, sur un fond MAGENTA UNI (#FF00FF) sans aucun décor ni ombre, aucun texte. Givrali en style Primordial : le Pokémon est recoloré comme Dialga, corps bleu acier sombre, lignes lumineuses cyan comme des circuits sur le corps, un cristal rouge en losange incrusté sur le poitrail, quelques pointes de cristal bleu. Garde bien la silhouette et les traits reconnaissables de Givrali.",
+        "public/sprites/pokemon/skins/primordial/471.png"
+      ],
+      [
+        "evp__700",
+        "Génère une image : SPRITE pixel art de jeu Pokémon génération 5 (Noir et Blanc), un seul Pokémon entier vu de face légèrement de 3/4, pose de combat, contour sombre net, sur un fond MAGENTA UNI (#FF00FF) sans aucun décor ni ombre, aucun texte. Nymphali en style Primordial : le Pokémon est recoloré comme Dialga, corps bleu acier sombre, lignes lumineuses cyan comme des circuits sur le corps, un cristal rouge en losange incrusté sur le poitrail, quelques pointes de cristal bleu. Garde bien la silhouette et les traits reconnaissables de Nymphali.",
+        "public/sprites/pokemon/skins/primordial/700.png"
+      ]
+    ],
+    "munja_primordial": [
+      [
+        "mup__sel",
+        "Génère une image : illustration d'écran de sélection de personnage en PAYSAGE 16:9, style artwork officiel Pokémon peint, sans texte. Munja Primordial (style Primordial : le Pokémon est recoloré comme Dialga, corps bleu acier sombre, lignes lumineuses cyan comme des circuits sur le corps, un cristal rouge en losange incrusté sur le poitrail, quelques pointes de cristal bleu, sa carapace devient bleu acier fissurée de lignes cyan et son auréole devient un anneau de cristal bleu) flotte à DROITE dans une salle en ruine de la Tour du Temps, rouages flottants, sabliers brisés et lueur fantomatique bleue.",
+        "public/illustrations/skins/munja-primordial.webp"
+      ],
+      [
+        "mup__292",
+        "Génère une image : SPRITE pixel art de jeu Pokémon génération 5 (Noir et Blanc), un seul Pokémon entier vu de face légèrement de 3/4, pose de combat, contour sombre net, sur un fond MAGENTA UNI (#FF00FF) sans aucun décor ni ombre, aucun texte. Munja en style Primordial : le Pokémon est recoloré comme Dialga, corps bleu acier sombre, lignes lumineuses cyan comme des circuits sur le corps, un cristal rouge en losange incrusté sur le poitrail, quelques pointes de cristal bleu, l'auréole au-dessus de lui devient un anneau de cristal bleu. Garde bien la silhouette de carapace de Munja.",
+        "public/sprites/pokemon/skins/primordial/292.png"
+      ]
+    ],
+    "evoli_chromatique": [
+      [
+        "evs__sel",
+        "Génère une image : illustration d'écran de sélection de personnage en PAYSAGE 16:9, style artwork officiel Pokémon peint, sans texte. Évoli chromatique (pelage gris argenté et col crème blanc, comme sa version chromatique officielle) se tient à DROITE dans une prairie au clair de lune, entouré d'étincelles dorées et de fragments de cristaux prismatiques arc-en-ciel qui flottent, ses huit évolutions en reflets irisés dans les cristaux.",
+        "public/illustrations/skins/evoli-shiny.webp"
+      ]
+    ]
   }
 }
