@@ -33,14 +33,14 @@ export const ZORUA_CARDS: CardDef[] = [
   // ——— Illusion : tromper l'ennemi ———
   c('poursuite', 'Poursuite', 'tenebres', 'attaque', 'commune', 1, 'ennemi', [dmg(7, { doubleSiStatut: 'tourmente' })], { effects: [dmg(9, { doubleSiStatut: 'tourmente' })] }),
   c('feinte', 'Feinte', 'tenebres', 'attaque', 'commune', 1, 'ennemi', [breakBlock, dmg(5)], { effects: [breakBlock, dmg(8)] }),
-  c('vibrobscur', 'Vibrobscur', 'tenebres', 'attaque', 'peu-commune', 2, 'tous', [dmg(10, { peurChance: 0.3 })], { effects: [dmg(14, { peurChance: 0.3 })] }),
+  c('vibrobscur', 'Vibrobscur', 'tenebres', 'attaque', 'peu-commune', 2, 'tous', [dmg(10, { peurChance: 1 })], { effects: [dmg(14, { peurChance: 1 })] }),
   c('leurre', 'Leurre', 'tenebres', 'technique', 'peu-commune', 1, 'ennemi', [st('leurre', 1)], { cost: 0 }),
   c('mauvais-sort', 'Mauvais Sort', 'spectre', 'technique', 'peu-commune', 1, 'tous', [st('tourmente', 1, 'tous'), dmg(4)], { effects: [st('tourmente', 1, 'tous'), dmg(7)] }),
   c('coup-fourbe', 'Coup Fourbe', 'tenebres', 'attaque', 'commune', 1, 'ennemi', [dmg(9, { siIntentAttaque: 14 })], { effects: [dmg(12, { siIntentAttaque: 18 })] }),
   c('cauchemar-illusoire', 'Cauchemar Illusoire', 'tenebres', 'talent', 'legendaire', 3, 'soi', [power('cauchemar-illusoire', 1)], { cost: 2 }),
   // ——— Grande vague : les bases ———
   c('griffe', 'Griffe', 'normal', 'attaque', 'commune', 1, 'ennemi', [dmg(6)], { effects: [dmg(9)] }),
-  c('morsure', 'Morsure', 'tenebres', 'attaque', 'commune', 1, 'ennemi', [dmg(7, { peurChance: 0.3 })], { effects: [dmg(10, { peurChance: 0.3 })] }),
+  c('morsure', 'Morsure', 'tenebres', 'attaque', 'commune', 1, 'ennemi', [dmg(7, { peurChance: 1 })], { effects: [dmg(10, { peurChance: 1 })] }),
   c('ecran-fumee', 'Écran de Fumée', 'normal', 'technique', 'commune', 1, 'ennemi', [prot(5), st('attaque', -1)], { effects: [prot(7), st('attaque', -1)] }),
   c('esquive', 'Esquive', 'normal', 'technique', 'commune', 1, 'soi', [prot(7)], { effects: [prot(10)] }),
   c('vive-attaque', 'Vive-Attaque', 'normal', 'attaque', 'commune', 0, 'ennemi', [dmg(4), draw(1)], { effects: [dmg(6), draw(1)] }),

@@ -53,7 +53,7 @@ export const ATTACK_EFFECTS: EffectHandlers = {
         c.minHit = 0;
         c.nonLethal = false;
         if (d.target === 'aleatoire') c.lastRandomHit = t;
-        if (eff.peurChance && t.hp > 0 && c.rng.next() < eff.peurChance) c.addStatus(t, t.uid, 'peur', 1);
+        if (eff.peurChance && t.hp > 0 && (eff.peurChance >= 1 || c.rng.next() < eff.peurChance)) c.addStatus(t, t.uid, 'peur', 1);
         // Statut à chaque coup sur l'ennemi touché (passe par l'effet « statut » : Pic Venin, etc. s'appliquent)
         if (eff.parCoup && t.hp > 0) c.resolve({ kind: 'statut', status: eff.parCoup.status, stacks: eff.parCoup.stacks, on: 'cible' }, d, t);
       }

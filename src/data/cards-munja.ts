@@ -85,7 +85,7 @@ export const MUNJA_CARDS: CardDef[] = [
   c('charge', 'Charge', 'normal', 'attaque', 'commune', 1, 'ennemi', [dmg(7), draw(1)], { effects: [dmg(10), draw(1)] }),
   c('rugissement', 'Rugissement', 'normal', 'technique', 'commune', 0, 'tous', [st('attaque', -1, 'tous')], { effects: [st('attaque', -1, 'tous'), draw(1)] }, ['epuisee']),
   c('resonance-spectrale', 'Résonance Spectrale', 'spectre', 'attaque', 'commune', 1, 'ennemi', [dmg(4, { parSoi: 'mue', parSoiX: 4 })], { effects: [dmg(6, { parSoi: 'mue', parSoiX: 5 })] }),
-  c('morsure', 'Morsure', 'tenebres', 'attaque', 'commune', 1, 'ennemi', [dmg(6, { peurChance: 0.3 })], { effects: [dmg(9, { peurChance: 0.3 })] }),
+  c('morsure', 'Morsure', 'tenebres', 'attaque', 'commune', 1, 'ennemi', [dmg(6, { peurChance: 1 })], { effects: [dmg(9, { peurChance: 1 })] }),
   // ——— Grande vague : peu communes ———
   c('rituel-maudit', 'Rituel Maudit', 'spectre', 'technique', 'peu-commune', 1, 'soi', [{ kind: 'malediction-en-carte' }], { cost: 0 }),
   c('pacte-spectral', 'Pacte Spectral', 'spectre', 'talent', 'peu-commune', 1, 'soi', [power('pacte-spectral', 1)], { keywords: ['innee'] }),

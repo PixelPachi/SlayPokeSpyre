@@ -87,7 +87,7 @@ export const RIOLU_CARDS: CardDef[] = [
   c('plaquage', 'Plaquage', 'normal', 'attaque', 'peu-commune', 2, 'ennemi', [dmg(12), st('paralysie', 1)], { effects: [dmg(16), st('paralysie', 1)] }),
   c('belier', 'Bélier', 'normal', 'attaque', 'peu-commune', 1, 'ennemi', [dmg(0, { parProtection: true }), hpLoss(3)], { effects: [dmg(4, { parProtection: true }), hpLoss(3)] }),
   c('seisme', 'Séisme', 'sol', 'attaque', 'peu-commune', 2, 'tous', [dmg(9)], { effects: [dmg(12)] }),
-  c('eboulement', 'Éboulement', 'roche', 'attaque', 'peu-commune', 2, 'tous', [dmg(8, { peurChance: 0.3 })], { effects: [dmg(11, { peurChance: 0.3 })] }),
+  c('eboulement', 'Éboulement', 'roche', 'attaque', 'peu-commune', 2, 'tous', [dmg(8, { peurChance: 1 })], { effects: [dmg(11, { peurChance: 1 })] }),
   c('psyko', 'Psyko', 'psy', 'attaque', 'peu-commune', 2, 'ennemi', [dmg(14), st('confusion', 1)], { effects: [dmg(18), st('confusion', 1)] }),
   c('ball-ombre', "Ball'Ombre", 'spectre', 'attaque', 'peu-commune', 2, 'ennemi', [dmg(13, { cumul: 5 }), st('peur', 1)], { effects: [dmg(17, { cumul: 5 }), st('peur', 1)] }),
   c('luminocanon', 'Luminocanon', 'acier', 'attaque', 'peu-commune', 2, 'ennemi', [dmg(15)], { effects: [dmg(19)] }, undefined, { block: 1 }),

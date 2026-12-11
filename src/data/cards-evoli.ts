@@ -27,7 +27,7 @@ export const EVOLI_CARDS: CardDef[] = [
   c('charge-duveteuse', 'Charge Duveteuse', 'normal', 'attaque', 'commune', 2, 'ennemi', [dmg(13)], ad([dmg(17)])),
   c('double-queue', 'Double Queue', 'normal', 'attaque', 'commune', 1, 'ennemi', [multi(3, 2)], ad([multi(4, 2)])),
   c('bond-vif', 'Bond Vif', 'normal', 'attaque', 'commune', 0, 'ennemi', [dmg(3), draw(1)], ad([dmg(5), draw(1)])),
-  c('morsure-espiegle', 'Morsure Espiègle', 'tenebres', 'attaque', 'commune', 1, 'ennemi', [dmg(6, { peurChance: 0.3 })], ad([dmg(8, { peurChance: 0.3 })])),
+  c('morsure-espiegle', 'Morsure Espiègle', 'tenebres', 'attaque', 'commune', 1, 'ennemi', [dmg(6, { peurChance: 1 })], ad([dmg(8, { peurChance: 1 })])),
   c('patte-agile', 'Patte Agile', 'normal', 'attaque', 'commune', 1, 'ennemi', [dmg(8)], ad([dmg(11)])),
   c('roulade-duvet', 'Roulé-Boulé', 'normal', 'attaque', 'commune', 1, 'ennemi', [dmg(4, { cumul: 3 })], ad([dmg(5, { cumul: 3 })])),
   c('boule-de-poils', 'Boule de Poils', 'normal', 'technique', 'commune', 1, 'soi', [prot(7)], ad([prot(10)])),

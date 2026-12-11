@@ -231,7 +231,7 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
         if (e.siAffaibli) parts.push('Cible affaiblie seulement.');
         if (e.seuilEpuisee) parts.push(`Avec au moins ${e.seuilEpuisee.min} cartes épuisées : <b>${e.seuilEpuisee.amount}</b> dégâts à la place.`);
         if (e.parCopie) parts.push(`+${e.parCopie} par exemplaire de <b>${d.name.replace(/\+$/, '')}</b> dans ton deck.`);
-        if (e.peurChance) parts.push(`${Math.round(e.peurChance * 100)} % : 1 Peur.`);
+        if (e.peurChance) parts.push(e.peurChance >= 1 ? 'Applique 1 Peur.' : `${Math.round(e.peurChance * 100)} % : 1 Peur.`);
         if (e.nonLetal) parts.push('Ne peut pas mettre la cible K.O. (elle garde au moins 1 PV).');
         if (e.parCoup) parts.push(`Chaque coup applique ${e.parCoup.stacks} ${STATUS_INFO[e.parCoup.status].label} à l’ennemi touché.`);
         if (e.recul) parts.push(`Perd <b class="down">${e.recul}</b> PV si la cible avait de la Protection.`);
