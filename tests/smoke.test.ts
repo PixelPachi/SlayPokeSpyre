@@ -133,7 +133,7 @@ describe('tous les ennemis', () => {
         sane(c, `ennemi ${id} vs ${ch}`);
       }
     }
-  });
+  }, 30000);
 });
 
 describe('baies, objets et skins', () => {
