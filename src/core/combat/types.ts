@@ -68,6 +68,7 @@ export interface EnemyState extends Fighter {
 export type Who = 'player' | 'bebe' | number;
 
 export type CombatEvent =
+  | { type: 'grudge-kill'; uid: number }
   | { type: 'damage'; target: Who; amount: number; blocked: number; effectiveness: Effectiveness }
   | { type: 'hp-loss'; target: Who; amount: number; source: StatusId | 'carte' }
   | { type: 'block'; target: Who; amount: number }

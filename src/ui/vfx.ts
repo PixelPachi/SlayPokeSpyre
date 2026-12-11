@@ -95,6 +95,24 @@ export function playShield(layer: HTMLElement, x: number, y: number, size: numbe
 }
 
 /** Activation d'un talent : cercle runique et lumière qui monte, à la couleur du type. */
+/** Exécution par la Rancœur : explosion de flammes rouges et blanches sur l'ennemi. */
+export function playGrudgeBlast(layer: HTMLElement, x: number, y: number, w: number): void {
+  const box = document.createElement('div');
+  box.className = 'vfx vfx-grudge';
+  box.style.left = `${x}px`;
+  box.style.top = `${y}px`;
+  box.style.setProperty('--s', `${Math.max(0.8, w / 110)}`);
+  let flames = '';
+  for (let i = 0; i < 26; i++) {
+    const a = (i / 26) * Math.PI * 2 + Math.random() * 0.3;
+    const r = 70 + Math.random() * 70;
+    flames += `<i class="grudge-flame ${i % 3 === 0 ? 'w' : 'r'}" style="--x:${Math.round(Math.cos(a) * r)}px;--y:${Math.round(Math.sin(a) * r * 0.8 - 30)}px;--d:${Math.round(Math.random() * 160)}ms;--h:${Math.round(34 + Math.random() * 40)}px"></i>`;
+  }
+  box.innerHTML = `<i class="grudge-flash"></i><i class="grudge-ring"></i>${flames}`;
+  layer.appendChild(box);
+  setTimeout(() => box.remove(), 1600);
+}
+
 export function playTalent(layer: HTMLElement, x: number, y: number, color: string): void {
   const box = document.createElement('div');
   box.className = 'vfx vfx-talent';

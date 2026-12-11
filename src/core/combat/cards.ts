@@ -692,6 +692,7 @@ export function checkGrudge(c: Combat): void {
     const r = e.statuses.rancoeur ?? 0;
     if (r > 0 && (r > e.hp || (absolute && r >= e.hp))) {
       c.events.push({ type: 'enemy-move', uid: e.uid, name: 'La Rancœur l’emporte !' });
+      c.events.push({ type: 'grudge-kill', uid: e.uid });
       c.loseHp(e, e.uid, e.hp, 'carte');
       // Masque Kitsune : l'ennemi exécuté laisse une de ses capacités, gratuite pour le combat
       if (c.has('masque-kitsune')) {

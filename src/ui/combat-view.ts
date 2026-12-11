@@ -1,5 +1,5 @@
 import { ZONE_BG } from '../data/zone-bg';
-import { attackShape, playBeam, playOrb, playShield, playSprouts, playStatusFx, playTalent, playVfx } from './vfx';
+import { attackShape, playBeam, playGrudgeBlast, playOrb, playShield, playSprouts, playStatusFx, playTalent, playVfx } from './vfx';
 import { babySprite, killCombos, killKey, skinSprite } from '../data/skins';
 import { BERRY_DEFS } from '../data/berries';
 import { FIELD_TYPE, TERRAINS, WEATHER } from '../core/weather';
@@ -358,11 +358,12 @@ export class CombatView {
   private hpBar(f: Fighter): string {
     const pct = Math.max(0, (f.hp / f.maxHp) * 100);
     const color = pct > 50 ? 'var(--hp-green)' : pct > 20 ? 'var(--hp-yellow)' : 'var(--hp-red)';
+    const grudge = f === this.combat.player ? 0 : (f.statuses.rancoeur ?? 0);
     return `
       <div class="hpbar">
         ${f.block > 0 ? `<div class="block-badge ${iconUrl('protection') ? 'has-ico' : ''}" ${iconUrl('protection') ? `style="--ico:url('${iconUrl('protection')}')"` : ''} data-tip="Protection : absorbe les dégâts avant les PV. Disparaît au début de ton tour.">${f.block}</div>` : ''}
-        <div class="hp-track ${f.block > 0 ? 'shielded' : ''}"><div class="hp-fill" style="width:${pct}%;background:${color}"></div></div>
-        <div class="hp-text">${f.hp}/${f.maxHp}</div>
+        <div class="hp-track ${f.block > 0 ? 'shielded' : ''}"><div class="hp-fill" style="width:${pct}%;background:${color}"></div>${grudge > 0 ? `<div class="hp-grudge" style="width:${Math.min(grudge, Math.max(0, f.hp)) / f.maxHp * 100}%" data-tip="Rancœur ${grudge} : exécuté à la fin de son tour si elle dépasse ses PV (${f.hp})."></div>` : ''}</div>
+        <div class="hp-text">${f.hp}/${f.maxHp}${grudge > 0 ? ` <span class="grudge-num">(${grudge})</span>` : ''}</div>
       </div>`;
   }
 
@@ -630,6 +631,10 @@ export class CombatView {
           else this.float(ev.uid, ev.name, 'move', 0);
           break;
         }
+        case 'grudge-kill':
+          sfxType('feu', 1.4);
+          this.fxAt(ev.uid, (x, y, w) => playGrudgeBlast(this.fx, x, y, w));
+          break;
         case 'ko':
           this.whoEl(ev.target)?.classList.add('fainting');
           sfx('ko');
