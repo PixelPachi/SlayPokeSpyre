@@ -373,11 +373,6 @@ runHooks.fightEnded = (run) => {
     save.characters = [...(save.characters ?? []), 'mime'];
     showAchievement({ name: 'Nouveau Pokémon : M. Mime', icon: '🤡', text: '5 murs posés : M. Mime rejoint l’équipe !', hard: true }, 300);
   }
-  // Évoli : se débloque avec 8 types de cartes différents dans le même deck
-  if (!(save.characters ?? []).includes('evoli') && new Set(run.deck.map((k) => cardDef(k.defId, k.upgraded).pokeType)).size >= 8) {
-    save.characters = [...(save.characters ?? []), 'evoli'];
-    showAchievement({ name: 'Nouveau Pokémon : Évoli', icon: '🌈', text: '8 types de cartes dans un même deck : Évoli, qui s’adapte à tout, rejoint l’équipe !', hard: true }, 300);
-  }
   // Zorua : se débloque en battant un Zorua sauvage (caché sous l'apparence d'un autre Pokémon)
   if (run.metZorua && run.lastFight?.won && !(save.characters ?? []).includes('zorua')) {
     save.characters = [...(save.characters ?? []), 'zorua'];
@@ -628,6 +623,11 @@ function endRun(run: Run, victory: boolean): void {
   clearRun();
   activeRun = null;
   const { lines, total: exp } = expBreakdown(run, victory);
+  // Évoli : se débloque avec 8 types de cartes différents dans le même deck (vérifié à la fin de la run)
+  if (!(save.characters ?? []).includes('evoli') && new Set(run.deck.map((k) => cardDef(k.defId, k.upgraded).pokeType)).size >= 8) {
+    save.characters = [...(save.characters ?? []), 'evoli'];
+    showAchievement({ name: 'Nouveau Pokémon : Évoli', icon: '🌈', text: '8 types de cartes dans un même deck : Évoli, qui s’adapte à tout, rejoint l’équipe !', hard: true }, 300);
+  }
   addHistory(save, {
     date: Date.now(), character: run.character, form: run.form?.name ?? CHARACTERS[run.character].name, skin: run.skin, victory,
     floor: run.floor, act: run.act, zone: run.zone.name,
