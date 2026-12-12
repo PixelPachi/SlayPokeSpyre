@@ -6,9 +6,5 @@
   "optionnel": [],
   "a_refaire": {
     "_note": "Discussion Gemini de Munja, sans photo de référence. 640×478 → src/assets/cartes/illustrations/zorua/possessif.webp"
-  },
-  "en_attente": {
-    "_note": "Tisserand : 3 sprites (fond magenta → primsprite.py adapté skin 'tisserand') + sélection 1024×572 + 7 illustrations de fils tissés → src/assets/cartes/illustrations/neutres/tissage-<nom>.webp (640×357).",
-    "voir": "réponse du 12 déc. dans la conversation"
   }
 }
