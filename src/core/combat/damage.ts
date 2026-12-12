@@ -186,7 +186,9 @@ export function previewIntentDamage(c: Combat, e: EnemyState): number | null {
 
 /** Dégâts en plus d'une capacité ennemie : montée en puissance, Jackpot (par tranche de 10 ₽ du joueur). */
 export function moveBonus(c: Combat, e: EnemyState, m: EnemyMove): number {
-  return (c.zoneRule === 'soleil-noir' && m.damage !== undefined ? 3 : 0) + (m.escalate ? (e.flags[m.id] ?? 0) * m.escalate : 0) + (m.perMoney ? m.perMoney * Math.floor((c.moneyStart + c.moneyGained) / 10) : 0);
+  return (c.zoneRule === 'soleil-noir' && m.damage !== undefined ? 3 : 0)
+    + (m.bonusAttaque ? Math.max(0, e.statuses.attaque ?? 0) : 0) + (m.bonusDefense ? Math.max(0, e.statuses.defense ?? 0) : 0) // Gladius Maximus, Aegis Maxima
+    + (m.escalate ? (e.flags[m.id] ?? 0) * m.escalate : 0) + (m.perMoney ? m.perMoney * Math.floor((c.moneyStart + c.moneyGained) / 10) : 0);
 }
 
 /** Talents des gardiens des nouvelles zones qui réduisent les dégâts reçus (aperçu si `apply` est faux). */

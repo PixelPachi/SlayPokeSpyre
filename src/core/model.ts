@@ -430,6 +430,11 @@ export interface EnemyMove {
   perMoney?: number;
   /** Puissance Cachée (Zarbi) : un type tiré au hasard à chaque utilisation. */
   randomType?: boolean;
+  /** Copiée par Quelorior, elle frappe tous les ennemis (Onde Originelle). */
+  aoeCopie?: boolean;
+  /** Ajoute encore l'Attaque (Gladius Maximus) ou la Défense (Aegis Maxima) du lanceur aux dégâts. */
+  bonusAttaque?: boolean;
+  bonusDefense?: boolean;
 }
 
 export type GimmickId =

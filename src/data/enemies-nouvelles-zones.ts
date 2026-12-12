@@ -97,7 +97,7 @@ export const NEW_ZONE_ENEMIES: EnemyDef[] = [
     id: 'kyogre', name: 'Kyogre', dex: 382, types: ['eau'], hp: [170, 170],
     gimmick: { id: 'mer-primaire', name: 'Mer Primaire', text: 'Tant qu\'il est en vie, un Déluge recouvre le combat : attaques Eau ×1,5, attaques Feu sans effet.' },
     moves: [
-      { id: 'onde-originelle', name: 'Onde Originelle', weight: 25, intent: 'attaque', pokeType: 'eau', damage: 17, signature: true, playerStatus: { status: 'defense', stacks: -1 } },
+      { id: 'onde-originelle', name: 'Onde Originelle', weight: 25, intent: 'attaque', pokeType: 'eau', damage: 17, signature: true, aoeCopie: true, playerStatus: { status: 'defense', stacks: -1 } },
       { id: 'hydrocanon', name: 'Hydrocanon', weight: 20, intent: 'attaque', pokeType: 'eau', damage: 15 },
       { id: 'laser-glace', name: 'Laser Glace', weight: 20, intent: 'attaque', pokeType: 'glace', damage: 11, playerStatus: { status: 'gel', stacks: 1 } },
       { id: 'anneau-hydro', name: 'Anneau Hydro', weight: 15, intent: 'defense', block: 18, heal: 12 },
@@ -205,7 +205,7 @@ export const NEW_ZONE_ENEMIES: EnemyDef[] = [
     id: 'zacian', name: 'Zacian', dex: 888, types: ['fee'], hp: [165, 165],
     gimmick: { id: 'lame-indomptable', name: 'Lame Indomptable', text: 'Commence le combat avec 3 Attaque.' },
     moves: [
-      { id: 'gladius-maximus', name: 'Gladius Maximus', weight: 25, intent: 'attaque', pokeType: 'acier', damage: 20, signature: true },
+      { id: 'gladius-maximus', name: 'Gladius Maximus', weight: 25, intent: 'attaque', pokeType: 'acier', damage: 20, signature: true, bonusAttaque: true },
       { id: 'pouvoir-lunaire', name: 'Pouvoir Lunaire', weight: 20, intent: 'attaque', pokeType: 'fee', damage: 13, playerStatus: { status: 'attaque', stacks: -1 } },
       { id: 'tranche', name: 'Tranche', weight: 20, intent: 'attaque', pokeType: 'normal', damage: 6, hits: 2 },
       { id: 'danse-lames', name: 'Danse-Lames', weight: 15, intent: 'boost', selfStatus: { status: 'attaque', stacks: 2 }, block: 12 },
@@ -216,7 +216,7 @@ export const NEW_ZONE_ENEMIES: EnemyDef[] = [
     id: 'zamazenta', name: 'Zamazenta', dex: 889, types: ['combat'], hp: [175, 175],
     gimmick: { id: 'bouclier-tenace', name: 'Bouclier Tenace', text: 'Commence le combat avec 20 Protection et 2 Défense.' },
     moves: [
-      { id: 'aegis-maxima', name: 'Aegis Maxima', weight: 25, intent: 'attaque', pokeType: 'acier', damage: 16, block: 12, signature: true },
+      { id: 'aegis-maxima', name: 'Aegis Maxima', weight: 25, intent: 'attaque', pokeType: 'acier', damage: 16, block: 12, signature: true, bonusDefense: true },
       { id: 'close-combat', name: 'Close Combat', weight: 20, intent: 'attaque', pokeType: 'combat', damage: 18, selfStatus: { status: 'defense', stacks: -1 } },
       { id: 'machouille', name: 'Mâchouille', weight: 20, intent: 'attaque', pokeType: 'tenebres', damage: 12 },
       { id: 'mur-de-fer', name: 'Mur de Fer', weight: 20, intent: 'defense', block: 22, selfStatus: { status: 'defense', stacks: 1 } },
@@ -340,7 +340,7 @@ export const NEW_ZONE_ENEMIES: EnemyDef[] = [
     id: 'koraidon', name: 'Koraidon', dex: 1007, types: ['combat', 'dragon'], hp: [226, 226],
     gimmick: { id: 'orichalque', name: 'Pulsation Orichalque', text: 'Tant qu\'il est en vie, un Zénith brûle en permanence. Il gagne 1 Attaque chaque fois que le Zénith revient.' },
     moves: [
-      { id: 'nitro-crash', name: 'Nitro Crash', weight: 25, intent: 'attaque', pokeType: 'combat', damage: 24, signature: true },
+      { id: 'nitro-crash', name: 'Nitro Crash', weight: 25, intent: 'attaque', pokeType: 'combat', damage: 24, signature: true, meteo: 'zenith' },
       { id: 'lance-flammes', name: 'Lance-Flammes', weight: 20, intent: 'attaque', pokeType: 'feu', damage: 14, playerStatus: { status: 'brulure', stacks: 3 } },
       { id: 'colere', name: 'Colère', weight: 20, intent: 'attaque', pokeType: 'dragon', damage: 8, hits: 3 },
       { id: 'contre', name: 'Contre', weight: 15, intent: 'defense', block: 26 },

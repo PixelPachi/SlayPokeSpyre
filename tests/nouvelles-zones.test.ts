@@ -100,3 +100,21 @@ describe('Nouvelles zones', () => {
     expect(ZONES.find((z) => z.id === 'monde-distorsion')?.inverted).toBe(true);
   });
 });
+
+describe('Capacités exclusives copiées par Quelorior', async () => {
+  const { copyDef, copyId } = await import('../src/data/copies');
+  it('Onde Originelle touche tous les ennemis, Gladius/Aegis ajoutent la stat, Nitro Crash lance Zénith', () => {
+    expect(copyDef(copyId('kyogre', 'onde-originelle'), false)!.target).toBe('tous');
+    const g = copyDef(copyId('zacian', 'gladius-maximus'), false)!.effects.find((e) => e.kind === 'degats') as { parSoi?: string };
+    expect(g.parSoi).toBe('attaque');
+    const a = copyDef(copyId('zamazenta', 'aegis-maxima'), false)!.effects.find((e) => e.kind === 'degats') as { parSoi?: string };
+    expect(a.parSoi).toBe('defense');
+    expect(copyDef(copyId('koraidon', 'nitro-crash'), false)!.effects.some((e) => e.kind === 'meteo' && e.id === 'zenith')).toBe(true);
+  });
+  it('Gladius Maximus (ennemi) ajoute encore son Attaque', () => {
+    const c = fight(['zacian']);
+    const z = c.enemies[0];
+    const move = { id: 'gladius-maximus', name: 'Gladius Maximus', weight: 1, intent: 'attaque' as const, damage: 20, bonusAttaque: true };
+    expect(c.moveBonus(z, move)).toBe(z.statuses.attaque);
+  });
+});
