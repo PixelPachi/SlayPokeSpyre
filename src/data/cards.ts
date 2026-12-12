@@ -216,6 +216,10 @@ export const ENCHANTS: Record<string, { name: string; text: string; rarity?: Enc
     name: 'Charmeur', rarity: 'rare', text: '+1 Attraction', ok: (d) => d.target === 'ennemi',
     apply: (d) => ({ ...d, effects: [...d.effects, { kind: 'statut', status: 'attraction', stacks: 1, on: 'cible' }] }),
   },
+  percant: {
+    name: 'Perçant', rarity: 'rare', text: 'retire la Protection de la cible avant de frapper', ok: (d) => d.target === 'ennemi' && d.effects.some((e) => e.kind === 'degats') && !d.effects.some((e) => e.kind === 'casse-protection'),
+    apply: (d) => ({ ...d, effects: [{ kind: 'casse-protection' }, ...d.effects] }),
+  },
   fortifiant: { name: 'Fortifiant', rarity: 'rare', text: '+1 Attaque', ok: () => true, apply: (d) => ({ ...d, effects: [...d.effects, { kind: 'statut', status: 'attaque', stacks: 1, on: 'soi' }] }) },
   // ——— Épiques (violets) ———
   perenne: {
@@ -229,6 +233,11 @@ export const ENCHANTS: Record<string, { name: string; text: string; rarity?: Enc
     apply: (d) => ({ ...d, effects: [...d.effects, { kind: 'statut', status: 'ligote', stacks: 1, on: 'cible' }] }),
   },
   mue: { name: 'Exuvial', rarity: 'legendaire', text: 'gagne 1 Mue', ok: (d) => d.category !== 'talent', apply: (d) => ({ ...d, effects: [...d.effects, { kind: 'statut', status: 'mue', stacks: 1, on: 'soi' }] }) },
+  predestine: {
+    name: 'Prédestiné', rarity: 'legendaire', text: 'Innée (toujours dans ta main au premier tour) et pioche 2 cartes',
+    ok: (d) => d.category !== 'statut' && !d.keywords?.includes('innee') && !d.keywords?.includes('injouable'),
+    apply: (d) => ({ ...d, keywords: [...(d.keywords ?? []), 'innee'], effects: [...d.effects, { kind: 'pioche', amount: 2 }] }),
+  },
   gratuit: { name: 'Divin', rarity: 'legendaire', text: 'coûte 0 PA', ok: (d) => d.cost > 1, apply: (d) => ({ ...d, cost: 0 }) },
   titan: {
     name: 'Titanesque', rarity: 'legendaire', text: '+8 dégâts et +8 Protection', ok: (d) => d.effects.some((e) => e.kind === 'degats'),
