@@ -136,6 +136,7 @@ export const POWER_INFO: Record<PowerId, { label: string; text: (n: number) => s
   malice: { label: 'Malice', text: (n) => `Chaque Tourmente que tu poses donne +${n} Attaque.` },
   labyrinthe: { label: 'Labyrinthe', text: () => 'La Tourmente des ennemis ne diminue plus.' },
   'illusion-parfaite': { label: 'Illusion Parfaite', text: (n) => `Chaque fois qu’une carte Imposteur se transforme : +${n} PA, et la copie coûte 0 ce tour.` },
+  'code-source': { label: 'Code Source', text: (n) => `Au début de ton tour, gagne ${n} Protection par carte glitchée dans ta main.` },
   'mille-visages': { label: 'Mille Visages', text: (n) => `Au début de ton tour, ${n > 1 ? `${n} cartes au hasard` : 'une carte au hasard'} de ta main ${n > 1 ? 'deviennent' : 'devient'} une copie de ta meilleure carte en main.` },
   'fausse-identite': { label: 'Fausse Identité', text: (n) => `Les capacités imitées coûtent ${n} PA de moins.` },
   comedien: { label: 'Comédien', text: () => 'Les capacités imitées ne disparaissent plus : elles restent dans ton deck jusqu’à la fin du combat.' },
@@ -202,6 +203,7 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
         const who = d.target === 'tous' ? ' à tous les ennemis' : d.target === 'aleatoire' ? ' à un ennemi au hasard' : '';
         const times = e.hitsMax ? ` ${e.hits ?? 1} à ${e.hitsMax} fois` : e.hits && e.hits > 1 ? ` ${e.hits} fois` : '';
         if (e.parTailleDeck && !e.amount && dmg === null) parts.push(`Inflige <b>${e.parTailleDeck}</b> dégâts${who} par carte de ton deck.`);
+        else if (e.parGlitchMain && !e.amount && dmg === null) parts.push(`Inflige <b>${e.parGlitchMain}</b> dégâts${who} par carte glitchée dans ta main.`);
         else if (e.parTypesMain && !e.amount && dmg === null) parts.push(`Inflige <b>${e.parTypesMain}</b> dégâts${who} par type différent parmi les cartes de ta main.`);
         else if (e.parEnchantDistinct && !e.amount && dmg === null) parts.push(`Inflige <b>${e.parEnchantDistinct}</b> dégâts${who} par enchantement différent sur les cartes de ta main.`);
         else if (e.parEnchantMain && !e.amount && dmg === null) parts.push(`Inflige <b>${e.parEnchantMain}</b> dégâts${who} par carte enchantée dans ta main.`);
@@ -211,6 +213,7 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
         if (e.parEnchant && dmg !== null) parts.push(`<i>(${e.parEnchant} par enchantement sur cette carte)</i>`);
         if (e.parAdaptable) parts.push(`+${e.parAdaptable} par effet Adaptable déclenché ce combat.`);
         if (e.parTailleDeck && dmg !== null) parts.push(`<i>(${e.parTailleDeck} par carte de ton deck)</i>`);
+        if (e.parGlitchMain && dmg !== null) parts.push(`<i>(${e.parGlitchMain} par carte glitchée dans ta main)</i>`);
         if (e.parTypesMain && dmg !== null) parts.push(`<i>(${e.parTypesMain} par type différent dans ta main)</i>`);
         if (e.parContrecoup) parts.push(`+${e.parContrecoup} par contrecoup évité ce combat.`);
         if (e.parEnchantMain && (e.amount || dmg !== null)) parts.push(`+${e.parEnchantMain} par carte enchantée dans ta main.`);
@@ -358,6 +361,10 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
       case 'defausse-choix': parts.push(`Défausse ${e.count > 1 ? `${e.count} cartes` : '1 carte'} de ta main.`); break;
       case 'cherche-imposteur': parts.push('Pioche une carte <b>Imposteur</b> de ta pioche.'); break;
       case 'ames-trio': parts.push(`Ajoute 1 <b>Âme Ardente</b>, 1 <b>Âme Maudite</b> et 1 <b>Âme Gardienne</b> ${e.to === 'main' ? 'dans ta main' : 'à ta pioche'}.`); break;
+      case 'reglitch': parts.push('Les cartes glitchées de ta main sont tirées à nouveau.'); break;
+      case 'glitch-fige': parts.push('Les cartes glitchées de ta main gardent leur version jusqu’à la fin du combat.'); break;
+      case 'glitch-copie': parts.push('Ajoute en main une copie de la carte glitchée la plus chère de ta main (même version).'); break;
+      case 'glitch-hasard': parts.push(`Ajoute en main ${e.count} carte${e.count > 1 ? 's' : ''} au hasard de tout le jeu, glitchée${e.count > 1 ? 's' : ''}.`); break;
       case 'ajoute-main': parts.push(`Ajoute ${e.count} ${e.id === 'zor-possessif' ? 'Possessif' : e.id === 'zor-imitation' ? 'Imitation' : SOUL_NAMES[e.id] ?? e.id} dans ta main.`); break;
       case 'kaleidoscope': parts.push('Toutes les cartes de ta main comptent comme des cartes copies ce tour.'); break;
       case 'plagiat': parts.push('Ta prochaine transformation met aussi une copie dans ta défausse.'); break;

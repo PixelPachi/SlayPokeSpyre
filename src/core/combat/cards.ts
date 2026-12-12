@@ -389,7 +389,7 @@ export function drawCards(c: Combat, n: number): void {
     const card = c.drawPile.pop()!;
     c.hand.push(card);
     // Glitchée (MissingNo.) : nouvelles valeurs à chaque pioche
-    if (cardDef(card.defId, card.upgraded).glitch) c.glitchDefs.set(card.uid, glitchRoll(c, cardDef(card.defId, card.upgraded)));
+    if (cardDef(card.defId, card.upgraded).glitch && !c.glitchFixed.has(card.uid)) c.glitchDefs.set(card.uid, glitchRoll(c, cardDef(card.defId, card.upgraded)));
     // Pacte Spectral (Munja) : piocher une malédiction donne de la Protection et une carte de plus
     const pact = c.player.powers['pacte-spectral'] ?? 0;
     if (pact && isCurse(card) && c.phase === 'joueur') n += pact;

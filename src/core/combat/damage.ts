@@ -1,5 +1,5 @@
 import { wallCut } from './statuses/walls';
-import { CURSES } from '../../data/cards';
+import { CURSES, cardDef } from '../../data/cards';
 // Dégâts : calcul pur d'un coup, bonus des objets, prévisualisations affichées sur les cartes et les intentions.
 import { SAME_TYPE_BONUS, effectivenessOf, hasImmunity, typeMultiplier, type PokeType } from '../types';
 import type { Fighter, EnemyState } from './types';
@@ -101,6 +101,7 @@ export function baseDamage(c: Combat, d: CardDef): number | null {
         if (e.parEnchant) base += e.parEnchant * (d.enchants?.length ?? (d.enchant ? 1 : 0));
         if (e.parTailleDeck) base += e.parTailleDeck * c.deckSize;
         if (e.parAdaptable) base += e.parAdaptable * c.adaptableCount;
+        if (e.parGlitchMain) base += e.parGlitchMain * c.hand.filter((k) => c.glitchDefs.has(k.uid) || cardDef(k.defId, k.upgraded).glitch).length;
         if (e.parTypesMain) base += e.parTypesMain * new Set(c.hand.map((k) => c.def(k).pokeType)).size;
         if (d.category === 'attaque') base += (p.statuses.affutage ?? 0) + (c.has('gants-blancs') && p.statuses['mur-protection'] ? 2 : 0) + ((d.pokeType === 'dragon' || d.pokeType === 'acier') ? p.powers['cristal-adamant'] ?? 0 : 0);
         return base + (e.noAura || (c.crimson && !mult) ? 0 : p.aura * (mult ? mult.amount : 1));

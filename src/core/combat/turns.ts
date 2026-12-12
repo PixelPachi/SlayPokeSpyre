@@ -160,6 +160,7 @@ export function startPlayerTurn(self: Combat): void {
   if (pw.carnaval) for (let i = 0; i < pw.carnaval; i++) if (self.hand.length < MAX_HAND) { const k = { uid: self.nextTempUid++, defId: 'zor-imitation', upgraded: false }; self.hand.push(k); } // Carnaval
   if (pw['echo-trompeur']) for (let i = 0; i < pw['echo-trompeur']; i++) { const alive = self.aliveEnemies(); if (alive.length) { const e = self.rng.pick(alive); self.addStatus(e, e.uid, 'tourmente', 1); } } // Écho Trompeur
   if (pw['ere-glaciaire']) for (const e of self.aliveEnemies()) self.addStatus(e, e.uid, 'gel', pw['ere-glaciaire']); // Ère Glaciaire
+  if (pw['code-source']) { const n = self.hand.filter((k) => self.glitchDefs.has(k.uid)).length * pw['code-source']; if (n) self.gainBlock(self.player, 'player', n); } // Code Source (Mew Glitch)
   if (pw['soie-eternelle']) for (let i = 0; i < pw['soie-eternelle']; i++) self.resolve({ kind: 'permucoeur' }, cardDef('vip-soie-eternelle'), undefined); // Soie Éternelle
   if (pw['lanterne-defunts']) for (let i = 0; i < pw['lanterne-defunts']; i++) self.addBossCards(self.rng.pick(['can-ame-ardente', 'can-ame-maudite', 'can-ame-gardienne']), 1, 'main'); // Lanterne des Défunts
   if (pw['mille-visages']) for (let i = 0; i < pw['mille-visages']; i++) milleVisages(self); // Zorua (cumulable)

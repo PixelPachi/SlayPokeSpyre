@@ -162,6 +162,8 @@ const RELICS: RelicDef[] = [
     text: 'Commence chaque combat avec Attaque −1 et Défense −1… que Contestation transforme en +1 et +1.' },
   { id: 'roulette', name: 'Roulette', sprite: 'roulette', rarity: 'quete', owner: 'quelorior', free: true, shared: true,
     text: 'Tes attaques infligent 2 dégâts de plus par tranche de 100 Pokédollars que tu possèdes.' },
+  { id: 'missingno', name: 'M̷i̴s̸s̵i̶n̷g̸N̵o̶.', sprite: 'missingno', rarity: 'quete', owner: 'mew', free: true,
+    text: 'Mew Glitch : toutes tes cartes sont Glitchées (coût de 0 à 3, valeurs et statuts tirés au hasard à chaque pioche), y compris celles que tu obtiens pendant la run.' },
   { id: 'masque-kitsune', name: 'Masque Kitsune', sprite: 'masque-kitsune', rarity: 'quete', owner: 'zorua', free: true,
     text: 'Zorua d’Hisui : quand la Rancœur exécute un ennemi, une de ses capacités rejoint ta main (coûte 0 PA pour le combat). Un gardien ou un Pokémon dominant qui atteint 50 Rancœur te cède sa capacité signature (coûte 0 PA pour le combat).' },
   { id: 'oeuf-de-dragon', name: 'Œuf de Dragon', sprite: 'oeuf-de-dragon', rarity: 'quete', owner: 'kangourex', free: true,

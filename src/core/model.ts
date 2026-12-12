@@ -57,7 +57,7 @@ export type PowerId =
   | 'zenith' | 'braises' | 'turbo' | 'elan-persistant' | 'brasier-eternel' // Caninos
   | 'plus-synchro' | 'moins-synchro' // Duo
   | 'pioche-visible' | 'creation-reduite' | 'eclat-absolu' | 'coeur-aura' | 'frotte-frimousse' | 'surtension'
-  | 'coeur-magma' | 'charme-celeste' | 'pierre-philosophale' | 'trame-destin' | 'maree-protectrice' | 'bucher-ames' | 'lanterne-defunts' | 'soie-eternelle' | 'avalanche' | 'tete-dure' | 'fureur-ancestrale' | 'palais-glace' | 'ere-glaciaire' | 'roc-ancestral' | 'eveil-dragon' | 'venin-corrosif' // talents légendaires de skin
+  | 'coeur-magma' | 'charme-celeste' | 'pierre-philosophale' | 'trame-destin' | 'code-source' | 'maree-protectrice' | 'bucher-ames' | 'lanterne-defunts' | 'soie-eternelle' | 'avalanche' | 'tete-dure' | 'fureur-ancestrale' | 'palais-glace' | 'ere-glaciaire' | 'roc-ancestral' | 'eveil-dragon' | 'venin-corrosif' // talents légendaires de skin
   | 'savoir-crehelf' | 'volonte-crefadet' // Pokémon des lacs
   | 'eclat-eternel' // cartes chromatiques
   | 'voile-aurore' | 'aqua-anneau' | 'piege-de-roc' | 'pics-toxik' | 'lumi-queue' | 'aiguisage' // talents neutres
@@ -127,6 +127,8 @@ export type Effect =
       parAdaptable?: number;
       /** Prisme Évolutif : dégâts par type différent parmi les cartes de ta main. */
       parTypesMain?: number;
+      /** Mew Glitch : + N dégâts par carte glitchée dans ta main. */
+      parGlitchMain?: number;
       /** Mécanique cachée (Tricherie) : chaque coup inflige au moins ces dégâts, même contre une résistance. */
       minDegats?: number;
     }
@@ -236,6 +238,10 @@ export type Effect =
   | { kind: 'cherche-imposteur' } // pioche une carte Imposteur
   | { kind: 'ames-trio'; to: 'main' | 'pioche' } // Caninos Lanterne : une Âme Ardente, une Maudite et une Gardienne
   | { kind: 'ajoute-main'; id: string; count: number } // ajoute des cartes en main
+  | { kind: 'reglitch' } // Mew Glitch : les cartes glitchées de ta main sont tirées à nouveau
+  | { kind: 'glitch-fige' } // Mew Glitch : les cartes glitchées de ta main gardent leur version jusqu'à la fin du combat
+  | { kind: 'glitch-copie' } // Mew Glitch : copie (même version) de la carte glitchée la plus chère de ta main
+  | { kind: 'glitch-hasard'; count: number } // Mew Glitch : N cartes au hasard de tout le jeu, glitchées, en main
   | { kind: 'kaleidoscope' } // toutes les cartes de ta main comptent comme des copies ce tour
   | { kind: 'plagiat' } // la prochaine transformation met aussi une copie dans la défausse
   | { kind: 'prot-par-imposteur'; per: number } // Protection par carte Imposteur en main

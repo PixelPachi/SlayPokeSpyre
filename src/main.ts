@@ -642,8 +642,8 @@ function endRun(run: Run, victory: boolean): void {
     maxMoney: Math.max(run.maxMoney ?? 0, run.money),
   }, run.bossIds);
   // Mew Onirique : les Pokémon endormis comptent quel que soit le personnage joué
-  if (run.character !== 'mew' && run.typeKills.sommeil) {
-    const mewSkins = recordRunStats(save, 'mew', { 'ko-sommeil': run.typeKills.sommeil });
+  if (run.character !== 'mew' && (run.typeKills.sommeil || run.typeKills.glitch)) {
+    const mewSkins = recordRunStats(save, 'mew', { 'ko-sommeil': run.typeKills.sommeil ?? 0, 'ko-glitch': run.typeKills.glitch ?? 0 });
     if (mewSkins.length) toast(`Nouveau skin débloqué pour Mew : ${mewSkins.map((k) => k.name).join(', ')} !`);
   }
   const fresh = unlockCharacters(save, run.bossesDefeated, victory, run.bossIds.includes('arceus'));

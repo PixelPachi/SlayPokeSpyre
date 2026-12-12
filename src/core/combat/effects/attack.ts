@@ -1,6 +1,7 @@
 // Effets d'attaque : dégâts (simples, multi-coups, selon l'Aura ou les PV perdus), détonation, frappes différées.
 import type { EffectHandlers } from './types';
 import { baseName, hasAnyStatus } from '../utils';
+import { cardDef } from '../../../data/cards';
 
 export const ATTACK_EFFECTS: EffectHandlers = {
   degats: (c, eff, d, target, p) => {
@@ -15,6 +16,7 @@ export const ATTACK_EFFECTS: EffectHandlers = {
     if (eff.parEnchantDistinct) base += eff.parEnchantDistinct * c.distinctEnchantsInHand(); // Constellation Tissée
     if (eff.parTailleDeck) base += eff.parTailleDeck * c.deckSize; // Évo-Chardasso
     if (eff.parAdaptable) base += eff.parAdaptable * c.adaptableCount; // Retour Affectueux
+    if (eff.parGlitchMain) base += eff.parGlitchMain * c.hand.filter((k) => c.glitchDefs.has(k.uid) || cardDef(k.defId, k.upgraded).glitch).length; // Mew Glitch
     if (eff.parTypesMain) base += eff.parTypesMain * new Set(c.hand.map((k) => c.def(k).pokeType)).size; // Prisme Évolutif
     // Roc Ancestral (Caninos d'Hisui) : le contrecoup de la carte s'ajoute à ses dégâts
     if (p.powers['roc-ancestral'] && d.category === 'attaque') base += p.powers['roc-ancestral'] * (d.effects.reduce((t, e) => t + (e.kind === 'perte-pv' ? e.amount : 0), 0) + (eff.recul ?? 0));

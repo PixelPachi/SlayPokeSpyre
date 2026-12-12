@@ -690,7 +690,7 @@ export function renderEvent(root: HTMLElement, run: Run, done: Done, forcedId?: 
         if (p.pick === 'ameliorer') { run.upgradeCard(uid); results.push(`${name} est améliorée !`); }
         else if (p.pick === 'retirer') { run.removeCard(uid); results.push(`Tu as oublié ${name}.`); }
         else if (p.pick === 'dupliquer') { run.addCard(card.defId, card.upgraded); results.push(`${name} est dupliquée.`); }
-        else if (p.pick === 'glitcher') { card.defId = `glitch:${card.defId}`; results.push(`M̷i̴s̸s̵i̶n̷g̸N̵o̶. corrompt ${name} : elle devient Glitchée !`); }
+        else if (p.pick === 'glitcher') { card.defId = `glitch:${card.defId}`; run.typeKills.glitch = (run.typeKills.glitch ?? 0) + 1; results.push(`M̷i̴s̸s̵i̶n̷g̸N̵o̶. corrompt ${name} : elle devient Glitchée !`); }
         else if (p.pick === 'enchanter') {
           const k = run.enchantCard(uid, { force: p.enchant, min: p.minRarity });
           const tier = k ? (ENCHANTS[k].rarity === 'legendaire' ? ' ★ LÉGENDAIRE !' : ENCHANTS[k].rarity === 'epique' ? ' ◆ Épique !' : ENCHANTS[k].rarity === 'rare' ? ' ◆ Rare !' : '') : '';

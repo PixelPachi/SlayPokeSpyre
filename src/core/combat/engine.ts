@@ -465,6 +465,8 @@ export class Combat {
   rockHead = false;
   /** Cartes glitchées (MissingNo.) : version tirée au hasard à la dernière pioche. */
   glitchDefs = new Map<number, CardDef>();
+  /** Mew Glitch (Sauvegarde Corrompue) : cartes glitchées figées, elles ne changent plus à la pioche. */
+  glitchFixed = new Set<number>();
   /** M. Mime de Galar : murs de glace (Gel à chaque attaque subie sous un mur, Stalactites quand un mur se brise), sans Technicien. */
   iceWalls = false;
   /** Zorua d'Hisui : chaque effet Imposteur donne 2 Rancœur à tous les ennemis. */

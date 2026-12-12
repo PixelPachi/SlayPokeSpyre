@@ -183,6 +183,7 @@ export class Run {
     if (def?.relic) this.relics = [def.relic, ...this.relics.filter((r) => r !== ch.starterRelic)];
     if (def?.firstCard && this.deck.length) this.deck[0] = { ...this.deck[0], defId: def.firstCard, upgraded: false };
     for (const id of def?.extraCards ?? []) this.addCard(id);
+    for (const k of this.deck) k.defId = this.glitchify(k.defId); // MissingNo. : le deck de départ aussi
     this.building = false;
     // Skin chromatique : le Charme Chroma remplace l'objet de départ
     if (skin === 'shiny') this.relics = ['charme-chroma', ...this.relics.filter((r) => r !== 'charme-chroma' && r !== (def?.relic ?? ch.starterRelic))];
@@ -432,10 +433,18 @@ export class Run {
   private building = false;
 
   addCard(defId: string, upgraded = false, force = false): Card {
+    defId = this.glitchify(defId);
     const c = { uid: this.nextUid++, defId, upgraded };
     if (!force && !this.canGainCard(defId)) return c; // refusée : n'entre pas dans le deck
     this.deck.push(c);
     return c;
+  }
+
+  /** MissingNo. (Mew Glitch) : toutes les cartes du deck sont Glitchées. */
+  glitchify(defId: string): string {
+    if (!this.relics.includes('missingno') || defId.includes('glitch:')) return defId;
+    const d = cardDef(defId);
+    return d.category === 'statut' || d.keywords?.includes('injouable') ? defId : `glitch:${defId}`;
   }
 
   removeCard(uid: number): void {
@@ -578,6 +587,8 @@ export class Run {
         names.add(c.name); own = [...own, c];
       }
     }
+    // Mew Glitch : toutes les cartes du jeu, y compris celles des autres personnages et de tous les skins
+    if (this.skin === 'glitch') { const ids = new Set(own.map((c) => c.id)); own = [...own, ...allCards().filter((c) => !ids.has(c.id) && c.rarity !== 'depart' && !c.special && c.category !== 'statut')]; }
     if (kind !== 'boutique' && this.relics.includes('cle-de-voute')) count = Math.min(count, 1); // Clé de Voûte
     // Skin Chromatique : les cartes chromatiques communes à tous les Pokémon
     // Skins Chromatique et Primordial : leurs cartes communes à tous les Pokémon
@@ -644,12 +655,12 @@ export class Run {
   offerable<T extends { category: string; duoFusion?: boolean; duoSide?: string; skin?: string }>(pool: T[]): T[] {
     // Duo : les cartes de Multipi n'arrivent qu'après la fusion
     // Cartes de skin : seulement avec le skin porté
-    pool = pool.filter((c) => (!c.skin || c.skin === this.skin) && !(c as { special?: boolean }).special);
+    pool = pool.filter((c) => (!c.skin || c.skin === this.skin || this.skin === 'glitch') && !(c as { special?: boolean }).special);
     // Munja : aucune carte à recul (perte de PV pour soi), Garde Mystik les rendrait gratuites
     if (this.character === 'munja') pool = pool.filter((c) => !hasRecoil(c as unknown as CardDef));
     // Cartes jouables endormi : seulement si le deck contient une carte qui t'endort (sauf Mew Onirique)
     // Cartes d'une évolution d'Évoli : seulement pour Évoli, et sous cette forme
-    pool = pool.filter((c) => { const f = (c as unknown as CardDef).eeveeForm; return !f || (this.character === 'evoli' && this.eeveeEvo === f); });
+    pool = pool.filter((c) => { const f = (c as unknown as CardDef).eeveeForm; return !f || this.skin === 'glitch' || (this.character === 'evoli' && this.eeveeEvo === f); });
     if (this.skin !== 'onirique' && !this.deck.some((k) => putsSelfToSleep(cardDef(k.defId, k.upgraded)))) pool = pool.filter((c) => !playableAsleep(c as unknown as CardDef));
     if (this.character === 'duo') return pool.filter((c) => !c.duoFusion || this.duoFused);
     return this.character === 'quelorior' ? pool.filter((c) => c.category !== 'attaque') : pool;

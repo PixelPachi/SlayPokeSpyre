@@ -2,6 +2,7 @@
 import type { EffectHandlers } from './types';
 import { CARD_DEFS, CURSES, rollEnchant, enchantId, ENCHANTS, cardDef } from '../../../data/cards';
 import { MAX_HAND } from '../constants';
+import { glitchRoll } from '../cards';
 import { ENEMY_DEFS } from '../../../data/enemies';
 import { copyDef, copyId } from '../../../data/copies';
 
@@ -109,6 +110,38 @@ export const CARDS_FLOW_EFFECTS: EffectHandlers = {
   'ajoute-main': (c, eff) => {
     for (let i = 0; i < eff.count; i++) {
       const k = { uid: c.nextTempUid++, defId: eff.id, upgraded: false };
+      if (c.hand.length < MAX_HAND) c.hand.push(k); else c.discardPile.push(k);
+    }
+  },
+  // ——— Mew Glitch : jouer avec les cartes glitchées ———
+  reglitch: (c) => {
+    let n = 0;
+    for (const k of c.hand) {
+      const base = cardDef(k.defId, k.upgraded);
+      if (!base.glitch || c.glitchFixed.has(k.uid)) continue;
+      c.glitchDefs.set(k.uid, glitchRoll(c, base)); n++;
+    }
+    c.events.push({ type: 'player-move', name: n ? `R̷e̵-̶g̷l̸i̵t̷c̶h : ${n} carte${n > 1 ? 's' : ''} retirée${n > 1 ? 's' : ''}` : 'Aucune carte glitchée en main' });
+  },
+  'glitch-fige': (c) => {
+    let n = 0;
+    for (const k of c.hand) if (c.glitchDefs.has(k.uid)) { c.glitchFixed.add(k.uid); n++; }
+    c.events.push({ type: 'player-move', name: `Sauvegarde : ${n} carte${n > 1 ? 's' : ''} figée${n > 1 ? 's' : ''}` });
+  },
+  'glitch-copie': (c, _eff, d) => {
+    const pool = c.hand.filter((k) => c.glitchDefs.has(k.uid) && !k.defId.includes(d.id.replace(/^.*:/, '')));
+    if (!pool.length) { c.events.push({ type: 'player-move', name: 'Rien à copier' }); return; }
+    const best = [...pool].sort((a, b) => c.def(b).cost - c.def(a).cost)[0];
+    const k = { uid: c.nextTempUid++, defId: best.defId, upgraded: best.upgraded };
+    c.glitchDefs.set(k.uid, c.glitchDefs.get(best.uid)!);
+    if (c.hand.length < MAX_HAND) c.hand.push(k); else c.discardPile.push(k);
+    c.events.push({ type: 'player-move', name: `Copier-Coller : ${c.def(best).name}` });
+  },
+  'glitch-hasard': (c, eff) => {
+    const pool = Object.values(CARD_DEFS).filter((x) => x.rarity !== 'depart' && !x.special && x.category !== 'statut' && !CURSES.includes(x.id));
+    for (let i = 0; i < eff.count && pool.length; i++) {
+      const k = { uid: c.nextTempUid++, defId: `glitch:${c.rng.pick(pool).id}`, upgraded: false };
+      c.glitchDefs.set(k.uid, glitchRoll(c, cardDef(k.defId)));
       if (c.hand.length < MAX_HAND) c.hand.push(k); else c.discardPile.push(k);
     }
   },

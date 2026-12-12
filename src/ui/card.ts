@@ -33,6 +33,7 @@ function frameKey(d: CardDef): string {
   if (d.character === 'riolu' && d.skin === 'magma') return 'rio-magma'; // (cadre déjà propre aux cartes du skin)
   // Cadres propres aux cartes d'un skin
   if (d.skin === 'onirique') return 'mew-onirique';
+  if (d.skin === 'glitch') return 'mew-glitch';
   if (d.skin === 'lanterne') return 'can-lanterne';
   if (d.skin === 'hisui') return 'can-hisui';
   if (d.skin === 'galar') return 'mime-galar';

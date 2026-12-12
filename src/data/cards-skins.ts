@@ -199,6 +199,26 @@ export const SKIN_CARDS: CardDef[] = [
     mew('sommeil-profond', 'Sommeil Profond', 'psy', 'technique', 'rare', 1, 'soi', [st('somnolence', 3, 'soi'), prot(8)], { effects: [st('somnolence', 3, 'soi'), prot(12)] }),
     mew('monde-des-reves', 'Monde des Rêves', 'fee', 'talent', 'legendaire', 3, 'soi', [power('monde-des-reves', 1)], { cost: 2 }),
   ]),
+  // ——— Mew Glitch : toutes ses cartes sont Glitchées (MissingNo.), il joue avec les tirages ———
+  ...skin('mew', 'mew', 'glitch', [
+    // Deck de départ
+    mew('octet-corrompu', 'Octet Corrompu', 'normal', 'attaque', 'depart', 1, 'ennemi', [dmg(6)], { effects: [dmg(9)] }),
+    mew('pare-feu', 'Pare-Feu', 'psy', 'technique', 'depart', 1, 'soi', [prot(5)], { effects: [prot(8)] }),
+    mew('bug-d-affichage', 'Bug d’Affichage', 'psy', 'technique', 'depart', 0, 'soi', [{ kind: 'reglitch' }, draw(1)], { effects: [{ kind: 'reglitch' }, draw(2)] }),
+    mew('erreur-404', 'Erreur 404', 'normal', 'attaque', 'depart', 1, 'ennemi', [dmg(0, { parGlitchMain: 2 })], { effects: [dmg(0, { parGlitchMain: 3 })] }),
+    // Cartes du skin
+    mew('corruption', 'Corruption', 'normal', 'attaque', 'commune', 1, 'ennemi', [dmg(7), { kind: 'reglitch' }], { effects: [dmg(10), { kind: 'reglitch' }] }),
+    mew('pixel-mort', 'Pixel Mort', 'normal', 'attaque', 'commune', 0, 'ennemi', [dmg(4)], { effects: [dmg(6)] }),
+    mew('ctrl-z', 'Ctrl+Z', 'psy', 'technique', 'commune', 1, 'soi', [prot(6), { kind: 'reglitch' }], { effects: [prot(9), { kind: 'reglitch' }] }),
+    mew('copier-coller', 'Copier-Coller', 'psy', 'technique', 'peu-commune', 1, 'soi', [{ kind: 'glitch-copie' }], { cost: 0 }),
+    mew('fuite-memoire', 'Fuite Mémoire', 'psy', 'attaque', 'peu-commune', 2, 'tous', [dmg(0, { parGlitchMain: 2 })], { effects: [dmg(0, { parGlitchMain: 3 })] }),
+    mew('sauvegarde-corrompue', 'Sauvegarde Corrompue', 'psy', 'technique', 'peu-commune', 1, 'soi', [{ kind: 'glitch-fige' }, prot(4)], { effects: [{ kind: 'glitch-fige' }, prot(8)] }),
+    mew('ecran-bleu', 'Écran Bleu', 'psy', 'technique', 'peu-commune', 2, 'tous', [st('confusion', 2, 'tous'), st('peur', 1, 'tous'), { kind: 'reglitch' }], { cost: 1 }),
+    mew('missingno-sauvage', 'MissingNo. Sauvage', 'normal', 'technique', 'rare', 1, 'soi', [{ kind: 'glitch-hasard', count: 2 }], { effects: [{ kind: 'glitch-hasard', count: 3 }] }, ['epuisee']),
+    mew('code-source', 'Code Source', 'psy', 'talent', 'rare', 2, 'soi', [power('code-source', 1)], { cost: 1 }),
+    mew('debordement', 'Débordement de Pile', 'normal', 'attaque', 'rare', 2, 'aleatoire', [multi(3, 5)], { effects: [multi(4, 6)] }),
+    mew('missing-number', 'Missing Number', 'normal', 'attaque', 'legendaire', 3, 'ennemi', [dmg(15, { parGlitchMain: 3 })], { effects: [dmg(20, { parGlitchMain: 4 })] }, ['epuisee']),
+  ]),
   // ——— Caninos Chien de la Lanterne : la pioche brûle les ennemis ———
   ...skin('caninos', 'can', 'lanterne', [
     can('feu-follet-ame', 'Feu Follet Ardent', 'spectre', 'attaque', 'commune', 1, 'ennemi', [dmg(4), st('brulure', 2), draw(1)], { effects: [dmg(6), st('brulure', 2), draw(1)] }),
