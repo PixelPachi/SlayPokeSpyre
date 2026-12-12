@@ -325,7 +325,7 @@ export class Run {
     const r = this.rng.next();
     const want = r < 0.65 ? 'commune' : r < 0.95 ? 'peu-commune' : 'rare';
     const mine = BERRIES.filter((x) => x.character === this.character && !x.noDrop);
-    if (mine.length && this.rng.next() < 0.2) return this.rng.pick(mine).id;
+    if (mine.length && this.rng.next() < 0.08) return this.rng.pick(mine).id; // baie exclusive : 8 %
     return this.rng.pick(BERRIES.filter((x) => x.rarity === want && !x.character && !x.noDrop)).id;
   }
 
