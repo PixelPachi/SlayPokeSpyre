@@ -51,6 +51,7 @@ export function runMove(c: Combat, e: EnemyState, uid: number, mv: EnemyMove, fr
   c.events.push({ type: 'enemy-move', uid, name: m.name, move: m, damage: m.damage !== undefined ? Math.floor(computeDamage(m.damage + c.moveBonus(e, m), e, c.player, m.pokeType ?? 'normal').amount * c.fieldMult(m.pokeType ?? 'normal', c.has('lunettes-filtre'))) : undefined });
   if (m.meteo) c.setField(m.meteo);
   if (m.damage !== undefined && m.pokeType === 'glace' && c.gimmickOf(e) === 'glaciation') c.addStatus(c.player, 'player', 'gel', 1); // Glaciation
+  if (m.damage !== undefined && c.gimmickOf(e) === 'criniere-couchant') c.addStatus(c.player, 'player', 'defense', -3); // Crinière du Couchant
   // Miroir Originel : Arceus prend le type de la carte qu'il vient d'utiliser (et la plaque qui va avec)
   if (c.gimmickOf(e) === 'miroir-originel' && m.pokeType && e.types[0] !== m.pokeType) {
     e.types = [m.pokeType];

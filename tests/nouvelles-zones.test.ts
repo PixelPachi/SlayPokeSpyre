@@ -52,6 +52,16 @@ describe('Nouvelles zones', () => {
     expect(c.gimmickOf(n)).toBe('ailes-aurore');
   });
 
+  it('Crinière du Couchant : chaque attaque fait perdre 3 Défense', () => {
+    const c = fight(['necrozma-couchant']);
+    const n = c.enemies[0];
+    n.block = 0; n.hp = Math.floor(n.maxHp / 2) + 2;
+    hit(c, n.uid);
+    expect(c.gimmickOf(n)).toBe('criniere-couchant');
+    for (let i = 0; i < 3; i++) round(c);
+    expect(c.player.statuses.defense ?? 0).toBeLessThanOrEqual(-3);
+  });
+
   it('Giratina disparaît (intouchable) puis frappe avec Revenant', () => {
     const c = fight(['giratina-originel']);
     const g = c.enemies[0];

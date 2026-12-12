@@ -50,6 +50,24 @@ export const ELITE_SIGNATURES: Record<string, Sig> = {
   massko: { id: 'tempete-sylvestre', name: 'Tempête Sylvestre', intent: 'attaque', pokeType: 'plante', damage: 9, hits: 3, meteo: 'champ-herbu' },
   'gallame-mega': { id: 'lame-sacree', name: 'Lame Sacrée', intent: 'attaque', pokeType: 'psy', damage: 36, pierce: true },
   'gardevoir-mega': { id: 'etreinte-feerique', name: 'Étreinte Féerique', intent: 'attaque', pokeType: 'fee', damage: 26, meteo: 'champ-brumeux', drain: true },
+  // ——— Nouvelles zones ———
+  sharpedo: { id: 'torpille-abyssale', name: 'Torpille Abyssale', intent: 'attaque', pokeType: 'eau', damage: 20, playerStatus: { status: 'peur', stacks: 1 } },
+  serpang: { id: 'etau-des-abysses', name: 'Étau des Abysses', intent: 'attaque', pokeType: 'eau', damage: 8, playerStatus: { status: 'ligote', stacks: 3 } },
+  rosabyss: { id: 'chant-des-profondeurs', name: 'Chant des Profondeurs', intent: 'handicap', pokeType: 'eau', playerStatus: { status: 'confusion', stacks: 2 }, heal: 10, ally: true },
+  'corvaillus-dynamax': { id: 'rafale-g-max', name: 'Rafale G-Max', intent: 'attaque', pokeType: 'vol', damage: 22, meteo: 'turbulence' },
+  'torgamord-dynamax': { id: 'morsure-g-max', name: 'Morsure G-Max', intent: 'attaque', pokeType: 'eau', damage: 20, playerStatus: { status: 'defense', stacks: -2 } },
+  'monthracite-dynamax': { id: 'fournaise-g-max', name: 'Fournaise G-Max', intent: 'attaque', pokeType: 'roche', damage: 16, playerStatus: { status: 'brulure', stacks: 4 } },
+  'fort-ivoire': { id: 'defenses-anciennes', name: 'Défenses Anciennes', intent: 'attaque', pokeType: 'sol', damage: 10, hits: 2, block: 12 },
+  'flotte-meche': { id: 'murmure-spectral', name: 'Murmure Spectral', intent: 'attaque', pokeType: 'spectre', damage: 14, playerStatus: { status: 'peur', stacks: 2 } },
+  'hotte-de-fer': { id: 'livraison-givree', name: 'Livraison Givrée', intent: 'attaque', pokeType: 'glace', damage: 18, meteo: 'neige', playerStatus: { status: 'gel', stacks: 2 } },
+  'tetes-de-fer': { id: 'triple-salve', name: 'Triple Salve', intent: 'attaque', pokeType: 'tenebres', damage: 7, hits: 3 },
+  'rugit-lune': { id: 'lune-rugissante', name: 'Lune Rugissante', intent: 'attaque', pokeType: 'dragon', damage: 24, selfStatus: { status: 'attaque', stacks: 1 } },
+  'garde-de-fer': { id: 'lame-du-futur', name: 'Lame du Futur', intent: 'attaque', pokeType: 'fee', damage: 20, pierce: true },
+  zeroid: { id: 'toxine-parasite', name: 'Toxine Parasite', intent: 'handicap', pokeType: 'poison', playerStatus: { status: 'poison', stacks: 8 }, block: 10 },
+  mouscoto: { id: 'poing-ultra', name: 'Poing Ultra', intent: 'attaque', pokeType: 'combat', damage: 26 },
+  cablifere: { id: 'surtension-ultra', name: 'Surtension Ultra', intent: 'attaque', pokeType: 'electrik', damage: 12, meteo: 'champ-electrifie', playerStatus: { status: 'paralysie', stacks: 2 } },
+  katagami: { id: 'coupe-origami', name: 'Coupe Origami', intent: 'attaque', pokeType: 'acier', damage: 9, hits: 3 },
+  engloutyran: { id: 'festin-infini', name: 'Festin Infini', intent: 'attaque', pokeType: 'tenebres', damage: 18, drain: true, discard: 1 },
 };
 
 for (const [id, s] of Object.entries(ELITE_SIGNATURES)) {
