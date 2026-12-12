@@ -492,7 +492,7 @@ function mysteryIntro(run: Run, title: string, text: string, go: () => void): vo
 
 function fight(run: Run, type: 'combat' | 'elite' | 'boss'): void {
   clear();
-  const labels = { combat: 'Combat', elite: 'Pokémon dominant', boss: 'Gardien' };
+  const labels = { combat: 'Combat', elite: run.zone.eliteLabel ?? 'Pokémon dominant', boss: 'Gardien' };
   const enemies = run.encounter(type);
   if (type === 'boss') playTheme(enemies.some((id) => id.startsWith('dialga')) ? 'dialga' : run.act > LAST_ACT ? 'arceus' : `gardien-${Math.min(3, run.act)}`);
   else {
@@ -524,7 +524,7 @@ function fight(run: Run, type: 'combat' | 'elite' | 'boss'): void {
           // Les deux Rouages résonnent : un escalier de lumière s'ouvre vers la Salle Originelle
           return renderReward(screen, run, {
             money: run.moneyReward('boss', r.shinies), cards: run.cardChoices('boss'), shinyUp: r.shinies > 0, label: labels.boss,
-            title: 'Les Rouages résonnent… un escalier de lumière apparaît !', berry: run.rollBerry(),
+            title: run.relics.includes('chaines-rouges') ? 'Les Chaînes Rouges se tendent… le monde se renverse !' : 'Les Rouages résonnent… un escalier de lumière apparaît !', berry: run.rollBerry(),
           }, () => { run.nextAct(); clear(); renderActIntro(screen, run, () => showMap(run)); });
         }
         const last = false;
@@ -546,7 +546,7 @@ function fight(run: Run, type: 'combat' | 'elite' | 'boss'): void {
         screen, run,
         {
           money: run.moneyReward(type, r.shinies), cards: run.cardChoices(type), shinyUp: r.shinies > 0, label: labels[type],
-          title: type === 'elite' ? 'Pokémon dominant vaincu !' : 'Victoire !',
+          title: type === 'elite' ? (run.zone.eliteLabel ? 'Tanière Dynamax vaincue !' : 'Pokémon dominant vaincu !') : 'Victoire !',
           // Premier Pokémon dominant vaincu : le Rouage de l'Espace (si Dialga a été apaisé avec 3 Pokémon)
           // Rouage de l'Espace : au choix avec un objet au hasard (s'il n'est pas pris, il revient au prochain Pokémon dominant)
           ...(type === 'elite' ? (run.cogsUnlocked && !run.relics.includes('rouage-espace') ? { relicChoices: ['rouage-espace', run.rollRelics(1)[0]] } : { relic: run.rollRelics(1)[0] }) : {}),

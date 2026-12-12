@@ -502,10 +502,10 @@ describe('acte 2', async () => {
   const { ZONES, zonesOfAct } = await import('../src/data/zones');
   const { ENEMY_DEFS } = await import('../src/data/enemies');
 
-  it('6 zones (une par région + les Îles Écume), avec des ennemis qui existent', () => {
+  it('8 zones (une par région + les Îles Écume, la Ville Engloutie et les Terres Sauvages), avec des ennemis qui existent', () => {
     const z2 = zonesOfAct(2);
-    expect(z2).toHaveLength(6);
-    expect(new Set(z2.map((z) => z.region)).size).toBe(5);
+    expect(z2).toHaveLength(8);
+    expect(new Set(z2.map((z) => z.region)).size).toBe(6);
     for (const z of ZONES) {
       for (const id of [...z.encounters.flat(), ...z.elites.flat(), z.boss]) expect(ENEMY_DEFS[id], `${z.id} ${id}`).toBeDefined();
     }
@@ -545,11 +545,11 @@ describe('acte 2', async () => {
 describe('acte 3', async () => {
   const { Run, LAST_ACT } = await import('../src/core/run');
   const { zonesOfAct } = await import('../src/data/zones');
-  it('6 zones (une par région + le Repaire Rocket), et on y arrive après l’acte 2', () => {
+  it('8 zones (une par région + le Repaire Rocket, la Zone Zéro et l’Ultra-Brèche), et on y arrive après l’acte 2', () => {
     expect(LAST_ACT).toBe(4);
     const z3 = zonesOfAct(3);
-    expect(z3).toHaveLength(6);
-    expect(new Set(z3.map((z) => z.region)).size).toBe(6);
+    expect(z3).toHaveLength(8);
+    expect(new Set(z3.map((z) => z.region)).size).toBe(8);
     const run = new Run('ACTE3', 'caninos');
     run.nextAct();
     run.nextAct();

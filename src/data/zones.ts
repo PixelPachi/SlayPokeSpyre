@@ -21,6 +21,12 @@ export interface ZoneDef {
   /** Saison ou ambiance du décor, pour que les zones ne se ressemblent pas. */
   season: string;
   /** Particules animées par-dessus le fond. */
+  /** Règle propre à la zone (météo tirée à chaque combat, règle Ultra…). */
+  rule?: 'meteo-sauvage' | 'ultra';
+  /** Nom des combats de dominants dans cette zone (Tanière Dynamax). */
+  eliteLabel?: string;
+  /** Carte à l'envers (Monde Distorsion) : on part du haut et on descend. */
+  inverted?: boolean;
   weather: 'pollen' | 'petales' | 'feuilles-rouges' | 'feuilles-or' | 'neige'
     | 'cristaux' | 'gouttes' | 'cendres' | 'poussiere' | 'etincelles'
     | 'braises' | 'blizzard' | 'vent' | 'orage' | 'temps' | 'feux-follets';
@@ -123,6 +129,21 @@ export const ZONES: ZoneDef[] = [
     season: 'Grottes gelées battues par la mer', weather: 'neige',
   },
 
+  {
+    id: 'ville-engloutie', name: 'Ville Engloutie', region: 'Hoenn', act: 2,
+    encounters: [['loupio'], ['carvanha', 'carvanha'], ['ecrapince'], ['coquiperl', 'lovdisc'], ['wailmer'], ['obalie', 'obalie'], ['relicanth'], ['loupio', 'carvanha'], ['ecrapince', 'coquiperl'], ['lovdisc', 'lovdisc', 'carvanha'], ['relicanth', 'loupio'], ['wailmer', 'lovdisc']],
+    elites: [['sharpedo'], ['serpang', 'rosabyss']], boss: 'kyogre',
+    background: 'backgrounds/ville-engloutie.jpg', palette: ['#2a6a9a', '#1d4a6a', '#06182a'], mood: 'eau',
+    season: 'Les profondeurs de l’océan', weather: 'gouttes',
+  },
+  {
+    id: 'terres-sauvages', name: 'Terres Sauvages', region: 'Galar', act: 2, rule: 'meteo-sauvage', eliteLabel: 'Tanière Dynamax',
+    encounters: [['moumouton'], ['minisange', 'minisange'], ['voltoutou'], ['rongourmand', 'goupilou'], ['khelocrok'], ['charbi'], ['tournicoton', 'moumouton'], ['goupilou', 'goupilou'], ['voltoutou', 'minisange'], ['charbi', 'khelocrok'], ['rongourmand', 'tournicoton']],
+    elites: [['corvaillus-dynamax'], ['torgamord-dynamax'], ['monthracite-dynamax']], boss: 'zacian', altBosses: ['zamazenta'],
+    background: 'backgrounds/terres-sauvages.jpg', palette: ['#9cc07a', '#5a7a3a', '#1a2a14'], mood: 'normal',
+    season: 'Le temps change à chaque combat', weather: 'vent',
+  },
+
   // ——— Acte 3 : les hauteurs (sommets et lieux légendaires) ———
   {
     id: 'route-victoire', name: 'Route Victoire', region: 'Kanto', act: 3,
@@ -168,6 +189,21 @@ export const ZONES: ZoneDef[] = [
     season: 'Laboratoire secret', weather: 'etincelles',
   },
 
+  {
+    id: 'zone-zero', name: 'Zone Zéro', region: 'Paldea', act: 3,
+    encounters: [['germeclat'], ['brutalibre'], ['lougaroc'], ['flambusard', 'germeclat'], ['altaria', 'farfuret'], ['donphan'], ['carmache', 'tenefix'], ['chevroum'], ['corboss'], ['tenefix', 'germeclat'], ['flambusard'], ['brutalibre', 'farfuret']],
+    elites: [['fort-ivoire'], ['flotte-meche'], ['hotte-de-fer'], ['tetes-de-fer'], ['rugit-lune'], ['garde-de-fer']], boss: 'koraidon', altBosses: ['miraidon'],
+    background: 'backgrounds/zone-zero.jpg', palette: ['#8ad0c8', '#4a6a5a', '#101e22'], mood: 'dragon',
+    season: 'Le fond du cratère, entre passé et futur', weather: 'cristaux',
+  },
+  {
+    id: 'ultra-breche', name: 'Ultra-Brèche', region: 'Alola', act: 3, rule: 'ultra',
+    encounters: [['bombydou'], ['boumata'], ['mimiqui'], ['dodoala'], ['ecaid'], ['rocabot', 'rocabot'], ['bombydou', 'mimiqui'], ['boumata', 'rocabot'], ['ecaid', 'bombydou'], ['dodoala', 'rocabot'], ['mimiqui', 'ecaid']],
+    elites: [['zeroid'], ['mouscoto'], ['cablifere'], ['katagami'], ['engloutyran']], boss: 'necrozma-couchant', altBosses: ['necrozma-aurore'],
+    background: 'backgrounds/ultra-breche.jpg', palette: ['#6a4ab0', '#2a2050', '#08061a'], mood: 'psy',
+    season: 'Une dimension hors du monde', weather: 'etincelles',
+  },
+
   // ——— Sommet : le combat final ———
   {
     id: 'sommet-tour-du-temps', name: 'Sommet de la Tour du Temps', region: 'Tour du Temps', act: 4,
@@ -183,6 +219,14 @@ export const ZONES: ZoneDef[] = [
     elites: [['gallame-mega'], ['gardevoir-mega']], boss: 'arceus',
     background: 'backgrounds/salle-originelle.jpg', palette: ['#c9a85a', '#e8e0c8', '#2a1f3a'], mood: 'normal',
     season: 'L’escalier vers le ciel', weather: 'vent',
+  },
+  // ——— Acte secret bis : le Monde Distorsion (Chaînes Rouges + les deux Rouages) ———
+  {
+    id: 'monde-distorsion', name: 'Monde Distorsion', region: 'L’envers du monde', act: 5, inverted: true,
+    encounters: [['magireve'], ['grodrive'], ['noctunoir'], ['momartik'], ['magireve', 'noctunoir'], ['grodrive', 'momartik']],
+    elites: [['darkrai'], ['cresselia']], boss: 'giratina-originel',
+    background: 'backgrounds/monde-distorsion.jpg', palette: ['#5a4a6a', '#3a3040', '#0a0610'], mood: 'spectre',
+    season: 'La gravité est inversée', weather: 'feux-follets',
   },
 ];
 

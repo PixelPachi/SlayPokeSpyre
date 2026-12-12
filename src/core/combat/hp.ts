@@ -97,7 +97,7 @@ export function applyHpLoss(c: Combat, f: Fighter, who: Who, amount: number): vo
 }
 
 export function healPlayer(c: Combat, n: number): void {
-  const boosted = c.has('grosse-racine') ? Math.floor(n * 1.5) : n;
+  const boosted = (c.has('grosse-racine') ? Math.floor(n * 1.5) : n) * (c.zoneRule === 'lumiere-ultra' ? 2 : 1); // Lumière Ultra
   const heal = Math.min(boosted, c.player.maxHp - c.player.hp);
   if (heal <= 0) return;
   c.player.hp += heal;

@@ -210,4 +210,41 @@ export const ZONE_EVENTS: GameEvent[] = [
       { label: 'Voler le plan du laboratoire', detail: 'Une carte de dominant au hasard', apply: (r) => `Le plan cache une technique secrète : ${giveCard(r, 'elite')} !` },
     ],
   },
+  // ——— Nouvelles zones ———
+  {
+    id: 'zone-perle-engloutie', zone: 'ville-engloutie', title: 'La perle de la Ville Engloutie', image: poke(366),
+    text: 'Entre deux colonnes couvertes de corail, un Coquiperl entrouvre sa coquille : une perle bleue y brille. Autour de lui, des Carvanha tournent en rond, l’œil mauvais.',
+    choices: [
+      { label: 'Tendre la main vers la perle', detail: '−10 PV (les Carvanha mordent), puis un objet tenu', apply: (r) => { hurt(r, 10); return `Les Carvanha te mordent les doigts, mais la perle est à toi : ${giveRelic(r)} !`; } },
+      { label: 'Nager avec le courant', detail: 'Récupère 30 % de tes PV', apply: (r) => `Le courant tiède t’emporte doucement entre les ruines. +${r.heal(pct(r, 0.3))} PV.` },
+      { label: 'Provoquer un Sharpedo', detail: 'Duel : carte rare, ₽ et objet tenu', apply: () => ({ fight: 'sharpedo', text: 'Un Sharpedo surgit des ruines, mâchoires grandes ouvertes !', power: 1.1, relic: true }) },
+    ],
+  },
+  {
+    id: 'zone-taniere-sauvages', zone: 'terres-sauvages', title: 'La tanière qui rougeoie', image: poke(831),
+    text: 'Une colonne de lumière rouge jaillit d’une tanière au milieu des Terres Sauvages. Un Moumouton tremble devant l’entrée : quelque chose de gigantesque respire à l’intérieur.',
+    choices: [
+      { label: 'Ramasser les Particules Dynamax', detail: '+8 PV max', apply: (r) => { gainMax(r, 8); return 'L’énergie rouge te traverse : tu te sens plus grand. +8 PV max.'; } },
+      { label: 'Rassurer le Moumouton', detail: 'Gagne 2 baies', apply: (r) => `Moumouton te suit jusqu’à son pré et partage ses trouvailles : ${giveBerry(r)} et ${giveBerry(r)}.` },
+      { label: 'Fouiller la tanière', detail: '−12 PV, puis une carte de dominant améliorée', apply: (r) => { hurt(r, 12); return `Une patte géante te repousse… mais tu ressors avec ${giveCard(r, 'elite', true)} !`; } },
+    ],
+  },
+  {
+    id: 'zone-journal-zero', zone: 'zone-zero', title: 'Le journal de l’expédition', image: poke(969),
+    text: 'Au pied d’un cristal téracristal géant, un vieux carnet d’expédition dépasse de la mousse. Ses pages parlent d’un trésor, de Pokémon venus du passé… et d’autres venus du futur.',
+    choices: [
+      { label: 'Lire les notes sur le passé', detail: 'Améliore 2 cartes au hasard', apply: (r) => `Les croquis de Pokémon anciens t’inspirent : ${upgradeRandom(r, 2)}.` },
+      { label: 'Lire les notes sur le futur', detail: 'Enchante une carte de ton deck', apply: () => ({ pick: 'enchanter', text: 'Les schémas futuristes te donnent une idée. Quelle carte améliorer ?' }) },
+      { label: 'Briser un éclat de cristal', detail: 'Gagne 150 ₽, mais −8 PV', apply: (r) => { hurt(r, 8); r.money += 150; return 'L’éclat se détache en te coupant la main. Il vaut une fortune : +150 ₽.'; } },
+    ],
+  },
+  {
+    id: 'zone-faille-ultra', zone: 'ultra-breche', title: 'La faille qui murmure', image: poke(803),
+    text: 'Une petite fissure lumineuse s’ouvre dans le vide. Un Vémini y passe la tête, curieux, avant de disparaître. De l’autre côté, tu devines un monde inconnu.',
+    choices: [
+      { label: 'Passer la main dans la faille', detail: 'Une carte de gardien au hasard, mais −10 PV max', apply: (r) => { loseMax(r, 10); return `Une énergie étrange s’accroche à toi : ${giveCard(r, 'boss')}. −10 PV max.`; } },
+      { label: 'Suivre Vémini', detail: 'Un objet tenu au hasard', apply: (r) => `Vémini t’emmène vers une cachette pleine de trésors venus d’ailleurs : ${giveRelic(r)} !` },
+      { label: 'Refermer la faille', detail: 'Récupère 25 % de tes PV', apply: (r) => `La lumière s’éteint, et le silence revient. +${r.heal(pct(r, 0.25))} PV.` },
+    ],
+  },
 ];

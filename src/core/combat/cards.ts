@@ -1,4 +1,5 @@
 // Cartes : coût, jouabilité, jouer une carte, pioche, choix, baies, PA.
+import { zoneGuard } from './damage';
 import type { Combat } from './engine';
 import type { CardDef, Card, DuoSide, Effect, StatusId } from '../model';
 import { cardDef, scaleX, CARD_DEFS, CURSES, enchantId } from '../../data/cards';
@@ -438,6 +439,7 @@ export function strike(c: Combat, t: EnemyState, base: number, d: CardDef): numb
   if (g === 'reine' && c.aliveEnemies().some((x) => x !== t)) amount = Math.floor(amount / 2);
   if (g === 'multiecaille' && t.hp >= t.maxHp) amount = Math.floor(amount / 2);
   if (g === 'torche' && d.pokeType === 'feu') { amount = Math.floor(amount / 2); c.addStatus(t, t.uid, 'attaque', 1); }
+  amount = zoneGuard(c, t, amount, true);
   c.dealDamage(t, t.uid, amount, effectiveness);
   return before - t.hp;
 }

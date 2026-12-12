@@ -62,6 +62,8 @@ export interface EnemyState extends Fighter {
   flags: Record<string, number>;
   /** Forme affichée (Arceus : la plaque du type de sa dernière carte copiée). */
   form?: string;
+  /** Sprite après transformation (Necrozma Crinière du Couchant / Ailes de l'Aurore). */
+  altSprite?: string;
 }
 
 /** Cible d'un événement : le joueur, ou l'uid d'un ennemi. */
@@ -153,4 +155,6 @@ export interface CombatOptions {
   /** Duo fusionné en Multipi (Pointeau ADN). */
   duoFused?: boolean;
   relicOwner?: Record<string, DuoSide>;
+  /** Règle de zone : météo des Terres Sauvages, règle de l'Ultra-Brèche. */
+  zoneRule?: 'meteo-sauvage' | import('../../data/zone-rules').UltraRuleId;
 }

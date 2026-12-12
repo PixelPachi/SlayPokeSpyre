@@ -4,6 +4,7 @@ import { BOSS_ROW, MAP_COLS, MAP_ROWS, type MapNode, type NodeType, type Run } f
 import { ENEMY_DEFS } from '../data/enemies';
 import { openDeckOverlay, topbar } from './run-ui';
 import { asset } from './util';
+import { ULTRA_RULES } from '../data/zone-rules';
 
 const ROW_H = 92;
 const COL_W = 104;
@@ -29,9 +30,12 @@ export const NODE_INFO: Record<NodeType, { label: string; text: string }> = {
   boss: { label: 'Gardien', text: 'Le boss de la zone.' },
 };
 
+// Monde Distorsion : la carte est à l'envers, on part du haut et on descend vers le gardien
+let INV = false;
+const flipY = (y: number) => (INV ? HEIGHT - y : y);
 const pos = (n: { row: number; col: number; dx?: number; dy?: number }) => ({
   x: LEFT + n.col * COL_W + (n.dx ?? 0),
-  y: HEIGHT - BOTTOM - START - n.row * ROW_H + (n.dy ?? 0),
+  y: flipY(HEIGHT - BOTTOM - START - n.row * ROW_H + (n.dy ?? 0)),
 });
 let BOSS_POS = { x: LEFT + ((MAP_COLS - 1) / 2) * COL_W, y: HEIGHT - BOTTOM - (ROWS - 1) * ROW_H - BOSS_GAP };
 
@@ -45,7 +49,8 @@ export function renderMap(root: HTMLElement, run: Run, onPick: (row: number, col
   ROWS = run.map.length || MAP_ROWS;
   START = run.act <= 3 ? ROW_H + 20 : 0; // Guilde (acte 1), Célébi (acte 2)
   HEIGHT = BOTTOM + START + (ROWS - 1) * ROW_H + BOSS_GAP + 150;
-  BOSS_POS = { x: LEFT + ((MAP_COLS - 1) / 2) * COL_W, y: HEIGHT - BOTTOM - START - (ROWS - 1) * ROW_H - BOSS_GAP };
+  INV = !!run.zone.inverted;
+  BOSS_POS = { x: LEFT + ((MAP_COLS - 1) / 2) * COL_W, y: flipY(HEIGHT - BOTTOM - START - (ROWS - 1) * ROW_H - BOSS_GAP) };
   const zone = run.zone;
   const bossIds = run.bossId.split('+');
   const boss = ENEMY_DEFS[bossIds[0]];
@@ -85,27 +90,29 @@ export function renderMap(root: HTMLElement, run: Run, onPick: (row: number, col
       current && current.row === n.row && current.col === n.col ? 'current' : '',
     ].join(' ');
     return `<button class="${cls}" style="left:${p.x}px;top:${p.y}px" data-row="${n.row}" data-col="${n.col}"
-              data-tip="<b>${NODE_INFO[n.type].label}</b><br>${NODE_INFO[n.type].text}">${nodeIcon(n.type)}</button>`;
+              data-tip="<b>${n.type === 'elite' && zone.eliteLabel ? zone.eliteLabel : NODE_INFO[n.type].label}</b><br>${n.type === 'elite' && zone.eliteLabel ? 'Un Pokémon Dynamax géant garde sa tanière.' : NODE_INFO[n.type].text}">${nodeIcon(n.type)}</button>`;
   });
   if (START) nodes.unshift(`<button class="map-node node-start ${run.act === 2 ? 'celebi-start' : run.act === 3 ? 'celebi-start lacs-start' : ''} ${run.needsWelcome ? 'available' : 'visited'}" style="left:${startPos.x}px;top:${startPos.y}px" data-start="1"
       data-tip="${run.act === 3 ? "<b>Les gardiens des lacs</b><br>Créhelf, Créfollet et Créfadet t'attendent au bord d'un lac." : run.act === 2 ? "<b>Célébi</b><br>Célébi traverse le temps pour t'aider à calmer Dialga." : "<b>La Guilde de Grodoudou</b><br>Grodoudou et Pijako t'accueillent et te proposent leur aide avant l'ascension."}"><img src="${asset(`sprites/pokemon/${run.act === 3 ? `front/${LAC_GUIDES[(run.lacGuide ?? 'crefollet') as LacGuide].dex}` : run.act === 2 ? "shiny/251" : "front/40"}.png`)}" alt=""></button>`);
   const bossAvail = avail === 'boss';
   nodes.push(`<button class="map-node node-boss ${bossAvail ? 'available' : ''}" style="left:${BOSS_POS.x}px;top:${BOSS_POS.y}px"
-      data-row="${BOSS_ROW}" data-col="0" data-tip="<b>Gardien${bossIds.length > 1 ? "s" : ""} : ${bossName}</b><br>Le boss de la zone ${zone.name}.">${boss.look === 'primal' ? `<img src="${asset('sprites/pokemon/dialga-primal.png')}" alt="">` : bossIds.length > 1 ? `<span class="duo-boss">${bossIds.map((id) => `<img src="${asset(`sprites/pokemon/front/${ENEMY_DEFS[id].dex}.png`)}" alt="">`).join('')}</span>` : nodeIcon('boss', boss.dex)}</button>`);
+      data-row="${BOSS_ROW}" data-col="0" data-tip="<b>Gardien${bossIds.length > 1 ? "s" : ""} : ${bossName}</b><br>Le boss de la zone ${zone.name}.">${boss.look === 'primal' ? `<img src="${asset('sprites/pokemon/dialga-primal.png')}" alt="">` : bossIds.length > 1 ? `<span class="duo-boss">${bossIds.map((id) => `<img src="${asset(`sprites/pokemon/front/${ENEMY_DEFS[id].dex}.png`)}" alt="">`).join('')}</span>` : boss.sprite ? `<img src="${asset(`sprites/pokemon/front/${boss.sprite}.png`)}" alt="">` : nodeIcon('boss', boss.dex)}</button>`);
 
   root.innerHTML = `
     <div class="map-screen">
       ${topbar(run, `${zone.name} · ${run.act > 4 ? "acte secret" : `acte ${run.act}`}`)}
       <div class="map-scroll">
-        <div class="map-canvas" style="height:${HEIGHT}px;background-image:linear-gradient(#0a0e1899, #0a0e18b3), url('${asset(`illustrations/cartes/${zone.id}.webp`)}')">
-          <div class="map-title" style="top:${BOSS_POS.y - 130}px">Gardien${bossIds.length > 1 ? "s" : ""} : ${bossName}</div>
+        <div class="map-canvas ${INV ? 'inverted' : ''}" style="height:${HEIGHT}px;background-image:linear-gradient(#0a0e1899, #0a0e18b3), url('${asset(`illustrations/cartes/${zone.id}.webp`)}')">
+          <div class="map-title" style="top:${INV ? BOSS_POS.y + 70 : BOSS_POS.y - 130}px">Gardien${bossIds.length > 1 ? "s" : ""} : ${bossName}</div>
           <svg class="map-lines" width="1280" height="${HEIGHT}">${lines.join('')}</svg>
           ${nodes.join('')}
         </div>
       </div>
       <div class="map-legend">
         <h3>${run.act > 4 ? 'Au-delà du temps' : 'Tour du Temps'}</h3>
-        <p>${run.act > 4 ? 'Acte secret' : `Acte ${run.act}`} · ${zone.name}<br><small>${run.act > 4 ? 'L’escalier qui monte vers Arceus' : `Une faille venue de ${zone.region}`}</small></p>
+        <p>${run.act > 4 ? 'Acte secret' : `Acte ${run.act}`} · ${zone.name}<br><small>${zone.inverted ? 'La gravité est inversée : on descend vers Giratina' : run.act > 4 ? 'L’escalier qui monte vers Arceus' : `Une faille venue de ${zone.region}`}</small></p>
+        ${zone.rule === 'ultra' ? `<p class="zone-rule" data-tip="${ULTRA_RULES[run.ultraRule].text}"><b>⚠ ${ULTRA_RULES[run.ultraRule].name}</b><br><small>${ULTRA_RULES[run.ultraRule].text}</small></p>` : ''}
+        ${zone.rule === 'meteo-sauvage' ? '<p class="zone-rule"><b>🌦 Météo sauvage</b><br><small>Pluie, tempête de sable ou neige : la météo change à chaque combat.</small></p>' : ''}
         ${(['combat', 'evenement', 'centre', 'boutique', 'elite', 'tresor', 'coffre', 'pension', 'ct'] as NodeType[])
           .map((t) => `<div class="legend-row"><span class="legend-icon node-${t}">${nodeIcon(t)}</span>${NODE_INFO[t].label}</div>`).join('')}
         <p class="legend-hint">Clique sur un nœud qui brille pour avancer.</p>
@@ -115,7 +122,7 @@ export function renderMap(root: HTMLElement, run: Run, onPick: (row: number, col
   // Défilement : montrer l'étage actuel
   const scroll = root.querySelector<HTMLElement>('.map-scroll')!;
   const focusY = current ? pos({ row: Math.min(current.row, ROWS - 1), col: 0 }).y : HEIGHT + 60;
-  scroll.scrollTop = Math.max(0, focusY - scroll.clientHeight + 160);
+  scroll.scrollTop = INV ? (current ? Math.max(0, focusY - 160) : 0) : Math.max(0, focusY - scroll.clientHeight + 160);
 
   root.onclick = (ev) => {
     const t = ev.target as HTMLElement;

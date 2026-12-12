@@ -2143,3 +2143,17 @@ html.mobile, html.mobile body { overscroll-behavior: none; -webkit-touch-callout
 .vfx-pt i img { width: 100%; height: 100%; object-fit: contain; display: block; }
 .vfx-pt.m-rise i.painted { animation-name: pt-rise-flicker; }
 @keyframes pt-rise-flicker { 0% { transform: translate(calc(-50% + var(--dx) * .4), calc(-50% + var(--dy) + 20px)) scale(.4); opacity: 0; } 20% { opacity: 1; } 45% { transform: translate(calc(-50% + var(--dx) * .7), calc(-50% + var(--dy) - 20px)) scale(1.05, .92); } 70% { transform: translate(calc(-50% + var(--dx) * .85), calc(-50% + var(--dy) - 40px)) scale(.92, 1.08); opacity: .9; } 100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy) - 64px)) scale(.7); opacity: 0; } }
+
+/* ——— Nouvelles zones ——— */
+/* Tanières Dynamax : Pokémon géant, aura rouge et rose */
+.enemy:has(.sprite.dynamax) > .intent, .enemy:has(.sprite.dynamax) .nameplate { position: relative; z-index: 3; }
+.enemy .sprite.front.dynamax { position: relative; z-index: 1; width: 360px; height: 360px; margin: -130px 0 -40px; transition: width .6s, height .6s, margin .6s;
+  filter: drop-shadow(0 0 10px #ff2d6f) drop-shadow(0 0 26px #c2185b); animation: dyna-pulse 2.4s ease-in-out infinite; }
+@keyframes dyna-pulse { 50% { filter: drop-shadow(0 0 16px #ff5c8a) drop-shadow(0 0 38px #e91e63); } }
+/* Disparition (Giratina) : il s'enfonce dans le Monde Distorsion */
+.enemy .sprite.vanished { opacity: .12; filter: blur(3px) drop-shadow(0 0 18px #6a1b9a); transition: opacity .5s, filter .5s; }
+/* Monde Distorsion : la gravité est inversée */
+.scene.inverted { transform: scaleY(-1); }
+.combat.inverted .fighter .sprite { animation: anti-gravite 3.2s ease-in-out infinite; }
+@keyframes anti-gravite { 50% { translate: 0 -14px; } }
+.map-legend .zone-rule { margin: 10px 0; padding: 8px 10px; border-radius: 10px; background: #2a1f4a99; border: 1px solid #9a7aff66; font-size: 13px; line-height: 1.35; }

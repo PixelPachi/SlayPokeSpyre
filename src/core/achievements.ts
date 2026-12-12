@@ -57,6 +57,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   { id: 'gardien', name: 'Gardien vaincu', icon: '🛡️', text: 'Vaincre le gardien d’une zone.', check: (c) => !!c.fight?.won && !!c.fight.boss },
   { id: 'maitre-du-temps', name: 'Maître du Temps', icon: '⏳', text: 'Apaiser Dialga Primal au sommet de la Tour du Temps.', check: (c) => won(c) },
   { id: 'legende-originelle', name: 'Légende originelle', icon: '🌌', hard: true, text: 'Vaincre Arceus dans la Salle Originelle.', check: (c) => won(c) && c.run!.bossIds.includes('arceus') },
+  { id: 'envers-du-monde', name: 'L’envers du monde', icon: '🌀', hard: true, text: 'Vaincre Giratina Originel dans le Monde Distorsion.', check: (c) => won(c) && c.run!.bossIds.includes('giratina-originel') },
   { id: 'aurafarmer', name: 'Aurafarmer', icon: '🔷', hard: true, text: 'Avoir 999 Aura en même temps.', check: (c) => (c.fight?.peakAura ?? 0) >= 999 },
   { id: 'one-punch', name: 'One Punch', icon: '👊', hard: true, text: 'Infliger 200 dégâts en un seul coup.', check: (c) => (c.fight?.maxHit ?? 0) >= 200 },
   { id: 'gros-coup', name: 'Coup critique', icon: '💥', text: 'Infliger 50 dégâts en un seul coup.', check: (c) => (c.fight?.maxHit ?? 0) >= 50 },

@@ -43,6 +43,12 @@ export function tickField(c: Combat): void {
     c.events.push({ type: 'hp-loss', target: who, amount: n, source: 'carte' });
     c.applyHpLoss(f, who, chip.dmg);
   }
+  // Nuit Aurorale (Ultra-Brèche) : tout le monde perd 3 PV à la fin du tour
+  if (c.zoneRule === 'nuit-aurorale') for (const [f, who] of fighters) {
+    if (f.hp <= 0) continue;
+    c.events.push({ type: 'hp-loss', target: who, amount: Math.min(3, f.hp), source: 'carte' });
+    c.applyHpLoss(f, who, 3);
+  }
   c.checkEnd();
   if (c.phase === 'victoire' || c.phase === 'defaite') return;
   const guard = w ? WEATHER[w].guard : undefined;
@@ -59,8 +65,21 @@ export function tickField(c: Combat): void {
   }
   // Glaciation (Artikodin) : la Grêle revient tant qu'il est en vie
   if (!c.weather && c.bossAlive('glaciation')) c.setField('grele');
+  // Mer Primaire (Kyogre), Pulsation Orichalque (Koraidon) : la météo revient tant qu'ils sont en vie
+  if (!c.weather && c.bossAlive('mer-primaire')) c.setField('deluge');
+  if (!c.weather && c.bossAlive('orichalque')) {
+    c.setField('zenith');
+    for (const e of c.aliveEnemies()) if (c.gimmickOf(e) === 'orichalque') c.addStatus(e, e.uid, 'attaque', 1);
+  }
+  // Terres Sauvages : la météo du combat revient quand une autre se dissipe
+  if (!c.weather && c.zoneWeather) { c.setField(c.zoneWeather); c.weather!.turns = 99; }
   if (c.terrain && --c.terrain.turns <= 0) {
     c.events.push({ type: 'meteo', id: c.terrain.id, name: `${TERRAINS[c.terrain.id].name} disparaît.`, ended: true });
     c.terrain = null;
+  }
+  // Moteur à Hadrons (Miraidon) : le Champ Électrifié revient tant qu'il est en vie
+  if (!c.terrain && c.bossAlive('moteur-hadron')) {
+    c.setField('champ-electrifie');
+    for (const e of c.aliveEnemies()) if (c.gimmickOf(e) === 'moteur-hadron') c.addStatus(e, e.uid, 'attaque', 1);
   }
 }

@@ -434,7 +434,9 @@ export interface EnemyMove {
 
 export type GimmickId =
   | 'venin-tenace' | 'cuirasse' | 'ailes' | 'reine' | 'boule-de-neige' | 'clair-de-lune' | 'regard-royal' | 'sol-brulant'
-  | 'mur-roc' | 'decharge' | 'multiecaille' | 'tempete-sable' | 'air-lock' | 'torche' | 'teravolt' | 'turbobrasier' | 'distorsion' | 'fantome-inconnu' | 'miroir-originel' | 'pression' | 'double-tete' | 'glaciation';
+  | 'mur-roc' | 'decharge' | 'multiecaille' | 'tempete-sable' | 'air-lock' | 'torche' | 'teravolt' | 'turbobrasier' | 'distorsion' | 'fantome-inconnu' | 'miroir-originel' | 'pression' | 'double-tete' | 'glaciation'
+  | 'mer-primaire' | 'dynamax' | 'lame-indomptable' | 'bouclier-tenace' | 'orichalque' | 'moteur-hadron' | 'deguisement'
+  | 'prisme-armure' | 'criniere-couchant' | 'ailes-aurore' | 'revenant';
 
 export interface EnemyDef {
   id: string;
@@ -446,7 +448,9 @@ export interface EnemyDef {
   /** Ordre fixe des actions (ids de moves), répété en boucle : remplace le tirage au hasard. */
   pattern?: string[];
   /** Seconde phase quand les PV passent sous une fraction des PV max. */
-  phase2?: { below: number; name: string; pattern: string[]; selfStatus?: { status: StatusId; stacks: number }; block?: number };
+  phase2?: { below: number; name: string; pattern: string[]; selfStatus?: { status: StatusId; stacks: number }; block?: number;
+    /** Transformation (Necrozma) : nouveau nom, sprite, types et talent. */
+    transform?: { name: string; sprite: string; types: PokeType[]; gimmick: { id: GimmickId; name: string; text: string } } };
   /** Classe CSS du sprite (ex. « primal » pour Dialga Primal). */
   look?: string;
   /** Fichier de sprite différent du n° du Pokédex (formes de Zarbi : « 201-b »). */

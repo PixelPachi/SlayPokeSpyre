@@ -13,6 +13,7 @@ import { isCopy } from '../data/copies';
 import { allCards, cardDef, chromaId, ENCHANTS, enchantId, neutralPool, rewardPool, rollEnchant } from '../data/cards';
 import { CHARACTERS } from '../data/characters';
 import { type ZoneDef, ZONES, zonesOfAct } from '../data/zones';
+import { ULTRA_RULES, ultraRuleOf, type UltraRuleId } from '../data/zone-rules';
 import { allRelics, type RelicRarity } from '../data/relics';
 
 export type NodeType = 'combat' | 'evenement' | 'centre' | 'boutique' | 'elite' | 'tresor' | 'coffre' | 'pension' | 'ct' | 'boss';
@@ -214,6 +215,8 @@ export class Run {
   /** Gardien de la zone pour cette run : le gardien habituel ou un autre possible (Reshiram à la Tour Dragospire…). */
   get bossId(): string {
     const z = this.zone;
+    if (z.rule === 'ultra') return ULTRA_RULES[this.ultraRule].boss; // Necrozma prend la forme liée à la règle
+
     const all = [z.boss, ...(z.altBosses ?? [])];
     if (all.length === 1) return z.boss;
     let h = 0;
@@ -296,6 +299,8 @@ export class Run {
   /** Combats restants avec l'Encens Zen (ennemis à 1 PV). */
   zenFights = 0;
   /** Vrai si le joueur possède les deux Rouages (l'acte secret s'ouvre après Dialga). */
+  /** Ultra-Brèche : règle bizarre de la run (elle décide de la forme de Necrozma). */
+  get ultraRule(): UltraRuleId { return ultraRuleOf(this.seed); }
   get hasCogs(): boolean { return this.relics.includes('rouage-temps') && this.relics.includes('rouage-espace'); }
 
   /** Ajoute une baie si un emplacement est libre ; renvoie false sinon. */
@@ -356,7 +361,9 @@ export class Run {
     if (this.character === 'evoli' && this.act === 2 && !this.eeveeEvo && !this.eeveeStayed) this.eeveeChoicePending = true;
     const evo = this.evolutions.find((e) => e.act === this.act);
     if (evo) this.maxHp += evo.hp;
-    this.zone = this.rng.pick(zonesOfAct(this.act));
+    // Acte secret : le Monde Distorsion remplace la Salle Originelle si on porte les Chaînes Rouges
+    const pool = this.act > LAST_ACT ? zonesOfAct(this.act).filter((z) => (z.id === 'monde-distorsion') === this.relics.includes('chaines-rouges')) : zonesOfAct(this.act);
+    this.zone = this.rng.pick(pool.length ? pool : zonesOfAct(this.act));
     // Acte secret (Salle Originelle) : une carte plus courte
     this.map = generateMap(this.rng, this.act > LAST_ACT ? SECRET_ROWS : MAP_ROWS);
     this.pos = null;

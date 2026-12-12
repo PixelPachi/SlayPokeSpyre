@@ -11,6 +11,12 @@ const FILE_TRACKS: Record<string, string> = {
   'salle-originelle': 'music/salle-originelle.mp3', // One Last Time : acte secret
   arceus: 'music/arceus.mp3', // combat contre Arceus
   'tour-lavanville': 'music/tour-lavanville.mp3', // Lavender Town
+  // Nouvelles zones : en attendant leur propre musique, une piste proche de leur ambiance
+  'ville-engloutie': 'music/iles-ecume.mp3',
+  'terres-sauvages': 'music/foret-de-vestigion.mp3',
+  'zone-zero': 'music/pilier-celeste.mp3',
+  'ultra-breche': 'music/salle-originelle.mp3',
+  'monde-distorsion': 'music/tour-lavanville.mp3',
   'puits-ramoloss': 'music/puits-ramoloss.mp3', // Slowpoke Well
   'bois-aux-chenes': 'music/bois-aux-chenes.mp3', // Ilex Forest
   'bois-clematis': 'music/bois-clematis.mp3', // Bois Clémenti (Hoenn)

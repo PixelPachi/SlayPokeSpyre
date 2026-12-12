@@ -14,6 +14,7 @@ import '../../data/weather-moves';
 import '../../data/elite-signatures';
 import { type TerrainId, type WeatherId } from '../weather';
 import { type BerryFx } from '../../data/berries';
+import { ULTRA_RULES, WILD_WEATHERS } from '../../data/zone-rules';
 import type { CombatEvent, CombatOptions, EnemyState, FightStats, Fighter, LogMark, Phase, PlayerState, Who } from './types';
 import { BASE_ENERGY, MAX_HAND } from './constants';
 import {
@@ -306,6 +307,24 @@ export class Combat {
     });
 
     for (const e of this.enemies) if (this.gimmickOf(e) === 'mur-roc') this.gainBlock(e, e.uid, 12);
+    // Règles de zone et talents des gardiens des nouvelles zones
+    this.zoneRule = opts.zoneRule;
+    if (opts.zoneRule === 'meteo-sauvage') {
+      this.zoneWeather = new Rng(`${opts.seed}:meteo-sauvage`).pick(WILD_WEATHERS);
+      this.setField(this.zoneWeather);
+      this.weather!.turns = 99; // dure tout le combat
+    }
+    if (opts.zoneRule === 'gravite-ultra') for (const e of this.enemies) this.addStatus(e, e.uid, 'attaque', 2);
+    if (opts.zoneRule === 'lumiere-ultra') for (const e of this.enemies) this.gainBlock(e, e.uid, 12);
+    if (opts.zoneRule && opts.zoneRule !== 'meteo-sauvage') this.events.push({ type: 'player-move', name: `Règle de l'Ultra-Brèche : ${ULTRA_RULES[opts.zoneRule].name}` });
+    for (const e of this.enemies) {
+      const g = this.gimmickOf(e);
+      if (g === 'lame-indomptable') this.addStatus(e, e.uid, 'attaque', 3);
+      if (g === 'bouclier-tenace') { this.gainBlock(e, e.uid, 20); this.addStatus(e, e.uid, 'defense', 2); }
+    }
+    if (this.enemies.some((e) => this.gimmickOf(e) === 'mer-primaire')) this.setField('deluge');
+    if (this.enemies.some((e) => this.gimmickOf(e) === 'orichalque')) this.setField('zenith');
+    if (this.enemies.some((e) => this.gimmickOf(e) === 'moteur-hadron')) this.setField('champ-electrifie');
     if (this.enemies.some((e) => this.gimmickOf(e) === 'tempete-sable')) this.setField('tempete-sable');
     if (this.enemies.some((e) => this.gimmickOf(e) === 'glaciation')) this.setField('grele');
     for (const e of this.enemies) this.rollIntent(e);
@@ -334,6 +353,9 @@ export class Combat {
 
   /** Combo Griffe : exemplaires de cette carte dans tout le deck (main, pioche, défausse, épuisées). @internal */
   playingCard: Card | null = null;
+  /** Règle de zone (Terres Sauvages, Ultra-Brèche) et météo de fond des Terres Sauvages. */
+  zoneRule?: CombatOptions['zoneRule'];
+  zoneWeather?: WeatherId;
   /** @internal */ pileAtk = false;
   /** @internal */ fusedSeq: string[] = [];
   /** @internal */ pileDef = false;

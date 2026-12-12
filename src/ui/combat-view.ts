@@ -82,6 +82,7 @@ export class CombatView {
       character: run.character, deck: run.deck, enemies: opts.enemies, seed: opts.seed,
       hp: run.hp, maxHp: run.maxHp, relics: run.relics,
       form: run.form, disguise: run.disguise?.enemyId, disguiseCards: run.disguise?.cards, capsule: run.capsule, act: run.act, money: run.money, familiarBonus: (run.act - 1) * 3, dragonEgg: run.dragonEgg, eeveeEvo: run.eeveeEvo, eeveeTalent: run.eeveeTalent, eeveeStayed: run.eeveeStayed, enemyPower: opts.enemyPower, boss: opts.boss, elite: opts.elite, skin: run.skin, oneHp: opts.oneHp,
+      zoneRule: run.zone.rule === 'meteo-sauvage' ? 'meteo-sauvage' : run.zone.rule === 'ultra' ? run.ultraRule : undefined,
     });
     // Test : ?meteo=neige,champ-herbu installe une météo / un champ dès le début
     for (const id of (new URLSearchParams(location.search).get('meteo') ?? '').split(',').filter(Boolean)) this.combat.setField(id as never);
@@ -93,13 +94,13 @@ export class CombatView {
     const z = run.zone;
     root.style.setProperty('--ground', z.palette[1]);
     root.innerHTML = `
-      <div class="scene ${z.act === 2 ? 'cave' : z.act >= 3 ? 'peaks' : ''} ${BG_LOADED.get(z.background) ? 'has-bg' : ''}"
+      <div class="scene ${z.inverted ? 'inverted' : ''} ${z.act === 2 ? 'cave' : z.act >= 3 ? 'peaks' : ''} ${BG_LOADED.get(z.background) ? 'has-bg' : ''}"
            style="--sky:${z.palette[0]};--ground:${z.palette[1]};--shade:${z.palette[2]};--bg:url('${new URL(asset(z.background), location.href).href}');${ZONE_BG[z.id] ? `--bgsize:${ZONE_BG[z.id][0]}px auto;--bgpos:center ${ZONE_BG[z.id][1]}px` : ''}">
         <div class="trees"></div>
         <div class="weather weather-${z.weather}">${weatherParticles(z.weather)}</div>
         ${z.weather === 'orage' ? '<div class="lightning"></div>' : ''}
       </div>
-      <div class="combat"></div><div class="fx-layer"></div>`;
+      <div class="combat ${z.inverted ? 'inverted' : ''}"></div><div class="fx-layer"></div>`;
     this.el = root.querySelector('.combat')!;
     this.fx = root.querySelector('.fx-layer')!;
     this.bind();
@@ -409,15 +410,17 @@ export class CombatView {
 
   private enemyHtml(e: EnemyState, targeting: boolean): string {
     if (e.hp <= 0) return `<div class="fighter enemy dead" data-who="${e.uid}"></div>`;
-    const alt = ENEMY_DEFS[e.defId].sprite; // formes de Zarbi
+    const d0 = ENEMY_DEFS[e.defId];
+    const gm = e.phase === 2 && d0.phase2?.transform ? d0.phase2.transform.gimmick : d0.gimmick;
+    const alt = e.altSprite ?? ENEMY_DEFS[e.defId].sprite; // formes de Zarbi, Necrozma transformé
     const sprite = ENEMY_DEFS[e.defId].look === 'primal' ? 'sprites/pokemon/dialga-primal.png' : alt ? `sprites/pokemon/${e.shiny ? 'shiny' : 'front'}/${alt}.png` : e.form ? `sprites/pokemon/${e.shiny ? 'shiny' : 'front'}/arceus/${e.form}.png` : e.shiny ? `sprites/pokemon/shiny/${e.dex}.png` : `sprites/pokemon/front/${e.dex}.png`;
     return `
       <div class="fighter enemy ${e.block > 0 ? 'has-block' : ''} ${(e.statuses.sommeil ?? 0) > 0 ? 'asleep' : ''} ${targeting ? 'targetable' : ''} ${this.hoverEnemy === e.uid && targeting ? 'hovered' : ''}" data-who="${e.uid}">
         ${this.intentHtml(e)}
         ${this.statusRow(e, false)}
-        ${ENEMY_DEFS[e.defId].gimmick ? `<div class="gimmick" data-tip="<b>${esc(ENEMY_DEFS[e.defId].gimmick!.name)}</b><br>${esc(ENEMY_DEFS[e.defId].gimmick!.text)}">★ ${esc(ENEMY_DEFS[e.defId].gimmick!.name)}</div>` : ''}
+        ${gm ? `<div class="gimmick" data-tip="<b>${esc(gm.name)}</b><br>${esc(gm.text)}">★ ${esc(gm.name)}</div>` : ''}
         <div class="platform"></div>
-        <img class="sprite front ${ENEMY_DEFS[e.defId].look ?? ''}" src="${asset(sprite)}" alt="${esc(e.name)}">
+        <img class="sprite front ${ENEMY_DEFS[e.defId].look === 'dynamax' && e.flags.dynaDone ? '' : ENEMY_DEFS[e.defId].look ?? ''} ${e.flags.vanished ? 'vanished' : ''}" src="${asset(sprite)}" alt="${esc(e.name)}">
         ${e.shiny ? '<span class="shiny-star" data-tip="Chromatique ! Rapportera le double de Pokédollars.">★</span>' : ''}
         ${this.hpBar(e)}
       </div>`;

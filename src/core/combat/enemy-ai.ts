@@ -18,6 +18,8 @@ export function enemyAct(c: Combat, uid: number): void {
   c.tickDots(e, uid);
   if (e.hp <= 0) return c.checkEnd();
   if (c.gimmickOf(e) === 'clair-de-lune' && e.hp < e.maxHp) c.healEnemy(e, 4);
+  if (c.gimmickOf(e) === 'ailes-aurore' && e.hp < e.maxHp) c.healEnemy(e, 8); // Ailes de l'Aurore
+  if (e.flags.vanished) { e.flags.vanished = 0; c.events.push({ type: 'enemy-move', uid, name: `${e.name} ressurgit du Monde Distorsion !` }); }
 
   // Gel : à 3, l'ennemi passe son tour (un gardien inflige seulement la moitié de ses dégâts)
   const frozen = thawEnemy(c, e, uid);
@@ -27,6 +29,16 @@ export function enemyAct(c: Combat, uid: number): void {
     c.runMove(e, uid, e.intent, frozen);
     // Miroir Originel : Arceus joue aussi une deuxième de tes cartes
     for (const x of e.extraIntents ?? []) if (c.phase === 'ennemi' && e.hp > 0) c.runMove(e, uid, x, frozen);
+  }
+  // Disparition (Giratina) : il reste intouchable jusqu'à son prochain tour
+  if (e.intent.id === 'disparition' && c.gimmickOf(e) === 'revenant' && e.hp > 0) {
+    e.flags.vanished = 1;
+    c.events.push({ type: 'enemy-move', uid, name: `${e.name} disparaît dans le Monde Distorsion…` });
+  }
+  // Dynamax : il reprend sa taille normale après 3 tours
+  if (c.gimmickOf(e) === 'dynamax' && !e.flags.dynaDone && (e.flags.dynaTurns = (e.flags.dynaTurns ?? 0) + 1) >= 3) {
+    e.flags.dynaDone = 1;
+    c.events.push({ type: 'enemy-move', uid, name: `${e.name.replace(' Dynamax', '')} reprend sa taille normale !` });
   }
   c.tickDurations(e);
   c.rollIntent(e);
@@ -238,11 +250,15 @@ export function checkPhase(c: Combat, e: EnemyState): void {
   c.events.push({ type: 'enemy-move', uid: e.uid, name: p2.name });
   if (p2.block) c.gainBlock(e, e.uid, p2.block);
   if (p2.selfStatus) c.addStatus(e, e.uid, p2.selfStatus.status, p2.selfStatus.stacks);
+  // Transformation (Necrozma Crinière du Couchant / Ailes de l'Aurore)
+  if (p2.transform) { e.name = p2.transform.name; e.types = [...p2.transform.types]; e.altSprite = p2.transform.sprite; }
   c.rollIntent(e);
 }
 
 export function gimmickOf(_c: Combat, e: EnemyState): string | undefined {
-  return ENEMY_DEFS[e.defId]?.gimmick?.id;
+  const def = ENEMY_DEFS[e.defId];
+  if (e.phase === 2 && def?.phase2?.transform) return def.phase2.transform.gimmick.id;
+  return def?.gimmick?.id;
 }
 
 export function bossAlive(c: Combat, id: string): boolean {

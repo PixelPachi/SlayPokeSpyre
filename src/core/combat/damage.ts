@@ -77,7 +77,7 @@ export function relicMult(c: Combat, super_: boolean): number {
 
 /** Dégâts d'une attaque du joueur, objets compris. */
 export function playerDamage(c: Combat, base: number, d: CardDef, t: Fighter) {
-  const r = computeDamage(base + c.relicFlat(d), c.player, t, d.pokeType);
+  const r = computeDamage(base + c.relicFlat(d) + (c.zoneRule === 'soleil-noir' ? 3 : 0), c.player, t, d.pokeType); // Soleil Noir (Ultra-Brèche)
   // Lunatique (Quelorior) : les attaques copiées frappent 25 % plus fort
   let tech = c.player.character === 'quelorior' && !c.shinySkin && isCopy(d.id) ? 1.25 : 1;
   if (c.adaptability && c.player.types.includes(d.pokeType)) tech *= 1.35; // Adaptabilité (Évoli)
@@ -158,7 +158,7 @@ export function previewCardDamage(c: Combat, card: Card, targetUid?: number): nu
   if (g === 'reine' && c.aliveEnemies().some((x) => x !== target)) amount = Math.floor(amount / 2);
   if (g === 'multiecaille' && target.hp >= target.maxHp) amount = Math.floor(amount / 2);
   if (g === 'torche' && d.pokeType === 'feu') amount = Math.floor(amount / 2);
-  return amount;
+  return zoneGuard(c, target, amount, false);
 }
 
 /** Aperçu complet sur une cible : dégâts par coup, nombre de coups, efficacité, et Protection qui absorbera. */
@@ -186,7 +186,20 @@ export function previewIntentDamage(c: Combat, e: EnemyState): number | null {
 
 /** Dégâts en plus d'une capacité ennemie : montée en puissance, Jackpot (par tranche de 10 ₽ du joueur). */
 export function moveBonus(c: Combat, e: EnemyState, m: EnemyMove): number {
-  return (m.escalate ? (e.flags[m.id] ?? 0) * m.escalate : 0) + (m.perMoney ? m.perMoney * Math.floor((c.moneyStart + c.moneyGained) / 10) : 0);
+  return (c.zoneRule === 'soleil-noir' && m.damage !== undefined ? 3 : 0) + (m.escalate ? (e.flags[m.id] ?? 0) * m.escalate : 0) + (m.perMoney ? m.perMoney * Math.floor((c.moneyStart + c.moneyGained) / 10) : 0);
+}
+
+/** Talents des gardiens des nouvelles zones qui réduisent les dégâts reçus (aperçu si `apply` est faux). */
+export function zoneGuard(c: Combat, t: EnemyState, amount: number, apply: boolean): number {
+  const g = c.gimmickOf(t);
+  if (t.flags.vanished) return 0; // Disparition (Giratina) : intouchable
+  if (g === 'prisme-armure') amount = Math.floor(amount * 0.75);
+  if (g === 'dynamax' && !t.flags.dynaDone) amount = Math.floor(amount * 0.7);
+  if (g === 'deguisement' && !t.flags.disguiseBroken && amount > 0) {
+    if (apply) { t.flags.disguiseBroken = 1; c.events.push({ type: 'enemy-move', uid: t.uid, name: 'Le déguisement se brise !' }); }
+    return 0;
+  }
+  return amount;
 }
 
 /** Bonus de dégâts liés au Bébé Kangourex (s'il est debout). */
