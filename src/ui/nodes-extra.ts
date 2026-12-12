@@ -138,8 +138,12 @@ function renderCorruptEgg(root: HTMLElement, run: Run, done: Done): void {
       const k = run.addCard(offers[Number(el.dataset.i)]);
       sfx('soin');
       refreshBar(root, run, label);
-      root.querySelector('.node-body')!.innerHTML = `<h1 class="node-title">Une carte corrompue rejoint ton deck !</h1><div class="fusion-result"></div>`;
-      nameCreatedCard(root.querySelector('.fusion-result')!, run, k.uid, done, 'Continuer');
+      // Carte corrompue : son nom ne peut pas être changé
+      root.querySelector('.node-body')!.innerHTML = `<h1 class="node-title">Une carte corrompue rejoint ton deck !</h1>
+        <div class="fusion-result"><div class="card-row">${renderCard(cardDef(k.defId, k.upgraded))}</div>
+        <p class="node-sub"><small>Son nom est illisible… et impossible à changer.</small></p>
+        <div class="shop-actions"><button class="btn go-on">Continuer</button></div></div>`;
+      root.querySelector('.go-on')!.addEventListener('click', done);
     }));
   });
 }
