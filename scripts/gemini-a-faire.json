@@ -6,5 +6,26 @@
   "optionnel": [],
   "a_refaire": {
     "_note": "Discussion Gemini de Munja, sans photo de référence. 640×478 → src/assets/cartes/illustrations/zorua/possessif.webp"
+  },
+  "en_attente": {
+    "_note": "Effets de combat (discussion Gemini « Effets de combat ») : une planche par effet, 4 variantes de la particule sur fond MAGENTA uni, style peint du jeu. Découper → src/assets/vfx/<effet>-<1..4>.png, puis remplacer les formes SVG de PARTICLES (src/ui/vfx.ts) par ces images.",
+    "planches": [
+      "flammeche",
+      "goutte-magma",
+      "bulle-poison",
+      "volute-maudite",
+      "volute-rancoeur",
+      "spirale-tourmente",
+      "epine",
+      "eclat-glace",
+      "eclair",
+      "coeur",
+      "coquille-mue",
+      "marque-colere",
+      "etincelle-soin",
+      "impact-feu",
+      "impact-eau",
+      "impact-plante"
+    ]
   }
 }
