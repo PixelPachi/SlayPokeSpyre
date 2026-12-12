@@ -41,7 +41,7 @@ describe('Mew Glitch à la Pension', () => {
     const d = cardDef(`glitch:${fusionId('mew-psyko', false, 'zor-griffe', false)}`);
     expect(d.glitch).toBe(true);
     expect(d.keywords).toContain('glitchee');
-    expect(d.name).toContain('&');
+    expect(d.name).not.toContain('&'); // nom corrompu
     const r = new Run('EGG', 'mew'); r.applySkin('glitch', skinDef('mew', 'glitch'));
     const k = r.addCard(`glitch:${fusionId('mew-psyko', false, 'zor-griffe', false)}`);
     expect(k.defId.startsWith('glitch:fusion:')).toBe(true);
