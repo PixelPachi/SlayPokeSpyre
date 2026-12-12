@@ -9,7 +9,7 @@ import { spiritombEvent } from '../data/events-spiritomb';
 import { photoEvent } from '../data/events-munja';
 import { isCopy } from '../data/copies';
 import { UNREMOVABLE } from '../data/cards-spiritomb';
-import { DESTINY_BLADES, TRIGGERS, WEAVE_FX, destineeId, trameFx, trameId, triggerChoices, weaveChoices, weaveId } from '../data/tissage';
+import { DESTINY_BLADES, TRAME_EXCLUDE, TRIGGERS, WEAVE_FX, destineeId, trameFx, trameId, triggerChoices, weaveChoices, weaveId } from '../data/tissage';
 import { ZONE_BG } from '../data/zone-bg';
 import { babySprite, skinSprite } from '../data/skins';
 import { sfx } from '../audio/audio';
@@ -214,8 +214,8 @@ export function renderCentre(root: HTMLElement, run: Run, done: Done): void {
     };
     const fxOpt = (k: string) => ({ k, name: WEAVE_FX[k].name, txt: cardText({ ...cardDef(weaveId(k, k)), effects: [trameFx(k)] }, null, null) });
     step('La condition du talent', triggerChoices(() => run.rng.next()).map((k) => ({ k, name: TRIGGERS[k], txt: 'déclenche les deux effets' })), (t) => {
-      step(`${TRIGGERS[t]}… premier effet`, weaveChoices(() => run.rng.next()).map(fxOpt), (a) => {
-        step(`${TRIGGERS[t]}… second effet`, weaveChoices(() => run.rng.next()).map(fxOpt), (b) => {
+      step(`${TRIGGERS[t]}… premier effet`, weaveChoices(() => run.rng.next(), TRAME_EXCLUDE).map(fxOpt), (a) => {
+        step(`${TRIGGERS[t]}… second effet`, weaveChoices(() => run.rng.next(), TRAME_EXCLUDE).map(fxOpt), (b) => {
           run.addCard(trameId(t, a, b));
           layer.innerHTML = `<div class="weave-box"><h2>Le Nœud Destin + tisse un talent !</h2><div class="weave-result"></div></div>`;
           nameCreatedCard(layer.querySelector('.weave-result')!, run, run.deck[run.deck.length - 1].uid, done);

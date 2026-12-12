@@ -25,6 +25,14 @@ export const WEAVE_FX: Record<string, WeaveFx> = {
   soin: { name: 'Soin', value: 5, offensive: false, make: (up) => ({ kind: 'soin', amount: u(6, up) }) },
   butin: { name: 'Butin', value: 4, offensive: false, make: (up) => ({ kind: 'argent', amount: u(12, up) }) },
   givre: { name: 'Givre', value: 6, offensive: true, make: (up) => ({ kind: 'statut', status: 'gel', stacks: up ? 3 : 2, on: 'cible' }) },
+  // Fils de manipulation : pioche, contrôle du deck et effets spéciaux
+  fil: { name: 'Fil', value: 3, offensive: false, make: (up) => ({ kind: 'pioche', amount: up ? 2 : 1 }) },
+  clairvoyance: { name: 'Clairvoyance', value: 4, offensive: false, make: () => ({ kind: 'choix-dessus' }) },
+  atout: { name: 'Atout', value: 9, offensive: false, make: (up) => ({ kind: 'joue-pioche', count: up ? 2 : 1 }) },
+  eclat: { name: 'Éclat', value: 8, offensive: false, make: () => ({ kind: 'ameliore-main' }) },
+  purification: { name: 'Purification', value: 4, offensive: false, make: () => ({ kind: 'purge' }) },
+  perce: { name: 'Percée', value: 4, offensive: true, make: () => ({ kind: 'casse-protection' }) },
+  prescience: { name: 'Prescience', value: 7, offensive: true, make: (up) => ({ kind: 'degats-differes', amount: u(14, up), name: 'Prescience tissée' }) },
   epines: { name: 'Épines', value: 5, offensive: false, make: (up) => ({ kind: 'statut', status: 'epine', stacks: u(4, up), on: 'soi' }) },
 };
 
@@ -77,6 +85,8 @@ export function weaveChoices(rand: () => number, exclude: string[] = []): string
 }
 
 // ——— Nœud Destin + : talents tissés « <condition> : effet 1 et effet 2 » ———
+/** Fils interdits dans un talent tissé (ils s'enchaîneraient sans fin à chaque déclenchement). */
+export const TRAME_EXCLUDE = ['atout', 'eclat', 'clairvoyance'];
 export const TRIGGERS: Record<string, string> = {
   'debut-tour': 'Au début de ton tour',
   'fin-tour': 'À la fin de ton tour',
