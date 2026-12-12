@@ -420,6 +420,7 @@ export function renderShop(root: HTMLElement, run: Run, done: Done, onAttack?: (
       }
       onAttack!(() => {
         looted = true;
+        carpetOpen = true; // les étals s'ouvrent directement après la victoire
         for (const o of [...offers, ...items, ...berries]) o.price = 0;
         draw();
       });
@@ -537,7 +538,7 @@ export function shopScene(o: { keeper: string; keeperCls?: string; bubble: strin
       <div class="shop-title"><h1 class="node-title">${o.title}</h1></div>
       <div class="shop-stall" title="Voir les articles"></div>
       ${o.heroHtml ?? (o.hero ? `<img class="shop-hero" src="${o.hero}" alt="">` : '')}
-      ${o.scenic ? (o.keeper ? `<button class="shop-keeper hotspot" aria-label="Voir les articles"><span class="shop-bubble">${o.bubble}</span></button>` : `<p class="shop-bubble alone">${o.bubble}</p>`)
+      ${o.scenic ? `<button class="shop-keeper hotspot" aria-label="Voir les articles"><span class="shop-bubble">${o.bubble}</span></button>`
         : o.keeper ? `<button class="shop-keeper ${o.keeperCls ?? ''}"><img src="${o.keeper}" alt=""><span class="shop-bubble">${o.bubble}</span></button>` : `<p class="shop-bubble alone">${o.bubble}</p>`}
       <div class="shop-scene-actions">${o.actions}</div>
       ${o.carpet ? `<div class="carpet-wrap"><div class="carpet painted ${o.carpetCls ?? ''}" style="background-image:url('${asset(o.carpetImg ?? (o.theme === 'dark' ? 'illustrations/tapis-marche-noir.webp' : 'illustrations/tapis-kecleon.webp'))}')">${o.carpet}</div></div>` : ''}
