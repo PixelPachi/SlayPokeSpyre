@@ -67,9 +67,9 @@ const b = (id: string, name: string, rarity: BerryRarity, fx: BerryFx): BerryDef
   return { id, name: `Baie ${name}`, sprite: `${id}-berry`, rarity, fx, combatOnly,
     text: describe(fx) + (combatOnly ? ' (en combat)' : '') };
 };
-const CHAR_NAMES: Partial<Record<CharacterId, string>> = { riolu: 'Riolu', vipelierre: 'Vipélierre', kangourex: 'Kangourex', caninos: 'Caninos', mew: 'Mew', quelorior: 'Quelorior', mime: 'M. Mime', duo: 'Posipi & Négapi' };
-const x = (id: string, name: string, character: CharacterId, say: string, effects: Effect[]): BerryDef => ({
-  id, name: `Baie ${name}`, sprite: `${id}-berry`, rarity: 'peu-commune', fx: { effects, say }, combatOnly: true, character,
+const CHAR_NAMES: Partial<Record<CharacterId, string>> = { riolu: 'Riolu', vipelierre: 'Vipélierre', kangourex: 'Kangourex', caninos: 'Caninos', mew: 'Mew', quelorior: 'Quelorior', mime: 'M. Mime', duo: 'Posipi & Négapi', munja: 'Munja', zorua: 'Zorua', evoli: 'Évoli' };
+const x = (id: string, name: string, character: CharacterId, say: string, effects: Effect[], single?: boolean): BerryDef => ({
+  id, name: `Baie ${name}`, sprite: `${id}-berry`, rarity: 'peu-commune', fx: { effects, say }, combatOnly: true, character, single,
   text: `${say} (en combat) ★ Exclusive à ${CHAR_NAMES[character]}.`,
 });
 const conf = (heal: number, extra: BerryFx): BerryFx => ({ heal, ...extra, self: [...(extra.self ?? []), { status: 'confusion', stacks: 1 }] });
@@ -139,6 +139,18 @@ export const BERRIES: BerryDef[] = [
   x('starf', 'Frista', 'caninos', '+2 Attaque et +1 PA.', [{ kind: 'statut', status: 'attaque', stacks: 2, on: 'soi' }, { kind: 'pa', amount: 1 }]),
   x('custap', 'Chérim', 'mew', 'Lance deux Métronomes.', [{ kind: 'metronome' }, { kind: 'metronome' }]),
   x('rowap', 'Pommo', 'mew', 'Ajoute 2 cartes au hasard dans ta main.', [{ kind: 'ajoute-carte', from: 'tous', count: 2 }]),
+  x('pamtre', 'Palma', 'quelorior', 'Inspiration : au prochain tour, chaque carte jouée est jouée deux fois.', [{ kind: 'inspiration' }]),
+  x('spelon', 'Kiwan', 'quelorior', 'Joue gratuitement les 2 cartes du dessus de ta pioche.', [{ kind: 'joue-pioche', count: 2 }]),
+  x('bluk', 'Remu', 'duo', 'Soigne de 15 PV le partenaire en retrait, puis il passe en première ligne.', [{ kind: 'duo-soin', amount: 15 }, { kind: 'duo-relais' }]),
+  x('wepear', 'Repoi', 'duo', 'Échange les PV de Posipi et Négapi, et +6 Épine ce tour.', [{ kind: 'duo-inversion' }, { kind: 'epine-tour', amount: 6 }]),
+  x('belue', 'Myrte', 'mime', 'Pose le Mur Protection et le Mur Lumière.', [{ kind: 'mur', mur: 'mur-protection' }, { kind: 'mur', mur: 'mur-lumiere' }]),
+  x('magost', 'Mangou', 'mime', 'Tes murs durent 3 tours de plus et +8 Clone (Protection qui reste).', [{ kind: 'prolonge-murs', amount: 3 }, { kind: 'clone', amount: 8 }]),
+  x('nomel', 'Tronci', 'munja', '2 cartes épuisées au hasard reviennent dans ta main.', [{ kind: 'recupere-epuisee', count: 2 }]),
+  x('watmel', 'Stekpa', 'munja', 'Épuise toutes les malédictions du combat : +6 Protection par carte.', [{ kind: 'purge-maledictions', block: 6 }]),
+  x('pinap', 'Nanana', 'zorua', 'L’ennemi choisi change d’intention et a 5 Attaque de moins ce tour.', [{ kind: 'relance-intention' }, { kind: 'affaiblit', amount: 5 }], true),
+  x('rabuta', 'Rabuta', 'zorua', 'Échange tes statuts et bonus avec ceux de l’ennemi choisi.', [{ kind: 'permutation' }], true),
+  x('chilan', 'Zalis', 'evoli', 'Déclenche l’effet Adaptable des 8 évolutions.', [{ kind: 'atout-evolutif' }]),
+  x('roseli', 'Selro', 'evoli', 'Les cartes de ta main gagnent Adaptable pour ce combat, et pioche 1 carte.', [{ kind: 'adaptable-main' }, { kind: 'pioche', amount: 1 }]),
   // Baies empoisonnées : la Plaque Toxik (Vipélierre Alchimiste) transforme une baie en l'une d'elles, selon sa rareté
   poisoned('empoisonnee', 'Baie Empoisonnée', 'commune', 'Inflige 5 Poison à un ennemi.', [st('poison', 5)]),
   poisoned('empoisonnee-forte', 'Baie Empoisonnée+', 'peu-commune', 'Inflige 7 Poison et Attaque −1 à un ennemi.', [st('poison', 7), st('attaque', -1)]),
