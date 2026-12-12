@@ -5,13 +5,14 @@ export const POKE_TYPES = [
   'vol', 'psy', 'insecte', 'roche', 'spectre', 'dragon', 'tenebres', 'acier', 'fee',
 ] as const;
 
-export type PokeType = (typeof POKE_TYPES)[number];
+/** Type ??? (Mew Glitch) : neutre contre tout et pour tout, jamais tiré au hasard parmi les 18 types. */
+export type PokeType = (typeof POKE_TYPES)[number] | 'inconnu';
 
 export const TYPE_LABELS: Record<PokeType, string> = {
   normal: 'Normal', feu: 'Feu', eau: 'Eau', plante: 'Plante', electrik: 'Électrik',
   glace: 'Glace', combat: 'Combat', poison: 'Poison', sol: 'Sol', vol: 'Vol', psy: 'Psy',
   insecte: 'Insecte', roche: 'Roche', spectre: 'Spectre', dragon: 'Dragon',
-  tenebres: 'Ténèbres', acier: 'Acier', fee: 'Fée',
+  tenebres: 'Ténèbres', acier: 'Acier', fee: 'Fée', inconnu: '???',
 };
 
 /** Multiplicateurs de la section 4 du GDD. */
@@ -42,6 +43,7 @@ const CHART: Record<PokeType, Row> = {
   tenebres: { se: ['psy', 'spectre'], nve: ['combat', 'tenebres', 'fee'] },
   acier: { se: ['glace', 'roche', 'fee'], nve: ['feu', 'eau', 'electrik', 'acier'] },
   fee: { se: ['combat', 'dragon', 'tenebres'], nve: ['feu', 'poison', 'acier'] },
+  inconnu: {},
 };
 
 /** Multiplicateur d'une attaque de type `attack` contre un Pokémon de types `defender`. */

@@ -35,6 +35,7 @@ const R: Record<PokeType, Recipe> = {
   tenebres: { colors: ['#2a1f3d', '#6b4a9a'], shape: 'wisp', count: 8, motion: 'burst', spread: 70, size: [14, 24], slashes: '#1a1026' },
   acier: { colors: ['#e8eef7', '#aab8cc', '#ffffff'], shape: 'spark', count: 22, motion: 'burst', spread: 110, size: [7, 14], ring: '#dfe8f5', flash: '#ffffff' },
   fee: { colors: ['#ff8fd8', '#ffffff', '#ffc4ec'], shape: 'star', count: 22, motion: 'swirl', spread: 100, size: [10, 20], flash: '#ffb3e6', ring: '#ffb3e6' },
+  inconnu: { colors: ['#ff5abe', '#46e6e6', '#14121c', '#ffffff', '#e8a86e'], shape: 'star', count: 24, motion: 'burst', spread: 110, size: [8, 16], flash: '#46e6e6', ring: '#ff5abe' },
 };
 
 let seed = 1;
@@ -134,7 +135,7 @@ export function playTalent(layer: HTMLElement, x: number, y: number, color: stri
 const TYPE_GLOW: Record<PokeType, string> = {
   normal: '#ffffff', feu: '#ff8c1a', eau: '#3fa9ff', plante: '#6cc644', electrik: '#ffe14a', glace: '#9fe6ff', combat: '#ff7a3d',
   poison: '#b25cff', sol: '#d4a35a', vol: '#cfe8ff', psy: '#ff6fd0', insecte: '#a8d63a', roche: '#c9b48a', spectre: '#8a5cd6',
-  dragon: '#7a5cff', tenebres: '#5a3a8a', acier: '#dfe8f5', fee: '#ff9ad8',
+  dragon: '#7a5cff', tenebres: '#5a3a8a', acier: '#dfe8f5', fee: '#ff9ad8', inconnu: '#46e6e6',
 };
 
 /** Attaques en rayon (Ultralaser, Laser Glace, Hydrocanon…) : un faisceau de la couleur du type part du lanceur vers la cible. */

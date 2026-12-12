@@ -135,8 +135,8 @@ export const SKINS: Record<CharacterId, SkinDef[]> = {
     extraCards: ['mew-reve-eveille'],
     perks: ['Les cartes liées au sommeil sont plus souvent proposées en récompense.', '10 cartes Rêve propres au skin.'],
   }, {
-    id: 'glitch', name: 'Mew Glitch', stat: 'ko-glitch', goal: 1, dex: [151], types: ['psy', 'normal'], relic: 'missingno',
-    goalText: 'Laisser MissingNo. corrompre une carte, avec n’importe quel personnage. Mew devient Psy/Normal : MissingNo. remplace son objet de départ et rend toutes ses cartes Glitchées (coût, valeurs et statuts tirés au hasard à chaque pioche), et il peut obtenir toutes les cartes du jeu, y compris celles des skins.',
+    id: 'glitch', name: 'Mew Glitch', stat: 'ko-glitch', goal: 1, dex: [151], types: ['inconnu'], relic: 'missingno',
+    goalText: 'Laisser MissingNo. corrompre une carte, avec n’importe quel personnage. Mew devient de type ??? (neutre contre tout) : MissingNo. remplace son objet de départ et rend toutes ses cartes Glitchées (coût, valeurs et statuts tirés au hasard à chaque pioche), et il peut obtenir toutes les cartes du jeu, y compris celles des skins.',
     talent: { name: 'Gène ancestral · Corrompu', text: 'Peut obtenir toutes les cartes du jeu, y compris les cartes des autres personnages et de tous les skins.' },
     deck: ['mew-octet-corrompu', 'mew-octet-corrompu', 'mew-octet-corrompu', 'mew-octet-corrompu', 'mew-pare-feu', 'mew-pare-feu', 'mew-pare-feu', 'mew-pare-feu', 'mew-bug-d-affichage', 'mew-erreur-404'],
     perks: ['Toutes ses cartes sont Glitchées.', 'Cartes du skin : Reroll, figer, copier et multiplier les cartes glitchées.'],

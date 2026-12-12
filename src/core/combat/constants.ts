@@ -20,7 +20,7 @@ export const MIRROR_X = 2;
 export const PLATES: [string, PokeType][] = [['plaque-hydro', 'eau'], ['plaque-volt', 'electrik'], ['plaque-glace', 'glace'], ['plaque-terre', 'sol'], ['plaque-ciel', 'vol'], ['plaque-insecte', 'insecte'], ['plaque-roc', 'roche'], ['plaque-fantome', 'spectre'], ['plaque-draco', 'dragon'], ['plaque-ombre', 'tenebres'], ['plaque-pixie', 'fee']];
 
 /** Tous les types (Puissance Cachée de Zarbi). */
-export const ALL_TYPES = Object.keys(TYPE_LABELS) as PokeType[];
+export const ALL_TYPES = (Object.keys(TYPE_LABELS) as PokeType[]).filter((t) => t !== 'inconnu');
 
 /** Le Bébé Kangourex comme combattant (type Normal), pour le calcul des dégâts. */
 export const BABY_FIGHTER: Fighter = { name: 'Bébé', dex: 115, types: ['normal'], hp: 1, maxHp: 1, block: 0, statuses: {} };

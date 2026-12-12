@@ -8,7 +8,7 @@ import { technicien, baseName, hasAnyStatus } from './utils';
 import { isCopy } from '../../data/copies';
 import type { EnemyState } from './types';
 import { confusedPlayerAttack } from './statuses/confusion';
-import { GEMS, MAX_HAND } from './constants';
+import { ALL_TYPES, GEMS, MAX_HAND } from './constants';
 import type { PokeType } from '../types';
 import type { BerryFx } from '../../data/berries';
 import { BAD_STATUSES } from '../../data/berries';
@@ -805,6 +805,7 @@ export function glitchRoll(c: Combat, d: CardDef): CardDef {
     for (const k of ['protection', 'lumiere', 'effects', 'then']) if (Array.isArray(o[k])) o[k] = (o[k] as Effect[]).map(fx);
     return o as Effect;
   };
-  return { ...d, cost: c.rng.int(0, 3), xCost: false, effects: d.effects.map(fx) };
+  // … et un type tiré au hasard parmi les 18
+  return { ...d, cost: c.rng.int(0, 3), xCost: false, pokeType: c.rng.pick(ALL_TYPES), effects: d.effects.map(fx) };
 }
 

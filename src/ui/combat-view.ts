@@ -11,7 +11,7 @@ import { backUrl, iconImg, iconUrl, orbUrl, playerOrbKey } from './card-assets';
 import { ENEMY_DEFS } from '../data/enemies';
 import { Combat, type CombatEvent, type EnemyState, type Fighter, type Who } from '../core/combat';
 import type { Card, CardDef, Effect, EnemyMove, PowerId, StatusId } from '../core/model';
-import { hasImmunity, TYPE_LABELS, typeMultiplier, type PokeType } from '../core/types';
+import { hasImmunity, POKE_TYPES, TYPE_LABELS, typeMultiplier, type PokeType } from '../core/types';
 import { runHooks, type Run } from '../core/run';
 import { renderCard } from './card';
 import { cardDef } from '../data/cards';
@@ -548,6 +548,28 @@ export class CombatView {
 
   /** Type de la dernière carte jouée (couleur de l'effet de talent). */
   private lastPlayedType: PokeType = 'normal';
+  /** Carte glitchée en cours : ses effets visuels habituels sont remplacés par une animation au hasard. */
+  private glitchFx = false;
+
+  /** Carte glitchée : une ou deux animations tirées au hasard (purement visuel). */
+  private glitchAnim(): void {
+    const pick = <T,>(a: readonly T[]): T => a[Math.floor(Math.random() * a.length)];
+    const types = POKE_TYPES;
+    const whos: Who[] = ['player', ...this.combat.aliveEnemies().map((e) => e.uid)];
+    const n = Math.random() < 0.35 ? 2 : 1;
+    for (let i = 0; i < n; i++) {
+      const t = pick(types), a = pick(whos), b = pick(whos.filter((w) => w !== a).length ? whos.filter((w) => w !== a) : whos);
+      const kind = pick(['beam', 'orb', 'impact', 'impact', 'shield', 'sprouts', 'status', 'talent'] as const);
+      setTimeout(() => {
+        if (kind === 'beam' || kind === 'orb') { this.fromTo(a, b, (x1, y1, x2, y2) => (kind === 'beam' ? playBeam : playOrb)(this.fx, x1, y1, x2, y2, t)); setTimeout(() => this.vfxOn(b, t), 300); }
+        else if (kind === 'impact') this.vfxOn(a, t, 1.2);
+        else if (kind === 'shield') this.fxAt(a, (x, y, w) => playShield(this.fx, x, y, w));
+        else if (kind === 'sprouts') this.fxAtFeet(a, (x, y, w) => playSprouts(this.fx, x, y, w));
+        else if (kind === 'status') this.fxAt(a, (x, y) => playStatusFx(this.fx, x, y, pick(['brulure', 'poison', 'gel', 'paralysie', 'peur', 'confusion', 'attraction', 'sommeil'])));
+        else this.fxAt(a, (x, y) => playTalent(this.fx, x, y, TYPE_COLORS[t]));
+      }, i * 260);
+    }
+  }
 
   /** Animation d'attaque (par type) sur un combattant. */
   private vfxOn(who: Who, type: PokeType, strength = 1): void {
@@ -600,7 +622,7 @@ export class CombatView {
         case 'block':
           this.float(ev.target, `+${ev.amount}`, 'num block', at(ev.target), undefined, this.jitter(), -48); // au-dessus de l'effet de bouclier
           if (ev.amount > 0) this.glow(ev.target, 'block');
-          if (ev.amount > 0) { sfx('protection'); this.fxAt(ev.target, (x, y, w) => playShield(this.fx, x, y, w)); }
+          if (ev.amount > 0) { sfx('protection'); if (!this.glitchFx) this.fxAt(ev.target, (x, y, w) => playShield(this.fx, x, y, w)); }
           break;
         case 'heal':
           this.float(ev.target, `+${ev.amount}`, 'num heal', at(ev.target), undefined, this.jitter());
@@ -611,7 +633,7 @@ export class CombatView {
           const info = STATUS_INFO[ev.status];
           const n = ev.status === 'attaque' || ev.status === 'defense' ? (ev.stacks > 0 ? ` +${ev.stacks}` : ` −${-ev.stacks}`) : '';
           this.float(ev.target, `${info.label}${n}`, 'status', at(ev.target), info.color);
-          if (ev.stacks > 0) {
+          if (ev.stacks > 0 && !this.glitchFx) {
             if (ev.status === 'vampigraine') this.fxAtFeet(ev.target, (x, y, w) => playSprouts(this.fx, x, y, w));
             else this.fxAt(ev.target, (x, y) => playStatusFx(this.fx, x, y, ev.status));
           }
@@ -979,7 +1001,7 @@ export class CombatView {
     const box = document.createElement('div');
     box.className = 'card-choice type-choice';
     box.innerHTML = `<div class="card-choice-title">Don Ancestral : choisis un type</div>
-      <div class="type-choice-grid">${(Object.keys(TYPE_LABELS) as PokeType[]).map((t) => `<button class="type-pick" data-type="${t}" style="--tc:${TYPE_COLORS[t]}">${TYPE_LABELS[t]}</button>`).join('')}</div>`;
+      <div class="type-choice-grid">${(Object.keys(TYPE_LABELS) as PokeType[]).filter((t) => t !== 'inconnu').map((t) => `<button class="type-pick" data-type="${t}" style="--tc:${TYPE_COLORS[t]}">${TYPE_LABELS[t]}</button>`).join('')}</div>`;
     box.addEventListener('click', (ev) => {
       const el = (ev.target as HTMLElement).closest<HTMLElement>('[data-type]');
       if (!el) return;
@@ -1083,8 +1105,10 @@ export class CombatView {
     const cost = this.combat.costOf(card);
     const d0 = this.combat.def(card);
     this.lastPlayedType = d0.pokeType;
-    const targets = isAttack ? (d0.target === 'tous' ? this.combat.aliveEnemies().map((e) => e.uid) : [targetUid ?? this.combat.aliveEnemies()[0]?.uid]) : [];
+    const glitched = !!d0.glitch || !!d0.keywords?.includes('glitchee');
+    const targets = isAttack && !glitched ? (d0.target === 'tous' ? this.combat.aliveEnemies().map((e) => e.uid) : [targetUid ?? this.combat.aliveEnemies()[0]?.uid]) : [];
     this.combat.play(uid, targetUid);
+    if (glitched) this.glitchAnim();
     // Rayons et projectiles partent de ton Pokémon vers la cible, puis l'impact par type
     const shape = attackShape(d0.name);
     for (const t of targets) {
@@ -1093,7 +1117,9 @@ export class CombatView {
       setTimeout(() => this.vfxOn(t, d0.pokeType), shape ? 300 : 120);
     }
     if (cost > 0) this.floatEnergy(`−${cost} PA`, '', false);
+    this.glitchFx = glitched;
     this.refresh();
+    this.glitchFx = false;
     if (isAttack) this.whoEl('player')?.classList.add('lunge'); // petit pas en avant vers les ennemis
     // Close Combat : la carte termine le tour
     if (this.combat.endTurnRequested && this.combat.phase === 'joueur') setTimeout(() => void this.endTurn(), 450);

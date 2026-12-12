@@ -13,6 +13,7 @@ export const TYPE_COLORS: Record<PokeType, string> = {
   glace: '#96D9D6', combat: '#C22E28', poison: '#A33EA1', sol: '#E2BF65', vol: '#A98FF3',
   psy: '#F95587', insecte: '#A6B91A', roche: '#B6A136', spectre: '#735797', dragon: '#6F35FC',
   tenebres: '#705746', acier: '#B7B7CE', fee: '#D685AD',
+  inconnu: '#3a3546',
 };
 
 /** Code couleur des cartes de chaque personnage (les cartes communes restent grises). */
