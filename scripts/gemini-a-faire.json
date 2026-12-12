@@ -26,6 +26,26 @@
       "impact-feu",
       "impact-eau",
       "impact-plante"
-    ]
+    ],
+    "mew_glitch": {
+      "_note": "15 illustrations des cartes Mew Glitch (discussion « Mew Glitch », illustrations variées) → src/assets/cartes/illustrations/mew/glitch/<slug>.webp (640×357). Prompts : voir la réponse du 12 déc. (préfixe commun + 15 scènes).",
+      "cartes": [
+        "octet-corrompu",
+        "pare-feu",
+        "bug-d-affichage",
+        "erreur-404",
+        "corruption",
+        "pixel-mort",
+        "ctrl-z",
+        "copier-coller",
+        "fuite-memoire",
+        "sauvegarde-corrompue",
+        "ecran-bleu",
+        "missingno-sauvage",
+        "code-source",
+        "debordement-de-pile",
+        "missing-number"
+      ]
+    }
   }
 }
