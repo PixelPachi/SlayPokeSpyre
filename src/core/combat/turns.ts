@@ -162,9 +162,9 @@ export function startPlayerTurn(self: Combat): void {
   if (pw['ere-glaciaire']) for (const e of self.aliveEnemies()) self.addStatus(e, e.uid, 'gel', pw['ere-glaciaire']); // Ère Glaciaire
   if (pw['soie-eternelle']) for (let i = 0; i < pw['soie-eternelle']; i++) self.resolve({ kind: 'permucoeur' }, cardDef('vip-soie-eternelle'), undefined); // Soie Éternelle
   if (pw['lanterne-defunts']) for (let i = 0; i < pw['lanterne-defunts']; i++) self.addBossCards(self.rng.pick(['can-ame-ardente', 'can-ame-maudite', 'can-ame-gardienne']), 1, 'main'); // Lanterne des Défunts
-  if (pw['mille-visages']) milleVisages(self); // Zorua
+  if (pw['mille-visages']) for (let i = 0; i < pw['mille-visages']; i++) milleVisages(self); // Zorua (cumulable)
   // Roi des Malédictions : une malédiction arrive en main ; Linceul Spectral : une Mue par malédiction en main
-  if (pw['roi-maudit']) self.resolve({ kind: 'ajoute-malediction', count: 1, to: 'main' }, cardDef('mun-griffe'), undefined);
+  if (pw['roi-maudit']) self.resolve({ kind: 'ajoute-malediction', count: pw['roi-maudit'], to: 'main' }, cardDef('mun-griffe'), undefined);
   if (pw.linceul) { const n = self.hand.filter((k) => CURSES.includes(k.defId)).length * pw.linceul; if (n) self.addStatus(self.player, 'player', 'mue', n); }
   // Capsule Mémoire : la carte enfermée est jouée gratuitement au premier tour
   if (self.capsule && self.has('capsule-memoire')) {
@@ -179,7 +179,7 @@ export function startPlayerTurn(self: Combat): void {
     if (!self.play(k.uid, alive.length ? self.rng.pick(alive).uid : undefined)) { self.hand = self.hand.filter((x) => x.uid !== k.uid); self.fleeting.delete(k.uid); }
   }
   // Danse Lames (Munja) : puis épuise une carte de ta main
-  if (pw['danse-lames'] && self.hand.length) self.pendingPick = { from: 'main', count: 1, title: 'Danse Lames : quelle carte épuiser ?' };
+  if (pw['danse-lames'] && self.hand.length) self.pendingPick = { from: 'main', count: Math.min(pw['danse-lames'], self.hand.length), title: pw['danse-lames'] > 1 ? `Danse Lames : quelles ${Math.min(pw['danse-lames'], self.hand.length)} cartes épuiser ?` : 'Danse Lames : quelle carte épuiser ?' };
   if (scales) self.events.push({ type: 'player-move', name: 'Écaille Poudreuse : tu ne pioches que 3 cartes' });
   self.handDraw = false;
   // Savoir de Créhelf : un talent de ton Pokémon au hasard, gratuit

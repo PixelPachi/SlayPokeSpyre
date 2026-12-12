@@ -57,7 +57,8 @@ export function triggerAdaptable(c: Combat, t?: EnemyState, opts: { fromCard?: b
     if (c.player.powers['evolution-ultime'] && c.eeveeEvo) {
       applyForm(c, null, t);
       const others = EEVEE_EVOS.filter((e) => e.id !== c.eeveeEvo);
-      applyForm(c, c.rng.pick(others).id, t);
+      // Deux Évolution Ultime : deux autres évolutions au hasard (cumulable)
+      for (let n = 0; n < c.player.powers['evolution-ultime']; n++) applyForm(c, c.rng.pick(others).id, t);
     }
     if (c.player.powers.polyvalence) c.gainBlock(c.player, 'player', 2 * c.player.powers.polyvalence);
     // Évolution Prismatique (Évoli chromatique) : +1 Étincelle ; une carte chromatique ajoute l'effet d'une autre évolution
