@@ -212,7 +212,7 @@ export class Combat {
     const megaLocked = ch.id === 'kangourex' && !!opts.skin && opts.skin !== 'shiny';
     const mega = !megaLocked && ch.mega && this.relics.has(ch.mega.stone) && (opts.act ?? 1) >= ch.mega.fromAct ? ch.mega : null;
     if (ch.id === 'kangourex') {
-      const hp = 8 + (this.relics.has('lait-meumeu') ? 4 : 0) + (this.relics.has('poing-chance') ? 4 : 0) + (opts.familiarBonus ?? 0);
+      const hp = 3 + (this.relics.has('lait-meumeu') ? 4 : 0) + (this.relics.has('poing-chance') ? 4 : 0) + (opts.familiarBonus ?? 0);
       this.player.familiar = { hp, maxHp: hp, power: 3 + (this.relics.has('grelot-zen') ? 2 : 0) + (this.relics.has('masse-os') ? 2 : 0), block: 0, mega: (!!opts.mega && !megaLocked) || !!mega };
     }
     if (mega) {

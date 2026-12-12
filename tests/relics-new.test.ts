@@ -89,6 +89,7 @@ describe('nouveaux objets tenus', () => {
   });
   it('Encens Doux (Kangourex) : le Bébé récupère 2 PV par tour', () => {
     const c = start('kangourex', ['encens-doux'], ['chenipan']);
+    c.player.familiar!.maxHp = 8;
     c.player.familiar!.hp = 2;
     (c as unknown as { startPlayerTurn: () => void }).startPlayerTurn();
     expect(c.player.familiar!.hp).toBe(4);

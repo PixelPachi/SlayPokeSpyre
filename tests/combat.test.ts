@@ -461,9 +461,9 @@ describe('Bébé Kangourex', () => {
     return c;
   };
 
-  it('apparaît avec 12 PV grâce au Lait Meumeu et attaque à la fin du tour', () => {
+  it('apparaît avec 7 PV grâce au Lait Meumeu et attaque à la fin du tour', () => {
     const c = mk();
-    expect(c.player.familiar).toMatchObject({ hp: 12, maxHp: 12, power: 3 });
+    expect(c.player.familiar).toMatchObject({ hp: 7, maxHp: 7, power: 3 });
     const before = c.enemies[0].hp;
     c.endPlayerTurn();
     expect(c.enemies[0].hp).toBeLessThan(before);
@@ -1168,6 +1168,7 @@ describe('Kangourex : liens Rage et Bébé', () => {
     c.player.energy = 9;
     const take = (id: string) => { const k = [...c.hand, ...c.drawPile].find((x) => x.defId === id)!; if (!c.hand.includes(k)) { c.drawPile = c.drawPile.filter((x) => x !== k); c.hand.push(k); } return k; };
     const f = c.player.familiar!;
+    f.maxHp = f.hp = 10;
     c.play(take('kan-colere-maternelle').uid);
     const pow = f.power, hp = f.hp;
     c.play(take('kan-entrainement').uid);
