@@ -139,7 +139,7 @@ export const SKINS: Record<CharacterId, SkinDef[]> = {
     goalText: 'Laisser MissingNo. corrompre une carte, avec n’importe quel personnage. Mew devient Psy/Normal : MissingNo. remplace son objet de départ et rend toutes ses cartes Glitchées (coût, valeurs et statuts tirés au hasard à chaque pioche), et il peut obtenir toutes les cartes du jeu, y compris celles des skins.',
     talent: { name: 'Gène ancestral · Corrompu', text: 'Peut obtenir toutes les cartes du jeu, y compris les cartes des autres personnages et de tous les skins.' },
     deck: ['mew-octet-corrompu', 'mew-octet-corrompu', 'mew-octet-corrompu', 'mew-octet-corrompu', 'mew-pare-feu', 'mew-pare-feu', 'mew-pare-feu', 'mew-pare-feu', 'mew-bug-d-affichage', 'mew-erreur-404'],
-    perks: ['Toutes ses cartes sont Glitchées.', 'Cartes du skin : brouiller, figer, copier et multiplier les cartes glitchées.'],
+    perks: ['Toutes ses cartes sont Glitchées.', 'Cartes du skin : Reroll, figer, copier et multiplier les cartes glitchées.'],
   }],
   duo: [shinyPassive('Pôles Inversés : Posipi donne la Protection et le coût réduit, Négapi les dégâts bonus ; une Surcharge donne 5 Étincelles.'), primordial('Posipi et Négapi', [311, 312, 9311]), {
     id: 'nectar', name: 'Nectar et Venin', stat: 'bosses', goal: 1, bosses: [], kills: { type: 'poison', goal: 15 }, dex: [311, 312], types: ['fee', 'poison'],

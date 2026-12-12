@@ -121,7 +121,7 @@ export const CARDS_FLOW_EFFECTS: EffectHandlers = {
       if (!base.glitch || c.glitchFixed.has(k.uid)) continue;
       c.glitchDefs.set(k.uid, glitchRoll(c, base)); n++;
     }
-    c.events.push({ type: 'player-move', name: n ? `B̷r̵o̶u̷i̸l̵l̷a̶g̷e : ${n} carte${n > 1 ? 's' : ''} brouillée${n > 1 ? 's' : ''}` : 'Aucune carte glitchée en main' });
+    c.events.push({ type: 'player-move', name: n ? `R̷e̵r̶o̷l̸l̵ : ${n} carte${n > 1 ? 's' : ''}` : 'Aucune carte glitchée en main' });
   },
   'glitch-fige': (c) => {
     let n = 0;
