@@ -275,11 +275,27 @@ export const namedId = (name: string, id: string): string => `nom:${encodeURICom
 
 /** Carte chromatique : « chroma:<identifiant> » ; toutes les cartes du jeu peuvent l'être (valeurs doublées). */
 export const chromaId = (id: string): string => (id.startsWith('chroma:') ? id : `chroma:${id}`);
+/** Nom d'une fusion corrompue : lettres et chiffres en vrac (toujours le même pour une même carte), parfois un easter egg. */
+const GLITCH_EGGS = ['S0L41L', 'M1SS1NGN0', 'ZZAZZ', 'G4M3 0V3R', 'B4D 3GG', 'L3V3L 255', 'PK▯MN', '??????', 'M3W M3W', 'C4RT3 ?!', 'P0K3B4LL', 'ER0R 404', '0xDEADBEEF', 'R0UG3+BL3U', 'H4CK3D', 'Ç4 BUG', 'N0 S1GN4L', 'F4NT0M3', '8TT 4ND R0LL', 'GL1TCH C1TY'];
+function glitchName(id: string): string {
+  let h = 2166136261;
+  for (let i = 0; i < id.length; i++) { h ^= id.charCodeAt(i); h = Math.imul(h, 16777619); }
+  const rnd = () => { h ^= h << 13; h ^= h >>> 17; h ^= h << 5; return ((h >>> 0) % 10000) / 10000; };
+  if (rnd() < 0.15) return GLITCH_EGGS[Math.floor(rnd() * GLITCH_EGGS.length)];
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789?#/\\▒▓░ÆØ';
+  const n = 5 + Math.floor(rnd() * 5);
+  let s = '';
+  for (let i = 0; i < n; i++) s += chars[Math.floor(rnd() * chars.length)];
+  return s;
+}
+
 export const isChroma = (id: string): boolean => id.startsWith('chroma:') || id.includes(':chroma:');
 
 export function cardDef(defId: string, upgraded = false): CardDef {
   if (defId.startsWith('glitch:')) {
     const inner = cardDef(defId.slice(7), upgraded);
+    // Fusion corrompue (œuf de Mew Glitch) : un nom sans queue ni tête
+    if (inner.fusion) return { ...inner, id: defId, name: `${glitchName(defId)}${upgraded ? '+' : ''}`, artName: inner.artName ?? inner.name.replace(/\+$/, ''), glitch: true, keywords: [...(inner.keywords ?? []).filter((k) => k !== 'glitchee'), 'glitchee'] };
     return { ...inner, id: defId, artName: inner.artName ?? inner.name.replace(/\+$/, ''), glitch: true, keywords: [...(inner.keywords ?? []).filter((k) => k !== 'glitchee'), 'glitchee'] };
   }
   if (defId.startsWith('chroma:')) {
