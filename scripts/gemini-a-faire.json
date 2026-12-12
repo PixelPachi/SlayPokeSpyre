@@ -6,46 +6,5 @@
   "optionnel": [],
   "a_refaire": {
     "_note": "Discussion Gemini de Munja, sans photo de référence. 640×478 → src/assets/cartes/illustrations/zorua/possessif.webp"
-  },
-  "en_attente": {
-    "_note": "Effets de combat (discussion Gemini « Effets de combat ») : une planche par effet, 4 variantes de la particule sur fond MAGENTA uni, style peint du jeu. Découper → src/assets/vfx/<effet>-<1..4>.png, puis remplacer les formes SVG de PARTICLES (src/ui/vfx.ts) par ces images.",
-    "planches": [
-      "flammeche",
-      "goutte-magma",
-      "bulle-poison",
-      "volute-maudite",
-      "volute-rancoeur",
-      "spirale-tourmente",
-      "epine",
-      "eclat-glace",
-      "eclair",
-      "coeur",
-      "coquille-mue",
-      "marque-colere",
-      "etincelle-soin",
-      "impact-feu",
-      "impact-eau",
-      "impact-plante"
-    ],
-    "mew_glitch": {
-      "_note": "15 illustrations des cartes Mew Glitch (discussion « Mew Glitch », illustrations variées) → src/assets/cartes/illustrations/mew/glitch/<slug>.webp (640×357). Prompts : voir la réponse du 12 déc. (préfixe commun + 15 scènes).",
-      "cartes": [
-        "octet-corrompu",
-        "pare-feu",
-        "bug-d-affichage",
-        "erreur-404",
-        "corruption",
-        "pixel-mort",
-        "ctrl-z",
-        "copier-coller",
-        "fuite-memoire",
-        "sauvegarde-corrompue",
-        "ecran-bleu",
-        "missingno-sauvage",
-        "code-source",
-        "debordement-de-pile",
-        "missing-number"
-      ]
-    }
   }
 }

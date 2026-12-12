@@ -44,6 +44,9 @@ const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147
 /** Joue l'animation d'une attaque de ce type au point (x, y) du calque d'effets. */
 export function playVfx(layer: HTMLElement, x: number, y: number, type: PokeType, strength = 1): void {
   const r = R[type] ?? R.normal;
+  // Impacts peints (Gemini) en plus pour Feu, Eau et Plante
+  const sheet = ({ feu: 'impact-feu', eau: 'impact-eau', plante: 'impact-plante' } as Partial<Record<PokeType, string>>)[type];
+  if (sheet && strength >= 0.8 && FX_IMG[sheet]?.length) playParticles(layer, x, y, { img: sheet, shape: 'spark', colors: ['#fff'], count: 5, motion: 'burst', spread: 60, size: 30 });
   const box = document.createElement('div');
   box.className = `vfx vfx-${type}`;
   box.style.left = `${x}px`;
@@ -178,14 +181,29 @@ export function playStatusFx(layer: HTMLElement, x: number, y: number, status: s
     z.innerHTML = '<i>z</i><i>Z</i><i>Z</i>';
     layer.appendChild(z); setTimeout(() => z.remove(), 1400); return;
   }
-  const p = PARTICLES[status];
+  const p0 = PARTICLES[status];
+  const p = p0 && FX_SHEET[status] ? { ...p0, img: FX_SHEET[status] } : p0;
   if (p) { playParticles(layer, x, y, p); if (STATUS_FX[status]) playVfx(layer, x, y, STATUS_FX[status]!, 0.35); return; }
   const t = STATUS_FX[status];
   if (t) playVfx(layer, x, y, t, 0.5);
 }
 
+// Particules peintes (Gemini) : 4 variantes par effet dans src/assets/vfx/<effet>-<n>.png
+const FX_FILES = import.meta.glob<string>('../assets/vfx/*.png', { eager: true, query: '?url', import: 'default' });
+const FX_IMG: Record<string, string[]> = {};
+for (const [path, url] of Object.entries(FX_FILES)) {
+  const m = path.match(/([a-z-]+)-\d+\.png$/);
+  if (m) (FX_IMG[m[1]] ??= []).push(url);
+}
+/** Statut → planche peinte utilisée à la place des formes dessinées (si elle existe). */
+const FX_SHEET: Record<string, string> = {
+  brulure: 'flammeche', magma: 'goutte-magma', poison: 'bulle-poison', maudit: 'volute-maudite', rancoeur: 'volute-rancoeur',
+  tourmente: 'spirale-tourmente', epine: 'epine', gel: 'eclat-glace', paralysie: 'eclair', attraction: 'coeur', mue: 'coquille-mue',
+  rage: 'marque-colere', soin: 'etincelle-soin',
+};
+
 /** Petites particules dessinées (flammèches, bulles, flèches, épines, cœurs…). */
-interface Particles { shape: 'flame' | 'bubble' | 'up' | 'down' | 'spike' | 'heart' | 'wisp' | 'spark' | 'plus' | 'drop' | 'shell' | 'swirl' | 'speed' | 'anger' | 'zz'; colors: string[]; count: number; motion: 'rise' | 'fall' | 'burst' | 'ring' | 'orbit' | 'dash'; spread?: number; size?: number }
+interface Particles { img?: string; shape: 'flame' | 'bubble' | 'up' | 'down' | 'spike' | 'heart' | 'wisp' | 'spark' | 'plus' | 'drop' | 'shell' | 'swirl' | 'speed' | 'anger' | 'zz'; colors: string[]; count: number; motion: 'rise' | 'fall' | 'burst' | 'ring' | 'orbit' | 'dash'; spread?: number; size?: number }
 const PARTICLES: Record<string, Particles> = {
   brulure: { shape: 'flame', colors: ['#ffd23f', '#ff8c1a', '#ff4d1a'], count: 9, motion: 'rise', spread: 70, size: 18 },
   magma: { shape: 'drop', colors: ['#ff6a00', '#ffb000', '#c42000'], count: 8, motion: 'fall', spread: 60, size: 14 },
@@ -229,6 +247,7 @@ export function playParticles(layer: HTMLElement, x: number, y: number, p: Parti
   box.className = `vfx-pt m-${p.motion}`;
   box.style.cssText = `left:${x}px;top:${y}px`;
   const spread = p.spread ?? 50, size = p.size ?? 16;
+  const imgs = p.img ? FX_IMG[p.img] : undefined;
   let html = '';
   for (let i = 0; i < p.count; i++) {
     const a = (i / p.count) * Math.PI * 2;
@@ -236,7 +255,9 @@ export function playParticles(layer: HTMLElement, x: number, y: number, p: Parti
     const dy = p.motion === 'ring' || p.motion === 'burst' || p.motion === 'orbit' ? Math.sin(a) * spread * 0.7 : (Math.random() - 0.5) * spread * 0.6;
     const s = size * 1.4 * (0.75 + Math.random() * 0.5);
     const rot = p.motion === 'ring' ? (a * 180) / Math.PI + 90 : 0;
-    html += `<i style="--dx:${dx.toFixed(0)}px;--dy:${dy.toFixed(0)}px;--r:${rot.toFixed(0)}deg;--d:${Math.round(Math.random() * 220)}ms;width:${s.toFixed(0)}px;height:${(s * 1.3).toFixed(0)}px">${SHAPES[p.shape](p.colors[i % p.colors.length])}</i>`;
+    const inner = imgs?.length ? `<img src="${imgs[Math.floor(Math.random() * imgs.length)]}" alt="">` : SHAPES[p.shape](p.colors[i % p.colors.length]);
+    const k = imgs?.length ? 1.6 : 1; // les particules peintes un peu plus grandes
+    html += `<i class="${imgs?.length ? 'painted' : ''}" style="--dx:${dx.toFixed(0)}px;--dy:${dy.toFixed(0)}px;--r:${rot.toFixed(0)}deg;--d:${Math.round(Math.random() * 220)}ms;width:${(s * k).toFixed(0)}px;height:${(s * 1.3 * k).toFixed(0)}px">${inner}</i>`;
   }
   box.innerHTML = html;
   layer.appendChild(box);
@@ -246,7 +267,7 @@ export function playParticles(layer: HTMLElement, x: number, y: number, p: Parti
 /** Dégâts d'un statut à chaque tour (Brûlure, Poison, Malédiction…) : quelques particules. */
 export function playTickFx(layer: HTMLElement, x: number, y: number, status: string): void {
   const p = PARTICLES[status];
-  if (p) playParticles(layer, x, y, { ...p, count: Math.ceil(p.count / 2) });
+  if (p) playParticles(layer, x, y, { ...p, img: FX_SHEET[status], count: Math.ceil(p.count / 2) });
 }
 
 /** Les attaques qui partent du lanceur : rayons et projectiles. */
