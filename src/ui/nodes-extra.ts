@@ -1,7 +1,7 @@
 // Nouveaux nœuds de la carte : Coffre mystère, Pension Pokémon (fusion de cartes), Marchand de CT.
 import type { Run } from '../core/run';
 import { cardPrice } from '../core/run';
-import { CURSES, ENCHANTS, canFuse, cardDef, enchantId, fusionId, rollEnchant } from '../data/cards';
+import { CURSES, ENCHANTS, allCards, canFuse, cardDef, enchantId, fusionId, rollEnchant } from '../data/cards';
 import { CHARACTERS } from '../data/characters';
 import { isCopy } from '../data/copies';
 import type { Card } from '../core/model';
@@ -59,6 +59,7 @@ export function renderChest(root: HTMLElement, run: Run, done: Done): void {
 
 /** Pension Pokémon : choisis deux cartes, elles fusionnent en une seule (effets cumulés, coût réduit d'1). */
 export function renderPension(root: HTMLElement, run: Run, done: Done): void {
+  if (run.relics.includes('missingno')) return renderCorruptEgg(root, run, done);
   const label = 'Pension Pokémon';
   // Quelorior : seulement des fusions qui contiennent au moins une capacité copiée avec Gribouille
   const pairOk = (a: Card, b: Card) => canFuse(cardDef(a.defId, a.upgraded), cardDef(b.defId, b.upgraded)) && (!run.noCardGain || isCopy(a.defId) || isCopy(b.defId));
@@ -100,6 +101,46 @@ export function renderPension(root: HTMLElement, run: Run, done: Done): void {
         }, run);
       },
     }, run);
+  });
+}
+
+/** Mew Glitch : à la Pension, « Corrompre un œuf » : 3 fusions de deux cartes au hasard de tout le jeu, Glitchées. */
+function renderCorruptEgg(root: HTMLElement, run: Run, done: Done): void {
+  const label = 'Pension Pokémon';
+  const pool = allCards().filter((c) => c.rarity !== 'depart' && !c.special && c.category !== 'statut' && !CURSES.includes(c.id));
+  const offers: string[] = [];
+  for (let i = 0; i < 400 && offers.length < 3; i++) {
+    const a = run.rng.pick(pool), b = run.rng.pick(pool);
+    if (a.id === b.id || !canFuse(a, b)) continue;
+    const id = `glitch:${fusionId(a.id, false, b.id, false)}`;
+    if (!offers.includes(id)) offers.push(id);
+  }
+  root.innerHTML = shell(run, label, `
+    <img class="event-illus" src="${asset('illustrations/evenements/evt-pension.webp')}" alt="">
+    <h1 class="node-title">Pension Pokémon</h1>
+    <p class="node-sub">« Euh… cet œuf grésille. Il ne devrait pas grésiller. »<br>
+      <small>M̷i̴s̸s̵i̶n̷g̸N̵o̶. a corrompu la Pension : au lieu de fusionner deux de tes cartes, corromps un œuf et choisis une carte parmi trois fusions de deux cartes au hasard de tout le jeu, Glitchées.</small></p>
+    <div class="choice-row">
+      <button class="choice corrupt"><b>C̷o̵r̶r̷o̸m̵p̷r̶e un œuf</b><span>Choisis 1 carte parmi 3 fusions glitchées</span></button>
+      <button class="choice leave-p"><b>Repartir</b><span>Pas aujourd’hui</span></button>
+    </div>`, 'centre');
+  bindDeck(root, run);
+  root.querySelector('.leave-p')!.addEventListener('click', done);
+  root.querySelector('.corrupt')!.addEventListener('click', () => {
+    sfx('carte');
+    root.querySelector('.node-body')!.innerHTML = `
+      <h1 class="node-title">L’œuf éclot dans un nuage de pixels…</h1>
+      <p class="node-sub">Choisis la carte qui en sort.</p>
+      <div class="card-row reward">${offers.map((id, i) => `<div class="pick-egg" data-i="${i}">${renderCard(cardDef(id))}</div>`).join('')}</div>
+      <div class="shop-actions"><button class="btn skip">Laisser l’œuf</button></div>`;
+    root.querySelector('.skip')!.addEventListener('click', done);
+    root.querySelectorAll<HTMLElement>('.pick-egg').forEach((el) => el.addEventListener('click', () => {
+      const k = run.addCard(offers[Number(el.dataset.i)]);
+      sfx('soin');
+      refreshBar(root, run, label);
+      root.querySelector('.node-body')!.innerHTML = `<h1 class="node-title">Une carte corrompue rejoint ton deck !</h1><div class="fusion-result"></div>`;
+      nameCreatedCard(root.querySelector('.fusion-result')!, run, k.uid, done, 'Continuer');
+    }));
   });
 }
 

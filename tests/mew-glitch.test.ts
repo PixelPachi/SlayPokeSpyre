@@ -34,3 +34,16 @@ describe('Mew Glitch', () => {
     expect(c.hand.slice(-2).every((k) => k.defId.startsWith('glitch:') && c.glitchDefs.has(k.uid))).toBe(true);
   });
 });
+
+describe('Mew Glitch à la Pension', () => {
+  it('une fusion glitchée de deux cartes au hasard est valide et garde Glitchée', async () => {
+    const { fusionId } = await import('../src/data/cards');
+    const d = cardDef(`glitch:${fusionId('mew-psyko', false, 'zor-griffe', false)}`);
+    expect(d.glitch).toBe(true);
+    expect(d.keywords).toContain('glitchee');
+    expect(d.name).toContain('&');
+    const r = new Run('EGG', 'mew'); r.applySkin('glitch', skinDef('mew', 'glitch'));
+    const k = r.addCard(`glitch:${fusionId('mew-psyko', false, 'zor-griffe', false)}`);
+    expect(k.defId.startsWith('glitch:fusion:')).toBe(true);
+  });
+});
