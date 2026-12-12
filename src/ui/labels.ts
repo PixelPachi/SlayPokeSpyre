@@ -361,9 +361,9 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
       case 'defausse-choix': parts.push(`Défausse ${e.count > 1 ? `${e.count} cartes` : '1 carte'} de ta main.`); break;
       case 'cherche-imposteur': parts.push('Pioche une carte <b>Imposteur</b> de ta pioche.'); break;
       case 'ames-trio': parts.push(`Ajoute 1 <b>Âme Ardente</b>, 1 <b>Âme Maudite</b> et 1 <b>Âme Gardienne</b> ${e.to === 'main' ? 'dans ta main' : 'à ta pioche'}.`); break;
-      case 'reglitch': parts.push('Les cartes glitchées de ta main sont tirées à nouveau.'); break;
-      case 'glitch-fige': parts.push('Les cartes glitchées de ta main gardent leur version jusqu’à la fin du combat.'); break;
-      case 'glitch-copie': parts.push('Ajoute en main une copie de la carte glitchée la plus chère de ta main (même version).'); break;
+      case 'reglitch': parts.push('<b>Brouille</b> ta main : les cartes glitchées changent à nouveau de coût, de valeurs et de statuts.'); break;
+      case 'glitch-fige': parts.push('<b>Fige</b> ta main : les cartes glitchées gardent leur coût et leurs valeurs actuels jusqu’à la fin du combat.'); break;
+      case 'glitch-copie': parts.push('Ajoute en main une copie de la carte glitchée la moins chère de ta main (mêmes valeurs).'); break;
       case 'glitch-hasard': parts.push(`Ajoute en main ${e.count} carte${e.count > 1 ? 's' : ''} au hasard de tout le jeu, glitchée${e.count > 1 ? 's' : ''}.`); break;
       case 'ajoute-main': parts.push(`Ajoute ${e.count} ${e.id === 'zor-possessif' ? 'Possessif' : e.id === 'zor-imitation' ? 'Imitation' : SOUL_NAMES[e.id] ?? e.id} dans ta main.`); break;
       case 'kaleidoscope': parts.push('Toutes les cartes de ta main comptent comme des cartes copies ce tour.'); break;

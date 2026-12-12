@@ -240,7 +240,7 @@ export type Effect =
   | { kind: 'ajoute-main'; id: string; count: number } // ajoute des cartes en main
   | { kind: 'reglitch' } // Mew Glitch : les cartes glitchées de ta main sont tirées à nouveau
   | { kind: 'glitch-fige' } // Mew Glitch : les cartes glitchées de ta main gardent leur version jusqu'à la fin du combat
-  | { kind: 'glitch-copie' } // Mew Glitch : copie (même version) de la carte glitchée la plus chère de ta main
+  | { kind: 'glitch-copie' } // Mew Glitch : copie (même version) de la carte glitchée la moins chère de ta main
   | { kind: 'glitch-hasard'; count: number } // Mew Glitch : N cartes au hasard de tout le jeu, glitchées, en main
   | { kind: 'kaleidoscope' } // toutes les cartes de ta main comptent comme des copies ce tour
   | { kind: 'plagiat' } // la prochaine transformation met aussi une copie dans la défausse

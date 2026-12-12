@@ -121,7 +121,7 @@ export const CARDS_FLOW_EFFECTS: EffectHandlers = {
       if (!base.glitch || c.glitchFixed.has(k.uid)) continue;
       c.glitchDefs.set(k.uid, glitchRoll(c, base)); n++;
     }
-    c.events.push({ type: 'player-move', name: n ? `R̷e̵-̶g̷l̸i̵t̷c̶h : ${n} carte${n > 1 ? 's' : ''} retirée${n > 1 ? 's' : ''}` : 'Aucune carte glitchée en main' });
+    c.events.push({ type: 'player-move', name: n ? `B̷r̵o̶u̷i̸l̵l̷a̶g̷e : ${n} carte${n > 1 ? 's' : ''} brouillée${n > 1 ? 's' : ''}` : 'Aucune carte glitchée en main' });
   },
   'glitch-fige': (c) => {
     let n = 0;
@@ -131,7 +131,7 @@ export const CARDS_FLOW_EFFECTS: EffectHandlers = {
   'glitch-copie': (c, _eff, d) => {
     const pool = c.hand.filter((k) => c.glitchDefs.has(k.uid) && !k.defId.includes(d.id.replace(/^.*:/, '')));
     if (!pool.length) { c.events.push({ type: 'player-move', name: 'Rien à copier' }); return; }
-    const best = [...pool].sort((a, b) => c.def(b).cost - c.def(a).cost)[0];
+    const best = [...pool].sort((a, b) => c.def(a).cost - c.def(b).cost)[0]; // la moins chère
     const k = { uid: c.nextTempUid++, defId: best.defId, upgraded: best.upgraded };
     c.glitchDefs.set(k.uid, c.glitchDefs.get(best.uid)!);
     if (c.hand.length < MAX_HAND) c.hand.push(k); else c.discardPile.push(k);
