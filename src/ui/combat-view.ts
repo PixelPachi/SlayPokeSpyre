@@ -1,5 +1,5 @@
 import { ZONE_BG } from '../data/zone-bg';
-import { attackShape, playBeam, playGrudgeBlast, playOrb, playShield, playSprouts, playStatusFx, playTalent, playVfx } from './vfx';
+import { attackShape, playBeam, playGrudgeBlast, playOrb, playTickFx, playShield, playSprouts, playStatusFx, playTalent, playVfx } from './vfx';
 import { babySprite, killCombos, killKey, skinSprite } from '../data/skins';
 import { BERRY_DEFS } from '../data/berries';
 import { FIELD_TYPE, TERRAINS, WEATHER } from '../core/weather';
@@ -617,6 +617,7 @@ export class CombatView {
         }
         case 'hp-loss':
           this.float(ev.target, `−${ev.amount}`, `num dmg ${ev.source}`, at(ev.target), undefined, this.jitter());
+          if (ev.source !== 'carte') this.fxAt(ev.target, (x, y) => playTickFx(this.fx, x, y, ev.source));
           this.shake(ev.target);
           break;
         case 'block':
@@ -626,7 +627,7 @@ export class CombatView {
           break;
         case 'heal':
           this.float(ev.target, `+${ev.amount}`, 'num heal', at(ev.target), undefined, this.jitter());
-          if (ev.amount > 0) this.glow(ev.target, 'heal');
+          if (ev.amount > 0) { this.glow(ev.target, 'heal'); this.fxAt(ev.target, (x, y) => playStatusFx(this.fx, x, y, 'soin')); }
           sfx('soin');
           break;
         case 'status': {
@@ -635,8 +636,8 @@ export class CombatView {
           this.float(ev.target, `${info.label}${n}`, 'status', at(ev.target), info.color);
           if (ev.stacks > 0 && !this.glitchFx) {
             if (ev.status === 'vampigraine') this.fxAtFeet(ev.target, (x, y, w) => playSprouts(this.fx, x, y, w));
-            else this.fxAt(ev.target, (x, y) => playStatusFx(this.fx, x, y, ev.status));
-          }
+            else this.fxAt(ev.target, (x, y) => playStatusFx(this.fx, x, y, ev.status === 'attaque' || ev.status === 'defense' ? `${ev.status}+` : ev.status));
+          } else if (ev.stacks < 0 && !this.glitchFx && (ev.status === 'attaque' || ev.status === 'defense')) this.fxAt(ev.target, (x, y) => playStatusFx(this.fx, x, y, `${ev.status}-`));
           break;
         }
         case 'enemy-move': {

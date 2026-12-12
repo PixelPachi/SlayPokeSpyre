@@ -178,8 +178,75 @@ export function playStatusFx(layer: HTMLElement, x: number, y: number, status: s
     z.innerHTML = '<i>z</i><i>Z</i><i>Z</i>';
     layer.appendChild(z); setTimeout(() => z.remove(), 1400); return;
   }
+  const p = PARTICLES[status];
+  if (p) { playParticles(layer, x, y, p); if (STATUS_FX[status]) playVfx(layer, x, y, STATUS_FX[status]!, 0.35); return; }
   const t = STATUS_FX[status];
   if (t) playVfx(layer, x, y, t, 0.5);
+}
+
+/** Petites particules dessinées (flammèches, bulles, flèches, épines, cœurs…). */
+interface Particles { shape: 'flame' | 'bubble' | 'up' | 'down' | 'spike' | 'heart' | 'wisp' | 'spark' | 'plus' | 'drop' | 'shell' | 'swirl' | 'speed' | 'anger' | 'zz'; colors: string[]; count: number; motion: 'rise' | 'fall' | 'burst' | 'ring' | 'orbit' | 'dash'; spread?: number; size?: number }
+const PARTICLES: Record<string, Particles> = {
+  brulure: { shape: 'flame', colors: ['#ffd23f', '#ff8c1a', '#ff4d1a'], count: 9, motion: 'rise', spread: 70, size: 18 },
+  magma: { shape: 'drop', colors: ['#ff6a00', '#ffb000', '#c42000'], count: 8, motion: 'fall', spread: 60, size: 14 },
+  poison: { shape: 'bubble', colors: ['#c06bff', '#8a2fd0', '#e3b6ff'], count: 9, motion: 'rise', spread: 60, size: 13 },
+  maudit: { shape: 'wisp', colors: ['#6a2a8a', '#2a0f3a', '#b46ad6'], count: 7, motion: 'orbit', spread: 55, size: 18 },
+  rancoeur: { shape: 'wisp', colors: ['#ffffff', '#ff3a50', '#ffd0d6'], count: 8, motion: 'rise', spread: 60, size: 18 },
+  tourmente: { shape: 'swirl', colors: ['#7a4ab0', '#c08aff'], count: 4, motion: 'orbit', spread: 40, size: 22 },
+  epine: { shape: 'spike', colors: ['#7ad04a', '#c8f07a', '#3f8a2a'], count: 10, motion: 'ring', spread: 56, size: 14 },
+  mue: { shape: 'shell', colors: ['#fff6d0', '#e8d48a'], count: 6, motion: 'burst', spread: 50, size: 16 },
+  elan: { shape: 'speed', colors: ['#bfefff', '#ffffff'], count: 6, motion: 'dash', spread: 50, size: 24 },
+  rage: { shape: 'anger', colors: ['#ff3a3a', '#ff8a6a'], count: 4, motion: 'burst', spread: 40, size: 18 },
+  somnolence: { shape: 'zz', colors: ['#bfe0ff'], count: 3, motion: 'rise', spread: 30, size: 16 },
+  attraction: { shape: 'heart', colors: ['#ff6fb5', '#ffb3d9', '#ff3a8a'], count: 7, motion: 'rise', spread: 60, size: 15 },
+  'attaque+': { shape: 'up', colors: ['#ff5a3a', '#ffb03a'], count: 5, motion: 'rise', spread: 50, size: 16 },
+  'attaque-': { shape: 'down', colors: ['#5a8aff', '#9ab8ff'], count: 5, motion: 'fall', spread: 50, size: 16 },
+  'defense+': { shape: 'up', colors: ['#4ad06a', '#a0f0b0'], count: 5, motion: 'rise', spread: 50, size: 16 },
+  'defense-': { shape: 'down', colors: ['#ff9a3a', '#ffd08a'], count: 5, motion: 'fall', spread: 50, size: 16 },
+  paralysie: { shape: 'spark', colors: ['#ffe14a', '#fff6a0'], count: 8, motion: 'burst', spread: 60, size: 14 },
+  gel: { shape: 'spike', colors: ['#bff2ff', '#7ad6ff', '#ffffff'], count: 8, motion: 'ring', spread: 50, size: 13 },
+  soin: { shape: 'plus', colors: ['#6cff8a', '#c8ffd4'], count: 7, motion: 'rise', spread: 55, size: 16 },
+};
+const SHAPES: Record<Particles['shape'], (c: string) => string> = {
+  flame: (c) => `<svg viewBox="0 0 20 28"><path d="M10 1C13 8 18 11 18 18a8 8 0 0 1-16 0c0-5 3-7 4-11 1 3 2 4 4 5C10 9 9 5 10 1z" fill="${c}"/><path d="M10 14c2 3 4 4 4 7a4 4 0 0 1-8 0c0-2 2-4 4-7z" fill="#fff3b0" opacity=".85"/></svg>`,
+  drop: (c) => `<svg viewBox="0 0 20 26"><path d="M10 1C14 9 18 13 18 18a8 8 0 0 1-16 0C2 13 6 9 10 1z" fill="${c}"/></svg>`,
+  bubble: (c) => `<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="${c}" opacity=".75" stroke="#fff" stroke-opacity=".6" stroke-width="1.5"/><circle cx="7" cy="7" r="2.2" fill="#fff" opacity=".8"/></svg>`,
+  wisp: (c) => `<svg viewBox="0 0 20 30"><path d="M10 29C3 24 4 16 9 12c-3 6 3 7 4 2 1-4-3-7 0-13 4 6 6 10 5 16-1 7-4 10-8 12z" fill="${c}" opacity=".9"/></svg>`,
+  swirl: (c) => `<svg viewBox="0 0 24 24"><path d="M12 12m-1 0a1 1 0 1 1 2 0a3 3 0 1 1-6 0a5 5 0 1 1 10 0a7 7 0 1 1-14 0" fill="none" stroke="${c}" stroke-width="2.2" stroke-linecap="round"/></svg>`,
+  spike: (c) => `<svg viewBox="0 0 14 22"><path d="M7 1L13 21H1z" fill="${c}" stroke="#00000055" stroke-width="1"/></svg>`,
+  shell: (c) => `<svg viewBox="0 0 22 18"><path d="M2 16C2 7 7 2 11 2s9 5 9 14z" fill="${c}" stroke="#a08a40" stroke-width="1.2"/><path d="M11 3v13M6 6l3 10M16 6l-3 10" stroke="#a08a40" stroke-width="1"/></svg>`,
+  speed: (c) => `<svg viewBox="0 0 30 8"><rect x="0" y="3" width="30" height="2.4" rx="1.2" fill="${c}"/></svg>`,
+  anger: (c) => `<svg viewBox="0 0 20 20"><path d="M3 8h5V3M17 8h-5V3M3 12h5v5M17 12h-5v5" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round"/></svg>`,
+  zz: (c) => `<svg viewBox="0 0 20 20"><text x="3" y="16" font-size="16" font-weight="900" fill="${c}">z</text></svg>`,
+  heart: (c) => `<svg viewBox="0 0 20 18"><path d="M10 17S1 11 1 5.5A4.5 4.5 0 0 1 10 4a4.5 4.5 0 0 1 9 1.5C19 11 10 17 10 17z" fill="${c}"/></svg>`,
+  up: (c) => `<svg viewBox="0 0 18 20"><path d="M9 1l8 9h-5v9H6v-9H1z" fill="${c}" stroke="#00000066" stroke-width="1"/></svg>`,
+  down: (c) => `<svg viewBox="0 0 18 20"><path d="M9 19l8-9h-5V1H6v9H1z" fill="${c}" stroke="#00000066" stroke-width="1"/></svg>`,
+  spark: (c) => `<svg viewBox="0 0 16 22"><path d="M10 1L2 13h5l-2 8 9-12H9z" fill="${c}"/></svg>`,
+  plus: (c) => `<svg viewBox="0 0 18 18"><path d="M7 1h4v6h6v4h-6v6H7v-6H1V7h6z" fill="${c}" stroke="#2a8a40" stroke-width="1"/></svg>`,
+};
+export function playParticles(layer: HTMLElement, x: number, y: number, p: Particles): void {
+  const box = document.createElement('div');
+  box.className = `vfx-pt m-${p.motion}`;
+  box.style.cssText = `left:${x}px;top:${y}px`;
+  const spread = p.spread ?? 50, size = p.size ?? 16;
+  let html = '';
+  for (let i = 0; i < p.count; i++) {
+    const a = (i / p.count) * Math.PI * 2;
+    const dx = p.motion === 'ring' || p.motion === 'burst' || p.motion === 'orbit' ? Math.cos(a) * spread : (Math.random() - 0.5) * spread * 1.6;
+    const dy = p.motion === 'ring' || p.motion === 'burst' || p.motion === 'orbit' ? Math.sin(a) * spread * 0.7 : (Math.random() - 0.5) * spread * 0.6;
+    const s = size * 1.4 * (0.75 + Math.random() * 0.5);
+    const rot = p.motion === 'ring' ? (a * 180) / Math.PI + 90 : 0;
+    html += `<i style="--dx:${dx.toFixed(0)}px;--dy:${dy.toFixed(0)}px;--r:${rot.toFixed(0)}deg;--d:${Math.round(Math.random() * 220)}ms;width:${s.toFixed(0)}px;height:${(s * 1.3).toFixed(0)}px">${SHAPES[p.shape](p.colors[i % p.colors.length])}</i>`;
+  }
+  box.innerHTML = html;
+  layer.appendChild(box);
+  setTimeout(() => box.remove(), 1500);
+}
+
+/** Dégâts d'un statut à chaque tour (Brûlure, Poison, Malédiction…) : quelques particules. */
+export function playTickFx(layer: HTMLElement, x: number, y: number, status: string): void {
+  const p = PARTICLES[status];
+  if (p) playParticles(layer, x, y, { ...p, count: Math.ceil(p.count / 2) });
 }
 
 /** Les attaques qui partent du lanceur : rayons et projectiles. */
