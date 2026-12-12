@@ -277,10 +277,9 @@ export class Combat {
     if (ch.id === 'caninos' && !this.soulDog && !this.rockHead && !this.shinySkin) for (const e of this.enemies) this.addStatus(e, e.uid, 'attaque', -1);
 
     // Reliques de gardien : +1 PA par tour chacune, avec leur contrepartie
-    const bossRelics = ['orbe-adamant', 'orbe-platine', 'orbe-perle', 'orbe-toxique', 'orbe-flamme', 'cendre-sacree', 'relique-or', 'cle-de-voute', 'encens-plein', 'ralentiqueue', 'photo-dechiree'].filter((id) => this.has(id));
+    const bossRelics = ['orbe-adamant', 'orbe-platine', 'orbe-perle', 'orbe-toxique', 'orbe-flamme', 'cendre-sacree', 'relique-or', 'cle-de-voute', 'encens-plein', 'ralentiqueue', 'photo-dechiree', 'disque-etrange'].filter((id) => this.has(id));
     this.player.maxEnergy = Math.min(5, this.player.maxEnergy + bossRelics.length); // 5 PA au maximum
     if (this.fused) this.player.maxEnergy += 1; // Multipi : 1 PA de plus à chaque tour
-    if (this.has('disque-etrange')) this.player.maxEnergy += 1; // Disque Étrange
     if (this.has('pinceau')) this.player.maxEnergy = Math.min(3, this.player.maxEnergy); // Pinceau : 3 PA au maximum
     this.player.energy = this.player.maxEnergy;
     if (this.has('orbe-adamant')) for (const e of this.enemies) this.addStatus(e, e.uid, 'attaque', 1);

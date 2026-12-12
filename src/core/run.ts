@@ -763,7 +763,9 @@ export class Run {
       if (!pool.length) break;
       const r = this.rng.next();
       const want: RelicRarity = r < 0.5 ? 'commun' : r < 0.83 ? 'peu-commun' : 'rare';
-      const ofRarity = pool.filter((id) => defs.find((d) => d.id === id)!.rarity === want);
+      // Objets de départ de skins débloqués (Nœud Destin, Roulette…) : tirés comme des objets rares
+      const rar = (id: string) => { const d = defs.find((x) => x.id === id)!; return d.shared && (d.rarity === 'quete' || d.rarity === 'depart') ? 'rare' : d.rarity; };
+      const ofRarity = pool.filter((id) => rar(id) === want);
       out.push(this.rng.pick(ofRarity.length ? ofRarity : pool));
     }
     return out;
