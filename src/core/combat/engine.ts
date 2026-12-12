@@ -280,6 +280,7 @@ export class Combat {
     const bossRelics = ['orbe-adamant', 'orbe-platine', 'orbe-perle', 'orbe-toxique', 'orbe-flamme', 'cendre-sacree', 'relique-or', 'cle-de-voute', 'encens-plein', 'ralentiqueue', 'photo-dechiree'].filter((id) => this.has(id));
     this.player.maxEnergy = Math.min(5, this.player.maxEnergy + bossRelics.length); // 5 PA au maximum
     if (this.fused) this.player.maxEnergy += 1; // Multipi : 1 PA de plus à chaque tour
+    if (this.has('disque-etrange')) this.player.maxEnergy += 1; // Disque Étrange
     if (this.has('pinceau')) this.player.maxEnergy = Math.min(3, this.player.maxEnergy); // Pinceau : 3 PA au maximum
     this.player.energy = this.player.maxEnergy;
     if (this.has('orbe-adamant')) for (const e of this.enemies) this.addStatus(e, e.uid, 'attaque', 1);
@@ -467,6 +468,8 @@ export class Combat {
   glitchDefs = new Map<number, CardDef>();
   /** Mew Glitch (Sauvegarde Corrompue) : cartes glitchées figées, elles ne changent plus à la pioche. */
   glitchFixed = new Set<number>();
+  /** Disque Étrange : cartes glitchées seulement tant qu'elles sont en main. */
+  tempGlitch = new Set<number>();
   /** M. Mime de Galar : murs de glace (Gel à chaque attaque subie sous un mur, Stalactites quand un mur se brise), sans Technicien. */
   iceWalls = false;
   /** Zorua d'Hisui : chaque effet Imposteur donne 2 Rancœur à tous les ennemis. */

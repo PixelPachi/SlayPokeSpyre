@@ -1,5 +1,5 @@
 // Déroulement des tours : début et fin du tour du joueur, fin du tour ennemi, trames du Tisserand.
-import { checkGrudge } from './cards';
+import { checkGrudge, glitchRoll } from './cards';
 import { triggerAdaptable } from './evoli';
 import type { Combat } from './engine';
 import { CHARACTERS } from '../../data/characters';
@@ -160,6 +160,12 @@ export function startPlayerTurn(self: Combat): void {
   if (pw.carnaval) for (let i = 0; i < pw.carnaval; i++) if (self.hand.length < MAX_HAND) { const k = { uid: self.nextTempUid++, defId: 'zor-imitation', upgraded: false }; self.hand.push(k); } // Carnaval
   if (pw['echo-trompeur']) for (let i = 0; i < pw['echo-trompeur']; i++) { const alive = self.aliveEnemies(); if (alive.length) { const e = self.rng.pick(alive); self.addStatus(e, e.uid, 'tourmente', 1); } } // Écho Trompeur
   if (pw['ere-glaciaire']) for (const e of self.aliveEnemies()) self.addStatus(e, e.uid, 'gel', pw['ere-glaciaire']); // Ère Glaciaire
+  // Disque Étrange : une carte au hasard de la main devient Glitchée (tant qu'elle reste en main)
+  if (self.has('disque-etrange')) {
+    for (const uid of self.tempGlitch) { const k = [...self.hand, ...self.drawPile, ...self.discardPile, ...self.exhaustPile].find((x) => x.uid === uid); if (!k || !self.hand.includes(k)) { self.tempGlitch.delete(uid); self.glitchDefs.delete(uid); } }
+    const pool = self.hand.filter((k) => !self.glitchDefs.has(k.uid) && self.def(k).category !== 'statut' && !self.def(k).keywords?.includes('injouable'));
+    if (pool.length) { const k = self.rng.pick(pool); self.tempGlitch.add(k.uid); self.glitchDefs.set(k.uid, glitchRoll(self, cardDef(k.defId, k.upgraded))); self.relicFired('disque-etrange'); }
+  }
   if (pw['code-source']) { const n = self.hand.filter((k) => self.glitchDefs.has(k.uid)).length * pw['code-source']; if (n) self.gainBlock(self.player, 'player', n); } // Code Source (Mew Glitch)
   if (pw['soie-eternelle']) for (let i = 0; i < pw['soie-eternelle']; i++) self.resolve({ kind: 'permucoeur' }, cardDef('vip-soie-eternelle'), undefined); // Soie Éternelle
   if (pw['lanterne-defunts']) for (let i = 0; i < pw['lanterne-defunts']; i++) self.addBossCards(self.rng.pick(['can-ame-ardente', 'can-ame-maudite', 'can-ame-gardienne']), 1, 'main'); // Lanterne des Défunts
@@ -228,6 +234,8 @@ export function endPlayerTurn(self: Combat): void {
     else self.discardPile.push(c);
   }
   self.hand = self.hand.filter((c) => self.def(c).keywords?.includes('conservee'));
+  // Disque Étrange : les cartes défaussées redeviennent normales
+  for (const uid of [...self.tempGlitch]) if (!self.hand.some((k) => k.uid === uid)) { self.tempGlitch.delete(uid); self.glitchDefs.delete(uid); }
   // Vœu Brisé (malédiction) : 2 PV perdus par carte restée en main
   for (const c of self.hand) if (c.defId === 'voeu-brise' && self.player.hp > 0 && !mysticGuard(self, 'player')) {
     self.events.push({ type: 'hp-loss', target: 'player', amount: Math.min(2, self.player.hp), source: 'carte' });

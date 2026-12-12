@@ -155,6 +155,9 @@ export class Run {
   maxMoney = 0;
   /** Cartes débloquées par tous les Pokémon (skins qui ouvrent des cartes d'autres types). */
   extraUnlocked?: string[];
+  /** Capsule Universelle : cartes débloquées de tous les Pokémon jouables, et skins débloqués (« perso:skin »). */
+  universalCards?: string[];
+  unlockedSkins?: string[];
   /** Pokémon mis K.O. par type pendant la run (objectifs de skins). */
   /** K.O. par type (« psy+tenebres » : K.O. d'un Pokémon de l'un de ces types, compté une fois). */
   typeKills: Record<string, number> = {};
@@ -587,6 +590,12 @@ export class Run {
         names.add(c.name); own = [...own, c];
       }
     }
+    // Capsule Universelle : les cartes débloquées de tous les Pokémon jouables et de tous les skins débloqués
+    if (this.relics.includes('capsule-universelle')) {
+      const ids = new Set(own.map((c) => c.id)); const ok = new Set(this.universalCards ?? []); const sk = new Set(this.unlockedSkins ?? []);
+      own = [...own, ...allCards().filter((c) => !ids.has(c.id) && c.rarity !== 'depart' && !c.special && c.category !== 'statut' && !c.eeveeForm
+        && (c.skin ? sk.has(`${c.character}:${c.skin}`) || (c.character === 'normal' && [...sk].some((k) => k.endsWith(`:${c.skin}`))) : c.character !== 'normal' && ok.has(c.id)))];
+    }
     // Mew Glitch : toutes les cartes du jeu, y compris celles des autres personnages et de tous les skins
     if (this.skin === 'glitch') { const ids = new Set(own.map((c) => c.id)); own = [...own, ...allCards().filter((c) => !ids.has(c.id) && c.rarity !== 'depart' && !c.special && c.category !== 'statut')]; }
     if (kind !== 'boutique' && this.relics.includes('cle-de-voute')) count = Math.min(count, 1); // Clé de Voûte
@@ -655,7 +664,7 @@ export class Run {
   offerable<T extends { category: string; duoFusion?: boolean; duoSide?: string; skin?: string }>(pool: T[]): T[] {
     // Duo : les cartes de Multipi n'arrivent qu'après la fusion
     // Cartes de skin : seulement avec le skin porté
-    pool = pool.filter((c) => (!c.skin || c.skin === this.skin || this.skin === 'glitch') && !(c as { special?: boolean }).special);
+    pool = pool.filter((c) => (!c.skin || c.skin === this.skin || this.skin === 'glitch' || (this.relics.includes('capsule-universelle') && (this.unlockedSkins ?? []).some((k) => k.endsWith(`:${c.skin}`)))) && !(c as { special?: boolean }).special);
     // Munja : aucune carte à recul (perte de PV pour soi), Garde Mystik les rendrait gratuites
     if (this.character === 'munja') pool = pool.filter((c) => !hasRecoil(c as unknown as CardDef));
     // Cartes jouables endormi : seulement si le deck contient une carte qui t'endort (sauf Mew Onirique)

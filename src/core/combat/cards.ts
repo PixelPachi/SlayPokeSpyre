@@ -24,6 +24,7 @@ export function copiesOf(self: Combat, d: CardDef): number {
 export function def(c: Combat, card: Card): CardDef {
   // Carte Rêve (Mew Onirique) : valeurs doublées
   // Carte glitchée (MissingNo.) : la version tirée au hasard à la pioche
+  if (c.tempGlitch.has(card.uid) && !c.hand.includes(card) && c.playingCard !== card) { c.tempGlitch.delete(card.uid); c.glitchDefs.delete(card.uid); } // Disque Étrange : redevient normale
   const g = c.glitchDefs.get(card.uid); if (g) return g;
   if (c.dreamUids.has(card.uid)) { const base = cardDef(card.defId, card.upgraded); return scaleX({ ...base, name: `${base.name} (Rêve)` }, 2, true); }
   const d = cardDef(card.defId, card.upgraded);
@@ -388,6 +389,7 @@ export function drawCards(c: Combat, n: number): void {
     }
     const card = c.drawPile.pop()!;
     c.hand.push(card);
+    if (c.tempGlitch.delete(card.uid)) c.glitchDefs.delete(card.uid); // Disque Étrange : la carte repiochée est redevenue normale
     // Glitchée (MissingNo.) : nouvelles valeurs à chaque pioche
     if (cardDef(card.defId, card.upgraded).glitch && !c.glitchFixed.has(card.uid)) c.glitchDefs.set(card.uid, glitchRoll(c, cardDef(card.defId, card.upgraded)));
     // Pacte Spectral (Munja) : piocher une malédiction donne de la Protection et une carte de plus
@@ -806,6 +808,6 @@ export function glitchRoll(c: Combat, d: CardDef): CardDef {
     return o as Effect;
   };
   // … et un type tiré au hasard parmi les 18
-  return { ...d, cost: c.rng.int(0, 3), xCost: false, pokeType: c.rng.pick(ALL_TYPES), effects: d.effects.map(fx) };
+  return { ...d, cost: c.rng.int(0, 3), xCost: false, pokeType: c.rng.pick(ALL_TYPES), effects: d.effects.map(fx), glitch: true, keywords: [...(d.keywords ?? []).filter((k) => k !== 'glitchee'), 'glitchee'] };
 }
 
