@@ -138,7 +138,7 @@ export const SKIN_CARDS: CardDef[] = [
     vip('tapisserie-celeste', 'Tapisserie Céleste', 'psy', 'technique', 'peu-commune', 1, 'soi', [{ kind: 'pioche-enchant-main', max: 3 }], { effects: [{ kind: 'pioche-enchant-main', max: 4 }], cost: 0 }),
     vip('couture-tenebreuse', 'Couture Ténébreuse', 'tenebres', 'attaque', 'peu-commune', 1, 'ennemi', [dmg(6), st('peur', 1), { kind: 'permucoeur' }], { effects: [dmg(9), st('peur', 2), { kind: 'permucoeur' }] }),
     vip('constellation-tissee', 'Constellation Tissée', 'psy', 'attaque', 'rare', 2, 'tous', [dmg(0, { parEnchantDistinct: 4 })], { effects: [dmg(0, { parEnchantDistinct: 5 })] }),
-    vip('soie-eternelle', 'Soie Éternelle', 'psy', 'talent', 'rare', 2, 'soi', [power('soie-eternelle', 1)], { cost: 1 }),
+    vip('soie-eternelle', 'Soie Éternelle', 'psy', 'talent', 'rare', 4, 'soi', [power('soie-eternelle', 1)], { cost: 3, keywords: ['innee'] }),
   ]),
   // ——— Kangourex Gardien Océanique : Eau et Protection du Bébé ———
   ...skin('kangourex', 'kan', 'oceanique', [
