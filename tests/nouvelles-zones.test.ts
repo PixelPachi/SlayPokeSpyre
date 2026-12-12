@@ -118,3 +118,21 @@ describe('Capacités exclusives copiées par Quelorior', async () => {
     expect(c.moveBonus(z, move)).toBe(z.statuses.attaque);
   });
 });
+
+describe('Bébé Kangourex et Protection', () => {
+  it('la Protection de Kangourex est consommée avant que le Bébé soit touché', () => {
+    const kdeck = CHARACTERS.kangourex.starterDeck.map((id, i) => ({ uid: i + 1, defId: id, upgraded: false }));
+    const c = new Combat({ character: 'kangourex', deck: kdeck, enemies: ['onix'], seed: 'KB', relics: [], hp: 85, maxHp: 85 } as never);
+    const f = c.player.familiar!;
+    f.maxHp = f.hp = 20; f.block = 0; f.defense = 0;
+    c.player.block = 10;
+    const e = c.enemies[0];
+    e.statuses = {};
+    e.intent = { id: 'test', name: 'Test', weight: 1, intent: 'attaque', pokeType: 'normal', damage: 15 };
+    c.endPlayerTurn();
+    c.enemyAct(e.uid);
+    expect(c.player.block).toBe(0);
+    expect(f.hp).toBe(15);
+    expect(c.player.hp).toBe(85);
+  });
+});

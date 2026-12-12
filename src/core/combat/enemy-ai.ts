@@ -104,7 +104,15 @@ export function runMove(c: Combat, e: EnemyState, uid: number, mv: EnemyMove, fr
       // Le Bébé fait bouclier : tant qu'il est debout, il encaisse les coups ; le surplus touche Kangourex
       if (fam && fam.hp > 0) {
         const { amount, effectiveness } = computeDamage(m.damage + extra, e, BABY_FIGHTER, m.pokeType ?? 'normal');
-        const left = c.hitFamiliar(Math.floor(amount * c.fieldMult(m.pokeType ?? 'normal', c.has('lunettes-filtre'))), effectiveness);
+        let hitAmount = Math.floor(amount * c.fieldMult(m.pokeType ?? 'normal', c.has('lunettes-filtre')));
+        // La Protection de Kangourex est consommée avant que le Bébé soit touché (sauf attaque qui perce la Protection)
+        const shield = m.pierce ? 0 : Math.min(c.player.block, hitAmount);
+        if (shield > 0) {
+          c.player.block -= shield;
+          hitAmount -= shield;
+          c.events.push({ type: 'damage', target: 'player', amount: 0, blocked: shield, effectiveness });
+        }
+        const left = hitAmount > 0 ? c.hitFamiliar(hitAmount, effectiveness) : 0;
         dealt += amount;
         if (left > 0) c.dealDamage(c.player, 'player', left, effectiveness);
         prickAttacker(c, e, uid); // Épine
