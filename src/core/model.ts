@@ -468,6 +468,8 @@ export interface EnemyMove {
   flee?: boolean;
   /** Monde Glitché : attaque glitchée (type, puissance et effet tirés au hasard). */
   glitch?: boolean;
+  /** Illustration propre (nom de fichier), quand le nom affiché est partagé ou déformé (Mewtwo Corrompu). */
+  art?: string;
 }
 
 export type GimmickId =
