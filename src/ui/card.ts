@@ -65,7 +65,8 @@ const isEnemyCard = (d: CardDef) => d.id.startsWith('ennemi-') || d.id.includes(
 /** Illustration d'une carte (une fusion reprend celle de sa première carte). */
 function cardArt(d: CardDef): string | undefined {
   const src = artSource(d);
-  if (isEnemyCard(src)) return artNoPokemon(src.artName ?? src.name);
+  // Signature copiée : une illustration dédiée (avec le Pokémon) si le nom est partagé avec une carte neutre (Jackpot, Blizzard)
+  if (isEnemyCard(src)) return (src.copiedSignature ? artNoPokemon(`sig ${src.artName ?? src.name}`) : undefined) ?? artNoPokemon(src.artName ?? src.name);
   // Duo : d'abord l'illustration Gemini avec Posipi / Négapi (au nom de la carte), sinon l'attaque d'origine
   if (src.character === 'duo') return artUrl(src.name, 'duo') ?? artUrl(src.artName ?? src.name, 'duo') ?? artNoPokemon(src.artName ?? src.name);
   return artUrl(src.artName ?? src.name, src.character);
