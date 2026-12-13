@@ -178,7 +178,7 @@ export const SKINS: Record<CharacterId, SkinDef[]> = {
   }, {
     id: 'tag', name: 'Tagueur de Rue', stat: 'wins', goal: 1, also: { stat: 'ko-ventes', goal: 5, label: 'toiles vendues' }, dex: [235], cards: ['quel-gribouille-tag'],
     goalText: 'Gagner une run avec Quelorior et avoir vendu 5 toiles au Marché Kecleon (toutes runs confondues). Son deck de départ devient une seule carte, Gribouille Taggué : elle reste dans le deck, et chaque toile copiée est taguée d’une couleur au choix qui lui ajoute un effet de tissage.',
-    perks: ['Bombe de Peinture Blanche : au Centre Pokémon, Taguer remplace S’entraîner (jusqu’à 3 couleurs par toile).', 'Gribouille Taggué ne s’épuise pas.', 'Chaque copie reçoit un tag : 3 couleurs proposées, chacune ajoute un effet de tissage et colore le contour de la carte.'],
+    perks: ['Bombe de Peinture Blanche : au Centre Pokémon, Taguer remplace S’entraîner (jusqu’à 3 couleurs par toile).', 'Gribouille Taggué ne s’épuise pas.', 'Pension : au lieu de fusionner, donne une œuvre à la charité contre un objet tenu (rare si c’est une toile signature).', 'Chaque copie reçoit un tag : 3 couleurs proposées, chacune ajoute un effet de tissage et colore le contour de la carte.'],
     relic: 'bombe-blanche', deck: ['quel-gribouille-tag'],
   }],
 } as Record<CharacterId, SkinDef[]>;

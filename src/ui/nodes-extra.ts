@@ -4,6 +4,7 @@ import { cardPrice } from '../core/run';
 import { CURSES, ENCHANTS, allCards, canFuse, cardDef, enchantId, fusionId, rollEnchant } from '../data/cards';
 import { CHARACTERS } from '../data/characters';
 import { isCopy } from '../data/copies';
+import { allRelics } from '../data/relics';
 import type { Card } from '../core/model';
 import { renderCard } from './card';
 import { bindDeck, nameCreatedCard, renderReward, shell, shopScene, treasureLoot } from './node-views';
@@ -60,6 +61,7 @@ export function renderChest(root: HTMLElement, run: Run, done: Done): void {
 /** Pension Pokémon : choisis deux cartes, elles fusionnent en une seule (effets cumulés, coût réduit d'1). */
 export function renderPension(root: HTMLElement, run: Run, done: Done): void {
   if (run.relics.includes('missingno')) return renderCorruptEgg(root, run, done);
+  if (run.character === 'quelorior' && run.skin === 'tag') return renderCharity(root, run, done);
   const label = 'Pension Pokémon';
   // Quelorior : seulement des fusions qui contiennent au moins une capacité copiée avec Gribouille
   const pairOk = (a: Card, b: Card) => canFuse(cardDef(a.defId, a.upgraded), cardDef(b.defId, b.upgraded)) && (!run.noCardGain || isCopy(a.defId) || isCopy(b.defId));
@@ -105,6 +107,42 @@ export function renderPension(root: HTMLElement, run: Run, done: Done): void {
 }
 
 /** Mew Glitch : à la Pension, « Corrompre un œuf » : 3 fusions de deux cartes au hasard de tout le jeu, Glitchées. */
+/** Quelorior Tagueur de Rue : à la Pension, il donne une œuvre (toile copiée) à une vente de charité contre un objet tenu. */
+function renderCharity(root: HTMLElement, run: Run, done: Done): void {
+  const label = 'Pension Pokémon';
+  const works = run.deck.filter((c) => isCopy(c.defId));
+  root.innerHTML = shell(run, label, `
+    <img class="event-illus" src="${asset('illustrations/evenements/evt-pension.webp')}" alt="">
+    <h1 class="node-title">Vente de charité de la Pension</h1>
+    <p class="node-sub">« Une œuvre pour les Pokémon de la Pension ? En remerciement, choisis un objet dans nos réserves ! »<br>
+      <small>Donne une de tes toiles. Une toile classique rapporte un objet tenu peu commun ; une toile signature (capacité d’un gardien ou d’un dominant) rapporte un objet tenu rare.</small></p>
+    <div class="choice-row">
+      <button class="choice donate" ${works.length ? '' : 'disabled'}><b>Donner une œuvre</b><span>${works.length ? 'Elle quitte ton deck en échange d’un objet tenu' : 'Aucune toile à donner'}</span></button>
+      <button class="choice leave-p"><b>Repartir</b><span>Pas aujourd’hui</span></button>
+    </div>`, 'centre');
+  bindDeck(root, run);
+  root.querySelector('.leave-p')!.addEventListener('click', done);
+  root.querySelector('.donate')?.addEventListener('click', () => {
+    openDeckOverlay(root, {
+      title: 'Quelle œuvre donner ?', cards: works, cancelLabel: 'Retour',
+      onPick: (uid) => {
+        const c = run.deck.find((x) => x.uid === uid)!;
+        const d = cardDef(c.defId, c.upgraded);
+        const relic = run.charityRelic(!!d.copiedSignature);
+        run.removeCard(uid);
+        if (relic) run.addRelic(relic);
+        sfx('soin');
+        refreshBar(root, run, label);
+        const r = allRelics().find((x) => x.id === relic);
+        root.querySelector('.node-body')!.innerHTML = `<h1 class="node-title">${esc(d.name)} rejoint la collection de la Pension !</h1>
+          ${r ? `<div class="charity-gift"><img src="${asset(`sprites/items/${r.sprite}.png`)}" alt=""><p><b>${esc(r.name)}</b><br><small>${r.text}</small></p></div>` : ''}
+          <div class="shop-actions"><button class="btn go-on">Continuer</button></div>`;
+        root.querySelector('.go-on')!.addEventListener('click', done);
+      },
+    }, run);
+  });
+}
+
 function renderCorruptEgg(root: HTMLElement, run: Run, done: Done): void {
   const label = 'Pension Pokémon';
   const pool = allCards().filter((c) => c.rarity !== 'depart' && !c.special && c.category !== 'statut' && !CURSES.includes(c.id));

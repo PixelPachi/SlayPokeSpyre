@@ -755,6 +755,14 @@ export class Run {
     return this.rng.shuffle ? this.rng.shuffle(out) : out;
   }
 
+  /** Vente de charité (Quelorior Tagueur) : objet peu commun pour une toile classique, rare pour une toile signature. */
+  charityRelic(signature: boolean): string | undefined {
+    const want = signature ? 'rare' : 'peu-commun';
+    const defs = allRelics();
+    const pool = this.relicPool().filter((id) => defs.find((r) => r.id === id)?.rarity === want);
+    return pool.length ? this.rng.pick(pool) : this.rollRelics(1)[0];
+  }
+
   /** Relique de gardien (+1 PA avec contrepartie) pas encore possédée ; sinon un objet normal. */
   rollBossRelic(): string {
     const pool = allRelics().filter((r) => r.rarity === 'gardien' && !this.relics.includes(r.id)).map((r) => r.id);

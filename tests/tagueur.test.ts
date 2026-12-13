@@ -39,3 +39,14 @@ describe('Bombe de Peinture Blanche', () => {
     expect(d.effects).toEqual([...cardDef(inner).effects, WEAVE_FX.venin.make(false), WEAVE_FX.braise.make(false)]);
   });
 });
+
+describe('Vente de charité (Pension du Tagueur)', async () => {
+  const { Run } = await import('../src/core/run');
+  const { allRelics } = await import('../src/data/relics');
+  it('toile classique : objet peu commun ; toile signature : objet rare', () => {
+    const r = new Run('CHARITE', 'quelorior');
+    const rar = (id?: string) => allRelics().find((x) => x.id === id)?.rarity;
+    expect(rar(r.charityRelic(false))).toBe('peu-commun');
+    expect(rar(r.charityRelic(true))).toBe('rare');
+  });
+});
