@@ -582,7 +582,7 @@ export function pickPool(c: Combat): Card[] {
   if (!p) return [];
   if (p.imposteur !== undefined) return c.hand.filter((k) => k.uid !== p.imposteur && imitable(c, k));
   if (p.tagHand) return c.hand.filter((k) => taggable(c, k));
-  if (p.copyToHand) return c.discardPile;
+  if (p.copyToHand || p.recover) return c.discardPile;
   return p.from === 'main' ? c.hand : p.from === 'defausse' ? c.discardPile : c.exhaustPile.filter((k) => retrievable(c, k));
 }
 
@@ -597,6 +597,16 @@ export function pickCard(c: Combat, uid: number): void {
     c.pendingPick = null;
     const have = c.def(k).tags ?? [];
     c.pendingTag = { inner: k.defId, options: Object.keys(TAG_COLORS).filter((fx) => WEAVE_FX[fx] && !TRAME_EXCLUDE.includes(fx) && !have.includes(fx)), upgraded: k.upgraded, uid: k.uid };
+    return;
+  }
+  if (p.recover) { // Recyclage : la carte de la défausse revient en main
+    const i = c.discardPile.findIndex((x) => x.uid === uid);
+    if (i < 0) return;
+    const [k] = c.discardPile.splice(i, 1);
+    if (c.hand.length < MAX_HAND) c.hand.push(k); else c.discardPile.push(k);
+    c.events.push({ type: 'player-move', name: `Recyclage : ${c.def(k).name} revient en main` });
+    p.count--;
+    if (p.count <= 0 || !c.discardPile.length) finishPick(c);
     return;
   }
   if (p.copyToHand) { // Souvenir Volé : une copie de la carte choisie dans la défausse

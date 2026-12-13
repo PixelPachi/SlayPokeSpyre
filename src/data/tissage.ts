@@ -178,8 +178,18 @@ export const tagId = (fx: string, inner: string): string => `tag:${fx}:${inner}`
 
 /** Effet d'un tag (Quelorior Tagueur de Rue) : version affaiblie du tissage —
  *  dégâts, Protection et soin −40 %, statuts et bonus de stats −1. */
+/** Couleurs de tag qui n'ont pas le même effet que le tissage : Cyan pioche 1 (Fil), Kaki recycle une carte de la défausse. */
+const TAG_OVERRIDE: Record<string, { name: string; make: (up: boolean) => Effect }> = {
+  savoir: { name: 'Fil', make: (up) => ({ kind: 'pioche', amount: up ? 2 : 1 }) },
+  fil: { name: 'Recyclage', make: (up) => ({ kind: 'recupere-defausse', count: up ? 2 : 1 }) },
+};
+/** Nom de l'effet d'une couleur de tag. */
+export function tagFxName(fx: string): string {
+  return TAG_OVERRIDE[fx]?.name ?? WEAVE_FX[fx]?.name ?? fx;
+}
+
 export function tagFx(fx: string, up: boolean): Effect {
-  const e = WEAVE_FX[fx].make(up);
+  const e = (TAG_OVERRIDE[fx] ?? WEAVE_FX[fx]).make(up);
   if (e.kind === 'degats' || e.kind === 'degats-differes' || e.kind === 'protection' || e.kind === 'soin') return { ...e, amount: Math.max(1, Math.floor(e.amount * 0.6)) };
   if (e.kind === 'statut') return { ...e, stacks: e.stacks > 0 ? Math.max(1, e.stacks - 1) : Math.min(-1, e.stacks + 1) };
   return e;

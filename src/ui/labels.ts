@@ -280,6 +280,7 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
       case 'statut-hasard': parts.push(`Applique ${e.stacks} ${STATUS_INFO[e.status].label} à un autre ennemi au hasard.`); break;
       case 'perte-argent': parts.push(`Tu perds ${e.amount} ₽.`); break;
       case 'defausse-hasard': parts.push(`Défausse ${e.count} carte${e.count > 1 ? 's' : ''} au hasard.`); break;
+      case 'recupere-defausse': parts.push(`Reprends ${e.count > 1 ? `${e.count} cartes` : 'une carte'} de ta défausse en main.`); break;
       case 'tag-main': parts.push('Ajoute une couleur de tag (effet au choix) à une carte de ta main. Elle la garde pour toute la run.'); break;
       case 'type-dernier': parts.push('Prends le type de ta carte précédente jusqu’à la fin du tour.'); break;
       case 'casse-protection': parts.push(d.target === 'tous' ? 'Retire la Protection de tous les ennemis.' : 'Retire la Protection de la cible.'); break;

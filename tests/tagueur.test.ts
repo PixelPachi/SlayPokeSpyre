@@ -120,3 +120,21 @@ describe('Tags : soin et Protection réduits', () => {
     expect(tagFx('soin', false)).toEqual({ kind: 'soin', amount: 3 });
   });
 });
+
+describe('Tags Cyan et Kaki', () => {
+  it('Cyan pioche 1 (Fil), Kaki recycle une carte de la défausse', () => {
+    expect(tagFx('savoir', false)).toEqual({ kind: 'pioche', amount: 1 });
+    expect(tagFx('fil', false)).toEqual({ kind: 'recupere-defausse', count: 1 });
+    const id = tagId('fil', copyId('rattata', 'charge'));
+    const deck = [{ uid: 1, defId: id, upgraded: false }, { uid: 2, defId: 'charge', upgraded: false }];
+    const c = new Combat({ character: 'quelorior', deck, enemies: ['rattata'], seed: 'KAK', relics: [], hp: 70, maxHp: 70 } as never);
+    c.enemies[0].hp = c.enemies[0].maxHp = 500;
+    const ch = c.hand.find((k) => k.uid === 2)!;
+    c.player.energy = 3;
+    c.play(ch.uid, c.enemies[0].uid);
+    c.play(1, c.enemies[0].uid);
+    expect(c.pickOptions().map((k) => k.uid)).toContain(2);
+    c.pickCard(2);
+    expect(c.hand.some((k) => k.uid === 2)).toBe(true);
+  });
+});

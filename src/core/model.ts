@@ -310,7 +310,8 @@ export type Effect =
   | { kind: 'temps-arrete' } // Hurle-Temps copié : les ennemis passent leur prochain tour (une fois par combat)
   | { kind: 'statut-hasard'; status: StatusId; stacks: number } // applique un statut à un autre ennemi au hasard
   | { kind: 'type-dernier' }
-  | { kind: 'tag-main' } // Fresque Murale : ajoute une couleur à une carte de ta main, pour toute la run
+  | { kind: 'tag-main' }
+  | { kind: 'recupere-defausse'; count: number } // Recyclage (tag Kaki) : reprends des cartes de ta défausse en main // Fresque Murale : ajoute une couleur à une carte de ta main, pour toute la run
   | { kind: 'perte-argent'; amount: number } // malédiction Dette : tu perds des Pokédollars
   | { kind: 'defausse-hasard'; count: number }; // malédiction Amnésie : défausse des cartes au hasard // Couleur Caméléon copiée : prend le type de ta dernière carte jusqu'à la fin du tour
 

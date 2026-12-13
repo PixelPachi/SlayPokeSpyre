@@ -15,7 +15,7 @@ import '../../data/elite-signatures';
 import { type TerrainId, type WeatherId } from '../weather';
 import { type BerryFx } from '../../data/berries';
 import { ULTRA_RULES, WILD_WEATHERS } from '../../data/zone-rules';
-import { TAG_COLORS, WEAVE_FX, tagId } from '../../data/tissage';
+import { TAG_COLORS, tagFxName, tagId } from '../../data/tissage';
 import type { CombatEvent, CombatOptions, EnemyState, FightStats, Fighter, LogMark, Phase, PlayerState, Who } from './types';
 import { BASE_ENERGY, MAX_HAND } from './constants';
 import {
@@ -703,13 +703,13 @@ export class Combat {
       const k = [...this.hand, ...this.drawPile, ...this.discardPile].find((x) => x.uid === p.uid);
       if (k) k.defId = id;
       this.enchantedCards.push({ uid: p.uid, defId: id });
-      this.events.push({ type: 'player-move', name: `Tag ${TAG_COLORS[fx]?.name ?? ''} : ${cardDef(id).name} + ${WEAVE_FX[fx]?.name ?? fx} !` });
+      this.events.push({ type: 'player-move', name: `Tag ${TAG_COLORS[fx]?.name ?? ''} : ${cardDef(id).name} + ${tagFxName(fx)} !` });
       return;
     }
     this.copiedCards.push(id);
     if (p.upgraded) this.copiedUpgraded.add(id);
     this.discardPile.push({ uid: this.nextTempUid++, defId: id, upgraded: p.upgraded });
-    this.events.push({ type: 'player-move', name: `Tag ${TAG_COLORS[fx]?.name ?? ''} : ${cardDef(id).name} + ${WEAVE_FX[fx]?.name ?? fx} !` });
+    this.events.push({ type: 'player-move', name: `Tag ${TAG_COLORS[fx]?.name ?? ''} : ${cardDef(id).name} + ${tagFxName(fx)} !` });
     this.events.push({ type: 'card-added', def: cardDef(id, p.upgraded), to: 'deck' });
   }
   /** Don Ancestral : en attente du type choisi (nombre de cartes à créer). */
@@ -748,6 +748,8 @@ export class Combat {
     discard?: boolean;
     copyToHand?: boolean;
     swapDraw?: boolean;
+    /** Recyclage (tag Kaki) : la carte choisie dans la défausse revient en main. */
+    recover?: boolean;
     /** Fresque Murale : la carte choisie reçoit un tag (choix de la bombe ensuite). */
     tagHand?: boolean;
   } | null = null;

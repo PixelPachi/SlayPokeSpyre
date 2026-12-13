@@ -1,6 +1,6 @@
 // Gribouille Taggué / Bombe Blanche : toutes les bombes de peinture, on en sélectionne une puis on tague.
 import { cardDef } from '../data/cards';
-import { TAG_COLORS, TRAME_EXCLUDE, WEAVE_FX, tagId } from '../data/tissage';
+import { TAG_COLORS, TRAME_EXCLUDE, WEAVE_FX, tagFxName, tagId } from '../data/tissage';
 import { renderCard } from './card';
 import { asset } from './util';
 
@@ -24,7 +24,7 @@ export function tagPicker(inner: string, upgraded: boolean, options: string[], o
     </div>
     <div class="card-choice-hint">La toile taguée rejoint ton deck pour toute la run.</div>`;
   const name = box.querySelector<HTMLElement>('.tag-preview-name')!;
-  const show = () => { name.innerHTML = `<span style="color:${TAG_COLORS[sel].color}">${TAG_COLORS[sel].name}</span> · ${WEAVE_FX[sel].name}`; };
+  const show = () => { name.innerHTML = `<span style="color:${TAG_COLORS[sel].color}">${TAG_COLORS[sel].name}</span> · ${tagFxName(sel)}`; };
   show();
   box.addEventListener('click', (ev) => {
     ev.stopPropagation();

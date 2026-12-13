@@ -31,6 +31,11 @@ export const CARDS_FLOW_EFFECTS: EffectHandlers = {
     c.resolve({ kind: 'statut', status: eff.status, stacks: eff.stacks, on: 'cible' }, d, e);
   },
   // Couleur Caméléon copiée : prend le type de ta dernière carte jusqu'à la fin du tour
+  // Recyclage (tag Kaki) : reprends une carte de ta défausse
+  'recupere-defausse': (c, eff) => {
+    if (!c.discardPile.length) return;
+    c.pendingPick = { from: 'defausse', count: Math.min(eff.count, c.discardPile.length), title: eff.count > 1 ? `Recyclage : reprends ${eff.count} cartes de ta défausse` : 'Recyclage : quelle carte reprendre ?', recover: true };
+  },
   // Fresque Murale (Quelorior Tagueur) : choisis une carte de ta main, puis sa nouvelle couleur
   'tag-main': (c) => {
     if (!c.hand.some((k) => c.pickTaggable(k))) { c.events.push({ type: 'player-move', name: 'Aucune carte à taguer' }); return; }
