@@ -57,7 +57,7 @@ describe('Toutes les signatures copiées se jouent sans erreur', () => {
     const { ELITE_SIGNATURES } = await import('../src/data/elite-signatures');
     const pairs: [string, string][] = [];
     for (const [eid, sig] of Object.entries(ELITE_SIGNATURES)) pairs.push([eid, sig.id]);
-    for (const e of Object.values(ENEMY_DEFS)) for (const m of [...e.moves, ...(e.phase2?.moves ?? [])]) if (m.signature || m.id === 'hurle-temps') pairs.push([e.id, m.id]);
+    for (const e of Object.values(ENEMY_DEFS)) for (const m of [...e.moves, ...((e.phase2 as { moves?: typeof e.moves } | undefined)?.moves ?? [])]) if (m.signature || m.id === 'hurle-temps') pairs.push([e.id, m.id]);
     let n = 0;
     for (const [eid, mid] of pairs) {
       if (!COPY_BONUS[mid]) continue;
