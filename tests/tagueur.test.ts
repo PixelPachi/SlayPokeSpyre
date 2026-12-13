@@ -69,3 +69,16 @@ describe('Tags affaiblis', () => {
     expect(WEAVE_FX.lame.make(false)).toEqual({ kind: 'degats', amount: 9 }); // le tissage, lui, ne change pas
   });
 });
+
+describe('Lunatique du Tagueur', () => {
+  it('pas de +25 % de dégâts sur les toiles copiées', () => {
+    const id = copyId('rattata', 'charge');
+    const hit = (skin?: string) => {
+      const c = new Combat({ character: 'quelorior', deck: [{ uid: 1, defId: id, upgraded: false }], enemies: ['rattata'], seed: 'LUN', relics: [], hp: 70, maxHp: 70, skin } as never);
+      const e = c.enemies[0]; e.hp = e.maxHp = 500;
+      c.play(1, e.uid);
+      return 500 - e.hp;
+    };
+    expect(hit('tag')).toBeLessThan(hit());
+  });
+});

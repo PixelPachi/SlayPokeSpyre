@@ -178,6 +178,7 @@ export const SKINS: Record<CharacterId, SkinDef[]> = {
   }, {
     id: 'tag', name: 'Tagueur de Rue', stat: 'wins', goal: 1, also: { stat: 'ko-ventes', goal: 5, label: 'toiles vendues' }, dex: [235], cards: ['quel-gribouille-tag'],
     goalText: 'Gagner une run avec Quelorior et avoir vendu 5 toiles au Marché Kecleon (toutes runs confondues).',
+    talent: { name: 'Lunatique', text: 'Ses toiles copiées n’infligent pas de dégâts en plus. Au Marché Kecleon, il vend jusqu’à 3 toiles, et chaque couleur de tag rapporte +25 ₽ de plus. Ses toiles taguées vendues vont sur l’Étal de Quelorior, plus chères pour les autres Pokémon.' },
     perks: ['Pension : au lieu de fusionner, donne une œuvre à la charité contre un objet tenu.'],
     relic: 'bombe-blanche', deck: ['quel-gribouille-tag', 'quel-gribouille-tag'],
   }],

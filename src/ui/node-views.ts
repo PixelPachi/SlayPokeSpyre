@@ -158,8 +158,11 @@ export function renderReward(
 const TOILE_PRICE = 35;
 function toilePrice(defId: string, upgraded: boolean): number {
   const d = cardDef(defId, upgraded);
-  return (d.cost >= 2 ? TOILE_PRICE * 2 : TOILE_PRICE) + (upgraded ? 15 : 0);
+  return (d.cost >= 2 ? TOILE_PRICE * 2 : TOILE_PRICE) + (upgraded ? 15 : 0) + TAG_SELL * (d.tags?.length ?? 0);
 }
+/** Toile taguée (Tagueur de Rue) : chaque couleur rapporte plus à la vente, et coûte plus cher sur l'Étal. */
+const TAG_SELL = 25;
+const TAG_BUY = 30;
 
 export function renderCentre(root: HTMLElement, run: Run, done: Done): void {
   const heal = Math.floor(run.maxHp * 0.3);
@@ -349,7 +352,7 @@ export function renderShop(root: HTMLElement, run: Run, done: Done, onAttack?: (
   let artSold = 0;
   let stallOpen = false;
   const toiles = () => (run.character === 'quelorior' ? [] : saveHooks.toiles?.list() ?? []);
-  const toileBuyPrice = (t: { defId: string; upgraded: boolean }) => price(cardPrice(t.defId) + (t.upgraded ? 25 : 0));
+  const toileBuyPrice = (t: { defId: string; upgraded: boolean }) => price(cardPrice(t.defId) + (t.upgraded ? 25 : 0) + TAG_BUY * (cardDef(t.defId).tags?.length ?? 0));
   let carpetScroll = 0;
   const draw = () => {
     const removeCost = looted ? 0 : price(75 + 25 * run.removals);
@@ -393,7 +396,7 @@ export function renderShop(root: HTMLElement, run: Run, done: Done, onAttack?: (
           </div>`; }).join('')}
         </div></div>
         <div class="carpet-sec services"><h3 class="carpet-sec-title">Services</h3>
-        ${run.character === 'quelorior' ? `<button class="choice sell-art" ${artSold < 3 && run.deck.some((c) => isCopy(c.defId)) ? '' : 'disabled'}><b>Vendre des toiles</b><span>${artSold >= 3 ? 'Déjà 3 toiles vendues ici' : `Lunatique : vends une carte copiée (${TOILE_PRICE} ₽, ${TOILE_PRICE * 2} ₽ si elle coûte 2 PA ou plus, +15 ₽ améliorée) — encore ${3 - artSold}`}</span></button>` : ''}
+        ${run.character === 'quelorior' ? `<button class="choice sell-art" ${artSold < 3 && run.deck.some((c) => isCopy(c.defId)) ? '' : 'disabled'}><b>Vendre des toiles</b><span>${artSold >= 3 ? 'Déjà 3 toiles vendues ici' : `Lunatique : vends une carte copiée (${TOILE_PRICE} ₽, ${TOILE_PRICE * 2} ₽ si elle coûte 2 PA ou plus, +15 ₽ améliorée${run.skin === 'tag' ? `, +${TAG_SELL} ₽ par couleur de tag` : ''}) — encore ${3 - artSold}`}</span></button>` : ''}
         ${toiles().length ? `<button class="choice open-stall ${stallOpen ? 'on' : ''}"><b>🎨 Étal de Quelorior</b><span>${stallOpen ? 'Fermer l’étal' : `Ses ${toiles().length} dernières toiles vendues`}</span></button>` : ''}
         <button class="choice remove ${removed || run.money < removeCost ? 'poor' : ''}" ${removed || run.money < removeCost ? 'disabled' : ''}>
           <b>Oublier une capacité</b><span class="${!removed && run.money < removeCost ? 'too-expensive' : ''}">${removed ? 'Déjà fait ici' : `${removeCost} ₽ — retire une carte du deck`}</span>

@@ -79,7 +79,7 @@ export function relicMult(c: Combat, super_: boolean): number {
 export function playerDamage(c: Combat, base: number, d: CardDef, t: Fighter) {
   const r = computeDamage(base + c.relicFlat(d) + (c.zoneRule === 'soleil-noir' ? 3 : 0), c.player, t, d.pokeType); // Soleil Noir (Ultra-Brèche)
   // Lunatique (Quelorior) : les attaques copiées frappent 25 % plus fort
-  let tech = c.player.character === 'quelorior' && !c.shinySkin && isCopy(d.id) ? 1.25 : 1;
+  let tech = c.player.character === 'quelorior' && !c.shinySkin && c.skin !== 'tag' && isCopy(d.id) ? 1.25 : 1; // Tagueur de Rue : pas de bonus, il vend mieux ses toiles
   if (c.adaptability && c.player.types.includes(d.pokeType)) tech *= 1.35; // Adaptabilité (Évoli)
   if (d.peauFeerique) tech *= 1.25; // Peau Féerique (Nymphali)
   return { amount: Math.floor(r.amount * tech * c.relicMult(r.effectiveness === 'super') * c.fieldMult(d.pokeType, c.has('lunettes-filtre')) + 1e-9), effectiveness: r.effectiveness };
