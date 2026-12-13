@@ -15,6 +15,7 @@ const FILE_TRACKS: Record<string, string> = {
   'terres-sauvages': 'music/terres-sauvages.mp3', // Épée et Bouclier : Terres Sauvages
   'zone-zero': 'music/zone-zero.mp3', // Écarlate et Violet : Zone Zéro
   'ultra-breche': 'music/ultra-breche.mp3', // Ultra-Soleil et Ultra-Lune : Ultra-Dimension (Zéroïd)
+  'monde-glitche': 'music/monde-glitche.mp3', // Ultra-Soleil et Ultra-Lune : Ultra-Ruine
   'monde-distorsion': 'music/monde-distorsion.mp3', // Platine : Monde Distorsion
   giratina: 'music/giratina.mp3', // Diamant Étincelant et Perle Scintillante : combat contre Giratina
   'puits-ramoloss': 'music/puits-ramoloss.mp3', // Slowpoke Well
