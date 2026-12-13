@@ -141,7 +141,7 @@ export class Run {
   bossNames: string[] = [];
   bossIds: string[] = [];
   /** Chances qu'un « ? » cache autre chose qu'un événement (augmentent à chaque fois que ça n'arrive pas). */
-  qFight = 0.1;
+  qFight = 0.04;
   qTreasure = 0.02;
   qShop = 0.03;
   /** Ennemis du dernier combat (pour l'historique). */
@@ -400,7 +400,7 @@ export class Run {
     if (x < this.qFight) out = 'combat';
     else if (x < this.qFight + this.qTreasure) out = 'tresor';
     else if (x < this.qFight + this.qTreasure + this.qShop) out = 'marche-noir';
-    this.qFight = out === 'combat' ? 0.1 : Math.min(0.6, this.qFight + 0.1);
+    this.qFight = out === 'combat' ? 0.04 : Math.min(0.2, this.qFight + 0.04); // embuscades rares : 4 %, puis +4 % par « ? » sans combat (20 % au plus)
     this.qTreasure = out === 'tresor' ? 0.02 : Math.min(0.2, this.qTreasure + 0.02);
     this.qShop = out === 'marche-noir' ? 0.03 : Math.min(0.2, this.qShop + 0.03);
     return out;
