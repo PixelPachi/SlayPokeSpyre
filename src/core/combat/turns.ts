@@ -265,6 +265,7 @@ export function endPlayerTurn(self: Combat): void {
 export function endEnemyTurn(c: Combat): void {
   if (c.phase !== 'ennemi') return;
   c.babyTaunt = false;
+  c.timeStop = false;
   // Abattage : la baisse d'Attaque ne durait que ce tour
   for (const w of c.weakened.splice(0)) { const e = c.enemy(w.uid); if (e && e.hp > 0) c.addStatus(e, e.uid, 'attaque', w.amount); }
   // Murs : un tour de moins après chaque tour ennemi

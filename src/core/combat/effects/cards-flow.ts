@@ -11,6 +11,32 @@ export const CARDS_FLOW_EFFECTS: EffectHandlers = {
   pioche: (c, eff) => {
     c.draw(eff.amount);
   },
+  // Frappe Psy / Boussole Magnétique copiées : les cartes piochées coûtent 0 ce tour
+  'pioche-gratuite': (c, eff) => {
+    const before = new Set(c.hand.map((k) => k.uid));
+    c.draw(eff.amount);
+    for (const k of c.hand) if (!before.has(k.uid)) c.freeUids.add(k.uid);
+  },
+  // Hurle-Temps copié : le temps s'arrête, les ennemis passent leur prochain tour (une fois par combat)
+  'temps-arrete': (c) => {
+    if (c.timeStopUsed) { c.events.push({ type: 'player-move', name: 'Le temps ne peut s’arrêter qu’une fois par combat' }); return; }
+    c.timeStopUsed = true;
+    c.timeStop = true;
+    c.events.push({ type: 'player-move', name: 'Hurle-Temps : le temps s’arrête !' });
+  },
+  'statut-hasard': (c, eff, d, target) => {
+    const pool = c.aliveEnemies().filter((e) => e.uid !== target?.uid);
+    if (!pool.length) return;
+    const e = c.rng.pick(pool);
+    c.resolve({ kind: 'statut', status: eff.status, stacks: eff.stacks, on: 'cible' }, d, e);
+  },
+  // Couleur Caméléon copiée : prend le type de ta dernière carte jusqu'à la fin du tour
+  'type-dernier': (c, _eff, _d, _t, p) => {
+    if (!c.lastPlayed) return;
+    c.roleRestore ??= [...p.types];
+    p.types = [c.lastPlayed.pokeType];
+    c.events.push({ type: 'player-move', name: `Couleur Caméléon : type ${c.lastPlayed.pokeType} !` });
+  },
   decouverte: (c, eff) => {
     const pool = Object.values(CARD_DEFS).filter((x) => x.id.startsWith('vip-arom-')).map((x) => x.id);
     c.pendingChoice = { ids: c.rng.shuffle(pool).slice(0, eff.count), upgraded: !!eff.upgraded };

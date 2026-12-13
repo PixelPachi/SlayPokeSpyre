@@ -2,16 +2,21 @@
 import type { EffectHandlers } from './types';
 import { baseName, hasAnyStatus } from '../utils';
 import { cardDef } from '../../../data/cards';
+import { typeMultiplier } from '../../types';
 
 export const ATTACK_EFFECTS: EffectHandlers = {
   degats: (c, eff, d, target, p) => {
-    const hits = eff.parPosipi ? (c.duo?.posipiTurn ?? 0) : eff.hitsSiDeguise && c.disguise ? eff.hitsSiDeguise : eff.hitsMax ? c.rng.int(eff.hits ?? 1, eff.hitsMax) : (eff.hits ?? 1);
+    const hits = (eff.hitsParJouees ? c.cardsThisTurn : 0) + (eff.parPosipi ? (c.duo?.posipiTurn ?? 0) : eff.hitsSiDeguise && c.disguise ? eff.hitsSiDeguise : eff.hitsMax ? c.rng.int(eff.hits ?? 1, eff.hitsMax) : (eff.hits ?? 1));
     let base = eff.amount + (eff.parProtection ? p.block + (p.statuses.clone ?? 0) : 0) + (eff.cumul ? c.cumul[baseName(d.name)] ?? 0 : 0) + (eff.parCopie ? eff.parCopie * c.copiesOf(d) : 0) + (eff.parEpuisee ? eff.parEpuisee * c.exhaustCount() : 0) + (eff.parMalediction ? eff.parMalediction * c.curseCount() : 0);
     if (eff.seuilEpuisee && c.exhaustCount() >= eff.seuilEpuisee.min) base = eff.seuilEpuisee.amount;
     if (eff.champ && c.terrain?.id === eff.champ) base *= 2;
     if (eff.facade && c.hasBadStatus()) base *= 2;
     if (eff.revanche && p.hpLostEnemyTurn > 0) base *= 2;
     if (eff.parSoi) base += (p.statuses[eff.parSoi] ?? 0) * (eff.parSoiX ?? 1);
+    if (eff.meilleureStat) base += Math.max(0, (p.statuses.defense ?? 0) - (p.statuses.attaque ?? 0)); // Photo-Geyser : la Défense si elle est meilleure
+    if (eff.doubleSiDernierType && c.lastPlayed?.pokeType === eff.doubleSiDernierType) base *= 2; // Flamme / Foudre Fusion
+    // Jugement copié : le type de ta dernière carte, toujours super efficace
+    if (eff.jugement && c.lastPlayed) d = { ...d, pokeType: c.lastPlayed.pokeType };
     if (eff.parEnchant) base += eff.parEnchant * (d.enchants?.length ?? (d.enchant ? 1 : 0)); // Tempête de Soie
     if (eff.parEnchantDistinct) base += eff.parEnchantDistinct * c.distinctEnchantsInHand(); // Constellation Tissée
     if (eff.parTailleDeck) base += eff.parTailleDeck * c.deckSize; // Évo-Chardasso
@@ -25,8 +30,11 @@ export const ATTACK_EFFECTS: EffectHandlers = {
     if (d.category === 'attaque') base += (p.statuses.affutage ?? 0) + (c.has('gants-blancs') && p.statuses['mur-protection'] ? 2 : 0) + ((d.pokeType === 'dragon' || d.pokeType === 'acier') ? p.powers['cristal-adamant'] ?? 0 : 0); // Charge, Gants Blancs, Cristal Adamant
     let dealt = 0;
     let recoil = false;
+    const hitUids = new Set<number>();
     for (let i = 0; i < hits && c.phase === 'joueur'; i++) {
-      const targets = c.targetsFor(d, target);
+      let targets = c.targetsFor(d, target);
+      // Tri-Morsure / Triple Salve copiées : chaque coup vise un ennemi encore épargné
+      if (eff.ciblesDifferentes) { const pool = c.aliveEnemies().filter((e) => !hitUids.has(e.uid)); const pick = pool.length ? c.rng.pick(pool) : c.aliveEnemies()[0]; targets = pick ? [pick] : []; if (pick) hitUids.add(pick.uid); }
       if (!targets.length) break;
       let bonus = 0;
       if (eff.noAura) c.cardAuraUsed = true;
@@ -50,6 +58,8 @@ export const ATTACK_EFFECTS: EffectHandlers = {
         if (eff.doubleSiStatut && sv(eff.doubleSiStatut) > 0) hitDmg *= 2; // Poursuite
         if (eff.doubleSiFrappe && t.attackedTurn !== undefined && t.attackedTurn >= c.turn - 1) hitDmg *= 2; // Représailles
         if (eff.multParStatut) hitDmg *= 1 + sv(eff.multParStatut); // Supercherie
+        if (eff.doubleSiBlesse && t.hp * 2 < t.maxHp) hitDmg *= 2; // Croc Fatal
+        if (eff.jugement && typeMultiplier(d.pokeType, t.types) < 2) hitDmg *= 2; // Jugement : toujours super efficace
         c.minHit = eff.minDegats ?? 0;
         dealt += c.strike(t, hitDmg, d);
         c.minHit = 0;
@@ -60,7 +70,8 @@ export const ATTACK_EFFECTS: EffectHandlers = {
         if (eff.parCoup && t.hp > 0) c.resolve({ kind: 'statut', status: eff.parCoup.status, stacks: eff.parCoup.stacks, on: 'cible' }, d, t);
       }
     }
-    if (eff.drain) c.healPlayer(Math.floor(dealt / 2));
+    if (eff.drainTotal) c.healPlayer(dealt); // Rayon Spectral copié
+    else if (eff.drain) c.healPlayer(Math.floor(dealt / 2));
     if (recoil && c.phase === 'joueur') { if (c.rockHead) c.avoidRecoil(); else c.loseHp(p, 'player', eff.recul!, 'carte'); }
   },
   'degats-aura': (c, eff, d, target, p) => {

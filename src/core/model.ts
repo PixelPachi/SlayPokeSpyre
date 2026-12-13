@@ -131,6 +131,21 @@ export type Effect =
       parGlitchMain?: number;
       /** Mécanique cachée (Tricherie) : chaque coup inflige au moins ces dégâts, même contre une résistance. */
       minDegats?: number;
+      // ——— Bonus des capacités signature copiées par Quelorior ———
+      /** Roulade Folle : un coup de plus par carte déjà jouée ce tour. */
+      hitsParJouees?: boolean;
+      /** Flamme / Foudre Fusion : dégâts doublés si la carte jouée juste avant est de ce type. */
+      doubleSiDernierType?: PokeType;
+      /** Jugement : prend le type de ta dernière carte et touche toujours super efficacement. */
+      jugement?: boolean;
+      /** Photo-Geyser : utilise ta meilleure stat (Attaque ou Défense). */
+      meilleureStat?: boolean;
+      /** Rayon Spectral : soigne de tous les dégâts infligés. */
+      drainTotal?: boolean;
+      /** Croc Fatal : dégâts doublés contre un ennemi sous la moitié de ses PV. */
+      doubleSiBlesse?: boolean;
+      /** Tri-Morsure / Triple Salve : chaque coup vise un ennemi différent. */
+      ciblesDifferentes?: boolean;
     }
   | { kind: 'protection'; amount: number }
   | { kind: 'statut'; status: StatusId; stacks: number; on: 'cible' | 'soi' | 'tous'; si?: StatusId } // si : seulement si la cible a ce statut
@@ -290,7 +305,11 @@ export type Effect =
   | { kind: 'fin-tour' } // termine le tour du joueur
   | { kind: 'concentration'; amount: number } // Mitra-Poing
   | { kind: 'auto-degats'; amount: number } // le lanceur subit ces dégâts (la Protection compte)
-  | { kind: 'consomme-aura'; amount: number };
+  | { kind: 'consomme-aura'; amount: number }
+  | { kind: 'pioche-gratuite'; amount: number } // pioche ; les cartes piochées coûtent 0 ce tour
+  | { kind: 'temps-arrete' } // Hurle-Temps copié : les ennemis passent leur prochain tour (une fois par combat)
+  | { kind: 'statut-hasard'; status: StatusId; stacks: number } // applique un statut à un autre ennemi au hasard
+  | { kind: 'type-dernier' }; // Couleur Caméléon copiée : prend le type de ta dernière carte jusqu'à la fin du tour
 
 export type Keyword = 'epuisee' | 'conservee' | 'ephemere' | 'innee' | 'injouable' | 'echo' | 'eternelle' | 'imposteur' | 'glitchee' | 'adaptable';
 
@@ -336,6 +355,8 @@ export interface CardDef {
   peauFeerique?: boolean;
   /** Toile de Quelorior : copie d'une capacité signature d'ennemi (cadre graffiti néon). */
   copiedSignature?: boolean;
+  /** Bonus d'une capacité signature copiée par Quelorior (affiché en infobulle). */
+  copyBonus?: string;
   /** Tag de Quelorior (skin Tagueur de Rue) : effet de tissage ajouté, contour de la couleur du tag. */
   tag?: string;
   /** Toutes les couleurs de tag de la toile (dans l'ordre où elles ont été posées). */

@@ -3,7 +3,7 @@ import { adaptableText } from '../data/evoli';
 import { TERRAINS, WEATHER, isWeather } from '../core/weather';
 // Textes et couleurs affichés à l'écran.
 import type { CardDef, Effect, PowerId, StatusId } from '../core/model';
-import type { PokeType } from '../core/types';
+import { TYPE_LABELS, type PokeType } from '../core/types';
 
 /** Noms des cartes Âme (créées en combat) pour les textes « Ajoute… ». */
 const SOUL_NAMES: Record<string, string> = { 'can-ame': 'Âme', 'mun-ame': 'Âme', 'can-ame-ardente': 'Âme Ardente', 'can-ame-maudite': 'Âme Maudite', 'can-ame-gardienne': 'Âme Gardienne', 'mime-stalactite': 'Stalactite de Glace' };
@@ -242,7 +242,14 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
         if (e.facade) parts.push('Double si tu as un statut néfaste ou une baisse d’Attaque ou de Défense.');
         if (e.revanche) parts.push('Double si tu as perdu des PV au dernier tour ennemi.');
         if (e.champ) parts.push(`Double si le <b>${e.champ === 'champ-herbu' ? 'Champ Herbu' : e.champ}</b> est actif.`);
-        if (e.drain) parts.push('Récupère la moitié des dégâts infligés.');
+        if (e.drainTotal) parts.push('Récupère tous les dégâts infligés.');
+        else if (e.drain) parts.push('Récupère la moitié des dégâts infligés.');
+        if (e.hitsParJouees) parts.push('+1 coup par carte déjà jouée ce tour.');
+        if (e.doubleSiDernierType) parts.push(`Doublés si ta carte précédente était de type ${TYPE_LABELS[e.doubleSiDernierType]}.`);
+        if (e.jugement) parts.push('Prend le type de ta carte précédente et touche toujours super efficacement.');
+        if (e.meilleureStat) parts.push('Utilise ta Défense si elle dépasse ton Attaque.');
+        if (e.doubleSiBlesse) parts.push('Doublés contre un ennemi sous la moitié de ses PV.');
+        if (e.ciblesDifferentes) parts.push('Chaque coup vise un ennemi différent.');
         if (e.contreStatut) parts.push('Double si la cible a un statut.');
         if (e.contre) parts.push(`Double si la cible a ${STATUS_INFO[e.contre].label}.`);
         if (e.parStatut) parts.push(`+${e.parStatutX ?? 1} par ${STATUS_INFO[e.parStatut].label} sur la cible.`);
@@ -268,6 +275,10 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
       case 'aura-protection':
         parts.push(e.mult === 1 ? "Convertit toute ton Aura en Protection." : `Convertit ton Aura en Protection (× ${e.mult}).`);
         break;
+      case 'pioche-gratuite': parts.push(`Pioche ${e.amount} carte${e.amount > 1 ? 's' : ''} : ${e.amount > 1 ? 'elles coûtent' : 'elle coûte'} 0 PA ce tour.`); break;
+      case 'temps-arrete': parts.push('Le temps s’arrête : les ennemis passent leur prochain tour (une fois par combat).'); break;
+      case 'statut-hasard': parts.push(`Applique ${e.stacks} ${STATUS_INFO[e.status].label} à un autre ennemi au hasard.`); break;
+      case 'type-dernier': parts.push('Prends le type de ta carte précédente jusqu’à la fin du tour.'); break;
       case 'casse-protection': parts.push(d.target === 'tous' ? 'Retire la Protection de tous les ennemis.' : 'Retire la Protection de la cible.'); break;
       case 'soin': parts.push(`Récupère <b>${e.amount}</b> PV.`); break;
       case 'copie': parts.push('Rejoue la dernière carte jouée.'); break;

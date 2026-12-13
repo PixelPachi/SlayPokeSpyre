@@ -13,5 +13,7 @@ export const QUELORIOR_CARDS: CardDef[] = [
   c('atout', 'Atout', 'normal', 'technique', 'rare', 2, 'soi', [{ kind: 'joue-pioche', count: 2 }], { cost: 1 }, ['epuisee']),
   // Tagueur de Rue : Gribouille qui reste dans le deck et « tague » la toile copiée (effet de tissage au choix)
   { ...c('gribouille-tag', 'Gribouille Taggué', 'normal', 'technique', 'depart', 0, 'ennemi', [{ kind: 'gribouille', enchant: false, tag: true }], { effects: [{ kind: 'gribouille', enchant: true, tag: true }] }) },
+  // Appel Ouvrières (Apireine) copié : petites Ouvrières ajoutées à la main
+  { ...c('ouvriere', 'Ouvrière', 'insecte', 'attaque', 'depart', 0, 'ennemi', [{ kind: 'degats', amount: 4 }], { effects: [{ kind: 'degats', amount: 6 }] }, ['epuisee']), special: true },
   c('gribouille', 'Gribouille', 'normal', 'technique', 'depart', 0, 'ennemi', [{ kind: 'gribouille', enchant: false }], { effects: [{ kind: 'gribouille', enchant: true }] }, ['epuisee']),
 ];

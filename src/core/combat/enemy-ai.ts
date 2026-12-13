@@ -15,6 +15,7 @@ import { scaleX, cardDef } from '../../data/cards';
 export function enemyAct(c: Combat, uid: number): void {
   const e = c.enemy(uid);
   if (c.phase !== 'ennemi' || !e || e.hp <= 0) return;
+  if (c.timeStop) { c.events.push({ type: 'enemy-move', uid, name: 'Figé dans le temps…' }); return; } // Hurle-Temps copié
   c.tickDots(e, uid);
   if (e.hp <= 0) return c.checkEnd();
   if (c.gimmickOf(e) === 'clair-de-lune' && e.hp < e.maxHp) c.healEnemy(e, 4);

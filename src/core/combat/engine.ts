@@ -530,6 +530,9 @@ export class Combat {
   /** @internal */ auraSpark = 0;
   /** Cartes gratuites jusqu'à la fin du tour (Machination de Mew). @internal */
   freeUids = new Set<number>();
+  /** Hurle-Temps copié : les ennemis passent leur tour (une fois par combat). */
+  timeStop = false;
+  timeStopUsed = false;
   /** Cartes gratuites pour tout le combat (Masque Kitsune). */
   freeCombat = new Set<number>();
   /** Ennemis dont la capacité signature a déjà été volée (Masque Kitsune). */
