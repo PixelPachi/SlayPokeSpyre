@@ -20,43 +20,45 @@ const refreshBar = (root: HTMLElement, run: Run, label: string) => {
   bindDeck(root, run);
 };
 
-/** Coffre mystère : Pokédollars + objet tenu ou baie (parfois un gros trésor). */
-/** `thief` : lance le combat contre le voleur (Mordudor / Gromago), puis `onWin` si on le bat. */
+/** Coffre mystère : ton Pokémon à gauche, le coffre (Mordudor ?) à droite ; on clique dessus pour l'ouvrir. */
 export function renderChest(root: HTMLElement, run: Run, done: Done, thief?: (enemy: string, onWin: () => void) => void): void {
   const big = run.rng.next() < 0.25;
-  root.innerHTML = shell(run, 'Coffre mystère', `
-    <div class="chest chest-illus"><img class="event-illus" src="${asset('illustrations/evenements/evt-coffre-ferme.webp')}" alt=""></div>
-    <h1 class="node-title">Un coffre mystère</h1>
-    <p class="node-sub">Il a l’air ancien. Quelque chose tinte à l’intérieur…</p>
-    <div class="choice-row">
-      <button class="choice open"><b>Ouvrir le coffre</b><span>Que peut-il bien contenir ?</span></button>
-      <button class="choice leave-chest"><b>Le laisser</b><span>Prudence est mère de sûreté</span></button>
-    </div>`, 'reward');
+  const openSrc = asset('ui/coffre/scene-ouvert.webp');
+  new Image().src = openSrc;
+  root.innerHTML = shell(run, 'Coffre mystère', shopScene({
+    keeper: '', heroHtml: heroImgs(run, 'shop-hero'), scenic: true, theme: 'coffre-scene', bg: 'ui/coffre/scene.webp',
+    bubble: 'Un coffre ancien… Clique dessus pour l’ouvrir !',
+    title: 'Un coffre mystère', actions: '<button class="btn primary leave-chest">Le laisser</button>', carpet: '',
+  }), 'shop-screen shop-place');
   bindDeck(root, run);
+  const scene = root.querySelector<HTMLElement>('.shop-scene')!;
   root.querySelector('.leave-chest')!.addEventListener('click', done);
-  // le coffre s'ouvre à l'écran, puis le butin apparaît
-  const openImg = new Image(); openImg.src = asset('illustrations/evenements/evt-coffre-ouvert.webp');
-  root.querySelector('.open')!.addEventListener('click', () => {
-    const chest = root.querySelector('.chest')!;
-    chest.classList.add('open');
-    chest.querySelector('img')!.src = openImg.src;
-    root.querySelectorAll<HTMLButtonElement>('.choice').forEach((b) => (b.disabled = true));
-    sfx('victoire');
-    window.setTimeout(() => openChest(), 1100);
+  let opened = false;
+  root.querySelector('.shop-keeper')!.addEventListener('click', () => {
+    if (opened) return;
+    opened = true;
+    root.querySelector<HTMLButtonElement>('.leave-chest')!.disabled = true;
+    scene.classList.add('chest-shake');
+    window.setTimeout(() => openChest(), 700);
   });
+  const bubble = (t: string) => { const b = root.querySelector('.shop-bubble'); if (b) b.textContent = t; };
   const openChest = () => {
+    scene.classList.remove('chest-shake');
     // 1 chance sur 4 : le coffre était un Mordudor ! (1 fois sur 10, c'est Gromago)
     if (thief && run.rng.next() < 0.25) {
       const who = run.rng.next() < 0.1 ? 'gromago' : 'mordudor';
-      root.querySelector('.chest img')?.setAttribute('src', asset(`sprites/pokemon/front/${who === 'gromago' ? 1000 : 999}.png`));
-      root.querySelector('.chest')?.classList.add('chest-thief');
-      root.querySelector('.node-title')!.textContent = who === 'gromago' ? 'Gromago surgit du coffre !' : 'Le coffre était un Mordudor !';
-      root.querySelector('.node-sub')!.textContent = who === 'gromago' ? 'Ses pièces d’or s’agitent… il en veut à tes Pokédollars !' : 'Il te chipe une carte et cherche déjà la sortie !';
+      scene.style.backgroundImage = `url('${openSrc}')`; // il bondit hors du coffre
+      scene.insertAdjacentHTML('beforeend', `<img class="chest-thief-pop" src="${asset(`sprites/pokemon/front/${who === 'gromago' ? 1000 : 999}.png`)}" alt="">`);
+      root.querySelector('.shop-title .node-title')!.textContent = who === 'gromago' ? 'Gromago surgit du coffre !' : 'Le coffre était un Mordudor !';
+      bubble(who === 'gromago' ? 'Ses pièces d’or s’agitent… il en veut à tes Pokédollars !' : 'Il te chipe une carte et cherche déjà la sortie !');
       sfx('defaite');
-      window.setTimeout(() => thief(who, () => showLoot(true)), 1600);
+      window.setTimeout(() => thief(who, () => showLoot(true)), 1700);
       return;
     }
-    showLoot(false);
+    scene.style.backgroundImage = `url('${openSrc}')`;
+    bubble('Le coffre s’ouvre dans un éclat doré !');
+    sfx('victoire');
+    window.setTimeout(() => showLoot(false), 1100);
   };
   const showLoot = (afterThief: boolean) => {
     // Premier coffre (Rouages débloqués) : le Rouage du Temps ; sinon un objet, une carte, des ₽ ou 2 baies
@@ -66,10 +68,12 @@ export function renderChest(root: HTMLElement, run: Run, done: Done, thief?: (en
       ...loot,
       title: afterThief ? 'Le voleur est vaincu : son trésor est à toi !' : big ? 'Un gros trésor !' : 'Le coffre s’ouvre…', label: 'Coffre mystère',
     }, done);
-    // le coffre ouvert reste visible au-dessus du butin
-    root.querySelector('h1')?.insertAdjacentHTML('beforebegin', `<img class="event-illus reward-illus" src="${openImg.src}" alt="">`);
+    root.querySelector('h1')?.insertAdjacentHTML('beforebegin', `<img class="event-illus reward-illus" src="${openSrc}" alt="">`);
   };
 }
+
+/** Pension : le décor en plein écran, comme au Centre Pokémon. */
+const pensionBg = (root: HTMLElement) => root.querySelector<HTMLElement>('.node-screen')?.style.setProperty('--centre-bg', `url("${new URL(asset('ui/pension/fond.webp'), location.href).href}")`);
 
 /** Pension Pokémon : choisis deux cartes, elles fusionnent en une seule (effets cumulés, coût réduit d'1). */
 export function renderPension(root: HTMLElement, run: Run, done: Done): void {
@@ -80,15 +84,13 @@ export function renderPension(root: HTMLElement, run: Run, done: Done): void {
   const pairOk = (a: Card, b: Card) => canFuse(cardDef(a.defId, a.upgraded), cardDef(b.defId, b.upgraded)) && (!run.noCardGain || isCopy(a.defId) || isCopy(b.defId));
   const eligible = () => run.deck.filter((c) => run.deck.some((o) => o.uid !== c.uid && pairOk(c, o)));
   root.innerHTML = shell(run, label, `
-    <img class="event-illus" src="${asset('illustrations/evenements/evt-pension.webp')}" alt="">
     <h1 class="node-title">Pension Pokémon</h1>
-    <p class="node-sub">« On s’occupe de tes capacités ! Confie-m’en deux, elles n’en feront plus qu’une. »<br>
-      <small>La carte fusionnée a les effets des deux cartes et coûte la somme des deux moins 1 (au moins le coût de la plus chère).
-      Pas de talent ni de malédiction, et pas une attaque « tous les ennemis » avec une attaque « un ennemi ».</small></p>
-    <div class="choice-row">
-      <button class="choice fuse" ${eligible().length >= 2 ? '' : 'disabled'}><b>Fusionner deux cartes</b><span>Ton deck perd une carte, mais elle devient plus forte</span></button>
-      <button class="choice leave-p"><b>Repartir</b><span>Pas aujourd’hui</span></button>
-    </div>`, 'centre');
+    <p class="node-sub">« On s’occupe de tes capacités ! Confie-m’en deux, elles n’en feront plus qu’une. »</p>
+    <div class="choice-row centre-row">
+      <button class="choice centre-act fuse" ${eligible().length >= 2 ? '' : 'disabled'} data-tip="La carte fusionnée a les effets des deux cartes et coûte la somme des deux moins 1 (au moins le coût de la plus chère). Pas de talent ni de malédiction, et pas une attaque « tous les ennemis » avec une attaque « un ennemi »."><img src="${asset('ui/pension/fusion.webp')}" alt=""><b>Fusionner deux cartes</b><span>Ton deck perd une carte, mais elle devient plus forte</span></button>
+      <button class="choice centre-act leave-p"><img src="${asset('ui/pension/repartir.webp')}" alt=""><b>Repartir</b><span>Pas aujourd’hui</span></button>
+    </div>`, 'centre pension');
+  pensionBg(root);
   bindDeck(root, run);
   root.querySelector('.leave-p')!.addEventListener('click', done);
   root.querySelector('.fuse')!.addEventListener('click', () => {
@@ -125,14 +127,13 @@ function renderCharity(root: HTMLElement, run: Run, done: Done): void {
   const label = 'Pension Pokémon';
   const works = run.deck.filter((c) => isCopy(c.defId));
   root.innerHTML = shell(run, label, `
-    <img class="event-illus" src="${asset('illustrations/evenements/evt-pension.webp')}" alt="">
     <h1 class="node-title">Vente de charité de la Pension</h1>
-    <p class="node-sub">« Une œuvre pour les Pokémon de la Pension ? En remerciement, choisis un objet dans nos réserves ! »<br>
-      <small>Donne une de tes toiles. Une toile classique rapporte un objet tenu peu commun ; une toile signature (capacité d’un gardien ou d’un dominant) rapporte un objet tenu rare.</small></p>
-    <div class="choice-row">
-      <button class="choice donate" ${works.length ? '' : 'disabled'}><b>Donner une œuvre</b><span>${works.length ? 'Elle quitte ton deck en échange d’un objet tenu' : 'Aucune toile à donner'}</span></button>
-      <button class="choice leave-p"><b>Repartir</b><span>Pas aujourd’hui</span></button>
-    </div>`, 'centre');
+    <p class="node-sub">« Une œuvre pour les Pokémon de la Pension ? En remerciement, choisis un objet dans nos réserves ! »</p>
+    <div class="choice-row centre-row">
+      <button class="choice centre-act donate" ${works.length ? '' : 'disabled'} data-tip="Une toile classique rapporte un objet tenu peu commun ; une toile signature (capacité d’un gardien ou d’un dominant) rapporte un objet tenu rare."><img src="${asset('ui/pension/charite.webp')}" alt=""><b>Donner une œuvre</b><span>${works.length ? 'Elle quitte ton deck contre un objet tenu' : 'Aucune toile à donner'}</span></button>
+      <button class="choice centre-act leave-p"><img src="${asset('ui/pension/repartir.webp')}" alt=""><b>Repartir</b><span>Pas aujourd’hui</span></button>
+    </div>`, 'centre pension');
+  pensionBg(root);
   bindDeck(root, run);
   root.querySelector('.leave-p')!.addEventListener('click', done);
   root.querySelector('.donate')?.addEventListener('click', () => {

@@ -2205,3 +2205,10 @@ html.mobile, html.mobile body { overscroll-behavior: none; -webkit-touch-callout
 /* Événements rares */
 .rare-event-badge { display: inline-block; margin-bottom: 6px; padding: 3px 14px; border-radius: 999px; background: linear-gradient(90deg, #7a4dff, #ff5fd2, #ffd76a); color: #fff; font-weight: 800; letter-spacing: .5px; text-shadow: 0 1px 2px #000; box-shadow: 0 0 14px #ff5fd288; }
 .event-panel.rare-event .event-img.poke, .event-panel.rare-event .event-scene { filter: drop-shadow(0 0 18px #c58bff); }
+/* Coffre mystère en scène : le coffre à droite, cliquable */
+.shop-scene.coffre-scene .shop-keeper.hotspot { right: 9%; bottom: 20%; width: 27%; height: 40%; cursor: pointer; }
+.shop-scene.coffre-scene .shop-keeper.hotspot:hover { background: radial-gradient(ellipse at 50% 60%, #ffd76a44 0, transparent 65%); }
+.shop-scene.coffre-scene.chest-shake .shop-keeper.hotspot { animation: chestGlow .7s ease-in-out; }
+@keyframes chestGlow { 0% { background: transparent; } 40%, 70% { background: radial-gradient(ellipse at 50% 60%, #fff3b0aa 0, transparent 65%); transform: translateX(-4px) rotate(-1deg); } 55% { transform: translateX(4px) rotate(1deg); } 100% { background: radial-gradient(ellipse at 50% 60%, #ffd76a66 0, transparent 65%); } }
+.shop-scene.coffre-scene { transition: background-image .3s; }
+.chest-thief-pop { position: absolute; right: 36%; bottom: 14%; width: 300px; height: 300px; image-rendering: pixelated; z-index: 5; filter: drop-shadow(0 0 22px #ffd76a); animation: thiefPop .6s cubic-bezier(.2,1.6,.4,1); pointer-events: none; }

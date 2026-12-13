@@ -17,7 +17,7 @@ export function tagPicker(inner: string, upgraded: boolean, options: string[], o
   const preview = () => renderCard(cardDef(tagId(sel, inner), upgraded));
   box.innerHTML = `<div class="card-choice-title">${title}</div>
     <div class="tag-picker-body">
-      <div class="tag-cans">${options.map((fx) => `<button class="tag-can ${fx === sel ? 'on' : ''}" data-fx="${fx}" style="--tag:${TAG_COLORS[fx].color}" data-tip="<b>${TAG_COLORS[fx].name}</b> · ${WEAVE_FX[fx].name}"><img src="${asset(`sprites/tags/${fx}.png`)}" alt=""><span>${WEAVE_FX[fx].name}</span></button>`).join('')}</div>
+      <div class="tag-cans">${options.map((fx) => `<button class="tag-can ${fx === sel ? 'on' : ''}" data-fx="${fx}" style="--tag:${TAG_COLORS[fx].color}" data-tip="<b>${TAG_COLORS[fx].name}</b> · ${WEAVE_FX[fx].name}"><img src="${asset(`sprites/tags/${fx}.png`)}" alt=""><span>${TAG_COLORS[fx].name}</span></button>`).join('')}</div>
       <div class="tag-preview"><div class="tag-preview-card">${preview()}</div>
         <div class="tag-preview-name"></div>
         <button class="btn tag-go">Taguer !</button></div>
