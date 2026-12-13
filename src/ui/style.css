@@ -2226,3 +2226,5 @@ html.mobile, html.mobile body { overscroll-behavior: none; -webkit-touch-callout
 @keyframes intentGlitch { 0%, 86%, 100% { transform: none; filter: none; } 88% { transform: translate(2px, -1px) skewX(8deg); filter: hue-rotate(120deg) saturate(2); } 92% { transform: translate(-2px, 1px); filter: hue-rotate(260deg) invert(.2); } }
 .enemy .sprite.front.corrompu { filter: hue-rotate(250deg) saturate(1.6) contrast(1.2) drop-shadow(3px 0 0 #ff00d4) drop-shadow(-3px 0 0 #00ffd5); animation: spriteCorrupt 2.2s steps(3) infinite; }
 @keyframes spriteCorrupt { 0%, 80%, 100% { transform: none; clip-path: none; } 83% { transform: translateX(6px) skewX(-10deg); clip-path: inset(10% 0 40% 0); } 87% { transform: translateX(-8px); clip-path: inset(50% 0 5% 0); } 91% { transform: scaleY(1.08); filter: invert(1) hue-rotate(90deg); } }
+/* Cadre Kangourex (cuir cousu, herbes de savane) : le texte évite les herbes et la poche */
+.card.has-frame.frame-kangourex .card-text { left: 19px; right: 19px; bottom: 17px; }
