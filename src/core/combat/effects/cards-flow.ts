@@ -34,7 +34,7 @@ export const CARDS_FLOW_EFFECTS: EffectHandlers = {
   // Recyclage (tag Kaki) : reprends une carte de ta défausse
   'recupere-defausse': (c, eff) => {
     if (!c.discardPile.length) return;
-    c.pendingPick = { from: 'defausse', count: Math.min(eff.count, c.discardPile.length), title: eff.count > 1 ? `Recyclage : reprends ${eff.count} cartes de ta défausse` : 'Recyclage : quelle carte reprendre ?', recover: true };
+    c.pendingPick = { from: 'defausse', count: Math.min(eff.count, c.discardPile.length), title: eff.count > 1 ? `Recyclage : reprends ${eff.count} cartes de ta défausse` : 'Recyclage : quelle carte reprendre ?', recover: true, recoverFree: eff.free };
   },
   // Fresque Murale (Quelorior Tagueur) : choisis une carte de ta main, puis sa nouvelle couleur
   'tag-main': (c) => {

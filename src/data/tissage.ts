@@ -181,7 +181,7 @@ export const tagId = (fx: string, inner: string): string => `tag:${fx}:${inner}`
 /** Couleurs de tag qui n'ont pas le même effet que le tissage : Cyan pioche 1 (Fil), Kaki recycle une carte de la défausse. */
 const TAG_OVERRIDE: Record<string, { name: string; make: (up: boolean) => Effect }> = {
   savoir: { name: 'Fil', make: (up) => ({ kind: 'pioche', amount: up ? 2 : 1 }) },
-  fil: { name: 'Recyclage', make: (up) => ({ kind: 'recupere-defausse', count: up ? 2 : 1 }) },
+  fil: { name: 'Recyclage', make: (up) => ({ kind: 'recupere-defausse', count: 1, ...(up ? { free: true } : {}) }) },
 };
 /** Nom de l'effet d'une couleur de tag. */
 export function tagFxName(fx: string): string {

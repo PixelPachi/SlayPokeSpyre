@@ -603,8 +603,8 @@ export function pickCard(c: Combat, uid: number): void {
     const i = c.discardPile.findIndex((x) => x.uid === uid);
     if (i < 0) return;
     const [k] = c.discardPile.splice(i, 1);
-    if (c.hand.length < MAX_HAND) c.hand.push(k); else c.discardPile.push(k);
-    c.events.push({ type: 'player-move', name: `Recyclage : ${c.def(k).name} revient en main` });
+    if (c.hand.length < MAX_HAND) { c.hand.push(k); if (p.recoverFree) c.freeUids.add(k.uid); } else c.discardPile.push(k);
+    c.events.push({ type: 'player-move', name: `Recyclage : ${c.def(k).name} revient en main${p.recoverFree ? ' (gratuite ce tour)' : ''}` });
     p.count--;
     if (p.count <= 0 || !c.discardPile.length) finishPick(c);
     return;

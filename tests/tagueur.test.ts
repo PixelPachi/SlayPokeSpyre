@@ -136,5 +136,6 @@ describe('Tags Cyan et Kaki', () => {
     expect(c.pickOptions().map((k) => k.uid)).toContain(2);
     c.pickCard(2);
     expect(c.hand.some((k) => k.uid === 2)).toBe(true);
+    expect(tagFx('fil', true)).toEqual({ kind: 'recupere-defausse', count: 1, free: true });
   });
 });

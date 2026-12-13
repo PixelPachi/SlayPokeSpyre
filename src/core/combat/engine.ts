@@ -750,6 +750,8 @@ export class Combat {
     swapDraw?: boolean;
     /** Recyclage (tag Kaki) : la carte choisie dans la défausse revient en main. */
     recover?: boolean;
+    /** Recyclage amélioré : la carte reprise coûte 0 ce tour. */
+    recoverFree?: boolean;
     /** Fresque Murale : la carte choisie reçoit un tag (choix de la bombe ensuite). */
     tagHand?: boolean;
   } | null = null;
