@@ -212,6 +212,15 @@ export const ZONE_EVENTS: GameEvent[] = [
   },
   // ——— Nouvelles zones ———
   {
+    id: 'zone-porygon-glitch', zone: 'monde-glitche', title: 'Porygon, le réparateur', image: poke(137),
+    text: 'Au milieu des blocs de pixels qui flottent, un Porygon tourne sur lui-même en émettant des bips. « ERREUR… FICHIER CORROMPU… RÉPARATION POSSIBLE… COPIE POSSIBLE… »',
+    choices: [
+      { label: 'Lancer une copie', detail: 'Duplique une carte de ton deck, mais −6 PV max (le fichier se corrompt)', apply: (r) => { loseMax(r, 6); return { pick: 'dupliquer', text: 'Porygon ouvre une fenêtre de copie. Quelle carte dupliquer ?' }; } },
+      { label: 'Lancer une réparation', detail: 'Récupère 35 % de tes PV et améliore une carte au hasard', apply: (r) => `Une barre de progression se remplit. +${r.heal(pct(r, 0.35))} PV, et ${upgradeRandom(r, 1)} est optimisée !` },
+      { label: 'Le glitcher à son tour', detail: 'Une carte de ton choix devient Glitchée, et gagne une baie', apply: (r) => { const b = giveBerry(r); return { pick: 'glitcher', text: `Porygon grésille et lâche ${b}. Quelle carte veux-tu corrompre ?` }; } },
+    ],
+  },
+  {
     id: 'zone-perle-engloutie', zone: 'ville-engloutie', title: 'La perle de la Ville Engloutie', image: poke(366),
     text: 'Entre deux colonnes couvertes de corail, un Coquiperl entrouvre sa coquille : une perle bleue y brille. Autour de lui, des Carvanha tournent en rond, l’œil mauvais.',
     choices: [

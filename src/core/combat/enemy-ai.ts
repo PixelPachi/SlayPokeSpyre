@@ -168,6 +168,8 @@ export function runMove(c: Combat, e: EnemyState, uid: number, mv: EnemyMove, fr
       c.addStatus(e, uid, 'attaque', 1);
     }
   }
+  // Mewtwo Corrompu : son type change à chaque tour
+  if (c.gimmickOf(e) === 'corrompu' && e.hp > 0) e.types = [c.rng.pick(ALL_TYPES)];
   // Larcin Doré (Mordudor) : il te vole une carte rare pour le reste du combat
   if (m.id === 'larcin-dore' && c.gimmickOf(e) === 'voleur' && !c.stolen && c.phase === 'ennemi' && !ghost) c.stealCard(e);
   // Mordudor : il s'enfuit avec ta carte
@@ -188,6 +190,7 @@ export function spawnEnemy(c: Combat, id: string): EnemyState {
     uid: c.nextEnemyUid++, defId: id, name: d.name, dex: d.dex, types: [...d.types],
     hp, maxHp: hp, block: 0, statuses: {}, intent: d.moves[0], history: [], flags: {},
     shiny: c.rng.next() < SHINY_CHANCE * (c.chromaCharm ? 3 : 1), phase: 1, step: 0,
+    sleepResist: c.boss || c.elite || undefined,
   };
 }
 
@@ -267,6 +270,24 @@ export function rollIntent(c: Combat, e: EnemyState): void {
   e.intent = c.rng.weighted(allowed.length ? allowed : moves);
   // Puissance Cachée (Zarbi) : le type est tiré au hasard (annoncé dans l'intention)
   if (e.intent.randomType) e.intent = { ...e.intent, pokeType: c.rng.pick(ALL_TYPES) };
+  // Monde Glitché / Mewtwo Corrompu : l'attaque annoncée est glitchée
+  if (c.zoneRule === 'glitch' || def.gimmick?.id === 'corrompu') e.intent = glitchMove(c, e.intent);
+}
+
+const GLITCH_HIT: StatusId[] = ['brulure', 'poison', 'peur', 'gel', 'paralysie', 'confusion'];
+/** Attaque glitchée : type, puissance et effets tirés au hasard autour de l'attaque d'origine. */
+export function glitchMove(c: Combat, m: EnemyMove): EnemyMove {
+  if (m.flee || m.intent === 'recharge' || m.summon || m.glitch) return m;
+  const r = (v: number) => c.rng.int(Math.max(1, Math.round(v * 0.5)), Math.max(2, Math.round(v * 1.6)));
+  const g: EnemyMove = { ...m, glitch: true, pokeType: c.rng.pick(ALL_TYPES) };
+  if (m.damage !== undefined) g.damage = r(m.damage);
+  if (m.hits) g.hits = c.rng.int(1, m.hits + 1);
+  if (m.block) g.block = r(m.block);
+  if (m.heal) g.heal = r(m.heal);
+  if (m.playerStatus && m.playerStatus.stacks > 0) g.playerStatus = { status: c.rng.pick(GLITCH_HIT), stacks: c.rng.int(1, m.playerStatus.stacks + 1) };
+  else if (m.damage !== undefined && c.rng.next() < 0.35) g.playerStatus = { status: c.rng.pick(GLITCH_HIT), stacks: 1 };
+  if (m.selfStatus && m.selfStatus.stacks > 0) g.selfStatus = { status: c.rng.pick(['attaque', 'defense'] as StatusId[]), stacks: c.rng.int(1, m.selfStatus.stacks + 1) };
+  return g;
 }
 
 /** Gardien à deux phases : sous le seuil de PV, il change d'ordre d'actions et se renforce. */

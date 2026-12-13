@@ -243,6 +243,8 @@ describe('Capsule Mémoire et événements de zone', () => {
     const deck = Array.from({ length: 10 }, (_, i) => ({ uid: i + 1, defId: 'zor-tourmente', upgraded: false }));
     const c = new Combat({ character: 'zorua', deck, enemies: ['onix'], seed: 'CAP', relics: ['capsule-memoire'], capsule: { defId: 'zor-machouille', upgraded: false } } as never);
     const e = c.enemies[0];
+    expect(c.hand.some((k) => k.defId === 'zor-machouille')).toBe(true); // montrée en main d'abord
+    expect(c.playCapsule()).toBeTruthy();
     expect(e.hp).toBeLessThan(e.maxHp);
     expect(c.player.energy).toBe(3);
     expect([...c.hand, ...c.drawPile, ...c.discardPile].some((k) => k.defId === 'zor-machouille')).toBe(false);

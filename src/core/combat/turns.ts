@@ -173,6 +173,16 @@ export function startPlayerTurn(self: Combat): void {
   // Roi des Malédictions : une malédiction arrive en main ; Linceul Spectral : une Mue par malédiction en main
   if (pw['roi-maudit']) self.resolve({ kind: 'ajoute-malediction', count: pw['roi-maudit'], to: 'main' }, cardDef('mun-griffe'), undefined);
   if (pw.linceul) { const n = self.hand.filter((k) => CURSES.includes(k.defId)).length * pw.linceul; if (n) self.addStatus(self.player, 'player', 'mue', n); }
+  // Mewtwo Corrompu : à chaque tour, une carte de ta main est glitchée (jusqu'à ce qu'elle la quitte)
+  for (const e of self.aliveEnemies()) {
+    if (self.gimmickOf(e) !== 'corrompu') continue;
+    const pool = self.hand.filter((k) => !self.glitchDefs.has(k.uid) && self.def(k).category !== 'statut');
+    if (!pool.length) continue;
+    const k = self.rng.pick(pool);
+    self.glitchDefs.set(k.uid, glitchRoll(self, cardDef(k.defId, k.upgraded)));
+    self.tempGlitch.add(k.uid);
+    self.events.push({ type: 'enemy-move', uid: e.uid, name: `Corruption : ${cardDef(k.defId).name} est glitchée !` });
+  }
   // Capsule Mémoire : la carte enfermée est jouée gratuitement au premier tour
   if (self.capsule && self.has('capsule-memoire')) {
     const cap = self.capsule;
@@ -181,9 +191,9 @@ export function startPlayerTurn(self: Combat): void {
     self.hand.push(k);
     self.freeUids.add(k.uid);
     self.fleeting.add(k.uid); // elle retourne dans la capsule après avoir été jouée
-    self.relicFired('capsule-memoire');
     const alive = self.aliveEnemies();
-    if (!self.play(k.uid, alive.length ? self.rng.pick(alive).uid : undefined)) { self.hand = self.hand.filter((x) => x.uid !== k.uid); self.fleeting.delete(k.uid); }
+    // L'écran de combat la montre et la joue avec son animation (playCapsule)
+    self.pendingCapsule = { uid: k.uid, target: alive.length ? self.rng.pick(alive).uid : undefined };
   }
   // Danse Lames (Munja) : puis épuise une carte de ta main
   if (pw['danse-lames'] && self.hand.length) self.pendingPick = { from: 'main', count: Math.min(pw['danse-lames'], self.hand.length), title: pw['danse-lames'] > 1 ? `Danse Lames : quelles ${Math.min(pw['danse-lames'], self.hand.length)} cartes épuiser ?` : 'Danse Lames : quelle carte épuiser ?' };

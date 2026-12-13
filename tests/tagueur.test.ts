@@ -113,3 +113,10 @@ describe('Bombe de Peinture Blanche, objet de départ du skin', () => {
     expect(c.player.energy).toBeLessThanOrEqual(3);
   });
 });
+
+describe('Tags : soin et Protection réduits', () => {
+  it('−40 %', () => {
+    expect(tagFx('bouclier', false)).toEqual({ kind: 'protection', amount: 5 });
+    expect(tagFx('soin', false)).toEqual({ kind: 'soin', amount: 3 });
+  });
+});

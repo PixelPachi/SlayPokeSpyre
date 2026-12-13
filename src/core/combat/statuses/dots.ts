@@ -58,6 +58,8 @@ export const DOT_DEFS: Partial<Record<StatusId, DotDef>> = {
 };
 
 /** Brûlure : le porteur inflige aussi 25 % de dégâts en moins. */
-export const burnMult = (attacker: Fighter) => ((attacker.statuses.brulure ?? 0) > 0 || (attacker.statuses.magma ?? 0) > 0 ? 0.75 : 1);
+/** Brûlure / Magma : −25 % de dégâts. Un gardien ou dominant endormi aussi (non cumulable avec la Brûlure ni la Paralysie). */
+export const burnMult = (attacker: Fighter) => ((attacker.statuses.brulure ?? 0) > 0 || (attacker.statuses.magma ?? 0) > 0
+  || (attacker.sleepResist && ((attacker.statuses.sommeil ?? 0) > 0 || attacker.drowsy) && !(attacker.statuses.paralysie ?? 0) && !(attacker.statuses.tourmente ?? 0)) ? 0.75 : 1);
 /** Magma : le porteur subit 25 % de dégâts en plus. */
 export const magmaMult = (defender: Fighter) => ((defender.statuses.magma ?? 0) > 0 ? 1.25 : 1);

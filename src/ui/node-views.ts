@@ -585,7 +585,9 @@ export function renderEvent(root: HTMLElement, run: Run, done: Done, forcedId?: 
   const unown = run.zone.id === 'ruines-alpha' ? classic.filter((e) => e.id === 'zarbi-mots' || e.id === 'miroir-zarbi') : [];
   // Événements rares : 8 % des cases « ? », jamais deux fois le même
   const rares = fresh(RARE_EVENTS);
-  const pool = rares.length && run.rng.next() < 0.08 ? rares : unown.length && run.rng.next() < 0.5 ? unown : tarot.length && (run.rng.next() < 0.4 || !classic.length) ? tarot : classic.length ? classic : EVENTS.filter((e) => !e.zone);
+  // Monde Glitché : MissingNo. surgit très souvent (et peut revenir)
+  const glitchy = run.zone.id === 'monde-glitche' && run.rng.next() < 0.45 ? EVENTS.filter((e) => e.id === 'missingno') : [];
+  const pool = glitchy.length ? glitchy : rares.length && run.rng.next() < 0.08 ? rares : unown.length && run.rng.next() < 0.5 ? unown : tarot.length && (run.rng.next() < 0.4 || !classic.length) ? tarot : classic.length ? classic : EVENTS.filter((e) => !e.zone);
   const forced = forcedId?.replace(/-inverse$/, '');
   const ev: GameEvent = forced === 'accueil' ? welcomeEvent(run) : forced === 'celebi' ? celebiEvent(run) : forced === 'lacs' ? lacsEvent(run) : forced === 'spiritomb' || (!forced && run.relics.includes('cle-de-voute') && !run.seenEvents.includes('spiritomb')) ? spiritombEvent() : forced === 'photo-ningale' || (!forced && run.character === 'munja' && run.act === 2 && run.relics.includes('photo-ningale') && !run.seenEvents.includes('photo-ningale')) ? photoEvent() : [...TAROT_EVENTS, ...EVENTS, ...RARE_EVENTS].find((e) => e.id === forced) ?? run.rng.pick(pool);
   run.seenEvents.push(ev.id);

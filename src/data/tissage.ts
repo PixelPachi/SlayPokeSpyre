@@ -177,10 +177,10 @@ export const TAG_COLORS: Record<string, { color: string; name: string }> = {
 export const tagId = (fx: string, inner: string): string => `tag:${fx}:${inner}`;
 
 /** Effet d'un tag (Quelorior Tagueur de Rue) : version affaiblie du tissage —
- *  dégâts −40 %, statuts et bonus de stats −1. */
+ *  dégâts, Protection et soin −40 %, statuts et bonus de stats −1. */
 export function tagFx(fx: string, up: boolean): Effect {
   const e = WEAVE_FX[fx].make(up);
-  if (e.kind === 'degats' || e.kind === 'degats-differes') return { ...e, amount: Math.max(1, Math.floor(e.amount * 0.6)) };
+  if (e.kind === 'degats' || e.kind === 'degats-differes' || e.kind === 'protection' || e.kind === 'soin') return { ...e, amount: Math.max(1, Math.floor(e.amount * 0.6)) };
   if (e.kind === 'statut') return { ...e, stacks: e.stacks > 0 ? Math.max(1, e.stacks - 1) : Math.min(-1, e.stacks + 1) };
   return e;
 }

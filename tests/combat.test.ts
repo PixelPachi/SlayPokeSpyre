@@ -502,10 +502,10 @@ describe('acte 2', async () => {
   const { ZONES, zonesOfAct } = await import('../src/data/zones');
   const { ENEMY_DEFS } = await import('../src/data/enemies');
 
-  it('8 zones (une par région + les Îles Écume, la Ville Engloutie et les Terres Sauvages), avec des ennemis qui existent', () => {
+  it('9 zones (une par région + les Îles Écume, la Ville Engloutie, les Terres Sauvages et le Monde Glitché), avec des ennemis qui existent', () => {
     const z2 = zonesOfAct(2);
-    expect(z2).toHaveLength(8);
-    expect(new Set(z2.map((z) => z.region)).size).toBe(6);
+    expect(z2).toHaveLength(9);
+    expect(new Set(z2.map((z) => z.region)).size).toBe(7);
     for (const z of ZONES) {
       for (const id of [...z.encounters.flat(), ...z.elites.flat(), z.boss]) expect(ENEMY_DEFS[id], `${z.id} ${id}`).toBeDefined();
     }

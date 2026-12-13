@@ -85,7 +85,7 @@ export class CombatView {
       character: run.character, deck: run.deck, enemies: opts.enemies, seed: opts.seed,
       hp: run.hp, maxHp: run.maxHp, relics: run.relics,
       form: run.form, disguise: run.disguise?.enemyId, disguiseCards: run.disguise?.cards, capsule: run.capsule, act: run.act, money: run.money, familiarBonus: (run.act - 1) * 3, dragonEgg: run.dragonEgg, eeveeEvo: run.eeveeEvo, eeveeTalent: run.eeveeTalent, eeveeStayed: run.eeveeStayed, enemyPower: opts.enemyPower, boss: opts.boss, elite: opts.elite, skin: run.skin, oneHp: opts.oneHp,
-      zoneRule: run.zone.rule === 'meteo-sauvage' ? 'meteo-sauvage' : run.zone.rule === 'ultra' ? run.ultraRule : undefined,
+      zoneRule: run.zone.rule === 'meteo-sauvage' ? 'meteo-sauvage' : run.zone.rule === 'glitch' ? 'glitch' : run.zone.rule === 'ultra' ? run.ultraRule : undefined,
     });
     // Test : ?meteo=neige,champ-herbu installe une météo / un champ dès le début
     for (const id of (new URLSearchParams(location.search).get('meteo') ?? '').split(',').filter(Boolean)) this.combat.setField(id as never);
@@ -311,6 +311,7 @@ export class CombatView {
     `;
     if (c.pendingPick?.from === 'main' && !this.root.querySelector('.card-choice')) this.showPickChoice(); else this.el.classList.remove('hand-pick');
     this.animateHand(prevHand);
+    if (c.pendingCapsule && !this.capsuleShowing && c.phase === 'joueur') void this.capsuleReveal();
     this.lastAura = this.combat.player.aura;
     // Carte choisie au toucher (sans glisser) : on montre les dégâts sur chaque ennemi
     if (this.selected !== null && !this.drag) this.showDamageBadges(true);
@@ -452,6 +453,7 @@ export class CombatView {
       tip += ' : ne peut pas agir ce tour-ci. Profites-en !';
     }
     if (m.id === 'larcin-dore' && this.combat.gimmickOf(e) === 'voleur' && !this.combat.stolen) tip += ', puis te vole une carte rare !';
+    if (m.glitch) tip = `<b>Glitchée</b> : type, puissance et effet tirés au hasard. ${tip}`;
     if (m.flee) { label = 'Fuite !'; tip += this.combat.stolen ? ` : s'enfuit avec ${esc(cardDef(this.combat.stolen.defId).name)} ! Dernière chance de le battre.` : ' : s’enfuit !'; }
     // Soutien (Lumivole) : l'effet va à un allié
     const mate = m.ally ? this.combat.aliveEnemies().find((x) => x.uid !== e.uid) : undefined;
@@ -467,7 +469,7 @@ export class CombatView {
       hover = `<div class="intent-card">${m.signature ? '<span class="sig">Capacité exclusive</span>' : ''}${renderCard(def, { classes: `no-cost ${m.signature ? 'signature' : ''}`, text })}</div>`;
     }
     return `${mirrors.length ? `<div class="mirror-preview n${mirrors.length}" data-tip="${tip}"><small>Va jouer tes cartes</small><div class="mp-row">${mirrors.map((d) => `<div class="mp-card">${renderCard({ ...d, enchants: undefined, enchant: undefined }, { classes: 'no-cost' })}</div>`).join('')}</div></div>` : ''}
-      <div class="intent intent-${m.intent} ${hover ? 'has-card' : ''}" ${hover ? '' : `data-tip="${tip}"`} style="--tc:${color}">
+      <div class="intent intent-${m.intent} ${hover ? 'has-card' : ''} ${m.glitch ? 'intent-glitch' : ''}" ${hover ? '' : `data-tip="${tip}"`} style="--tc:${color}">
         ${iconImg(`intent-${m.intent}`, 'intent-ico') || INTENT_ICONS[m.intent]}<span>${label}</span>${m.randomType && m.pokeType ? `<em class="intent-type" style="background:${color}">${TYPE_LABELS[m.pokeType]}</em>` : ''}
         ${hover}
       </div>${this.stolenHtml(e)}`;
@@ -1125,6 +1127,33 @@ export class CombatView {
     if (fx.maxHp) this.run.maxHp += fx.maxHp;
     this.refresh();
     return true;
+  }
+
+  private capsuleShowing = false;
+  /** Capsule Mémoire : la carte enfermée sort de la capsule, s'affiche en grand, puis est jouée avec son animation. */
+  private async capsuleReveal(): Promise<void> {
+    const c = this.combat;
+    const p = c.pendingCapsule;
+    const card = p && c.hand.find((x) => x.uid === p.uid);
+    if (!p || !card) { c.pendingCapsule = null; return; }
+    this.capsuleShowing = true;
+    const box = document.createElement('div');
+    box.className = 'capsule-reveal';
+    box.innerHTML = `<div class="capsule-reveal-label"><img src="${asset('sprites/items/capsule-memoire.png')}" alt="">Capsule Mémoire</div>${renderCard(c.def(card))}`;
+    this.el.appendChild(box);
+    sfx('carte');
+    await sleep(1150);
+    box.classList.add('out');
+    await sleep(250);
+    box.remove();
+    while (this.busy) await sleep(100);
+    c.pendingCapsule = null;
+    const target = p.target !== undefined && c.enemies.some((e) => e.uid === p.target && e.hp > 0) ? p.target : c.aliveEnemies()[0]?.uid;
+    c.relicFired('capsule-memoire');
+    this.tryPlay(card.uid, target);
+    // Pas jouable (cible impossible…) : elle retourne dans la capsule
+    if (c.hand.some((x) => x.uid === card.uid)) { c.hand = c.hand.filter((x) => x.uid !== card.uid); c.fleeting.delete(card.uid); this.refresh(); }
+    this.capsuleShowing = false;
   }
 
   private tryPlay(uid: number, targetUid?: number): void {

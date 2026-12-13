@@ -2212,3 +2212,17 @@ html.mobile, html.mobile body { overscroll-behavior: none; -webkit-touch-callout
 @keyframes chestGlow { 0% { background: transparent; } 40%, 70% { background: radial-gradient(ellipse at 50% 60%, #fff3b0aa 0, transparent 65%); transform: translateX(-4px) rotate(-1deg); } 55% { transform: translateX(4px) rotate(1deg); } 100% { background: radial-gradient(ellipse at 50% 60%, #ffd76a66 0, transparent 65%); } }
 .shop-scene.coffre-scene { transition: background-image .3s; }
 .chest-thief-pop { position: absolute; right: 36%; bottom: 14%; width: 300px; height: 300px; image-rendering: pixelated; z-index: 5; filter: drop-shadow(0 0 22px #ffd76a); animation: thiefPop .6s cubic-bezier(.2,1.6,.4,1); pointer-events: none; }
+
+/* Capsule Mémoire : la carte enfermée sort de la capsule avant d'être jouée */
+.capsule-reveal { position: absolute; left: 50%; top: 44%; transform: translate(-50%, -50%); z-index: 70; display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: none; animation: capsuleIn .45s cubic-bezier(.2,1.5,.4,1); }
+.capsule-reveal .card { zoom: 1.25; box-shadow: 0 0 34px #ffe58acc; }
+.capsule-reveal-label { display: flex; align-items: center; gap: 6px; padding: 4px 14px; border-radius: 999px; background: rgba(0,0,0,.75); color: #ffe58a; font-weight: 800; text-shadow: 0 1px 2px #000; }
+.capsule-reveal-label img { width: 28px; height: 28px; image-rendering: pixelated; }
+.capsule-reveal.out { transition: transform .25s ease-in, opacity .25s ease-in; transform: translate(-50%, 10%) scale(.6); opacity: 0; }
+@keyframes capsuleIn { from { transform: translate(-50%, -50%) scale(.3); opacity: 0; } to { transform: translate(-50%, -50%) scale(1); opacity: 1; } }
+
+/* Monde Glitché : intentions glitchées et Mewtwo Corrompu */
+.intent.intent-glitch { animation: intentGlitch 1.4s steps(2) infinite; }
+@keyframes intentGlitch { 0%, 86%, 100% { transform: none; filter: none; } 88% { transform: translate(2px, -1px) skewX(8deg); filter: hue-rotate(120deg) saturate(2); } 92% { transform: translate(-2px, 1px); filter: hue-rotate(260deg) invert(.2); } }
+.enemy .sprite.front.corrompu { filter: hue-rotate(250deg) saturate(1.6) contrast(1.2) drop-shadow(3px 0 0 #ff00d4) drop-shadow(-3px 0 0 #00ffd5); animation: spriteCorrupt 2.2s steps(3) infinite; }
+@keyframes spriteCorrupt { 0%, 80%, 100% { transform: none; clip-path: none; } 83% { transform: translateX(6px) skewX(-10deg); clip-path: inset(10% 0 40% 0); } 87% { transform: translateX(-8px); clip-path: inset(50% 0 5% 0); } 91% { transform: scaleY(1.08); filter: invert(1) hue-rotate(90deg); } }

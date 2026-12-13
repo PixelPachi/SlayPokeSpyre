@@ -28,6 +28,15 @@ export function enemyIncapacitated(c: Combat, e: EnemyState, uid: number, frozen
     c.events.push({ type: 'enemy-move', uid, name: 'Résiste à l’étourdissement' });
   }
   if (charmedSkip(c, e, uid)) return true;
+  e.drowsy = false;
+  // Gardiens et dominants : le Sommeil ne les bloque plus, ils frappent juste moins fort (−25 %)
+  if ((e.statuses.sommeil ?? 0) > 0 && e.sleepResist) {
+    e.statuses.sommeil! -= 1;
+    if (e.statuses.sommeil! <= 0) delete e.statuses.sommeil;
+    e.drowsy = true;
+    c.events.push({ type: 'enemy-move', uid, name: 'Somnolent… (−25 % de dégâts)' });
+    return false;
+  }
   if ((e.statuses.sommeil ?? 0) > 0 && !ENEMY_DEFS[e.defId]?.actsAsleep) {
     e.statuses.sommeil! -= 1;
     c.events.push({ type: 'enemy-move', uid, name: 'Dort…' });

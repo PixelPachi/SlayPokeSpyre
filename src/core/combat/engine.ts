@@ -318,7 +318,7 @@ export class Combat {
     }
     if (opts.zoneRule === 'gravite-ultra') for (const e of this.enemies) this.addStatus(e, e.uid, 'attaque', 2);
     if (opts.zoneRule === 'lumiere-ultra') for (const e of this.enemies) this.gainBlock(e, e.uid, 12);
-    if (opts.zoneRule && opts.zoneRule !== 'meteo-sauvage') this.events.push({ type: 'player-move', name: `Règle de l'Ultra-Brèche : ${ULTRA_RULES[opts.zoneRule].name}` });
+    if (opts.zoneRule && opts.zoneRule !== 'meteo-sauvage' && opts.zoneRule !== 'glitch') this.events.push({ type: 'player-move', name: `Règle de l'Ultra-Brèche : ${ULTRA_RULES[opts.zoneRule].name}` });
     for (const e of this.enemies) {
       const g = this.gimmickOf(e);
       if (g === 'lame-indomptable') this.addStatus(e, e.uid, 'attaque', 3);
@@ -753,6 +753,20 @@ export class Combat {
   } | null = null;
   /** Imposteur : la carte src devient une copie de la carte target de la main. */
   imitateCard(srcUid: number, targetUid: number): boolean { return imitateCardFn(this, srcUid, targetUid); }
+  /** Capsule Mémoire : carte en main qui attend d'être jouée (avec son animation) au premier tour. */
+  pendingCapsule: { uid: number; target?: number } | null = null;
+  /** Capsule Mémoire : joue la carte enfermée. Renvoie la carte jouée (ou null). */
+  playCapsule(): Card | null {
+    const p = this.pendingCapsule;
+    if (!p) return null;
+    this.pendingCapsule = null;
+    const k = this.hand.find((x) => x.uid === p.uid);
+    if (!k) return null;
+    this.relicFired('capsule-memoire');
+    const target = p.target !== undefined && this.enemies.some((e) => e.uid === p.target && e.hp > 0) ? p.target : this.aliveEnemies()[0]?.uid;
+    if (!this.play(k.uid, target)) { this.hand = this.hand.filter((x) => x.uid !== k.uid); this.fleeting.delete(k.uid); return null; }
+    return k;
+  }
   /** Fresque Murale : carte de la main qui peut recevoir une couleur. @internal */
   pickTaggable(k: Card): boolean { return taggableFn(this, k); }
   /** Termine un choix facultatif. */

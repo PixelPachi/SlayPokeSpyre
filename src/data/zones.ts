@@ -22,7 +22,7 @@ export interface ZoneDef {
   season: string;
   /** Particules animées par-dessus le fond. */
   /** Règle propre à la zone (météo tirée à chaque combat, règle Ultra…). */
-  rule?: 'meteo-sauvage' | 'ultra';
+  rule?: 'meteo-sauvage' | 'ultra' | 'glitch';
   /** Nom des combats de dominants dans cette zone (Tanière Dynamax). */
   eliteLabel?: string;
   /** Carte à l'envers (Monde Distorsion) : on part du haut et on descend. */
@@ -146,6 +146,13 @@ export const ZONES: ZoneDef[] = [
 
   // ——— Acte 3 : les hauteurs (sommets et lieux légendaires) ———
   {
+    // Monde Glitché : des Pokémon de partout, aux attaques glitchées ; MissingNo. y rôde
+    id: 'monde-glitche', name: 'Monde Glitché', region: 'Données corrompues', act: 2, rule: 'glitch',
+    encounters: [], elites: [], boss: 'mewtwo-corrompu',
+    background: 'backgrounds/monde-glitche.jpg', palette: ['#2b0f4a', '#0b6b5a', '#05020c'], mood: 'psy',
+    season: 'Erreur de lecture', weather: 'etincelles',
+  },
+  {
     id: 'route-victoire', name: 'Route Victoire', region: 'Kanto', act: 3,
     encounters: [['onix'], ['machopeur', 'ossatueur'], ['gravalanch', 'gravalanch'], ['machopeur', 'gravalanch'], ['ossatueur', 'onix'], ['aeromite'], ['electrode'], ['persian'], ['staross'], ['aeromite', 'persian'], ['electrode', 'staross']],
     elites: [['mackogneur'], ['kicklee']], boss: 'dracolosse',
@@ -234,3 +241,11 @@ export function zonesOfAct(act: number): ZoneDef[] {
   return ZONES.filter((z) => z.act === act);
 }
 
+
+// Monde Glitché : ses combats piochent parmi tous les Pokémon des actes 1 à 3
+{
+  const glitch = ZONES.find((z) => z.id === 'monde-glitche')!;
+  const others = ZONES.filter((z) => z.act >= 1 && z.act <= 3 && z !== glitch);
+  glitch.encounters = others.flatMap((z) => z.encounters);
+  glitch.elites = others.flatMap((z) => z.elites);
+}

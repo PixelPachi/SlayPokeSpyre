@@ -14,6 +14,10 @@ export interface Fighter {
   statuses: Statuses;
   /** Ligoté : tours restants de chaque cumul. */
   binds?: number[];
+  /** Gardien / dominant : le Sommeil ne fait pas passer le tour, il réduit ses dégâts de 25 %. */
+  sleepResist?: boolean;
+  /** Gardien / dominant : il agit ce tour malgré le Sommeil (dégâts −25 %). */
+  drowsy?: boolean;
 }
 
 export interface PlayerState extends Fighter {
@@ -156,5 +160,5 @@ export interface CombatOptions {
   duoFused?: boolean;
   relicOwner?: Record<string, DuoSide>;
   /** Règle de zone : météo des Terres Sauvages, règle de l'Ultra-Brèche. */
-  zoneRule?: 'meteo-sauvage' | import('../../data/zone-rules').UltraRuleId;
+  zoneRule?: 'meteo-sauvage' | 'glitch' | import('../../data/zone-rules').UltraRuleId;
 }
