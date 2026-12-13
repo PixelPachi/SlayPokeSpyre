@@ -48,6 +48,8 @@ export interface GameEvent {
   choices: EventChoice[];
   /** Événement rare : chance de faire partie du tirage à chaque case « ? » (ex. 0.15). */
   chance?: number;
+  /** Événement rare (récompense contre malédiction) : bandeau doré. */
+  rare?: boolean;
 }
 
 export const EVENTS: GameEvent[] = [

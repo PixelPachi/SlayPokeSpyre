@@ -5,7 +5,7 @@ import { MAX_HAND } from '../constants';
 import { glitchRoll } from '../cards';
 import { ENEMY_DEFS } from '../../../data/enemies';
 import { copyDef, copyId } from '../../../data/copies';
-import { TRAME_EXCLUDE, weaveChoices } from '../../../data/tissage';
+import { TAG_COLORS, TRAME_EXCLUDE, WEAVE_FX } from '../../../data/tissage';
 
 export const CARDS_FLOW_EFFECTS: EffectHandlers = {
   pioche: (c, eff) => {
@@ -393,7 +393,7 @@ export const CARDS_FLOW_EFFECTS: EffectHandlers = {
     c.gainSpark(2);
     // Gribouille Taggué : on choisit d'abord la couleur du tag (effet de tissage ajouté à la toile)
     if (eff.tag) {
-      c.pendingTag = { inner: id, options: weaveChoices(() => c.rng.next(), TRAME_EXCLUDE), upgraded: c.chromaPlaying };
+      c.pendingTag = { inner: id, options: Object.keys(TAG_COLORS).filter((fx) => WEAVE_FX[fx] && !TRAME_EXCLUDE.includes(fx)), upgraded: c.chromaPlaying };
       c.events.push({ type: 'player-move', name: `Gribouille Taggué copie ${cardDef(id).name}… quelle couleur ?` });
       return;
     }

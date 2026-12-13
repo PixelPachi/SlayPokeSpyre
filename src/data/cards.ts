@@ -115,8 +115,15 @@ CARDS.push(
   curse('regard-noir', 'Regard Noir', 'spectre', [{ kind: 'perte-pv', amount: 4 }]),
   curse('torpeur', 'Torpeur', 'psy', [{ kind: 'statut', status: 'defense', stacks: -1, on: 'soi' }]),
   curse('gelure', 'Gelure', 'glace', [{ kind: 'statut', status: 'gel', stacks: 1, on: 'soi' }]),
+  // Malédictions des événements rares
+  curse('braise-maudite', 'Braise Maudite', 'feu', [{ kind: 'statut', status: 'brulure', stacks: 2, on: 'soi' }]),
+  curse('venin-ancien', 'Venin Ancien', 'poison', [{ kind: 'statut', status: 'poison', stacks: 3, on: 'soi' }]),
+  curse('dette', 'Dette', 'normal', [{ kind: 'perte-argent', amount: 15 }]),
+  curse('amnesie', 'Amnésie', 'psy', [{ kind: 'defausse-hasard', count: 1 }]),
+  curse('ombre-traquante', 'Ombre Traquante', 'spectre', [{ kind: 'statut', status: 'attaque', stacks: 1, on: 'tous' }]),
+  curse('chaine-maudite', 'Chaîne Maudite', 'acier', [{ kind: 'statut', status: 'paralysie', stacks: 1, on: 'soi' }]),
 );
-export const CURSES = ['voeu-brise', 'cauchemar', 'poisse', 'mauvais-oeil', 'entrave', 'regard-noir', 'torpeur', 'gelure'];
+export const CURSES = ['voeu-brise', 'cauchemar', 'poisse', 'mauvais-oeil', 'entrave', 'regard-noir', 'torpeur', 'gelure', 'braise-maudite', 'venin-ancien', 'dette', 'amnesie', 'ombre-traquante', 'chaine-maudite'];
 // Cartes de gardien : glissées dans ton deck pendant un combat de gardien, injouables, elles agissent quand on les pioche
 const bossCard = (id: string, name: string, pokeType: CardDef['pokeType'], onDraw: CardDef['onDraw']): CardDef => ({
   id, name, character: 'normal', pokeType, category: 'statut', rarity: 'depart', cost: 0, target: 'soi', effects: [],

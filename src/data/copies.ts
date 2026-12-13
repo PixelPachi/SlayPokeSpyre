@@ -110,6 +110,8 @@ export const COPY_BONUS: Record<string, { text: string; apply: (k: CopyCard) => 
   'trou-noir': { text: 'Endort tous les ennemis.', apply: tous },
   'danse-lune': { text: 'Retire tes statuts négatifs.', apply: add({ kind: 'purge' }) },
   'facture-salee': { text: '+30 ₽.', apply: add({ kind: 'argent', amount: 30 }) },
+  'larcin-dore': { text: '+25 ₽.', apply: add({ kind: 'argent', amount: 25 }) },
+  'ruee-d-or': { text: 'Touche tous les ennemis, +20 ₽.', apply: (k) => { tous(k); k.effects.push({ kind: 'argent', amount: 20 }); } },
   'couleur-cameleon': { text: 'Prends le type de ta carte précédente.', apply: add({ kind: 'type-dernier' }) },
 };
 

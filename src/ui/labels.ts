@@ -278,6 +278,8 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
       case 'pioche-gratuite': parts.push(`Pioche ${e.amount} carte${e.amount > 1 ? 's' : ''} : ${e.amount > 1 ? 'elles coûtent' : 'elle coûte'} 0 PA ce tour.`); break;
       case 'temps-arrete': parts.push('Le temps s’arrête : les ennemis passent leur prochain tour (une fois par combat).'); break;
       case 'statut-hasard': parts.push(`Applique ${e.stacks} ${STATUS_INFO[e.status].label} à un autre ennemi au hasard.`); break;
+      case 'perte-argent': parts.push(`Tu perds ${e.amount} ₽.`); break;
+      case 'defausse-hasard': parts.push(`Défausse ${e.count} carte${e.count > 1 ? 's' : ''} au hasard.`); break;
       case 'type-dernier': parts.push('Prends le type de ta carte précédente jusqu’à la fin du tour.'); break;
       case 'casse-protection': parts.push(d.target === 'tous' ? 'Retire la Protection de tous les ennemis.' : 'Retire la Protection de la cible.'); break;
       case 'soin': parts.push(`Récupère <b>${e.amount}</b> PV.`); break;

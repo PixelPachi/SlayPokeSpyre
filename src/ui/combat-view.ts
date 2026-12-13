@@ -15,12 +15,12 @@ import { hasImmunity, POKE_TYPES, TYPE_LABELS, typeMultiplier, type PokeType } f
 import { runHooks, type Run } from '../core/run';
 import { renderCard } from './card';
 import { cardDef } from '../data/cards';
-import { TAG_COLORS, WEAVE_FX, tagId } from '../data/tissage';
 import { POWER_INFO, STATUS_INFO, TYPE_COLORS, cardText } from './labels';
 import { openDeckOverlay, topbar } from './run-ui';
 import { relicDef } from '../data/relics';
 import { openCombatLog } from './combat-log-view';
 import { asset, esc, sleep } from './util';
+import { tagPicker } from './tag-picker';
 
 const ENEMY_STEP_MS = 700;
 /** Fonds de zone déjà testés (vrai = l'image existe). */
@@ -60,6 +60,8 @@ export interface CombatResult {
   shinies: number;
   /** Hurlement : les ennemis ont fui, pas de récompense. */
   fled?: boolean;
+  /** Mordudor s'est enfui avec cette carte (uid dans le deck de la run). */
+  stolenUid?: number;
 }
 
 export class CombatView {
@@ -245,6 +247,7 @@ export class CombatView {
       consumed: this.combat.consumedRelics,
       shinies: this.combat.enemies.filter((e) => e.shiny).length,
       fled: this.combat.fled,
+      stolenUid: this.combat.escapedWith?.uid,
     });
   }
 
@@ -436,6 +439,7 @@ export class CombatView {
       label = `${dmg}${m.hits && m.hits > 1 ? `×${m.hits}` : ''}`;
       tip += ` : attaque ${m.pokeType ? TYPE_LABELS[m.pokeType] : ''} de ${label} dégâts`;
       if (m.playerStatus) tip += ` et ${m.playerStatus.stacks} ${STATUS_INFO[m.playerStatus.status].label}`;
+      if (m.block) tip += `, puis gagne ${m.block} Protection`;
     } else if (m.intent === 'defense') {
       label = m.block ? `${m.block}` : m.heal ? `+${m.heal}` : '';
       tip += m.block ? ` : gagne ${m.block} Protection` : m.heal ? ` : récupère ${m.heal} PV` : '';
@@ -447,6 +451,7 @@ export class CombatView {
     } else if (m.intent === 'recharge') {
       tip += ' : ne peut pas agir ce tour-ci. Profites-en !';
     }
+    if (m.flee) { label = 'Fuite !'; tip += this.combat.stolen ? ` : s'enfuit avec ${esc(cardDef(this.combat.stolen.defId).name)} ! Dernière chance de le battre.` : ' : s’enfuit !'; }
     // Soutien (Lumivole) : l'effet va à un allié
     const mate = m.ally ? this.combat.aliveEnemies().find((x) => x.uid !== e.uid) : undefined;
     if (mate) { tip = tip.replace('gagne', `donne à ${mate.name}`).replace('récupère', `soigne ${mate.name} de`).replace('se renforce', `renforce ${mate.name}`); label = `${label} → ${mate.name}`; }
@@ -456,7 +461,7 @@ export class CombatView {
     if (mirrors.length) tip = `<b>Miroir Originel</b> : Arceus va jouer ${mirrors.map((d) => `<b>${esc(d.name)}</b>`).join(' puis ')}, avec les mêmes effets que tes cartes.`;
     // Survol de l'intention : la carte qu'il va utiliser
     let hover = '';
-    if (!mirrors.length && m.intent !== 'recharge') {
+    if (!mirrors.length && m.intent !== 'recharge' && !m.flee) {
       const { def, text } = this.enemyMoveCard(m, dmg ?? 0);
       hover = `<div class="intent-card">${m.signature ? '<span class="sig">Capacité exclusive</span>' : ''}${renderCard(def, { classes: `no-cost ${m.signature ? 'signature' : ''}`, text })}</div>`;
     }
@@ -464,7 +469,16 @@ export class CombatView {
       <div class="intent intent-${m.intent} ${hover ? 'has-card' : ''}" ${hover ? '' : `data-tip="${tip}"`} style="--tc:${color}">
         ${iconImg(`intent-${m.intent}`, 'intent-ico') || INTENT_ICONS[m.intent]}<span>${label}</span>${m.randomType && m.pokeType ? `<em class="intent-type" style="background:${color}">${TYPE_LABELS[m.pokeType]}</em>` : ''}
         ${hover}
-      </div>`;
+      </div>${this.stolenHtml(e)}`;
+  }
+
+  /** Mordudor : la carte volée est affichée sous son intention. */
+  private stolenHtml(e: EnemyState): string {
+    const k = this.combat.stolen;
+    if (!k || this.combat.gimmickOf(e) !== 'voleur' || e.hp <= 0) return '';
+    const d = cardDef(k.defId, k.upgraded);
+    const left = Math.max(0, 5 - this.combat.turn);
+    return `<div class="stolen-card has-card"><span>Volé : <b>${esc(d.name)}</b>${left ? ` <small>(fuite dans ${left} tour${left > 1 ? 's' : ''})</small>` : ''}</span><div class="intent-card">${renderCard(d, { classes: 'no-cost' })}</div></div>`;
   }
 
   private cardHtml(card: Card, i: number, n: number): string {
@@ -504,8 +518,8 @@ export class CombatView {
     return `
       <div class="overlay">
         <div class="panel">
-          <h2>${this.combat.fled ? 'Ils ont fui !' : win ? 'Victoire !' : 'K.O.…'}</h2>
-          <p>${this.combat.fled ? 'Les ennemis se sont enfuis : pas de récompense.' : win ? `${esc(this.combat.player.name)} remporte le combat avec ${this.combat.player.hp} PV.` : `${esc(this.combat.player.name)} est tombé au combat. La run est terminée.`}</p>
+          <h2>${this.combat.escapedWith ? 'Il s’est enfui !' : this.combat.fled ? 'Ils ont fui !' : win ? 'Victoire !' : 'K.O.…'}</h2>
+          <p>${this.combat.escapedWith ? `Mordudor a filé avec <b>${esc(cardDef(this.combat.escapedWith.defId).name)}</b> : la carte est perdue.` : this.combat.fled ? 'Les ennemis se sont enfuis : pas de récompense.' : win ? `${esc(this.combat.player.name)} remporte le combat avec ${this.combat.player.hp} PV.` : `${esc(this.combat.player.name)} est tombé au combat. La run est terminée.`}</p>
           <button class="btn primary next">${win ? 'Continuer' : 'Voir le bilan'}</button>
         </div>
       </div>`;
@@ -1046,18 +1060,12 @@ export class CombatView {
     if (!t || this.root.querySelector('.card-choice')) return;
     const box = document.createElement('div');
     box.className = 'card-choice tag-choice';
-    box.innerHTML = `<div class="card-choice-title">Choisis la couleur de ton tag</div>
-      <div class="card-row card-choice-row">${t.options.map((fx) => `<div class="tag-opt" data-fx="${fx}">${renderCard(cardDef(tagId(fx, t.inner), t.upgraded), { classes: 'pickable' })}<div class="tag-label" style="--tag:${TAG_COLORS[fx].color}"><img src="${asset(`sprites/tags/${fx}.png`)}" alt="" style="width:28px;height:28px;vertical-align:middle"> ${TAG_COLORS[fx].name} · ${WEAVE_FX[fx].name}</div></div>`).join('')}</div>
-      <div class="card-choice-hint">La toile taguée rejoint ton deck pour toute la run.</div>`;
-    box.addEventListener('click', (ev) => {
-      const el = (ev.target as HTMLElement).closest<HTMLElement>('[data-fx]');
-      if (!el) return;
-      ev.stopPropagation();
-      this.combat.chooseTag(el.dataset.fx!);
+    box.appendChild(tagPicker(t.inner, t.upgraded, t.options, (fx) => {
+      this.combat.chooseTag(fx);
       box.remove();
       sfx('carte');
       this.refresh();
-    });
+    }, 'Choisis la bombe pour taguer ta toile'));
     this.root.appendChild(box);
   }
 

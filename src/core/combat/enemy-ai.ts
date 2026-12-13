@@ -159,6 +159,22 @@ export function runMove(c: Combat, e: EnemyState, uid: number, mv: EnemyMove, fr
   if (m.addCards && c.phase === 'ennemi' && !ghost) c.addBossCards(m.addCards.id, m.addCards.count, m.addCards.to);
   if (m.discard && c.phase === 'ennemi' && !ghost) c.discardRandom(m.discard);
   if (m.summon) c.summon(m.summon.id, m.summon.max);
+  // Gromago (Corps en Or) : chaque attaque te vole 20 ₽ et le renforce
+  if (m.damage !== undefined && !sheltered && c.gimmickOf(e) === 'corps-en-or' && c.phase === 'ennemi') {
+    const lost = Math.min(20, Math.max(0, c.moneyStart + c.moneyGained));
+    if (lost > 0) {
+      c.moneyGained -= lost;
+      c.events.push({ type: 'enemy-move', uid, name: `${e.name} te vole ${lost} ₽ !` });
+      c.addStatus(e, uid, 'attaque', 1);
+    }
+  }
+  // Mordudor : il s'enfuit avec ta carte
+  if (m.flee && c.phase === 'ennemi' && e.hp > 0) {
+    c.escapedWith = c.stolen;
+    c.events.push({ type: 'enemy-move', uid, name: c.stolen ? `${e.name} s'enfuit avec ${cardDef(c.stolen.defId).name} !` : `${e.name} s'enfuit !` });
+    c.fled = true;
+    c.phase = 'victoire';
+  }
   e.history.push(m.id);
 }
 

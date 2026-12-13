@@ -352,7 +352,7 @@ function startRun(character: CharacterId): void {
     return endRun(run, params.get('fin') === 'victoire');
   }
   // Pour tester : ?noeud=coffre | pension | ct
-  if (params.get('noeud') === 'coffre') { clear(); return renderChest(screen, run, () => showMap(run)); }
+  if (params.get('noeud') === 'coffre') { clear(); return renderChest(screen, run, () => showMap(run), (who, onWin) => thiefFight(run, who, onWin)); }
   if (params.get('noeud') === 'pension') { clear(); return renderPension(screen, run, () => showMap(run)); }
   if (params.get('noeud') === 'marche-noir') { clear(); return renderBlackMarket(screen, run, () => showMap(run)); }
   if (params.get('noeud') === 'ct') { clear(); return renderTmShop(screen, run, () => showMap(run)); }
@@ -473,7 +473,7 @@ function enterNode(run: Run, row: number, col: number): void {
       case 'tresor':
         return renderTreasure(screen, run, back);
       case 'coffre':
-        return renderChest(screen, run, back);
+        return renderChest(screen, run, back, (who, onWin) => thiefFight(run, who, onWin));
       case 'pension':
         return renderPension(screen, run, back);
       case 'ct':
@@ -554,6 +554,28 @@ function fight(run: Run, type: 'combat' | 'elite' | 'boss'): void {
         },
         () => showMap(run),
       );
+    },
+  );
+}
+
+/** Coffre mystère piégé : Mordudor (vole une carte rare et s'enfuit) ou Gromago (vole des Pokédollars). */
+function thiefFight(run: Run, who: string, onWin: () => void): void {
+  clear();
+  const power = [1, 1, 1.5, 2.1, 2.4][run.act] ?? 2.4;
+  run.lastEnemies = [who];
+  view = new CombatView(
+    screen, run,
+    { seed: `${run.seed}-${run.floor}-coffre`, enemies: [who], label: 'Pokémon dominant', elite: true, enemyPower: power },
+    (r) => {
+      clear();
+      run.hp = r.hp;
+      if (r.consumed?.length) run.relics = run.relics.filter((id) => !r.consumed!.includes(id));
+      if (!r.victory) return endRun(run, false);
+      if (r.stolenUid !== undefined) run.removeCard(r.stolenUid); // Mordudor s'est enfui avec ta carte
+      if (r.fled) return showMap(run);
+      run.elitesDefeated++;
+      run.shiniesMet += r.shinies;
+      onWin();
     },
   );
 }

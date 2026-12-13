@@ -309,7 +309,9 @@ export type Effect =
   | { kind: 'pioche-gratuite'; amount: number } // pioche ; les cartes piochées coûtent 0 ce tour
   | { kind: 'temps-arrete' } // Hurle-Temps copié : les ennemis passent leur prochain tour (une fois par combat)
   | { kind: 'statut-hasard'; status: StatusId; stacks: number } // applique un statut à un autre ennemi au hasard
-  | { kind: 'type-dernier' }; // Couleur Caméléon copiée : prend le type de ta dernière carte jusqu'à la fin du tour
+  | { kind: 'type-dernier' }
+  | { kind: 'perte-argent'; amount: number } // malédiction Dette : tu perds des Pokédollars
+  | { kind: 'defausse-hasard'; count: number }; // malédiction Amnésie : défausse des cartes au hasard // Couleur Caméléon copiée : prend le type de ta dernière carte jusqu'à la fin du tour
 
 export type Keyword = 'epuisee' | 'conservee' | 'ephemere' | 'innee' | 'injouable' | 'echo' | 'eternelle' | 'imposteur' | 'glitchee' | 'adaptable';
 
@@ -460,13 +462,15 @@ export interface EnemyMove {
   /** Ajoute encore l'Attaque (Gladius Maximus) ou la Défense (Aegis Maxima) du lanceur aux dégâts. */
   bonusAttaque?: boolean;
   bonusDefense?: boolean;
+  /** Mordudor : s'enfuit (avec la carte volée). */
+  flee?: boolean;
 }
 
 export type GimmickId =
   | 'venin-tenace' | 'cuirasse' | 'ailes' | 'reine' | 'boule-de-neige' | 'clair-de-lune' | 'regard-royal' | 'sol-brulant'
   | 'mur-roc' | 'decharge' | 'multiecaille' | 'tempete-sable' | 'air-lock' | 'torche' | 'teravolt' | 'turbobrasier' | 'distorsion' | 'fantome-inconnu' | 'miroir-originel' | 'pression' | 'double-tete' | 'glaciation'
   | 'mer-primaire' | 'dynamax' | 'lame-indomptable' | 'bouclier-tenace' | 'orichalque' | 'moteur-hadron' | 'deguisement'
-  | 'prisme-armure' | 'criniere-couchant' | 'ailes-aurore' | 'revenant';
+  | 'prisme-armure' | 'criniere-couchant' | 'ailes-aurore' | 'revenant' | 'voleur' | 'corps-en-or';
 
 export interface EnemyDef {
   id: string;

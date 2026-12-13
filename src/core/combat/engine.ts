@@ -328,6 +328,9 @@ export class Combat {
     if (this.enemies.some((e) => this.gimmickOf(e) === 'moteur-hadron')) this.setField('champ-electrifie');
     if (this.enemies.some((e) => this.gimmickOf(e) === 'tempete-sable')) this.setField('tempete-sable');
     if (this.enemies.some((e) => this.gimmickOf(e) === 'glaciation')) this.setField('grele');
+    // Mordudor (coffre) : il vole une de tes cartes rares avant même le premier tour
+    const thief = this.enemies.find((e) => this.gimmickOf(e) === 'voleur');
+    if (thief) this.stealCard(thief);
     for (const e of this.enemies) this.rollIntent(e);
     this.startPlayerTurn();
     if (this.has('veste-combat')) this.relicFired('veste-combat', () => this.gainBlock(this.player, 'player', 10));
@@ -530,6 +533,9 @@ export class Combat {
   /** @internal */ auraSpark = 0;
   /** Cartes gratuites jusqu'à la fin du tour (Machination de Mew). @internal */
   freeUids = new Set<number>();
+  /** Mordudor : la carte qu'il t'a volée (retirée du combat), et s'il s'est enfui avec. */
+  stolen: Card | null = null;
+  escapedWith: Card | null = null;
   /** Hurle-Temps copié : les ennemis passent leur tour (une fois par combat). */
   timeStop = false;
   timeStopUsed = false;
@@ -850,6 +856,19 @@ export class Combat {
   /** @internal */ addBossCards(id: string, count: number, to: 'pioche' | 'defausse' | 'main'): void { addBossCardsFn(this, id, count, to); }
 
   /** @internal */ discardRandom(n: number): void { discardRandomFn(this, n); }
+  /** Mordudor : vole une carte rare (sinon la plus précieuse possible) du deck pour ce combat. */
+  stealCard(e: EnemyState): void {
+    const pool = [...this.drawPile, ...this.hand].filter((k) => { try { const d = cardDef(k.defId); return d.category !== 'statut'; } catch { return false; } });
+    const rank = (k: Card) => ({ legendaire: 4, rare: 3, 'peu-commune': 2, commune: 1, depart: 0 } as const)[cardDef(k.defId).rarity] + (k.upgraded ? 0.5 : 0);
+    if (!pool.length) return;
+    const rares = pool.filter((k) => rank(k) >= 3);
+    const best = Math.max(...pool.map((k) => Math.floor(rank(k))));
+    const pick = this.rng.pick(rares.length ? rares : pool.filter((k) => Math.floor(rank(k)) === best));
+    this.drawPile = this.drawPile.filter((k) => k.uid !== pick.uid);
+    this.hand = this.hand.filter((k) => k.uid !== pick.uid);
+    this.stolen = pick;
+    this.events.push({ type: 'enemy-move', uid: e.uid, name: `${e.name} vole ${cardDef(pick.defId).name} !` });
+  }
 
   /** @internal */ summon(id: string, max: number): void { summonFn(this, id, max); }
 

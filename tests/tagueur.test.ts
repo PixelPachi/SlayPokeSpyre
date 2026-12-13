@@ -5,13 +5,13 @@ import { tagId, WEAVE_FX } from '../src/data/tissage';
 import { copyId } from '../src/data/copies';
 
 describe('Quelorior Tagueur de Rue', () => {
-  it('Gribouille Taggué : on choisit un tag, la toile taguée rejoint le deck, Gribouille reste', () => {
+  it('Gribouille Taggué : toutes les couleurs, la toile taguée rejoint le deck, Gribouille s’épuise', () => {
     const deck = [{ uid: 1, defId: 'quel-gribouille-tag', upgraded: false }];
     const c = new Combat({ character: 'quelorior', deck, enemies: ['rattata'], seed: 'TAG', relics: [], hp: 70, maxHp: 70 } as never);
     const e = c.enemies[0];
     c.play(1, e.uid);
-    expect(c.pendingTag?.options).toHaveLength(3);
-    expect(c.exhaustPile.some((k) => k.defId === 'quel-gribouille-tag')).toBe(false);
+    expect(c.pendingTag!.options.length).toBeGreaterThan(20);
+    expect(c.exhaustPile.some((k) => k.defId === 'quel-gribouille-tag')).toBe(true);
     const fx = c.pendingTag!.options[0];
     c.chooseTag(fx);
     expect(c.pendingTag).toBeNull();
@@ -48,5 +48,13 @@ describe('Vente de charité (Pension du Tagueur)', async () => {
     const rar = (id?: string) => allRelics().find((x) => x.id === id)?.rarity;
     expect(rar(r.charityRelic(false))).toBe('peu-commun');
     expect(rar(r.charityRelic(true))).toBe('rare');
+  });
+});
+
+describe('Gribouille Taggué amélioré', () => {
+  it('innée, conservée, épuisée, sans enchantement', () => {
+    const d = cardDef('quel-gribouille-tag', true);
+    expect(d.keywords).toEqual(expect.arrayContaining(['innee', 'conservee', 'epuisee']));
+    expect(d.effects).toEqual([{ kind: 'gribouille', enchant: false, tag: true }]);
   });
 });

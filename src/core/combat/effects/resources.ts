@@ -46,6 +46,14 @@ export const RESOURCES_EFFECTS: EffectHandlers = {
   'choix-type': (c, eff) => {
     c.pendingType = { count: eff.count };
   },
+  'perte-argent': (c, eff) => {
+    const lost = Math.min(eff.amount, Math.max(0, c.moneyStart + c.moneyGained));
+    c.moneyGained -= lost;
+    if (lost) c.events.push({ type: 'player-move', name: `−${lost} ₽…` });
+  },
+  'defausse-hasard': (c, eff) => {
+    c.discardRandom(eff.count);
+  },
   argent: (c, eff) => {
     c.moneyGained += eff.amount;
     c.events.push({ type: 'player-move', name: `+${eff.amount} ₽ !` });

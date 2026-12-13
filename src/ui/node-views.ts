@@ -9,7 +9,7 @@ import { spiritombEvent } from '../data/events-spiritomb';
 import { photoEvent } from '../data/events-munja';
 import { isCopy } from '../data/copies';
 import { UNREMOVABLE } from '../data/cards-spiritomb';
-import { DESTINY_BLADES, MAX_TAGS, TAG_COLORS, TRAME_EXCLUDE, TRIGGERS, WEAVE_FX, tagId, destineeId, trameFx, trameId, triggerChoices, weaveChoices, weaveId } from '../data/tissage';
+import { DESTINY_BLADES, MAX_TAGS, TRAME_EXCLUDE, TRIGGERS, WEAVE_FX, tagId, destineeId, trameFx, trameId, triggerChoices, weaveChoices, weaveId } from '../data/tissage';
 import { ZONE_BG } from '../data/zone-bg';
 import { babySprite, skinSprite } from '../data/skins';
 import { sfx } from '../audio/audio';
@@ -22,10 +22,12 @@ import type { CharacterId } from '../core/model';
 import { CHARACTERS } from '../data/characters';
 import { EVENTS, type EventFight, type EventPick, type GameEvent } from '../data/events';
 import { TAROT_EVENTS } from '../data/events-tarot';
+import { RARE_EVENTS } from '../data/events-rares';
 /** Illustrations de scène des événements (src/assets/evenements/<id>.webp). */
 const EVENT_SCENES = new Map(Object.entries(import.meta.glob<string>('../assets/evenements/*.{webp,png,jpg}', { eager: true, query: '?url', import: 'default' }))
   .map(([path, url]) => [path.split('/').pop()!.replace(/\.(webp|png|jpg)$/, ''), url]));
 import { renderCard } from './card';
+import { tagOptions, tagPicker } from './tag-picker';
 import { cardText } from './labels';
 import { ENCHANTS } from '../data/cards';
 import { MAX_BERRIES, berryPrice } from '../data/berries';
@@ -187,16 +189,17 @@ export function renderCentre(root: HTMLElement, run: Run, done: Done): void {
       onPick: (uid) => {
         const card = run.deck.find((x) => x.uid === uid)!;
         const have = cardDef(card.defId).tags ?? [];
-        const opts = weaveChoices(() => run.rng.next(), [...TRAME_EXCLUDE, ...have]);
         const layer = document.createElement('div');
         layer.className = 'weave-layer';
-        layer.innerHTML = `<div class="weave-box tag-choice"><h2>Choisis la nouvelle couleur</h2><div class="card-row">${opts.map((fx) => `<div class="tag-opt" data-fx="${fx}">${renderCard(cardDef(tagId(fx, card.defId), card.upgraded))}<div class="tag-label" style="--tag:${TAG_COLORS[fx].color}"><img src="${asset(`sprites/tags/${fx}.png`)}" alt="" style="width:28px;height:28px;vertical-align:middle"> ${TAG_COLORS[fx].name} · ${WEAVE_FX[fx].name}</div></div>`).join('')}</div></div>`;
-        root.querySelector('.node-screen')!.appendChild(layer);
-        layer.querySelectorAll<HTMLElement>('[data-fx]').forEach((b) => b.addEventListener('click', () => {
-          card.defId = tagId(b.dataset.fx!, card.defId);
+        const box = document.createElement('div');
+        box.className = 'weave-box tag-choice';
+        box.appendChild(tagPicker(card.defId, card.upgraded, tagOptions(have), (fx) => {
+          card.defId = tagId(fx, card.defId);
           sfx('baie');
           done();
-        }));
+        }, 'Choisis la nouvelle couleur'));
+        layer.appendChild(box);
+        root.querySelector('.node-screen')!.appendChild(layer);
       },
     }, run);
   });
@@ -577,9 +580,11 @@ export function renderEvent(root: HTMLElement, run: Run, done: Done, forcedId?: 
   const tarot = fresh(TAROT_EVENTS), classic = fresh(EVENTS).filter((e) => (!e.zone || e.zone === run.zone.id) && (!e.chance || run.rng.next() < e.chance)); // les événements de zone restent dans leur zone
   // Ruines Alpha : les événements des Zarbi sortent bien plus souvent (1 chance sur 2 tant qu'il en reste)
   const unown = run.zone.id === 'ruines-alpha' ? classic.filter((e) => e.id === 'zarbi-mots' || e.id === 'miroir-zarbi') : [];
-  const pool = unown.length && run.rng.next() < 0.5 ? unown : tarot.length && (run.rng.next() < 0.4 || !classic.length) ? tarot : classic.length ? classic : EVENTS.filter((e) => !e.zone);
+  // Événements rares : 8 % des cases « ? », jamais deux fois le même
+  const rares = fresh(RARE_EVENTS);
+  const pool = rares.length && run.rng.next() < 0.08 ? rares : unown.length && run.rng.next() < 0.5 ? unown : tarot.length && (run.rng.next() < 0.4 || !classic.length) ? tarot : classic.length ? classic : EVENTS.filter((e) => !e.zone);
   const forced = forcedId?.replace(/-inverse$/, '');
-  const ev: GameEvent = forced === 'accueil' ? welcomeEvent(run) : forced === 'celebi' ? celebiEvent(run) : forced === 'lacs' ? lacsEvent(run) : forced === 'spiritomb' || (!forced && run.relics.includes('cle-de-voute') && !run.seenEvents.includes('spiritomb')) ? spiritombEvent() : forced === 'photo-ningale' || (!forced && run.character === 'munja' && run.act === 2 && run.relics.includes('photo-ningale') && !run.seenEvents.includes('photo-ningale')) ? photoEvent() : [...TAROT_EVENTS, ...EVENTS].find((e) => e.id === forced) ?? run.rng.pick(pool);
+  const ev: GameEvent = forced === 'accueil' ? welcomeEvent(run) : forced === 'celebi' ? celebiEvent(run) : forced === 'lacs' ? lacsEvent(run) : forced === 'spiritomb' || (!forced && run.relics.includes('cle-de-voute') && !run.seenEvents.includes('spiritomb')) ? spiritombEvent() : forced === 'photo-ningale' || (!forced && run.character === 'munja' && run.act === 2 && run.relics.includes('photo-ningale') && !run.seenEvents.includes('photo-ningale')) ? photoEvent() : [...TAROT_EVENTS, ...EVENTS, ...RARE_EVENTS].find((e) => e.id === forced) ?? run.rng.pick(pool);
   run.seenEvents.push(ev.id);
   // Arcane inversé (1 chance sur 4) : la carte est retournée, avec des effets extrêmes
   const reversed = !!ev.reversed && (forcedId ? forcedId.endsWith('-inverse') : run.rng.next() < 0.25);
@@ -660,10 +665,10 @@ export function renderEvent(root: HTMLElement, run: Run, done: Done, forcedId?: 
         </div>
       </div></div>`;
   } else root.innerHTML = shell(run, 'Événement', `
-    <div class="event-panel ${ev.tarot || scene ? 'tarot' : ''} ${scene ? 'has-scene' : ''} ${reversed ? 'is-reversed' : ''}">
+    <div class="event-panel ${ev.rare ? 'rare-event' : ''} ${ev.tarot || scene ? 'tarot' : ''} ${scene ? 'has-scene' : ''} ${reversed ? 'is-reversed' : ''}">
       ${art}
       <div class="event-side">
-        <h1 class="node-title">${esc(title)}</h1>
+        ${ev.rare ? '<div class="rare-event-badge">Événement rare</div>' : ''}<h1 class="node-title">${esc(title)}</h1>
         <p class="event-text">${esc(text)}</p>
         <div class="event-choices">
           ${choices.map((c, i) => {

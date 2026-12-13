@@ -67,9 +67,9 @@ describe('Écho et malédictions', () => {
     const second = h1 - (e.hp + e.block);
     expect(first).toBeGreaterThan(second);
   });
-  it('8 malédictions, toutes injouables', async () => {
+  it('14 malédictions, toutes injouables', async () => {
     const { CURSES, cardDef } = await import('../src/data/cards');
-    expect(CURSES).toHaveLength(8);
+    expect(CURSES).toHaveLength(14);
     for (const id of CURSES) expect(cardDef(id).keywords).toContain('injouable');
   });
 });

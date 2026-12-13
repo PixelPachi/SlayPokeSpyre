@@ -10,6 +10,7 @@ import { ECUME_ENEMIES } from './enemies-ecume';
 import { SUMMIT_ENEMIES } from './enemies-sommet';
 import { ORIGIN_ENEMIES } from './enemies-originel';
 import { NEW_ZONE_ENEMIES } from './enemies-nouvelles-zones';
+import { CHEST_ENEMIES } from './enemies-coffre';
 
 const ENEMIES: EnemyDef[] = [
   // Zorua sauvage : se cache sous l'apparence d'un autre Pokémon (1 chance sur 100), se révèle au premier coup
@@ -305,7 +306,7 @@ const ENEMIES: EnemyDef[] = [
   },
 ];
 
-export const ENEMY_DEFS: Record<string, EnemyDef> = Object.fromEntries([...ENEMIES, ...ACT2_ENEMIES, ...ACT3_ENEMIES, ...ROCKET_ENEMIES, ...ALPHA_ENEMIES, ...ECUME_ENEMIES, ...SUMMIT_ENEMIES, ...ORIGIN_ENEMIES, ...NEW_ZONE_ENEMIES, ...DOMINANT_ENEMIES, ...WILD_ENEMIES].map((e) => [e.id, withWalls(e)]));
+export const ENEMY_DEFS: Record<string, EnemyDef> = Object.fromEntries([...ENEMIES, ...ACT2_ENEMIES, ...ACT3_ENEMIES, ...ROCKET_ENEMIES, ...ALPHA_ENEMIES, ...ECUME_ENEMIES, ...SUMMIT_ENEMIES, ...ORIGIN_ENEMIES, ...NEW_ZONE_ENEMIES, ...CHEST_ENEMIES, ...DOMINANT_ENEMIES, ...WILD_ENEMIES].map((e) => [e.id, withWalls(e)]));
 
 /** Les capacités « Mur Lumière » et « Protection » posent vraiment leur mur (3 tours), en plus de leur Protection. */
 function withWalls(e: EnemyDef): EnemyDef {

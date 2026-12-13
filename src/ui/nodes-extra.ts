@@ -21,7 +21,8 @@ const refreshBar = (root: HTMLElement, run: Run, label: string) => {
 };
 
 /** Coffre mystère : Pokédollars + objet tenu ou baie (parfois un gros trésor). */
-export function renderChest(root: HTMLElement, run: Run, done: Done): void {
+/** `thief` : lance le combat contre le voleur (Mordudor / Gromago), puis `onWin` si on le bat. */
+export function renderChest(root: HTMLElement, run: Run, done: Done, thief?: (enemy: string, onWin: () => void) => void): void {
   const big = run.rng.next() < 0.25;
   root.innerHTML = shell(run, 'Coffre mystère', `
     <div class="chest chest-illus"><img class="event-illus" src="${asset('illustrations/evenements/evt-coffre-ferme.webp')}" alt=""></div>
@@ -44,15 +45,27 @@ export function renderChest(root: HTMLElement, run: Run, done: Done): void {
     window.setTimeout(() => openChest(), 1100);
   });
   const openChest = () => {
-    // 1 chance sur 4 : le coffre était piégé, une malédiction rejoint ton deck
-    const curse = run.rng.next() < 0.25 ? run.rng.pick(CURSES) : undefined;
-    if (curse) run.addCard(curse);
+    // 1 chance sur 4 : le coffre était un Mordudor ! (1 fois sur 10, c'est Gromago)
+    if (thief && run.rng.next() < 0.25) {
+      const who = run.rng.next() < 0.1 ? 'gromago' : 'mordudor';
+      root.querySelector('.chest img')?.setAttribute('src', asset(`sprites/pokemon/front/${who === 'gromago' ? 1000 : 999}.png`));
+      root.querySelector('.chest')?.classList.add('chest-thief');
+      root.querySelector('.node-title')!.textContent = who === 'gromago' ? 'Gromago surgit du coffre !' : 'Le coffre était un Mordudor !';
+      root.querySelector('.node-sub')!.textContent = who === 'gromago' ? 'Ses pièces d’or s’agitent… il en veut à tes Pokédollars !' : 'Il te chipe une carte et cherche déjà la sortie !';
+      sfx('defaite');
+      window.setTimeout(() => thief(who, () => showLoot(true)), 1600);
+      return;
+    }
+    showLoot(false);
+  };
+  const showLoot = (afterThief: boolean) => {
+    // Premier coffre (Rouages débloqués) : le Rouage du Temps ; sinon un objet, une carte, des ₽ ou 2 baies
+    const loot = treasureLoot(run, big || afterThief);
+    if (afterThief) loot.money += run.moneyReward('elite', 0); // le butin du voleur en plus
     renderReward(root, run, {
-      // Premier coffre (Rouages débloqués) : le Rouage du Temps ; sinon un objet, une carte, des ₽ ou 2 baies
-      ...treasureLoot(run, big),
-      title: big ? 'Un gros trésor !' : 'Le coffre s’ouvre…', label: 'Coffre mystère',
+      ...loot,
+      title: afterThief ? 'Le voleur est vaincu : son trésor est à toi !' : big ? 'Un gros trésor !' : 'Le coffre s’ouvre…', label: 'Coffre mystère',
     }, done);
-    if (curse) root.querySelector('h1')?.insertAdjacentHTML('afterend', `<div class="curse-warning">Le coffre était maudit ! <b>${cardDef(curse).name}</b> rejoint ton deck.</div>`);
     // le coffre ouvert reste visible au-dessus du butin
     root.querySelector('h1')?.insertAdjacentHTML('beforebegin', `<img class="event-illus reward-illus" src="${openImg.src}" alt="">`);
   };
