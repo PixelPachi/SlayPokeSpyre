@@ -386,7 +386,7 @@ export const CARDS_FLOW_EFFECTS: EffectHandlers = {
     const move = def.moves.find((m) => m.id === target.intent?.id) ?? c.rng.pick(def.moves);
     let id = copyId(target.defId, move.id);
     if (eff.enchant) { const k = rollEnchant(cardDef(id), () => c.rng.next()); if (k) id = enchantId(k, id); }
-    c.copiedCards.push(id);
+    if (!eff.tag) c.copiedCards.push(id); // Gribouille Taggué : seule la toile taguée rejoint le deck (à la fin du choix)
     c.achAdd('copies');
     if (move.signature) c.achAdd('signature');
     // Chef-d'œuvre (Quelorior chromatique) : 2 Étincelles, et une copie faite par une carte chromatique est améliorée

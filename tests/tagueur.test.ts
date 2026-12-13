@@ -15,6 +15,7 @@ describe('Quelorior Tagueur de Rue', () => {
     const fx = c.pendingTag!.options[0];
     c.chooseTag(fx);
     expect(c.pendingTag).toBeNull();
+    expect(c.copiedCards).toHaveLength(1); // pas d'exemplaire sans tag
     const id = c.copiedCards.at(-1)!;
     expect(id.startsWith(`tag:${fx}:`)).toBe(true);
     const d = cardDef(id);
