@@ -176,11 +176,20 @@ export const TAG_COLORS: Record<string, { color: string; name: string }> = {
 };
 export const tagId = (fx: string, inner: string): string => `tag:${fx}:${inner}`;
 
+/** Effet d'un tag (Quelorior Tagueur de Rue) : version affaiblie du tissage —
+ *  dégâts −40 %, statuts et bonus de stats −1. */
+export function tagFx(fx: string, up: boolean): Effect {
+  const e = WEAVE_FX[fx].make(up);
+  if (e.kind === 'degats' || e.kind === 'degats-differes') return { ...e, amount: Math.max(1, Math.floor(e.amount * 0.6)) };
+  if (e.kind === 'statut') return { ...e, stacks: e.stacks > 0 ? Math.max(1, e.stacks - 1) : Math.min(-1, e.stacks + 1) };
+  return e;
+}
+
 export function tagDef(defId: string, upgraded: boolean, inner: CardDef): CardDef | undefined {
   const fx = defId.split(':')[1];
   const F = WEAVE_FX[fx];
   if (!F) return undefined;
-  const effects = [...inner.effects, F.make(upgraded)];
+  const effects = [...inner.effects, tagFx(fx, upgraded)];
   // Un tag offensif sur une technique « sur soi » la fait viser un ennemi
   const target = F.offensive && inner.target === 'soi' ? 'ennemi' : inner.target;
   // Les couleurs se cumulent (Bombe de Peinture Blanche : jusqu'à 3 tags par toile)

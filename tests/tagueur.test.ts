@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { Combat } from '../src/core/combat';
 import { cardDef } from '../src/data/cards';
-import { tagId, WEAVE_FX } from '../src/data/tissage';
+import { tagFx, tagId, WEAVE_FX } from '../src/data/tissage';
 import { copyId } from '../src/data/copies';
 
 describe('Quelorior Tagueur de Rue', () => {
@@ -26,7 +26,7 @@ describe('Quelorior Tagueur de Rue', () => {
     const inner = copyId('rattata', 'charge');
     const base = cardDef(inner);
     const t = cardDef(tagId('venin', inner));
-    expect(t.effects).toEqual([...base.effects, WEAVE_FX.venin.make(false)]);
+    expect(t.effects).toEqual([...base.effects, tagFx('venin', false)]);
     expect(t.name).toBe(base.name);
   });
 });
@@ -37,7 +37,7 @@ describe('Bombe de Peinture Blanche', () => {
     const id = tagId('braise', tagId('venin', inner));
     const d = cardDef(id);
     expect(d.tags).toEqual(['venin', 'braise']);
-    expect(d.effects).toEqual([...cardDef(inner).effects, WEAVE_FX.venin.make(false), WEAVE_FX.braise.make(false)]);
+    expect(d.effects).toEqual([...cardDef(inner).effects, tagFx('venin', false), tagFx('braise', false)]);
   });
 });
 
@@ -57,5 +57,15 @@ describe('Gribouille Taggué amélioré', () => {
     const d = cardDef('quel-gribouille-tag', true);
     expect(d.keywords).toEqual(expect.arrayContaining(['innee', 'conservee', 'epuisee']));
     expect(d.effects).toEqual([{ kind: 'gribouille', enchant: false, tag: true }]);
+  });
+});
+
+describe('Tags affaiblis', () => {
+  it('dégâts −40 %, statuts et stats −1', () => {
+    expect(tagFx('lame', false)).toEqual({ kind: 'degats', amount: 5 });
+    expect(tagFx('venin', false)).toMatchObject({ status: 'poison', stacks: 3 });
+    expect(tagFx('force', false)).toMatchObject({ status: 'attaque', stacks: 1 });
+    expect(tagFx('breche', false)).toMatchObject({ status: 'defense', stacks: -1 });
+    expect(WEAVE_FX.lame.make(false)).toEqual({ kind: 'degats', amount: 9 }); // le tissage, lui, ne change pas
   });
 });
