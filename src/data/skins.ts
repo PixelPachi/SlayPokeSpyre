@@ -13,6 +13,8 @@ export interface SkinDef {
   stat: SkinStat;
   goal: number;
   goalText: string;
+  /** Seconde condition (statistique cumulée) à remplir en plus de la première. */
+  also?: { stat: SkinStat; goal: number; label: string };
   /** Gardiens à vaincre avec ce personnage (ids d'ennemis) : remplace la statistique. */
   bosses?: string[];
   /** Formes qui ont un sprite pour ce skin (n° du Pokédex). */
@@ -174,8 +176,8 @@ export const SKINS: Record<CharacterId, SkinDef[]> = {
     perks: ['−50 % sur tous les prix du Marché Kecleon.'],
     relic: 'roulette', deck: ['quel-jackpot', 'quel-jackpot', 'quel-jackpot', 'quel-jackpot', 'abri', 'abri', 'abri', 'abri', 'quel-gribouille', 'quel-gribouille', 'quel-atout'],
   }, {
-    id: 'tag', name: 'Tagueur de Rue', stat: 'ko-copies', goal: 40, dex: [235], cards: ['quel-gribouille-tag'],
-    goalText: 'Copier 40 capacités avec Quelorior (toutes runs confondues). Son deck de départ devient une seule carte, Gribouille Taggué : elle reste dans le deck, et chaque toile copiée est taguée d’une couleur au choix qui lui ajoute un effet de tissage.',
+    id: 'tag', name: 'Tagueur de Rue', stat: 'wins', goal: 1, also: { stat: 'ko-ventes', goal: 5, label: 'toiles vendues' }, dex: [235], cards: ['quel-gribouille-tag'],
+    goalText: 'Gagner une run avec Quelorior et avoir vendu 5 toiles au Marché Kecleon (toutes runs confondues). Son deck de départ devient une seule carte, Gribouille Taggué : elle reste dans le deck, et chaque toile copiée est taguée d’une couleur au choix qui lui ajoute un effet de tissage.',
     perks: ['Gribouille Taggué ne s’épuise pas.', 'Chaque copie reçoit un tag : 3 couleurs proposées, chacune ajoute un effet de tissage et colore le contour de la carte.'],
     deck: ['quel-gribouille-tag'],
   }],

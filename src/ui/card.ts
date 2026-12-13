@@ -5,7 +5,7 @@ import { TERRAINS, WEATHER } from '../core/weather';
 import type { CardDef } from '../core/model';
 import { TYPE_LABELS } from '../core/types';
 import { CATEGORY_LABELS, CHARACTER_COLORS, STATUS_INFO, TYPE_COLORS, cardText } from './labels';
-import { esc } from './util';
+import { asset, esc } from './util';
 import { artNoPokemon, artUrl, orbUrl, frameUrl, fullArtUrl } from './card-assets';
 
 export interface CardRenderOptions {
@@ -113,12 +113,13 @@ export function renderCard(d: CardDef, o: CardRenderOptions = {}): string {
         ${frame && !d.chroma ? '<div class="card-tint"></div>' : ''}
         <div class="card-banner"><div class="card-name" style="font-size:${nameSize(d.name)}px">${esc(d.name)}</div></div>
         <div class="card-cat">${CATEGORY_LABELS[d.category]}${o.stab && base ? ' <span class="stab" data-tip="Même type que ton Pokémon : dégâts ×1,25">★</span>' : ''}</div>
+        ${d.tag ? `<div class="card-tagtint"></div><div class="card-tagmark" style="--graf:url('${asset('sprites/tags/graffiti.png')}')"></div>` : ''}
         <div class="card-text ${textLen(text) > 115 ? 'xlong' : textLen(text) > 80 ? 'long' : ''}"><span>${withStatusTips(text)}</span></div>
         ${o.key ? `<div class="card-key">${o.key}</div>` : ''}
         ${d.chroma ? `<div class="card-chroma-tip" data-tip="<b>✨ Carte chromatique</b><br>Toutes ses valeurs sont doublées (dégâts, Protection, soins, pioche, statuts…). Elle garde ce cadre arc-en-ciel pour toute la run.">✨</div>` : ''}
         ${d.rarity === 'legendaire' || d.rarity === 'rare' || (d.enchants ?? []).some((k) => ENCHANTS[k]?.rarity === 'legendaire') ? LEGEND_DECO : ''}
         ${d.enchants?.length ? `<div class="card-ench" data-tip="<b>Enchantement${d.enchants.length > 1 ? 's' : ''}</b>${d.enchants.map((k) => ENCHANTS[k] ? `<br>• <b>${ENCHANTS[k].name}</b> : ${ENCHANTS[k].text}` : '').join('')}">✦${d.enchants.length > 1 ? d.enchants.length : ''}</div>` : ''}
-        ${d.tag ? `<div class="card-tag" data-tip="<b>Tag ${TAG_COLORS[d.tag]?.name ?? ''}</b><br>Quelorior a tagué cette toile : effet ${WEAVE_FX[d.tag]?.name ?? ''} ajouté.">🎨</div>` : ''}
+        ${d.tag ? `<img class="card-tag" src="${asset(`sprites/tags/${d.tag}.png`)}" alt="" draggable="false" data-tip="<b>Tag ${TAG_COLORS[d.tag]?.name ?? ''}</b><br>Quelorior a tagué cette toile : effet ${WEAVE_FX[d.tag]?.name ?? ''} ajouté.">` : ''}
       </div>
       <div class="card-cost ${orb ? 'has-orb' : ''} ${o.costTooHigh ? 'too-much' : ''} ${o.cost !== undefined && o.cost < d.cost ? 'free' : ''}" ${orb ? `style="--orb:url('${orb}')"` : ''}>${d.xCost ? 'X' : o.cost ?? d.cost}</div>
     </div>`;

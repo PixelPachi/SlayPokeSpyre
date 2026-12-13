@@ -492,6 +492,7 @@ export function renderShop(root: HTMLElement, run: Run, done: Done, onAttack?: (
           saveHooks.toiles?.sell({ defId: c.defId, upgraded: c.upgraded });
           run.removeCard(uid);
           artSold++;
+          run.typeKills.ventes = (run.typeKills.ventes ?? 0) + 1; // skin Tagueur de Rue
           sfx('baie');
           draw();
         },
