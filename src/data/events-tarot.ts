@@ -461,8 +461,8 @@ const REVERSED: Record<string, NonNullable<GameEvent['reversed']>> = {
   'tarot-amoureux': {
     text: 'À l’envers, c’est la rupture : il faut abandonner ce qui t’est le plus cher.',
     choices: [
-      { label: 'Abandonner ton objet de départ', detail: 'Perd ton objet de départ, gagne 2 objets tenus', available: (r) => r.relics.includes(CHARACTERS[r.character].starterRelic ?? '-'), apply: (r) => {
-        const old = CHARACTERS[r.character].starterRelic!;
+      { label: 'Abandonner ton objet de départ', detail: 'Perd ton objet de départ, gagne 2 objets tenus', available: (r) => r.relics.includes(r.startRelic ?? '-'), apply: (r) => {
+        const old = r.startRelic!;
         r.relics = r.relics.filter((x) => x !== old);
         return `Adieu ${relicDef(old).name}… Tu trouves ${giveRelic(r)} et ${giveRelic(r)}.`;
       } },

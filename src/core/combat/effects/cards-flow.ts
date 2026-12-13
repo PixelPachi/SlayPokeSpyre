@@ -31,6 +31,11 @@ export const CARDS_FLOW_EFFECTS: EffectHandlers = {
     c.resolve({ kind: 'statut', status: eff.status, stacks: eff.stacks, on: 'cible' }, d, e);
   },
   // Couleur Caméléon copiée : prend le type de ta dernière carte jusqu'à la fin du tour
+  // Fresque Murale (Quelorior Tagueur) : choisis une carte de ta main, puis sa nouvelle couleur
+  'tag-main': (c) => {
+    if (!c.hand.some((k) => c.pickTaggable(k))) { c.events.push({ type: 'player-move', name: 'Aucune carte à taguer' }); return; }
+    c.pendingPick = { from: 'main', count: 1, title: 'Fresque Murale : quelle carte taguer ?', tagHand: true };
+  },
   'type-dernier': (c, _eff, _d, _t, p) => {
     if (!c.lastPlayed) return;
     c.roleRestore ??= [...p.types];

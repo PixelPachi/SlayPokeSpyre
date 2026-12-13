@@ -46,6 +46,7 @@ export const SKIN_CARDS: CardDef[] = [
   sig(mime('grand-gala-de-glace', 'Grand Gala de Glace', 'glace', 'technique', 'rare', 2, 'tous', [{ kind: 'mur', mur: 'mur-protection' }, { kind: 'mur', mur: 'mur-lumiere' }, prot(10), st('gel', 2, 'tous')], { cost: 1 }), 'galar'),
   sig(mew('songe-infini', 'Songe Infini', 'fee', 'technique', 'rare', 2, 'soi', [reve(3), draw(1)], { cost: 1 }), 'onirique'),
   sig(duo('nectar-venimeux', 'Nectar Venimeux', 'poison', 'technique', 'rare', 2, 'tous', [st('poison', 4, 'tous'), heal(6)], { effects: [st('poison', 6, 'tous'), heal(8)] }), 'nectar'),
+  sig(quel('fresque-murale', 'Fresque Murale', 'normal', 'technique', 'rare', 2, 'soi', [{ kind: 'tag-main' }], { cost: 1 }, ['epuisee']), 'tag'),
   sig(quel('banco', 'Banco !', 'normal', 'attaque', 'rare', 2, 'ennemi', [dmg(10), { kind: 'argent', amount: 15 }], { effects: [dmg(14), { kind: 'argent', amount: 20 }] }), 'flambeur'),
   // ——— Vipélierre Tisserand de Soie Astrale : remplace Tempête Verte ———
   { ...vip('dard-de-soie', 'Dard de Soie', 'psy', 'attaque', 'depart', 1, 'ennemi', [dmg(6)], { effects: [dmg(9)] }), skin: 'tisserand' },

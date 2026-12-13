@@ -3,6 +3,7 @@ import { zoneGuard } from './damage';
 import type { Combat } from './engine';
 import type { CardDef, Card, DuoSide, Effect, StatusId } from '../model';
 import { cardDef, scaleX, CARD_DEFS, CURSES, enchantId } from '../../data/cards';
+import { MAX_TAGS, TAG_COLORS, TRAME_EXCLUDE, WEAVE_FX } from '../../data/tissage';
 import { ENEMY_DEFS } from '../../data/enemies';
 import { copyDef, copyId } from '../../data/copies';
 import { technicien, baseName, hasAnyStatus } from './utils';
@@ -498,7 +499,7 @@ export function chooseCard(c: Combat, defId: string): void {
 export function changeEnergy(c: Combat, delta: number, reason: string): void {
   const before = c.player.energy;
   c.player.energy = Math.max(0, before + delta);
-  if (delta > 0 && c.has('pinceau')) c.player.energy = Math.min(Math.max(3, before), c.player.energy); // Pinceau : jamais plus de 3 PA
+  if (delta > 0 && (c.has('pinceau') || c.has('bombe-blanche'))) c.player.energy = Math.min(Math.max(3, before), c.player.energy); // Pinceau : jamais plus de 3 PA
   const real = c.player.energy - before;
   if (real) c.events.push({ type: 'energy', delta: real, reason });
 }
@@ -580,6 +581,7 @@ export function pickPool(c: Combat): Card[] {
   const p = c.pendingPick;
   if (!p) return [];
   if (p.imposteur !== undefined) return c.hand.filter((k) => k.uid !== p.imposteur && imitable(c, k));
+  if (p.tagHand) return c.hand.filter((k) => taggable(c, k));
   if (p.copyToHand) return c.discardPile;
   return p.from === 'main' ? c.hand : p.from === 'defausse' ? c.discardPile : c.exhaustPile.filter((k) => retrievable(c, k));
 }
@@ -589,6 +591,14 @@ export function pickCard(c: Combat, uid: number): void {
   const p = c.pendingPick;
   if (!p) return;
   if (p.imposteur !== undefined) return imitate(c, p.imposteur, uid);
+  if (p.tagHand) { // Fresque Murale : choisir la bombe pour cette carte
+    const k = c.hand.find((x) => x.uid === uid && taggable(c, x));
+    if (!k) return;
+    c.pendingPick = null;
+    const have = c.def(k).tags ?? [];
+    c.pendingTag = { inner: k.defId, options: Object.keys(TAG_COLORS).filter((fx) => WEAVE_FX[fx] && !TRAME_EXCLUDE.includes(fx) && !have.includes(fx)), upgraded: k.upgraded, uid: k.uid };
+    return;
+  }
   if (p.copyToHand) { // Souvenir Volé : une copie de la carte choisie dans la défausse
     const k = c.discardPile.find((x) => x.uid === uid);
     if (!k) return;
@@ -651,6 +661,12 @@ export function finishPick(c: Combat): void {
   c.pendingPick = null;
   if (p.draw && c.phase === 'joueur') c.draw(p.draw);
   if (p.playNormal && c.phase === 'joueur') { c.bypassImposteur = p.playNormal.uid; c.play(p.playNormal.uid, p.playNormal.target); c.bypassImposteur = -1; }
+}
+
+/** Carte qui peut recevoir un tag de plus (Fresque Murale) : ni statut ni malédiction, moins de 3 couleurs. */
+export function taggable(c: Combat, k: Card): boolean {
+  const d = c.def(k);
+  return d.category !== 'statut' && d.category !== 'talent' && !isCurse(k) && (d.tags?.length ?? 0) < MAX_TAGS;
 }
 
 /** Malédiction (Vœu Brisé, Cauchemar, Poisse…). */

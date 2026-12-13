@@ -82,3 +82,34 @@ describe('Lunatique du Tagueur', () => {
     expect(hit('tag')).toBeLessThan(hit());
   });
 });
+
+describe('Fresque Murale (Célébi, Tagueur de Rue)', () => {
+  it('ajoute une couleur à une carte de la main, gardée pour la run', () => {
+    const deck = [{ uid: 1, defId: 'quel-fresque-murale', upgraded: false }, { uid: 2, defId: copyId('rattata', 'charge'), upgraded: false }];
+    const c = new Combat({ character: 'quelorior', deck, enemies: ['rattata'], seed: 'FRE', relics: [], hp: 70, maxHp: 70 } as never);
+    c.player.energy = 3;
+    expect(c.play(1)).toBeTruthy();
+    expect(c.pickOptions().map((k) => k.uid)).toEqual([2]);
+    c.pickCard(2);
+    expect(c.pendingTag?.uid).toBe(2);
+    c.chooseTag('lame');
+    expect(c.hand.find((k) => k.uid === 2)!.defId.startsWith('tag:lame:')).toBe(true);
+    expect(c.enchantedCards).toEqual([{ uid: 2, defId: c.hand.find((k) => k.uid === 2)!.defId }]);
+    expect(c.exhaustPile.some((k) => k.uid === 1)).toBe(true);
+  });
+});
+
+describe('Bombe de Peinture Blanche, objet de départ du skin', () => {
+  it('bloque les PA à 3 et compte comme objet de départ', async () => {
+    const { Run } = await import('../src/core/run');
+    const { skinDef } = await import('../src/data/skins');
+    const r = new Run('BOMBE', 'quelorior');
+    r.applySkin('tag', skinDef('quelorior', 'tag'));
+    expect(r.startRelic).toBe('bombe-blanche');
+    expect(r.relics).toContain('bombe-blanche');
+    expect(r.relics).not.toContain('pinceau');
+    const c = new Combat({ character: 'quelorior', deck: r.deck, enemies: ['rattata'], seed: 'B', relics: ['bombe-blanche'], hp: 70, maxHp: 70 } as never);
+    c.changeEnergy(5, 'test');
+    expect(c.player.energy).toBeLessThanOrEqual(3);
+  });
+});

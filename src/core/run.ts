@@ -137,6 +137,11 @@ export class Run {
   combatsWon = 0;
   /** Skin du personnage (ex. « shiny »). */
   skin?: string;
+  /** Objet tenu de départ de la run (celui du skin s'il en a un). */
+  get startRelic(): string | undefined {
+    if (this.skin === 'shiny') return 'charme-chroma';
+    return skinDef(this.character, this.skin)?.relic ?? CHARACTERS[this.character].starterRelic;
+  }
   duelsWon = 0;
   bossNames: string[] = [];
   bossIds: string[] = [];

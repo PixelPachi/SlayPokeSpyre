@@ -18,7 +18,7 @@ const OPTIONS: Option[] = [
   {
     weight: 1, label: 'Échanger ton objet', detail: 'Remplace ton objet de départ par un objet tenu au hasard',
     apply: (r) => {
-      const start = CHARACTERS[r.character].starterRelic;
+      const start = r.startRelic && r.relics.includes(r.startRelic) ? r.startRelic : undefined;
       const id = r.rollRelics(1)[0];
       if (start) r.relics = r.relics.filter((x) => x !== start);
       if (id) r.addRelic(id);

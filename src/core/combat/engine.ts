@@ -107,6 +107,7 @@ import {
   pickCard as pickCardFn,
   finishPick as finishPickFn,
   pickPool as pickPoolFn,
+  taggable as taggableFn,
   imitateCard as imitateCardFn,
   disguiseAs as disguiseAsFn,
   giveDisguiseCard as giveDisguiseCardFn,
@@ -282,7 +283,7 @@ export class Combat {
     const bossRelics = ['orbe-adamant', 'orbe-platine', 'orbe-perle', 'orbe-toxique', 'orbe-flamme', 'cendre-sacree', 'relique-or', 'cle-de-voute', 'encens-plein', 'ralentiqueue', 'photo-dechiree', 'disque-etrange'].filter((id) => this.has(id));
     this.player.maxEnergy = Math.min(5, this.player.maxEnergy + bossRelics.length); // 5 PA au maximum
     if (this.fused) this.player.maxEnergy += 1; // Multipi : 1 PA de plus à chaque tour
-    if (this.has('pinceau')) this.player.maxEnergy = Math.min(3, this.player.maxEnergy); // Pinceau : 3 PA au maximum
+    if (this.has('pinceau') || this.has('bombe-blanche')) this.player.maxEnergy = Math.min(3, this.player.maxEnergy); // Pinceau : 3 PA au maximum
     this.player.energy = this.player.maxEnergy;
     if (this.has('orbe-adamant')) for (const e of this.enemies) this.addStatus(e, e.uid, 'attaque', 1);
     if (this.has('orbe-toxique')) this.addStatus(this.player, 'player', 'poison', 4);
@@ -690,13 +691,21 @@ export class Combat {
   /** Choix de carte en attente (Aromathérapie) : on ne peut rien jouer tant qu'on n'a pas choisi. */
   pendingChoice: { ids: string[]; upgraded: boolean } | null = null;
   /** Gribouille Taggué : la toile copiée attend sa couleur de tag (3 effets de tissage proposés). */
-  pendingTag: { inner: string; options: string[]; upgraded: boolean } | null = null;
+  pendingTag: { inner: string; options: string[]; upgraded: boolean; /** Fresque : carte de la main retaguée */ uid?: number } | null = null;
   /** Gribouille Taggué : choisit la couleur (l'effet) du tag ; la toile taguée rejoint le deck. */
   chooseTag(fx: string): void {
     const p = this.pendingTag;
     if (!p) return;
     this.pendingTag = null;
     const id = tagId(fx, p.inner);
+    // Fresque Murale : la carte de la main garde sa nouvelle couleur pour toute la run
+    if (p.uid !== undefined) {
+      const k = [...this.hand, ...this.drawPile, ...this.discardPile].find((x) => x.uid === p.uid);
+      if (k) k.defId = id;
+      this.enchantedCards.push({ uid: p.uid, defId: id });
+      this.events.push({ type: 'player-move', name: `Tag ${TAG_COLORS[fx]?.name ?? ''} : ${cardDef(id).name} + ${WEAVE_FX[fx]?.name ?? fx} !` });
+      return;
+    }
     this.copiedCards.push(id);
     if (p.upgraded) this.copiedUpgraded.add(id);
     this.discardPile.push({ uid: this.nextTempUid++, defId: id, upgraded: p.upgraded });
@@ -739,9 +748,13 @@ export class Combat {
     discard?: boolean;
     copyToHand?: boolean;
     swapDraw?: boolean;
+    /** Fresque Murale : la carte choisie reçoit un tag (choix de la bombe ensuite). */
+    tagHand?: boolean;
   } | null = null;
   /** Imposteur : la carte src devient une copie de la carte target de la main. */
   imitateCard(srcUid: number, targetUid: number): boolean { return imitateCardFn(this, srcUid, targetUid); }
+  /** Fresque Murale : carte de la main qui peut recevoir une couleur. @internal */
+  pickTaggable(k: Card): boolean { return taggableFn(this, k); }
   /** Termine un choix facultatif. */
   finishPick(): void { finishPickFn(this); }
   /** Cartes proposées par le choix en attente. */
