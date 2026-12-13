@@ -12,6 +12,6 @@ export const QUELORIOR_CARDS: CardDef[] = [
   // Atout : joue les 2 cartes du dessus de la pioche (deck de départ du Flambeur, trouvable sans skin)
   c('atout', 'Atout', 'normal', 'technique', 'rare', 2, 'soi', [{ kind: 'joue-pioche', count: 2 }], { cost: 1 }, ['epuisee']),
   // Tagueur de Rue : Gribouille qui reste dans le deck et « tague » la toile copiée (effet de tissage au choix)
-  { ...c('gribouille-tag', 'Gribouille Taggué', 'normal', 'technique', 'depart', 0, 'ennemi', [{ kind: 'gribouille', enchant: false, tag: true }], { effects: [{ kind: 'gribouille', enchant: true, tag: true }] }), artName: 'Gribouille' },
+  { ...c('gribouille-tag', 'Gribouille Taggué', 'normal', 'technique', 'depart', 0, 'ennemi', [{ kind: 'gribouille', enchant: false, tag: true }], { effects: [{ kind: 'gribouille', enchant: true, tag: true }] }) },
   c('gribouille', 'Gribouille', 'normal', 'technique', 'depart', 0, 'ennemi', [{ kind: 'gribouille', enchant: false }], { effects: [{ kind: 'gribouille', enchant: true }] }, ['epuisee']),
 ];

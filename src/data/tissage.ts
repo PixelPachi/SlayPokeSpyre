@@ -183,5 +183,9 @@ export function tagDef(defId: string, upgraded: boolean, inner: CardDef): CardDe
   const effects = [...inner.effects, F.make(upgraded)];
   // Un tag offensif sur une technique « sur soi » la fait viser un ennemi
   const target = F.offensive && inner.target === 'soi' ? 'ennemi' : inner.target;
-  return { ...inner, id: defId, effects, target, tag: fx, artName: inner.artName ?? inner.name.replace(/\+$/, '') };
+  // Les couleurs se cumulent (Bombe de Peinture Blanche : jusqu'à 3 tags par toile)
+  return { ...inner, id: defId, effects, target, tag: fx, tags: [...(inner.tags ?? []), fx], artName: inner.artName ?? inner.name.replace(/\+$/, '') };
 }
+
+/** Nombre maximum de couleurs sur une même toile. */
+export const MAX_TAGS = 3;

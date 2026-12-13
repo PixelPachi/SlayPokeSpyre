@@ -70,6 +70,13 @@ function cardArt(d: CardDef): string | undefined {
   return artUrl(src.artName ?? src.name, src.character);
 }
 
+/** Couleurs de tag d'une toile (Quelorior Tagueur de Rue) et le dégradé qui teinte son cadre. */
+const tagList = (d: CardDef): string[] => d.tags ?? (d.tag ? [d.tag] : []);
+function tagFill(d: CardDef): string {
+  const cs = tagList(d).map((t) => TAG_COLORS[t]?.color ?? '#fff');
+  return cs.length > 1 ? `linear-gradient(135deg, ${cs.join(', ')})` : cs[0] ?? '#fff';
+}
+
 export function renderCard(d: CardDef, o: CardRenderOptions = {}): string {
   const base = d.effects.find((e) => e.kind === 'degats');
   const text = o.text ?? cardText(d, null, null);
@@ -104,7 +111,7 @@ export function renderCard(d: CardDef, o: CardRenderOptions = {}): string {
   const orb = orbUrl(frameKey(d));
   return `
     <div class="card ${d.character === 'duo' ? `duo-card duo-${d.duoFusion ? 'fusion' : d.duoSide ?? 'both'}` : ''} ${d.enchant ? `enchanted ench-${ENCHANTS[d.enchant]?.rarity ?? 'commun'}` : ''} rarity-${d.rarity} ${d.chroma ? 'chroma-card' : ''} ${d.glitch ? 'glitch-card' : ''} ${frame ? 'has-frame' : ''} ${enemy && !copied ? 'enemy-move-card' : ''} ${artSource(d).id.includes('copie:') ? 'copy-card' : ''} ${d.tag ? 'tagged' : ''} ${o.classes ?? ''}" ${o.uid !== undefined ? `data-uid="${o.uid}"` : ''}
-         style="--tc:${CHARACTER_COLORS[d.character]};--type:${TYPE_COLORS[d.pokeType]};${frame ? `--frame:url('${frame}');` : ''}${d.tag ? `--tag:${TAG_COLORS[d.tag]?.color ?? '#fff'};` : ''}${o.style ?? ''}">
+         style="--tc:${CHARACTER_COLORS[d.character]};--type:${TYPE_COLORS[d.pokeType]};${frame ? `--frame:url('${frame}');` : ''}${d.tag ? `--tag:${TAG_COLORS[d.tag]?.color ?? '#fff'};--tagfill:${tagFill(d)};` : ''}${o.style ?? ''}">
       <div class="card-inner">
         <div class="card-window">
           <div class="card-art">${art ? `<img src="${art}" alt="" draggable="false" onerror="if(!this.dataset.retry){this.dataset.retry=1;this.src=this.src.split('?')[0]+'?r='+Date.now()}">` : CATEGORY_ART[d.category]}</div>
@@ -113,13 +120,13 @@ export function renderCard(d: CardDef, o: CardRenderOptions = {}): string {
         ${frame && !d.chroma ? '<div class="card-tint"></div>' : ''}
         <div class="card-banner"><div class="card-name" style="font-size:${nameSize(d.name)}px">${esc(d.name)}</div></div>
         <div class="card-cat">${CATEGORY_LABELS[d.category]}${o.stab && base ? ' <span class="stab" data-tip="Même type que ton Pokémon : dégâts ×1,25">★</span>' : ''}</div>
-        ${d.tag ? `<div class="card-tagtint"></div><div class="card-tagmark" style="--graf:url('${asset('sprites/tags/graffiti.png')}')"></div>` : ''}
+        ${d.tag ? `<div class="card-tagtint"></div>${tagList(d).map((t, i) => `<div class="card-tagmark" style="--graf:url('${asset('sprites/tags/graffiti.png')}');--tag:${TAG_COLORS[t]?.color ?? '#fff'};--i:${i};--n:${tagList(d).length}"></div>`).join('')}` : ''}
         <div class="card-text ${textLen(text) > 115 ? 'xlong' : textLen(text) > 80 ? 'long' : ''}"><span>${withStatusTips(text)}</span></div>
         ${o.key ? `<div class="card-key">${o.key}</div>` : ''}
         ${d.chroma ? `<div class="card-chroma-tip" data-tip="<b>✨ Carte chromatique</b><br>Toutes ses valeurs sont doublées (dégâts, Protection, soins, pioche, statuts…). Elle garde ce cadre arc-en-ciel pour toute la run.">✨</div>` : ''}
         ${d.rarity === 'legendaire' || d.rarity === 'rare' || (d.enchants ?? []).some((k) => ENCHANTS[k]?.rarity === 'legendaire') ? LEGEND_DECO : ''}
         ${d.enchants?.length ? `<div class="card-ench" data-tip="<b>Enchantement${d.enchants.length > 1 ? 's' : ''}</b>${d.enchants.map((k) => ENCHANTS[k] ? `<br>• <b>${ENCHANTS[k].name}</b> : ${ENCHANTS[k].text}` : '').join('')}">✦${d.enchants.length > 1 ? d.enchants.length : ''}</div>` : ''}
-        ${d.tag ? `<img class="card-tag" src="${asset(`sprites/tags/${d.tag}.png`)}" alt="" draggable="false" data-tip="<b>Tag ${TAG_COLORS[d.tag]?.name ?? ''}</b><br>Quelorior a tagué cette toile : effet ${WEAVE_FX[d.tag]?.name ?? ''} ajouté.">` : ''}
+        ${d.tag ? `<div class="card-tags" data-tip="<b>Toile taguée</b>${tagList(d).map((t) => `<br>• <b>${TAG_COLORS[t]?.name ?? ''}</b> : ${WEAVE_FX[t]?.name ?? ''}`).join('')}">${tagList(d).map((t, i) => `<img class="card-tag" style="--i:${i}" src="${asset(`sprites/tags/${t}.png`)}" alt="" draggable="false">`).join('')}</div>` : ''}
       </div>
       <div class="card-cost ${orb ? 'has-orb' : ''} ${o.costTooHigh ? 'too-much' : ''} ${o.cost !== undefined && o.cost < d.cost ? 'free' : ''}" ${orb ? `style="--orb:url('${orb}')"` : ''}>${d.xCost ? 'X' : o.cost ?? d.cost}</div>
     </div>`;

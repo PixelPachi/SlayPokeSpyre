@@ -29,3 +29,13 @@ describe('Quelorior Tagueur de Rue', () => {
     expect(t.name).toBe(base.name);
   });
 });
+
+describe('Bombe de Peinture Blanche', () => {
+  it('les couleurs se cumulent : effets ajoutés et liste des tags', () => {
+    const inner = copyId('rattata', 'charge');
+    const id = tagId('braise', tagId('venin', inner));
+    const d = cardDef(id);
+    expect(d.tags).toEqual(['venin', 'braise']);
+    expect(d.effects).toEqual([...cardDef(inner).effects, WEAVE_FX.venin.make(false), WEAVE_FX.braise.make(false)]);
+  });
+});

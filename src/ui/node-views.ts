@@ -9,7 +9,7 @@ import { spiritombEvent } from '../data/events-spiritomb';
 import { photoEvent } from '../data/events-munja';
 import { isCopy } from '../data/copies';
 import { UNREMOVABLE } from '../data/cards-spiritomb';
-import { DESTINY_BLADES, TRAME_EXCLUDE, TRIGGERS, WEAVE_FX, destineeId, trameFx, trameId, triggerChoices, weaveChoices, weaveId } from '../data/tissage';
+import { DESTINY_BLADES, MAX_TAGS, TAG_COLORS, TRAME_EXCLUDE, TRIGGERS, WEAVE_FX, tagId, destineeId, trameFx, trameId, triggerChoices, weaveChoices, weaveId } from '../data/tissage';
 import { ZONE_BG } from '../data/zone-bg';
 import { babySprite, skinSprite } from '../data/skins';
 import { sfx } from '../audio/audio';
@@ -162,6 +162,8 @@ function toilePrice(defId: string, upgraded: boolean): number {
 export function renderCentre(root: HTMLElement, run: Run, done: Done): void {
   const heal = Math.floor(run.maxHp * 0.3);
   const upgradable = run.deck.filter((c) => !c.upgraded);
+  // Bombe de Peinture Blanche (Quelorior Tagueur) : toiles qui peuvent encore recevoir une couleur
+  const taggable = run.deck.filter((c) => isCopy(c.defId) && (cardDef(c.defId).tags?.length ?? 0) < MAX_TAGS);
   root.innerHTML = shell(run, 'Centre Pokémon', `
     <h1 class="node-title">Centre Pokémon</h1>
     <p class="node-sub">« Bonjour ! Bienvenue au Centre Pokémon de la Tour du Temps. »</p>
@@ -170,12 +172,34 @@ export function renderCentre(root: HTMLElement, run: Run, done: Done): void {
         ? `<button class="choice centre-act meditate" ${run.relics.includes('ceinture-force') ? 'disabled' : ''}><img src="${asset('sprites/items/focus-sash.png')}" alt=""><b>Méditation de Munja</b><span>${run.relics.includes('ceinture-force') ? 'Tu tiens déjà une Ceinture Force' : 'Ajoute une Ceinture Force à tes objets tenus'}</span></button>`
         : `<button class="choice centre-act heal" ${run.relics.includes('cendre-sacree') ? 'disabled' : ''}><img src="${asset('ui/centre/soin.webp')}" alt=""><b>Se soigner</b><span>${run.relics.includes('cendre-sacree') ? 'Impossible : la Cendre Sacrée t’en empêche' : `Récupère ${Math.min(heal, run.maxHp - run.hp)} PV (30 % des PV max)`}</span></button>`}
       ${run.relics.includes('oeuf-de-dragon') ? `<button class="choice centre-act couver"><img src="${asset('sprites/items/oeuf-de-dragon.png')}" alt=""><b>Couver l’œuf</b><span>Œuf de Dragon : Draby commence chaque combat avec +1 Puissance et +1 Défense de plus (couvé ${run.dragonEgg} fois)</span></button>` : ''}
-      <button class="choice centre-act upgrade" ${upgradable.length ? '' : 'disabled'}><img src="${asset('ui/centre/entrainement.webp')}" alt=""><b>S'entraîner</b><span>Améliore une carte de ton deck</span></button>
+      ${run.relics.includes('bombe-blanche')
+        ? `<button class="choice centre-act tag-art" ${taggable.length ? '' : 'disabled'}><img src="${asset('sprites/items/bombe-blanche.png')}" alt=""><b>Taguer</b><span>${taggable.length ? `Bombe de Peinture Blanche : ajoute une couleur à une toile copiée (${MAX_TAGS} au plus)` : 'Aucune toile à taguer'}</span></button>`
+        : `<button class="choice centre-act upgrade" ${upgradable.length ? '' : 'disabled'}><img src="${asset('ui/centre/entrainement.webp')}" alt=""><b>S'entraîner</b><span>Améliore une carte de ton deck</span></button>`}
       ${run.relics.includes('noeud-destin') ? `<button class="choice centre-act weave"><img src="${asset('ui/centre/tissage.webp')}" alt=""><b>Tisser une carte</b><span>Nœud Destin : crée une carte en choisissant deux effets</span></button>` : ''}
       ${run.relics.includes('pointeau-adn') && run.duoHp ? `<button class="choice centre-act fuse"><img src="${asset('ui/centre/fusion.webp')}" onerror="this.src='${asset('sprites/items/dna-splicers.png')}'" alt=""><b>Fusionner</b><span>Pointeau ADN : Posipi et Négapi deviennent Multipi pour le reste de la run</span></button>` : ''}
       ${run.relics.includes('noeud-destin-plus') ? `<button class="choice centre-act weave-talent"><img src="${asset('ui/centre/talent.webp')}" alt=""><b>Tisser un talent</b><span>Nœud Destin + : une condition qui déclenche deux effets</span></button>` : ''}
     </div>`, 'centre');
   root.querySelector<HTMLElement>('.node-screen')!.style.setProperty('--centre-bg', `url("${new URL(asset('ui/centre/fond.webp'), location.href).href}")`);
+  // Bombe de Peinture Blanche : choisir une toile, puis sa nouvelle couleur parmi 3
+  root.querySelector('.tag-art')?.addEventListener('click', () => {
+    openDeckOverlay(root, {
+      title: 'Quelle toile taguer ?', cards: taggable, cancelLabel: 'Retour',
+      onPick: (uid) => {
+        const card = run.deck.find((x) => x.uid === uid)!;
+        const have = cardDef(card.defId).tags ?? [];
+        const opts = weaveChoices(() => run.rng.next(), [...TRAME_EXCLUDE, ...have]);
+        const layer = document.createElement('div');
+        layer.className = 'weave-layer';
+        layer.innerHTML = `<div class="weave-box tag-choice"><h2>Choisis la nouvelle couleur</h2><div class="card-row">${opts.map((fx) => `<div class="tag-opt" data-fx="${fx}">${renderCard(cardDef(tagId(fx, card.defId), card.upgraded))}<div class="tag-label" style="--tag:${TAG_COLORS[fx].color}"><img src="${asset(`sprites/tags/${fx}.png`)}" alt="" style="width:28px;height:28px;vertical-align:middle"> ${TAG_COLORS[fx].name} · ${WEAVE_FX[fx].name}</div></div>`).join('')}</div></div>`;
+        root.querySelector('.node-screen')!.appendChild(layer);
+        layer.querySelectorAll<HTMLElement>('[data-fx]').forEach((b) => b.addEventListener('click', () => {
+          card.defId = tagId(b.dataset.fx!, card.defId);
+          sfx('baie');
+          done();
+        }));
+      },
+    }, run);
+  });
   // Œuf de Dragon (Mère Dragon) : couver l'œuf
   root.querySelector('.couver')?.addEventListener('click', () => { run.dragonEgg++; sfx('baie'); done(); });
   // Nœud Destin : premier effet parmi 3, second parmi 3 autres, puis la carte rejoint le deck

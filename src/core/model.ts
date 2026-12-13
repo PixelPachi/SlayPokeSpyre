@@ -338,6 +338,8 @@ export interface CardDef {
   copiedSignature?: boolean;
   /** Tag de Quelorior (skin Tagueur de Rue) : effet de tissage ajouté, contour de la couleur du tag. */
   tag?: string;
+  /** Toutes les couleurs de tag de la toile (dans l'ordre où elles ont été posées). */
+  tags?: string[];
   /** Carte réservée à un skin (proposée seulement quand on le porte). */
   skin?: string;
   /** Carte de Multipi (Duo fusionné par le Pointeau ADN) : cadre violet, proposée seulement après la fusion. */

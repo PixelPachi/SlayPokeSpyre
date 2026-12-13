@@ -2160,13 +2160,14 @@ html.mobile, html.mobile body { overscroll-behavior: none; -webkit-touch-callout
 
 /* ——— Quelorior Tagueur de Rue : le cadre prend la couleur du tag, et un graffiti de cette couleur passe derrière le texte ——— */
 .card.tagged .card-tagtint { position: absolute; left: -12.7px; top: -0.3px; width: 173.9px; height: 210.6px; z-index: 1 !important; pointer-events: none;
-  background: var(--tag); mix-blend-mode: color; opacity: .9;
+  background: var(--tagfill, var(--tag)); mix-blend-mode: color; opacity: .9;
   -webkit-mask: var(--frame) 0 0 / 100% 100% no-repeat; mask: var(--frame) 0 0 / 100% 100% no-repeat; }
 .card.tagged .card-tagmark { position: absolute; left: 14px; right: 14px; top: 140px; bottom: 12px; z-index: 2; pointer-events: none;
-  background: color-mix(in srgb, var(--tag) 75%, #fff); opacity: .45; transform: rotate(-6deg);
+  background: color-mix(in srgb, var(--tag) 75%, #fff); opacity: calc(.5 - var(--n, 1) * .04); transform: rotate(calc(-6deg + var(--i, 0) * 9deg)) translate(calc(var(--i, 0) * 6px), calc(var(--i, 0) * -5px)) scale(calc(1 - var(--i, 0) * .1));
   -webkit-mask: var(--graf) center / contain no-repeat; mask: var(--graf) center / contain no-repeat; }
 .card.tagged .card-text { z-index: 3; }
 .card.tagged .card-text > span { text-shadow: 0 1px 2px #000, 0 0 4px #000; }
-.card-tag { position: absolute; top: 100px; right: 4px; z-index: 6; width: 36px; height: 36px; cursor: help; filter: drop-shadow(0 2px 2px #000a); transform: rotate(12deg); }
+.card-tags { position: absolute; top: 100px; right: 4px; z-index: 6; width: 36px; height: 36px; cursor: help; }
+.card-tag { position: absolute; right: calc(var(--i, 0) * 13px); top: 0; width: 36px; height: 36px; filter: drop-shadow(0 2px 2px #000a); transform: rotate(calc(12deg - var(--i, 0) * 14deg)); }
 .tag-choice .tag-opt { display: flex; flex-direction: column; align-items: center; gap: 8px; cursor: pointer; }
 .tag-choice .tag-label { font-weight: 700; color: var(--tag); text-shadow: 0 1px 2px #000, 0 0 3px #000; }
