@@ -50,7 +50,7 @@ export function renderChest(root: HTMLElement, run: Run, done: Done, thief?: (en
       scene.style.backgroundImage = `url('${openSrc}')`; // il bondit hors du coffre
       scene.insertAdjacentHTML('beforeend', `<img class="chest-thief-pop" src="${asset(`sprites/pokemon/front/${who === 'gromago' ? 1000 : 999}.png`)}" alt="">`);
       root.querySelector('.shop-title .node-title')!.textContent = who === 'gromago' ? 'Gromago surgit du coffre !' : 'Le coffre était un Mordudor !';
-      bubble(who === 'gromago' ? 'Ses pièces d’or s’agitent… il en veut à tes Pokédollars !' : 'Il te chipe une carte et cherche déjà la sortie !');
+      bubble(who === 'gromago' ? 'Ses pièces d’or s’agitent… il en veut à tes Pokédollars !' : 'Un Mordudor se cachait dans le coffre !');
       sfx('defaite');
       window.setTimeout(() => thief(who, () => showLoot(true)), 1700);
       return;

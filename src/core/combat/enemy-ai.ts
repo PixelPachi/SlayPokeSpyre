@@ -168,6 +168,8 @@ export function runMove(c: Combat, e: EnemyState, uid: number, mv: EnemyMove, fr
       c.addStatus(e, uid, 'attaque', 1);
     }
   }
+  // Larcin Doré (Mordudor) : il te vole une carte rare pour le reste du combat
+  if (m.id === 'larcin-dore' && c.gimmickOf(e) === 'voleur' && !c.stolen && c.phase === 'ennemi' && !ghost) c.stealCard(e);
   // Mordudor : il s'enfuit avec ta carte
   if (m.flee && c.phase === 'ennemi' && e.hp > 0) {
     c.escapedWith = c.stolen;

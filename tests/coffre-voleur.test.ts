@@ -11,9 +11,11 @@ const passTurn = (c: Combat) => { c.endPlayerTurn(); for (const e of c.aliveEnem
 describe('Coffre piégé', () => {
   it('Mordudor vole la carte rare puis s’enfuit au 5e tour', () => {
     const c = start('mordudor');
+    expect(c.stolen).toBeNull();
+    passTurn(c); // Larcin Doré au 1er tour
     expect(c.stolen?.uid).toBe(5);
     expect([...c.hand, ...c.drawPile].some((k) => k.uid === 5)).toBe(false);
-    for (let i = 0; i < 4; i++) passTurn(c);
+    for (let i = 0; i < 3; i++) passTurn(c);
     expect(c.phase).toBe('joueur');
     passTurn(c);
     expect(c.fled).toBe(true);

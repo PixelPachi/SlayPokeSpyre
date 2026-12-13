@@ -451,6 +451,7 @@ export class CombatView {
     } else if (m.intent === 'recharge') {
       tip += ' : ne peut pas agir ce tour-ci. Profites-en !';
     }
+    if (m.id === 'larcin-dore' && this.combat.gimmickOf(e) === 'voleur' && !this.combat.stolen) tip += ', puis te vole une carte rare !';
     if (m.flee) { label = 'Fuite !'; tip += this.combat.stolen ? ` : s'enfuit avec ${esc(cardDef(this.combat.stolen.defId).name)} ! Dernière chance de le battre.` : ' : s’enfuit !'; }
     // Soutien (Lumivole) : l'effet va à un allié
     const mate = m.ally ? this.combat.aliveEnemies().find((x) => x.uid !== e.uid) : undefined;
