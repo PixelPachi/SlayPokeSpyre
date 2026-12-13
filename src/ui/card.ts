@@ -25,6 +25,7 @@ export interface CardRenderOptions {
 /** Cadre et orbe d'une carte : les cartes propres au skin Tisserand gardent leur cadre astral partout (glossaire compris). */
 function frameKey(d: CardDef): string {
   if (d.character === 'duo') return duoKey(d);
+  if (d.id === 'quel-gribouille-tag') return 'quel-tag'; // mur de briques tagué
   if (d.eeveeForm) return `evo-${d.eeveeForm}`;
   // Toiles de Quelorior : une attaque copiée sur toile tendue, une technique copiée éclaboussée de peinture
   if (d.copiedFrom) return d.copiedSignature ? 'quel-graffiti' : d.category === 'attaque' ? 'quel-toile' : 'quel-eclabousse';
@@ -188,6 +189,7 @@ const EXTRA_KW = [
   kw('Âme Gardienne', '#5fd3ff', 'Carte créée pendant le combat (0 PA, épuisée) : donne 4 Protection et pioche 1 carte.'),
   kw('Adaptable', '#e0a35a', 'Évoli : un effet en plus selon sa forme. Évoli : pioche 1 carte · Aquali : 3 Protection · Pyroli : Détonation de la Brûlure · Voltali : 4 dégâts · Mentali : +1 Attaque · Noctali : +1 Défense · Phyllali : 2 Vampigraine · Givrali : 1 Gel · Nymphali : soigne un statut.'),
   kw('Reroll', '#ff4fd8', 'Les cartes glitchées de ta main changent à nouveau de coût, de valeurs, de statuts et de type, comme si tu venais de les piocher (sauf les cartes figées).'),
+  kw('tague', '#ff5cc8', 'Tag (Quelorior Tagueur de Rue) : choisis une couleur de bombe parmi 3. Chaque couleur ajoute un effet à la toile copiée (dégâts, Protection, pioche, Poison, Brûlure, PA…) et colore son cadre. Avec la Bombe de Peinture Blanche, une toile peut recevoir jusqu’à 3 couleurs au Centre Pokémon.'),
   kw('Écho', '#ffd76a', 'La première fois que la carte est jouée dans un combat, elle se joue deux fois.'),
 ];
 const KW_INFOS = [...Object.values(STATUS_INFO), ...EXTRA_KW];
