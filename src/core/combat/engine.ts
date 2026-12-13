@@ -4,7 +4,7 @@ import type { Card, CardDef, DuoSide, EnemyMove, Effect, StatusId } from '../mod
 import { Rng } from '../rng';
 import { ENEMY_DEFS } from '../../data/enemies';
 import { type Effectiveness, type PokeType } from '../types';
-import { CARD_DEFS } from '../../data/cards';
+import { CARD_DEFS, cardDef } from '../../data/cards';
 import { CHARACTERS } from '../../data/characters';
 import { primordialTypes, skinDef } from '../../data/skins';
 import '../../data/boss-gimmicks';
@@ -15,6 +15,7 @@ import '../../data/elite-signatures';
 import { type TerrainId, type WeatherId } from '../weather';
 import { type BerryFx } from '../../data/berries';
 import { ULTRA_RULES, WILD_WEATHERS } from '../../data/zone-rules';
+import { TAG_COLORS, WEAVE_FX, tagId } from '../../data/tissage';
 import type { CombatEvent, CombatOptions, EnemyState, FightStats, Fighter, LogMark, Phase, PlayerState, Who } from './types';
 import { BASE_ENERGY, MAX_HAND } from './constants';
 import {
@@ -682,6 +683,20 @@ export class Combat {
   berryGifts = 0;
   /** Choix de carte en attente (Aromathérapie) : on ne peut rien jouer tant qu'on n'a pas choisi. */
   pendingChoice: { ids: string[]; upgraded: boolean } | null = null;
+  /** Gribouille Taggué : la toile copiée attend sa couleur de tag (3 effets de tissage proposés). */
+  pendingTag: { inner: string; options: string[]; upgraded: boolean } | null = null;
+  /** Gribouille Taggué : choisit la couleur (l'effet) du tag ; la toile taguée rejoint le deck. */
+  chooseTag(fx: string): void {
+    const p = this.pendingTag;
+    if (!p) return;
+    this.pendingTag = null;
+    const id = tagId(fx, p.inner);
+    this.copiedCards.push(id);
+    if (p.upgraded) this.copiedUpgraded.add(id);
+    this.discardPile.push({ uid: this.nextTempUid++, defId: id, upgraded: p.upgraded });
+    this.events.push({ type: 'player-move', name: `Tag ${TAG_COLORS[fx]?.name ?? ''} : ${cardDef(id).name} + ${WEAVE_FX[fx]?.name ?? fx} !` });
+    this.events.push({ type: 'card-added', def: cardDef(id, p.upgraded), to: 'deck' });
+  }
   /** Don Ancestral : en attente du type choisi (nombre de cartes à créer). */
   pendingType: { count: number } | null = null;
   /** Inspiration (Quelorior) : demandée ce tour, active au tour suivant. @internal */

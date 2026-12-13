@@ -273,7 +273,7 @@ export type Effect =
   | { kind: 'clone'; amount: number } // Protection persistante (ne se dissipe pas en début de tour)
   | { kind: 'lance-soleil'; amount: number } // X dégâts à tous les ennemis au début du prochain tour (tout de suite au soleil)
   | { kind: 'affaiblit'; amount: number } // la cible a X Attaque de moins pour ce tour
-  | { kind: 'gribouille'; enchant: boolean } // copie la capacité de l'ennemi ciblé : elle rejoint le deck (enchantée si amélioré)
+  | { kind: 'gribouille'; enchant: boolean; tag?: boolean } // copie la capacité de l'ennemi ciblé : elle rejoint le deck (enchantée si amélioré)
   | { kind: 'invocation'; amount: number } // le Bébé gagne X PV max et X PV ; s'il est K.O., il revient avec X PV
   | { kind: 'bebe-furie'; bonus: number } // le Bébé attaque 1 fois + 1 fois par attaque du Bébé déjà faite ce tour (+ bonus)
   | { kind: 'adaptable' } // Évoli : déclenche l'effet Adaptable (selon l'évolution)
@@ -336,6 +336,8 @@ export interface CardDef {
   peauFeerique?: boolean;
   /** Toile de Quelorior : copie d'une capacité signature d'ennemi (cadre graffiti néon). */
   copiedSignature?: boolean;
+  /** Tag de Quelorior (skin Tagueur de Rue) : effet de tissage ajouté, contour de la couleur du tag. */
+  tag?: string;
   /** Carte réservée à un skin (proposée seulement quand on le porte). */
   skin?: string;
   /** Carte de Multipi (Duo fusionné par le Pointeau ADN) : cadre violet, proposée seulement après la fusion. */

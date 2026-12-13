@@ -1,7 +1,7 @@
 // Toutes les cartes du jeu. Ajouter une carte = ajouter une entrée ici (aucun code à écrire).
 // Règle du GDD : la plupart des cartes portent le nom d'une capacité que le Pokémon peut apprendre dans les jeux.
 import type { CardDef, Effect } from '../core/model';
-import { stackEffects, trameDef, weaveDef, destineeDef } from './tissage';
+import { stackEffects, trameDef, weaveDef, destineeDef, tagDef } from './tissage';
 import { QUELORIOR_CARDS } from './cards-quelorior';
 import { DUO_CARDS } from './cards-duo';
 import { SKIN_CARDS } from './cards-skins';
@@ -318,6 +318,11 @@ export function cardDef(defId: string, upgraded = false): CardDef {
     const e = ENCHANTS[k];
     const list = [...(inner.enchants ?? (inner.enchant ? [inner.enchant] : [])), k];
     return e ? { ...e.apply(inner), id: defId, name: inner.name, artName: inner.artName ?? inner.name.replace(/\+$/, ''), enchant: k, enchants: list } : inner;
+  }
+  if (defId.startsWith('tag:')) {
+    const [, , ...rest] = defId.split(':');
+    const t = tagDef(defId, upgraded, cardDef(rest.join(':'), upgraded));
+    if (t) return t;
   }
   if (defId.startsWith('fusion:')) return fusionDef(defId, upgraded);
   if (defId.startsWith('tissage:')) { const w = weaveDef(defId, upgraded); if (w) return w; }

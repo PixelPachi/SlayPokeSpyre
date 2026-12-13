@@ -2157,3 +2157,18 @@ html.mobile, html.mobile body { overscroll-behavior: none; -webkit-touch-callout
 .combat.inverted .fighter .sprite { animation: anti-gravite 3.2s ease-in-out infinite; }
 @keyframes anti-gravite { 50% { translate: 0 -14px; } }
 .map-legend .zone-rule { margin: 10px 0; padding: 8px 10px; border-radius: 10px; background: #2a1f4a99; border: 1px solid #9a7aff66; font-size: 13px; line-height: 1.35; }
+
+/* ——— Quelorior Tagueur de Rue : contour à la couleur du tag ——— */
+.card.tagged { box-shadow: 0 0 0 4px var(--tag), 0 0 14px 3px color-mix(in srgb, var(--tag) 70%, transparent); border-radius: 12px; }
+.card.tagged::before { content: ''; position: absolute; inset: -4px; border-radius: 14px; pointer-events: none; z-index: 5;
+  background:
+    radial-gradient(circle at 12% 100%, var(--tag) 0 5px, transparent 6px),
+    radial-gradient(circle at 30% 100%, var(--tag) 0 3px, transparent 4px),
+    radial-gradient(circle at 74% 100%, var(--tag) 0 4px, transparent 5px),
+    radial-gradient(circle at 92% 0%, var(--tag) 0 4px, transparent 5px),
+    radial-gradient(circle at 0% 40%, var(--tag) 0 3px, transparent 4px);
+  filter: drop-shadow(0 1px 1px #0006); }
+.card-tag { position: absolute; top: 112px; right: 12px; z-index: 6; font-size: 15px; line-height: 1; padding: 3px; border-radius: 50%;
+  background: color-mix(in srgb, var(--tag) 85%, #000); box-shadow: 0 0 6px var(--tag); cursor: help; }
+.tag-choice .tag-opt { display: flex; flex-direction: column; align-items: center; gap: 8px; cursor: pointer; }
+.tag-choice .tag-label { font-weight: 700; color: var(--tag); text-shadow: 0 1px 2px #000; }

@@ -173,6 +173,11 @@ export const SKINS: Record<CharacterId, SkinDef[]> = {
     goalText: 'Avoir 500 Pokédollars en réserve pendant une run avec Quelorior. Son deck de départ devient 4 Jackpot (3 dégâts, +5 ₽), 4 Abri, ses Gribouilles et Atout, la Roulette remplace son objet de départ (+2 dégâts par tranche de 100 ₽) et il a −50 % au Marché Kecleon.',
     perks: ['−50 % sur tous les prix du Marché Kecleon.'],
     relic: 'roulette', deck: ['quel-jackpot', 'quel-jackpot', 'quel-jackpot', 'quel-jackpot', 'abri', 'abri', 'abri', 'abri', 'quel-gribouille', 'quel-gribouille', 'quel-atout'],
+  }, {
+    id: 'tag', name: 'Tagueur de Rue', stat: 'ko-copies', goal: 40, dex: [235], cards: ['quel-gribouille-tag'],
+    goalText: 'Copier 40 capacités avec Quelorior (toutes runs confondues). Son deck de départ devient une seule carte, Gribouille Taggué : elle reste dans le deck, et chaque toile copiée est taguée d’une couleur au choix qui lui ajoute un effet de tissage.',
+    perks: ['Gribouille Taggué ne s’épuise pas.', 'Chaque copie reçoit un tag : 3 couleurs proposées, chacune ajoute un effet de tissage et colore le contour de la carte.'],
+    deck: ['quel-gribouille-tag'],
   }],
 } as Record<CharacterId, SkinDef[]>;
 

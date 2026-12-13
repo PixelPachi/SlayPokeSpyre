@@ -91,7 +91,7 @@ export function canPlay(c: Combat, card: Card): boolean {
   if (c.phase !== 'joueur') return false;
   const d = c.def(card);
   const possessed = isCurse(card) && !!c.player.powers.possession; // Possession (Munja) : les malédictions se jouent
-  if ((d.keywords?.includes('injouable') && !possessed) || c.skipTurn || c.pendingChoice || c.pendingTop || c.pendingType || c.pendingPick) return false;
+  if ((d.keywords?.includes('injouable') && !possessed) || c.skipTurn || c.pendingChoice || c.pendingTag || c.pendingTop || c.pendingType || c.pendingPick) return false;
   // Court-Circuit : les cartes du partenaire K.O. sont injouables
   if (c.duo && d.duoSide && !c.duoSideAlive(d.duoSide)) return false;
   if (d.requires?.block && c.player.block < d.requires.block) return false;

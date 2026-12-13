@@ -436,7 +436,9 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
       case 'clone': parts.push(`Gagne <b>${e.amount}</b> Clone (Protection persistante).`); break;
       case 'lance-soleil': parts.push(`Au début de ton prochain tour, inflige <b>${e.amount}</b> dégâts à tous les ennemis. Au soleil, frappe tout de suite.`); break;
       case 'affaiblit': parts.push(`La cible a <b>${e.amount}</b> Attaque de moins ce tour.`); break;
-      case 'gribouille': parts.push(`Copie la capacité que prépare l'ennemi${e.enchant ? ', <b>enchantée</b>' : ''} : elle rejoint ton deck pour la run.`); break;
+      case 'gribouille': parts.push(e.tag
+        ? `Copie la capacité de l'ennemi${e.enchant ? ', <b>enchantée</b>,' : ''} et la <b>tague</b> (effet de tissage au choix). Elle rejoint ton deck.`
+        : `Copie la capacité que prépare l'ennemi${e.enchant ? ', <b>enchantée</b>' : ''} : elle rejoint ton deck pour la run.`); break;
       case 'invocation': parts.push(`Invocation <b>${e.amount}</b>.`); break;
       case 'bebe-furie': parts.push(`Le Bébé attaque ${e.bonus > 0 ? `${1 + e.bonus} fois` : 'une fois'}, plus 1 fois par attaque du Bébé déjà faite ce tour.`); break;
       case 'souvenir': parts.push('Le Bébé tombe K.O. : inflige ses PV en dégâts à tous les ennemis et gagne autant de Protection.'); break;

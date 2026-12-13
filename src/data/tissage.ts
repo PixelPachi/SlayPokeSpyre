@@ -143,3 +143,28 @@ export function destineeDef(defId: string, upgraded: boolean): CardDef | undefin
   });
   return { ...base, id: defId, name: `Arme de la Destinée${upgraded ? '+' : ''}`, character: 'normal', pokeType: 'acier', rarity: 'rare', effects, destinee: n, artName: 'Arme de la Destinée' };
 }
+
+// ——— Quelorior Tagueur de Rue : Gribouille Taggué ajoute un effet de tissage à la toile copiée ———
+// Identifiant : « tag:<effet>:<carte copiée> ». Chaque effet a sa couleur de bombe, qui colore le contour de la carte.
+export const TAG_COLORS: Record<string, { color: string; name: string }> = {
+  lame: { color: '#e53935', name: 'Rouge' }, rafale: { color: '#ff7043', name: 'Corail' }, aiguilles: { color: '#f06292', name: 'Rose' },
+  tornade: { color: '#ab47bc', name: 'Mauve' }, bouclier: { color: '#1e88e5', name: 'Bleu' }, savoir: { color: '#26c6da', name: 'Cyan' },
+  venin: { color: '#8e24aa', name: 'Violet' }, braise: { color: '#ff9800', name: 'Orange' }, trouble: { color: '#ec407a', name: 'Fuchsia' },
+  effroi: { color: '#5e35b1', name: 'Indigo' }, breche: { color: '#8d6e63', name: 'Brun' }, faiblesse: { color: '#78909c', name: 'Gris' },
+  graine: { color: '#7cb342', name: 'Vert' }, force: { color: '#d32f2f', name: 'Carmin' }, elan: { color: '#ffd600', name: 'Jaune' },
+  soin: { color: '#66bb6a', name: 'Menthe' }, butin: { color: '#ffb300', name: 'Or' }, givre: { color: '#81d4fa', name: 'Glacier' },
+  fil: { color: '#b0bec5', name: 'Argent' }, clairvoyance: { color: '#7986cb', name: 'Lavande' }, atout: { color: '#ffffff', name: 'Blanc' },
+  eclat: { color: '#fff176', name: 'Citron' }, purification: { color: '#e0f7fa', name: 'Perle' }, perce: { color: '#212121', name: 'Noir' },
+  prescience: { color: '#9575cd', name: 'Améthyste' }, epines: { color: '#2e7d32', name: 'Émeraude' },
+};
+export const tagId = (fx: string, inner: string): string => `tag:${fx}:${inner}`;
+
+export function tagDef(defId: string, upgraded: boolean, inner: CardDef): CardDef | undefined {
+  const fx = defId.split(':')[1];
+  const F = WEAVE_FX[fx];
+  if (!F) return undefined;
+  const effects = [...inner.effects, F.make(upgraded)];
+  // Un tag offensif sur une technique « sur soi » la fait viser un ennemi
+  const target = F.offensive && inner.target === 'soi' ? 'ennemi' : inner.target;
+  return { ...inner, id: defId, effects, target, tag: fx, artName: inner.artName ?? inner.name.replace(/\+$/, '') };
+}

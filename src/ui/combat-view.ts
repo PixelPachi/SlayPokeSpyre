@@ -15,6 +15,7 @@ import { hasImmunity, POKE_TYPES, TYPE_LABELS, typeMultiplier, type PokeType } f
 import { runHooks, type Run } from '../core/run';
 import { renderCard } from './card';
 import { cardDef } from '../data/cards';
+import { TAG_COLORS, WEAVE_FX, tagId } from '../data/tissage';
 import { POWER_INFO, STATUS_INFO, TYPE_COLORS, cardText } from './labels';
 import { openDeckOverlay, topbar } from './run-ui';
 import { relicDef } from '../data/relics';
@@ -211,6 +212,7 @@ export class CombatView {
     this.ended = true;
     // Gribouille : les capacités copiées restent dans le deck jusqu'à la fin de la run
     for (const id of this.combat.copiedCards) this.run.addCard(id, this.combat.copiedUpgraded.has(id));
+    if (this.combat.copiedCards.length) this.run.typeKills.copies = (this.run.typeKills.copies ?? 0) + this.combat.copiedCards.length; // skin Tagueur de Rue
     // Jackpot : les Pokédollars gagnés en combat
     if (this.combat.moneyGained) this.run.money += this.combat.moneyGained;
     // Permucœur : l'enchantement reste sur la carte pour la run
@@ -911,6 +913,7 @@ export class CombatView {
     if (money) money.textContent = `${this.run.money + this.combat.moneyGained} ₽`;
     this.showEvents(events);
     if (this.combat.pendingChoice) this.showChoice();
+    if (this.combat.pendingTag) this.showTagChoice();
     if (this.combat.pendingTop) this.showTopChoice();
     if (this.combat.pendingType) this.showTypeChoice();
     if (this.combat.pendingPick) this.showPickChoice();
@@ -1031,6 +1034,27 @@ export class CombatView {
       if (!el) return;
       ev.stopPropagation();
       c.chooseTop(Number(el.dataset.top));
+      box.remove();
+      sfx('carte');
+      this.refresh();
+    });
+    this.root.appendChild(box);
+  }
+
+  /** Gribouille Taggué : 3 couleurs de bombe (effets de tissage) pour taguer la toile copiée. */
+  private showTagChoice(): void {
+    const t = this.combat.pendingTag;
+    if (!t || this.root.querySelector('.card-choice')) return;
+    const box = document.createElement('div');
+    box.className = 'card-choice tag-choice';
+    box.innerHTML = `<div class="card-choice-title">Choisis la couleur de ton tag</div>
+      <div class="card-row card-choice-row">${t.options.map((fx) => `<div class="tag-opt" data-fx="${fx}">${renderCard(cardDef(tagId(fx, t.inner), t.upgraded), { classes: 'pickable' })}<div class="tag-label" style="--tag:${TAG_COLORS[fx].color}">● ${TAG_COLORS[fx].name} · ${WEAVE_FX[fx].name}</div></div>`).join('')}</div>
+      <div class="card-choice-hint">La toile taguée rejoint ton deck pour toute la run.</div>`;
+    box.addEventListener('click', (ev) => {
+      const el = (ev.target as HTMLElement).closest<HTMLElement>('[data-fx]');
+      if (!el) return;
+      ev.stopPropagation();
+      this.combat.chooseTag(el.dataset.fx!);
       box.remove();
       sfx('carte');
       this.refresh();

@@ -1,0 +1,31 @@
+import { describe, it, expect } from 'vitest';
+import { Combat } from '../src/core/combat';
+import { cardDef } from '../src/data/cards';
+import { tagId, WEAVE_FX } from '../src/data/tissage';
+import { copyId } from '../src/data/copies';
+
+describe('Quelorior Tagueur de Rue', () => {
+  it('Gribouille Taggué : on choisit un tag, la toile taguée rejoint le deck, Gribouille reste', () => {
+    const deck = [{ uid: 1, defId: 'quel-gribouille-tag', upgraded: false }];
+    const c = new Combat({ character: 'quelorior', deck, enemies: ['rattata'], seed: 'TAG', relics: [], hp: 70, maxHp: 70 } as never);
+    const e = c.enemies[0];
+    c.play(1, e.uid);
+    expect(c.pendingTag?.options).toHaveLength(3);
+    expect(c.exhaustPile.some((k) => k.defId === 'quel-gribouille-tag')).toBe(false);
+    const fx = c.pendingTag!.options[0];
+    c.chooseTag(fx);
+    expect(c.pendingTag).toBeNull();
+    const id = c.copiedCards.at(-1)!;
+    expect(id.startsWith(`tag:${fx}:`)).toBe(true);
+    const d = cardDef(id);
+    expect(d.tag).toBe(fx);
+    expect(d.effects.length).toBeGreaterThan(1);
+  });
+  it('une toile taguée ajoute l’effet de tissage à la capacité copiée', () => {
+    const inner = copyId('rattata', 'charge');
+    const base = cardDef(inner);
+    const t = cardDef(tagId('venin', inner));
+    expect(t.effects).toEqual([...base.effects, WEAVE_FX.venin.make(false)]);
+    expect(t.name).toBe(base.name);
+  });
+});

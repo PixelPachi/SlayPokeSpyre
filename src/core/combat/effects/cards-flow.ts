@@ -5,6 +5,7 @@ import { MAX_HAND } from '../constants';
 import { glitchRoll } from '../cards';
 import { ENEMY_DEFS } from '../../../data/enemies';
 import { copyDef, copyId } from '../../../data/copies';
+import { TRAME_EXCLUDE, weaveChoices } from '../../../data/tissage';
 
 export const CARDS_FLOW_EFFECTS: EffectHandlers = {
   pioche: (c, eff) => {
@@ -364,6 +365,12 @@ export const CARDS_FLOW_EFFECTS: EffectHandlers = {
     if (move.signature) c.achAdd('signature');
     // Chef-d'œuvre (Quelorior chromatique) : 2 Étincelles, et une copie faite par une carte chromatique est améliorée
     c.gainSpark(2);
+    // Gribouille Taggué : on choisit d'abord la couleur du tag (effet de tissage ajouté à la toile)
+    if (eff.tag) {
+      c.pendingTag = { inner: id, options: weaveChoices(() => c.rng.next(), TRAME_EXCLUDE), upgraded: c.chromaPlaying };
+      c.events.push({ type: 'player-move', name: `Gribouille Taggué copie ${cardDef(id).name}… quelle couleur ?` });
+      return;
+    }
     if (c.chromaPlaying) c.copiedUpgraded.add(id);
     c.discardPile.push({ uid: c.nextTempUid++, defId: id, upgraded: c.chromaPlaying });
     c.events.push({ type: 'player-move', name: `Gribouille copie ${cardDef(id).name} !` });
