@@ -28,7 +28,7 @@ export const STATUS_INFO: Record<StatusId, { label: string; color: string; text:
   paralysie: { label: 'Paralysie', color: '#f2cf2c', text: (n) => `Toi : 1 PA de moins au début de ton tour. Ennemi : inflige 25 % de dégâts en moins. Encore ${n} tour${n > 1 ? 's' : ''}.` },
   peur: { label: 'Peur', color: '#d94b4b', text: (n) => `Subit 50 % de dégâts en plus pendant ${n} tour${n > 1 ? 's' : ''}.` },
   confusion: { label: 'Confusion', color: '#c78bd9', text: (n) => `Lancer une attaque en étant confus inflige ${n} PV à soi-même. Disparaît deux tours après avoir été infligée.` },
-  sommeil: { label: 'Sommeil', color: '#8fa7d9', text: (n) => `Endormi (encore ${n} tour${n > 1 ? 's' : ''} au plus) : un ennemi ne peut pas agir, et toi tu ne peux jouer que les cartes de sommeil (Ronflement, Blabla Dodo, Dévorêve, Cauchemar, Bâillement). Se réveille dès qu'il subit des dégâts. Les gardiens et dominants agissent quand même, avec 25 % de dégâts en moins (pas en plus de la Brûlure ou de la Paralysie).` },
+  sommeil: { label: 'Sommeil', color: '#8fa7d9', text: (n) => `Endormi (encore ${n} tour${n > 1 ? 's' : ''} au plus) : un ennemi passe son tour et se réveille dès qu'il subit des dégâts ; toi, tu ne peux jouer que les cartes de sommeil (Ronflement, Blabla Dodo, Dévorêve, Cauchemar, Bâillement). Gardiens et dominants : ils agissent quand même, à −25 % de dégâts (pas cumulé avec la Brûlure ou la Paralysie).` },
   attaque: { label: 'Attaque', color: '#ff9b4a', text: (n) => `${n > 0 ? '+' : ''}${n} dégâts par coup.` },
   defense: { label: 'Défense', color: '#5aa5ff', text: (n) => `${n > 0 ? '+' : ''}${n} Protection par carte.` },
   tenace: { label: 'Tenace', color: '#ffd166', text: () => 'Ne peut pas tomber K.O. avant son prochain tour.' },
@@ -452,7 +452,7 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
       case 'lance-soleil': parts.push(`Au début de ton prochain tour, inflige <b>${e.amount}</b> dégâts à tous les ennemis. Au soleil, frappe tout de suite.`); break;
       case 'affaiblit': parts.push(`La cible a <b>${e.amount}</b> Attaque de moins ce tour.`); break;
       case 'gribouille': parts.push(e.tag
-        ? `Copie la capacité de l'ennemi${e.enchant ? ', <b>enchantée</b>,' : ''} et la <b>tague</b> (effet au choix). Elle rejoint ton deck.`
+        ? `Copie la capacité de l'ennemi${e.enchant ? ', <b>enchantée</b>,' : ''} et la <b>tague</b> (couleur au choix). La toile taguée rejoint ton deck.`
         : `Copie la capacité que prépare l'ennemi${e.enchant ? ', <b>enchantée</b>' : ''} : elle rejoint ton deck pour la run.`); break;
       case 'invocation': parts.push(`Invocation <b>${e.amount}</b>.`); break;
       case 'bebe-furie': parts.push(`Le Bébé attaque ${e.bonus > 0 ? `${1 + e.bonus} fois` : 'une fois'}, plus 1 fois par attaque du Bébé déjà faite ce tour.`); break;

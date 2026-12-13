@@ -15,6 +15,7 @@ const CHARS = (ONLY.length ? ONLY : Object.keys(CHARACTERS)) as CharacterId[];
 
 type FightOut = { victory: boolean; turns: number; stalled: boolean; dmgTaken: number };
 const bugs: { seed: string; ch: string; where: string; err: string }[] = [];
+const stalledFights = new Map<string, number>();
 const fights = new Map<string, { n: number; lost: number; dmg: number; turns: number; kind: string }>();
 const logFight = (ids: string[], kind: string, r: FightOut, maxHp: number) => {
   const k = ids.map((id) => ENEMY_DEFS[id]?.name ?? id).join(' + ');
@@ -39,23 +40,34 @@ function sane(c: Combat): string | null {
 }
 
 /** IA : joue d'abord ce qui coûte le plus et cible l'ennemi le plus fragile ; mange une baie de soin si besoin. */
-function playFight(run: Run, enemies: string[], seed: string, boss: boolean): FightOut {
+function playFight(run: Run, enemies: string[], seed: string, boss: boolean, elite = false, enemyPower?: number): FightOut & { stolenUid?: number; fled?: boolean } {
   run.syncDuo();
   const c = new Combat({
     duoHp: run.duoHp ?? undefined, relicOwner: run.relicOwner, duoFused: run.duoFused,
     character: run.character, deck: run.deck, enemies, seed, hp: run.hp, maxHp: run.maxHp, relics: run.relics,
-    form: run.form, act: run.act, money: run.money, familiarBonus: (run.act - 1) * 3, boss, skin: run.skin,
+    form: run.form, act: run.act, money: run.money, familiarBonus: (run.act - 1) * 3, boss, elite, enemyPower, skin: run.skin,
+    capsule: run.capsule, disguise: run.disguise?.enemyId, disguiseCards: run.disguise?.cards, dragonEgg: run.dragonEgg,
+    eeveeEvo: run.eeveeEvo, eeveeTalent: run.eeveeTalent, eeveeStayed: run.eeveeStayed,
+    zoneRule: run.zone.rule === 'meteo-sauvage' ? 'meteo-sauvage' : run.zone.rule === 'glitch' ? 'glitch' : run.zone.rule === 'ultra' ? run.ultraRule : undefined,
   });
   c.drainEvents();
   const hp0 = run.hp;
   let turns = 0;
   for (; turns < 60 && c.phase === 'joueur'; turns++) {
+    let stuck = 0;
     for (let k = 0; k < 25 && c.phase === 'joueur'; k++) {
+      // Un choix en attente qui ne se résout jamais = partie figée
+      const pend = c.pendingChoice || c.pendingType || c.pendingPick || c.pendingTop || c.pendingTag || c.pendingCapsule;
+      if (pend && ++stuck > 8) { bug(seed, run.character, `choix bloqué contre ${enemies.join('+')}`, `${c.pendingPick ? `pendingPick ${c.pendingPick.title ?? ''}` : c.pendingTag ? 'pendingTag' : c.pendingChoice ? 'pendingChoice' : c.pendingType ? 'pendingType' : c.pendingTop ? 'pendingTop' : 'pendingCapsule'}`); c.pendingPick = null; c.pendingTag = null; c.pendingChoice = null; c.pendingType = null; c.pendingTop = false; c.pendingCapsule = null; }
+      if (c.pendingCapsule) { c.playCapsule(); c.drainEvents(); continue; }
+      if (c.pendingTag) { c.chooseTag(c.pendingTag.options[Math.floor(run.rng.next() * c.pendingTag.options.length)]); c.drainEvents(); continue; }
       if (c.pendingChoice) { c.chooseCard(c.pendingChoice.ids[0]); c.drainEvents(); continue; }
       if (c.pendingType) { c.chooseType('feu'); c.drainEvents(); continue; }
       if (c.pendingPick) { c.pickCard(c.pickOptions()[0]?.uid ?? 0); if (c.pendingPick?.optional) c.finishPick(); c.drainEvents(); continue; }
       if (c.pendingTop) { c.chooseTop(c.drawPile[c.drawPile.length - 1]?.uid ?? 0); c.drainEvents(); continue; }
-      const playable = c.hand.filter((x) => c.canPlay(x));
+      // Quelorior : comme un joueur, il garde Gribouille pour un tour où l'ennemi attaque (sinon il copie une parade)
+      const foeAttacks = c.aliveEnemies().some((e) => e.intent.damage !== undefined);
+      const playable = c.hand.filter((x) => c.canPlay(x) && (foeAttacks || c.turn > 6 || !c.def(x).effects.some((e) => e.kind === 'gribouille')));
       if (!playable.length) break;
       // Dégâts annoncés par les ennemis : se protéger d'abord s'ils dépassent la Protection
       const incoming = c.aliveEnemies().reduce((t, e) => t + (c.previewIntentDamage(e) ?? 0) * (e.intent.hits ?? 1), 0);
@@ -121,7 +133,8 @@ function playFight(run: Run, enemies: string[], seed: string, boss: boolean): Fi
   if (c.duo && run.duoHp) run.duoHp = c.duoHp();
   run.hp = c.duo ? c.duoHp().posipi + c.duoHp().negapi : c.player.hp;
   if (c.consumedRelics?.length) run.relics = run.relics.filter((id) => !c.consumedRelics.includes(id));
-  return { victory: c.phase === 'victoire', turns, stalled: c.phase === 'joueur', dmgTaken: Math.max(0, hp0 - run.hp) };
+  if (c.phase === 'joueur') { const sk = `${enemies.join('+')} | ${run.character}${run.skin ? '/' + run.skin : ''} | PV ennemis ${c.enemies.map((e) => e.hp).join('/')} | joueur ${c.player.hp}`; stalledFights.set(sk, (stalledFights.get(sk) ?? 0) + 1); }
+  return { victory: c.phase === 'victoire', turns, stalled: c.phase === 'joueur', dmgTaken: Math.max(0, hp0 - run.hp), stolenUid: c.escapedWith?.uid, fled: c.fled };
 }
 
 type RunOut = { ch: string; won: boolean; act: number; floor: number; prog: number; killer?: string; deck: string[]; relics: string[]; stalls: number };
@@ -169,6 +182,16 @@ function simulate(ch: CharacterId, s: number, skin?: string): RunOut {
       } else if (type === 'centre') {
         if (run.hp < run.maxHp * 0.7) run.heal(Math.round(run.maxHp * 0.3));
         else { const c = run.deck.find((x) => !x.upgraded); if (c) run.upgradeCard(c.uid); }
+      } else if (type === 'coffre' && run.rng.next() < 0.25) {
+        // Coffre piégé : Mordudor (ou Gromago)
+        const who = run.rng.next() < 0.1 ? 'gromago' : 'mordudor';
+        const mh = run.maxHp;
+        const r = playFight(run, [who], `${seed}-coffre-${run.floor}`, false, true, [1, 1, 1.5, 2.1, 2.4][run.act] ?? 2.4);
+        logFight([who], `coffre acte ${run.act}`, r, mh);
+        if (r.stalled) stalls++;
+        if (!r.victory) return done(false, who);
+        if (r.stolenUid !== undefined) run.removeCard(r.stolenUid);
+        if (!r.fled) { const rel = run.rollRelics(1)[0]; if (rel) run.addRelic(rel); }
       } else if (type === 'tresor' || type === 'coffre') {
         const rel = run.rollRelics(1)[0]; if (rel) run.addRelic(rel);
       } else if (type === 'boutique' && run.money >= 75) {
@@ -218,6 +241,8 @@ for (const x of [...cards.slice(0, 12), ...cards.slice(-12)]) lines.push(`| ${ca
 lines.push('', '## Rencontres les plus dangereuses (au moins 8 combats)', '', '| Rencontre | Type | Combats | Défaites | PV perdus moyens | Tours |', '|---|---|---|---|---|---|');
 for (const [k, v] of [...fights].filter(([, v]) => v.n >= 8).sort((a, b) => b[1].lost / b[1].n - a[1].lost / a[1].n || b[1].dmg / b[1].n - a[1].dmg / a[1].n).slice(0, 25))
   lines.push(`| ${k} | ${v.kind} | ${v.n} | ${pct(v.lost, v.n)} | ${Math.round((v.dmg / v.n) * 100)} % des PV max | ${(v.turns / v.n).toFixed(1)} |`);
+lines.push('', `## Combats qui ne se terminent pas (60 tours sans fin) : ${[...stalledFights.values()].reduce((a, b) => a + b, 0)}`, '');
+for (const [k, v] of [...stalledFights].sort((a, b) => b[1] - a[1]).slice(0, 25)) lines.push(`- ${k} ×${v}`);
 lines.push('', `## Anomalies détectées (${bugs.length})`, '');
 const grouped = new Map<string, typeof bugs>();
 for (const b of bugs) { const k = `${b.where.replace(/\d+/g, '#')} — ${b.err}`; grouped.set(k, [...(grouped.get(k) ?? []), b]); }

@@ -469,6 +469,7 @@ export class Run {
 
   removeCard(uid: number): void {
     if (UNREMOVABLE.includes(this.deck.find((c) => c.uid === uid)?.defId ?? '')) return; // Âme Tourmentée
+    if (this.deck.length <= 1) return; // jamais de deck vide : le combat ne pourrait plus se gagner
     this.deck = this.deck.filter((c) => c.uid !== uid);
   }
 

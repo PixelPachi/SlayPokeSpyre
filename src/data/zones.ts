@@ -147,7 +147,7 @@ export const ZONES: ZoneDef[] = [
   // ——— Acte 3 : les hauteurs (sommets et lieux légendaires) ———
   {
     // Monde Glitché : des Pokémon de partout, aux attaques glitchées ; MissingNo. y rôde
-    id: 'monde-glitche', name: 'Monde Glitché', region: 'Données corrompues', act: 2, rule: 'glitch',
+    id: 'monde-glitche', name: 'Monde Glitché', region: 'la cartouche de MissingNo.', act: 2, rule: 'glitch',
     encounters: [], elites: [], boss: 'mewtwo-corrompu',
     background: 'backgrounds/monde-glitche.jpg', palette: ['#2b0f4a', '#0b6b5a', '#05020c'], mood: 'psy',
     season: 'Erreur de lecture', weather: 'etincelles',
