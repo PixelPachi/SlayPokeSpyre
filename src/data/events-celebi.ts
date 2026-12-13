@@ -34,7 +34,7 @@ export function celebiEvent(run: Run): GameEvent {
       },
       {
         label: 'Alléger ton fardeau', detail: 'Retire 3 cartes de ton deck',
-        available: (r) => r.deck.length > 3,
+        available: (r) => r.canThin(3),
         apply: () => ({ pick: 'retirer', count: 3, text: 'Célébi remonte le temps de tes souvenirs. Quelles capacités veux-tu oublier ?' }),
       },
     ],

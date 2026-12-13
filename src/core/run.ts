@@ -431,6 +431,11 @@ export class Run {
   /** Quelorior ne gagne pas de nouvelles cartes : seulement ses copies (Gribouille) et des doubles de ses cartes. */
   get noCardGain(): boolean { return this.character === 'quelorior'; }
 
+  /** Peut-on retirer une carte du deck ? (assez de cartes, ou Quelorior avec des toiles copiées à oublier) */
+  canThin(min: number): boolean {
+    return this.deck.length > min || (this.noCardGain && this.deck.length > 1 && this.deck.some((c) => isCopy(c.defId)));
+  }
+
   /** Cette carte peut-elle rejoindre le deck ? (Quelorior : copies, doubles de ses cartes et malédictions seulement) */
   canGainCard(defId: string): boolean {
     if (!this.noCardGain || this.building) return true;

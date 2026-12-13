@@ -62,7 +62,7 @@ export const PSY_EVENTS: GameEvent[] = [
     text: 'Une brume rose s’échappe du front d’un Mushana assoupi. Dedans, tes capacités apparaissent, transformées par le rêve.',
     choices: [
       {
-        label: 'Lui offrir un cauchemar', detail: 'Oublie une carte, puis enchante une carte de ton choix', available: (r) => r.deck.length > 5,
+        label: 'Lui offrir un cauchemar', detail: 'Oublie une carte, puis enchante une carte de ton choix', available: (r) => r.canThin(5),
         apply: () => ({ pick: 'retirer', then: 'enchanter', text: 'Mushana ouvre la bouche. Quel cauchemar lui donnes-tu ?' }),
       },
       {

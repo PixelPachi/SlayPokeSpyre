@@ -71,7 +71,7 @@ export const POKEMON_EVENTS: GameEvent[] = [
     choices: [
       { label: 'Acheter un objet mystère', detail: '−90 ₽, gagne un objet tenu au hasard', available: (r) => r.money >= 90, apply: (r) => { r.money -= 90; return `Spinda te tend : ${giveRelic(r)}.`; } },
       { label: 'Acheter un sac de baies', detail: '−40 ₽, gagne une baie', available: (r) => r.money >= 40, apply: (r) => { r.money -= 40; return `Dans le sac : ${giveBerry(r)}.`; } },
-      { label: 'Lui vendre une capacité', detail: 'Retire une carte, gagne 50 ₽', available: (r) => r.deck.length > 5, apply: (r) => { r.money += 50; return { pick: 'retirer', text: 'Quelle capacité vends-tu à Spinda ?' }; } },
+      { label: 'Lui vendre une capacité', detail: 'Retire une carte, gagne 50 ₽', available: (r) => r.canThin(5), apply: (r) => { r.money += 50; return { pick: 'retirer', text: 'Quelle capacité vends-tu à Spinda ?' }; } },
     ],
   },
   {
@@ -157,7 +157,7 @@ export const POKEMON_EVENTS: GameEvent[] = [
     id: 'bibliotheque-spoink', title: 'La bibliothèque de Spoink', image: poke(325),
     text: 'Un Spoink rebondit entre des étagères de grimoires. Chaque livre décrit une capacité oubliée.',
     choices: [
-      { label: 'Étudier en profondeur', detail: 'Retire une carte, puis améliore-en une', available: (r) => r.deck.length > 5, apply: () => ({ pick: 'retirer', text: 'D’abord, quelle capacité oublies-tu ?', then: 'ameliorer' }) },
+      { label: 'Étudier en profondeur', detail: 'Retire une carte, puis améliore-en une', available: (r) => r.canThin(5), apply: () => ({ pick: 'retirer', text: 'D’abord, quelle capacité oublies-tu ?', then: 'ameliorer' }) },
       { label: 'Emprunter un livre', detail: 'Gagne une carte au hasard', apply: (r) => `Tu apprends : ${giveCard(r, 'elite')}.` },
     ],
   },
@@ -216,7 +216,7 @@ export const POKEMON_EVENTS: GameEvent[] = [
     text: 'Un Smogo gonflé à bloc flotte devant un coffre. Au moindre bruit, il risque d’exploser en nuage de gaz.',
     choices: [
       { label: 'Ouvrir le coffre en vitesse', detail: '−12 PV, gagne un objet tenu', available: (r) => r.hp > 12, apply: (r) => { hurt(r, 12); return `Boum ! Tu tousses, mais tu tiens : ${giveRelic(r)}.`; } },
-      { label: 'Attendre qu’il s’endorme', detail: 'Oublie une carte au hasard, gagne 60 ₽', available: (r) => r.deck.length > 5,
+      { label: 'Attendre qu’il s’endorme', detail: 'Oublie une carte au hasard, gagne 60 ₽', available: (r) => r.canThin(5),
         apply: (r) => { const c = r.deck[r.rng.int(0, r.deck.length - 1)]; r.removeCard(c.uid); r.money += 60; return `Pendant l’attente, tu oublies ${cardDef(c.defId).name}… mais le coffre contient 60 ₽.`; } },
       { label: 'Repartir sur la pointe des pieds', detail: 'Rien ne se passe', apply: () => 'Ni vu ni connu.' },
     ],
@@ -243,7 +243,7 @@ export const POKEMON_EVENTS: GameEvent[] = [
     text: 'Une statue de Dracolosse veille sur un escalier. À ses pieds, une plaque : « Montre ta force, ou ton humilité. »',
     choices: [
       { label: 'Montrer ta force', detail: 'Gagne une carte rare, −6 PV max', available: (r) => r.maxHp > 20, apply: (r) => { loseMax(r, 6); return `Les yeux de la statue s’illuminent. Tu apprends : ${giveCard(r, 'boss')}.`; } },
-      { label: 'Montrer ton humilité', detail: 'Retire une carte de ton deck', available: (r) => r.deck.length > 5, apply: () => ({ pick: 'retirer', text: 'Quelle capacité déposes-tu au pied de la statue ?' }) },
+      { label: 'Montrer ton humilité', detail: 'Retire une carte de ton deck', available: (r) => r.canThin(5), apply: () => ({ pick: 'retirer', text: 'Quelle capacité déposes-tu au pied de la statue ?' }) },
     ],
   },
   {

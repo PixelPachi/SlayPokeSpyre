@@ -129,7 +129,7 @@ export const TAROT_EVENTS: GameEvent[] = [
     choices: [
       {
         label: 'Recevoir sa bénédiction', detail: 'Retire une carte de ton deck',
-        available: (r) => r.deck.length > 5,
+        available: (r) => r.canThin(5),
         apply: () => ({ pick: 'retirer', text: 'De quelle technique veux-tu te défaire ?' }),
       },
       {
@@ -173,12 +173,12 @@ export const TAROT_EVENTS: GameEvent[] = [
     choices: [
       {
         label: 'Avouer tes fautes', detail: 'Perd 8 PV, retire une carte',
-        available: (r) => r.hp > 8 && r.deck.length > 5,
+        available: (r) => r.hp > 8 && r.canThin(5),
         apply: (r) => (hurt(r, 8), { pick: 'retirer', text: 'Quelle faute effaces-tu de ton deck ?' }),
       },
       {
         label: 'Payer l’amende', detail: 'Perd 75 ₽, retire une carte',
-        available: (r) => r.money >= 75 && r.deck.length > 5,
+        available: (r) => r.money >= 75 && r.canThin(5),
         apply: (r) => ((r.money -= 75), { pick: 'retirer', text: 'Quelle carte veux-tu racheter ?' }),
       },
       { label: 'Plaider non coupable', detail: 'Rien ne se passe', apply: () => 'Les juges te relâchent, faute de preuves.' },
@@ -248,7 +248,7 @@ export const TAROT_EVENTS: GameEvent[] = [
     choices: [
       {
         label: 'Laisser partir le passé', detail: 'Perd 6 PV, retire 2 cartes',
-        available: (r) => r.hp > 6 && r.deck.length > 6,
+        available: (r) => r.hp > 6 && r.canThin(6),
         apply: (r) => (hurt(r, 6), { pick: 'retirer', count: 2, text: 'Choisis ce qui doit disparaître (2 cartes).' }),
       },
       {
@@ -347,7 +347,7 @@ export const TAROT_EVENTS: GameEvent[] = [
     choices: [
       {
         label: 'Répondre à l’appel', detail: 'Retire une carte, puis améliore-en une',
-        available: (r) => r.deck.length > 5,
+        available: (r) => r.canThin(5),
         apply: () => ({ pick: 'retirer', then: 'ameliorer', text: 'D’abord, quelle carte laisses-tu derrière toi ?' }),
       },
       { label: 'Ignorer l’appel', detail: 'Rien ne se passe', apply: () => 'La trompette se tait. Tu poursuis ta route.' },
@@ -454,7 +454,7 @@ const REVERSED: Record<string, NonNullable<GameEvent['reversed']>> = {
   'tarot-pape': {
     text: 'Le Pape inversé prêche l’hérésie : Roigada brûle les écritures… et tes techniques avec.',
     choices: [
-      { label: 'Brûler tes écritures', detail: 'Retire jusqu’à 3 cartes, −8 PV max', available: (r) => r.deck.length > 6, apply: (r) => (loseMax(r, 8), { pick: 'retirer', count: 3, text: 'Jette au feu jusqu’à 3 cartes (« Terminer » pour arrêter).' }) },
+      { label: 'Brûler tes écritures', detail: 'Retire jusqu’à 3 cartes, −8 PV max', available: (r) => r.canThin(6), apply: (r) => (loseMax(r, 8), { pick: 'retirer', count: 3, text: 'Jette au feu jusqu’à 3 cartes (« Terminer » pour arrêter).' }) },
       leave('Tu gardes tes écritures intactes.'),
     ],
   },

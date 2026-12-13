@@ -589,7 +589,10 @@ export function renderEvent(root: HTMLElement, run: Run, done: Done, forcedId?: 
   // Arcane inversé (1 chance sur 4) : la carte est retournée, avec des effets extrêmes
   const reversed = !!ev.reversed && (forcedId ? forcedId.endsWith('-inverse') : run.rng.next() < 0.25);
   const text = reversed ? ev.reversed!.text : ev.text;
-  const choices = reversed ? ev.reversed!.choices : ev.choices;
+  const baseChoices = reversed ? ev.reversed!.choices : ev.choices;
+  // Aucun choix possible (deck trop petit, pas assez de ₽…) : on peut toujours repartir, jamais bloqué
+  const choices = baseChoices.some((c) => choiceOk(c, run)) ? baseChoices
+    : [...baseChoices, { label: 'Passer ton chemin', detail: 'Rien ne se passe', apply: () => 'Tu reprends ta route.' }];
   const title = reversed ? `${ev.title} (inversé)` : ev.title;
   const before = new Map(run.deck.map((c) => [c.uid, `${c.defId}|${c.upgraded}`]));
   const refreshBar = () => {
