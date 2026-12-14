@@ -67,3 +67,21 @@ describe('Neuvartault, Grotte Taupiqueur, Tour Carillon', () => {
     expect(h.hp).toBe(0);
   });
 });
+
+describe('Tisserand : Trame du Destin', () => {
+  it('ajoute +1 (+2 amélioré) aux valeurs des enchantements jusqu’à la fin du combat', async () => {
+    const { enchantId, cardDef } = await import('../src/data/cards');
+    const vdeck = CHARACTERS.vipelierre.starterDeck.map((id, i) => ({ uid: i + 1, defId: id, upgraded: false }));
+    const c = new Combat({ character: 'vipelierre', deck: vdeck, enemies: ['rattata'], seed: 'T', relics: [], hp: 99, maxHp: 99 } as never);
+    const card = { uid: 900, defId: enchantId('garde', 'vip-fil-astral'), upgraded: false };
+    const prot = () => (c.def(card).effects.find((e) => e.kind === 'protection') as { amount: number }).amount;
+    expect(prot()).toBe(4);
+    c.player.powers['trame-destin'] = 1;
+    expect(prot()).toBe(5);
+    c.player.powers['trame-destin'] = 2;
+    expect(prot()).toBe(6);
+    expect(cardDef('vip-trame-du-destin', true).effects[0]).toMatchObject({ amount: 2 });
+    expect(cardDef('vip-broderie-astrale', false).keywords).toContain('epuisee');
+    expect(cardDef('vip-metier-a-tisser', false).keywords).toContain('epuisee');
+  });
+});

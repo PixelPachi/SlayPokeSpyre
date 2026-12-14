@@ -2,7 +2,7 @@
 import { zoneGuard } from './damage';
 import type { Combat } from './engine';
 import type { CardDef, Card, DuoSide, Effect, StatusId } from '../model';
-import { cardDef, scaleX, CARD_DEFS, CURSES, enchantId } from '../../data/cards';
+import { cardDef, scaleX, CARD_DEFS, CURSES, enchantId, withEnchantBonus } from '../../data/cards';
 import { MAX_TAGS, TAG_COLORS, TRAME_EXCLUDE, WEAVE_FX } from '../../data/tissage';
 import { ENEMY_DEFS } from '../../data/enemies';
 import { copyDef, copyId } from '../../data/copies';
@@ -29,7 +29,9 @@ export function def(c: Combat, card: Card): CardDef {
   if (c.tempGlitch.has(card.uid) && !c.hand.includes(card) && c.playingCard !== card) { c.tempGlitch.delete(card.uid); c.glitchDefs.delete(card.uid); } // Disque Étrange : redevient normale
   const g = c.glitchDefs.get(card.uid); if (g) return g;
   if (c.dreamUids.has(card.uid)) { const base = cardDef(card.defId, card.upgraded); return scaleX({ ...base, name: `${base.name} (Rêve)` }, 2, true); }
-  const d = cardDef(card.defId, card.upgraded);
+  // Trame du Destin : les enchantements ont +N à leurs valeurs
+  const eb = c.player.powers['trame-destin'] ?? 0;
+  const d = eb > 0 && card.defId.includes('ench:') ? withEnchantBonus(eb, () => cardDef(card.defId, card.upgraded)) : cardDef(card.defId, card.upgraded);
   // Zorua : ses attaques Ténèbres prennent le type de son déguisement
   if (c.player.evoTalent === 'nymphali' && d.category === 'attaque' && d.pokeType === 'normal') return { ...d, pokeType: 'fee', peauFeerique: true };
   if (c.player.character === 'zorua' && d.category === 'attaque' && d.pokeType === 'tenebres' && c.player.types[0] && c.player.types[0] !== 'tenebres') return { ...d, pokeType: c.player.types[0] };

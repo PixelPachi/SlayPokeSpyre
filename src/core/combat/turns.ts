@@ -215,7 +215,6 @@ export function startPlayerTurn(self: Combat): void {
   self.gainSpark(1);
   self.fireTrames('debut-tour');
   // Trame du Destin (Tisserand) : une carte de la main est enchantée à chaque tour
-  for (let i = 0; i < (self.player.powers['trame-destin'] ?? 0); i++) self.resolve({ kind: 'permucoeur' }, cardDef('vip-permucoeur'), undefined);
   self.checkLucarite();
 }
 

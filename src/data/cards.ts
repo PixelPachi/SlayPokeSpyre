@@ -182,6 +182,10 @@ function fusionDef(defId: string, upgraded: boolean): CardDef {
   };
 }
 
+/** Trame du Destin (Tisserand) : bonus ajouté à toutes les valeurs des enchantements pendant le calcul d'une carte. */
+let EB = 0;
+export function withEnchantBonus<T>(b: number, fn: () => T): T { const old = EB; EB = b; try { return fn(); } finally { EB = old; } }
+
 /** Enchantements du Marché noir : un bonus ajouté à une carte. */
 export type EnchantRarity = 'commun' | 'rare' | 'epique' | 'legendaire';
 export const ENCHANTS: Record<string, { name: string; text: string; rarity?: EnchantRarity; ok: (d: CardDef) => boolean; apply: (d: CardDef) => CardDef }> = {
@@ -190,44 +194,44 @@ export const ENCHANTS: Record<string, { name: string; text: string; rarity?: Enc
     name: 'Puissant', text: '+3 dégâts', ok: (d) => d.effects.some((e) => e.kind === 'degats'),
     apply: (d) => {
       let done = false;
-      return { ...d, effects: d.effects.map((e) => (!done && e.kind === 'degats' ? ((done = true), { ...e, amount: e.amount + 3 }) : e)) };
+      return { ...d, effects: d.effects.map((e) => (!done && e.kind === 'degats' ? ((done = true), { ...e, amount: e.amount + 3 + EB }) : e)) };
     },
   },
-  garde: { name: 'Gardien', text: '+4 Protection', ok: () => true, apply: (d) => ({ ...d, effects: [...d.effects, { kind: 'protection', amount: 4 }] }) },
-  savoir: { name: 'Savant', text: 'pioche 1 carte', ok: () => true, apply: (d) => ({ ...d, effects: [...d.effects, { kind: 'pioche', amount: 1 }] }) },
+  garde: { name: 'Gardien', text: '+4 Protection', ok: () => true, apply: (d) => ({ ...d, effects: [...d.effects, { kind: 'protection', amount: 4 + EB }] }) },
+  savoir: { name: 'Savant', text: 'pioche 1 carte', ok: () => true, apply: (d) => ({ ...d, effects: [...d.effects, { kind: 'pioche', amount: 1 + EB }] }) },
   venin: {
     name: 'Venimeux', text: '+2 Poison', ok: (d) => d.target !== 'soi',
-    apply: (d) => ({ ...d, effects: [...d.effects, { kind: 'statut', status: 'poison', stacks: 2, on: d.target === 'tous' ? 'tous' : 'cible' }] }),
+    apply: (d) => ({ ...d, effects: [...d.effects, { kind: 'statut', status: 'poison', stacks: 2 + EB, on: d.target === 'tous' ? 'tous' : 'cible' }] }),
   },
   semeur: {
     name: 'Semeur', text: '+3 Vampigraine', ok: (d) => d.target !== 'soi',
-    apply: (d) => ({ ...d, effects: [...d.effects, { kind: 'statut', status: 'vampigraine', stacks: 3, on: d.target === 'tous' ? 'tous' : 'cible' }] }),
+    apply: (d) => ({ ...d, effects: [...d.effects, { kind: 'statut', status: 'vampigraine', stacks: 3 + EB, on: d.target === 'tous' ? 'tous' : 'cible' }] }),
   },
-  epineux: { name: 'Épineux', text: '+3 Épine', ok: () => true, apply: (d) => ({ ...d, effects: [...d.effects, { kind: 'statut', status: 'epine', stacks: 3, on: 'soi' }] }) },
+  epineux: { name: 'Épineux', text: '+3 Épine', ok: () => true, apply: (d) => ({ ...d, effects: [...d.effects, { kind: 'statut', status: 'epine', stacks: 3 + EB, on: 'soi' }] }) },
   eternel: {
     name: 'Éternel', text: 'reste en main à la fin du tour', ok: (d) => !d.keywords?.includes('conservee'),
     apply: (d) => ({ ...d, keywords: [...(d.keywords ?? []), 'conservee'] }),
   },
   // ——— Rares ———
-  vampire: { name: 'Vampirique', rarity: 'rare', text: 'récupère 3 PV', ok: () => true, apply: (d) => ({ ...d, effects: [...d.effects, { kind: 'soin', amount: 3 }] }) },
-  energique: { name: 'Énergique', rarity: 'rare', text: 'rend 1 PA', ok: (d) => d.cost > 0, apply: (d) => ({ ...d, effects: [...d.effects, { kind: 'pa', amount: 1 }] }) },
+  vampire: { name: 'Vampirique', rarity: 'rare', text: 'récupère 3 PV', ok: () => true, apply: (d) => ({ ...d, effects: [...d.effects, { kind: 'soin', amount: 3 + EB }] }) },
+  energique: { name: 'Énergique', rarity: 'rare', text: 'rend 1 PA', ok: (d) => d.cost > 0, apply: (d) => ({ ...d, effects: [...d.effects, { kind: 'pa', amount: 1 + EB }] }) },
   brulant: {
     name: 'Brûlant', rarity: 'rare', text: '+3 Brûlure', ok: (d) => d.target !== 'soi',
-    apply: (d) => ({ ...d, effects: [...d.effects, { kind: 'statut', status: 'brulure', stacks: 3, on: d.target === 'tous' ? 'tous' : 'cible' }] }),
+    apply: (d) => ({ ...d, effects: [...d.effects, { kind: 'statut', status: 'brulure', stacks: 3 + EB, on: d.target === 'tous' ? 'tous' : 'cible' }] }),
   },
   glacial: {
     name: 'Glacial', rarity: 'rare', text: '+1 Gel', ok: (d) => d.target !== 'soi',
-    apply: (d) => ({ ...d, effects: [...d.effects, { kind: 'statut', status: 'gel', stacks: 1, on: d.target === 'tous' ? 'tous' : 'cible' }] }),
+    apply: (d) => ({ ...d, effects: [...d.effects, { kind: 'statut', status: 'gel', stacks: 1 + EB, on: d.target === 'tous' ? 'tous' : 'cible' }] }),
   },
   charmeur: {
     name: 'Charmeur', rarity: 'rare', text: '+1 Attraction', ok: (d) => d.target === 'ennemi',
-    apply: (d) => ({ ...d, effects: [...d.effects, { kind: 'statut', status: 'attraction', stacks: 1, on: 'cible' }] }),
+    apply: (d) => ({ ...d, effects: [...d.effects, { kind: 'statut', status: 'attraction', stacks: 1 + EB, on: 'cible' }] }),
   },
   percant: {
     name: 'Perçant', rarity: 'rare', text: 'retire la Protection de la cible avant de frapper', ok: (d) => d.target === 'ennemi' && d.effects.some((e) => e.kind === 'degats') && !d.effects.some((e) => e.kind === 'casse-protection'),
     apply: (d) => ({ ...d, effects: [{ kind: 'casse-protection' }, ...d.effects] }),
   },
-  fortifiant: { name: 'Fortifiant', rarity: 'rare', text: '+1 Attaque', ok: () => true, apply: (d) => ({ ...d, effects: [...d.effects, { kind: 'statut', status: 'attaque', stacks: 1, on: 'soi' }] }) },
+  fortifiant: { name: 'Fortifiant', rarity: 'rare', text: '+1 Attaque', ok: () => true, apply: (d) => ({ ...d, effects: [...d.effects, { kind: 'statut', status: 'attaque', stacks: 1 + EB, on: 'soi' }] }) },
   // ——— Épiques (violets) ———
   perenne: {
     name: 'Pérenne', rarity: 'epique', text: 'annule l’effet Épuisée de la carte', ok: (d) => !!d.keywords?.includes('epuisee'),
@@ -237,20 +241,20 @@ export const ENCHANTS: Record<string, { name: string; text: string; rarity?: Enc
   echo: { name: 'Écho', rarity: 'legendaire', text: 'se joue deux fois à sa première utilisation de chaque combat', ok: (d) => !d.effects.some((e) => e.kind === 'decouverte') && !d.keywords?.includes('echo'), apply: (d) => ({ ...d, keywords: [...(d.keywords ?? []), 'echo'] }) },
   etreinte: {
     name: 'Étreignant', rarity: 'legendaire', text: 'applique 1 Ligoté', ok: (d) => d.target === 'ennemi',
-    apply: (d) => ({ ...d, effects: [...d.effects, { kind: 'statut', status: 'ligote', stacks: 1, on: 'cible' }] }),
+    apply: (d) => ({ ...d, effects: [...d.effects, { kind: 'statut', status: 'ligote', stacks: 1 + EB, on: 'cible' }] }),
   },
-  mue: { name: 'Exuvial', rarity: 'legendaire', text: 'gagne 1 Mue', ok: (d) => d.category !== 'talent', apply: (d) => ({ ...d, effects: [...d.effects, { kind: 'statut', status: 'mue', stacks: 1, on: 'soi' }] }) },
+  mue: { name: 'Exuvial', rarity: 'legendaire', text: 'gagne 1 Mue', ok: (d) => d.category !== 'talent', apply: (d) => ({ ...d, effects: [...d.effects, { kind: 'statut', status: 'mue', stacks: 1 + EB, on: 'soi' }] }) },
   predestine: {
     name: 'Prédestiné', rarity: 'legendaire', text: 'Innée (toujours dans ta main au premier tour) et pioche 2 cartes',
     ok: (d) => d.category !== 'statut' && !d.keywords?.includes('innee') && !d.keywords?.includes('injouable'),
-    apply: (d) => ({ ...d, keywords: [...(d.keywords ?? []), 'innee'], effects: [...d.effects, { kind: 'pioche', amount: 2 }] }),
+    apply: (d) => ({ ...d, keywords: [...(d.keywords ?? []), 'innee'], effects: [...d.effects, { kind: 'pioche', amount: 2 + EB }] }),
   },
   gratuit: { name: 'Divin', rarity: 'legendaire', text: 'coûte 0 PA', ok: (d) => d.cost > 1, apply: (d) => ({ ...d, cost: 0 }) },
   titan: {
     name: 'Titanesque', rarity: 'legendaire', text: '+8 dégâts et +8 Protection', ok: (d) => d.effects.some((e) => e.kind === 'degats'),
     apply: (d) => {
       let done = false;
-      return { ...d, effects: [...d.effects.map((e) => (!done && e.kind === 'degats' ? ((done = true), { ...e, amount: e.amount + 8 }) : e)), { kind: 'protection', amount: 8 }] };
+      return { ...d, effects: [...d.effects.map((e) => (!done && e.kind === 'degats' ? ((done = true), { ...e, amount: e.amount + 8 + EB }) : e)), { kind: 'protection', amount: 8 + EB }] };
     },
   },
 };
