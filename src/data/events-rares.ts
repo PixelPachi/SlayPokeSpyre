@@ -25,6 +25,12 @@ const rareRelic = (r: Run): string => {
   r.addRelic(id);
   return relicDef(id).name;
 };
+const rareCard = (r: Run, upgraded = false): string => {
+  const id = r.cardChoices('boss', 1)[0];
+  r.addCard(id, upgraded);
+  return `${cardDef(id).name}${upgraded ? '+' : ''}`;
+};
+
 /** Une capacité exclusive (carte signature) d'un gardien ou d'un dominant, à ajouter au deck. */
 const sigCard = (r: Run, from: 'gardien' | 'dominant', upgraded = false): string => {
   const ids = from === 'gardien' ? [...new Set(ZONES.flatMap((z) => [z.boss, ...(z.altBosses ?? [])]).flatMap((b) => b.split('+')))] : Object.keys(ELITE_SIGNATURES);
