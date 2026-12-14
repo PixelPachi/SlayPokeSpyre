@@ -767,6 +767,7 @@ export class CombatView {
     if (m.recoil) effects.push({ kind: 'perte-pv', amount: m.recoil });
     if (m.playerStatus) effects.push({ kind: 'statut', status: m.playerStatus.status, stacks: m.playerStatus.stacks, on: 'cible' });
     if (m.selfStatus) effects.push({ kind: 'statut', status: m.selfStatus.status, stacks: m.selfStatus.stacks, on: 'soi' });
+    if (m.mega) effects.push({ kind: 'statut', status: 'defense', stacks: m.mega.defense, on: 'soi' });
     if (m.block) effects.push({ kind: 'protection', amount: m.block });
     if (m.heal) effects.push({ kind: 'soin', amount: m.heal });
     if (m.meteo) effects.push({ kind: 'meteo', id: m.meteo, turns: 5 } as Effect);
@@ -781,6 +782,7 @@ export class CombatView {
     if (m.addCards) extra.push(`Ajoute ${m.addCards.count} <b>${esc(cardDef(m.addCards.id).name)}</b> à ta ${m.addCards.to === 'main' ? 'main' : m.addCards.to === 'defausse' ? 'défausse' : 'pioche'}.`);
     if (m.discard) extra.push(`Défausse ${m.discard} de tes cartes au hasard.`);
     if (m.summon) extra.push('Appelle une ouvrière en renfort.');
+    if (m.mega) extra.push(`Devient <b>${esc(m.mega.name)}</b>.`);
     const text = [cardText(def, null, null), ...extra].filter(Boolean).join(' ');
     return { def, text, orig };
   }

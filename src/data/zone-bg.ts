@@ -19,4 +19,7 @@ export const ZONE_BG: Record<string, [number, number]> = {
   'tour-dragospire': [1280, -111],
   'salle-originelle': [1400, -4],
   'tour-lavanville': [1280, -96],
+  'foret-de-neuvartault': [1280, -25],
+  'grotte-taupiqueur': [1280, -75],
+  'tour-carillon': [1280, -62],
 };
