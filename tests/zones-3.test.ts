@@ -105,3 +105,38 @@ describe('Événements rares Magirêve et Hoopa', () => {
     }
   });
 });
+
+describe('Fantôme du gardien, colporteur Kecleon, mur des Zarbi', () => {
+  it('fonctionnent', async () => {
+    const { EVENTS } = await import('../src/data/events');
+    const { Run } = await import('../src/core/run');
+    const { cardDef } = await import('../src/data/cards');
+    const r = new Run('SIGEV', 'riolu'); r.act = 2; r.bossIds = ['taupiqueur-gardien']; r.money = 400;
+    const ghost = EVENTS.find((e) => e.id === 'fantome-gardien')!;
+    expect(ghost.when!(r)).toBe(true);
+    const f = ghost.build!(r).choices[0].apply(r) as { fight: string; echo: unknown; reward: { card: string; upgraded: boolean } };
+    expect(f.fight).toBe('taupiqueur-gardien');
+    expect(cardDef(f.reward.card).name).toBe('Méga-Évolution');
+    expect(f.reward.upgraded).toBe(true);
+    const kec = EVENTS.find((e) => e.id === 'colporteur-kecleon')!.build!(r).choices;
+    expect(kec).toHaveLength(4);
+    const n = r.deck.length;
+    kec[2].apply(r);
+    expect(r.money).toBe(150);
+    expect(r.deck.length).toBe(n + 1);
+    // Mur des Zarbi : 2 + 3 + 4 + 5 PV, puis 3 cartes de dominant
+    const hp = r.hp;
+    let res = EVENTS.find((e) => e.id === 'zarbi-mur')!.choices[0].apply(r) as { step?: { choices: { apply: (x: typeof r) => unknown }[] }; offer?: string[] };
+    for (let i = 0; i < 3; i++) res = res.step!.choices[0].apply(r) as typeof res;
+    expect(hp - r.hp).toBe(14);
+    expect(res.offer).toHaveLength(3);
+    for (const id of res.offer!) expect(cardDef(id).copiedSignature).toBe(true);
+  });
+  it('l’écho du gardien a 60 % de PV et devient Spectre', () => {
+    const a = fight(['ho-oh'], { boss: false });
+    const b = fight(['ho-oh'], { boss: false, echo: true });
+    expect(b.enemies[0].maxHp).toBe(Math.round(a.enemies[0].maxHp * 0.6));
+    expect(b.enemies[0].types).toContain('spectre');
+    expect(b.enemies[0].name).toBe('Écho de Ho-Oh');
+  });
+});

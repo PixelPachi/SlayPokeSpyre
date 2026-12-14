@@ -76,7 +76,7 @@ export class CombatView {
   constructor(
     private root: HTMLElement,
     private run: Run,
-    private opts: { seed: string; enemies: string[]; label: string; enemyPower?: number; boss?: boolean; elite?: boolean; oneHp?: boolean },
+    private opts: { seed: string; enemies: string[]; label: string; enemyPower?: number; boss?: boolean; elite?: boolean; oneHp?: boolean; echo?: boolean },
     private onEnd: (r: CombatResult) => void,
   ) {
     run.syncDuo();
@@ -84,7 +84,7 @@ export class CombatView {
       duoHp: run.duoHp ?? undefined, relicOwner: run.relicOwner, duoFused: run.duoFused,
       character: run.character, deck: run.deck, enemies: opts.enemies, seed: opts.seed,
       hp: run.hp, maxHp: run.maxHp, relics: run.relics,
-      form: run.form, disguise: run.disguise?.enemyId, disguiseCards: run.disguise?.cards, capsule: run.capsule, act: run.act, money: run.money, familiarBonus: (run.act - 1) * 3, dragonEgg: run.dragonEgg, eeveeEvo: run.eeveeEvo, eeveeTalent: run.eeveeTalent, eeveeStayed: run.eeveeStayed, enemyPower: opts.enemyPower, boss: opts.boss, elite: opts.elite, skin: run.skin, oneHp: opts.oneHp,
+      form: run.form, disguise: run.disguise?.enemyId, disguiseCards: run.disguise?.cards, capsule: run.capsule, act: run.act, money: run.money, familiarBonus: (run.act - 1) * 3, dragonEgg: run.dragonEgg, eeveeEvo: run.eeveeEvo, eeveeTalent: run.eeveeTalent, eeveeStayed: run.eeveeStayed, enemyPower: opts.enemyPower, boss: opts.boss, elite: opts.elite, skin: run.skin, oneHp: opts.oneHp, echo: opts.echo,
       zoneRule: run.zone.rule === 'meteo-sauvage' ? 'meteo-sauvage' : run.zone.rule === 'glitch' ? 'glitch' : run.zone.rule === 'ultra' ? run.ultraRule : undefined,
     });
     // Test : ?meteo=neige,champ-herbu installe une météo / un champ dès le début

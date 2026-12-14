@@ -4,11 +4,7 @@ import type { Run } from '../core/run';
 import { cardDef } from './cards';
 import { allRelics, relicDef } from './relics';
 import type { GameEvent } from './events';
-import { ENEMY_DEFS } from './enemies';
-import { ZONES } from './zones';
-import { ELITE_SIGNATURES } from './elite-signatures';
-import { copyId } from './copies';
-import './boss-gimmicks';
+import { rollSigs } from './signatures';
 
 const poke = (dex: number) => `sprites/pokemon/front/${dex}.png`;
 const hurt = (r: Run, n: number) => { r.hp = Math.max(1, r.hp - n); return n; };
@@ -33,9 +29,7 @@ const rareCard = (r: Run, upgraded = false): string => {
 
 /** Une capacité exclusive (carte signature) d'un gardien ou d'un dominant, à ajouter au deck. */
 const sigCard = (r: Run, from: 'gardien' | 'dominant', upgraded = false): string => {
-  const ids = from === 'gardien' ? [...new Set(ZONES.flatMap((z) => [z.boss, ...(z.altBosses ?? [])]).flatMap((b) => b.split('+')))] : Object.keys(ELITE_SIGNATURES);
-  const pool = ids.flatMap((id) => (ENEMY_DEFS[id]?.moves ?? []).filter((m) => m.signature).map((m) => copyId(id, m.id)));
-  const id = r.rng.pick(pool);
+  const id = rollSigs(r, from, 1)[0];
   r.addCard(id, upgraded);
   return `${cardDef(id).name}${upgraded ? '+' : ''}`;
 };

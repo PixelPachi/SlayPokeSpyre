@@ -154,6 +154,8 @@ export interface CombatOptions {
   skin?: string;
   /** Encens Zen : les ennemis commencent à 1 PV. */
   oneHp?: boolean;
+  /** Écho spectral d'un gardien (événement du fantôme) : 60 % de PV et type Spectre en plus. */
+  echo?: boolean;
   /** Duo : PV de Posipi et Négapi, et qui porte chaque objet. */
   duoHp?: Record<DuoSide, number>;
   /** Duo fusionné en Multipi (Pointeau ADN). */

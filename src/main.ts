@@ -605,11 +605,13 @@ function kecleonFight(run: Run, onWin: () => void): void {
 /** Duel lancé par un arcane (« Défier ») : le Pokémon de la carte, plus fort à chaque acte. */
 function duel(run: Run, f: EventFight): void {
   clear();
-  const power = ([1, 1, 1.7, 2.3, 2.6][run.act] ?? 2.6) * (f.power ?? 1);
+  const scale = (a: number) => [1, 1, 1.7, 2.3, 2.6][a] ?? 2.6;
+  // Écho d'un gardien : puissance relative à son acte d'origine (un gardien de l'acte 1 croisé à l'acte 2 = ×1,7)
+  const power = (f.echo ? scale(run.act) / scale(f.echo.bossAct) : scale(run.act)) * (f.power ?? 1);
   run.lastEnemies = [f.fight];
   view = new CombatView(
     screen, run,
-    { seed: `${run.seed}-${run.floor}-duel`, enemies: [f.fight], label: 'Duel', enemyPower: power },
+    { seed: `${run.seed}-${run.floor}-duel`, enemies: [f.fight], label: f.echo ? 'Fantôme du gardien' : 'Duel', enemyPower: power, echo: !!f.echo },
     (r) => {
       clear();
       run.hp = r.hp;
@@ -618,6 +620,11 @@ function duel(run: Run, f: EventFight): void {
       if (r.fled) return showMap(run);
       run.duelsWon++;
       run.shiniesMet += r.shinies;
+      // Récompense précise (carte signature du gardien) : ajoutée directement au deck
+      if (f.reward) {
+        run.addCard(f.reward.card, !!f.reward.upgraded);
+        return renderReward(screen, run, { money: run.moneyReward('elite', r.shinies), cards: [], label: 'Fantôme du gardien', title: `L’écho s’apaise et te lègue ${cardDef(f.reward.card, !!f.reward.upgraded).name} !` }, () => showMap(run));
+      }
       renderReward(
         screen, run,
         { money: run.moneyReward('elite', r.shinies), cards: run.cardChoices('boss'), shinyUp: r.shinies > 0, label: 'Duel', title: 'Duel remporté !', relic: f.relic ? run.rollRelics(1)[0] : undefined },

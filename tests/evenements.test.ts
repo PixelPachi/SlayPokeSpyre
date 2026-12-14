@@ -9,15 +9,16 @@ it('événements', () => {
   const zones = new Set(ZONES.map((z) => z.id));
   const pb: string[] = [];
   const ids = new Set<string>();
-  const r = new Run('EVT', 'riolu'); r.money = 0; r.hp = 1;
+  const r = new Run('EVT', 'riolu'); r.money = 0; r.hp = 1; r.bossIds = ['prismillon']; r.act = 2;
   for (const e of [...EVENTS, ...TAROT_EVENTS]) {
     if (ids.has(e.id)) pb.push(`doublon ${e.id}`); ids.add(e.id);
     if (e.zone && !zones.has(e.zone)) pb.push(`zone inconnue ${e.id} ${e.zone}`);
-    if (!e.choices.length) pb.push(`sans choix ${e.id}`);
+    const choices = e.build ? e.build(r).choices : e.choices; // choix calculés pour la run (Kecleon, fantôme)
+    if (!choices.length) pb.push(`sans choix ${e.id}`);
     const imgs = [e.image, ...(e.images ?? [])];
     for (const im of imgs) if (im && !existsSync(`public/${im}`) && !existsSync(`src/assets/${im}`)) pb.push(`image ${e.id} ${im}`);
     // au moins un choix toujours possible, même pauvre et à 1 PV
-    if (!e.choices.some((c) => !c.available || c.available(r))) pb.push(`bloqué (0 ₽, 1 PV) ${e.id}`);
+    if (!choices.some((c) => !c.available || c.available(r))) pb.push(`bloqué (0 ₽, 1 PV) ${e.id}`);
     if (e.reversed && !e.reversed.choices.some((c) => !c.available || c.available(r))) pb.push(`inversé bloqué ${e.id}`);
   }
   expect(pb).toEqual([]);

@@ -244,6 +244,12 @@ export class Combat {
       e.maxHp = e.hp = Math.round(e.hp * 1.2);
       e.statuses.attaque = (e.statuses.attaque ?? 0) + 2 + Math.max(0, (opts.act ?? 1) - 1);
     }
+    // Fantôme du gardien : un écho spectral, plus fragile mais devenu Spectre
+    if (opts.echo) for (const e of this.enemies) {
+      e.maxHp = e.hp = Math.max(1, Math.round(e.hp * 0.6));
+      if (!e.types.includes('spectre')) e.types = [...e.types, 'spectre'];
+      e.name = `Écho de ${e.name}`;
+    }
     // Encens Zen (offert par Grodoudou) : les ennemis n'ont qu'1 PV
     if (opts.oneHp) for (const e of this.enemies) e.hp = 1;
     if (opts.enemyPower && opts.enemyPower > 1) {

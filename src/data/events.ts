@@ -3,6 +3,7 @@ import type { Run } from '../core/run';
 import { POKEMON_EVENTS } from './events-pokemon';
 import { PSY_EVENTS } from './events-psy';
 import { ZONE_EVENTS } from './events-zones';
+import { SIGNATURE_EVENTS } from './events-signatures';
 
 export interface EventChoice {
   label: string;
@@ -10,7 +11,7 @@ export interface EventChoice {
   detail: string;
   /** Applique le choix ; renvoie le texte du résultat, ou ouvre le choix d'une carte du deck
    *  (retirer, améliorer, dupliquer, transformer ; count = combien de fois ; then = un second choix ensuite). */
-  apply: (run: Run) => string | EventPick | EventFight;
+  apply: (run: Run) => string | EventPick | EventFight | EventStep | EventOffer;
   available?: (run: Run) => boolean;
   /** Carte proposée par ce choix : affichée en infobulle au survol. */
   card?: string;
@@ -27,7 +28,17 @@ export interface EventPick {
   upgraded?: boolean;
 }
 /** Duel : lance un combat contre ce Pokémon ; victoire = une carte rare au choix et des ₽. */
-export interface EventFight { fight: string; text: string; /** PV et Attaque de l'adversaire multipliés en plus. */ power?: number; /** La victoire rapporte aussi un objet tenu. */ relic?: boolean }
+export interface EventFight {
+  fight: string; text: string; /** PV et Attaque de l'adversaire multipliés en plus. */ power?: number; /** La victoire rapporte aussi un objet tenu. */ relic?: boolean;
+  /** Écho spectral d'un gardien : 60 % de PV, type Spectre en plus, puissance relative à son acte d'origine. */
+  echo?: { bossAct: number };
+  /** Récompense précise à la place de la carte au choix (ex. la carte signature du gardien). */
+  reward?: { card: string; upgraded?: boolean };
+}
+/** Étape suivante d'un événement à plusieurs étapes (Mur des Zarbi) : nouveau texte et nouveaux choix. */
+export interface EventStep { step: { text: string; choices: EventChoice[] } }
+/** Choisis 1 carte parmi plusieurs (ajoutée au deck), ou repars sans rien. */
+export interface EventOffer { offer: string[]; upgraded?: boolean; text: string }
 
 export interface GameEvent {
   id: string;
@@ -52,6 +63,10 @@ export interface GameEvent {
   rare?: boolean;
   /** Actes où l'événement peut apparaître (tous si absent). */
   acts?: number[];
+  /** Condition d'apparition supplémentaire. */
+  when?: (run: Run) => boolean;
+  /** Texte et choix calculés pour la run (Kecleon, Fantôme du gardien). */
+  build?: (run: Run) => { text?: string; choices: EventChoice[] };
 }
 
 export const EVENTS: GameEvent[] = [
@@ -83,4 +98,5 @@ export const EVENTS: GameEvent[] = [
   ...POKEMON_EVENTS,
   ...PSY_EVENTS,
   ...ZONE_EVENTS,
+  ...SIGNATURE_EVENTS,
 ];

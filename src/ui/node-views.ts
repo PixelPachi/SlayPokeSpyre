@@ -20,7 +20,7 @@ import { cardDef, CURSES, namedId } from '../data/cards';
 import { LEVEL_EXP, MAX_LEVEL, levelFor, type ExpLine, RELIC_UNLOCKS, UNLOCKS } from '../data/unlocks';
 import type { CharacterId } from '../core/model';
 import { CHARACTERS } from '../data/characters';
-import { EVENTS, type EventFight, type EventPick, type GameEvent } from '../data/events';
+import { EVENTS, type EventFight, type EventChoice, type EventPick, type GameEvent } from '../data/events';
 import { TAROT_EVENTS } from '../data/events-tarot';
 import { RARE_EVENTS } from '../data/events-rares';
 /** Illustrations de scène des événements (src/assets/evenements/<id>.webp). */
@@ -580,9 +580,9 @@ export function shopScene(o: { keeper: string; keeperCls?: string; bubble: strin
 export function renderEvent(root: HTMLElement, run: Run, done: Done, forcedId?: string, onFight?: (f: EventFight) => void): void {
   // Environ 4 événements sur 10 sont des arcanes majeurs, les autres des rencontres Pokémon ; jamais deux fois le même dans une run
   const fresh = (list: GameEvent[]) => list.filter((e) => !run.seenEvents.includes(e.id));
-  const tarot = fresh(TAROT_EVENTS), classic = fresh(EVENTS).filter((e) => (!e.zone || e.zone === run.zone.id) && (!e.acts || e.acts.includes(run.act)) && (!e.chance || run.rng.next() < e.chance)); // les événements de zone restent dans leur zone
+  const tarot = fresh(TAROT_EVENTS), classic = fresh(EVENTS).filter((e) => (!e.zone || e.zone === run.zone.id) && (!e.acts || e.acts.includes(run.act)) && (!e.when || e.when(run)) && (!e.chance || run.rng.next() < e.chance)); // les événements de zone restent dans leur zone
   // Ruines Alpha : les événements des Zarbi sortent bien plus souvent (1 chance sur 2 tant qu'il en reste)
-  const unown = run.zone.id === 'ruines-alpha' ? classic.filter((e) => e.id === 'zarbi-mots' || e.id === 'miroir-zarbi') : [];
+  const unown = run.zone.id === 'ruines-alpha' ? classic.filter((e) => e.id === 'zarbi-mots' || e.id === 'miroir-zarbi' || e.id === 'zarbi-mur') : [];
   // Événements rares : 8 % des cases « ? », jamais deux fois le même
   const rares = fresh(RARE_EVENTS);
   // Monde Glitché : MissingNo. surgit très souvent (et peut revenir)
@@ -593,8 +593,9 @@ export function renderEvent(root: HTMLElement, run: Run, done: Done, forcedId?: 
   run.seenEvents.push(ev.id);
   // Arcane inversé (1 chance sur 4) : la carte est retournée, avec des effets extrêmes
   const reversed = !!ev.reversed && (forcedId ? forcedId.endsWith('-inverse') : run.rng.next() < 0.25);
-  const text = reversed ? ev.reversed!.text : ev.text;
-  const baseChoices = reversed ? ev.reversed!.choices : ev.choices;
+  const built = ev.build?.(run);
+  const text = reversed ? ev.reversed!.text : built?.text ?? ev.text;
+  const baseChoices = reversed ? ev.reversed!.choices : built?.choices ?? ev.choices;
   // Aucun choix possible (deck trop petit, pas assez de ₽…) : on peut toujours repartir, jamais bloqué
   const choices = baseChoices.some((c) => choiceOk(c, run)) ? baseChoices
     : [...baseChoices, { label: 'Passer ton chemin', detail: 'Rien ne se passe', apply: () => 'Tu reprends ta route.' }];
@@ -756,6 +757,7 @@ export function renderEvent(root: HTMLElement, run: Run, done: Done, forcedId?: 
     }, run);
   };
   // Infobulle : la carte proposée par le choix, au survol
+  const wire = (choices: EventChoice[]) => {
   root.querySelectorAll<HTMLElement>('.event-choices .choice').forEach((b) => {
     const id = choices[Number(b.dataset.i)]?.card;
     if (!id) return;
@@ -789,8 +791,29 @@ export function renderEvent(root: HTMLElement, run: Run, done: Done, forcedId?: 
         root.querySelector('.leave')!.addEventListener('click', () => (onFight ? onFight(r) : done()));
         return;
       }
+      // Événement à plusieurs étapes : nouveau texte, nouveaux choix
+      if ('step' in r) {
+        root.querySelector('.event-text')!.textContent = r.step.text;
+        const list = r.step.choices;
+        root.querySelector('.event-choices')!.innerHTML = list.map((c, i) => `<button class="choice" data-i="${i}" ${choiceOk(c, run) ? '' : 'disabled'}><b>${esc(c.label)}</b><span>${esc(c.detail)}</span></button>`).join('');
+        return wire(list);
+      }
+      // Choisis 1 carte parmi plusieurs
+      if ('offer' in r) {
+        const box = root.querySelector('.event-choices')!;
+        box.innerHTML = `<p class="event-result">${esc(r.text)}</p><div class="card-row card-choice-row event-offer">${r.offer.map((id) => renderCard(cardDef(id, !!r.upgraded), { classes: 'pickable' }).replace('<div class="card', `<div data-pick="${id}" class="card`)).join('')}</div><button class="btn leave-offer">Ne rien prendre</button>`;
+        box.querySelectorAll<HTMLElement>('[data-pick]').forEach((c) => c.addEventListener('click', () => {
+          run.addCard(c.dataset.pick!, !!r.upgraded);
+          sfx('carte');
+          showResult(`Tu gagnes ${cardDef(c.dataset.pick!, !!r.upgraded).name} !`);
+        }));
+        box.querySelector('.leave-offer')!.addEventListener('click', () => showResult('Tu laisses les cartes et reprends ta route.'));
+        return;
+      }
       doPick(r, r.count ?? 1);
     }));
+  };
+  wire(choices);
 }
 
 /** Trésor : une Poké Ball qui contient un objet tenu et quelques Pokédollars. */
