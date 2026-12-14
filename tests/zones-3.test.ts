@@ -85,3 +85,23 @@ describe('Tisserand : Trame du Destin', () => {
     expect(cardDef('vip-metier-a-tisser', false).keywords).toContain('epuisee');
   });
 });
+
+describe('Événements rares Magirêve et Hoopa', () => {
+  it('donnent une carte signature (gardien / dominant améliorée)', async () => {
+    const { RARE_EVENTS } = await import('../src/data/events-rares');
+    const { Run } = await import('../src/core/run');
+    const { cardDef } = await import('../src/data/cards');
+    for (let s = 0; s < 20; s++) {
+      const r = new Run(`MH${s}`, 'riolu');
+      const n = r.deck.length, max = r.maxHp;
+      RARE_EVENTS.find((e) => e.id === 'rare-pacte-magireve')!.choices[1].apply(r);
+      RARE_EVENTS.find((e) => e.id === 'rare-anneau-hoopa')!.choices[1].apply(r);
+      expect(r.deck.length).toBe(n + 2);
+      const [a, b] = r.deck.slice(-2);
+      expect(cardDef(a.defId).copiedSignature).toBe(true);
+      expect(cardDef(b.defId).copiedSignature).toBe(true);
+      expect(b.upgraded).toBe(true);
+      expect(r.maxHp).toBe(max - 10);
+    }
+  });
+});

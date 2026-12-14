@@ -4,6 +4,11 @@ import type { Run } from '../core/run';
 import { cardDef } from './cards';
 import { allRelics, relicDef } from './relics';
 import type { GameEvent } from './events';
+import { ENEMY_DEFS } from './enemies';
+import { ZONES } from './zones';
+import { ELITE_SIGNATURES } from './elite-signatures';
+import { copyId } from './copies';
+import './boss-gimmicks';
 
 const poke = (dex: number) => `sprites/pokemon/front/${dex}.png`;
 const hurt = (r: Run, n: number) => { r.hp = Math.max(1, r.hp - n); return n; };
@@ -20,8 +25,11 @@ const rareRelic = (r: Run): string => {
   r.addRelic(id);
   return relicDef(id).name;
 };
-const rareCard = (r: Run, upgraded = false): string => {
-  const id = r.cardChoices('boss', 1)[0];
+/** Une capacité exclusive (carte signature) d'un gardien ou d'un dominant, à ajouter au deck. */
+const sigCard = (r: Run, from: 'gardien' | 'dominant', upgraded = false): string => {
+  const ids = from === 'gardien' ? [...new Set(ZONES.flatMap((z) => [z.boss, ...(z.altBosses ?? [])]).flatMap((b) => b.split('+')))] : Object.keys(ELITE_SIGNATURES);
+  const pool = ids.flatMap((id) => (ENEMY_DEFS[id]?.moves ?? []).filter((m) => m.signature).map((m) => copyId(id, m.id)));
+  const id = r.rng.pick(pool);
   r.addCard(id, upgraded);
   return `${cardDef(id).name}${upgraded ? '+' : ''}`;
 };
@@ -32,7 +40,7 @@ export const RARE_EVENTS: GameEvent[] = [
     text: 'Une Magirêve flotte au-dessus d’un cercle de bougies violettes. « Un trésor contre une ombre… L’ombre te suivra, mais le trésor est réel. » Ses yeux brillent d’un éclat avide.',
     choices: [
       { label: 'Accepter le pacte', detail: 'Un objet tenu rare, mais Ombre Traquante rejoint ton deck', card: 'ombre-traquante', apply: (r) => `Le trésor tombe dans tes mains : ${rareRelic(r)}. Derrière toi, une silhouette s’étire : ${curse(r, 'ombre-traquante')}.` },
-      { label: 'Payer de ta vie', detail: `−30 % de tes PV : une carte de gardien améliorée`, apply: (r) => { const n = hurt(r, pct(r, 0.3)); return `Magirêve aspire ton énergie (−${n} PV)… et te murmure une technique interdite : ${rareCard(r, true)}.`; } },
+      { label: 'Payer de ta vie', detail: `−30 % de tes PV : une carte signature de gardien`, apply: (r) => { const n = hurt(r, pct(r, 0.3)); return `Magirêve aspire ton énergie (−${n} PV)… et te murmure la technique interdite d’un gardien : ${sigCard(r, 'gardien')}.`; } },
       { label: 'Souffler les bougies', detail: 'Rien ne se passe', apply: () => 'Magirêve ricane et se dissout dans l’obscurité.' },
     ],
   },
@@ -81,7 +89,7 @@ export const RARE_EVENTS: GameEvent[] = [
     text: 'Un anneau doré flotte devant toi et Hoopa en surgit en riant. « Tu veux voir un tour ? Je change tes cartes en d’autres, encore mieux ! Ou alors… je te vole un truc, hihi ! »',
     choices: [
       { label: 'Passer dans l’anneau', detail: 'Transforme 2 cartes en cartes améliorées, mais Venin Ancien rejoint ton deck', card: 'venin-ancien', apply: (r) => { const c = curse(r, 'venin-ancien'); return { pick: 'transformer', count: 2, upgraded: true, text: `L’anneau te traverse… et quelque chose de toxique te colle à la peau : ${c}. Choisis les cartes à transformer.` }; } },
-      { label: 'Demander un trésor', detail: '−20 % de tes PV : un objet tenu rare', apply: (r) => { const n = hurt(r, pct(r, 0.2)); return `Hoopa te fait passer à travers trois anneaux d’affilée (−${n} PV)… et te tend ${rareRelic(r)} !`; } },
+      { label: 'Demander un trésor', detail: '−10 PV max : une carte signature d’ennemi améliorée', apply: (r) => { loseMax(r, 10); return `Hoopa te fait passer à travers trois anneaux d’affilée (−10 PV max)… et revient avec la technique d’un Pokémon dominant : ${sigCard(r, 'dominant', true)} !`; } },
       { label: 'Ignorer Hoopa', detail: 'Rien ne se passe', apply: () => 'Hoopa boude et disparaît dans son anneau.' },
     ],
   },
