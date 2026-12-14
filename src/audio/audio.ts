@@ -92,6 +92,8 @@ export const THEMES: Record<string, Theme> = {
   'foret-de-vestigion': T('vestigion', 88, 62, DOR, [0, 3, 0, 6, 5, 3, 6, 4], { lead: 'triangle', pad: true, density: 0.4, echo: true }),
   'foret-d-empoigne': T('empoigne', 112, 69, MAJ, [0, 4, 5, 3, 0, 4, 3, 4], { drums: 'marche', arp: true }),
   'tour-lavanville': T('lavanville', 76, 64, PHR, [0, 1, 0, 6, 5, 1, 3, 0], { lead: 'triangle', drums: 'aucun', pad: true, arp: true, echo: true, density: 0.35, leadOct: 1 }),
+  'foret-de-neuvartault': T('neuvartault', 108, 65, MAJ, [0, 4, 3, 4, 5, 3, 1, 4], { lead: 'triangle', arp: true, pad: true, echo: true, density: 0.5 }),
+  'grotte-taupiqueur': T('taupiqueur', 100, 57, DOR, [0, 6, 0, 4, 0, 6, 5, 4], { lead: 'square', drums: 'marche', density: 0.5, echo: true }),
   'ruines-alpha': T('alpha', 84, 57, DOR, [0, 6, 3, 6, 0, 5, 1, 0], { lead: 'triangle', pad: true, echo: true, drums: 'doux', density: 0.35 }),
   // Acte 2 : grottes et montagnes
   'iles-ecume': T('ecume', 88, 60, DOR, [0, 5, 3, 6, 0, 4, 5, 0], { lead: 'triangle', pad: true, echo: true, arp: true, drums: 'doux', density: 0.4, leadOct: 1 }),
@@ -106,6 +108,7 @@ export const THEMES: Record<string, Theme> = {
   'pilier-celeste': T('celeste', 132, 64, LYD, [0, 1, 4, 0, 5, 1, 3, 4], { drums: 'rapide', arp: true, echo: true, leadOct: 1 }),
   'mont-abrupt': T('abrupt', 116, 58, HARM, [0, 5, 3, 4, 0, 5, 6, 4], { lead: 'sawtooth', drums: 'epique', pad: true }),
   'tour-dragospire': T('dragospire', 126, 60, PHR, [0, 1, 6, 0, 5, 1, 6, 4], { lead: 'square', bass: 'sawtooth', drums: 'epique', density: 0.65 }),
+  'tour-carillon': T('carillon', 96, 62, DOR, [0, 3, 4, 0, 5, 3, 6, 4], { lead: 'triangle', pad: true, arp: true, echo: true, drums: 'doux', density: 0.45, leadOct: 1 }),
   'repaire-rocket': T('rocket', 120, 57, HARM, [0, 1, 0, 6, 5, 1, 6, 4], { lead: 'square', bass: 'sawtooth', drums: 'marche', density: 0.6, echo: true }),
   // Sommet et gardiens
   'sommet-tour-du-temps': T('sommet', 120, 56, HARM, [0, 5, 1, 4, 0, 5, 6, 4], { lead: 'sawtooth', bass: 'square', drums: 'epique', pad: true, echo: true, density: 0.6 }),

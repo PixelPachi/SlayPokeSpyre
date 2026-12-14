@@ -278,7 +278,7 @@ export class CombatView {
         <div class="fighter player ${p.block > 0 ? 'has-block' : ''} ${(p.statuses.sommeil ?? 0) > 0 ? 'asleep' : ''}" data-who="player">
           ${this.statusRow(p, true)}
           <div class="platform"></div>
-          <img class="sprite player-sprite ${c.duo && Date.now() - this.duoSlideAt < 700 ? 'duo-in' : ''}" src="${asset(skinSprite(p.dex, this.run.skin))}" alt="${esc(p.name)}" style="top:${footOffset(asset(skinSprite(p.dex, this.run.skin)), 340, () => this.render())}px">
+          <img class="sprite player-sprite ${c.duo && Date.now() - this.duoSlideAt < 700 ? 'duo-in' : ''}" src="${asset(this.playerSpriteUrl())}" alt="${esc(p.name)}" style="top:${footOffset(asset(this.playerSpriteUrl()), 340, () => this.render())}px">
           ${this.hpBar(p)}
           ${c.duo ? this.duoBackHtml() : ''}
         </div>
@@ -411,6 +411,12 @@ export class CombatView {
     const star = iconUrl('etoile-pleine');
     const stars = POS.map(([x, y], i) => i < n ? `<img class="sc-star-on" style="left:${x}%;top:${y}%;--i:${i}" src="${star}" alt="">` : '').join('');
     return `<div class="spark-orb ${n >= 5 ? 'full' : ''} ${this.combat.player.character === 'riolu' || this.combat.player.character === 'mew' ? 'with-aura' : ''}" style="--orb:url('${iconUrl('orbe-etincelle')}')" data-tip="<b>Étincelles : ${n}/5</b><br>${esc(STATUS_INFO.etincelle.text(n))} Tu ne peux pas en avoir plus de 5 : consomme-les pour en gagner d'autres.">${stars}<span class="spark-num">${n}</span></div>`;
+  }
+
+  /** Sprite du joueur : Méga-Quelorior après une Méga-Évolution copiée. */
+  private playerSpriteUrl(): string {
+    const p = this.combat.player;
+    return this.combat.playerMega && p.dex === 235 ? 'sprites/pokemon/mega-quelorior.png' : skinSprite(p.dex, this.run.skin);
   }
 
   private enemyHtml(e: EnemyState, targeting: boolean): string {

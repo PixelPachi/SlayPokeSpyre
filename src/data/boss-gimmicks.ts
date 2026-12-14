@@ -93,6 +93,18 @@ const SPECS: Record<string, Spec> = {
     gimmick: { id: 'pression', name: 'Pression', text: 'Chaque fois que tu joues ta 3e carte d’un tour, Mewtwo gagne 1 Attaque et 6 Protection.' },
     moves: [{ id: 'frappe-psy', name: 'Frappe Psy', weight: 25, intent: 'attaque', pokeType: 'psy', damage: 22, pierce: true, signature: true }],
   },
+  prismillon: {
+    gimmick: { id: 'motif-changeant', name: 'Motif Changeant', text: 'Change de motif à chaque tour : il prend alors le type de son motif, et sa Danse d’Éveil aussi.' },
+    moves: [{ id: 'danse-eveil', name: 'Danse d’Éveil', weight: 30, intent: 'attaque', pokeType: 'insecte', damage: 9, signature: true }],
+  },
+  'taupiqueur-gardien': {
+    gimmick: { id: 'mega-evolution', name: 'Méga-Évolution', text: 'Au premier tour, il méga-évolue : Attaque +5 et Défense +5.' },
+    moves: [{ id: 'mega-seisme', name: 'Méga-Séisme', weight: 25, intent: 'attaque', pokeType: 'sol', damage: 8, playerStatus: { status: 'peur', stacks: 1 }, signature: true }],
+  },
+  'ho-oh': {
+    gimmick: { id: 'renaissance', name: 'Renaissance', text: 'La première fois qu’il tombe K.O., il renaît de ses cendres avec 40 % de ses PV et Attaque +2.' },
+    moves: [{ id: 'feu-sacre', name: 'Feu Sacré', art: 'sig-feu-sacre', weight: 25, intent: 'attaque', pokeType: 'feu', damage: 24, playerStatus: { status: 'brulure', stacks: 3 }, signature: true }],
+  },
   'dialga-primal': {
     gimmick: { id: 'distorsion', name: 'Distorsion du Temps', text: 'À partir du 3e tour, le temps se fige : tu as 1 PA de moins jusqu’à la fin du combat. Après Hurle-Temps, tu as 2 PA de moins au tour suivant.' },
     moves: [],

@@ -16,7 +16,7 @@ export const ATTACK_EFFECTS: EffectHandlers = {
     if (eff.meilleureStat) base += Math.max(0, (p.statuses.defense ?? 0) - (p.statuses.attaque ?? 0)); // Photo-Geyser : la Défense si elle est meilleure
     if (eff.doubleSiDernierType && c.lastPlayed?.pokeType === eff.doubleSiDernierType) base *= 2; // Flamme / Foudre Fusion
     // Jugement copié : le type de ta dernière carte, toujours super efficace
-    if (eff.jugement && c.lastPlayed) d = { ...d, pokeType: c.lastPlayed.pokeType };
+    if ((eff.jugement || eff.typeDernier) && c.lastPlayed) d = { ...d, pokeType: c.lastPlayed.pokeType };
     if (eff.parEnchant) base += eff.parEnchant * (d.enchants?.length ?? (d.enchant ? 1 : 0)); // Tempête de Soie
     if (eff.parEnchantDistinct) base += eff.parEnchantDistinct * c.distinctEnchantsInHand(); // Constellation Tissée
     if (eff.parTailleDeck) base += eff.parTailleDeck * c.deckSize; // Évo-Chardasso

@@ -9,6 +9,7 @@ import { prickAttacker } from './statuses/shields';
 import { hasWall } from './statuses/walls';
 import { confusedEnemyAttack } from './statuses/confusion';
 import { ENEMY_DEFS } from '../../data/enemies';
+import { VIVILLON_PATTERNS } from '../../data/enemies-zones-3';
 import { scaleX, cardDef } from '../../data/cards';
 
 /** Fait agir un ennemi (appelé un par un par l'interface, pour animer). */
@@ -42,7 +43,17 @@ export function enemyAct(c: Combat, uid: number): void {
     c.events.push({ type: 'enemy-move', uid, name: `${e.name.replace(' Dynamax', '')} reprend sa taille normale !` });
   }
   c.tickDurations(e);
+  if (c.gimmickOf(e) === 'motif-changeant' && e.hp > 0) changePattern(c, e, true); // Prismillon change de motif
   c.rollIntent(e);
+}
+
+/** Prismillon : nouveau motif (sprite) et nouveau type. */
+export function changePattern(c: Combat, e: EnemyState, announce: boolean): void {
+  const pool = VIVILLON_PATTERNS.filter((p) => `666-${p.id}` !== e.altSprite);
+  const p = c.rng.pick(pool);
+  e.altSprite = `666-${p.id}`;
+  e.types = [p.type];
+  if (announce) c.events.push({ type: 'enemy-move', uid: e.uid, name: `${p.name} : ${e.name} devient de type ${TYPE_NAMES[p.type] ?? p.type} !` });
 }
 
 /** Une action d'ennemi (Arceus peut en enchaîner plusieurs dans un tour). */
@@ -51,6 +62,13 @@ export function runMove(c: Combat, e: EnemyState, uid: number, mv: EnemyMove, fr
   if (m.id === 'hurle-temps') c.timeRoar = true;
   c.events.push({ type: 'enemy-move', uid, name: m.name, move: m, damage: m.damage !== undefined ? Math.floor(computeDamage(m.damage + c.moveBonus(e, m), e, c.player, m.pokeType ?? 'normal').amount * c.fieldMult(m.pokeType ?? 'normal', c.has('lunettes-filtre'))) : undefined });
   if (m.meteo) c.setField(m.meteo);
+  // Méga-Évolution : nouveau nom, nouveau sprite, Défense en plus
+  if (m.mega) {
+    e.name = m.mega.name;
+    e.altSprite = m.mega.sprite;
+    c.addStatus(e, uid, 'defense', m.mega.defense);
+    c.events.push({ type: 'enemy-move', uid, name: `${m.mega.name} !` });
+  }
   if (m.damage !== undefined && m.pokeType === 'glace' && c.gimmickOf(e) === 'glaciation') c.addStatus(c.player, 'player', 'gel', 1); // Glaciation
   if (m.damage !== undefined && c.gimmickOf(e) === 'criniere-couchant') c.addStatus(c.player, 'player', 'defense', -3); // Crinière du Couchant
   // Miroir Originel : Arceus prend le type de la carte qu'il vient d'utiliser (et la plaque qui va avec)
@@ -257,6 +275,8 @@ export function cardAsMove(c: Combat, card: Card, e?: EnemyState, filler = true)
 export function rollIntent(c: Combat, e: EnemyState): void {
   const def = ENEMY_DEFS[e.defId];
   if (def.gimmick?.id === 'miroir-originel') { e.intent = c.mirrorMove(e); return; }
+  // Méga-Évolution (Taupiqueur) : forcée au premier tour
+  if (def.opener && !e.flags.opened) { e.flags.opened = 1; e.intent = def.moves.find((m) => m.id === def.opener) ?? def.moves[0]; return; }
   const order = e.phase === 2 && def.phase2 ? def.phase2.pattern : def.pattern;
   if (order) {
     const id = order[e.step % order.length];
@@ -266,8 +286,10 @@ export function rollIntent(c: Combat, e: EnemyState): void {
   }
   const moves = def.moves;
   const [a, b] = e.history.slice(-2);
-  const allowed = a !== undefined && a === b ? moves.filter((m) => m.id !== a) : moves;
+  const allowed = (a !== undefined && a === b ? moves.filter((m) => m.id !== a) : moves).filter((m) => m.weight > 0);
   e.intent = c.rng.weighted(allowed.length ? allowed : moves);
+  // Danse d'Éveil (Prismillon) : le type de son motif actuel
+  if (e.intent.id === 'danse-eveil') e.intent = { ...e.intent, pokeType: e.types[0] ?? 'insecte' };
   // Puissance Cachée (Zarbi) : le type est tiré au hasard (annoncé dans l'intention)
   if (e.intent.randomType) e.intent = { ...e.intent, pokeType: c.rng.pick(ALL_TYPES) };
   // Monde Glitché / Mewtwo Corrompu : l'attaque annoncée est glitchée

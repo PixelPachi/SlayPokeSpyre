@@ -1,5 +1,6 @@
 // Moteur de combat (section 4 du GDD). Aucune dépendance à l'affichage : l'interface lit l'état
 // et les événements produits, et appelle les actions (jouer une carte, finir le tour…).
+import { changePattern } from './enemy-ai';
 import type { Card, CardDef, DuoSide, EnemyMove, Effect, StatusId } from '../model';
 import { Rng } from '../rng';
 import { ENEMY_DEFS } from '../../data/enemies';
@@ -323,6 +324,7 @@ export class Combat {
       const g = this.gimmickOf(e);
       if (g === 'lame-indomptable') this.addStatus(e, e.uid, 'attaque', 3);
       if (g === 'bouclier-tenace') { this.gainBlock(e, e.uid, 20); this.addStatus(e, e.uid, 'defense', 2); }
+      if (g === 'motif-changeant') changePattern(this, e, false); // Prismillon arrive avec un motif au hasard
     }
     if (this.enemies.some((e) => this.gimmickOf(e) === 'mer-primaire')) this.setField('deluge');
     if (this.enemies.some((e) => this.gimmickOf(e) === 'orichalque')) this.setField('zenith');
@@ -473,6 +475,8 @@ export class Combat {
   babyHits = 0;
   /** Dialga a lancé Hurle-Temps : 2 PA de moins au prochain tour du joueur. */
   timeRoar = false;
+  /** Méga-Évolution copiée par Quelorior : Méga-Quelorior pour le reste du combat. */
+  playerMega = false;
   /** Cartes Écho déjà jouées deux fois ce combat. @internal */
   echoed = new Set<number>();
   /** Lance-Soleil chargés : ils frappent au début du prochain tour du joueur. */

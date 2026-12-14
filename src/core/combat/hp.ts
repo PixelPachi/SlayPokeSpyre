@@ -84,6 +84,17 @@ export function applyHpLoss(c: Combat, f: Fighter, who: Who, amount: number): vo
     c.duoSwap('ko');
     return;
   }
+  // Renaissance (Ho-Oh) : la première fois qu'il tombe, il renaît de ses cendres
+  if (f.hp <= 0 && typeof who === 'number' && c.gimmickOf(f as EnemyState) === 'renaissance' && !(f as EnemyState).flags.reborn) {
+    const e = f as EnemyState;
+    e.flags.reborn = 1;
+    e.hp = Math.round(e.maxHp * 0.4);
+    e.statuses = {}; // ses brûlures et ses poisons partent en fumée
+    c.events.push({ type: 'heal', target: who, amount: e.hp });
+    c.events.push({ type: 'enemy-move', uid: who, name: `${e.name} renaît de ses cendres !` });
+    c.addStatus(e, who, 'attaque', 2);
+    return;
+  }
   if (f.hp <= 0) {
     f.hp = 0;
     c.events.push({ type: 'ko', target: who });

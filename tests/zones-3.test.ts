@@ -1,0 +1,69 @@
+import { describe, it, expect } from 'vitest';
+import { Combat } from '../src/core/combat';
+import { CHARACTERS } from '../src/data/characters';
+import { copyDef, copyId } from '../src/data/copies';
+import { VIVILLON_PATTERNS } from '../src/data/enemies-zones-3';
+
+const deck = CHARACTERS.riolu.starterDeck.map((id, i) => ({ uid: i + 1, defId: id, upgraded: false }));
+const fight = (enemies: string[], extra: Record<string, unknown> = {}) =>
+  new Combat({ character: 'riolu', deck, enemies, seed: 'Z3', relics: [], hp: 500, maxHp: 500, boss: true, ...extra } as never);
+const round = (c: Combat) => { c.endPlayerTurn(); for (const e of c.enemies) c.enemyAct(e.uid); c.endEnemyTurn(); };
+
+describe('Neuvartault, Grotte Taupiqueur, Tour Carillon', () => {
+  it('Prismillon change de motif (sprite et type) à chaque tour, et Danse d’Éveil prend son type', () => {
+    const c = fight(['prismillon']);
+    const p = c.enemies[0];
+    const seen = new Set<string>();
+    for (let i = 0; i < 12; i++) {
+      expect(p.altSprite).toMatch(/^666-/);
+      const pat = VIVILLON_PATTERNS.find((x) => `666-${x.id}` === p.altSprite)!;
+      expect(p.types).toEqual([pat.type]);
+      if (p.intent.id === 'danse-eveil') expect(p.intent.pokeType).toBe(pat.type);
+      seen.add(p.altSprite!);
+      const before = p.altSprite;
+      round(c);
+      expect(p.altSprite).not.toBe(before);
+    }
+    expect(seen.size).toBeGreaterThan(4);
+  });
+
+  it('Taupiqueur méga-évolue au premier tour (+5 Attaque, +5 Défense, nouveau sprite), puis ne le refait plus', () => {
+    const c = fight(['taupiqueur-gardien']);
+    const t = c.enemies[0];
+    expect(t.intent.id).toBe('mega-evolution');
+    const atk = t.statuses.attaque ?? 0, def = t.statuses.defense ?? 0;
+    round(c);
+    expect(t.name).toBe('Méga-Taupiqueur');
+    expect(t.altSprite).toBe('mega-taupiqueur');
+    expect(t.statuses.attaque).toBe(atk + 5);
+    expect(t.statuses.defense).toBe(def + 5);
+    for (let i = 0; i < 10; i++) { expect(t.intent.id).not.toBe('mega-evolution'); round(c); }
+  });
+
+  it('Quelorior : Méga-Évolution copiée = Méga-Quelorior ; Danse d’Éveil copiée prend le type de la carte précédente', () => {
+    const mega = copyDef(copyId('taupiqueur-gardien', 'mega-evolution'), false)!;
+    expect(mega.keywords).toContain('epuisee');
+    expect(mega.effects.some((e) => e.kind === 'mega-quelorior')).toBe(true);
+    const qdeck = CHARACTERS.quelorior.starterDeck.map((id, i) => ({ uid: i + 1, defId: id, upgraded: false }));
+    const c = new Combat({ character: 'quelorior', deck: qdeck, enemies: ['rattata'], seed: 'Q', relics: [], hp: 99, maxHp: 99 } as never);
+    c.player.energy = 9;
+    c.hand = [{ uid: 900, defId: mega.id, upgraded: false }];
+    c.play(900);
+    expect(c.playerMega).toBe(true);
+    expect(c.player.statuses.attaque).toBe(4);
+    const danse = copyDef(copyId('prismillon', 'danse-eveil'), false)!;
+    const d = danse.effects.find((e) => e.kind === 'degats') as { typeDernier?: boolean; hits?: number };
+    expect(d.typeDernier).toBe(true);
+    expect(d.hits).toBe(2);
+  });
+
+  it('Ho-Oh renaît une seule fois avec 40 % de ses PV', () => {
+    const c = fight(['ho-oh']);
+    const h = c.enemies[0];
+    c.dealDamage(h, h.uid, h.hp + 50, 'normal');
+    expect(h.hp).toBe(Math.round(h.maxHp * 0.4));
+    expect(h.statuses.attaque).toBe(2);
+    c.dealDamage(h, h.uid, h.hp + 50, 'normal');
+    expect(h.hp).toBe(0);
+  });
+});

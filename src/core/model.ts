@@ -138,6 +138,8 @@ export type Effect =
       doubleSiDernierType?: PokeType;
       /** Jugement : prend le type de ta dernière carte et touche toujours super efficacement. */
       jugement?: boolean;
+      /** Danse d'Éveil copiée : prend le type de ta dernière carte. */
+      typeDernier?: boolean;
       /** Photo-Geyser : utilise ta meilleure stat (Attaque ou Défense). */
       meilleureStat?: boolean;
       /** Rayon Spectral : soigne de tous les dégâts infligés. */
@@ -310,6 +312,7 @@ export type Effect =
   | { kind: 'temps-arrete' } // Hurle-Temps copié : les ennemis passent leur prochain tour (une fois par combat)
   | { kind: 'statut-hasard'; status: StatusId; stacks: number } // applique un statut à un autre ennemi au hasard
   | { kind: 'type-dernier' }
+  | { kind: 'mega-quelorior' } // Méga-Évolution copiée : Quelorior méga-évolue pour le combat
   | { kind: 'tag-main' }
   | { kind: 'recupere-defausse'; count: number; free?: boolean } // Recyclage (tag Kaki) : reprends des cartes de ta défausse en main // Fresque Murale : ajoute une couleur à une carte de ta main, pour toute la run
   | { kind: 'perte-argent'; amount: number } // malédiction Dette : tu perds des Pokédollars
@@ -470,13 +473,16 @@ export interface EnemyMove {
   glitch?: boolean;
   /** Illustration propre (nom de fichier), quand le nom affiché est partagé ou déformé (Mewtwo Corrompu). */
   art?: string;
+  /** Méga-Évolution : nouveau nom et sprite, et Défense en plus (l'Attaque passe par selfStatus). */
+  mega?: { name: string; sprite: string; defense: number };
 }
 
 export type GimmickId =
   | 'venin-tenace' | 'cuirasse' | 'ailes' | 'reine' | 'boule-de-neige' | 'clair-de-lune' | 'regard-royal' | 'sol-brulant'
   | 'mur-roc' | 'decharge' | 'multiecaille' | 'tempete-sable' | 'air-lock' | 'torche' | 'teravolt' | 'turbobrasier' | 'distorsion' | 'fantome-inconnu' | 'miroir-originel' | 'pression' | 'double-tete' | 'glaciation'
   | 'mer-primaire' | 'dynamax' | 'lame-indomptable' | 'bouclier-tenace' | 'orichalque' | 'moteur-hadron' | 'deguisement'
-  | 'prisme-armure' | 'criniere-couchant' | 'ailes-aurore' | 'revenant' | 'voleur' | 'corps-en-or' | 'corrompu';
+  | 'prisme-armure' | 'criniere-couchant' | 'ailes-aurore' | 'revenant' | 'voleur' | 'corps-en-or' | 'corrompu'
+  | 'motif-changeant' | 'mega-evolution' | 'renaissance';
 
 export interface EnemyDef {
   id: string;
@@ -487,6 +493,8 @@ export interface EnemyDef {
   moves: EnemyMove[];
   /** Ordre fixe des actions (ids de moves), répété en boucle : remplace le tirage au hasard. */
   pattern?: string[];
+  /** Action forcée au premier tour (Méga-Évolution de Taupiqueur), puis tirage normal. */
+  opener?: string;
   /** Seconde phase quand les PV passent sous une fraction des PV max. */
   phase2?: { below: number; name: string; pattern: string[]; selfStatus?: { status: StatusId; stacks: number }; block?: number;
     /** Transformation (Necrozma) : nouveau nom, sprite, types et talent. */

@@ -100,6 +100,24 @@ export const ZONE_EVENTS: GameEvent[] = [
       { label: 'Forcer le passage', detail: 'Duel : carte rare, ₽ et objet tenu', apply: () => ({ fight: 'ossatueur', text: 'L’esprit prend forme : Ossatueur brandit son os en hurlant !', power: 1.2, relic: true }) },
     ],
   },
+  {
+    id: 'zone-prismillon-neuvartault', zone: 'foret-de-neuvartault', title: 'Le nuage de Prismillon', image: 'sprites/pokemon/front/666-fancy.png',
+    text: 'Une clairière de Neuvartault s’illumine : des dizaines de Prismillon venus de tous les pays s’y posent, chacun avec un motif différent. Leurs ailes répandent une poudre scintillante.',
+    choices: [
+      { label: 'Respirer la poudre', detail: 'Récupère 25 % de tes PV', apply: (r) => `La poudre a un parfum de fleurs du monde entier. +${r.heal(pct(r, 0.25))} PV.` },
+      { label: 'Suivre leurs motifs', detail: 'Améliore 2 cartes au hasard, mais −8 PV', apply: (r) => { hurt(r, 8); return `Tu cours derrière eux à travers les ronces. ${upgradeRandom(r, 2)} sont améliorées.`; } },
+      { label: 'Explorer la clairière', detail: 'Duel : carte rare, ₽ et objet tenu', apply: () => ({ fight: 'pandarbare', text: 'Un Pandarbare qui gardait la clairière te barre la route !', power: 1, relic: true }) },
+    ],
+  },
+  {
+    id: 'zone-trou-taupiqueur', zone: 'grotte-taupiqueur', title: 'Le trou sans fond', image: poke(50),
+    text: 'Le sol de la galerie est criblé de trous. De l’un d’eux sort une petite tête marron… puis une autre, puis une autre. Une odeur de terre fraîche monte du plus grand.',
+    choices: [
+      { label: 'Descendre dans le grand trou', detail: 'Gagne un objet tenu, mais −10 PV', apply: (r) => { hurt(r, 10); return `Tu glisses dans le noir et atterris sur un trésor oublié : ${giveRelic(r)}.`; } },
+      { label: 'Nourrir les Taupiqueur', detail: 'Gagne une baie', apply: (r) => `Ravis, ils te rapportent une baie enterrée : ${giveBerry(r)}.` },
+      { label: 'Taper sur les têtes', detail: 'Duel contre Triopikeur : carte rare, ₽ et objet tenu', apply: () => ({ fight: 'triopikeur-dominant', text: 'Trois têtes surgissent en même temps, furieuses !', power: 1, relic: true }) },
+    ],
+  },
   // ——— Acte 2 ———
   {
     id: 'zone-melofee-selenite', zone: 'mont-selenite', title: 'La danse des Mélofée', image: poke(35),
@@ -156,6 +174,15 @@ export const ZONE_EVENTS: GameEvent[] = [
     ],
   },
   // ——— Acte 3 ———
+  {
+    id: 'zone-cloches-carillon', zone: 'tour-carillon', title: 'Les cloches de la Tour Carillon', image: poke(250),
+    text: 'Au sommet de la Tour Carillon, les cloches se mettent à sonner toutes seules. Une plume arc-en-ciel tombe doucement à tes pieds, encore chaude.',
+    choices: [
+      { label: 'Garder la plume', detail: '+10 PV max', apply: (r) => { gainMax(r, 10); return 'La plume brille d’une lueur sacrée. +10 PV max.'; } },
+      { label: 'Sonner la grande cloche', detail: 'Récupère tous tes PV, mais une Poisse rejoint ton deck', apply: (r) => { r.heal(r.maxHp); return `Le son te traverse et te guérit entièrement… mais réveille quelque chose : ${curse(r, 'poisse')}.`; } },
+      { label: 'Prier les trois chiens', detail: 'Améliore une carte de ton deck', apply: () => ({ pick: 'ameliorer', text: 'Raikou, Entei et Suicune passent comme un souffle. Quelle carte renforcer ?' }) },
+    ],
+  },
   {
     id: 'zone-veteran-victoire', zone: 'route-victoire', title: 'Le Dresseur Vétéran', image: poke(68),
     text: 'Sur la Route Victoire, un vieux dresseur s’entraîne avec son Mackogneur à la lueur des flambeaux. « Tu vas vers la Tour ? Montre-moi ce que tu vaux. »',

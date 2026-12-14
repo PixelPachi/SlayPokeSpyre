@@ -50,6 +50,14 @@ export const ELITE_SIGNATURES: Record<string, Sig> = {
   massko: { id: 'tempete-sylvestre', name: 'Tempête Sylvestre', intent: 'attaque', pokeType: 'plante', damage: 9, hits: 3, meteo: 'champ-herbu' },
   'gallame-mega': { id: 'lame-sacree', name: 'Lame Sacrée', intent: 'attaque', pokeType: 'psy', damage: 36, pierce: true },
   'gardevoir-mega': { id: 'etreinte-feerique', name: 'Étreinte Féerique', intent: 'attaque', pokeType: 'fee', damage: 26, meteo: 'champ-brumeux', drain: true },
+  // ——— Neuvartault, Grotte Taupiqueur, Tour Carillon ———
+  floette: { id: 'pluie-de-petales', name: 'Pluie de Pétales', art: 'sig-pluie-de-petales', intent: 'attaque', pokeType: 'fee', damage: 5, hits: 3, playerStatus: { status: 'confusion', stacks: 1 } },
+  pandarbare: { id: 'rixe-sauvage', name: 'Rixe Sauvage', intent: 'attaque', pokeType: 'combat', damage: 18, playerStatus: { status: 'peur', stacks: 1 }, recoil: 4 },
+  'triopikeur-dominant': { id: 'triple-tunnel', name: 'Triple Tunnel', intent: 'attaque', pokeType: 'sol', damage: 5, hits: 3, block: 6 },
+  'triopikeur-alola-dominant': { id: 'cheveux-d-acier', name: 'Chevelure d’Acier', intent: 'attaque', pokeType: 'acier', damage: 16, pierce: true },
+  raikou: { id: 'fulgurance-celeste', name: 'Fulgurance Céleste', intent: 'attaque', pokeType: 'electrik', damage: 9, hits: 3, playerStatus: { status: 'paralysie', stacks: 2 } },
+  entei: { id: 'eruption-sacree', name: 'Éruption Sacrée', intent: 'attaque', pokeType: 'feu', damage: 26, meteo: 'zenith', playerStatus: { status: 'brulure', stacks: 3 } },
+  suicune: { id: 'aurore-purifiante', name: 'Aurore Purifiante', intent: 'attaque', pokeType: 'eau', damage: 16, heal: 16, meteo: 'pluie' },
   // ——— Nouvelles zones ———
   sharpedo: { id: 'torpille-abyssale', name: 'Torpille Abyssale', intent: 'attaque', pokeType: 'eau', damage: 20, playerStatus: { status: 'peur', stacks: 1 } },
   serpang: { id: 'etau-des-abysses', name: 'Étau des Abysses', intent: 'attaque', pokeType: 'eau', damage: 8, playerStatus: { status: 'ligote', stacks: 3 } },

@@ -77,6 +77,20 @@ export const ZONES: ZoneDef[] = [
     season: 'Inscriptions anciennes', weather: 'poussiere',
   },
 
+  {
+    id: 'foret-de-neuvartault', name: 'Forêt de Neuvartault', region: 'Kalos', act: 1,
+    encounters: [['lepidonille', 'lepidonille'], ['passerouge'], ['lepidonille', 'peregrain'], ['sapereau', 'lepidonille'], ['flabebe'], ['dedenne'], ['pandespiegle'], ['psystigri'], ['helionceau'], ['feuillajou', 'flamajou', 'flotajou'], ['flabebe', 'dedenne'], ['pandespiegle', 'psystigri'], ['peregrain', 'peregrain', 'lepidonille']],
+    elites: [['floette'], ['pandarbare']], boss: 'prismillon',
+    background: 'backgrounds/foret-de-neuvartault.jpg', palette: ['#cfeec0', '#5f9e46', '#1c3a1e'], mood: 'insecte',
+    season: 'Fin de printemps, papillons dans la lumière', weather: 'pollen',
+  },
+  {
+    id: 'grotte-taupiqueur', name: 'Grotte Taupiqueur', region: 'Kanto', act: 1,
+    encounters: [['taupiqueur', 'taupiqueur'], ['taupiqueur', 'taupiqueur', 'taupiqueur'], ['triopikeur'], ['taupiqueur', 'triopikeur'], ['taupiqueur-alola', 'taupiqueur'], ['taupiqueur-alola', 'taupiqueur-alola'], ['triopikeur-alola'], ['taupiqueur', 'taupiqueur-alola', 'taupiqueur'], ['triopikeur', 'taupiqueur-alola'], ['triopikeur-alola', 'taupiqueur']],
+    elites: [['triopikeur-dominant'], ['triopikeur-alola-dominant']], boss: 'taupiqueur-gardien',
+    background: 'backgrounds/grotte-taupiqueur.jpg', palette: ['#b48a5a', '#5a3f26', '#1a110a'], mood: 'sol',
+    season: 'Galeries creusées dans la terre', weather: 'poussiere',
+  },
   // ——— Acte 2 : le cœur de la tour (grottes et montagnes) ———
   {
     id: 'tour-lavanville', name: 'Tour Pokémon de Lavanville', region: 'Kanto', act: 1,
@@ -196,6 +210,13 @@ export const ZONES: ZoneDef[] = [
     season: 'Laboratoire secret', weather: 'etincelles',
   },
 
+  {
+    id: 'tour-carillon', name: 'Tour Carillon', region: 'Johto', act: 3,
+    encounters: [['galopa'], ['feunard'], ['typhlosion'], ['aligatueur'], ['meganium'], ['airmure'], ['noctali', 'cornebre'], ['pyroli', 'aquali'], ['voltali', 'noctali'], ['galopa', 'feunard'], ['magmar', 'galopa'], ['airmure', 'cornebre']],
+    elites: [['raikou'], ['entei'], ['suicune']], boss: 'ho-oh',
+    background: 'backgrounds/tour-carillon.jpg', palette: ['#f2a25a', '#8a3a22', '#2a0e08'], mood: 'feu',
+    season: 'Automne doré, cloches au vent', weather: 'feuilles-rouges',
+  },
   {
     id: 'zone-zero', name: 'Zone Zéro', region: 'Paldea', act: 3,
     encounters: [['germeclat'], ['brutalibre'], ['lougaroc'], ['flambusard', 'germeclat'], ['altaria', 'farfuret'], ['donphan'], ['carmache', 'tenefix'], ['chevroum'], ['corboss'], ['tenefix', 'germeclat'], ['flambusard'], ['brutalibre', 'farfuret']],

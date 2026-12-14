@@ -247,6 +247,7 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
         if (e.hitsParJouees) parts.push('+1 coup par carte déjà jouée ce tour.');
         if (e.doubleSiDernierType) parts.push(`Doublés si ta carte précédente était de type ${TYPE_LABELS[e.doubleSiDernierType]}.`);
         if (e.jugement) parts.push('Prend le type de ta carte précédente et touche toujours super efficacement.');
+        if (e.typeDernier) parts.push('Prend le type de ta carte précédente.');
         if (e.meilleureStat) parts.push('Utilise ta Défense si elle dépasse ton Attaque.');
         if (e.doubleSiBlesse) parts.push('Doublés contre un ennemi sous la moitié de ses PV.');
         if (e.ciblesDifferentes) parts.push('Chaque coup vise un ennemi différent.');
@@ -282,6 +283,7 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
       case 'defausse-hasard': parts.push(`Défausse ${e.count} carte${e.count > 1 ? 's' : ''} au hasard.`); break;
       case 'recupere-defausse': parts.push(`Reprends ${e.count > 1 ? `${e.count} cartes` : 'une carte'} de ta défausse en main${e.free ? ' : elle coûte 0 PA ce tour' : ''}.`); break;
       case 'tag-main': parts.push('Ajoute une couleur de tag (effet au choix) à une carte de ta main. Elle la garde pour toute la run.'); break;
+      case 'mega-quelorior': parts.push('Méga-évolue jusqu’à la fin du combat.'); break;
       case 'type-dernier': parts.push('Prends le type de ta carte précédente jusqu’à la fin du tour.'); break;
       case 'casse-protection': parts.push(d.target === 'tous' ? 'Retire la Protection de tous les ennemis.' : 'Retire la Protection de la cible.'); break;
       case 'soin': parts.push(`Récupère <b>${e.amount}</b> PV.`); break;

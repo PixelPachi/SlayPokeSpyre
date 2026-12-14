@@ -41,6 +41,12 @@ export const CARDS_FLOW_EFFECTS: EffectHandlers = {
     if (!c.hand.some((k) => c.pickTaggable(k))) { c.events.push({ type: 'player-move', name: 'Aucune carte à taguer' }); return; }
     c.pendingPick = { from: 'main', count: 1, title: 'Fresque Murale : quelle carte taguer ?', tagHand: true };
   },
+  // Méga-Évolution copiée (Taupiqueur) : Quelorior méga-évolue jusqu'à la fin du combat
+  'mega-quelorior': (c) => {
+    if (c.playerMega) return;
+    c.playerMega = true;
+    c.events.push({ type: 'player-move', name: `${c.player.name} méga-évolue !` });
+  },
   'type-dernier': (c, _eff, _d, _t, p) => {
     if (!c.lastPlayed) return;
     c.roleRestore ??= [...p.types];

@@ -8,7 +8,7 @@ export const copyId = (enemyId: string, moveId: string): string => `${COPY_PREFI
 export const isCopy = (defId: string): boolean => defId.includes(COPY_PREFIX);
 
 type Dmg = Extract<Effect, { kind: 'degats' }>;
-interface CopyCard { effects: Effect[]; target?: CardDef['target'] }
+interface CopyCard { effects: Effect[]; target?: CardDef['target']; keywords?: CardDef['keywords'] }
 const dmg = (k: CopyCard): Dmg | undefined => k.effects.find((e): e is Dmg => e.kind === 'degats');
 const tous = (k: CopyCard) => { k.target = 'tous'; };
 const hit1 = (k: CopyCard) => { const d = dmg(k); if (d) d.hits = (d.hits ?? 1) + 1; };
@@ -112,6 +112,20 @@ export const COPY_BONUS: Record<string, { text: string; apply: (k: CopyCard) => 
   'facture-salee': { text: '+30 ₽.', apply: add({ kind: 'argent', amount: 30 }) },
   'larcin-dore': { text: '+25 ₽.', apply: add({ kind: 'argent', amount: 25 }) },
   'ruee-d-or': { text: 'Touche tous les ennemis, +20 ₽.', apply: (k) => { tous(k); k.effects.push({ kind: 'argent', amount: 20 }); } },
+  'danse-eveil': { text: 'Prend le type de ta carte précédente, +1 coup.', apply: (k) => { const d = dmg(k); if (d) { d.typeDernier = true; d.hits = (d.hits ?? 1) + 1; } } },
+  'mega-evolution': { text: 'Quelorior méga-évolue : Attaque +4 et Défense +4 pour le combat.', apply: (k) => {
+    k.effects = [{ kind: 'statut', status: 'attaque', stacks: 4, on: 'soi' }, { kind: 'statut', status: 'defense', stacks: 4, on: 'soi' }, { kind: 'mega-quelorior' }];
+    k.keywords = ['epuisee'];
+  } },
+  'mega-seisme': { text: 'Touche tous les ennemis.', apply: tous },
+  'feu-sacre': { text: 'Retire tes statuts négatifs.', apply: add({ kind: 'purge' }) },
+  'pluie-de-petales': { text: 'Touche tous les ennemis.', apply: tous },
+  'rixe-sauvage': { text: '+2 Attaque.', apply: soi('attaque', 2) },
+  'triple-tunnel': { text: '+1 coup.', apply: hit1 },
+  'cheveux-d-acier': { text: '+2 Défense.', apply: soi('defense', 2) },
+  'fulgurance-celeste': { text: 'Chaque coup applique 1 Paralysie.', apply: dmgSet({ parCoup: { status: 'paralysie', stacks: 1 } }) },
+  'eruption-sacree': { text: 'Touche tous les ennemis.', apply: tous },
+  'aurore-purifiante': { text: 'Retire tes statuts négatifs.', apply: add({ kind: 'purge' }) },
   'couleur-cameleon': { text: 'Prends le type de ta carte précédente.', apply: add({ kind: 'type-dernier' }) },
 };
 
@@ -147,7 +161,7 @@ export function copyDef(defId: string, upgraded: boolean): CardDef | undefined {
     // Coût fixe : 1 PA, 2 PA pour une capacité signature d'ennemi
     cost: m.signature ? 2 : 1,
     // Une copie qui baisse l'Attaque ou la Défense de la cible s'épuise (trop forte en boucle)
-    keywords: m.playerStatus && (m.playerStatus.status === 'attaque' || m.playerStatus.status === 'defense') && m.playerStatus.stacks < 0 ? ['epuisee'] : undefined,
+    keywords: k.keywords ?? (m.playerStatus && (m.playerStatus.status === 'attaque' || m.playerStatus.status === 'defense') && m.playerStatus.stacks < 0 ? ['epuisee'] : undefined),
     target: k.target ?? 'soi', effects: k.effects, upgrade: {}, copyBonus: bonus?.text, artName: m.art ?? m.name, copiedFrom: ENEMY_DEFS[enemyId]!.name, copiedSignature: sig || undefined,
   };
 }

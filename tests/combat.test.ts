@@ -340,11 +340,11 @@ describe('zones', async () => {
     }
   });
 
-  it('l’acte 1 a 7 zones (avec les Ruines Alpha) et la zone change selon la run', () => {
-    expect(zonesOfAct(1)).toHaveLength(7);
+  it('l’acte 1 a 9 zones (avec Neuvartault et la Grotte Taupiqueur) et la zone change selon la run', () => {
+    expect(zonesOfAct(1)).toHaveLength(9);
     const seen = new Set<string>();
     for (let i = 0; i < 80; i++) seen.add(new Run(`Z${i}`, 'riolu').zone.id);
-    expect(seen.size).toBe(7);
+    expect(seen.size).toBe(9);
   });
 
   it('les rencontres viennent de la zone de la run', () => {
@@ -545,10 +545,10 @@ describe('acte 2', async () => {
 describe('acte 3', async () => {
   const { Run, LAST_ACT } = await import('../src/core/run');
   const { zonesOfAct } = await import('../src/data/zones');
-  it('8 zones (une par région + le Repaire Rocket, la Zone Zéro et l’Ultra-Brèche), et on y arrive après l’acte 2', () => {
+  it('9 zones (une par région + le Repaire Rocket, la Tour Carillon, la Zone Zéro et l’Ultra-Brèche), et on y arrive après l’acte 2', () => {
     expect(LAST_ACT).toBe(4);
     const z3 = zonesOfAct(3);
-    expect(z3).toHaveLength(8);
+    expect(z3).toHaveLength(9);
     expect(new Set(z3.map((z) => z.region)).size).toBe(8);
     const run = new Run('ACTE3', 'caninos');
     run.nextAct();
