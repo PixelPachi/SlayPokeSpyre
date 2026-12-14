@@ -45,6 +45,11 @@ const OPTIONS: Option[] = [
     },
   },
   {
+    weight: 1, label: 'Carte de Région', detail: 'Après le gardien des actes 1 et 2, choisis ta prochaine zone parmi 3',
+    available: (r) => !r.relics.includes('carte-region'),
+    apply: (r) => { r.addRelic('carte-region'); return '« Tiens, une vieille carte de la Guilde ! Elle montre où mènent les failles du temps. » Grodoudou te confie la Carte de Région.'; },
+  },
+  {
     weight: 1, label: 'Chant de Grodoudou', detail: 'Enchante une carte de ton deck',
     apply: () => ({ pick: 'enchanter', text: 'Grodoudou chante… quelle carte veux-tu enchanter ?' }),
   },

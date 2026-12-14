@@ -360,7 +360,17 @@ export class Run {
   }
 
   /** Passe à l'acte suivant : nouvelle zone, nouvelle carte, PV restaurés. */
-  nextAct(): void {
+  /** Carte de Région : 3 zones au choix pour l'acte suivant (actes 2 et 3), sinon rien. */
+  zoneChoices(): ZoneDef[] {
+    const next = this.act + 1;
+    if (!this.relics.includes('carte-region') || next < 2 || next > 3) return [];
+    const pool = [...zonesOfAct(next)];
+    const out: ZoneDef[] = [];
+    while (out.length < 3 && pool.length) out.push(pool.splice(this.rng.int(0, pool.length - 1), 1)[0]);
+    return out;
+  }
+
+  nextAct(zoneId?: string): void {
     this.act++;
     this.disguise = null; // Zorua reprend sa vraie forme
     if (this.character === 'evoli' && this.act === 2 && !this.eeveeEvo && !this.eeveeStayed) this.eeveeChoicePending = true;
@@ -368,7 +378,7 @@ export class Run {
     if (evo) this.maxHp += evo.hp;
     // Acte secret : le Monde Distorsion remplace la Salle Originelle si on porte les Chaînes Rouges
     const pool = this.act > LAST_ACT ? zonesOfAct(this.act).filter((z) => (z.id === 'monde-distorsion') === this.relics.includes('chaines-rouges')) : zonesOfAct(this.act);
-    this.zone = this.rng.pick(pool.length ? pool : zonesOfAct(this.act));
+    this.zone = (zoneId && pool.find((z) => z.id === zoneId)) || this.rng.pick(pool.length ? pool : zonesOfAct(this.act));
     // Acte secret (Salle Originelle) : une carte plus courte
     this.map = generateMap(this.rng, this.act > LAST_ACT ? SECRET_ROWS : MAP_ROWS);
     this.pos = null;

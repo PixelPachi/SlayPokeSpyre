@@ -14,6 +14,7 @@ import { randomSeed } from './core/rng';
 import { BOSS_ROW, LAST_ACT, Run, runHooks, SECRET_ACT, SUMMIT_STEPS } from './core/run';
 import { CombatView } from './ui/combat-view';
 import { renderMap } from './ui/map-view';
+import { renderZoneChoice } from './ui/zone-choice';
 import { renderActIntro, renderSummit, renderCentre, renderEvent, renderReward, renderRunEnd, renderShop, renderTreasure } from './ui/node-views';
 import { renderSelect } from './ui/select-view';
 import { asset, fitStage, installTooltips, showAchievement, toast } from './ui/util';
@@ -536,9 +537,11 @@ function fight(run: Run, type: 'combat' | 'elite' | 'boss'): void {
           },
           () => {
             if (last) return endRun(run, true);
-            run.nextAct();
-            clear();
-            renderActIntro(screen, run, () => showMap(run));
+            // Carte de Région : on choisit la prochaine zone parmi 3
+            const choices = run.zoneChoices();
+            const go = (zoneId?: string) => { run.nextAct(zoneId); clear(); renderActIntro(screen, run, () => showMap(run)); };
+            if (choices.length) { clear(); return renderZoneChoice(screen, run, choices, go); }
+            go();
           },
         );
       }

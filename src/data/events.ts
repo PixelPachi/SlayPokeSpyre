@@ -50,9 +50,21 @@ export interface GameEvent {
   chance?: number;
   /** Événement rare (récompense contre malédiction) : bandeau doré. */
   rare?: boolean;
+  /** Actes où l'événement peut apparaître (tous si absent). */
+  acts?: number[];
 }
 
 export const EVENTS: GameEvent[] = [
+  {
+    // Acte 1 seulement : un Roucarnage messager apporte la Carte de Région
+    id: 'roucarnage-messager', acts: [1], title: 'Le Roucarnage messager', image: 'sprites/pokemon/front/18.png',
+    text: 'Un grand Roucarnage se pose devant toi dans un tourbillon de plumes. Une sacoche de facteur pend à son cou, et un parchemin roulé en dépasse : une carte de toute la région, annotée de failles temporelles.',
+    choices: [
+      { label: 'Prendre la Carte de Région', detail: 'Objet tenu : après le gardien des actes 1 et 2, choisis ta prochaine zone parmi 3', available: (r) => !r.relics.includes('carte-region'), apply: (r) => { r.addRelic('carte-region'); return 'Roucarnage te tend la carte d’un coup de bec et reprend son envol. Tu sauras où mènent les failles !'; } },
+      { label: 'Voler sur son dos', detail: 'Récupère 25 % de tes PV', apply: (r) => `Roucarnage t’emmène survoler la forêt. L’air frais te requinque : +${r.heal(Math.round(r.maxHp * 0.25))} PV.` },
+      { label: 'Le laisser repartir', detail: 'Rien ne se passe', apply: () => 'Roucarnage s’envole vers l’horizon, sa sacoche ballottant au vent.' },
+    ],
+  },
   {
     id: 'baies',
     title: 'Le buisson de Baies Oran',

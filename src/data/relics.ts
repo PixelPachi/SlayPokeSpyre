@@ -39,6 +39,8 @@ const RELICS: RelicDef[] = [
     text: '+1 PA par tour. Tu ne peux pas jouer plus de 5 cartes par tour.' },
   { id: 'ralentiqueue', name: 'Ralentiqueue', sprite: 'lagging-tail', rarity: 'gardien', owner: 'commun',
     text: '+1 PA par tour. Au premier tour de chaque combat, tu n’as que 1 PA.' },
+  { id: 'carte-region', name: 'Carte de Région', sprite: 'carte-region', rarity: 'quete', owner: 'commun',
+    text: 'Après le gardien des actes 1 et 2, choisis ta prochaine zone parmi 3 au lieu d’y être envoyé au hasard.' },
   { id: 'ame-apaisee', name: 'Âme Apaisée', sprite: 'spiritomb', rarity: 'quete', owner: 'commun',
     text: 'Deuxième talent (Spiritomb) : chaque carte piochée pendant ton tour inflige 5 dégâts à tous les ennemis.' },
   { id: 'cendre-sacree', name: 'Cendre Sacrée', sprite: 'sacred-ash', rarity: 'gardien', owner: 'commun',
