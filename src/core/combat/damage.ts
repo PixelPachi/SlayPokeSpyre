@@ -100,7 +100,7 @@ export function baseDamage(c: Combat, d: CardDef): number | null {
         if (e.parTailleDeck) base += e.parTailleDeck * c.deckSize;
         if (e.parPioche) base += e.parPioche * c.drawnTurn;
         if (e.parContrecoup) base += e.parContrecoup * c.recoilAvoided;
-        if (e.parArgent) base += e.parArgent * Math.floor((c.moneyStart + c.moneyGained) / 10);
+        if (e.parArgent) base += e.parArgent * Math.floor((c.moneyStart + c.moneyGained) / 50);
         if (e.parAdaptable) base += e.parAdaptable * c.adaptableCount;
         if (e.parGlitchMain) base += e.parGlitchMain * c.hand.filter((k) => c.glitchDefs.has(k.uid) || cardDef(k.defId, k.upgraded).glitch).length;
         if (e.parTypesMain) base += e.parTypesMain * new Set(c.hand.map((k) => c.def(k).pokeType)).size;

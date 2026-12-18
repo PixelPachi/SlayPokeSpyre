@@ -27,7 +27,7 @@ export const ATTACK_EFFECTS: EffectHandlers = {
     if (p.powers['roc-ancestral'] && d.category === 'attaque') base += p.powers['roc-ancestral'] * (d.effects.reduce((t, e) => t + (e.kind === 'perte-pv' ? e.amount : 0), 0) + (eff.recul ?? 0));
     if (eff.parContrecoup) base += eff.parContrecoup * c.recoilAvoided; // Caninos d'Hisui
     if (eff.parPioche) base += eff.parPioche * c.drawnTurn; // Évoli : cartes piochées ce tour
-    if (eff.parArgent) base += eff.parArgent * Math.floor((c.moneyStart + c.moneyGained) / 10); // Jackpot copié : selon tes ₽
+    if (eff.parArgent) base += eff.parArgent * Math.floor((c.moneyStart + c.moneyGained) / 50); // Jackpot copié : selon tes ₽
     if (eff.parEnchantMain) base += eff.parEnchantMain * c.enchantedInHand(); // Tisserand
     if (d.category === 'attaque') base += (p.statuses.affutage ?? 0) + (c.has('gants-blancs') && p.statuses['mur-protection'] ? 2 : 0) + ((d.pokeType === 'dragon' || d.pokeType === 'acier') ? p.powers['cristal-adamant'] ?? 0 : 0); // Charge, Gants Blancs, Cristal Adamant
     let dealt = 0;

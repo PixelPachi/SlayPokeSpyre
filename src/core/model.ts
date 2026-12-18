@@ -136,7 +136,7 @@ export type Effect =
       hitsParJouees?: boolean;
       /** +X dégâts par carte piochée pendant ce tour (Évoli). */
       parPioche?: number;
-      /** +X dégâts par tranche de 10 ₽ que tu as (Jackpot copié). */
+      /** +X dégâts par tranche de 50 ₽ que tu as (Jackpot copié). */
       parArgent?: number;
       /** +1 coup par carte piochée pendant ce tour (Évoli). */
       hitsParPioche?: boolean;

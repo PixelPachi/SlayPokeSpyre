@@ -203,7 +203,7 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
         const v = dmg ?? e.amount;
         const who = d.target === 'tous' ? ' à tous les ennemis' : d.target === 'aleatoire' ? ' à un ennemi au hasard' : '';
         const times = e.hitsMax ? ` ${e.hits ?? 1} à ${e.hitsMax} fois` : e.hits && e.hits > 1 ? ` ${e.hits} fois` : '';
-        if (e.parArgent && !e.amount && dmg === null) parts.push(`Inflige <b>${e.parArgent}</b> dégâts${who} par tranche de 10 ₽ que tu as${times}.`);
+        if (e.parArgent && !e.amount && dmg === null) parts.push(`Inflige <b>${e.parArgent}</b> dégâts${who} par tranche de 50 ₽ que tu as${times}.`);
         else if (e.parTailleDeck && !e.amount && dmg === null) parts.push(`Inflige <b>${e.parTailleDeck}</b> dégâts${who} par carte de ton deck.`);
         else if (e.parGlitchMain && !e.amount && dmg === null) parts.push(`Inflige <b>${e.parGlitchMain}</b> dégâts${who} par carte glitchée dans ta main.`);
         else if (e.parTypesMain && !e.amount && dmg === null) parts.push(`Inflige <b>${e.parTypesMain}</b> dégâts${who} par type différent parmi les cartes de ta main.`);
@@ -214,7 +214,7 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
         else parts.push(`Inflige ${hl(v, base ?? e.amount)} dégâts${who}${times}.`);
         if (e.parEnchant && dmg !== null) parts.push(`<i>(${e.parEnchant} par enchantement sur cette carte)</i>`);
         if (e.parAdaptable) parts.push(`+${e.parAdaptable} par effet Adaptable déclenché ce combat.`);
-        if (e.parArgent && dmg !== null) parts.push(`<i>(${e.parArgent} par tranche de 10 ₽ que tu as)</i>`);
+        if (e.parArgent && dmg !== null) parts.push(`<i>(${e.parArgent} par tranche de 50 ₽ que tu as)</i>`);
         if (e.parPioche) parts.push(`+${e.parPioche} par carte piochée ce tour.`);
         if (e.parTailleDeck && dmg !== null) parts.push(`<i>(${e.parTailleDeck} par carte de ton deck)</i>`);
         if (e.parGlitchMain && dmg !== null) parts.push(`<i>(${e.parGlitchMain} par carte glitchée dans ta main)</i>`);
