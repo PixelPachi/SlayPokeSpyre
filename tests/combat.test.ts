@@ -1142,11 +1142,11 @@ describe('sommeil', () => {
     c.hand = makeDeck(ids).map((x, i) => ({ ...x, uid: 950 + i }));
     return c;
   };
-  it('Repos soigne tout et endort ; endormi, seules Ronflement et Blabla Dodo se jouent', () => {
+  it('Repos soigne la moitié des PV et endort ; endormi, seules Ronflement et Blabla Dodo se jouent', () => {
     const c = setup(['vip-repos', 'vip-ronflement', 'charge']);
     expect(c.canPlay(c.hand[1])).toBe(false);
     c.play(950);
-    expect(c.player.hp).toBe(70);
+    expect(c.player.hp).toBe(55); // 20 + 35 (la moitié de 70)
     expect(c.player.statuses.sommeil).toBeGreaterThan(0);
     expect(c.canPlay(c.hand.find((x) => x.defId === 'charge')!)).toBe(false);
     expect(c.canPlay(c.hand.find((x) => x.defId === 'vip-ronflement')!)).toBe(true);
@@ -1180,4 +1180,13 @@ describe('Kangourex : liens Rage et Bébé', () => {
     c.play(take('kan-coup-double').uid, c.enemies[0].uid);
     expect(c.babyHits).toBe(before + 1);
   });
+});
+
+it('Munja : Ténacité, Coquille Vide et Seconde Peau sont épuisées (même améliorées) ; Plaque Fantôme pioche après une malédiction', () => {
+  for (const id of ['mun-tenacite', 'mun-coquille-vide', 'mun-seconde-peau']) for (const up of [false, true]) expect(cardDef(id, up).keywords, id).toContain('epuisee');
+  const deck = [{ uid: 1, defId: 'mauvais-oeil', upgraded: false }, ...Array.from({ length: 10 }, (_, i) => ({ uid: i + 2, defId: 'charge', upgraded: false }))];
+  const c = new Combat({ character: 'munja', deck, enemies: ['rattata'], seed: 'PF', relics: ['plaque-fantome'] } as never);
+  c.hand = []; c.drawPile = [...deck.slice(1), deck[0]]; c.discardPile = [];
+  c.draw(1);
+  expect(c.hand.length).toBe(2);
 });

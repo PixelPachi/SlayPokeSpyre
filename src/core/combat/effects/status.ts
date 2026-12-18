@@ -61,7 +61,7 @@ export const STATUS_EFFECTS: EffectHandlers = {
     }
   },
   repos: (c, eff, _d, _target, p) => {
-    c.healPlayer(Math.ceil(p.maxHp * (eff.healPct ?? 1)));
+    c.healPlayer(Math.ceil(p.maxHp * (eff.healPct ?? 0.5))); // Repos : la moitié des PV
     c.addStatus(p, 'player', 'sommeil', eff.turns);
     if ((p.statuses.sommeil ?? 0) > 0) c.events.push({ type: 'player-move', name: 'Tu t’endors… Zzz' });
   },

@@ -484,7 +484,7 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
       case 'pa': parts.push(`Gagne <b>${e.amount}</b> PA.`); break;
       case 'perte-pv': parts.push(d.character === 'riolu' ? `Perd <b>${e.amount}</b> PV <span class="aura-note">(+${e.amount} Aura)</span>.` : d.character === 'kangourex' ? `Perd <b>${e.amount}</b> PV <span class="aura-note">(+1 Rage)</span>.` : `Perd <b>${e.amount}</b> PV.`); break;
       case 'aura': parts.push(`Gagne <b>${e.amount}</b> Aura.`); break;
-      case 'repos': parts.push(`Récupère <b>${e.healPct ? `${Math.round(e.healPct * 100)} % de tes PV` : 'tous tes PV'}</b> et t’endors.`); break;
+      case 'repos': parts.push(`Récupère <b>${Math.round((e.healPct ?? 0.5) * 100)} % de tes PV</b> et t’endors.`); break;
       case 'ajoute-sommeil': parts.push('Ajoute une carte de sommeil au hasard à ta main.'); break;
       case 'blabla': parts.push('Joue gratuitement une carte de ta main au hasard.'); break;
       case 'meteo': { const f = isWeather(e.id) ? WEATHER[e.id] : TERRAINS[e.id]; parts.push(`${isWeather(e.id) ? 'Météo' : 'Terrain'} <b>${f.name}</b> pendant ${e.turns} tours.`); break; }
