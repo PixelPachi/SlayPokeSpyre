@@ -23,7 +23,7 @@ export const BEFORE_APPLY: ApplyRule[] = [
   },
   // Herbe Mental : le premier statut négatif du combat est annulé
   (x) => {
-    if (x.who === 'player' && x.stacks > 0 && BAD_STATUSES.includes(x.status) && x.c.has('herbe-mental') && !x.c.mentalUsed) { x.c.mentalUsed = true; x.c.relicFired('herbe-mental'); return true; }
+    if (x.who === 'player' && x.stacks > 0 && BAD_STATUSES.includes(x.status) && x.c.has('herbe-purifiante') && !x.c.mentalUsed) { x.c.mentalUsed = true; x.c.relicFired('herbe-purifiante'); return true; }
   },
   // Grosses Bottes : immunité à la Brûlure
   (x) => {

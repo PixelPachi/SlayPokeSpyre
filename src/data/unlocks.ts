@@ -143,7 +143,7 @@ export const RELIC_UNLOCKS: Partial<Record<CharacterId, Record<number, string[]>
   mime: { 2: ['poudre-claire'], 4: ['herbe-mental'], 7: ['room-service'] },
   duo: { 2: ['aimant'], 4: ['graine-electrik'], 7: ['balle-lumiere'] },
   evoli: { 3: ['pierre-stase'] },
-  zorua: { 2: ['joyau-tenebres'], 5: ['herbe-miroir'], 8: ['masque-rechange'] },
+  zorua: { 2: ['joyau-tenebres'], 5: ['herbe-illusion'], 8: ['masque-rechange'] },
   munja: { 2: ['tissu-fauche'], 4: ['rune-purifiante'], 6: ['poudre-argentee'], 8: ['pierre-nuit'] },
 };
 

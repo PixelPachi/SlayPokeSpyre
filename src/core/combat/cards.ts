@@ -76,7 +76,7 @@ export function costOf(c: Combat, card: Card): number {
   if (c.dreamUids.has(card.uid) && c.player.powers['reve-lucide']) cost = Math.max(0, cost - c.player.powers['reve-lucide']);
   // Zorua : capacités imitées (Herbe Miroir : la première de chaque tour est gratuite ; Fausse Identité : moins chères)
   if (c.fleeting.has(card.uid)) {
-    if (c.has('herbe-miroir') && !c.mirrorTurn) return 0;
+    if (c.has('herbe-illusion') && !c.mirrorTurn) return 0;
     cost = Math.max(0, cost - (c.player.powers['fausse-identite'] ?? 0));
   }
   // Orbe Adrénaline : la première carte à 1 PA de chaque tour est gratuite
@@ -354,7 +354,7 @@ export function playCard(self: Combat, cardUid: number, targetUid?: number): boo
     self.events.push({ type: 'player-move', name: `Doublure de Scène : ${d.name} encore !` });
     for (const eff of d.effects) { if (self.phase !== 'joueur') break; const t = target && target.hp > 0 ? target : self.aliveEnemies()[0]; self.resolve(eff, d, t); }
   }
-  if (fleeting && self.has('herbe-miroir') && !self.mirrorTurn) { self.mirrorTurn = true; self.relicFired('herbe-miroir'); }
+  if (fleeting && self.has('herbe-illusion') && !self.mirrorTurn) { self.mirrorTurn = true; self.relicFired('herbe-illusion'); }
   if (fleeting && !self.player.powers.comedien) self.fleeting.delete(card.uid); // capacité imitée : elle disparaît une fois jouée
   else if (d.category === 'talent' || d.keywords?.includes('epuisee') || possessed) self.exhaustCard(card);
   else self.discardPile.push(card);

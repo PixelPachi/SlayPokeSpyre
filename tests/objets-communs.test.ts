@@ -8,7 +8,7 @@ const mk = (relics: string[], deck = Array.from({ length: 12 }, (_, i) => ({ uid
 
 describe('nouveaux objets communs', () => {
   it('sont bien de rareté commune', () => {
-    for (const id of ['bracelet-macho', 'herbe-mental', 'pierre-ovale', 'poke-poupee', 'lunettes-noires']) expect(RELIC_DEFS[id].rarity).toBe('commun');
+    for (const id of ['bracelet-macho', 'herbe-purifiante', 'pierre-ovale', 'poke-poupee', 'lunettes-noires']) expect(RELIC_DEFS[id].rarity).toBe('commun');
   });
   it('Bracelet Macho, Poké Poupée, Lunettes Noires au début du combat', () => {
     const c = mk(['bracelet-macho', 'poke-poupee', 'lunettes-noires']);
@@ -21,8 +21,8 @@ describe('nouveaux objets communs', () => {
     expect(mk(['pierre-ovale']).hand.length).toBe(HAND_SIZE + 1);
     expect(mk([]).hand.length).toBe(HAND_SIZE);
   });
-  it('Herbe Mental annule le premier statut négatif seulement', () => {
-    const c = mk(['herbe-mental']);
+  it('Herbe Purifiante annule le premier statut négatif seulement', () => {
+    const c = mk(['herbe-purifiante']);
     const add = (c as unknown as { addStatus: (...a: unknown[]) => void }).addStatus.bind(c);
     add(c.player, 'player', 'confusion', 2);
     expect(c.player.statuses.confusion ?? 0).toBe(0);

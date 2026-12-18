@@ -81,7 +81,7 @@ export const RELICS: RelicDef[] = [
     text: 'Le premier effet Imposteur de chaque combat se déclenche deux fois : tu reçois en plus une copie de la carte imitée.' },
   { id: 'joyau-tenebres', name: 'Joyau Ténèbres', sprite: 'joyau-tenebres', rarity: 'commun', owner: 'zorua',
     text: 'Tant que Zorua est déguisé, il a +1 Attaque.' },
-  { id: 'herbe-miroir', name: 'Herbe Miroir', sprite: 'herbe-miroir', rarity: 'peu-commun', owner: 'zorua',
+  { id: 'herbe-illusion', name: 'Herbe Illusion', sprite: 'herbe-miroir', rarity: 'peu-commun', owner: 'zorua',
     text: 'La première capacité imitée de chaque tour ne coûte pas de PA.' },
   { id: 'masque-rechange', name: 'Masque de Rechange', sprite: 'masque-rechange', rarity: 'rare', owner: 'zorua',
     text: 'Le talent Imposteur peut servir deux fois par acte.' },
@@ -295,7 +295,7 @@ export const RELICS: RelicDef[] = [
   // Objets communs (novembre)
   { id: 'bracelet-macho', name: 'Bracelet Macho', sprite: 'bracelet-macho', rarity: 'commun', owner: 'commun',
     text: 'Commence chaque combat avec Attaque +2, mais Défense −1.' },
-  { id: 'herbe-mental', name: 'Herbe Mental', sprite: 'herbe-mental', rarity: 'commun', owner: 'commun',
+  { id: 'herbe-purifiante', name: 'Herbe Purifiante', sprite: 'herbe-mental', rarity: 'commun', owner: 'commun',
     text: 'Le premier statut négatif qu’on t’inflige dans chaque combat est annulé.' },
   { id: 'pierre-ovale', name: 'Pierre Ovale', sprite: 'pierre-ovale', rarity: 'commun', owner: 'commun',
     text: 'Au premier tour de chaque combat, pioche 1 carte de plus.' },

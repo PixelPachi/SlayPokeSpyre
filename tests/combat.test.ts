@@ -1194,6 +1194,5 @@ it('Munja : Ténacité, Coquille Vide et Seconde Peau sont épuisées (même am�
 it('aucun objet tenu en double (même identifiant)', async () => {
   const { RELICS } = await import('../src/data/relics');
   const ids = RELICS.map((r) => r.id);
-  // herbe-miroir et herbe-mental : doublons déjà présents, en attente d'une décision
-  expect(ids.filter((id, i) => ids.indexOf(id) !== i && !['herbe-miroir', 'herbe-mental'].includes(id))).toEqual([]);
+  expect(ids.filter((id, i) => ids.indexOf(id) !== i)).toEqual([]);
 });
