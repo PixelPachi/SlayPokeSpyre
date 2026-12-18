@@ -3,8 +3,6 @@
 // L'ordre des listes est celui du jeu : il ne faut pas le changer.
 import { BAD_STATUSES } from '../../../data/berries';
 import type { AfterApplyRule, ApplyRule } from './index';
-import { talentOnStatus } from '../enemy-talents';
-import type { EnemyState } from '../types';
 
 const isStat = (s: string) => s === 'attaque' || s === 'defense';
 
@@ -46,8 +44,6 @@ export const BEFORE_APPLY: ApplyRule[] = [
 ];
 
 export const AFTER_APPLY: AfterApplyRule[] = [
-  // Cran (Pokémon sauvage) : premier statut négatif → Attaque +2
-  (x) => { if (x.who !== 'player') talentOnStatus(x.c, x.f as EnemyState, x.status, x.stacks); },
   // Records pour les succès
   (x, v) => { if (x.who === 'player' && (x.status === 'attaque' || x.status === 'rage' || x.status === 'mue')) x.c.achPeak(x.status, v); },
   (x, v) => { if (x.who !== 'player' && (x.status === 'vampigraine' || x.status === 'tourmente')) x.c.achPeak(x.status, v); },
