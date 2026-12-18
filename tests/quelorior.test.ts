@@ -108,3 +108,17 @@ describe('Copies spéciales', () => {
     expect(c.hand.every((k) => c.rolledTypes.has(k.uid))).toBe(true);
   });
 });
+
+it('une carte Rêve garde l’illustration de la carte imitée', async () => {
+  const { renderCard } = await import('../src/ui/card');
+  const deck = [{ uid: 1, defId: 'mew-griffe-onirique', upgraded: false }, ...Array.from({ length: 6 }, (_, i) => ({ uid: i + 2, defId: 'mew-repos-onirique', upgraded: false }))];
+  const c = new Combat({ character: 'mew', skin: 'onirique', deck, enemies: ['rattata'], seed: 'RV', relics: [] } as never);
+  c.dreamUids.add(1);
+  const d = c.def({ uid: 1, defId: 'mew-griffe-onirique', upgraded: false });
+  expect(d.name).toContain('(Rêve)');
+  const html = renderCard(d);
+  const ref = renderCard(cardDef('mew-griffe-onirique'));
+  const img = (h: string) => /class="card-art"><img src="([^"]+)"/.exec(h)?.[1];
+  expect(img(ref)).toBeTruthy();
+  expect(img(html)).toBe(img(ref));
+}, 30000);

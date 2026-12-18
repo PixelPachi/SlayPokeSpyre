@@ -30,7 +30,7 @@ export function def(c: Combat, card: Card): CardDef {
   // Carte glitchée (MissingNo.) : la version tirée au hasard à la pioche
   if (c.tempGlitch.has(card.uid) && !c.hand.includes(card) && c.playingCard !== card) { c.tempGlitch.delete(card.uid); c.glitchDefs.delete(card.uid); } // Disque Étrange : redevient normale
   const g = c.glitchDefs.get(card.uid); if (g) return g;
-  if (c.dreamUids.has(card.uid)) { const base = cardDef(card.defId, card.upgraded); return scaleX({ ...base, name: `${base.name} (Rêve)` }, 2, true); }
+  if (c.dreamUids.has(card.uid)) { const base = cardDef(card.defId, card.upgraded); return scaleX({ ...base, name: `${base.name} (Rêve)`, artName: base.artName ?? base.name.replace(/\+$/, '') }, 2, true); } // garde l'illustration de la carte imitée
   // Trame du Destin : les enchantements ont +N à leurs valeurs
   const eb = c.player.powers['trame-destin'] ?? 0;
   const d0 = eb > 0 && card.defId.includes('ench:') ? withEnchantBonus(eb, () => cardDef(card.defId, card.upgraded)) : cardDef(card.defId, card.upgraded);
