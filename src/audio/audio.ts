@@ -36,6 +36,10 @@ const FILE_TRACKS: Record<string, string> = {
   'iles-ecume': 'music/iles-ecume.mp3', // Route de Glace (Or HeartGold / Argent SoulSilver)
   'ruines-alpha': 'music/ruines-alpha.mp3', // Ruines d'Alpha (Or / Argent)
   'repaire-rocket': 'music/repaire-rocket.mp3', // Team Rocket Hideout (Rouge Feu / Vert Feuille)
+  'foret-de-neuvartault': 'music/foret-de-neuvartault.mp3', // Forêt de Neuvartault (X / Y)
+  'grotte-taupiqueur': 'music/grotte-taupiqueur.mp3', // Grottes (X / Y)
+  'tour-carillon': 'music/tour-carillon.mp3', // Tour Carillon (Or HeartGold / Argent SoulSilver)
+  'sommet-tour-du-temps': 'music/sommet-tour-du-temps.mp3', // Tour du Temps (Explorateurs du Ciel)
   // Combats de gardiens des actes 1, 2 et 3 : Boss Battle (Explorateurs du Ciel)
   'gardien-1': 'music/gardien.mp3',
   'gardien-2': 'music/gardien.mp3',
