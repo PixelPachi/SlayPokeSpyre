@@ -28,6 +28,9 @@ export function celebiEvent(run: Run): GameEvent {
       evo ? {
         label: 'Accepter sa nouvelle forme', detail: `Ton talent Adaptabilité devient ${evo.talent.name} : ${evo.talent.text}`,
         apply: (r) => { r.eeveeTalent = true; return `Célébi sourit : « Tu es ${evo.name}, maintenant. » Une chaleur nouvelle t’envahit : ${evo.talent.name} s’éveille !`; },
+      } : run.character === 'evoli' && run.eeveeStayed && !run.eeveePlus ? {
+        label: 'Éveiller Adaptabilité+', detail: 'Ton talent devient Adaptabilité+ : même effet qu’Adaptabilité, et +3 Protection chaque fois que tu pioches une carte pendant ton tour',
+        apply: (r) => { r.eeveePlus = true; return 'Célébi effleure ta fourrure : « Tu as choisi de rester toi-même… alors deviens-le pleinement. » Adaptabilité+ s’éveille !'; },
       } : {
         label: 'Renforcer ta vitalité', detail: '+10 PV max',
         apply: (r) => { r.maxHp += 10; r.hp += 10; return 'Une pluie de lumière verte t’enveloppe : +10 PV max !'; },

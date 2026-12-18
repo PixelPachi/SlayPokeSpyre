@@ -84,7 +84,7 @@ export class CombatView {
       duoHp: run.duoHp ?? undefined, relicOwner: run.relicOwner, duoFused: run.duoFused,
       character: run.character, deck: run.deck, enemies: opts.enemies, seed: opts.seed,
       hp: run.hp, maxHp: run.maxHp, relics: run.relics,
-      form: run.form, disguise: run.disguise?.enemyId, disguiseCards: run.disguise?.cards, capsule: run.capsule, act: run.act, money: run.money, familiarBonus: (run.act - 1) * 3, dragonEgg: run.dragonEgg, eeveeEvo: run.eeveeEvo, eeveeTalent: run.eeveeTalent, eeveeStayed: run.eeveeStayed, enemyPower: opts.enemyPower, boss: opts.boss, elite: opts.elite, skin: run.skin, oneHp: opts.oneHp, echo: opts.echo,
+      form: run.form, disguise: run.disguise?.enemyId, disguiseCards: run.disguise?.cards, capsule: run.capsule, act: run.act, money: run.money, familiarBonus: (run.act - 1) * 3, dragonEgg: run.dragonEgg, eeveeEvo: run.eeveeEvo, eeveeTalent: run.eeveeTalent, eeveeStayed: run.eeveeStayed, eeveePlus: run.eeveePlus, enemyPower: opts.enemyPower, boss: opts.boss, elite: opts.elite, skin: run.skin, oneHp: opts.oneHp, echo: opts.echo,
       zoneRule: run.zone.rule === 'meteo-sauvage' ? 'meteo-sauvage' : run.zone.rule === 'glitch' ? 'glitch' : run.zone.rule === 'ultra' ? run.ultraRule : undefined,
     });
     // Test : ?meteo=neige,champ-herbu installe une météo / un champ dès le début
@@ -389,6 +389,7 @@ export class CombatView {
         const info = POWER_INFO[k];
         items.push(`<span class="status power" data-tip="<b>Talent — ${esc(info.label)}</b><br>${esc(info.text(v))}">${iconImg('talent')}${info.label}</span>`);
       }
+      if (this.combat.eeveePlus) items.push(`<span class="status power" data-tip="<b>Talent — Adaptabilité+</b><br>Les attaques de ton type infligent 35 % de dégâts en plus. +3 Protection chaque fois que tu pioches une carte pendant ton tour.">${iconImg('talent')}Adaptabilité+</span>`);
       if (this.combat.player.freeTurn) items.push('<span class="status free" data-tip="Lire-Esprit : tes cartes coûtent 0 PA ce tour.">0 PA !</span>');
     }
     for (const [k, v] of Object.entries(f.statuses) as [StatusId, number][]) {

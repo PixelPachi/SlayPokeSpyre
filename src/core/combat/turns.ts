@@ -25,6 +25,7 @@ export function startPlayerTurn(self: Combat): void {
   self.phase = 'joueur';
   self.attacksThisTurn = 0;
   self.cardsThisTurn = 0;
+  self.drawnTurn = 0;
   self.techsThisTurn = 0;
   self.sprayUsed = false;
   self.oddUsed = false;

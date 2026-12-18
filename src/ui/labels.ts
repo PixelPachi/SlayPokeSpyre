@@ -213,6 +213,7 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
         else parts.push(`Inflige ${hl(v, base ?? e.amount)} dégâts${who}${times}.`);
         if (e.parEnchant && dmg !== null) parts.push(`<i>(${e.parEnchant} par enchantement sur cette carte)</i>`);
         if (e.parAdaptable) parts.push(`+${e.parAdaptable} par effet Adaptable déclenché ce combat.`);
+        if (e.parPioche) parts.push(`+${e.parPioche} par carte piochée ce tour.`);
         if (e.parTailleDeck && dmg !== null) parts.push(`<i>(${e.parTailleDeck} par carte de ton deck)</i>`);
         if (e.parGlitchMain && dmg !== null) parts.push(`<i>(${e.parGlitchMain} par carte glitchée dans ta main)</i>`);
         if (e.parTypesMain && dmg !== null) parts.push(`<i>(${e.parTypesMain} par type différent dans ta main)</i>`);
@@ -245,6 +246,7 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
         if (e.drainTotal) parts.push('Récupère tous les dégâts infligés.');
         else if (e.drain) parts.push('Récupère la moitié des dégâts infligés.');
         if (e.hitsParJouees) parts.push('+1 coup par carte déjà jouée ce tour.');
+        if (e.hitsParPioche) parts.push('+1 coup par carte piochée ce tour.');
         if (e.doubleSiDernierType) parts.push(`Doublés si ta carte précédente était de type ${TYPE_LABELS[e.doubleSiDernierType]}.`);
         if (e.jugement) parts.push('Prend le type de ta carte précédente et touche toujours super efficacement.');
         if (e.typeDernier) parts.push('Prend le type de ta carte précédente.');
@@ -289,6 +291,7 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
       case 'soin': parts.push(`Récupère <b>${e.amount}</b> PV.`); break;
       case 'copie': parts.push('Rejoue la dernière carte jouée.'); break;
       case 'adaptable': parts.push(`Déclenche l’effet Adaptable (${adaptableText()}).`); break;
+      case 'protection-par-pioche': parts.push(`Gagne ${e.base ? `${e.base} Protection, +` : ''}${e.per} Protection par carte piochée ce tour.`); break;
       case 'adaptable-main': parts.push('Les cartes de ta main gagnent <b>Adaptable</b> pour ce combat.'); break;
       case 'soigne-statut': parts.push('Soigne un de tes statuts.'); break;
       case 'execute-rancoeur': parts.push('Exécute tout de suite les ennemis dont la <b>Rancœur</b> dépasse les PV restants.'); break;

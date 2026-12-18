@@ -6,7 +6,7 @@ import { typeMultiplier } from '../../types';
 
 export const ATTACK_EFFECTS: EffectHandlers = {
   degats: (c, eff, d, target, p) => {
-    const hits = (eff.hitsParJouees ? c.cardsThisTurn : 0) + (eff.parPosipi ? (c.duo?.posipiTurn ?? 0) : eff.hitsSiDeguise && c.disguise ? eff.hitsSiDeguise : eff.hitsMax ? c.rng.int(eff.hits ?? 1, eff.hitsMax) : (eff.hits ?? 1));
+    const hits = (eff.hitsParJouees ? c.cardsThisTurn : 0) + (eff.hitsParPioche ? c.drawnTurn : 0) + (eff.parPosipi ? (c.duo?.posipiTurn ?? 0) : eff.hitsSiDeguise && c.disguise ? eff.hitsSiDeguise : eff.hitsMax ? c.rng.int(eff.hits ?? 1, eff.hitsMax) : (eff.hits ?? 1));
     let base = eff.amount + (eff.parProtection ? p.block + (p.statuses.clone ?? 0) : 0) + (eff.cumul ? c.cumul[baseName(d.name)] ?? 0 : 0) + (eff.parCopie ? eff.parCopie * c.copiesOf(d) : 0) + (eff.parEpuisee ? eff.parEpuisee * c.exhaustCount() : 0) + (eff.parMalediction ? eff.parMalediction * c.curseCount() : 0);
     if (eff.seuilEpuisee && c.exhaustCount() >= eff.seuilEpuisee.min) base = eff.seuilEpuisee.amount;
     if (eff.champ && c.terrain?.id === eff.champ) base *= 2;
@@ -26,6 +26,7 @@ export const ATTACK_EFFECTS: EffectHandlers = {
     // Roc Ancestral (Caninos d'Hisui) : le contrecoup de la carte s'ajoute à ses dégâts
     if (p.powers['roc-ancestral'] && d.category === 'attaque') base += p.powers['roc-ancestral'] * (d.effects.reduce((t, e) => t + (e.kind === 'perte-pv' ? e.amount : 0), 0) + (eff.recul ?? 0));
     if (eff.parContrecoup) base += eff.parContrecoup * c.recoilAvoided; // Caninos d'Hisui
+    if (eff.parPioche) base += eff.parPioche * c.drawnTurn; // Évoli : cartes piochées ce tour
     if (eff.parEnchantMain) base += eff.parEnchantMain * c.enchantedInHand(); // Tisserand
     if (d.category === 'attaque') base += (p.statuses.affutage ?? 0) + (c.has('gants-blancs') && p.statuses['mur-protection'] ? 2 : 0) + ((d.pokeType === 'dragon' || d.pokeType === 'acier') ? p.powers['cristal-adamant'] ?? 0 : 0); // Charge, Gants Blancs, Cristal Adamant
     let dealt = 0;
@@ -72,7 +73,8 @@ export const ATTACK_EFFECTS: EffectHandlers = {
     }
     if (eff.drainTotal) c.healPlayer(dealt); // Rayon Spectral copié
     else if (eff.drain) c.healPlayer(Math.floor(dealt / 2));
-    if (recoil && c.phase === 'joueur') { if (c.rockHead) c.avoidRecoil(); else c.loseHp(p, 'player', eff.recul!, 'carte'); }
+    if (recoil && (c.phase === 'joueur' || c.phase === 'victoire')) { // le recul s'applique même si la carte a fini le combat
+      if (c.rockHead) c.avoidRecoil(); else c.loseHp(p, 'player', eff.recul!, 'carte'); }
   },
   'degats-aura': (c, eff, d, target, p) => {
     const t = c.targetsFor(d, target)[0];

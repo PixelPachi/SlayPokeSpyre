@@ -41,6 +41,8 @@ export function applyHpLoss(c: Combat, f: Fighter, who: Who, amount: number): vo
   if (amt > 0 && absorbWithMue(c, f, who)) return; // Mue : la perte de PV est annulée
   // Faux-Chage : ne peut pas mettre la cible K.O.
   if (c.nonLethal && typeof who === 'number') amt = Math.min(amt, Math.max(0, f.hp - 1));
+  // Combat déjà gagné (recul, contrecoup de la carte qui l'a fini) : on perd les PV, mais sans tomber K.O.
+  if (c.phase === 'victoire' && who === 'player') amt = Math.min(amt, Math.max(0, f.hp - 1));
   // Ceinture Force : survit à un coup fatal avec 1 PV, puis l'objet est perdu
   if (who === 'player' && amt >= f.hp && c.has('ceinture-force')) {
     c.relicFired('ceinture-force');

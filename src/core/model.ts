@@ -134,6 +134,10 @@ export type Effect =
       // ——— Bonus des capacités signature copiées par Quelorior ———
       /** Roulade Folle : un coup de plus par carte déjà jouée ce tour. */
       hitsParJouees?: boolean;
+      /** +X dégâts par carte piochée pendant ce tour (Évoli). */
+      parPioche?: number;
+      /** +1 coup par carte piochée pendant ce tour (Évoli). */
+      hitsParPioche?: boolean;
       /** Flamme / Foudre Fusion : dégâts doublés si la carte jouée juste avant est de ce type. */
       doubleSiDernierType?: PokeType;
       /** Jugement : prend le type de ta dernière carte et touche toujours super efficacement. */
@@ -294,6 +298,7 @@ export type Effect =
   | { kind: 'invocation'; amount: number } // le Bébé gagne X PV max et X PV ; s'il est K.O., il revient avec X PV
   | { kind: 'bebe-furie'; bonus: number } // le Bébé attaque 1 fois + 1 fois par attaque du Bébé déjà faite ce tour (+ bonus)
   | { kind: 'adaptable' } // Évoli : déclenche l'effet Adaptable (selon l'évolution)
+  | { kind: 'protection-par-pioche'; per: number; base?: number } // Évoli : Protection par carte piochée pendant le tour
   | { kind: 'adaptable-main' } // Cœur Adaptable : les cartes de ta main gagnent Adaptable pour ce combat
   | { kind: 'soigne-statut' } // retire un de tes statuts négatifs
   | { kind: 'atout-evolutif' } // déclenche l'effet Adaptable de chacune des 8 évolutions

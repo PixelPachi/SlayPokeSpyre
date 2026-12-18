@@ -6,7 +6,7 @@ import type { Form, Card, CardDef, CharacterId, DuoSide, EeveeEvo } from './mode
 import { EEVEE_EVOS, eeveeEvo } from '../data/evoli';
 
 /** Rappels vers l'interface (Duo : choisir qui tient un nouvel objet). */
-export const runHooks: { relicPicked?: (run: Run, id: string) => void; fightEnded?: (run: Run) => void } = {};
+export const runHooks: { relicPicked?: (run: Run, id: string) => void; fightEnded?: (run: Run) => void; capsule?: (run: Run) => void } = {};
 import { Rng } from './rng';
 import { BERRIES, MAX_BERRIES } from '../data/berries';
 import { isCopy } from '../data/copies';
@@ -663,6 +663,8 @@ export class Run {
   eeveeEvo: EeveeEvo | null = null;
   /** Évoli est resté Évoli (Pierre Stase, ou aucune attaque Évo dans le deck). */
   eeveeStayed = false;
+  /** Adaptabilité+ offerte par Célébi à un Évoli resté Évoli. */
+  eeveePlus = false;
   /** Le choix d'évolution reste à faire (écran de l'acte 2). */
   eeveeChoicePending = false;
   /** Célébi : a accepté sa nouvelle forme (talent de l'évolution au lieu d'Adaptabilité). */
@@ -810,7 +812,7 @@ export class Run {
   addRelic(id: string): void {
     if (this.relics.includes(id)) return;
     this.relics.push(id);
-    if (id === 'capsule-memoire' && !this.capsule) this.capsulePending = true; // la carte à enfermer se choisit en revenant sur la carte
+    if (id === 'capsule-memoire' && !this.capsule) { this.capsulePending = true; runHooks.capsule?.(this); } // la carte à enfermer se choisit tout de suite
     // PV Plus : +14 PV max (7 pour chacun du Duo)
     if (id === 'pv-plus') {
       if (this.duoHp) { this.maxHp += 14; this.hp += 14; this.duoHp.posipi += 7; this.duoHp.negapi += 7; }

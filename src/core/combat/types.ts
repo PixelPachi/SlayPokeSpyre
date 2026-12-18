@@ -118,6 +118,8 @@ export interface CombatOptions {
   eeveeEvo?: import('../model').EeveeEvo | null;
   eeveeTalent?: boolean;
   eeveeStayed?: boolean;
+  /** Adaptabilité+ (Célébi, Évoli resté Évoli). */
+  eeveePlus?: boolean;
   /** Zorua : ennemi dont il a pris la forme (id). */
   disguise?: string;
   /** Zorua déguisé en PNJ (Grodoudou, Pijako) : les cartes qu'il peut recevoir. */

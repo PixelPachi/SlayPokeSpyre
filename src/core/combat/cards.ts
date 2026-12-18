@@ -7,6 +7,8 @@ import { MAX_TAGS, TAG_COLORS, TRAME_EXCLUDE, WEAVE_FX } from '../../data/tissag
 import { ENEMY_DEFS } from '../../data/enemies';
 import { copyDef, copyId } from '../../data/copies';
 import { technicien, baseName, hasAnyStatus } from './utils';
+/** Effets qui comptent encore après la victoire (ils changent tes PV ou tes Pokédollars pour la suite de la run). */
+const AFTER_WIN = new Set(['perte-pv', 'perte-pv-pct', 'soin', 'argent']);
 import { isCopy } from '../../data/copies';
 import type { EnemyState } from './types';
 import { confusedPlayerAttack } from './statuses/confusion';
@@ -200,7 +202,8 @@ export function playCard(self: Combat, cardUid: number, targetUid?: number): boo
     self.cardAuraUsed = false;
     const t = target && target.hp > 0 ? target : d.target === 'ennemi' ? self.aliveEnemies()[0] : undefined;
     for (const eff of xd.effects) {
-      if (self.phase !== 'joueur') break;
+      // La carte a fini le combat : ses effets sur toi qui durent après (perte de PV, soins, Pokédollars) s'appliquent quand même
+      if (self.phase !== 'joueur') { if (self.phase === 'victoire' && AFTER_WIN.has(eff.kind)) self.resolve(eff, xd, t); continue; }
       self.resolve(eff, xd, t);
     }
     // Talents d'évolution (Évoli, Célébi) : Torche, Absorb Eau, Absorb Volt
@@ -363,6 +366,11 @@ export function draw(c: Combat, n: number): void {
   c.drawCards(n);
   // Âme Apaisée (Spiritomb) : 5 dégâts à tous les ennemis par carte piochée pendant le tour
   const drawn = c.hand.length - before;
+  // Cartes piochées pendant ton tour : cartes d'Évoli qui en dépendent, Adaptabilité+ (3 Protection par carte)
+  if (drawn > 0 && !c.handDraw && c.phase === 'joueur') {
+    c.drawnTurn += drawn;
+    if (c.eeveePlus) c.gainBlock(c.player, 'player', 3 * drawn);
+  }
   if (drawn > 0 && !c.handDraw && c.phase === 'joueur' && c.has('ame-apaisee')) {
     c.relicFired('ame-apaisee', () => { for (const e of c.aliveEnemies()) c.dealDamage(e, e.uid, 5 * drawn, 'normal'); });
     c.checkEnd();

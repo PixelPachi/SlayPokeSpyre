@@ -394,6 +394,26 @@ runHooks.fightEnded = (run) => {
   announce(checkAchievements({ save, run, fight: run.lastFight }));
 };
 
+/** Capsule Mémoire : on choisit la carte à enfermer dès que l'objet rejoint les objets tenus, par-dessus l'écran en cours. */
+let capsuleOpen = false;
+function promptCapsule(run: Run): void {
+  if (capsuleOpen || run.capsule) return;
+  capsuleOpen = true;
+  const close = () => { capsuleOpen = false; run.capsulePending = false; persist(run, false); };
+  setTimeout(() => openDeckOverlay(document.body, {
+    title: 'Capsule Mémoire : quelle carte enfermer ? Elle sera jouée gratuitement au premier tour de chaque combat.',
+    cards: run.deck.filter((c) => !UNREMOVABLE.includes(c.defId)), cancelLabel: 'Laisser vide',
+    onPick: (uid) => {
+      const c = run.deck.find((x) => x.uid === uid)!;
+      run.capsule = { defId: c.defId, upgraded: c.upgraded };
+      run.removeCard(uid);
+      close();
+    },
+    onCancel: close,
+  }, run), 0);
+}
+runHooks.capsule = (run) => promptCapsule(run);
+
 function showMap(run: Run): void {
   clear();
   announce(checkAchievements({ save, run })); // succès de run (₽, cartes chromatiques…)
@@ -403,24 +423,8 @@ function showMap(run: Run): void {
     persist(run, false);
     return showActIntro(screen, run, () => showMap(run));
   }
-  // Capsule Mémoire : choisir la carte à enfermer
-  if (run.capsulePending) {
-    run.capsulePending = false;
-    persist(run, false);
-    openDeckOverlay(screen, {
-      title: 'Capsule Mémoire : quelle carte enfermer ? Elle sera jouée gratuitement au premier tour de chaque combat.',
-      cards: run.deck.filter((c) => !UNREMOVABLE.includes(c.defId)), cancelLabel: 'Laisser vide',
-      onPick: (uid) => {
-        const c = run.deck.find((x) => x.uid === uid)!;
-        run.capsule = { defId: c.defId, upgraded: c.upgraded };
-        run.removeCard(uid);
-        persist(run, false);
-        showMap(run);
-      },
-      onCancel: () => showMap(run),
-    }, run);
-    return;
-  }
+  // Capsule Mémoire : choix encore en attente (ex. partie rechargée avant d'avoir choisi)
+  if (run.capsulePending && !capsuleOpen) { promptCapsule(run); }
   playTheme(run.act === LAST_ACT ? 'sommet-tour-du-temps' : run.zone.id);
   if (run.act === LAST_ACT) return showSummit(run);
   persist(run, false);

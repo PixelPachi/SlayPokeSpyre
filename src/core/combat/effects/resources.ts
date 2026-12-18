@@ -25,6 +25,9 @@ export const RESOURCES_EFFECTS: EffectHandlers = {
   'aura-mult': (c, eff, _d, _target, p) => {
     c.gainAura(p.aura * (eff.amount - 1), true);
   },
+  'protection-par-pioche': (c, eff, _d, _t, p) => {
+    c.gainBlock(p, 'player', (eff.base ?? 0) + eff.per * c.drawnTurn);
+  },
   soin: (c, eff) => {
     c.healPlayer(eff.amount);
   },

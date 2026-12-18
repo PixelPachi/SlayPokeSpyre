@@ -52,6 +52,12 @@ export const EVOLI_CARDS: CardDef[] = [
   c('prisme-evolutif', 'Prisme Évolutif', 'normal', 'attaque', 'rare', 1, 'ennemi', [dmg(0, { parTypesMain: 4 })], { effects: [dmg(0, { parTypesMain: 6 })] }),
   { ...c('dernier-recours', 'Dernier Recours', 'normal', 'attaque', 'rare', 1, 'ennemi', [dmg(20)], { effects: [dmg(26)] }), requires: { seule: true } },
   c('coeur-adaptable', 'Cœur Adaptable', 'normal', 'technique', 'rare', 1, 'soi', [{ kind: 'adaptable-main' }], { cost: 0 }, ['epuisee']),
+  // ——— Cartes qui grandissent avec les cartes piochées pendant le tour ———
+  c('course-folle', 'Course Folle', 'normal', 'attaque', 'commune', 1, 'ennemi', [dmg(4, { parPioche: 2 })], ad([dmg(5, { parPioche: 3 })])),
+  c('flair-infaillible', 'Flair Infaillible', 'normal', 'technique', 'commune', 0, 'soi', [draw(1), { kind: 'protection-par-pioche', per: 2 }], ad([draw(1), { kind: 'protection-par-pioche', per: 3 }])),
+  c('queue-frenetique', 'Queue Frénétique', 'normal', 'attaque', 'peu-commune', 1, 'ennemi', [dmg(2, { hits: 1, hitsParPioche: true })], ad([dmg(3, { hits: 1, hitsParPioche: true })])),
+  c('tourbillon-de-poils', 'Tourbillon de Poils', 'normal', 'attaque', 'peu-commune', 2, 'tous', [dmg(2, { parPioche: 3 })], ad([dmg(4, { parPioche: 4 })])),
+  c('curiosite-insatiable', 'Curiosité Insatiable', 'normal', 'attaque', 'rare', 1, 'ennemi', [draw(2), dmg(0, { parPioche: 3 })], { effects: [draw(3), dmg(0, { parPioche: 3 })] }),
   // ——— Légendaires ———
   c('evolution-ultime', 'Évolution Ultime', 'normal', 'talent', 'legendaire', 3, 'soi', [power('evolution-ultime', 1)], { cost: 2 }),
   // Carte signature (Célébi), full art : la même quelle que soit l'évolution
@@ -65,6 +71,8 @@ function evoCards(form: EeveeEvo, prefix: string, list: CardDef[]): CardDef[] {
 
 export const EVOLUTION_CARDS: CardDef[] = [
   ...evoCards('aquali', 'aqu', [
+    c('vague-de-fond', 'Vague de Fond', 'eau', 'attaque', 'commune', 1, 'ennemi', [dmg(6), prot(4)], { effects: [dmg(9), prot(5)] }),
+    c('raz-de-maree', 'Raz-de-Marée', 'eau', 'attaque', 'rare', 2, 'tous', [dmg(12), heal(4)], { effects: [dmg(16), heal(6)] }),
     c('hydroqueue', 'Hydroqueue', 'eau', 'attaque', 'commune', 1, 'ennemi', [dmg(7)], { effects: [dmg(10)] }),
     c('deferlante', 'Déferlante', 'eau', 'attaque', 'peu-commune', 2, 'tous', [dmg(10)], { effects: [dmg(14)] }),
     c('siphon', 'Siphon', 'eau', 'attaque', 'rare', 2, 'ennemi', [dmg(12, { drain: true })], { effects: [dmg(16, { drain: true })] }),
@@ -74,6 +82,8 @@ export const EVOLUTION_CARDS: CardDef[] = [
     c('coeur-ocean', 'Cœur d’Océan', 'eau', 'talent', 'rare', 2, 'soi', [power('coeur-ocean', 1)], { cost: 1 }),
   ]),
   ...evoCards('pyroli', 'pyr', [
+    c('flammeche-vive', 'Flammèche Vive', 'feu', 'attaque', 'commune', 0, 'ennemi', [dmg(3), st('brulure', 1)], { effects: [dmg(4), st('brulure', 2)] }),
+    c('fournaise', 'Fournaise', 'feu', 'attaque', 'rare', 2, 'tous', [dmg(8), st('brulure', 2, 'tous')], { effects: [dmg(11), st('brulure', 3, 'tous')] }),
     c('crocs-ardents', 'Crocs Ardents', 'feu', 'attaque', 'commune', 1, 'ennemi', [dmg(6), st('brulure', 2)], { effects: [dmg(8), st('brulure', 3)] }),
     c('boutefeu', 'Boutefeu', 'feu', 'attaque', 'rare', 2, 'ennemi', [dmg(18), { kind: 'perte-pv', amount: 3 }], { effects: [dmg(24), { kind: 'perte-pv', amount: 3 }] }),
     c('combustion', 'Combustion', 'feu', 'attaque', 'peu-commune', 1, 'ennemi', [{ kind: 'detonation', status: 'brulure', per: 3 }], { effects: [{ kind: 'detonation', status: 'brulure', per: 4 }] }),
@@ -83,6 +93,8 @@ export const EVOLUTION_CARDS: CardDef[] = [
     c('brasier-interieur', 'Brasier Intérieur', 'feu', 'talent', 'rare', 2, 'soi', [power('braises', 1)], { cost: 1 }),
   ]),
   ...evoCards('voltali', 'vol', [
+    c('etincelle-vive', 'Étincelle Vive', 'electrik', 'attaque', 'commune', 1, 'ennemi', [dmg(3, { parPioche: 2 })], { effects: [dmg(4, { parPioche: 3 })] }),
+    c('tonnerre-eclair', 'Tonnerre Éclair', 'electrik', 'attaque', 'rare', 2, 'ennemi', [dmg(10, { parPioche: 3 }), st('paralysie', 1)], { effects: [dmg(13, { parPioche: 4 }), st('paralysie', 1)] }),
     c('foudre-fatale', 'Foudre Fatale', 'electrik', 'attaque', 'rare', 2, 'ennemi', [dmg(15), st('paralysie', 1)], { effects: [dmg(19), st('paralysie', 1)] }),
     c('eclair-vif', 'Éclair Vif', 'electrik', 'attaque', 'commune', 0, 'ennemi', [dmg(4)], { effects: [dmg(6)] }),
     c('aiguillon-volt', 'Aiguillon Volt', 'electrik', 'attaque', 'peu-commune', 1, 'ennemi', [multi(3, 3)], { effects: [multi(4, 3)] }),
@@ -92,6 +104,8 @@ export const EVOLUTION_CARDS: CardDef[] = [
     c('electrisation', 'Électrisation', 'electrik', 'talent', 'rare', 2, 'soi', [power('electrisation', 1)], { cost: 1 }),
   ]),
   ...evoCards('mentali', 'men', [
+    c('clairvoyance', 'Clairvoyance', 'psy', 'technique', 'commune', 1, 'soi', [draw(2)], { cost: 0 }),
+    c('choc-psychique', 'Choc Psychique', 'psy', 'attaque', 'rare', 2, 'ennemi', [dmg(10, { parSoi: 'attaque', parSoiX: 3 })], { effects: [dmg(14, { parSoi: 'attaque', parSoiX: 3 })] }),
     c('force-ajoutee', 'Force Ajoutée', 'psy', 'attaque', 'commune', 1, 'ennemi', [dmg(5, { parSoi: 'attaque' })], { effects: [dmg(8, { parSoi: 'attaque' })] }),
     c('onde-psy', 'Onde Psy', 'psy', 'attaque', 'peu-commune', 2, 'ennemi', [dmg(14), st('defense', -1)], { effects: [dmg(18), st('defense', -1)] }),
     c('premonition', 'Prémonition', 'psy', 'attaque', 'rare', 1, 'ennemi', [{ kind: 'degats-differes', amount: 14, name: 'Prémonition' }], { effects: [{ kind: 'degats-differes', amount: 20, name: 'Prémonition' }] }),
@@ -101,6 +115,8 @@ export const EVOLUTION_CARDS: CardDef[] = [
     c('troisieme-oeil', 'Troisième Œil', 'psy', 'talent', 'rare', 2, 'soi', [power('aiguisage', 1)], { cost: 1 }),
   ]),
   ...evoCards('noctali', 'noc', [
+    c('ombre-lunaire', 'Ombre Lunaire', 'tenebres', 'technique', 'commune', 1, 'ennemi', [prot(6), st('attaque', -1)], { effects: [prot(9), st('attaque', -1)] }),
+    c('nuit-lunaire', 'Nuit Lunaire', 'tenebres', 'attaque', 'rare', 2, 'ennemi', [dmg(8, { parSoi: 'defense', parSoiX: 4 })], { effects: [dmg(12, { parSoi: 'defense', parSoiX: 4 })] }),
     c('croc-lunaire', 'Croc Lunaire', 'tenebres', 'attaque', 'commune', 1, 'ennemi', [dmg(6), st('defense', 1, 'soi')], { effects: [dmg(8), st('defense', 1, 'soi')] }),
     c('eclipse', 'Éclipse', 'tenebres', 'attaque', 'rare', 2, 'ennemi', [dmg(10, { parSoi: 'defense', parSoiX: 3 })], { effects: [dmg(14, { parSoi: 'defense', parSoiX: 3 })] }),
     c('riposte-nocturne', 'Riposte Nocturne', 'tenebres', 'attaque', 'peu-commune', 1, 'ennemi', [dmg(7, { doubleSiFrappe: true })], { effects: [dmg(9, { doubleSiFrappe: true })] }),
@@ -110,6 +126,8 @@ export const EVOLUTION_CARDS: CardDef[] = [
     c('corps-lunaire', 'Corps Lunaire', 'tenebres', 'talent', 'rare', 2, 'soi', [power('corps-lunaire', 1)], { cost: 1 }),
   ]),
   ...evoCards('phyllali', 'phy', [
+    c('feuille-magik', 'Feuille Magik', 'plante', 'attaque', 'commune', 1, 'ennemi', [dmg(7), st('vampigraine', 1)], { effects: [dmg(9), st('vampigraine', 2)] }),
+    c('canopee', 'Canopée', 'plante', 'technique', 'rare', 1, 'tous', [st('vampigraine', 3, 'tous'), heal(4)], { effects: [st('vampigraine', 5, 'tous'), heal(6)] }),
     c('lame-sylvestre', 'Lame Sylvestre', 'plante', 'attaque', 'commune', 1, 'ennemi', [dmg(8)], { effects: [dmg(11)] }),
     c('tempete-florale', 'Tempête Florale', 'plante', 'attaque', 'rare', 2, 'tous', [dmg(8), st('vampigraine', 1, 'tous')], { effects: [dmg(11), st('vampigraine', 2, 'tous')] }),
     c('seve-vorace', 'Sève Vorace', 'plante', 'attaque', 'peu-commune', 1, 'ennemi', [dmg(7, { drain: true })], { effects: [dmg(10, { drain: true })] }),
@@ -119,6 +137,8 @@ export const EVOLUTION_CARDS: CardDef[] = [
     c('floraison', 'Floraison', 'plante', 'talent', 'rare', 2, 'soi', [power('floraison', 1)], { cost: 1 }),
   ]),
   ...evoCards('givrali', 'giv', [
+    c('eclat-de-glace', 'Éclat de Glace', 'glace', 'attaque', 'commune', 0, 'ennemi', [dmg(4)], { effects: [dmg(5), st('gel', 1)] }),
+    c('blizzard-eternel', 'Blizzard Éternel', 'glace', 'attaque', 'rare', 2, 'tous', [dmg(9), st('gel', 1, 'tous')], { effects: [dmg(12), st('gel', 2, 'tous')] }),
     c('poudreuse', 'Poudreuse Glacée', 'glace', 'attaque', 'commune', 1, 'ennemi', [dmg(6), st('gel', 1)], { effects: [dmg(8), st('gel', 1)] }),
     c('laser-givre', 'Laser Givré', 'glace', 'attaque', 'rare', 2, 'ennemi', [dmg(13), st('gel', 1)], { effects: [dmg(17), st('gel', 1)] }),
     c('crocs-givre', 'Crocs Givrés', 'glace', 'attaque', 'peu-commune', 1, 'ennemi', [dmg(7, { doubleSiStatut: 'gel' })], { effects: [dmg(9, { doubleSiStatut: 'gel' })] }),
@@ -128,6 +148,8 @@ export const EVOLUTION_CARDS: CardDef[] = [
     c('hiver-eternel', 'Hiver Éternel', 'glace', 'talent', 'rare', 2, 'soi', [power('hiver-eternel', 1)], { cost: 1 }),
   ]),
   ...evoCards('nymphali', 'nym', [
+    c('voix-feerique', 'Voix Féerique', 'fee', 'attaque', 'commune', 1, 'tous', [dmg(5)], { effects: [dmg(7), st('attraction', 1, 'tous')] }),
+    c('lien-feerique', 'Lien Féerique', 'fee', 'technique', 'rare', 1, 'soi', [heal(6), prot(6), { kind: 'purge' }], { effects: [heal(9), prot(9), { kind: 'purge' }] }),
     c('eclat-feerique', 'Éclat Féerique', 'fee', 'attaque', 'peu-commune', 2, 'tous', [dmg(10)], { effects: [dmg(14)] }),
     c('calinerie', 'Câlinerie', 'fee', 'attaque', 'rare', 2, 'ennemi', [dmg(15), st('attaque', -1)], { effects: [dmg(19), st('attaque', -1)] }),
     c('ruban-charmeur', 'Ruban Charmeur', 'fee', 'attaque', 'commune', 1, 'ennemi', [dmg(6), st('attraction', 1)], { effects: [dmg(8), st('attraction', 1)] }),

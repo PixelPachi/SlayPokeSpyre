@@ -17,17 +17,24 @@ const mk = (hand: string[], extra: Record<string, unknown> = {}, enemies = ['rat
 };
 
 describe('Évoli', () => {
-  it('40 cartes Évoli, 9 attaques Évo rares, 7 cartes par évolution', () => {
+  it('45 cartes Évoli, 9 attaques Évo rares, 9 cartes par évolution', () => {
     const own = allCards().filter((d) => d.character === 'evoli' && !d.eeveeForm);
-    expect(own).toHaveLength(41);
+    expect(own).toHaveLength(46);
     expect(own.filter((d) => d.name.startsWith('Évo-') && d.rarity === 'rare' && d.category === 'attaque')).toHaveLength(9);
     for (const e of EEVEE_EVOS) {
       const evo = allCards().filter((d) => d.eeveeForm === e.id);
-      expect(evo, e.name).toHaveLength(7);
-      expect(evo.filter((d) => d.category === 'attaque')).toHaveLength(3);
-      expect(evo.filter((d) => d.category === 'technique')).toHaveLength(3);
+      expect(evo, e.name).toHaveLength(9);
       expect(evo.filter((d) => d.category === 'talent')).toHaveLength(1);
+      expect(evo.filter((d) => d.rarity === 'rare').length, e.name).toBeGreaterThanOrEqual(3);
     }
+  });
+
+  it('Course Folle : +2 dégâts par carte piochée pendant le tour ; Adaptabilité+ donne 3 Protection par pioche', () => {
+    const c = mk(['evo-course-folle', 'evo-adaptation', 'evo-adaptation', 'evo-adaptation', 'evo-adaptation', 'evo-adaptation'], { eeveeStayed: true, eeveePlus: true });
+    const block0 = c.player.block;
+    c.draw(2);
+    expect(c.drawnTurn).toBe(2);
+    expect(c.player.block - block0).toBe(6);
   });
 
   it('Adaptable (Évoli) : pioche 1 carte en plus', () => {
@@ -71,7 +78,7 @@ describe('Évoli', () => {
     r.chooseEevee('pyroli');
     expect(r.form.name).toBe('Pyroli');
     expect(r.form.types).toEqual(['feu']);
-    expect(r.offerable(pyrCards).length).toBe(7);
+    expect(r.offerable(pyrCards).length).toBe(9);
     expect(r.offerable(allCards().filter((d) => d.eeveeForm === 'givrali'))).toHaveLength(0);
   });
 
@@ -129,5 +136,22 @@ describe('Complétion : formes d’Évoli', () => {
     markCompletion(s, 'evoli', undefined, 1, 'Givrali');
     expect(s.completions!['evoli:forme:givrali']).toBe(1);
     expect(s.completions!.evoli).toBe(1);
+  });
+});
+
+describe('Fin de combat', () => {
+  it('le recul s’applique même si la carte termine le combat (sans tomber sous 1 PV)', () => {
+    const deck = ['pied-voltige', ...Array.from({ length: 10 }, () => 'evo-pelage-doux')].map((defId, i) => ({ uid: i + 1, defId, upgraded: false }));
+    const c = new Combat({ character: 'riolu', deck, enemies: ['rattata'], seed: 'RC', relics: [] } as never);
+    const all = [...c.hand, ...c.drawPile];
+    c.hand = [all.find((k) => k.uid === 1)!];
+    c.drawPile = all.filter((k) => k.uid > 1);
+    c.player.energy = 5;
+    c.enemies[0].hp = 3; c.enemies[0].block = 2; // recul de Pied Voltige : la cible avait de la Protection
+    const hp0 = c.player.hp;
+    c.play(c.hand[0].uid, c.enemies[0].uid);
+    expect(c.phase).toBe('victoire');
+    expect(c.player.hp).toBeLessThan(hp0);
+    expect(c.player.hp).toBeGreaterThanOrEqual(1);
   });
 });

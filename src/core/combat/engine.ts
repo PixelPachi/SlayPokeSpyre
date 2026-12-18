@@ -157,6 +157,10 @@ export class Combat {
   /** @internal */ sprayUsed = false;
   /** @internal */ oddUsed = false;
   /** @internal */ cardsThisTurn = 0;
+  /** Cartes piochées pendant ton tour (hors main de départ) : cartes d'Évoli, Adaptabilité+. */
+  drawnTurn = 0;
+  /** Adaptabilité+ (Évoli resté Évoli, offerte par Célébi) : 3 Protection par carte piochée pendant le tour. */
+  eeveePlus = false;
   /** @internal */ firstAttackDone = false;
   /** PA gardés pour le tour suivant (Glace Éternelle). @internal */
   savedEnergy = 0;
@@ -271,7 +275,7 @@ export class Combat {
     this.soulDog = ch.id === 'caninos' && opts.skin === 'lanterne';
     this.oceanBaby = ch.id === 'kangourex' && opts.skin === 'oceanique';
     // Mère Dragon : le Bébé est un Draby qui évolue à chaque acte (Drackhaus, puis Drattak)
-    if (ch.id === 'evoli') { this.eeveeEvo = opts.eeveeEvo ?? null; this.eeveeTalent = !!opts.eeveeTalent && !!this.eeveeEvo; this.eeveeStayed = !!opts.eeveeStayed; if (this.eeveeTalent) this.player.evoTalent = this.eeveeEvo!; }
+    if (ch.id === 'evoli') { this.eeveeEvo = opts.eeveeEvo ?? null; this.eeveeTalent = !!opts.eeveeTalent && !!this.eeveeEvo; this.eeveeStayed = !!opts.eeveeStayed; this.eeveePlus = !!opts.eeveePlus && !this.eeveeEvo; if (this.eeveeTalent) this.player.evoTalent = this.eeveeEvo!; }
     this.deckSize = opts.deck.length;
     this.dragonBaby = ch.id === 'kangourex' && opts.skin === 'dragon' ? Math.min(3, Math.max(1, opts.act ?? 1)) : 0;
     if (this.dragonBaby && this.player.familiar) { this.eggArmor = opts.dragonEgg ?? 0; this.player.familiar.power += this.dragonBaby - 1 + this.eggArmor; this.player.familiar.defense = this.eggArmor; if (this.dragonBaby >= 2) { this.player.familiar.maxHp += 4; this.player.familiar.hp += 4; } }
