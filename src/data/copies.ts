@@ -139,7 +139,7 @@ export function copyDef(defId: string, upgraded: boolean): CardDef | undefined {
   const stk = (n: number) => { const s = sig ? n + Math.sign(n) * Math.max(1, Math.ceil(Math.abs(n) / 4)) : n; return s + (upgraded && s > 0 ? 1 : 0); };
   const effects: Effect[] = [];
   // Gladius Maximus / Aegis Maxima : l'Attaque ou la Défense du lanceur s'ajoute encore aux dégâts
-  if (m.damage !== undefined) effects.push({ kind: 'degats', amount: up(m.damage), hits: m.hits, drain: m.drain, ...(m.bonusAttaque ? { parSoi: 'attaque' as const } : m.bonusDefense ? { parSoi: 'defense' as const } : {}) });
+  if (m.damage !== undefined) effects.push({ kind: 'degats', amount: up(m.damage), hits: m.hits, drain: m.drain, ...(m.perMoney ? { parArgent: m.perMoney } : {}), ...(m.bonusAttaque ? { parSoi: 'attaque' as const } : m.bonusDefense ? { parSoi: 'defense' as const } : {}) });
   if (m.recoil) effects.push({ kind: 'perte-pv', amount: m.recoil });
   if (m.playerStatus) effects.push({ kind: 'statut', status: m.playerStatus.status, stacks: stk(m.playerStatus.stacks), on: 'cible' });
   // Mur Lumière / Protection : la copie pose le vrai mur
@@ -162,6 +162,6 @@ export function copyDef(defId: string, upgraded: boolean): CardDef | undefined {
     cost: m.signature ? 2 : 1,
     // Une copie qui baisse l'Attaque ou la Défense de la cible s'épuise (trop forte en boucle)
     keywords: k.keywords ?? (m.playerStatus && (m.playerStatus.status === 'attaque' || m.playerStatus.status === 'defense') && m.playerStatus.stacks < 0 ? ['epuisee'] : undefined),
-    target: k.target ?? 'soi', effects: k.effects, upgrade: {}, copyBonus: bonus?.text, artName: m.art ?? m.name, copiedFrom: ENEMY_DEFS[enemyId]!.name, copiedSignature: sig || undefined,
+    target: k.target ?? 'soi', effects: k.effects, upgrade: {}, copyBonus: bonus?.text, artName: m.art ?? m.name, copiedFrom: ENEMY_DEFS[enemyId]!.name, copiedSignature: sig || undefined, typeHasard: m.randomType || undefined,
   };
 }

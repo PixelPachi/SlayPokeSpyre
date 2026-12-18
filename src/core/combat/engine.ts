@@ -503,6 +503,8 @@ export class Combat {
   rockHead = false;
   /** Cartes glitchées (MissingNo.) : version tirée au hasard à la dernière pioche. */
   glitchDefs = new Map<number, CardDef>();
+  /** Puissance Cachée copiée : type tiré à chaque pioche. */
+  rolledTypes = new Map<number, PokeType>();
   /** Mew Glitch (Sauvegarde Corrompue) : cartes glitchées figées, elles ne changent plus à la pioche. */
   glitchFixed = new Set<number>();
   /** Disque Étrange : cartes glitchées seulement tant qu'elles sont en main. */

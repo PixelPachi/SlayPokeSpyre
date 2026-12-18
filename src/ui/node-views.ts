@@ -374,10 +374,6 @@ export function renderShop(root: HTMLElement, run: Run, done: Done, onAttack?: (
             ${!cardsLocked && picked === i && !o.sold && run.money >= o.price ? '<button class="btn primary buy">Acheter</button>' : ''}
           </div>`).join('')}
       </div>
-      ${stallOpen && toiles().length ? `<h3 class="stall-title">🎨 L’étal de Quelorior <small>(améliorations et enchantements compris)</small></h3><div class="card-row shop stall">${toiles().map((t, i) => {
-        const pr = looted ? 0 : toileBuyPrice(t);
-        return `<div class="shop-item toile ${run.money < pr ? 'poor' : ''}" data-t="${i}">${renderCard(cardDef(t.defId, t.upgraded))}<div class="price ${run.money < pr ? 'too-expensive' : ''}">${pr} ₽</div>${run.money >= pr ? '<button class="btn primary buy-toile">Acheter</button>' : ''}</div>`;
-      }).join('')}</div>` : ''}
       <div class="carpet-bottom v2">
         <div class="carpet-sec"><h3 class="carpet-sec-title">Objets tenus</h3><div class="carpet-tiles">
         ${items.map((o, i) => { const r = relicDef(o.id); return `
@@ -397,7 +393,7 @@ export function renderShop(root: HTMLElement, run: Run, done: Done, onAttack?: (
         </div></div>
         <div class="carpet-sec services"><h3 class="carpet-sec-title">Services</h3>
         ${run.character === 'quelorior' ? `<button class="choice sell-art" ${artSold < 3 && run.deck.some((c) => isCopy(c.defId)) ? '' : 'disabled'}><b>Vendre des toiles</b><span>${artSold >= 3 ? 'Déjà 3 toiles vendues ici' : `Lunatique : vends une carte copiée (${TOILE_PRICE} ₽, ${TOILE_PRICE * 2} ₽ si elle coûte 2 PA ou plus, +15 ₽ améliorée${run.skin === 'tag' ? `, +${TAG_SELL} ₽ par couleur de tag` : ''}) — encore ${3 - artSold}`}</span></button>` : ''}
-        ${toiles().length ? `<button class="choice open-stall ${stallOpen ? 'on' : ''}"><b>🎨 Étal de Quelorior</b><span>${stallOpen ? 'Fermer l’étal' : `Ses ${toiles().length} dernières toiles vendues`}</span></button>` : ''}
+        ${toiles().length ? `<button class="choice open-stall ${stallOpen ? 'on' : ''}"><b>🎨 Étal de Quelorior</b><span>Ses ${toiles().length} dernières toiles vendues</span></button>` : ''}
         <button class="choice remove ${removed || run.money < removeCost ? 'poor' : ''}" ${removed || run.money < removeCost ? 'disabled' : ''}>
           <b>Oublier une capacité</b><span class="${!removed && run.money < removeCost ? 'too-expensive' : ''}">${removed ? 'Déjà fait ici' : `${removeCost} ₽ — retire une carte du deck`}</span>
         </button>
@@ -412,6 +408,18 @@ export function renderShop(root: HTMLElement, run: Run, done: Done, onAttack?: (
       actions: `${!looted && canDisguise(run) ? '<button class="btn disguise-kecleon">🦊 Prendre la forme de Kecleon</button>' : ''}${onAttack && !looted ? '<button class="btn danger attack-kecleon">Attaquer Kecleon</button>' : ''}<button class="btn primary leave">Quitter le marché</button>`,
       carpet: carpetOpen ? carpet : '',
     }), `shop-screen shop-place ${carpetShown ? 'carpet-stay' : ''}`);
+    // Étal de Quelorior : une fenêtre par-dessus le marché, qu'on ferme pour revenir aux articles
+    if (stallOpen && toiles().length) {
+      root.insertAdjacentHTML('beforeend', `<div class="stall-overlay"><div class="stall-panel">
+        <div class="stall-head"><h3 class="stall-title">🎨 L’étal de Quelorior <small>(améliorations et enchantements compris)</small></h3><span class="carpet-money">${run.money} ₽</span><button class="btn close-stall">✕ Fermer</button></div>
+        <div class="card-row shop stall">${toiles().map((t, i) => {
+          const pr = looted ? 0 : toileBuyPrice(t);
+          return `<div class="stall-item toile ${run.money < pr ? 'poor' : ''}" data-t="${i}">${renderCard(cardDef(t.defId, t.upgraded))}<div class="price ${run.money < pr ? 'too-expensive' : ''}">${pr} ₽</div>${run.money >= pr ? '<button class="btn primary buy-toile">Acheter</button>' : ''}</div>`;
+        }).join('')}</div></div></div>`);
+      const ov = root.querySelector<HTMLElement>('.stall-overlay')!;
+      ov.addEventListener('click', (ev) => { if (ev.target === ov) { stallOpen = false; draw(); } });
+      ov.querySelector('.close-stall')?.addEventListener('click', () => { stallOpen = false; draw(); });
+    }
     if (carpetOpen) {
       const c = root.querySelector<HTMLElement>('.carpet');
       if (c) {
@@ -500,7 +508,7 @@ export function renderShop(root: HTMLElement, run: Run, done: Done, onAttack?: (
           draw();
         },
       }, run));
-    root.querySelector('.open-stall')?.addEventListener('click', () => { stallOpen = !stallOpen; draw(); });
+    root.querySelector('.open-stall')?.addEventListener('click', () => { stallOpen = true; draw(); });
     root.querySelectorAll<HTMLElement>('.buy-toile').forEach((b) => b.addEventListener('click', (ev) => {
       ev.stopPropagation();
       const i = Number(b.closest<HTMLElement>('.toile')!.dataset.t);

@@ -136,6 +136,8 @@ export type Effect =
       hitsParJouees?: boolean;
       /** +X dégâts par carte piochée pendant ce tour (Évoli). */
       parPioche?: number;
+      /** +X dégâts par tranche de 10 ₽ que tu as (Jackpot copié). */
+      parArgent?: number;
       /** +1 coup par carte piochée pendant ce tour (Évoli). */
       hitsParPioche?: boolean;
       /** Flamme / Foudre Fusion : dégâts doublés si la carte jouée juste avant est de ce type. */
@@ -367,6 +369,8 @@ export interface CardDef {
   peauFeerique?: boolean;
   /** Toile de Quelorior : copie d'une capacité signature d'ennemi (cadre graffiti néon). */
   copiedSignature?: boolean;
+  /** Puissance Cachée copiée : un type au hasard à chaque pioche. */
+  typeHasard?: boolean;
   /** Bonus d'une capacité signature copiée par Quelorior (affiché en infobulle). */
   copyBonus?: string;
   /** Tag de Quelorior (skin Tagueur de Rue) : effet de tissage ajouté, contour de la couleur du tag. */

@@ -2247,3 +2247,13 @@ html.mobile, html.mobile body { overscroll-behavior: none; -webkit-touch-callout
 .zone-card-boss span { font-size: 12px; opacity: .7; }
 .zone-card-guard { margin: 0; font-size: 13px; font-weight: 700; }
 .zone-card-rule { margin: 6px 0 0; font-size: 12px; color: #9fe8ff; }
+
+/* Étal de Quelorior : fenêtre par-dessus le marché */
+.stall-overlay { position: fixed; inset: 0; z-index: 800; display: flex; align-items: center; justify-content: center; background: #000b; padding: 16px; }
+.stall-panel { max-width: min(960px, 96vw); max-height: 92vh; overflow: auto; background: linear-gradient(#2a1d14, #1a120c); border: 2px solid #c89a5a; border-radius: 16px; padding: 14px 18px 18px; box-shadow: 0 10px 40px #000c; }
+.stall-head { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+.stall-head .stall-title { flex: 1; margin: 0; color: #ffe2a0; }
+.stall-head .carpet-money { color: #ffd76a; font-weight: 800; }
+.stall-panel .card-row.stall { justify-content: center; flex-wrap: wrap; }
+.stall-item { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.stall-item.poor .card { filter: grayscale(.5) brightness(.8); }

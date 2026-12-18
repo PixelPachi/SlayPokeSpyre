@@ -95,3 +95,16 @@ describe('Quelorior : pas de nouvelles cartes', () => {
     expect(new Run('NOC', 'riolu').noCardGain).toBe(false);
   });
 });
+
+describe('Copies spéciales', () => {
+  it('Jackpot copié : dégâts selon les ₽ ; Puissance Cachée copiée : type tiré à la pioche', async () => {
+    const jp = cardDef(copyId('persian-rocket', 'jackpot-persian'));
+    const d = jp.effects.find((e) => e.kind === 'degats') as { parArgent?: number };
+    expect(d.parArgent).toBe(3);
+    const pc = cardDef(copyId('zarbi-a', 'puissance-cachee'));
+    expect(pc.typeHasard).toBe(true);
+    const deck = Array.from({ length: 6 }, (_, i) => ({ uid: i + 1, defId: copyId('zarbi-a', 'puissance-cachee'), upgraded: false }));
+    const c = new Combat({ character: 'quelorior', deck, enemies: ['rattata'], seed: 'PC', relics: [] } as never);
+    expect(c.hand.every((k) => c.rolledTypes.has(k.uid))).toBe(true);
+  });
+});

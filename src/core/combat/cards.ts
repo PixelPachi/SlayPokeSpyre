@@ -33,7 +33,9 @@ export function def(c: Combat, card: Card): CardDef {
   if (c.dreamUids.has(card.uid)) { const base = cardDef(card.defId, card.upgraded); return scaleX({ ...base, name: `${base.name} (Rêve)` }, 2, true); }
   // Trame du Destin : les enchantements ont +N à leurs valeurs
   const eb = c.player.powers['trame-destin'] ?? 0;
-  const d = eb > 0 && card.defId.includes('ench:') ? withEnchantBonus(eb, () => cardDef(card.defId, card.upgraded)) : cardDef(card.defId, card.upgraded);
+  const d0 = eb > 0 && card.defId.includes('ench:') ? withEnchantBonus(eb, () => cardDef(card.defId, card.upgraded)) : cardDef(card.defId, card.upgraded);
+  const rt = d0.typeHasard ? c.rolledTypes.get(card.uid) : undefined;
+  const d = rt ? { ...d0, pokeType: rt } : d0; // Puissance Cachée copiée : type tiré à la pioche
   // Zorua : ses attaques Ténèbres prennent le type de son déguisement
   if (c.player.evoTalent === 'nymphali' && d.category === 'attaque' && d.pokeType === 'normal') return { ...d, pokeType: 'fee', peauFeerique: true };
   if (c.player.character === 'zorua' && d.category === 'attaque' && d.pokeType === 'tenebres' && c.player.types[0] && c.player.types[0] !== 'tenebres') return { ...d, pokeType: c.player.types[0] };
@@ -401,6 +403,7 @@ export function drawCards(c: Combat, n: number): void {
     }
     const card = c.drawPile.pop()!;
     c.hand.push(card);
+    if (cardDef(card.defId, card.upgraded).typeHasard) c.rolledTypes.set(card.uid, c.rng.pick(ALL_TYPES)); // Puissance Cachée copiée : nouveau type à chaque pioche
     if (c.tempGlitch.delete(card.uid)) c.glitchDefs.delete(card.uid); // Disque Étrange : la carte repiochée est redevenue normale
     // Glitchée (MissingNo.) : nouvelles valeurs à chaque pioche
     if (cardDef(card.defId, card.upgraded).glitch && !c.glitchFixed.has(card.uid)) c.glitchDefs.set(card.uid, glitchRoll(c, cardDef(card.defId, card.upgraded)));
