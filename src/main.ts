@@ -345,6 +345,7 @@ function startRun(character: CharacterId): void {
     playTheme(params.get('combat')!.startsWith('dialga') ? 'dialga' : `gardien-${Math.min(3, run.act)}`);
     (window as unknown as { __vfx: (t: string, p?: boolean) => void }).__vfx = (t, p) => (t === 'bouclier' ? view?.demoShield() : t === 'talent' ? view?.demoTalent() : view?.demoVfx(t as never, p));
     view = new CombatView(screen, run, { seed: `${run.seed}-test`, enemies: params.get('combat')!.split(','), label: 'Test', boss: true }, () => showMap(run));
+    (window as unknown as { __test: unknown }).__test = view; // tests automatisés (?combat)
     return;
   }
   if (params.has('boutique')) { clear(); return renderShop(screen, run, () => showMap(run), (onWin) => kecleonFight(run, onWin)); }

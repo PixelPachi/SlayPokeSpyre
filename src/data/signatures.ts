@@ -27,3 +27,10 @@ export function rollSigs(r: Run, from: 'gardien' | 'dominant', n: number): strin
   while (out.length < n && pool.length) out.push(pool.splice(r.rng.int(0, pool.length - 1), 1)[0]);
   return out;
 }
+
+/** Cartes données par un événement : Quelorior n'apprend pas de capacités, il reçoit des capacités signature
+ *  copiées (gardien pour une récompense de gardien, sinon dominant). */
+export function eventCards(r: Run, kind: 'combat' | 'elite' | 'boss', n = 1): string[] {
+  if (r.character === 'quelorior') return rollSigs(r, kind === 'boss' ? 'gardien' : 'dominant', n);
+  return r.cardChoices(kind, n);
+}

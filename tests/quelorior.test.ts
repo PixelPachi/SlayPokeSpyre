@@ -122,3 +122,18 @@ it('une carte Rêve garde l’illustration de la carte imitée', async () => {
   expect(img(ref)).toBeTruthy();
   expect(img(html)).toBe(img(ref));
 }, 30000);
+
+it('copies qui touchent tous les ennemis : le statut s’applique à chacun (Toile Toxique, Blizzard)', () => {
+  for (const [enemy, move, st] of [['migalos', 'toile-toxique', 'poison'], ['artikodin', 'blizzard', 'gel']] as const) {
+    const d = cardDef(copyId(enemy, move));
+    expect(d.target).toBe('tous');
+    expect(d.effects.some((e) => e.kind === 'statut' && e.status === st && e.on === 'tous'), move).toBe(true);
+    const deck = [{ uid: 1, defId: copyId(enemy, move), upgraded: false }, ...Array.from({ length: 6 }, (_, i) => ({ uid: i + 2, defId: 'charge', upgraded: false }))];
+    const c = new Combat({ character: 'quelorior', deck, enemies: ['rattata', 'rattata'], seed: 'TT', relics: [] } as never);
+    const card = [...c.hand, ...c.drawPile].find((k) => k.uid === 1)!;
+    c.hand = [card]; c.player.energy = 5;
+    for (const e of c.enemies) { e.hp = e.maxHp = 300; }
+    c.play(1);
+    for (const e of c.enemies) expect(e.statuses[st] ?? 0, `${move} ${st}`).toBeGreaterThan(0);
+  }
+});

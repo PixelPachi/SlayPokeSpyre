@@ -4,7 +4,7 @@ import type { Run } from '../core/run';
 import { cardDef } from './cards';
 import { allRelics, relicDef } from './relics';
 import type { GameEvent } from './events';
-import { rollSigs } from './signatures';
+import { rollSigs, eventCards } from './signatures';
 
 const poke = (dex: number) => `sprites/pokemon/front/${dex}.png`;
 const hurt = (r: Run, n: number) => { r.hp = Math.max(1, r.hp - n); return n; };
@@ -22,7 +22,7 @@ const rareRelic = (r: Run): string => {
   return relicDef(id).name;
 };
 const rareCard = (r: Run, upgraded = false): string => {
-  const id = r.cardChoices('boss', 1)[0];
+  const id = eventCards(r, 'boss')[0];
   r.addCard(id, upgraded);
   return `${cardDef(id).name}${upgraded ? '+' : ''}`;
 };

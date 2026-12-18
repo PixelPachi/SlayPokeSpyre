@@ -23,3 +23,15 @@ it('événements', () => {
   }
   expect(pb).toEqual([]);
 });
+
+it('Quelorior reçoit des capacités signature copiées des événements (il refuse les cartes normales)', async () => {
+  const { Run } = await import('../src/core/run');
+  const { eventCards } = await import('../src/data/signatures');
+  const { isCopy } = await import('../src/data/copies');
+  const r = new Run('EVQ', 'quelorior');
+  for (const k of ['combat', 'elite', 'boss'] as const) {
+    const id = eventCards(r, k)[0];
+    expect(isCopy(id), id).toBe(true);
+    const before = r.deck.length; r.addCard(id); expect(r.deck.length).toBe(before + 1);
+  }
+});

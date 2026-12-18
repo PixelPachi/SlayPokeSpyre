@@ -1,3 +1,4 @@
+import { eventCards } from './signatures';
 // Les 22 arcanes majeurs du tarot : des événements mystères avec la carte à gauche et les choix à droite.
 // Chaque arcane a son thème (le Diable : pactes contre des PV max, la Roue : le hasard, la Mort : oublier…).
 import type { Run } from '../core/run';
@@ -31,7 +32,7 @@ const upgradeRandom = (r: Run, n: number): string => {
 };
 /** Ajoute une carte tirée comme une récompense (rare pour 'boss'). */
 const addRandomCard = (r: Run, kind: 'combat' | 'elite' | 'boss'): string => {
-  const id = r.cardChoices(kind, 1)[0];
+  const id = eventCards(r, kind)[0];
   r.addCard(id);
   return cardDef(id).name;
 };
@@ -414,7 +415,7 @@ const REVERSED: Record<string, NonNullable<GameEvent['reversed']>> = {
         for (let i = 0; i < 5 && pool.length; i++) {
           const c = pool.splice(r.rng.int(0, pool.length - 1), 1)[0];
           const before = cardDef(c.defId).name;
-          c.defId = r.cardChoices('combat', 1)[0];
+          c.defId = eventCards(r, 'combat')[0];
           out.push(`${before} → ${cardDef(c.defId).name}`);
         }
         return `Tour joué ! ${out.join(', ')}.`;
@@ -593,7 +594,7 @@ const REVERSED: Record<string, NonNullable<GameEvent['reversed']>> = {
         const out: string[] = [];
         for (let i = 0; i < 4 && pool.length; i++) {
           const c = pool.splice(r.rng.int(0, pool.length - 1), 1)[0];
-          c.defId = r.cardChoices('boss', 1)[0];
+          c.defId = eventCards(r, 'boss')[0];
           out.push(cardDef(c.defId).name);
         }
         return `De l’autre côté du miroir : ${out.join(', ')}.`;

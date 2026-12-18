@@ -1,3 +1,4 @@
+import { eventCards } from './signatures';
 // Événements mystères propres à une zone : chacun ne peut apparaître que dans sa zone,
 // avec la même chance que les autres événements « Pokémon ».
 import type { Run } from '../core/run';
@@ -19,7 +20,7 @@ const giveRelic = (r: Run): string => {
 };
 const giveBerry = (r: Run): string => { const id = r.rollBerry(); r.giveBerry(id); return BERRY_DEFS[id].name; };
 const giveCard = (r: Run, kind: 'combat' | 'elite' | 'boss', upgraded = false): string => {
-  const id = r.cardChoices(kind, 1)[0];
+  const id = eventCards(r, kind)[0];
   r.addCard(id, upgraded);
   return `${cardDef(id).name}${upgraded ? '+' : ''}`;
 };

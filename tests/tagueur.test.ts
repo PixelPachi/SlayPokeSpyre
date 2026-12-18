@@ -145,3 +145,16 @@ it('Gribouille Taggué enchanté garde son cadre de briques', async () => {
   const { cardDef, enchantId } = await import('../src/data/cards');
   expect(renderCard(cardDef(enchantId('garde', 'quel-gribouille-tag')))).toContain('frame-quel-tag');
 }, 30000);
+
+it('Recyclage (tag Kaki) : la carte ne peut pas se reprendre elle-même', () => {
+  const id = 'tag:fil:copie:rattata:charge';
+  const deck = [{ uid: 1, defId: id, upgraded: false }, { uid: 2, defId: copyId('rattata', 'charge'), upgraded: false }, ...Array.from({ length: 6 }, (_, i) => ({ uid: i + 3, defId: copyId('rattata', 'charge'), upgraded: false }))];
+  const c = new Combat({ character: 'quelorior', skin: 'tag', deck, enemies: ['rattata'], seed: 'RCY', relics: [], hp: 70, maxHp: 70 } as never);
+  const all = [...c.hand, ...c.drawPile];
+  c.hand = [all.find((k) => k.uid === 1)!]; c.discardPile = [all.find((k) => k.uid === 2)!]; c.drawPile = all.filter((k) => k.uid > 2);
+  c.player.energy = 5; c.enemies[0].hp = c.enemies[0].maxHp = 300;
+  c.play(1, c.enemies[0].uid);
+  const opts = c.pickOptions().map((k) => k.uid);
+  expect(opts).toContain(2);
+  expect(opts).not.toContain(1);
+});

@@ -1,3 +1,4 @@
+import { eventCards } from './signatures';
 // Événements mystères « Pokémon » : des rencontres variées dans la Tour du Temps, en plus des arcanes du tarot.
 import type { Run } from '../core/run';
 import { cardDef } from './cards';
@@ -23,7 +24,7 @@ const giveBerry = (r: Run): string => {
   return BERRY_DEFS[id].name;
 };
 const giveCard = (r: Run, kind: 'combat' | 'elite' | 'boss'): string => {
-  const id = r.cardChoices(kind, 1)[0];
+  const id = eventCards(r, kind)[0];
   r.addCard(id);
   return cardDef(id).name;
 };

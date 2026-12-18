@@ -10,7 +10,8 @@ export const isCopy = (defId: string): boolean => defId.includes(COPY_PREFIX);
 type Dmg = Extract<Effect, { kind: 'degats' }>;
 interface CopyCard { effects: Effect[]; target?: CardDef['target']; keywords?: CardDef['keywords'] }
 const dmg = (k: CopyCard): Dmg | undefined => k.effects.find((e): e is Dmg => e.kind === 'degats');
-const tous = (k: CopyCard) => { k.target = 'tous'; };
+// Touche tous les ennemis : les statuts « cible » vont alors sur chaque ennemi (sinon ils n'avaient pas de cible)
+const tous = (k: CopyCard) => { k.target = 'tous'; for (const e of k.effects) if (e.kind === 'statut' && e.on === 'cible') e.on = 'tous'; };
 const hit1 = (k: CopyCard) => { const d = dmg(k); if (d) d.hits = (d.hits ?? 1) + 1; };
 const add = (...fx: Effect[]) => (k: CopyCard) => { k.effects.push(...fx); };
 const soi = (status: StatusId, stacks: number) => add({ kind: 'statut', status, stacks, on: 'soi' });
@@ -155,6 +156,7 @@ export function copyDef(defId: string, upgraded: boolean): CardDef | undefined {
   const k: CopyCard = { effects, target: offensive ? (m.aoeCopie ? 'tous' : 'ennemi') : 'soi' };
   const bonus = sig || m.id === 'hurle-temps' ? COPY_BONUS[m.id] : undefined; // Hurle-Temps (Dialga Primal) compte comme signature pour son bonus
   bonus?.apply(k);
+  if (k.target === 'tous') tous(k); // Onde Originelle & co : les statuts vont sur tous les ennemis
   return {
     id: defId, name: `${m.name}${upgraded ? '+' : ''}`, character: 'normal', pokeType: m.pokeType ?? 'normal',
     category: m.damage !== undefined ? 'attaque' : 'technique', rarity: 'commune',

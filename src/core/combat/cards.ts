@@ -600,7 +600,8 @@ export function pickPool(c: Combat): Card[] {
   if (!p) return [];
   if (p.imposteur !== undefined) return c.hand.filter((k) => k.uid !== p.imposteur && imitable(c, k));
   if (p.tagHand) return c.hand.filter((k) => taggable(c, k));
-  if (p.copyToHand || p.recover) return c.discardPile;
+  if (p.recover) return c.discardPile.filter((k) => k.uid !== p.recoverSelf); // Recyclage : pas la carte qui recycle
+  if (p.copyToHand) return c.discardPile;
   return p.from === 'main' ? c.hand : p.from === 'defausse' ? c.discardPile : c.exhaustPile.filter((k) => retrievable(c, k));
 }
 
