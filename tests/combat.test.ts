@@ -1196,3 +1196,15 @@ it('aucun objet tenu en double (même identifiant)', async () => {
   const ids = RELICS.map((r) => r.id);
   expect(ids.filter((id, i) => ids.indexOf(id) !== i)).toEqual([]);
 });
+
+it('Zorua évolue en Zoroark à l’acte 2 (Zoroark d’Hisui avec son skin), le déguisement reste prioritaire', async () => {
+  const { Run } = await import('../src/core/run');
+  const r = new Run('ZR', 'zorua', [], []);
+  const hp = r.maxHp;
+  r.nextAct();
+  expect(r.form.name).toBe('Zoroark');
+  expect(r.form.dex).toBe(571);
+  expect(r.maxHp).toBe(hp + 10);
+  r.disguise = { enemyId: 'rattata', dex: 19, types: ['normal'], cards: [] } as never;
+  expect(r.form.dex).toBe(19);
+});
