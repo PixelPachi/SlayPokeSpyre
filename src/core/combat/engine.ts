@@ -157,6 +157,8 @@ export class Combat {
   /** @internal */ sprayUsed = false;
   /** @internal */ oddUsed = false;
   /** @internal */ cardsThisTurn = 0;
+  /** Fermeté copiée : déjà utilisée ce combat. */
+  fermeteUsed = false;
   /** Cartes piochées pendant ton tour (hors main de départ) : cartes d'Évoli, Adaptabilité+. */
   drawnTurn = 0;
   /** Adaptabilité+ (Évoli resté Évoli, offerte par Célébi) : 3 Protection par carte piochée pendant le tour. */

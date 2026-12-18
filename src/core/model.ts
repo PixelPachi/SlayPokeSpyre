@@ -60,6 +60,7 @@ export type PowerId =
   | 'coeur-magma' | 'charme-celeste' | 'pierre-philosophale' | 'trame-destin' | 'code-source' | 'maree-protectrice' | 'bucher-ames' | 'lanterne-defunts' | 'soie-eternelle' | 'avalanche' | 'tete-dure' | 'fureur-ancestrale' | 'palais-glace' | 'ere-glaciaire' | 'roc-ancestral' | 'eveil-dragon' | 'venin-corrosif' // talents légendaires de skin
   | 'savoir-crehelf' | 'volonte-crefadet' // Pokémon des lacs
   | 'eclat-eternel' // cartes chromatiques
+  | 'intimidation' | 'fermete' | 'medic-nature' // talents copiés sur les Pokémon sauvages
   | 'voile-aurore' | 'aqua-anneau' | 'piege-de-roc' | 'pics-toxik' | 'lumi-queue' | 'aiguisage' // talents neutres
   | 'feu-enfer' // Caninos
   | 'pantomime' | 'zone-magique' | 'vitrail' | 'maconnerie' | 'reconstruction' | 'double-vitrage' | 'scene-ouverte' | 'mur-invisible' // M. Mime
@@ -463,6 +464,8 @@ export interface EnemyMove {
   discard?: number;
   /** Se soigne. */
   heal?: number;
+  /** Carte Talent d'un Pokémon sauvage : active ce talent pour le combat. */
+  talent?: import('../data/enemy-openers').EnemyTalentId;
   /** Draine : récupère la moitié des dégâts infligés (Méga-Sangsue, Vampirisme…). */
   drain?: boolean;
   /** Contrecoup : perd ces PV après l'attaque (Bélier, Fracass'Tête…). */

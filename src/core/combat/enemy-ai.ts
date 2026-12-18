@@ -1,4 +1,5 @@
 // Ennemis : action du tour, intentions, Miroir Originel d'Arceus, gardiens (talents, phases, invocations).
+import { activateTalent, talentOnTurn } from './enemy-talents';
 import type { Combat } from './engine';
 import { thawEnemy, enemyIncapacitated } from './statuses/skip-turn';
 import type { EnemyState } from './types';
@@ -19,6 +20,7 @@ export function enemyAct(c: Combat, uid: number): void {
   if (c.timeStop) { c.events.push({ type: 'enemy-move', uid, name: 'Figé dans le temps…' }); return; } // Hurle-Temps copié
   c.tickDots(e, uid);
   if (e.hp <= 0) return c.checkEnd();
+  talentOnTurn(c, e); // talents des Pokémon sauvages
   if (c.gimmickOf(e) === 'clair-de-lune' && e.hp < e.maxHp) c.healEnemy(e, 4);
   if (c.gimmickOf(e) === 'ailes-aurore' && e.hp < e.maxHp) c.healEnemy(e, 8); // Ailes de l'Aurore
   if (e.flags.vanished) { e.flags.vanished = 0; c.events.push({ type: 'enemy-move', uid, name: `${e.name} ressurgit du Monde Distorsion !` }); }
@@ -62,6 +64,7 @@ export function runMove(c: Combat, e: EnemyState, uid: number, mv: EnemyMove, fr
   if (m.id === 'hurle-temps') c.timeRoar = true;
   c.events.push({ type: 'enemy-move', uid, name: m.name, move: m, damage: m.damage !== undefined ? Math.floor(computeDamage(m.damage + c.moveBonus(e, m), e, c.player, m.pokeType ?? 'normal').amount * c.fieldMult(m.pokeType ?? 'normal', c.has('lunettes-filtre'))) : undefined });
   if (m.meteo) c.setField(m.meteo);
+  if (m.talent) activateTalent(c, e, m.talent); // carte Talent d'un Pokémon sauvage
   // Méga-Évolution : nouveau nom, nouveau sprite, Défense en plus
   if (m.mega) {
     e.name = m.mega.name;

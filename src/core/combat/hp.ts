@@ -7,6 +7,7 @@ import { absorbWithAbri, absorbWithClone, absorbWithMue, espritFrappeur, mysticG
 import { breakConcentration } from './statuses/concentration';
 import { wakeOnHit } from './statuses/skip-turn';
 import type { StatusId, CardDef } from '../model';
+import { talentOnHit, talentSturdy } from './enemy-talents';
 
 export function dealDamage(c: Combat, f: Fighter, who: Who, amount: number, effectiveness: Effectiveness): void {
   if (absorbWithAbri(c, f, who, amount)) return; // Abri
@@ -28,6 +29,7 @@ export function dealDamage(c: Combat, f: Fighter, who: Who, amount: number, effe
   wakeOnHit(c, f, who, rest);
   // Épines d'un ennemi (Picots de Grindur…) : chaque coup que tu lui portes te pique
   if (amount > 0 && typeof who === 'number' && c.phase === 'joueur' && (f.statuses.epine ?? 0) > 0 && c.player.hp > 0) c.loseHp(c.player, 'player', f.statuses.epine!, 'carte');
+  if (amount > 0 && typeof who === 'number') talentOnHit(c, f as EnemyState); // talents des Pokémon sauvages
 }
 
 /** Perte de PV qui ignore la Protection (statuts, cartes à contrecoup). */
@@ -55,6 +57,8 @@ export function applyHpLoss(c: Combat, f: Fighter, who: Who, amount: number): vo
     amt = Math.max(0, f.hp - 1);
   }
   amt = tenaceCap(f, who, amt); // Tenace
+  if (typeof who === 'number') amt = talentSturdy(c, f as EnemyState, amt); // Fermeté (talent sauvage)
+  if (who === 'player' && amt >= f.hp && (c.player.powers.fermete ?? 0) > 0 && !c.fermeteUsed) { c.fermeteUsed = true; c.events.push({ type: 'player-move', name: 'Fermeté : tu tiens bon !' }); amt = Math.max(0, f.hp - 1); } // Fermeté copiée
   const lost = Math.min(f.hp, amt);
   const wasAboveHalf = f.hp >= f.maxHp / 2;
   f.hp -= lost;

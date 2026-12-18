@@ -1,3 +1,4 @@
+import { ENEMY_TALENTS } from '../data/enemy-openers';
 import { ZONE_BG } from '../data/zone-bg';
 import { attackShape, playBeam, playGrudgeBlast, playOrb, playTickFx, playShield, playSprouts, playStatusFx, playTalent, playVfx } from './vfx';
 import { babySprite, killCombos, killKey, skinSprite } from '../data/skins';
@@ -389,6 +390,8 @@ export class CombatView {
       const a = this.combat.player.aura;
       items.push(`<span class="status aura" data-tip="${this.combat.crimson ? `Aura (Cramoisi) : ta prochaine attaque inflige ${a} Brûlure à sa cible, puis l'Aura retombe à 0.` : `Aura : ta prochaine attaque inflige +${a} dégâts, puis l'Aura retombe à 0.`}">${iconImg('aura')}Aura ${a}</span>`);
     }
+    // Talents actifs d'un Pokémon sauvage (sa carte Talent jouée)
+    if (!isPlayer) for (const t of (f as EnemyState).talents ?? []) items.push(`<span class="status power" data-tip="<b>Talent — ${esc(ENEMY_TALENTS[t].name)}</b><br>${esc(ENEMY_TALENTS[t].text)}">${iconImg('talent')}${esc(ENEMY_TALENTS[t].name)}</span>`);
     if (isPlayer) {
       for (const [k, v] of Object.entries(this.combat.player.powers) as [PowerId, number][]) {
         const info = POWER_INFO[k];
@@ -478,6 +481,7 @@ export class CombatView {
     }
     if (m.id === 'larcin-dore' && this.combat.gimmickOf(e) === 'voleur' && !this.combat.stolen) tip += ', puis te vole une carte rare !';
     if (m.glitch) tip = `<b>Glitchée</b> : type, puissance et effet tirés au hasard. ${tip}`;
+    if (m.talent) tip = `<b>Talent — ${esc(ENEMY_TALENTS[m.talent].name)}</b> : ${esc(ENEMY_TALENTS[m.talent].text)}`;
     if (m.flee) { label = 'Fuite !'; tip += this.combat.stolen ? ` : s'enfuit avec ${esc(cardDef(this.combat.stolen.defId).name)} ! Dernière chance de le battre.` : ' : s’enfuit !'; }
     // Soutien (Lumivole) : l'effet va à un allié
     const mate = m.ally ? this.combat.aliveEnemies().find((x) => x.uid !== e.uid) : undefined;
@@ -793,8 +797,9 @@ export class CombatView {
     const orig = m.mirrorOf ? this.combat.mirrorDef(m.mirrorOf, !!m.mirrorUp) : null;
     const def: CardDef = orig
       ? { ...orig, id: `miroir-${orig.id}`, artName: orig.artName ?? orig.name.replace(/\+$/, ''), enchants: undefined, enchant: undefined }
-      : { id: `ennemi-${m.id}`, name: m.name, artName: m.art, copiedSignature: m.signature || undefined, character: 'normal', pokeType: m.pokeType ?? 'normal', category: m.damage !== undefined ? 'attaque' : 'technique', rarity: 'depart', cost: 0, target: 'ennemi', effects, upgrade: {} };
+      : { id: `ennemi-${m.id}`, name: m.name, artName: m.art, copiedSignature: m.signature || undefined, character: 'normal', pokeType: m.pokeType ?? 'normal', category: m.talent ? 'talent' : m.damage !== undefined ? 'attaque' : 'technique', rarity: 'depart', cost: 0, target: 'ennemi', effects, upgrade: {} };
     const extra: string[] = [];
+    if (m.talent) extra.push(`<b>Talent</b> : ${esc(ENEMY_TALENTS[m.talent].text)}`);
     if (m.pierce) extra.push('<b>Ignore ta Protection.</b>');
     if (m.perMoney) extra.push(`(${m.perMoney} dégâts par tranche de 10 ₽ que tu as)`);
     if (m.addCards) extra.push(`Ajoute ${m.addCards.count} <b>${esc(cardDef(m.addCards.id).name)}</b> à ta ${m.addCards.to === 'main' ? 'main' : m.addCards.to === 'defausse' ? 'défausse' : 'pioche'}.`);

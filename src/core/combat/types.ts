@@ -49,6 +49,8 @@ export interface Familiar {
 
 export interface EnemyState extends Fighter {
   uid: number;
+  /** Talents actifs (cartes Talent jouées par les Pokémon sauvages). */
+  talents?: import('../../data/enemy-openers').EnemyTalentId[];
   /** Zorua sauvage déguisé : se révèle au premier coup reçu. */
   zorua?: boolean;
   /** Dernier tour où cet ennemi t'a attaqué (Représailles). */

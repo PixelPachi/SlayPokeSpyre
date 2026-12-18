@@ -1,5 +1,6 @@
 // Gribouille (Quelorior) : une capacité ennemie copiée devient une carte du deck, jusqu'à la fin de la run.
 // Identifiant : « copie:<id de l'ennemi>:<id de la capacité> ».
+import { ENEMY_TALENTS } from './enemy-openers';
 import type { CardDef, Effect, StatusId } from '../core/model';
 import { ENEMY_DEFS } from './enemies';
 
@@ -151,6 +152,12 @@ export function copyDef(defId: string, upgraded: boolean): CardDef | undefined {
   if (m.block) effects.push({ kind: 'protection', amount: up(m.block) });
   if (m.heal) effects.push({ kind: 'soin', amount: up(m.heal) });
   if (!effects.length) effects.push({ kind: 'protection', amount: up(5) });
+  // Carte Talent d'un Pokémon sauvage copiée : un vrai talent pour le joueur
+  if (m.talent) {
+    const t = ENEMY_TALENTS[m.talent];
+    return { id: defId, name: `${m.name}${upgraded ? '+' : ''}`, character: 'normal', pokeType: m.pokeType ?? 'normal', category: 'talent', rarity: 'commune', cost: upgraded ? 0 : 1, target: 'soi',
+      effects: [{ kind: 'pouvoir', power: t.copy.power, amount: t.copy.amount }], upgrade: {}, artName: m.name, copiedFrom: ENEMY_DEFS[enemyId]!.name };
+  }
   const offensive = m.damage !== undefined || !!m.playerStatus;
   // Bonus de la capacité signature copiée par Quelorior (Onde Originelle touche tout le monde, etc.)
   const k: CopyCard = { effects, target: offensive ? (m.aoeCopie ? 'tous' : 'ennemi') : 'soi' };

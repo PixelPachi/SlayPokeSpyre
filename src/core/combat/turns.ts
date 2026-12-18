@@ -108,6 +108,9 @@ export function startPlayerTurn(self: Combat): void {
   if (pw.malediction) { for (const e of self.aliveEnemies()) self.loseHp(e, e.uid, pw.malediction, 'carte'); self.checkEnd(); } // Malédiction (Munja)
   if (pw['eclosion-fantome']) self.addStatus(self.player, 'player', 'mue', pw['eclosion-fantome']); // Éclosion Fantôme (Munja)
   if (pw.braises) for (const e of self.aliveEnemies()) self.addStatus(e, e.uid, 'brulure', pw.braises);
+  // Talents copiés sur les Pokémon sauvages
+  if (pw.intimidation) for (let i = 0; i < pw.intimidation; i++) { const alive = self.aliveEnemies(); if (alive.length) { const e = self.rng.pick(alive); self.addStatus(e, e.uid, 'attaque', -1); } }
+  if (pw['medic-nature']) { const bad = (['brulure', 'poison', 'paralysie', 'peur', 'confusion', 'gel', 'attraction', 'ligote', 'tourmente'] as const).filter((s) => (self.player.statuses[s] ?? 0) > 0); if (bad.length) delete self.player.statuses[self.rng.pick(bad)]; }
   // Talents légendaires de skin
   if (pw['coeur-magma']) { self.gainAura(2 * pw['coeur-magma'], true); for (const e of self.aliveEnemies()) self.addStatus(e, e.uid, 'brulure', 2 * pw['coeur-magma']); }
   if (pw['charme-celeste']) for (const e of self.aliveEnemies()) self.addStatus(e, e.uid, 'attraction', pw['charme-celeste']);
