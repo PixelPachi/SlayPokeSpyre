@@ -50,7 +50,7 @@ export function def(c: Combat, card: Card): CardDef {
     return a && a === b ? { ...d, duoSide: a } : d;
   }
   if (c.nectar && !d.duoSide && d.character !== 'duo' && (d.pokeType === 'fee' || d.pokeType === 'poison')) return { ...d, duoSide: d.pokeType === 'fee' ? 'posipi' : 'negapi' };
-  // Technicien (M. Mime) : +3 à toutes les valeurs des cartes à 0 PA
+  // Technicien (M. Mime) : +2 à toutes les valeurs des cartes à 0 PA
   if (c.player.character === 'mime' && !c.iceWalls && d.cost === 0 && !d.xCost && d.category !== 'statut') return { ...d, effects: technicien(d.effects) };
   return d;
 }

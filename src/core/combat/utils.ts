@@ -2,12 +2,12 @@
 import type { Card, Effect, StatusId } from '../model';
 import type { Fighter } from './types';
 
-/** Technicien : +3 aux dégâts, à la Protection, aux soins et aux statuts (et dans les effets de Brisé). */
+/** Technicien : +2 aux dégâts, à la Protection, aux soins et aux statuts (et dans les effets de Brisé). */
 export function technicien(effects: Effect[]): Effect[] {
   return effects.map((e): Effect => {
     switch (e.kind) {
-      case 'degats': case 'protection': case 'soin': return { ...e, amount: e.amount + 3 };
-      case 'statut': return { ...e, stacks: e.stacks + (e.stacks < 0 ? -3 : 3) };
+      case 'degats': case 'protection': case 'soin': return { ...e, amount: e.amount + 2 };
+      case 'statut': return { ...e, stacks: e.stacks + (e.stacks < 0 ? -2 : 2) };
       case 'brise': case 'brise-tout': case 'selon-mur': return { ...e, protection: technicien(e.protection), lumiere: technicien(e.lumiere) };
       case 'degats-murs': return { ...e, per: e.per + 1 };
       default: return e;

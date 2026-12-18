@@ -15,15 +15,15 @@ it('deck de départ valide', () => {
   expect(CHARACTERS.mime.starterDeck).toHaveLength(10);
 });
 
-it('Technicien : +3 aux valeurs des cartes à 0 PA', () => {
+it('Technicien : +2 aux valeurs des cartes à 0 PA', () => {
   const { c, take } = mk(['mime-bouclier', 'mime-bluff', 'abri', 'abri', 'abri', 'abri', 'abri', 'abri']);
   const b = take('mime-bouclier');
-  expect(c.def(b).effects[0]).toMatchObject({ kind: 'protection', amount: 6 });
+  expect(c.def(b).effects[0]).toMatchObject({ kind: 'protection', amount: 5 });
   c.play(b.uid);
-  expect(c.player.block).toBe(6);
+  expect(c.player.block).toBe(5);
   const e = c.enemies[0];
   c.play(take('mime-bluff').uid, e.uid);
-  expect(e.statuses.peur).toBe(4);
+  expect(e.statuses.peur).toBe(3);
 });
 
 it('cartes jouables seulement sous un mur', () => {

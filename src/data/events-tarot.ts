@@ -1,7 +1,7 @@
 // Les 22 arcanes majeurs du tarot : des événements mystères avec la carte à gauche et les choix à droite.
 // Chaque arcane a son thème (le Diable : pactes contre des PV max, la Roue : le hasard, la Mort : oublier…).
 import type { Run } from '../core/run';
-import { cardDef, CURSES } from './cards';
+import { CARD_DEFS, cardDef, CURSES } from './cards';
 import { relicDef } from './relics';
 import type { GameEvent } from './events';
 import { CHARACTERS } from './characters';
@@ -385,9 +385,11 @@ function starterSets(r: Run): { attacks: string[]; shields: string[] } {
 }
 const leave = (text: string) => ({ label: 'Remettre la carte à l’endroit', detail: 'Rien ne se passe', apply: () => text });
 /** Remplace chaque carte du deck par une autre de ton Pokémon (l'amélioration est gardée). */
+/** Le Monde inversé : chaque carte devient une carte au hasard parmi TOUTES les cartes du jeu (tous les Pokémon, neutres, skins). */
 const transformAll = (r: Run): number => {
+  const pool = Object.values(CARD_DEFS).filter((c) => c.rarity !== 'depart' && !c.special && c.category !== 'statut' && !CURSES.includes(c.id)).map((c) => c.id);
   const n = r.deck.length;
-  for (const c of r.deck) c.defId = r.cardChoices('combat', 1)[0];
+  for (const c of r.deck) c.defId = r.rng.pick(pool);
   return n;
 };
 /** Ajoute n malédictions au hasard (Vœu Brisé, Cauchemar, Poisse, Mauvais Œil, Entrave, Regard Noir, Torpeur, Gelure). */
@@ -621,7 +623,7 @@ const REVERSED: Record<string, NonNullable<GameEvent['reversed']>> = {
   'tarot-monde': {
     text: 'Le Monde inversé : Mew retourne la couronne, et ton deck entier change de forme.',
     choices: [
-      { label: 'Tout transformer', detail: 'Perd 20 PV, transforme TOUTES les cartes de ton deck', available: (r) => r.hp > 20, apply: (r) => (hurt(r, 20), `Le monde bascule : tes ${transformAll(r)} cartes sont transformées.`) },
+      { label: 'Tout transformer', detail: 'Perd 20 PV, transforme TOUTES les cartes de ton deck en cartes au hasard de tout le jeu', available: (r) => r.hp > 20, apply: (r) => (hurt(r, 20), `Le monde bascule : tes ${transformAll(r)} cartes sont transformées.`) },
       leave('Tu reposes la couronne.'),
     ],
   },

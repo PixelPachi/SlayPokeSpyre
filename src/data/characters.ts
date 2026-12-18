@@ -48,7 +48,7 @@ export const CHARACTERS: Record<CharacterId, CharacterDef> = {
   },
   mime: {
     id: 'mime', name: 'M. Mime', dex: [122], types: ['psy', 'fee'], maxHp: 70,
-    talent: { name: 'Technicien', text: 'Les cartes qui coûtent 0 PA ont toutes leurs valeurs augmentées de 3 (dégâts, Protection, soins, statuts).' },
+    talent: { name: 'Technicien', text: 'Les cartes qui coûtent 0 PA ont toutes leurs valeurs augmentées de 2 (dégâts, Protection, soins, statuts).' },
     starterRelic: 'gants-blancs',
     starterDeck: ['mime-torgnoles', 'mime-torgnoles', 'mime-torgnoles', 'mime-torgnoles', 'abri', 'abri', 'abri', 'abri', 'mime-protection', 'mime-mur-lumiere'],
   },

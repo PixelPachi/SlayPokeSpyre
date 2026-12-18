@@ -1,5 +1,5 @@
 // M. Mime : il pose des murs (Protection, Mur Lumière), les brise pour des effets puissants (Brisé),
-// et son talent Technicien renforce de 3 toutes les valeurs des cartes à 0 PA.
+// et son talent Technicien renforce de 2 toutes les valeurs des cartes à 0 PA.
 import type { CardDef, Effect } from '../core/model';
 import { cardMaker, dmg, draw, heal, multi, pa, power, prot, st, wall } from './card-kit';
 
