@@ -371,6 +371,8 @@ export interface CardDef {
   copiedSignature?: boolean;
   /** Puissance Cachée copiée : un type au hasard à chaque pioche. */
   typeHasard?: boolean;
+  /** Carte Rêve (Mew Onirique) : illustration teintée de rose pâle. */
+  dream?: boolean;
   /** Bonus d'une capacité signature copiée par Quelorior (affiché en infobulle). */
   copyBonus?: string;
   /** Tag de Quelorior (skin Tagueur de Rue) : effet de tissage ajouté, contour de la couleur du tag. */

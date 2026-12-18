@@ -2259,3 +2259,8 @@ html.mobile, html.mobile body { overscroll-behavior: none; -webkit-touch-callout
 .stall-panel .card-row.stall { justify-content: center; flex-wrap: wrap; margin-top: 30px; }
 .stall-item { display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .stall-item.poor .card { filter: grayscale(.5) brightness(.8); }
+
+/* Cartes Rêve (Mew Onirique) : illustration voilée de rose pâle */
+.card.dream-card .card-art { position: relative; }
+.card.dream-card .card-art::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: #ffd1ea; mix-blend-mode: screen; opacity: .45; }
+.card.dream-card .card-art img { filter: saturate(.85) brightness(1.03); }
