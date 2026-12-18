@@ -235,6 +235,8 @@ export class CombatView {
       char: this.combat.player.character, mega: !!this.combat.player.isMega, fused: this.combat.fused,
       c: { ...(st.ach ?? {}), adaptable: this.combat.adaptableCount, deguise: this.combat.disguise ? 1 : 0, autres: new Set(Object.keys(st.cards).map((id) => { try { return cardDef(id).character; } catch { return 'normal'; } }).filter((x) => x !== 'normal' && x !== this.combat.player.character)).size },
     };
+    if (this.run.lastFight.won) for (const id of ['raikou', 'entei', 'suicune']) if (this.opts.enemies.includes(id) && !this.run.dogsBeaten.includes(id)) this.run.dogsBeaten.push(id);
+    this.run.lowestHpPct = Math.min(this.run.lowestHpPct ?? 100, Math.floor((hpNow / Math.max(1, this.run.maxHp)) * 100));
     this.run.metZorua = this.combat.metZorua; // Zorua sauvage rencontré pendant CE combat
     if (this.combat.costume) this.run.disguise = { ...this.combat.costume }; // Changement de Costume : la forme reste jusqu'à l'acte suivant
     if (this.combat.metZorua) saveHooks.encounter?.([{ dex: 570, shiny: false }]);
