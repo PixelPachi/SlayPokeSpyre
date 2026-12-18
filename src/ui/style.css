@@ -2264,3 +2264,10 @@ html.mobile, html.mobile body { overscroll-behavior: none; -webkit-touch-callout
 .card.dream-card .card-art { position: relative; }
 .card.dream-card .card-art::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at 50% 45%, #ffe3f2 0, #ffc6e4 100%); mix-blend-mode: screen; opacity: .6; }
 .card.dream-card .card-art img { filter: saturate(.8); }
+
+/* Icônes de succès en pixel art */
+.ach-ico.ach-img { position: relative; width: 48px; height: 48px; flex: 0 0 48px; display: inline-block; }
+.ach-ico.ach-img img { width: 100%; height: 100%; image-rendering: pixelated; display: block; }
+.ach-ico.ach-img.locked img { filter: grayscale(1) brightness(.35); }
+.ach-ico.ach-img.locked i { position: absolute; right: -4px; bottom: -4px; font-style: normal; font-size: 18px; }
+.ach-toast .ach-ico.ach-img { width: 56px; height: 56px; flex-basis: 56px; }

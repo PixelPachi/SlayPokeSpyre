@@ -173,6 +173,7 @@ export function playCard(self: Combat, cardUid: number, targetUid?: number): boo
   self.player.energy -= paid;
   if (d.cost === 1 && paid === 0 && !d.xCost && !self.player.freeTurn && !self.freeUids.has(card.uid) && self.has('orbe-adrenaline') && self.adrenalineTurn !== self.turn) { self.adrenalineTurn = self.turn; self.relicFired('orbe-adrenaline'); }
   // Herbe Mental : la première carte à 0 PA du tour rend 1 PA
+  if (d.cost === 0) self.achAdd('zeroPA');
   if (d.cost === 0 && self.has('herbe-mental') && self.mentalTurn !== self.turn) { self.mentalTurn = self.turn; self.relicFired('herbe-mental', () => { self.player.energy += 1; }); }
   self.hand.splice(idx, 1);
   self.playingCard = card;
@@ -371,6 +372,7 @@ export function draw(c: Combat, n: number): void {
   // Cartes piochées pendant ton tour : cartes d'Évoli qui en dépendent, Adaptabilité+ (3 Protection par carte)
   if (drawn > 0 && !c.handDraw && c.phase === 'joueur') {
     c.drawnTurn += drawn;
+    c.achPeak('piocheTour', c.drawnTurn);
     if (c.eeveePlus) c.gainBlock(c.player, 'player', 3 * drawn);
   }
   if (drawn > 0 && !c.handDraw && c.phase === 'joueur' && c.has('ame-apaisee')) {
@@ -412,6 +414,7 @@ export function drawCards(c: Combat, n: number): void {
     if (pact && isCurse(card) && c.phase === 'joueur') n += pact;
     // Joyau Spectre : piocher une malédiction fait piocher une carte de plus
     if (isCurse(card) && c.has('joyau-spectre')) { c.relicFired('joyau-spectre'); n++; }
+    if (isCurse(card) && c.phase === 'joueur') c.achAdd('maledictions'); // succès de Munja
     // Rune Purifiante (Munja) : une malédiction piochée frappe un ennemi au hasard
     if (isCurse(card) && c.has('rune-purifiante') && c.phase === 'joueur') {
       const alive = c.aliveEnemies();

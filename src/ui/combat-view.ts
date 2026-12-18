@@ -233,7 +233,7 @@ export class CombatView {
       peakAura: st.peakAura ?? 0, maxHit: st.maxHit, peakBlock: st.peakBlock ?? 0, peakPoison: st.peakPoison ?? 0, peakBurn: st.peakBurn ?? 0, maxCardsTurn: st.maxCardsTurn ?? 0,
       enemies: this.opts.enemies,
       char: this.combat.player.character, mega: !!this.combat.player.isMega, fused: this.combat.fused,
-      c: { ...(st.ach ?? {}), autres: new Set(Object.keys(st.cards).map((id) => { try { return cardDef(id).character; } catch { return 'normal'; } }).filter((x) => x !== 'normal' && x !== this.combat.player.character)).size },
+      c: { ...(st.ach ?? {}), adaptable: this.combat.adaptableCount, deguise: this.combat.disguise ? 1 : 0, autres: new Set(Object.keys(st.cards).map((id) => { try { return cardDef(id).character; } catch { return 'normal'; } }).filter((x) => x !== 'normal' && x !== this.combat.player.character)).size },
     };
     this.run.metZorua = this.combat.metZorua; // Zorua sauvage rencontré pendant CE combat
     if (this.combat.costume) this.run.disguise = { ...this.combat.costume }; // Changement de Costume : la forme reste jusqu'à l'acte suivant

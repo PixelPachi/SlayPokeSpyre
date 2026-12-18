@@ -47,14 +47,20 @@ export function fitStage(stage: HTMLElement): void {
 }
 
 /** Succès débloqué : un bandeau qui glisse en bas à droite (les suivants s'empilent). */
-export function showAchievement(a: { name: string; text: string; icon: string; hard?: boolean }, delay = 0): void {
+/** Icône d'un succès : l'image pixel art si elle existe, sinon l'emoji. */
+export function achIcon(a: { id?: string; icon: string }, locked = false): string {
+  if (!a.id) return `<span class="ach-ico">${a.icon}</span>`;
+  return `<span class="ach-ico ach-img ${locked ? 'locked' : ''}"><img src="${asset(`ui/succes/${a.id}.png`)}" alt="" onerror="this.parentNode.textContent='${a.icon}'">${locked ? '<i>🔒</i>' : ''}</span>`;
+}
+
+export function showAchievement(a: { id?: string; name: string; text: string; icon: string; hard?: boolean }, delay = 0): void {
   setTimeout(() => {
     const host = document.querySelector('#stage') ?? document.body;
     let stack = host.querySelector<HTMLElement>('.ach-stack');
     if (!stack) { stack = document.createElement('div'); stack.className = 'ach-stack'; host.appendChild(stack); }
     const el = document.createElement('div');
     el.className = `ach-toast ${a.hard ? 'hard' : ''}`;
-    el.innerHTML = `<span class="ach-ico">${a.icon}</span><div><small>${a.hard ? 'Succès difficile débloqué !' : 'Succès débloqué !'}</small><b>${esc(a.name)}</b><em>${esc(a.text)}</em></div>`;
+    el.innerHTML = `${achIcon(a)}<div><small>${a.hard ? 'Succès difficile débloqué !' : 'Succès débloqué !'}</small><b>${esc(a.name)}</b><em>${esc(a.text)}</em></div>`;
     stack.appendChild(el);
     setTimeout(() => el.classList.add('out'), 5200);
     setTimeout(() => el.remove(), 5800);

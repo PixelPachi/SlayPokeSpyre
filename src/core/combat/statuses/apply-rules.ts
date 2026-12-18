@@ -45,7 +45,8 @@ export const BEFORE_APPLY: ApplyRule[] = [
 
 export const AFTER_APPLY: AfterApplyRule[] = [
   // Records pour les succès
-  (x, v) => { if (x.who === 'player' && (x.status === 'attaque' || x.status === 'rage')) x.c.achPeak(x.status, v); },
+  (x, v) => { if (x.who === 'player' && (x.status === 'attaque' || x.status === 'rage' || x.status === 'mue')) x.c.achPeak(x.status, v); },
+  (x, v) => { if (x.who !== 'player' && (x.status === 'vampigraine' || x.status === 'tourmente')) x.c.achPeak(x.status, v); },
   (x, v) => { if (x.who !== 'player' && x.status === 'poison') x.c.stats.peakPoison = Math.max(x.c.stats.peakPoison ?? 0, v); },
   (x, v) => { if (x.who !== 'player' && x.status === 'brulure') x.c.stats.peakBurn = Math.max(x.c.stats.peakBurn ?? 0, v); },
   // Flamme Dorée (Caninos) : brûler un ennemi pendant son tour donne 1 Étincelle
