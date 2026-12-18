@@ -2271,3 +2271,8 @@ html.mobile, html.mobile body { overscroll-behavior: none; -webkit-touch-callout
 .ach-ico.ach-img.locked img { filter: grayscale(1) brightness(.35); }
 .ach-ico.ach-img.locked i { position: absolute; right: -4px; bottom: -4px; font-style: normal; font-size: 18px; }
 .ach-toast .ach-ico.ach-img { width: 56px; height: 56px; flex-basis: 56px; }
+
+/* Mue (Munja) : à côté des PV, barre de PV dorée tant qu'une Mue protège */
+:root { --hp-mue: linear-gradient(90deg, #f7d84a, #e6b422); }
+.hpbar .mue-badge { display: inline-flex; align-items: center; gap: 3px; margin-left: 4px; padding: 1px 7px; border-radius: 10px; background: #3b3010cc; border: 1px solid #f2cf4a; color: #ffe27a; font-weight: 900; font-size: 13px; text-shadow: 0 1px 2px #000; cursor: help; }
+.hpbar .mue-badge img { width: 16px; height: 16px; }

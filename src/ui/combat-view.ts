@@ -367,11 +367,14 @@ export class CombatView {
     const pct = Math.max(0, (f.hp / f.maxHp) * 100);
     const color = pct > 50 ? 'var(--hp-green)' : pct > 20 ? 'var(--hp-yellow)' : 'var(--hp-red)';
     const grudge = f === this.combat.player ? 0 : (f.statuses.rancoeur ?? 0);
+    // Mue (Munja) : affichée à côté des PV, la barre devient jaune tant qu'une Mue protège
+    const mue = f === this.combat.player ? (f.statuses.mue ?? 0) : 0;
     return `
       <div class="hpbar">
         ${f.block > 0 ? `<div class="block-badge ${iconUrl('protection') ? 'has-ico' : ''}" ${iconUrl('protection') ? `style="--ico:url('${iconUrl('protection')}')"` : ''} data-tip="Protection : absorbe les dégâts avant les PV. Disparaît au début de ton tour.">${f.block}</div>` : ''}
-        <div class="hp-track ${f.block > 0 ? 'shielded' : ''}"><div class="hp-fill" style="width:${pct}%;background:${color}"></div>${grudge > 0 ? `<div class="hp-grudge" style="width:${Math.min(grudge, Math.max(0, f.hp)) / f.maxHp * 100}%" data-tip="Rancœur ${grudge} : exécuté à la fin de son tour si elle dépasse ses PV (${f.hp})."></div>` : ''}</div>
+        <div class="hp-track ${f.block > 0 ? 'shielded' : ''}"><div class="hp-fill" style="width:${pct}%;background:${mue > 0 ? 'var(--hp-mue)' : color}"></div>${grudge > 0 ? `<div class="hp-grudge" style="width:${Math.min(grudge, Math.max(0, f.hp)) / f.maxHp * 100}%" data-tip="Rancœur ${grudge} : exécuté à la fin de son tour si elle dépasse ses PV (${f.hp})."></div>` : ''}</div>
         <div class="hp-text">${f.hp}/${f.maxHp}${grudge > 0 ? ` <span class="grudge-num">(${grudge})</span>` : ''}</div>
+        ${mue > 0 ? `<div class="mue-badge" data-tip="${esc(STATUS_INFO.mue.label)} : ${esc(STATUS_INFO.mue.text(mue))}">${iconImg('mue') || '🐚'}<b>${mue}</b></div>` : ''}
       </div>`;
   }
 
@@ -396,6 +399,7 @@ export class CombatView {
     }
     for (const [k, v] of Object.entries(f.statuses) as [StatusId, number][]) {
       if (!v || (k === 'etincelle' && isPlayer && this.combat.chromaCharm)) continue;
+      if (k === 'mue' && isPlayer) continue; // la Mue s'affiche à côté des PV
       const info = STATUS_INFO[k];
       const n = k === 'attaque' || k === 'defense' ? (v > 0 ? `+${v}` : `−${-v}`) : `${v}`;
       items.push(`<span class="status" style="--c:${info.color}" data-tip="${esc(info.label)} : ${esc(info.text(v))}">${iconImg(k)}${info.label} ${n}</span>`);
