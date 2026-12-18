@@ -1051,10 +1051,10 @@ img.sprite, .roster img { image-rendering: pixelated; }
 @keyframes energyFloat { 0% { opacity: 0; margin-top: 8px; } 15% { opacity: 1; margin-top: 0; } 75% { opacity: 1; } 100% { opacity: 0; margin-top: -30px; } }
 
 /* Compteur d'Aura (Riolu, Mew) à côté de l'énergie */
-.aura-counter { position: absolute; left: 128px; bottom: 168px; width: 66px; height: 66px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center;
+.aura-counter { position: absolute; left: 4px; bottom: 66px; width: 58px; height: 58px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center;
   background: radial-gradient(circle at 35% 30%, #d6f0ff 0, #4aa8ff 35%, #1a3d8f 80%); border: 3px solid #0b1430;
   box-shadow: 0 0 14px #4aa8ffaa, inset 0 0 10px #ffffff55; color: #fff; z-index: 5; cursor: help; }
-.aura-counter .aura-num { font-family: 'Lilita One', sans-serif; font-size: 26px; line-height: 1; text-shadow: 0 2px 0 #0b1430; }
+.aura-counter .aura-num { font-family: 'Lilita One', sans-serif; font-size: 23px; line-height: 1; text-shadow: 0 2px 0 #0b1430; }
 .aura-counter small { font-size: 10px; font-weight: 900; letter-spacing: 0.5px; text-transform: uppercase; margin-top: 1px; }
 .aura-counter.high { box-shadow: 0 0 22px #6fd0ff, 0 0 40px #4aa8ff88, inset 0 0 10px #ffffff77; animation: auraGlow 1.4s ease-in-out infinite; }
 .aura-counter.bump { animation: auraBump 0.45s ease-out; }
@@ -1283,7 +1283,7 @@ img.sprite, .roster img { image-rendering: pixelated; }
 @keyframes hero-enter { from { left: -10%; opacity: 0; } to { left: 38%; opacity: 1; } }
 /* Icônes Gemini (statuts, Aura, talents, Protection, intentions) */
 .status .ico { width: 16px; height: 16px; vertical-align: -3px; margin-right: 3px; image-rendering: auto; filter: drop-shadow(0 1px 1px #000); }
-.aura-counter .aura-ico { position: absolute; width: 36px; height: 36px; top: -30px; left: 50%; transform: translateX(-50%); filter: drop-shadow(0 2px 2px #000); }
+.aura-counter .aura-ico { position: absolute; width: 26px; height: 26px; top: -8px; left: -8px; filter: drop-shadow(0 2px 2px #000); }
 .block-badge.has-ico { background: var(--ico) center / contain no-repeat; clip-path: none; border: none; width: 36px; height: 36px; left: -34px; top: -12px; text-shadow: 0 0 3px #000, 0 2px 2px #000; }
 .intent .intent-ico { width: 34px; height: 34px; filter: drop-shadow(0 2px 2px #000); }
 
