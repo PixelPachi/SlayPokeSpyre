@@ -25,10 +25,10 @@ export interface CardRenderOptions {
 /** Cadre et orbe d'une carte : les cartes propres au skin Tisserand gardent leur cadre astral partout (glossaire compris). */
 function frameKey(d: CardDef): string {
   if (d.character === 'duo') return duoKey(d);
-  if (d.id === 'quel-gribouille-tag') return 'quel-tag'; // mur de briques tagué
+  if (/(^|:)quel-gribouille-tag$/.test(d.id)) return 'quel-tag'; // mur de briques tagué (même enchanté)
   if (d.eeveeForm) return `evo-${d.eeveeForm}`;
   // Toiles de Quelorior : une attaque copiée sur toile tendue, une technique copiée éclaboussée de peinture
-  if (d.copiedFrom) return d.copiedSignature ? 'quel-graffiti' : d.category === 'attaque' ? 'quel-toile' : 'quel-eclabousse';
+  if (d.copiedFrom) return d.copiedSignature ? 'signature' : d.category === 'attaque' ? 'quel-toile' : 'quel-eclabousse';
   if (d.character === 'vipelierre' && (d.skin === 'tisserand' || d.id.includes('vip-permucoeur'))) return 'vip-tisserand';
   // Cartes tissées (Nœud Destin, talents tissés, Arme de la Destinée) : cadre du Tisserand
   if (/(^|:)(tissage|trame|destinee):/.test(d.id)) return 'vip-tisserand'; // même enchantée, renommée…

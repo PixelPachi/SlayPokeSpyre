@@ -71,7 +71,7 @@ describe('Tags affaiblis', () => {
 });
 
 describe('Lunatique du Tagueur', () => {
-  it('pas de +25 % de dégâts sur les toiles copiées', () => {
+  it('les toiles copiées frappent pareil, avec ou sans skin (plus de +25 %)', () => {
     const id = copyId('rattata', 'charge');
     const hit = (skin?: string) => {
       const c = new Combat({ character: 'quelorior', deck: [{ uid: 1, defId: id, upgraded: false }], enemies: ['rattata'], seed: 'LUN', relics: [], hp: 70, maxHp: 70, skin } as never);
@@ -79,7 +79,7 @@ describe('Lunatique du Tagueur', () => {
       c.play(1, e.uid);
       return 500 - e.hp;
     };
-    expect(hit('tag')).toBeLessThan(hit());
+    expect(hit('tag')).toBe(hit());
   });
 });
 
@@ -139,3 +139,9 @@ describe('Tags Cyan et Kaki', () => {
     expect(tagFx('fil', true)).toEqual({ kind: 'recupere-defausse', count: 1, free: true });
   });
 });
+
+it('Gribouille Taggué enchanté garde son cadre de briques', async () => {
+  const { renderCard } = await import('../src/ui/card');
+  const { cardDef, enchantId } = await import('../src/data/cards');
+  expect(renderCard(cardDef(enchantId('garde', 'quel-gribouille-tag')))).toContain('frame-quel-tag');
+}, 30000);
