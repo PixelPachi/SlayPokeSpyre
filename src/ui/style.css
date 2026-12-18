@@ -2250,7 +2250,7 @@ html.mobile, html.mobile body { overscroll-behavior: none; -webkit-touch-callout
 
 /* Étal de Quelorior : fenêtre par-dessus le marché */
 .stall-overlay { position: fixed; inset: 0; z-index: 800; display: flex; align-items: center; justify-content: center; background: #000b; padding: 16px; }
-.stall-panel { width: min(960px, 96vw); min-height: min(420px, 80vh); max-height: 92vh; overflow: auto; background: var(--stall-bg) center / cover no-repeat, #1a120c; border: 2px solid #c89a5a; border-radius: 16px; padding: 14px 18px 18px; box-shadow: 0 10px 40px #000c; }
+.stall-panel { width: min(960px, 96vw); min-height: min(420px, 80vh); max-height: 92vh; overflow: auto; background-color: #1a120c; background-position: center; background-size: cover; background-repeat: no-repeat; border: 2px solid #c89a5a; border-radius: 16px; padding: 14px 18px 18px; box-shadow: 0 10px 40px #000c; }
 .stall-head { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
 .stall-head .stall-title { flex: 1; margin: 0; color: #ffe2a0; text-shadow: 0 2px 4px #000, 0 0 10px #000; }
 .stall-head .carpet-money { text-shadow: 0 2px 4px #000; }
