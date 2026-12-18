@@ -75,7 +75,7 @@ describe('Quelorior : signatures copiées renforcées', () => {
   it('Poudre d’Écailles copiée inflige plus de Paralysie que celle du boss', () => {
     const d = cardDef(copyId('charmillon', 'poudre-ecailles'));
     const st = d.effects.find((e) => e.kind === 'statut') as { stacks: number };
-    expect(st.stacks).toBe(3);
+    expect(st.stacks).toBe(2);
   });
 });
 

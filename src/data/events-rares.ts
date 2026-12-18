@@ -97,7 +97,7 @@ export const RARE_EVENTS: GameEvent[] = [
     id: 'rare-sablier-celebi', rare: true, title: 'Le sablier de Célébi', image: poke(251),
     text: 'Au milieu du chemin, un sablier géant fendu laisse couler un sable doré. Chaque grain semble contenir un instant. On pourrait en boire une poignée… et revivre un combat déjà gagné.',
     choices: [
-      { label: 'Boire le sable doré', detail: 'Choisis 1 carte de dominant parmi 3, mais Mauvais Œil et Amnésie rejoignent ton deck', card: 'mauvais-oeil', apply: (r) => { const id = r.cardChoices('elite', 1)[0]; r.addCard(id, true); return `Un souvenir de victoire t’envahit : ${cardDef(id).name}+. Le temps se venge : ${curse(r, 'mauvais-oeil')} et ${curse(r, 'amnesie')}.`; } },
+      { label: 'Boire le sable doré', detail: 'Choisis 1 carte signature de dominant améliorée parmi 3, mais Mauvais Œil et Amnésie rejoignent ton deck', card: 'mauvais-oeil', apply: (r) => ({ offer: rollSigs(r, 'dominant', 3), upgraded: true, text: `Trois souvenirs de victoires contre des Pokémon dominants t’envahissent… Le temps se venge : ${curse(r, 'mauvais-oeil')} et ${curse(r, 'amnesie')}. Choisis le souvenir à garder.` }) },
       { label: 'Remettre le sable', detail: '+5 PV max', apply: (r) => { gainMax(r, 5); return 'Le sablier se répare lentement. Tu te sens plus solide : +5 PV max.'; } },
     ],
   },

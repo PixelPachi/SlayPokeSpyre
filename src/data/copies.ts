@@ -37,7 +37,7 @@ export const COPY_BONUS: Record<string, { text: string; apply: (k: CopyCard) => 
   'frappe-psy': { text: 'Pioche 1 carte, gratuite ce tour.', apply: add({ kind: 'pioche-gratuite', amount: 1 }) },
   'avalanche-pierres': { text: 'Lance Tempête de sable, +1 dégât par coup.', apply: (k) => { const d = dmg(k); if (d) d.amount += 1; k.effects.push({ kind: 'meteo', id: 'tempete-sable', turns: 5 }); } },
   fournaise: { text: 'La Brûlure s’étend à tous les ennemis.', apply: add({ kind: 'statut', status: 'brulure', stacks: 3, on: 'cible' }, { kind: 'propage-statut', status: 'brulure' }) },
-  'plongeon-draconique': { text: '+10 Protection.', apply: add({ kind: 'protection', amount: 10 }) },
+  'plongeon-draconique': { text: '+7 Protection.', apply: add({ kind: 'protection', amount: 7 }) },
   'flamme-fusion': { text: 'Doublés après une carte Électrik.', apply: dmgSet({ doubleSiDernierType: 'electrik' }) },
   'foudre-fusion': { text: 'Doublés après une carte Feu.', apply: dmgSet({ doubleSiDernierType: 'feu' }) },
   'hurle-temps': { text: 'Le temps s’arrête : les ennemis passent leur tour.', apply: add({ kind: 'temps-arrete' }) },
@@ -64,7 +64,7 @@ export const COPY_BONUS: Record<string, { text: string; apply: (k: CopyCard) => 
   'festin-cauchemars': { text: 'Soigne 8 PV par Sommeil de la cible.', apply: add({ kind: 'soin-par-statut', status: 'sommeil', mult: 8 }) },
   'morsure-vampirique': { text: '+1 coup.', apply: hit1 },
   'spore-parasite': { text: 'La Vampigraine s’étend à tous les ennemis.', apply: add({ kind: 'propage-statut', status: 'vampigraine' }) },
-  'etreinte-venin': { text: 'Double le Ligoté de la cible.', apply: add({ kind: 'multiplie-statut', status: 'ligote', mult: 2 }) },
+  'etreinte-venin': { text: 'Double d’abord le Ligoté de la cible.', apply: (k) => { k.effects.unshift({ kind: 'multiplie-statut', status: 'ligote', mult: 2 }); } },
   'raz-de-maree': { text: 'Touche tous les ennemis.', apply: tous },
   'eruption-cendree': { text: 'Touche tous les ennemis.', apply: tous },
   'charge-blindee': { text: 'Protection doublée.', apply: (k) => { for (const e of k.effects) if (e.kind === 'protection') e.amount *= 2; } },
@@ -97,9 +97,9 @@ export const COPY_BONUS: Record<string, { text: string; apply: (k: CopyCard) => 
   'livraison-givree': { text: 'Pioche 2 cartes.', apply: add({ kind: 'pioche', amount: 2 }) },
   'triple-salve': { text: 'Chaque coup vise un ennemi différent.', apply: dmgSet({ ciblesDifferentes: true }) },
   'lune-rugissante': { text: '+2 Attaque.', apply: (k) => { noSelf('attaque')(k); soi('attaque', 2)(k); } },
-  'lame-du-futur': { text: '+10 Protection.', apply: add({ kind: 'protection', amount: 10 }) },
+  'lame-du-futur': { text: '+7 Protection.', apply: add({ kind: 'protection', amount: 7 }) },
   'toxine-parasite': { text: 'Touche tous les ennemis.', apply: tous },
-  'poing-ultra': { text: '+3 Attaque.', apply: soi('attaque', 3) },
+  'poing-ultra': { text: '+2 Attaque.', apply: soi('attaque', 2) },
   'surtension-ultra': { text: '+1 PA.', apply: add({ kind: 'pa', amount: 1 }) },
   'coupe-origami': { text: '+1 coup.', apply: hit1 },
   'festin-infini': { text: 'Épuise une carte de ta main et soigne 10 PV.', apply: add({ kind: 'epuise-choix', count: 1 }, { kind: 'soin', amount: 10 }) },
@@ -135,8 +135,8 @@ export function copyDef(defId: string, upgraded: boolean): CardDef | undefined {
   if (!m) return undefined;
   // Capacité signature copiée par Quelorior : plus forte, pour valoir ses 2 PA (l'ennemi, lui, garde la sienne telle quelle)
   const sig = !!m.signature;
-  const up = (n: number) => { const v = sig ? Math.ceil(n * 1.5) : n; return upgraded ? Math.ceil(v * 1.3) : v; };
-  const stk = (n: number) => { const s = sig ? n + Math.sign(n) * Math.max(2, Math.ceil(Math.abs(n) / 2)) : n; return s + (upgraded && s > 0 ? 1 : 0); };
+  const up = (n: number) => { const v = sig ? Math.ceil(n * 1.2) : n; return upgraded ? Math.ceil(v * 1.3) : v; };
+  const stk = (n: number) => { const s = sig ? n + Math.sign(n) * Math.max(1, Math.ceil(Math.abs(n) / 4)) : n; return s + (upgraded && s > 0 ? 1 : 0); };
   const effects: Effect[] = [];
   // Gladius Maximus / Aegis Maxima : l'Attaque ou la Défense du lanceur s'ajoute encore aux dégâts
   if (m.damage !== undefined) effects.push({ kind: 'degats', amount: up(m.damage), hits: m.hits, drain: m.drain, ...(m.bonusAttaque ? { parSoi: 'attaque' as const } : m.bonusDefense ? { parSoi: 'defense' as const } : {}) });
