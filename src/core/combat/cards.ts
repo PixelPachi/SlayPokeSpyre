@@ -410,8 +410,8 @@ export function drawCards(c: Combat, n: number): void {
     // Pacte Spectral (Munja) : piocher une malédiction donne de la Protection et une carte de plus
     const pact = c.player.powers['pacte-spectral'] ?? 0;
     if (pact && isCurse(card) && c.phase === 'joueur') n += pact;
-    // Plaque Fantôme : piocher une malédiction fait piocher une carte de plus
-    if (isCurse(card) && c.has('plaque-fantome')) { c.relicFired('plaque-fantome'); n++; }
+    // Joyau Spectre : piocher une malédiction fait piocher une carte de plus
+    if (isCurse(card) && c.has('joyau-spectre')) { c.relicFired('joyau-spectre'); n++; }
     // Rune Purifiante (Munja) : une malédiction piochée frappe un ennemi au hasard
     if (isCurse(card) && c.has('rune-purifiante') && c.phase === 'joueur') {
       const alive = c.aliveEnemies();

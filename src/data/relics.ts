@@ -19,7 +19,7 @@ export interface RelicDef {
   free?: boolean;
 }
 
-const RELICS: RelicDef[] = [
+export const RELICS: RelicDef[] = [
   // ——— Reliques de gardien : +1 PA, avec une contrepartie (récompense des gardiens) ———
   { id: 'orbe-adamant', name: 'Orbe Adamant', sprite: 'adamant-orb', rarity: 'gardien', owner: 'commun',
     text: '+1 PA par tour. Les ennemis commencent chaque combat avec +1 Attaque.' },
@@ -330,7 +330,7 @@ const RELICS: RelicDef[] = [
     text: 'Chaque fois que ta pioche est mélangée, pioche 1 carte.' },
   { id: 'bonbon-rage', name: 'Bonbon Rage', sprite: 'rage-candy-bar', rarity: 'commun', owner: 'commun',
     text: 'Tant que tu as la moitié de tes PV ou moins, tes attaques infligent 3 dégâts de plus.' },
-  { id: 'plaque-fantome', name: 'Plaque Fantôme', sprite: 'spooky-plate', rarity: 'peu-commun', owner: 'commun',
+  { id: 'joyau-spectre', name: 'Joyau Spectre', sprite: 'ghost-gem', rarity: 'peu-commun', owner: 'commun',
     text: 'Chaque fois que tu pioches une malédiction, pioche 1 carte.' },
   { id: 'rune-sort', name: 'Rune Sort', sprite: 'spell-tag', rarity: 'rare', owner: 'commun',
     text: 'Au début du combat, les Pokémon dominants perdent 25 % de leurs PV.' },

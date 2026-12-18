@@ -1182,11 +1182,18 @@ describe('Kangourex : liens Rage et Bébé', () => {
   });
 });
 
-it('Munja : Ténacité, Coquille Vide et Seconde Peau sont épuisées (même améliorées) ; Plaque Fantôme pioche après une malédiction', () => {
+it('Munja : Ténacité, Coquille Vide et Seconde Peau sont épuisées (même améliorées) ; Joyau Spectre pioche après une malédiction', () => {
   for (const id of ['mun-tenacite', 'mun-coquille-vide', 'mun-seconde-peau']) for (const up of [false, true]) expect(cardDef(id, up).keywords, id).toContain('epuisee');
   const deck = [{ uid: 1, defId: 'mauvais-oeil', upgraded: false }, ...Array.from({ length: 10 }, (_, i) => ({ uid: i + 2, defId: 'charge', upgraded: false }))];
-  const c = new Combat({ character: 'munja', deck, enemies: ['rattata'], seed: 'PF', relics: ['plaque-fantome'] } as never);
+  const c = new Combat({ character: 'munja', deck, enemies: ['rattata'], seed: 'PF', relics: ['joyau-spectre'] } as never);
   c.hand = []; c.drawPile = [...deck.slice(1), deck[0]]; c.discardPile = [];
   c.draw(1);
   expect(c.hand.length).toBe(2);
+});
+
+it('aucun objet tenu en double (même identifiant)', async () => {
+  const { RELICS } = await import('../src/data/relics');
+  const ids = RELICS.map((r) => r.id);
+  // herbe-miroir et herbe-mental : doublons déjà présents, en attente d'une décision
+  expect(ids.filter((id, i) => ids.indexOf(id) !== i && !['herbe-miroir', 'herbe-mental'].includes(id))).toEqual([]);
 });
