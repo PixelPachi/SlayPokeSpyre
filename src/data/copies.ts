@@ -136,8 +136,8 @@ export function copyDef(defId: string, upgraded: boolean): CardDef | undefined {
   if (!m) return undefined;
   // Capacité signature copiée par Quelorior : plus forte, pour valoir ses 2 PA (l'ennemi, lui, garde la sienne telle quelle)
   const sig = !!m.signature;
-  const up = (n: number) => { const v = sig ? Math.ceil(n * 1.2) : n; return upgraded ? Math.ceil(v * 1.3) : v; };
-  const stk = (n: number) => { const s = sig ? n + Math.sign(n) * Math.max(1, Math.ceil(Math.abs(n) / 4)) : n; return s + (upgraded && s > 0 ? 1 : 0); };
+  const up = (n: number) => { const v = sig ? Math.ceil(n * 1.1) : n; return upgraded ? Math.ceil(v * 1.3) : v; };
+  const stk = (n: number) => { const s = sig ? n + Math.sign(n) * (Math.abs(n) >= 6 ? 1 : 0) : n; return s + (upgraded && s > 0 ? 1 : 0); };
   const effects: Effect[] = [];
   // Gladius Maximus / Aegis Maxima : l'Attaque ou la Défense du lanceur s'ajoute encore aux dégâts
   if (m.damage !== undefined) effects.push({ kind: 'degats', amount: up(m.damage), hits: m.hits, drain: m.drain, ...(m.perMoney ? { parArgent: m.perMoney } : {}), ...(m.bonusAttaque ? { parSoi: 'attaque' as const } : m.bonusDefense ? { parSoi: 'defense' as const } : {}) });
