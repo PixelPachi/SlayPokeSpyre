@@ -1,3 +1,4 @@
+import { ENEMY_TALENTS, talentOf } from '../core/combat/enemy-talents';
 import { ZONE_BG } from '../data/zone-bg';
 import { attackShape, playBeam, playGrudgeBlast, playOrb, playTickFx, playShield, playSprouts, playStatusFx, playTalent, playVfx } from './vfx';
 import { babySprite, killCombos, killKey, skinSprite } from '../data/skins';
@@ -441,13 +442,14 @@ export class CombatView {
     if (e.hp <= 0) return `<div class="fighter enemy dead" data-who="${e.uid}"></div>`;
     const d0 = ENEMY_DEFS[e.defId];
     const gm = e.phase === 2 && d0.phase2?.transform ? d0.phase2.transform.gimmick : d0.gimmick;
+    const tt = talentOf(e); const tal = tt ? ENEMY_TALENTS[tt] : undefined; // talent d'un Pokémon sauvage
     const alt = e.altSprite ?? ENEMY_DEFS[e.defId].sprite; // formes de Zarbi, Necrozma transformé
     const sprite = ENEMY_DEFS[e.defId].look === 'primal' ? 'sprites/pokemon/dialga-primal.png' : alt ? `sprites/pokemon/${e.shiny ? 'shiny' : 'front'}/${alt}.png` : e.form ? `sprites/pokemon/${e.shiny ? 'shiny' : 'front'}/arceus/${e.form}.png` : e.shiny ? `sprites/pokemon/shiny/${e.dex}.png` : `sprites/pokemon/front/${e.dex}.png`;
     return `
       <div class="fighter enemy ${e.block > 0 ? 'has-block' : ''} ${(e.statuses.sommeil ?? 0) > 0 ? 'asleep' : ''} ${targeting ? 'targetable' : ''} ${this.hoverEnemy === e.uid && targeting ? 'hovered' : ''}" data-who="${e.uid}">
         ${this.intentHtml(e)}
         ${this.statusRow(e, false)}
-        ${gm ? `<div class="gimmick" data-tip="<b>${esc(gm.name)}</b><br>${esc(gm.text)}">★ ${esc(gm.name)}</div>` : ''}
+        ${gm ? `<div class="gimmick" data-tip="<b>${esc(gm.name)}</b><br>${esc(gm.text)}">★ ${esc(gm.name)}</div>` : tal ? `<div class="gimmick talent" data-tip="<b>${esc(tal.name)}</b><br>${esc(tal.text)}">◆ ${esc(tal.name)}</div>` : ''}
         <div class="platform"></div>
         <img class="sprite front ${ENEMY_DEFS[e.defId].look === 'dynamax' && e.flags.dynaDone ? '' : ENEMY_DEFS[e.defId].look ?? ''} ${e.flags.vanished ? 'vanished' : ''}" src="${asset(sprite)}" alt="${esc(e.name)}">
         ${e.shiny ? '<span class="shiny-star" data-tip="Chromatique ! Rapportera le double de Pokédollars.">★</span>' : ''}

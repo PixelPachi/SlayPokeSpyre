@@ -7,6 +7,7 @@ import { absorbWithAbri, absorbWithClone, absorbWithMue, espritFrappeur, mysticG
 import { breakConcentration } from './statuses/concentration';
 import { wakeOnHit } from './statuses/skip-turn';
 import type { StatusId, CardDef } from '../model';
+import { talentOnHit, talentSturdy } from './enemy-talents';
 
 export function dealDamage(c: Combat, f: Fighter, who: Who, amount: number, effectiveness: Effectiveness): void {
   if (absorbWithAbri(c, f, who, amount)) return; // Abri
@@ -26,6 +27,7 @@ export function dealDamage(c: Combat, f: Fighter, who: Who, amount: number, effe
   breakConcentration(c, who, rest);
   if (rest > 0) c.applyHpLoss(f, who, rest);
   wakeOnHit(c, f, who, rest);
+  if (amount > 0 && typeof who === 'number') talentOnHit(c, f as EnemyState); // talents des Pokémon sauvages
 }
 
 /** Perte de PV qui ignore la Protection (statuts, cartes à contrecoup). */
@@ -53,6 +55,7 @@ export function applyHpLoss(c: Combat, f: Fighter, who: Who, amount: number): vo
     amt = Math.max(0, f.hp - 1);
   }
   amt = tenaceCap(f, who, amt); // Tenace
+  if (typeof who === 'number') amt = talentSturdy(c, f as EnemyState, amt); // Fermeté
   const lost = Math.min(f.hp, amt);
   const wasAboveHalf = f.hp >= f.maxHp / 2;
   f.hp -= lost;

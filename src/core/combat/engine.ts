@@ -1,5 +1,6 @@
 // Moteur de combat (section 4 du GDD). Aucune dépendance à l'affichage : l'interface lit l'état
 // et les événements produits, et appelle les actions (jouer une carte, finir le tour…).
+import { talentsAtStart } from './enemy-talents';
 import { changePattern } from './enemy-ai';
 import type { Card, CardDef, DuoSide, EnemyMove, Effect, StatusId } from '../model';
 import { Rng } from '../rng';
@@ -336,6 +337,7 @@ export class Combat {
       if (g === 'bouclier-tenace') { this.gainBlock(e, e.uid, 20); this.addStatus(e, e.uid, 'defense', 2); }
       if (g === 'motif-changeant') changePattern(this, e, false); // Prismillon arrive avec un motif au hasard
     }
+    talentsAtStart(this); // Intimidation, Coque Armure (Pokémon sauvages)
     if (this.enemies.some((e) => this.gimmickOf(e) === 'mer-primaire')) this.setField('deluge');
     if (this.enemies.some((e) => this.gimmickOf(e) === 'orichalque')) this.setField('zenith');
     if (this.enemies.some((e) => this.gimmickOf(e) === 'moteur-hadron')) this.setField('champ-electrifie');

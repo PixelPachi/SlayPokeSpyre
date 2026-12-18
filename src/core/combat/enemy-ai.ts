@@ -1,4 +1,5 @@
 // Ennemis : action du tour, intentions, Miroir Originel d'Arceus, gardiens (talents, phases, invocations).
+import { talentOnTurn } from './enemy-talents';
 import type { Combat } from './engine';
 import { thawEnemy, enemyIncapacitated } from './statuses/skip-turn';
 import type { EnemyState } from './types';
@@ -19,6 +20,7 @@ export function enemyAct(c: Combat, uid: number): void {
   if (c.timeStop) { c.events.push({ type: 'enemy-move', uid, name: 'Figé dans le temps…' }); return; } // Hurle-Temps copié
   c.tickDots(e, uid);
   if (e.hp <= 0) return c.checkEnd();
+  talentOnTurn(c, e); // Régé-Force, Médic Nature
   if (c.gimmickOf(e) === 'clair-de-lune' && e.hp < e.maxHp) c.healEnemy(e, 4);
   if (c.gimmickOf(e) === 'ailes-aurore' && e.hp < e.maxHp) c.healEnemy(e, 8); // Ailes de l'Aurore
   if (e.flags.vanished) { e.flags.vanished = 0; c.events.push({ type: 'enemy-move', uid, name: `${e.name} ressurgit du Monde Distorsion !` }); }
