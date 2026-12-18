@@ -43,6 +43,24 @@ function applyForm(c: Combat, form: EeveeEvo | null, t?: EnemyState): void {
   }
 }
 
+/** Effet Adaptable d'un autre Pokémon qu'Évoli : lié à sa propre mécanique. */
+function applyOther(c: Combat, t?: EnemyState): void {
+  const src = source(c.player.types[0] ?? 'normal');
+  switch (c.player.character) {
+    case 'riolu': c.resolve({ kind: 'aura', amount: 2 }, src, undefined); break;
+    case 'vipelierre': { const e = pickTarget(c, t); if (e) c.addStatus(e, e.uid, 'vampigraine', 2); break; }
+    case 'kangourex': c.resolve({ kind: 'invocation', amount: 2 }, src, undefined); break;
+    case 'caninos': c.addStatus(c.player, 'player', 'elan', 2); break;
+    case 'mew': c.resolve({ kind: 'ajoute-carte', from: 'tous', count: 1 }, src, undefined); break;
+    case 'quelorior': c.resolve({ kind: 'souvenir-vole' }, src, undefined); break;
+    case 'mime': c.resolve({ kind: 'pioche-gratuite', amount: 1 }, src, undefined); break;
+    case 'munja': c.addStatus(c.player, 'player', 'mue', 1); break;
+    case 'zorua': { const e = pickTarget(c, t); if (e) c.addStatus(e, e.uid, 'tourmente', 1); break; }
+    case 'duo': c.resolve({ kind: 'duo-relais' }, src, undefined); break;
+    default: c.draw(1);
+  }
+}
+
 /** Déclenche l'effet Adaptable (forme actuelle d'Évoli), avec ses bonus (Polyvalence, Évolution Ultime…). */
 export function triggerAdaptable(c: Combat, t?: EnemyState, opts: { fromCard?: boolean } = {}): void {
   if (c.phase !== 'joueur') return;
@@ -53,6 +71,8 @@ export function triggerAdaptable(c: Combat, t?: EnemyState, opts: { fromCard?: b
   if (c.eeveeStayed && c.has('pierre-stase')) times++;
   for (let i = 0; i < times; i++) {
     c.adaptableCount++;
+    // Un autre Pokémon qu'Évoli qui a une carte Adaptable : un effet lié à sa mécanique
+    if (c.player.character !== 'evoli') { applyOther(c, t); continue; }
     applyForm(c, c.eeveeEvo, t);
     if (c.player.powers['evolution-ultime'] && c.eeveeEvo) {
       applyForm(c, null, t);

@@ -1,6 +1,6 @@
 import { cardDef } from './data/cards';
 import { openDeckOverlay } from './ui/run-ui';
-import { setEeveeForm } from './data/evoli';
+import { setAdaptableOwner, setEeveeForm } from './data/evoli';
 import { UNREMOVABLE } from './data/cards-spiritomb';
 import { SKINS, skinDef, skinSprite } from './data/skins';
 import { RELIC_DEFS } from './data/relics';
@@ -105,6 +105,7 @@ function syncSkinLabels(run: Run): void {
   setStatusAlias(run.character === 'vipelierre' && run.skin === 'alchimiste' ? { vampigraine: 'poison' } : {});
   setCardSkin(run.skin);
   setEeveeForm(run.character === 'evoli' ? run.eeveeEvo : null);
+  setAdaptableOwner(run.character);
 }
 
 let view: CombatView | null = null;
@@ -239,6 +240,7 @@ function title(): void {
   activeRun = null;
   setCardSkin(undefined); // hors run : chaque carte garde son propre cadre
   setEeveeForm(null);
+  setAdaptableOwner(null);
   const resume = savedRunSummary();
   renderTitle(screen, {
     resume,

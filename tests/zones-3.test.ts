@@ -140,3 +140,21 @@ describe('Fantôme du gardien, colporteur Kecleon, mur des Zarbi', () => {
     expect(b.enemies[0].name).toBe('Écho de Ho-Oh');
   });
 });
+
+describe('Adaptable chez les autres Pokémon', () => {
+  it('déclenche un effet lié à la mécanique du Pokémon', async () => {
+    const { triggerAdaptable } = await import('../src/core/combat/evoli');
+    const mk = (ch: string) => {
+      const d = (CHARACTERS as Record<string, { starterDeck: string[] }>)[ch].starterDeck.map((id, i) => ({ uid: i + 1, defId: id, upgraded: false }));
+      return new Combat({ character: ch, deck: d, enemies: ['rattata'], seed: 'AD', relics: [], hp: 80, maxHp: 80 } as never);
+    };
+    const k = mk('kangourex'); const before = k.player.familiar!.maxHp;
+    triggerAdaptable(k, k.enemies[0], { fromCard: true });
+    expect(k.player.familiar!.maxHp - before).toBe(2);
+    const r = mk('riolu'); const aura = r.player.aura;
+    triggerAdaptable(r, r.enemies[0], { fromCard: true });
+    expect(r.player.aura - aura).toBe(2);
+    const c = mk('caninos'); triggerAdaptable(c, c.enemies[0]); expect(c.player.statuses.elan).toBe(2);
+    const m = mk('munja'); triggerAdaptable(m, m.enemies[0]); expect(m.player.statuses.mue ?? 0).toBeGreaterThan(0);
+  });
+});

@@ -47,7 +47,25 @@ let shownForm: EeveeEvo | null = null;
 export function setEeveeForm(f: EeveeEvo | null | undefined): void { shownForm = f ?? null; }
 export function currentEeveeForm(): EeveeEvo | null { return shownForm; }
 
-/** Texte de l'effet Adaptable pour une forme (Évoli si aucune). */
+/** Effet Adaptable des autres Pokémon (une carte Adaptable obtenue hors d'Évoli) : lié à leur mécanique. */
+export const OTHER_ADAPTABLE: Record<string, string> = {
+  riolu: 'gagne 2 Aura',
+  vipelierre: '2 Vampigraine sur un ennemi',
+  kangourex: 'Invocation 2',
+  caninos: 'gagne 2 Élan',
+  mew: 'ajoute en main une carte au hasard d’un autre Pokémon',
+  quelorior: 'ajoute en main une copie d’une carte de ta défausse',
+  mime: 'pioche 1 carte qui coûte 0 ce tour',
+  munja: 'gagne 1 Mue',
+  zorua: '1 Tourmente sur un ennemi',
+  duo: 'déclenche un Relais',
+};
+/** Pokémon joué (pour le texte d'Adaptable). */
+let shownOwner = 'evoli';
+export function setAdaptableOwner(c: string | null | undefined): void { shownOwner = c ?? 'evoli'; }
+
+/** Texte de l'effet Adaptable pour une forme (Évoli si aucune), ou celui du Pokémon joué s'il n'est pas Évoli. */
 export function adaptableText(f: EeveeEvo | null = shownForm): string {
+  if (shownOwner !== 'evoli' && OTHER_ADAPTABLE[shownOwner]) return OTHER_ADAPTABLE[shownOwner];
   return eeveeEvo(f)?.adaptable ?? EEVEE_ADAPTABLE_BASE;
 }
