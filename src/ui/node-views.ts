@@ -10,7 +10,7 @@ import { photoEvent } from '../data/events-munja';
 import { isCopy } from '../data/copies';
 import { UNREMOVABLE } from '../data/cards-spiritomb';
 import { DESTINY_BLADES, MAX_TAGS, TRAME_EXCLUDE, TRIGGERS, WEAVE_FX, tagId, destineeId, trameFx, trameId, triggerChoices, weaveChoices, weaveId } from '../data/tissage';
-import { ZONE_BG } from '../data/zone-bg';
+import { zoneBgFrame } from '../data/zone-bg';
 import { babySprite, skinSprite } from '../data/skins';
 import { sfx } from '../audio/audio';
 // Écrans des nœuds hors combat : récompenses, Centre Pokémon, Marché Kecleon, événement, trésor, fin de run.
@@ -670,7 +670,7 @@ export function renderEvent(root: HTMLElement, run: Run, done: Done, forcedId?: 
   } else
   // Accueil de Grodoudou : la scène se passe dans le décor de la zone, ton Pokémon à gauche, la Guilde à droite
   if (ev.images && ev.id === 'accueil') {
-    const fr = ZONE_BG[run.zone.id];
+    const fr = zoneBgFrame(run.zone.id);
     root.innerHTML = `<div class="node-screen welcome">${topbar(run, run.zone.name)}
       <div class="welcome-scene" style="background-image:url('${asset(run.zone.background)}');${fr ? `background-size:${fr[0]}px auto;background-position:center ${fr[1]}px` : ''}">
         <div class="weather weather-${run.zone.weather}">${weatherParticles(run.zone.weather)}</div>

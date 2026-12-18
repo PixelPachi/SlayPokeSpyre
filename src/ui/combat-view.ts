@@ -1,5 +1,5 @@
 import { ENEMY_TALENTS } from '../data/enemy-openers';
-import { ZONE_BG } from '../data/zone-bg';
+import { zoneBgFrame } from '../data/zone-bg';
 import { attackShape, playBeam, playGrudgeBlast, playOrb, playTickFx, playShield, playSprouts, playStatusFx, playTalent, playVfx } from './vfx';
 import { babySprite, killCombos, killKey, skinSprite } from '../data/skins';
 import { BERRY_DEFS } from '../data/berries';
@@ -99,7 +99,7 @@ export class CombatView {
     root.style.setProperty('--ground', z.palette[1]);
     root.innerHTML = `
       <div class="scene ${z.inverted ? 'inverted' : ''} ${z.act === 2 ? 'cave' : z.act >= 3 ? 'peaks' : ''} ${BG_LOADED.get(z.background) ? 'has-bg' : ''}"
-           style="--sky:${z.palette[0]};--ground:${z.palette[1]};--shade:${z.palette[2]};--bg:url('${new URL(asset(z.background), location.href).href}');${ZONE_BG[z.id] ? `--bgsize:${ZONE_BG[z.id][0]}px auto;--bgpos:center ${ZONE_BG[z.id][1]}px` : ''}">
+           style="--sky:${z.palette[0]};--ground:${z.palette[1]};--shade:${z.palette[2]};--bg:url('${new URL(asset(z.background), location.href).href}');${zoneBgFrame(z.id) ? `--bgsize:${zoneBgFrame(z.id)![0]}px auto;--bgpos:center ${zoneBgFrame(z.id)![1]}px` : ''}">
         <div class="trees"></div>
         <div class="weather weather-${z.weather}">${weatherParticles(z.weather)}</div>
         ${z.weather === 'orage' ? '<div class="lightning"></div>' : ''}

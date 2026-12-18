@@ -86,7 +86,7 @@ export const ZONES: ZoneDef[] = [
   },
   {
     id: 'grotte-taupiqueur', name: 'Grotte Taupiqueur', region: 'Kanto', act: 1,
-    encounters: [['taupiqueur', 'taupiqueur'], ['taupiqueur', 'taupiqueur', 'taupiqueur'], ['triopikeur'], ['taupiqueur', 'triopikeur'], ['taupiqueur-alola', 'taupiqueur'], ['taupiqueur-alola', 'taupiqueur-alola'], ['triopikeur-alola'], ['taupiqueur', 'taupiqueur-alola', 'taupiqueur'], ['triopikeur', 'taupiqueur-alola'], ['triopikeur-alola', 'taupiqueur']],
+    encounters: [['taupiqueur', 'taupiqueur'], ['taupiqueur', 'taupiqueur', 'taupiqueur'], ['taupiqueur-alola', 'taupiqueur'], ['taupiqueur-alola', 'taupiqueur-alola'], ['taupiqueur', 'taupiqueur-alola', 'taupiqueur'], ['taupiqueur-alola', 'taupiqueur-alola', 'taupiqueur-alola'], ['taupiqueur', 'taupiqueur', 'taupiqueur-alola']], // Triopikeur (normal et d'Alola) : seulement en Pokémon dominants
     elites: [['triopikeur-dominant'], ['triopikeur-alola-dominant']], boss: 'taupiqueur-gardien',
     background: 'backgrounds/grotte-taupiqueur.jpg', palette: ['#b48a5a', '#5a3f26', '#1a110a'], mood: 'sol',
     season: 'Galeries creusées dans la terre', weather: 'poussiere',

@@ -23,3 +23,18 @@ export const ZONE_BG: Record<string, [number, number]> = {
   'grotte-taupiqueur': [1280, -75],
   'tour-carillon': [1280, -62],
 };
+
+/** Cadrage effectif : on garde la ligne des pieds (y≈390 dans la scène) au même endroit du décor,
+ *  mais on agrandit l'image si besoin pour qu'elle couvre toute la hauteur de la scène (680 px)
+ *  — sinon une bande de couleur unie apparaissait en bas de l'écran. Décors en 1600×894. */
+export function zoneBgFrame(id: string): [number, number] | null {
+  const fr = ZONE_BG[id];
+  if (!fr) return null;
+  const [w, off] = fr, ratio = 894 / 1600, feet = 390, sceneH = 684;
+  const h = w * ratio;
+  if (off <= 0 && off + h >= sceneH) return [w, off];
+  // zoom autour de la ligne des pieds (limité à +20 %), puis on cale le bas de l'image sur le bas de la scène
+  const s = Math.min(1.2, Math.max(1, (sceneH - feet) / (h - (feet - off))));
+  const o = Math.min(0, Math.max(feet - (feet - off) * s, sceneH - h * s));
+  return [Math.ceil(w * s), Math.floor(o)];
+}
