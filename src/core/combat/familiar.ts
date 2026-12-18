@@ -55,6 +55,13 @@ export function hitFamiliar(c: Combat, amount: number, effectiveness: Effectiven
 
 /** Invocation : le Bébé gagne X PV max et X PV ; s'il est K.O., il revient avec X PV. */
 export function invoke(c: Combat, n: number): void {
+  // Mew qui joue une carte d'Invocation : le Bébé Mew arrive sur le terrain (même comportement que le Bébé Kangourex)
+  if (!c.player.familiar && c.player.character === 'mew' && n > 0) {
+    c.player.familiar = { hp: n, maxHp: n, power: 3, block: 0, mega: false };
+    c.events.push({ type: 'player-move', name: `Invocation ${n} : le Bébé Mew apparaît !` });
+    c.events.push({ type: 'heal', target: 'bebe', amount: n });
+    return;
+  }
   const f = c.player.familiar;
   if (!f || n <= 0) return;
   if (f.hp <= 0) {

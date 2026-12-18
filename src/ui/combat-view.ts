@@ -292,7 +292,7 @@ export class CombatView {
           <span class="energy-num">${p.energy}</span>
         </div>
         ${c.chromaCharm ? this.sparkCounter() : ''}
-        ${p.character === 'riolu' || p.character === 'mew' ? `<div class="aura-counter ${p.aura >= 25 ? 'high' : ''} ${p.aura !== this.lastAura ? 'bump' : ''}" data-tip="<b>Aura : ${p.aura}</b><br>${this.combat.crimson ? 'Cramoisi : ta prochaine attaque inflige autant de Brûlure que d’Aura à sa cible (l’Aura est alors consommée). Seules Aurasphère et les cartes d’Aura s’en servent pour les dégâts.' : 'Chaque point d’Aura ajoute 1 dégât à ta prochaine attaque (l’Aura est alors consommée).'} Tu en gagnes en jouant certaines cartes et en perdant des PV.">
+        ${this.showAuraCounter() ? `<div class="aura-counter ${p.aura >= 25 ? 'high' : ''} ${p.aura !== this.lastAura ? 'bump' : ''}" data-tip="<b>Aura : ${p.aura}</b><br>${this.combat.crimson ? 'Cramoisi : ta prochaine attaque inflige autant de Brûlure que d’Aura à sa cible (l’Aura est alors consommée). Seules Aurasphère et les cartes d’Aura s’en servent pour les dégâts.' : 'Chaque point d’Aura ajoute 1 dégât à ta prochaine attaque (l’Aura est alors consommée).'} ${p.character === 'riolu' ? 'Tu en gagnes en jouant certaines cartes et en perdant des PV.' : 'Tu en gagnes seulement avec les cartes qui en donnent.'}">
           ${iconImg('aura', 'aura-ico')}<span class="aura-num">${p.aura}</span><small>Aura</small>
         </div>` : ''}
         <div class="pile draw ${backUrl(p.character) ? 'has-back' : ''}" ${backUrl(p.character) ? `style="--back:url('${backUrl(p.character)}')"` : ''} data-tip="Pioche : ${c.drawPile.length} carte(s). Quand elle est vide, la défausse est mélangée. Clique pour voir ce qu'elle contient (dans le désordre).">
@@ -380,7 +380,7 @@ export class CombatView {
   private statusRow(f: Fighter, isPlayer: boolean): string {
     const items: string[] = [];
     // L'Aura de Riolu et Mew est affichée dans son compteur, à côté de l'énergie
-    if (isPlayer && this.combat.player.aura > 0 && this.combat.player.character !== 'riolu' && this.combat.player.character !== 'mew') {
+    if (isPlayer && this.combat.player.aura > 0 && !this.showAuraCounter()) {
       const a = this.combat.player.aura;
       items.push(`<span class="status aura" data-tip="${this.combat.crimson ? `Aura (Cramoisi) : ta prochaine attaque inflige ${a} Brûlure à sa cible, puis l'Aura retombe à 0.` : `Aura : ta prochaine attaque inflige +${a} dégâts, puis l'Aura retombe à 0.`}">${iconImg('aura')}Aura ${a}</span>`);
     }
@@ -410,7 +410,18 @@ export class CombatView {
     const POS: [number, number][] = [[17.7, 30.4], [32.6, 17.3], [50, 12.5], [68.5, 17.3], [82, 30.4]];
     const star = iconUrl('etoile-pleine');
     const stars = POS.map(([x, y], i) => i < n ? `<img class="sc-star-on" style="left:${x}%;top:${y}%;--i:${i}" src="${star}" alt="">` : '').join('');
-    return `<div class="spark-orb ${n >= 5 ? 'full' : ''} ${this.combat.player.character === 'riolu' || this.combat.player.character === 'mew' ? 'with-aura' : ''}" style="--orb:url('${iconUrl('orbe-etincelle')}')" data-tip="<b>Étincelles : ${n}/5</b><br>${esc(STATUS_INFO.etincelle.text(n))} Tu ne peux pas en avoir plus de 5 : consomme-les pour en gagner d'autres.">${stars}<span class="spark-num">${n}</span></div>`;
+    return `<div class="spark-orb ${n >= 5 ? 'full' : ''} ${this.showAuraCounter() ? 'with-aura' : ''}" style="--orb:url('${iconUrl('orbe-etincelle')}')" data-tip="<b>Étincelles : ${n}/5</b><br>${esc(STATUS_INFO.etincelle.text(n))} Tu ne peux pas en avoir plus de 5 : consomme-les pour en gagner d'autres.">${stars}<span class="spark-num">${n}</span></div>`;
+  }
+
+  /** Compteur d'Aura : toujours pour Riolu ; pour Mew seulement s'il a une carte qui donne de l'Aura (ou de l'Aura en cours). */
+  private auraDeck?: boolean;
+  private showAuraCounter(): boolean {
+    const c = this.combat;
+    if (c.player.character === 'riolu') return true;
+    if (c.player.character !== 'mew') return false;
+    if (c.player.aura > 0) return true;
+    this.auraDeck ??= this.run.deck.some((k) => JSON.stringify(cardDef(k.defId, k.upgraded).effects).includes('aura'));
+    return this.auraDeck;
   }
 
   /** Sprite du joueur : Méga-Quelorior après une Méga-Évolution copiée. */

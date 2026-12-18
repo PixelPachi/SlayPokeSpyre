@@ -89,7 +89,7 @@ export function startPlayerTurn(self: Combat): void {
     for (const e of poisoned) self.addStatus(e, e.uid, 'poison', pw['venin-corrosif']);
     if (poisoned.length) self.healPlayer(poisoned.length);
   }
-  if (pw.plenitude) self.gainAura(pw.plenitude);
+  if (pw.plenitude) self.gainAura(pw.plenitude, true); // talent d'une carte : donne de l'Aura à tous
   if (pw['champ-herbu']) self.healPlayer(pw['champ-herbu']);
   if (pw.racines) self.gainBlock(self.player, 'player', pw.racines);
   if (pw['peau-dure']) self.addStatus(self.player, 'player', 'epine', pw['peau-dure']);
@@ -108,7 +108,7 @@ export function startPlayerTurn(self: Combat): void {
   if (pw['eclosion-fantome']) self.addStatus(self.player, 'player', 'mue', pw['eclosion-fantome']); // Éclosion Fantôme (Munja)
   if (pw.braises) for (const e of self.aliveEnemies()) self.addStatus(e, e.uid, 'brulure', pw.braises);
   // Talents légendaires de skin
-  if (pw['coeur-magma']) { self.gainAura(2 * pw['coeur-magma']); for (const e of self.aliveEnemies()) self.addStatus(e, e.uid, 'brulure', 2 * pw['coeur-magma']); }
+  if (pw['coeur-magma']) { self.gainAura(2 * pw['coeur-magma'], true); for (const e of self.aliveEnemies()) self.addStatus(e, e.uid, 'brulure', 2 * pw['coeur-magma']); }
   if (pw['charme-celeste']) for (const e of self.aliveEnemies()) self.addStatus(e, e.uid, 'attraction', pw['charme-celeste']);
   if (pw.souvenir) self.resolve({ kind: 'ajoute-carte', from: 'tous', count: pw.souvenir }, cardDef('abri'), undefined);
   if (pw.telekinesie) self.draw(pw.telekinesie);

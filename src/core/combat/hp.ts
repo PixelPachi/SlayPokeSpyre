@@ -138,9 +138,9 @@ export function gainBlock(c: Combat, f: Fighter, who: Who, amount: number): void
   }
 }
 
-/** `fromCard` : une carte (ou un objet) qui donne de l'Aura en donne à tous les Pokémon, pas seulement à Riolu et Mew. */
+/** `fromCard` : une carte (ou un objet) qui donne de l'Aura en donne à tous les Pokémon ; le reste (PV perdus…) seulement à Riolu. */
 export function gainAura(c: Combat, n: number, fromCard = false): void {
-  if (!fromCard && c.player.character !== 'riolu' && c.player.character !== 'mew') return;
+  if (!fromCard && c.player.character !== 'riolu') return;
   c.player.aura += n;
   // Aura Dorée (Riolu chromatique) : 1 Étincelle par tranche de 3 Aura gagnée
   if (c.shinySkin && n > 0) { c.auraSpark += n; c.gainSpark(Math.floor(c.auraSpark / 3)); c.auraSpark %= 3; }

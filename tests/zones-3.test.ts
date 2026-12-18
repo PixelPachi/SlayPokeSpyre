@@ -158,3 +158,19 @@ describe('Adaptable chez les autres Pokémon', () => {
     const m = mk('munja'); triggerAdaptable(m, m.enemies[0]); expect(m.player.statuses.mue ?? 0).toBeGreaterThan(0);
   });
 });
+
+describe('Mew : Aura et Bébé Mew', () => {
+  it('ne gagne pas d’Aura en perdant des PV, seulement par les cartes ; Invocation fait venir le Bébé Mew', () => {
+    const d = CHARACTERS.mew.starterDeck.map((id, i) => ({ uid: i + 1, defId: id, upgraded: false }));
+    const c = new Combat({ character: 'mew', deck: d, enemies: ['rattata'], seed: 'MW', relics: [], hp: 70, maxHp: 70 } as never);
+    c.gainAura(5);
+    expect(c.player.aura).toBe(0);
+    c.gainAura(5, true);
+    expect(c.player.aura).toBe(5);
+    expect(c.player.familiar).toBeFalsy();
+    c.invoke(4);
+    expect(c.player.familiar).toMatchObject({ hp: 4, maxHp: 4 });
+    c.invoke(2);
+    expect(c.player.familiar!.maxHp).toBe(6);
+  });
+});
