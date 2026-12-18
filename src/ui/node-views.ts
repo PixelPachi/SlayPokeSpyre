@@ -410,8 +410,8 @@ export function renderShop(root: HTMLElement, run: Run, done: Done, onAttack?: (
     }), `shop-screen shop-place ${carpetShown ? 'carpet-stay' : ''}`);
     // Étal de Quelorior : une fenêtre par-dessus le marché, qu'on ferme pour revenir aux articles
     if (stallOpen && toiles().length) {
-      root.insertAdjacentHTML('beforeend', `<div class="stall-overlay"><div class="stall-panel">
-        <div class="stall-head"><h3 class="stall-title">🎨 L’étal de Quelorior <small>(améliorations et enchantements compris)</small></h3><span class="carpet-money">${run.money} ₽</span><button class="btn close-stall">✕ Fermer</button></div>
+      root.insertAdjacentHTML('beforeend', `<div class="stall-overlay"><div class="stall-panel" style="--stall-bg:url('${asset('backgrounds/etal-quelorior.webp')}')">
+        <div class="stall-head"><h3 class="stall-title">🎨 L’étal de Quelorior</h3><span class="carpet-money">${run.money} ₽</span><button class="btn close-stall">✕ Fermer</button></div>
         <div class="card-row shop stall">${toiles().map((t, i) => {
           const pr = looted ? 0 : toileBuyPrice(t);
           return `<div class="stall-item toile ${run.money < pr ? 'poor' : ''}" data-t="${i}">${renderCard(cardDef(t.defId, t.upgraded))}<div class="price ${run.money < pr ? 'too-expensive' : ''}">${pr} ₽</div>${run.money >= pr ? '<button class="btn primary buy-toile">Acheter</button>' : ''}</div>`;
