@@ -86,7 +86,7 @@ export function costOf(c: Combat, card: Card): number {
   if (c.fused && d.cost >= 2 && c.fusedMinus > 0) cost -= c.fusedMinus;
   // Créativité (Mew) : les cartes créées pendant le combat coûtent 1 PA de moins
   if (c.player.powers['creation-reduite'] && card.uid >= 100000) cost -= c.player.powers['creation-reduite'];
-  if (c.has('poudre-vite') && isCopy(d.id)) cost -= 1; // Poudre Vite (Quelorior)
+  if (c.has('poudre-vite') && isCopy(d.id) && d.copiedSignature) cost -= 1; // Poudre Vite (Quelorior) : seulement les signatures
   return Math.max(0, cost);
 }
 

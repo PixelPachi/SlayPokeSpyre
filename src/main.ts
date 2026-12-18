@@ -659,6 +659,8 @@ function summitStep(run: Run): void {
 function endRun(run: Run, victory: boolean): void {
   clearRun();
   activeRun = null;
+  // Dialga Primal apaisé : la run compte comme terminée (succès, complétion, déblocages) même si on tombe dans l'acte secret
+  const cleared = victory || run.bossIds.includes('dialga-primal');
   const { lines, total: exp } = expBreakdown(run, victory);
   // Évoli : se débloque avec 8 types de cartes différents dans le même deck (vérifié à la fin de la run)
   if (!(save.characters ?? []).includes('evoli') && new Set(run.deck.map((k) => cardDef(k.defId, k.upgraded).pokeType)).size >= 8) {
@@ -666,7 +668,7 @@ function endRun(run: Run, victory: boolean): void {
     showAchievement({ name: 'Nouveau Pokémon : Évoli', icon: '🌈', text: '8 types de cartes dans un même deck : Évoli, qui s’adapte à tout, rejoint l’équipe !', hard: true }, 300);
   }
   addHistory(save, {
-    date: Date.now(), character: run.character, form: run.form?.name ?? CHARACTERS[run.character].name, skin: run.skin, victory,
+    date: Date.now(), character: run.character, form: run.form?.name ?? CHARACTERS[run.character].name, skin: run.skin, victory, cleared,
     floor: run.floor, act: run.act, zone: run.zone.name,
     killedBy: run.lastEnemies.map((id) => ({ name: ENEMY_DEFS[id]?.name ?? id, dex: ENEMY_DEFS[id]?.dex ?? 0 })),
     deck: run.deck.map((c) => ({ id: c.defId, up: c.upgraded })), relics: [...run.relics], berries: [...run.berries],
@@ -674,7 +676,7 @@ function endRun(run: Run, victory: boolean): void {
   });
   const result = grantExp(save, run.character, exp);
   const newSkins = recordRunStats(save, run.character, {
-    shinies: run.shiniesMet, elites: run.elitesDefeated, bosses: run.bossesDefeated, combats: run.combatsWon, wins: victory ? 1 : 0,
+    shinies: run.shiniesMet, elites: run.elitesDefeated, bosses: run.bossesDefeated, combats: run.combatsWon, wins: cleared ? 1 : 0,
     ...Object.fromEntries(Object.entries(run.typeKills ?? {}).map(([t, n]) => [`ko-${t}`, n])),
     maxMoney: Math.max(run.maxMoney ?? 0, run.money),
   }, run.bossIds);
@@ -683,8 +685,8 @@ function endRun(run: Run, victory: boolean): void {
     const mewSkins = recordRunStats(save, 'mew', { 'ko-sommeil': run.typeKills.sommeil ?? 0, 'ko-glitch': run.typeKills.glitch ?? 0 });
     if (mewSkins.length) toast(`Nouveau skin débloqué pour Mew : ${mewSkins.map((k) => k.name).join(', ')} !`);
   }
-  const fresh = unlockCharacters(save, run.bossesDefeated, victory, run.bossIds.includes('arceus'));
-  announce(checkAchievements({ save, run, runEnd: { victory } }));
+  const fresh = unlockCharacters(save, run.bossesDefeated, cleared, run.bossIds.includes('arceus'));
+  announce(checkAchievements({ save, run, runEnd: { victory: cleared } }));
   if (fresh.length) toast(`Nouveau Pokémon jouable : ${fresh.map((c) => CHARACTERS[c].name).join(', ')} !`);
   renderRunEnd(screen, run, victory, { exp, lines, ...result, total: save.exp[run.character] ?? 0 }, title, () => startRun(run.character));
   // Skin débloqué : un grand cadre avec le visuel du skin, par-dessus l'écran de fin

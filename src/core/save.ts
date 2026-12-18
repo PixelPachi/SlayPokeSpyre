@@ -40,6 +40,8 @@ export interface RunRecord {
   form: string;
   skin?: string;
   victory: boolean;
+  /** Dialga Primal apaisé (même si la run s'est terminée dans l'acte secret) : compte pour la complétion. */
+  cleared?: boolean;
   floor: number;
   act: number;
   zone: string;
@@ -55,7 +57,7 @@ export interface RunRecord {
 
 export function addHistory(s: SaveData, r: RunRecord): void {
   s.history = [r, ...(s.history ?? [])].slice(0, 5);
-  if (r.victory) markCompletion(s, r.character, r.skin, r.date, r.form);
+  if (r.victory || r.cleared) markCompletion(s, r.character, r.skin, r.date, r.form);
   writeSave(s);
 }
 
@@ -71,7 +73,7 @@ export function markCompletion(s: SaveData, c: CharacterId, skin: string | undef
 
 /** Anciennes sauvegardes : on retrouve les victoires déjà faites (historique, statistiques). */
 export function backfillCompletions(s: SaveData): void {
-  for (const r of s.history ?? []) if (r.victory) markCompletion(s, r.character, r.skin, r.date, r.form);
+  for (const r of s.history ?? []) if (r.victory || r.cleared) markCompletion(s, r.character, r.skin, r.date, r.form);
   for (const [c, st] of Object.entries(s.stats ?? {})) if ((st?.wins ?? 0) > 0) (s.completions ??= {})[c] ??= 0;
 }
 

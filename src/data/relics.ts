@@ -149,7 +149,7 @@ const RELICS: RelicDef[] = [
   { id: 'encens-veine', name: 'Encens Veine', sprite: 'luck-incense', rarity: 'peu-commun', owner: 'quelorior',
     text: 'Chaque carte copiée que tu joues te rapporte 3 ₽.' },
   { id: 'poudre-vite', name: 'Poudre Vite', sprite: 'quick-powder', rarity: 'rare', owner: 'quelorior',
-    text: 'Tes cartes copiées coûtent 1 PA de moins.' },
+    text: 'Tes cartes signature copiées coûtent 1 PA de moins.' },
   { id: 'aimant', name: 'Aimant', sprite: 'magnet', rarity: 'commun', owner: 'duo',
     text: 'Chaque Relais donne 3 Protection au partenaire qui passe devant.' },
   { id: 'graine-electrik', name: 'Graine Électrik', sprite: 'electric-seed', rarity: 'peu-commun', owner: 'duo',
