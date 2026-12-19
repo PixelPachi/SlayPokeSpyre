@@ -344,6 +344,8 @@ export class Run {
 
   /** Événements déjà vus pendant cette run (on ne retombe pas deux fois sur le même arcane). */
   seenEvents: string[] = [];
+  /** Quelorior Flambeur : ₽ placés chez Kecleon (25 % d'intérêts à chaque passage, ristourne sur les objets tenus). */
+  kecleonInvest = 0;
 
   /** Étape atteinte au sommet (0 = pas encore commencé). */
   summitStep = 0;

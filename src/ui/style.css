@@ -2284,3 +2284,13 @@ html.mobile, html.mobile body { overscroll-behavior: none; -webkit-touch-callout
 .exhausted-row .card { width: 170px; animation: exhaustBurn 1.7s ease-in forwards; }
 .exhausted-cards.go { transform: translate(calc(-50% + var(--tx, 0px)), calc(-50% + var(--ty, 0px))) scale(.2); opacity: 0; }
 @keyframes exhaustBurn { 0% { filter: none; } 35% { filter: drop-shadow(0 0 14px #ff6a2a) brightness(1.1); } 100% { filter: drop-shadow(0 0 18px #7a2cff) grayscale(.85) brightness(.6); } }
+
+/* Flambeur : placements chez Kecleon */
+.choice.invest-box { cursor: default; }
+.invest-btns { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+.invest-btns .btn { padding: 4px 10px; font-size: 13px; }
+.choice.invest-box { padding: 6px 10px; }
+.choice.invest-box b { font-size: 16px; }
+.choice.invest-box span { font-size: 12px; }
+.invest-btns { margin-top: 4px; }
+.invest-btns .btn { padding: 2px 8px; font-size: 12px; }

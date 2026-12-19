@@ -167,7 +167,7 @@ function skinAchievements(): AchievementDef[] {
     { id: 'skin-galar', name: 'Pluie de glace', icon: '🧊', char: 'mime', text: 'Faire tomber 5 Stalactites de Glace dans un même combat avec M. Mime de Galar.', check: (c) => sk(c, 'mime', 'galar') && (c.fight!.c?.stalactites ?? 0) >= 5 },
     { id: 'skin-ningale', name: 'Plus vite que l’ombre', icon: '🦗', char: 'munja', text: 'Jouer 6 cartes gratuites grâce à la Vitesse dans un même combat avec Ningale.', check: (c) => sk(c, 'munja', 'ningale') && (c.fight!.c?.turbo ?? 0) >= 6 },
     { id: 'skin-zhisui', name: 'Rancune éternelle', icon: '🦊', char: 'zorua', text: 'Exécuter 3 ennemis par la Rancœur dans un même combat avec Zorua d’Hisui.', check: (c) => sk(c, 'zorua', 'zhisui') && (c.fight!.c?.rancoeurKills ?? 0) >= 3 },
-    { id: 'skin-flambeur', name: 'Le casse du siècle', icon: '🎰', char: 'quelorior', hard: true, text: 'Vaincre Kecleon dans son marché avec Quelorior Flambeur.', check: (c) => sk(c, 'quelorior', 'flambeur') && !!c.fight!.won && c.fight!.enemies.includes('kecleon') },
+    { id: 'skin-flambeur', name: 'Le casse du siècle', icon: '🎰', char: 'quelorior', text: 'Placer 1 000 ₽ chez Kecleon pendant une run avec Quelorior Flambeur.', check: (c) => c.run?.character === 'quelorior' && c.run.skin === 'flambeur' && (c.run.kecleonInvest ?? 0) >= 1000 },
     { id: 'skin-tag', name: 'Street art', icon: '🎨', char: 'quelorior', text: 'Avoir des cartes taguées de 4 couleurs différentes dans ton deck avec le Tagueur de Rue.', check: (c) => c.run?.character === 'quelorior' && c.run.skin === 'tag' && new Set(deckOf(c).filter((k) => k.defId.startsWith('tag:')).map((k) => k.defId.split(':')[1])).size >= 4 },
   );
   return out;

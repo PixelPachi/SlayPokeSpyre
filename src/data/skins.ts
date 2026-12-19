@@ -188,7 +188,7 @@ export const SKINS: Record<CharacterId, SkinDef[]> = {
   quelorior: [shinyPassive('Chef-d’œuvre : +2 Étincelles par copie de Gribouille ; une copie faite par une carte chromatique est améliorée pour la run.'), primordial('Quelorior', [235]), {
     id: 'flambeur', name: 'Flambeur', stat: 'maxMoney', goal: 500, maxMoney: 500, dex: [235],
     goalText: 'Avoir 500 Pokédollars en réserve pendant une run avec Quelorior. Son deck de départ devient 4 Jackpot (3 dégâts, +5 ₽), 4 Abri, ses Gribouilles et Atout, la Roulette remplace son objet de départ (+2 dégâts par tranche de 100 ₽) et il a −50 % au Marché Kecleon.',
-    perks: ['−50 % sur tous les prix du Marché Kecleon.'],
+    perks: ['−50 % sur tous les prix du Marché Kecleon.', 'Investisseur : place des ₽ chez Kecleon (+25 % à chaque prochain passage, ristourne sur ses objets tenus).', 'Joueur : tombe souvent sur le Casino de Léopardus (rouge ou noir, tout ou rien).'],
     relic: 'roulette', deck: ['quel-jackpot', 'quel-jackpot', 'quel-jackpot', 'quel-jackpot', 'abri', 'abri', 'abri', 'abri', 'quel-gribouille', 'quel-gribouille', 'quel-atout'],
   }, {
     id: 'tag', name: 'Tagueur de Rue', stat: 'wins', goal: 1, also: { stat: 'ko-ventes', goal: 5, label: 'toiles vendues' }, dex: [235], cards: ['quel-gribouille-tag'],

@@ -7,6 +7,7 @@ import { celebiEvent } from '../data/events-celebi';
 import { lacsEvent } from '../data/events-lacs';
 import { spiritombEvent } from '../data/events-spiritomb';
 import { photoEvent } from '../data/events-munja';
+import { casinoEvent } from '../data/events-casino';
 import { isCopy } from '../data/copies';
 import { UNREMOVABLE } from '../data/cards-spiritomb';
 import { DESTINY_BLADES, MAX_TAGS, TRAME_EXCLUDE, TRIGGERS, WEAVE_FX, tagId, destineeId, trameFx, trameId, triggerChoices, weaveChoices, weaveId } from '../data/tissage';
@@ -330,13 +331,19 @@ export function renderShop(root: HTMLElement, run: Run, done: Done, onAttack?: (
     return;
   }
   const shiny = run.rng.next() < SHINY_CHANCE;
+  // Flambeur : ses placements chez Kecleon rapportent 25 % à chaque nouveau passage
+  const interest = run.gambler && run.kecleonInvest > 0 ? Math.floor(run.kecleonInvest * 0.25) : 0;
+  if (interest) run.money += interest;
   // Kecleon chromatique : moitié prix ; Flambeur : encore -50 %
   const price = (p: number) => Math.floor(p * (shiny ? 0.5 : 1) * (run.gambler ? 0.5 : 1));
+  /** Ristourne du Flambeur sur les objets tenus : −5 % par tranche de 50 ₽ placés (−50 % au plus). */
+  const rebate = () => (run.gambler ? Math.min(0.5, Math.floor(run.kecleonInvest / 50) * 0.05) : 0);
+  const itemPrice = (base: number) => Math.floor(price(base) * (1 - rebate()));
   // Quelorior : les cartes sont exposées mais grisées, il ne peut pas les acheter
   const offers = [...run.cardChoices('boutique', 5), ...run.neutralChoices(2)].map((id) => ({ id, price: price(cardPrice(id)), sold: false }));
   const cardsLocked = run.noCardGain;
   if (offers.some((x) => x.id.includes('chroma:'))) setTimeout(() => sfx('shiny'), 400); // une carte chromatique en vitrine
-  const items = run.rollRelics(2).map((id) => ({ id, price: price(relicPrice(id)), sold: false }));
+  const items = run.rollRelics(2).map((id) => ({ id, base: relicPrice(id), price: itemPrice(relicPrice(id)), sold: false }));
   const berries = Array.from({ length: 3 }, () => run.rollBerry()).map((id) => ({ id, price: price(berryPrice(id)), sold: false }));
   let pickedItem: number | null = null;
   let pickedBerry: number | null = null;
@@ -355,6 +362,7 @@ export function renderShop(root: HTMLElement, run: Run, done: Done, onAttack?: (
   const toileBuyPrice = (t: { defId: string; upgraded: boolean }) => price(cardPrice(t.defId) + (t.upgraded ? 25 : 0) + TAG_BUY * (cardDef(t.defId).tags?.length ?? 0));
   let carpetScroll = 0;
   const draw = () => {
+    if (!looted) for (const o of items) if (!o.sold) o.price = itemPrice(o.base); // la ristourne grandit avec les placements
     const removeCost = looted ? 0 : price(75 + 25 * run.removals);
     const full = run.berries.length >= MAX_BERRIES;
     const tip = (name: string, text: string) => `data-tip="<b>${esc(name)}</b><br>${esc(text)}"`;
@@ -393,6 +401,8 @@ export function renderShop(root: HTMLElement, run: Run, done: Done, onAttack?: (
         </div></div>
         <div class="carpet-sec services"><h3 class="carpet-sec-title">Services</h3>
         ${run.character === 'quelorior' ? `<button class="choice sell-art" ${artSold < 3 && run.deck.some((c) => isCopy(c.defId)) ? '' : 'disabled'}><b>Vendre des toiles</b><span>${artSold >= 3 ? 'Déjà 3 toiles vendues ici' : `Lunatique : vends une carte copiée (${TOILE_PRICE} ₽, ${TOILE_PRICE * 2} ₽ si elle coûte 2 PA ou plus, +15 ₽ améliorée${run.skin === 'tag' ? `, +${TAG_SELL} ₽ par couleur de tag` : ''}) — encore ${3 - artSold}`}</span></button>` : ''}
+        ${run.gambler && !looted ? `<div class="choice invest-box"><b>💼 Placer chez Kecleon</b><span data-tip="Chaque prochain passage chez Kecleon rapporte 25 % de ce que tu as placé. −5 % sur ses objets tenus par tranche de 50 ₽ placés (−50 % au plus).">Placé ${run.kecleonInvest} ₽ · +${Math.floor(run.kecleonInvest * 0.25)} ₽/passage · objets −${Math.round(rebate() * 100)} %</span>
+          <div class="invest-btns">${[50, 100].map((v) => `<button class="btn invest" data-v="${v}" ${run.money < v ? 'disabled' : ''}>+${v} ₽</button>`).join('')}<button class="btn invest" data-v="all" ${run.money <= 0 ? 'disabled' : ''}>Tout (${run.money} ₽)</button></div></div>` : ''}
         ${toiles().length ? `<button class="choice open-stall ${stallOpen ? 'on' : ''}"><b>🎨 Étal de Quelorior</b><span>Ses ${toiles().length} dernières toiles vendues</span></button>` : ''}
         <button class="choice remove ${removed || run.money < removeCost ? 'poor' : ''}" ${removed || run.money < removeCost ? 'disabled' : ''}>
           <b>Oublier une capacité</b><span class="${!removed && run.money < removeCost ? 'too-expensive' : ''}">${removed ? 'Déjà fait ici' : `${removeCost} ₽ — retire une carte du deck`}</span>
@@ -403,7 +413,7 @@ export function renderShop(root: HTMLElement, run: Run, done: Done, onAttack?: (
       keeper: looted ? '' : asset(`sprites/pokemon/${shiny ? 'shiny' : 'front'}/352.png`), heroHtml: heroImgs(run, 'shop-hero'),
       scenic: true, bg: looted ? 'backgrounds/marche-kecleon-vide.webp' : shiny ? 'backgrounds/marche-kecleon-shiny.webp' : 'backgrounds/marche-kecleon-v2.webp',
       carpetImg: 'illustrations/tapis-kecleon-v2.webp', carpetCls: 'v2',
-      bubble: looted ? 'Kecleon a pris la fuite… Les étals sont à toi (clique dessus).' : shiny ? '★ Kecleon chromatique ! Tout est à moitié prix. Clique sur moi !' : 'Bienvenue ! Clique sur moi pour voir mes articles !',
+      bubble: looted ? 'Kecleon a pris la fuite… Les étals sont à toi (clique dessus).' : interest ? `Tes placements ont rapporté ${interest} ₽, cher associé ! Clique sur moi pour voir mes articles.` : shiny ? '★ Kecleon chromatique ! Tout est à moitié prix. Clique sur moi !' : 'Bienvenue ! Clique sur moi pour voir mes articles !',
       title: looted ? 'Marché Kecleon… pillé !' : 'Marché Kecleon',
       actions: `${!looted && canDisguise(run) ? '<button class="btn disguise-kecleon">🦊 Prendre la forme de Kecleon</button>' : ''}${onAttack && !looted ? '<button class="btn danger attack-kecleon">Attaquer Kecleon</button>' : ''}<button class="btn primary leave">Quitter le marché</button>`,
       carpet: carpetOpen ? carpet : '',
@@ -431,6 +441,14 @@ export function renderShop(root: HTMLElement, run: Run, done: Done, onAttack?: (
     root.querySelector('.shop-keeper')?.addEventListener('click', () => { carpetOpen = true; draw(); });
     root.querySelector('.disguise-kecleon')?.addEventListener('click', () => askDisguise(root, run, NPC_FORMS.kecleon, draw));
     root.querySelector('.shop-stall')?.addEventListener('click', () => { carpetOpen = true; draw(); });
+    root.querySelectorAll<HTMLButtonElement>('.invest').forEach((b) => b.addEventListener('click', () => {
+      const v = b.dataset.v === 'all' ? run.money : Number(b.dataset.v);
+      if (v <= 0 || run.money < v) return;
+      run.money -= v;
+      run.kecleonInvest += v;
+      sfx('clic');
+      draw();
+    }));
     root.querySelector('.close-carpet')?.addEventListener('click', () => { carpetOpen = false; picked = pickedItem = pickedBerry = null; draw(); });
     root.querySelectorAll<HTMLElement>('.shop-berry').forEach((el) =>
       el.addEventListener('click', (ev) => {
@@ -597,7 +615,9 @@ export function renderEvent(root: HTMLElement, run: Run, done: Done, forcedId?: 
   const glitchy = run.zone.id === 'monde-glitche' && run.rng.next() < 0.45 ? EVENTS.filter((e) => e.id === 'missingno') : [];
   const pool = glitchy.length ? glitchy : rares.length && run.rng.next() < 0.08 ? rares : unown.length && run.rng.next() < 0.5 ? unown : tarot.length && (run.rng.next() < 0.4 || !classic.length) ? tarot : classic.length ? classic : EVENTS.filter((e) => !e.zone);
   const forced = forcedId?.replace(/-inverse$/, '');
-  const ev: GameEvent = forced === 'accueil' ? welcomeEvent(run) : forced === 'celebi' ? celebiEvent(run) : forced === 'lacs' ? lacsEvent(run) : forced === 'spiritomb' || (!forced && run.relics.includes('cle-de-voute') && !run.seenEvents.includes('spiritomb')) ? spiritombEvent() : forced === 'photo-ningale' || (!forced && run.shedinja && run.act === 2 && run.relics.includes('photo-ningale') && !run.seenEvents.includes('photo-ningale')) ? photoEvent() : [...TAROT_EVENTS, ...EVENTS, ...RARE_EVENTS].find((e) => e.id === forced) ?? run.rng.pick(pool);
+  // Quelorior Flambeur : le Casino de Léopardus tombe souvent (et peut revenir)
+  const casino = forced === 'casino' || (!forced && run.gambler && run.rng.next() < 0.35);
+  const ev: GameEvent = casino ? casinoEvent(run) : forced === 'accueil' ? welcomeEvent(run) : forced === 'celebi' ? celebiEvent(run) : forced === 'lacs' ? lacsEvent(run) : forced === 'spiritomb' || (!forced && run.relics.includes('cle-de-voute') && !run.seenEvents.includes('spiritomb')) ? spiritombEvent() : forced === 'photo-ningale' || (!forced && run.shedinja && run.act === 2 && run.relics.includes('photo-ningale') && !run.seenEvents.includes('photo-ningale')) ? photoEvent() : [...TAROT_EVENTS, ...EVENTS, ...RARE_EVENTS].find((e) => e.id === forced) ?? run.rng.pick(pool);
   run.seenEvents.push(ev.id);
   // Arcane inversé (1 chance sur 4) : la carte est retournée, avec des effets extrêmes
   const reversed = !!ev.reversed && (forcedId ? forcedId.endsWith('-inverse') : run.rng.next() < 0.25);
