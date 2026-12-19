@@ -89,6 +89,7 @@ export const SKIN_CARDS: CardDef[] = [
     // Deck de départ du Lucario Féerique
     rio('frappe-caline', 'Frappe Câline', 'fee', 'attaque', 'depart', 1, 'ennemi', [dmg(5)], { effects: [dmg(8)] }),
     rio('voile-coeur', 'Voile Cœur', 'fee', 'technique', 'depart', 1, 'soi', [prot(5)], { effects: [prot(8)] }),
+    rio('poing-pastel', 'Poing Pastel', 'fee', 'attaque', 'depart', 1, 'ennemi', [dmg(7), prot(3)], { effects: [dmg(10), prot(4)] }),
     rio('coeur-a-coeur', 'Cœur à Cœur', 'fee', 'attaque', 'depart', 1, 'ennemi', [multi(2, 2)], { effects: [multi(3, 2), draw(1)] }),
     // Cartes du Lucario Féerique : Attraction et double coup du Foulard Rose
     rio('baiser-volant', 'Baiser Volant', 'fee', 'attaque', 'commune', 0, 'ennemi', [dmg(3)], { effects: [dmg(5)] }),

@@ -83,10 +83,10 @@ export const SKINS: Record<CharacterId, SkinDef[]> = {
     goalText: 'Vaincre le gardien du Mont Chimnée (Camérupt) ou celui du Mont Abrupt (Heatran) en jouant Riolu. L’Aura ne renforce plus les attaques : elle inflige autant de Brûlure à la cible (sauf Aurasphère et les cartes d’Aura). L’Orbe Rouge remplace la Ceinture Noire : la Brûlure infligée devient du Magma (la cible subit 25 % de dégâts en plus).',
   }, primordial('Riolu', [447, 448, 10059]), {
     id: 'feerique', name: 'Lucario Féerique', stat: 'bosses', goal: 1, bosses: [], kills: { type: 'dragon', goal: 15 }, dex: [447, 448, 10059],
-    goalText: 'Mettre K.O. 15 Pokémon de type Dragon en jouant Riolu. Il devient Fée, Peau Féerique remplace Justicier (ses attaques Normal deviennent Fée) et le Foulard Rose remplace la Ceinture Noire (attaquer deux fois le même Pokémon dans un tour lui inflige Attraction), son deck de départ devient féerique (Frappe Câline, Voile Cœur, Cœur à Cœur) et il a 10 cartes Attraction propres à ce skin.',
+    goalText: 'Mettre K.O. 15 Pokémon de type Dragon en jouant Riolu. Il devient Fée, Peau Féerique remplace Justicier (ses attaques Normal deviennent Fée) et le Foulard Rose remplace la Ceinture Noire (attaquer deux fois le même Pokémon dans un tour lui inflige Attraction), son deck de départ devient féerique (Frappe Câline, Voile Cœur, Poing Pastel, Cœur à Cœur) et il a 10 cartes Attraction propres à ce skin.',
     talent: { name: 'Peau Féerique', text: 'Ses attaques Normal deviennent Fée. Ne commence plus les combats avec de l’Aura.' },
     types: ['fee'], relic: 'foulard-rose',
-    deck: ['rio-frappe-caline', 'rio-frappe-caline', 'rio-frappe-caline', 'rio-frappe-caline', 'rio-voile-coeur', 'rio-voile-coeur', 'rio-voile-coeur', 'rio-voile-coeur', 'poing-karate', 'rio-coeur-a-coeur'],
+    deck: ['rio-frappe-caline', 'rio-frappe-caline', 'rio-frappe-caline', 'rio-frappe-caline', 'rio-voile-coeur', 'rio-voile-coeur', 'rio-voile-coeur', 'rio-voile-coeur', 'rio-poing-pastel', 'rio-coeur-a-coeur'],
   }],
   vipelierre: [shinyPassive('Vampigraine Scintillante : +1 Étincelle quand Vampigraine te soigne ; tes cartes chromatiques infligent 2 Vampigraine à tous les ennemis.'), primordial('Vipélierre', [495, 496, 497]), {
     id: 'alchimiste', name: 'Alchimiste', stat: 'bosses', goal: 1, bosses: ['brutapode'], dex: [495, 496, 497],
@@ -109,8 +109,8 @@ export const SKINS: Record<CharacterId, SkinDef[]> = {
     deck: ['kan-pistolet-a-o', 'kan-pistolet-a-o', 'kan-pistolet-a-o', 'kan-pistolet-a-o', 'kan-aqua-garde', 'kan-aqua-garde', 'kan-aqua-garde', 'kan-aqua-garde', 'kan-ressac', 'kan-coquillage-natal'],
   }, {
     id: 'dragon', name: 'Mère Dragon', stat: 'bosses', goal: 1, bosses: [], kills: { type: 'dragon', goal: 10 }, dex: [115], baby: true,
-    goalText: 'Mettre K.O. 10 Pokémon de type Dragon en jouant Kangourex. Elle devient Normal/Dragon et couve un Draby, qui évolue à chaque acte : Drackhaus à l’acte 2 (carapace : 3 Protection chaque tour), puis Drattak à l’acte 3 (Lance-Flammes : son attaque de fin de tour touche tous les ennemis et brûle). L’Œuf de Dragon remplace le Lait Meumeu : au Centre Pokémon, couver l’œuf fait commencer chaque combat au Bébé avec +1 Puissance et +1 Défense (cumulable). Pas de Méga-Évolution avec ce skin.',
-    types: ['normal', 'dragon'], relic: 'oeuf-de-dragon',
+    goalText: 'Mettre K.O. 10 Pokémon de type Dragon en jouant Kangourex. Elle devient Feu/Dragon et couve un Draby, qui évolue à chaque acte : Drackhaus à l’acte 2 (carapace : 3 Protection chaque tour), puis Drattak à l’acte 3 (Lance-Flammes : son attaque de fin de tour touche tous les ennemis et brûle). L’Œuf de Dragon remplace le Lait Meumeu : au Centre Pokémon, couver l’œuf fait commencer chaque combat au Bébé avec +1 Puissance et +1 Défense (cumulable). Pas de Méga-Évolution avec ce skin.',
+    types: ['feu', 'dragon'], relic: 'oeuf-de-dragon',
     talent: { name: 'Couvée Draconique', text: 'Le Bébé est un Draby. Acte 2 : Drackhaus (+1 Puissance, +4 PV, 3 Protection par tour). Acte 3 : Drattak (+2 Puissance), son attaque devient un Lance-Flammes sur tous les ennemis (1 Brûlure).' },
     perks: ['Pas de Méga-Évolution avec ce skin.'],
     deck: ['kan-dracogriffe', 'kan-dracogriffe', 'kan-dracogriffe', 'kan-dracogriffe', 'kan-couvaison', 'kan-couvaison', 'kan-couvaison', 'kan-couvaison', 'kan-oeuf-draconique', 'kan-souffle-du-petit'],
@@ -121,7 +121,7 @@ export const SKINS: Record<CharacterId, SkinDef[]> = {
     talent: { name: 'Feu des Âmes', text: 'Chaque fois qu’il pioche pendant son tour (pas la main de départ), inflige 2 dégâts à tous les ennemis.' },
     perks: ['Peut obtenir toutes les cartes Spectre du jeu.', 'Évolue en Arcanin puis en Arcanâme (Feu/Spectre).'],
     cards: ['can-lechouille-ame', 'can-voile-ectoplasme', 'can-morsure-spectrale', 'can-ame'],
-    relic: 'lanterne-bleue', deck: ['can-lechouille-ame', 'can-lechouille-ame', 'can-lechouille-ame', 'can-lechouille-ame', 'can-voile-ectoplasme', 'can-voile-ectoplasme', 'can-voile-ectoplasme', 'can-voile-ectoplasme', 'flammeche', 'can-morsure-spectrale'], typeCards: ['spectre'],
+    relic: 'lanterne-bleue', deck: ['can-lechouille-ame', 'can-lechouille-ame', 'can-lechouille-ame', 'can-lechouille-ame', 'can-voile-ectoplasme', 'can-voile-ectoplasme', 'can-voile-ectoplasme', 'can-voile-ectoplasme', 'can-flamme-maudite', 'can-morsure-spectrale'], typeCards: ['spectre'],
     evolutions: [
       { act: 2, dex: 59, name: 'Arcanin', types: ['feu'], hp: 12 },
       { act: 3, dex: 9059, name: 'Arcanâme', types: ['feu', 'spectre'], hp: 8 },
