@@ -1017,16 +1017,18 @@ describe('skins', () => {
 });
 
 describe('skin Magma', () => {
-  it('se débloque après avoir vaincu Camérupt et Heatran avec Riolu (sur plusieurs runs)', async () => {
+  it('se débloque après avoir vaincu Camérupt ou Heatran avec Riolu', async () => {
     const { recordRunStats, skinUnlocked } = await import('../src/core/save');
     const { SKINS } = await import('../src/data/skins');
     const magma = SKINS.riolu.find((k) => k.id === 'magma')!;
     const s = { exp: {}, runs: 0 } as never;
-    recordRunStats(s, 'riolu', {}, ['dardargnan', 'camerupt']);
+    recordRunStats(s, 'riolu', {}, ['dardargnan']);
     expect(skinUnlocked(s, 'riolu', magma)).toBe(false);
     recordRunStats(s, 'caninos', {}, ['heatran']);
     expect(skinUnlocked(s, 'riolu', magma)).toBe(false);
     expect(recordRunStats(s, 'riolu', {}, ['heatran']).map((k) => k.id)).toEqual(['magma']);
+    const s2 = { exp: {}, runs: 0 } as never;
+    expect(recordRunStats(s2, 'riolu', {}, ['camerupt']).map((k) => k.id)).toEqual(['magma']);
   });
 });
 
