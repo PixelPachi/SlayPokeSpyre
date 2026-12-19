@@ -218,8 +218,8 @@ export function playCard(self: Combat, cardUid: number, targetUid?: number): boo
     // Talents d'évolution (Évoli, Célébi) : Torche, Absorb Eau, Absorb Volt
     if (xd.category === 'attaque' && self.phase === 'joueur' && self.player.evoTalent) {
       const ev = self.player.evoTalent;
-      if (ev === 'pyroli' && xd.pokeType === 'normal') for (const e of d.target === 'tous' ? self.aliveEnemies() : t && t.hp > 0 ? [t] : []) self.addStatus(e, e.uid, 'brulure', 1);
-      if ((ev === 'aquali' && xd.pokeType === 'eau') || (ev === 'voltali' && xd.pokeType === 'electrik')) self.healPlayer(3);
+      if (ev === 'pyroli' && xd.pokeType === 'normal') for (const e of d.target === 'tous' ? self.aliveEnemies() : t && t.hp > 0 ? [t] : []) { self.addStatus(e, e.uid, 'brulure', 1); self.achAdd('torche'); }
+      if ((ev === 'aquali' && xd.pokeType === 'eau') || (ev === 'voltali' && xd.pokeType === 'electrik')) { self.healPlayer(3); if (ev === 'aquali') self.achAdd('absorbEau', 3); }
     }
     // Adaptable (Évoli) : un effet en plus selon sa forme
     if ((xd.keywords?.includes('adaptable') || self.adaptableUids.has(card.uid)) && self.phase === 'joueur') triggerAdaptable(self, t, { fromCard: true });

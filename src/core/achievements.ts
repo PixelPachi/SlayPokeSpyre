@@ -128,13 +128,15 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   { id: 'evo-reste', name: 'Rester soi-même', icon: '🤎', char: 'evoli', hard: true, text: 'Apaiser Dialga Primal en restant Évoli (Pierre Stase).', check: (c) => won(c) && c.run!.character === 'evoli' && !!c.run!.eeveeStayed },
   // ——— Skins ———
   ...skinAchievements(),
-  // ——— Évoli : une par évolution ———
-  ...(['aquali', 'pyroli', 'voltali', 'mentali', 'noctali', 'phyllali', 'givrali', 'nymphali'] as const).map((f): AchievementDef => {
-    const name = f.charAt(0).toUpperCase() + f.slice(1);
-    const titles: Record<string, string> = { aquali: 'Fils de l’onde', pyroli: 'Cœur ardent', voltali: 'Survolté', mentali: 'Esprit lumineux', noctali: 'Enfant de la nuit', phyllali: 'Feuille vivante', givrali: 'Âme de givre', nymphali: 'Ruban enchanteur' };
-    const icons: Record<string, string> = { aquali: '💧', pyroli: '🔥', voltali: '⚡', mentali: '🔮', noctali: '🌙', phyllali: '🍃', givrali: '❄️', nymphali: '🎀' };
-    return { id: `evo-${f}`, name: titles[f], icon: icons[f], char: 'evoli', text: `Vaincre un gardien avec Évoli évolué en ${name}.`, check: (c) => as(c, 'evoli') && !!c.fight!.won && c.fight!.boss && c.run?.eeveeEvo === f };
-  }),
+  // ——— Évoli : un par évolution, sur le talent gagné en évoluant ———
+  { id: 'evo-aquali', name: 'Fils de l’onde', icon: '💧', char: 'evoli', text: 'Récupérer 30 PV avec Absorb Eau dans un même combat (Aquali).', check: (c) => n(c, 'evoli', 'absorbEau') >= 30 },
+  { id: 'evo-pyroli', name: 'Cœur ardent', icon: '🔥', char: 'evoli', text: 'Infliger 15 Brûlure avec Torche dans un même combat (Pyroli).', check: (c) => n(c, 'evoli', 'torche') >= 15 },
+  { id: 'evo-voltali', name: 'Survolté', icon: '⚡', char: 'evoli', text: 'Infliger 40 dégâts en un coup à un ennemi paralysé (Voltali).', check: (c) => n(c, 'evoli', 'voltParalyse') >= 40 },
+  { id: 'evo-mentali', name: 'Esprit lumineux', icon: '🔮', char: 'evoli', text: 'Copier 6 Attaque ou Défense ennemies avec Synchro dans un même combat (Mentali).', check: (c) => n(c, 'evoli', 'synchro') >= 6 },
+  { id: 'evo-noctali', name: 'Enfant de la nuit', icon: '🌙', char: 'evoli', text: 'Avoir 8 Défense, donc +8 Attaque avec Lueur Lunaire (Noctali).', check: (c) => n(c, 'evoli', 'lueurLunaire') >= 8 },
+  { id: 'evo-phyllali', name: 'Feuille vivante', icon: '🍃', char: 'evoli', text: 'Bloquer 8 statuts avec Feuille Garde dans un même combat (Phyllali).', check: (c) => n(c, 'evoli', 'feuilleGarde') >= 8 },
+  { id: 'evo-givrali', name: 'Âme de givre', icon: '❄️', char: 'evoli', text: 'Récupérer 25 PV avec Corps Gel dans un même combat (Givrali).', check: (c) => n(c, 'evoli', 'corpsGel') >= 25 },
+  { id: 'evo-nymphali', name: 'Ruban enchanteur', icon: '🎀', char: 'evoli', text: 'Infliger 35 dégâts en un coup avec une attaque Peau Féerique (Nymphali).', check: (c) => n(c, 'evoli', 'peauFeerique') >= 35 },
 ];
 
 /** Un succès par skin, tiré de la mécanique du skin. */

@@ -80,7 +80,10 @@ export function playerDamage(c: Combat, base: number, d: CardDef, t: Fighter) {
   let tech = 1;
   if (c.adaptability && c.player.types.includes(d.pokeType)) tech *= 1.35; // Adaptabilité (Évoli)
   if (d.peauFeerique) tech *= 1.25; // Peau Féerique (Nymphali)
-  return { amount: Math.floor(r.amount * tech * c.relicMult(r.effectiveness === 'super') * c.fieldMult(d.pokeType, c.has('lunettes-filtre')) + 1e-9), effectiveness: r.effectiveness };
+  const amount = Math.floor(r.amount * tech * c.relicMult(r.effectiveness === 'super') * c.fieldMult(d.pokeType, c.has('lunettes-filtre')) + 1e-9);
+  if (c.player.evoTalent === 'voltali' && (t.statuses.paralysie ?? 0) > 0) c.achPeak('voltParalyse', amount); // succès Voltali
+  if (d.peauFeerique) c.achPeak('peauFeerique', amount); // succès Nymphali
+  return { amount, effectiveness: r.effectiveness };
 }
 
 /** Dégâts de base d'une carte avant types et statuts (Aura comprise), ou null si elle n'attaque pas. */

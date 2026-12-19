@@ -136,7 +136,7 @@ export function startPlayerTurn(self: Combat): void {
   for (const [p, s] of [['electrisation', 'paralysie'], ['hiver-eternel', 'gel'], ['rubans-feeriques', 'attraction']] as const) {
     if (pw[p]) { const alive = self.aliveEnemies(); if (alive.length) { const e = self.rng.pick(alive); self.addStatus(e, e.uid, s, pw[p]!); } }
   }
-  if (self.player.evoTalent === 'givrali' && (self.weatherActive() === 'neige' || self.weatherActive() === 'grele')) self.healPlayer(5); // Corps Gel
+  if (self.player.evoTalent === 'givrali' && (self.weatherActive() === 'neige' || self.weatherActive() === 'grele')) { self.healPlayer(5); self.achAdd('corpsGel', 5); } // Corps Gel
   if (pw['pics-toxik']) for (const e of self.aliveEnemies()) self.addStatus(e, e.uid, 'poison', pw['pics-toxik']);
   if (pw.aiguisage) self.addStatus(self.player, 'player', 'attaque', pw.aiguisage);
   if (pw['piege-de-roc']) { for (const e of self.aliveEnemies()) self.strike(e, pw['piege-de-roc'], cardDef('n-piege-de-roc')); self.checkEnd(); }

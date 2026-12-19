@@ -13,11 +13,12 @@ it('chaque skin a son succès, chaque évolution d’Évoli aussi, sans doublon 
   for (const f of ['aquali', 'pyroli', 'voltali', 'mentali', 'noctali', 'phyllali', 'givrali', 'nymphali']) expect(ids.has(`evo-${f}`)).toBe(true);
 });
 
-it('exemples : Ningale (6 cartes Turbo) et Évoli en Pyroli contre un gardien', () => {
+it('exemples : Ningale (6 cartes Turbo) et Pyroli (15 Brûlure avec Torche)', () => {
   const ning = ACHIEVEMENTS.find((a) => a.id === 'skin-ningale')!;
   const fight = { won: true, boss: false, turns: 3, hpLost: 0, hpLeft: 50, peakAura: 0, maxHit: 0, peakBlock: 0, peakPoison: 0, peakBurn: 0, maxCardsTurn: 0, enemies: [], char: 'munja' as const, c: { turbo: 6 } };
   expect(ning.check({ save: {} as never, run: { skin: 'ningale' } as never, fight })).toBe(true);
   expect(ning.check({ save: {} as never, run: { skin: 'shiny' } as never, fight })).toBe(false);
   const pyro = ACHIEVEMENTS.find((a) => a.id === 'evo-pyroli')!;
-  expect(pyro.check({ save: {} as never, run: { eeveeEvo: 'pyroli' } as never, fight: { ...fight, char: 'evoli', boss: true } })).toBe(true);
+  expect(pyro.check({ save: {} as never, run: {} as never, fight: { ...fight, char: 'evoli', c: { torche: 15 } } })).toBe(true);
+  expect(pyro.check({ save: {} as never, run: {} as never, fight: { ...fight, char: 'evoli', boss: true, c: { torche: 3 } } })).toBe(false);
 });

@@ -52,8 +52,8 @@ const BAD = new Set<StatusId>(['brulure', 'poison', 'vampigraine', 'paralysie', 
 
 export function addStatus(c: Combat, f: Fighter, who: Who, status: StatusId, stacks: number): void {
   // Feuille Garde (Phyllali) : aucun statut négatif
-  if (f === c.player && f.evoTalent === 'phyllali' && stacks > 0 && (BAD.has(status) || ((status === 'attaque' || status === 'defense') && stacks < 0))) return;
-  if (f === c.player && f.evoTalent === 'phyllali' && (status === 'attaque' || status === 'defense') && stacks < 0) return;
+  if (f === c.player && f.evoTalent === 'phyllali' && stacks > 0 && (BAD.has(status) || ((status === 'attaque' || status === 'defense') && stacks < 0))) { c.achAdd('feuilleGarde'); return; }
+  if (f === c.player && f.evoTalent === 'phyllali' && (status === 'attaque' || status === 'defense') && stacks < 0) { c.achAdd('feuilleGarde'); return; }
   const x: ApplyCtx = { c, f, who, status, stacks, requested: stacks };
   for (const rule of BEFORE_APPLY) if (rule(x)) return;
   STATUS_DEFS[x.status]?.beforeStack?.(x);
@@ -62,7 +62,8 @@ export function addStatus(c: Combat, f: Fighter, who: Who, status: StatusId, sta
   else f.statuses[x.status] = v;
   STATUS_DEFS[x.status]?.afterStack?.(x, v);
   for (const rule of AFTER_APPLY) rule(x, v);
-  if (f === c.player && x.status === 'etincelle' && x.stacks > 0) c.achAdd('etincelles', x.stacks); // succès des skins chromatiques
+  if (f === c.player && x.status === 'etincelle' && x.stacks > 0) c.achAdd('etincelles', x.stacks);
+  if (f === c.player && x.status === 'defense' && f.evoTalent === 'noctali') c.achPeak('lueurLunaire', f.statuses.defense ?? 0); // succès Noctali // succès des skins chromatiques
   // Turbo (Ningale / Ninjask) : à 4 Vitesse, elle est dépensée et la prochaine carte à 1 PA est gratuite
   if (f === c.player && c.ninja && x.status === 'vitesse') {
     while ((f.statuses.vitesse ?? 0) >= 4) {
@@ -77,7 +78,7 @@ export function addStatus(c: Combat, f: Fighter, who: Who, status: StatusId, sta
     if (x.status === 'rancoeur' && x.stacks > 0) c.kitsuneCheck(f);
     if (x.status === 'attaque' && x.stacks > 0 && c.player.powers.escroquerie) addStatus(c, c.player, 'player', 'attaque', x.stacks * c.player.powers.escroquerie);
     // Synchro (Mentali) : un ennemi gagne de l'Attaque ou de la Défense → toi aussi
-    if ((x.status === 'attaque' || x.status === 'defense') && x.stacks > 0 && c.player.evoTalent === 'mentali') addStatus(c, c.player, 'player', x.status, x.stacks);
+    if ((x.status === 'attaque' || x.status === 'defense') && x.stacks > 0 && c.player.evoTalent === 'mentali') { addStatus(c, c.player, 'player', x.status, x.stacks); c.achAdd('synchro', x.stacks); }
     if (x.status === 'tourmente' && x.stacks > 0 && c.player.powers.malice && c.phase === 'joueur') addStatus(c, c.player, 'player', 'attaque', c.player.powers.malice);
   }
 }
