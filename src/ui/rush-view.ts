@@ -3,7 +3,8 @@
 import type { Run } from '../core/run';
 import { RUSH_STEPS } from '../core/run';
 import { ENEMY_DEFS } from '../data/enemies';
-import { cardDef } from '../data/cards';
+import { allCards, cardDef } from '../data/cards';
+import { nodeIcon } from './map-view';
 import { renderCard } from './card';
 import { topbar } from './run-ui';
 import { bindDeck } from './node-views';
@@ -53,10 +54,9 @@ export function renderRushMap(root: HTMLElement, run: Run, onNext: () => void): 
   const node = (s: { type: string; act: number; i: number }) => {
     const state = s.i < run.rushStep ? 'done' : s.i === run.rushStep ? 'next' : 'later';
     const info = STEP_INFO[s.type];
-    const enemy = s.type === 'elite' ? run.rushElites[s.i]?.[0] : s.type === 'boss' ? run.rushBosses[s.act - 1]?.split('+')[0] : s.type === 'final' ? 'palkia-rush' : null;
-    const icon = enemy ? `<img src="${asset(`sprites/pokemon/front/${dexOf(enemy)}.png`)}" alt="">`
-      : s.type === 'boutique' ? `<img src="${asset('sprites/pokemon/front/352.png')}" alt="">`
-      : s.type === 'centre' ? '<span class="rush-glyph cross">✚</span>' : '<span class="rush-glyph">?</span>';
+    // Les dominants restent une surprise : on ne montre que l'icône des dominants
+    const enemy = s.type === 'boss' ? run.rushBosses[s.act - 1]?.split('+')[0] : s.type === 'final' ? 'palkia-rush' : null;
+    const icon = enemy ? `<img src="${asset(`sprites/pokemon/front/${dexOf(enemy)}.png`)}" alt="">` : nodeIcon(s.type as 'elite' | 'boutique' | 'centre' | 'evenement');
     const name = enemy ? ENEMY_DEFS[enemy]?.name ?? info.label : info.label;
     const gift = s.type === 'elite' && run.rushRelicAt.includes(s.i) ? '<i class="rush-gift" data-tip="Ce combat donne aussi un objet tenu">🎁</i>' : '';
     return `<button class="rush-node ${state} rush-${s.type}" ${state === 'next' ? '' : 'disabled'} data-tip="${esc(`${info.label} — ${info.text}`)}">
@@ -76,9 +76,21 @@ export function renderRushMap(root: HTMLElement, run: Run, onNext: () => void): 
   bindDeck(root, run);
 }
 
+/** Avant le premier combat : « Début du Boss Rush » sur le décor des Colonnes Lances, sans l'interface. */
+export function renderRushIntro(root: HTMLElement, done: () => void): void {
+  root.innerHTML = `<div class="rush-intro" style="--rush-bg:url('${new URL(asset('illustrations/cartes/colonnes-lances.webp'), location.href).href}')"><div class="rush-intro-text">Début du Boss Rush</div></div>`;
+  let left = false;
+  const go = () => { if (left) return; left = true; root.querySelector('.rush-intro')?.classList.add('out'); setTimeout(done, 700); };
+  root.querySelector('.rush-intro')!.addEventListener('click', go);
+  setTimeout(go, 3200);
+}
+
 /** Début du Boss Rush : 15 cartes de ton Pokémon, tu en ajoutes jusqu'à 5 à ton deck de départ. */
 export function renderRushDraft(root: HTMLElement, run: Run, done: () => void): void {
   const pool: string[] = [];
+  // Skin avec ses propres cartes : au moins 5 d'entre elles dans la sélection
+  const skinCards = run.skin ? allCards().filter((d) => d.skin === run.skin && !d.special && d.rarity !== 'depart' && d.category !== 'statut' && (d.character === run.character || d.character === 'normal')).map((d) => d.id) : [];
+  while (pool.length < Math.min(5, skinCards.length)) { const id = run.rng.pick(skinCards); if (!pool.includes(id)) pool.push(id); }
   for (let k = 0; k < 8 && pool.length < 15; k++) for (const id of run.cardChoices(k < 4 ? 'elite' : 'combat', 15, 0)) if (!pool.includes(id) && pool.length < 15) pool.push(id);
   const picked = new Set<number>();
   const draw = () => {

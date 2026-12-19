@@ -165,6 +165,7 @@ export class Run {
   /** Améliorations achetées chez le Kecleon du Boss Rush (50 ₽, puis 75, 100…). */
   rushUpgrades = 0;
   rushDraftDone = false;
+  rushIntroDone = false;
   bossNames: string[] = [];
   bossIds: string[] = [];
   /** Chances qu'un « ? » cache autre chose qu'un événement (augmentent à chaque fois que ça n'arrive pas). */

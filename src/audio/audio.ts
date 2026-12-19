@@ -7,6 +7,7 @@ import type { PokeType } from '../core/types';
 const FILE_TRACKS: Record<string, string> = {
   titre: 'music/titre.mp3', // écran titre (joué doucement, en fond)
   dialga: 'music/dialga.mp3',
+  'colonnes-lances': 'music/colonnes-lances.mp3', // Boss Rush : Colonnes Lances
   'foret-de-jade': 'music/foret-de-jade.mp3', // Viridian Forest (version 2)
   'salle-originelle': 'music/salle-originelle.mp3', // One Last Time : acte secret
   arceus: 'music/arceus.mp3', // combat contre Arceus

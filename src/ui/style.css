@@ -2349,9 +2349,18 @@ html.mobile, html.mobile body { overscroll-behavior: none; -webkit-touch-callout
 /* ——— Boss Rush : choix des 5 cartes de départ ——— */
 .rush-draft { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; overflow-y: auto; background: radial-gradient(#2a1f4a, #0b0618); padding-bottom: 20px; }
 .rush-draft .node-title { margin-top: 52px; }
-.rush-draft-grid { zoom: .74; display: grid; grid-template-columns: repeat(5, auto); gap: 10px 14px; margin: 8px 0 14px; }
+.rush-draft-grid { zoom: .7; display: grid; grid-template-columns: repeat(5, auto); gap: 26px 46px; margin: 14px 0 18px; }
 .rush-draft-card { cursor: pointer; border-radius: 14px; transition: transform .15s, filter .15s; }
 .rush-draft-card:hover { transform: translateY(-5px); }
 .rush-draft-card.on { outline: 4px solid #ffe08a; box-shadow: 0 0 20px #ffe08a; transform: translateY(-5px); }
 .rush-draft-card.full { filter: brightness(.55); }
 .rush-draft-card .card { pointer-events: none; }
+
+.rush-intro { position: absolute; inset: 0; display: grid; place-items: center; background: var(--rush-bg) center/cover, #140c2a; animation: rushIntroIn .8s ease-out; cursor: pointer; }
+.rush-intro::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at center, #0b061844 20%, #0b0618bb 100%); }
+.rush-intro-text { position: relative; font-size: 56px; font-weight: 900; letter-spacing: 3px; color: #ffe08a; text-shadow: 0 0 22px #c9a6ff, 0 4px 10px #000; animation: rushIntroText 1.2s ease-out; }
+.rush-intro.out { animation: rushIntroOut .7s forwards; }
+@keyframes rushIntroIn { from { opacity: 0; } }
+@keyframes rushIntroText { from { opacity: 0; transform: scale(.85); letter-spacing: 12px; } }
+@keyframes rushIntroOut { to { opacity: 0; } }
+.rush-icon .node-art { width: 58px; height: 58px; margin: 0; image-rendering: auto; }

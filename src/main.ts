@@ -12,7 +12,7 @@ import './ui/style.css';
 import type { CharacterId } from './core/model';
 import { randomSeed } from './core/rng';
 import { BOSS_ROW, LAST_ACT, Run, runHooks, SECRET_ACT, SUMMIT_STEPS, RUSH_STEPS } from './core/run';
-import { renderModeSelect, renderRushMap, renderRushDraft, type GameMode } from './ui/rush-view';
+import { renderModeSelect, renderRushMap, renderRushDraft, renderRushIntro, type GameMode } from './ui/rush-view';
 import { CombatView } from './ui/combat-view';
 import { renderMap } from './ui/map-view';
 import { renderZoneChoice } from './ui/zone-choice';
@@ -423,6 +423,12 @@ runHooks.capsule = (run) => promptCapsule(run);
 function showMap(run: Run): void {
   clear();
   announce(checkAchievements({ save, run })); // succès de run (₽, cartes chromatiques…)
+  // Boss Rush : l'étape est terminée, on revient sur la grande carte (pas d'intro d'acte)
+  if (run.mode === 'rush') {
+    if (run.inNode) { run.rushStep++; run.inNode = false; }
+    if (run.capsulePending && !capsuleOpen) promptCapsule(run);
+    return showRush(run);
+  }
   // Début de run et début de chaque acte : fondu au noir avec le numéro de l'acte, la zone et le cri d'Arceus
   if (run.introAct !== run.act) {
     run.introAct = run.act;
@@ -431,11 +437,6 @@ function showMap(run: Run): void {
   }
   // Capsule Mémoire : choix encore en attente (ex. partie rechargée avant d'avoir choisi)
   if (run.capsulePending && !capsuleOpen) { promptCapsule(run); }
-  // Boss Rush : l'étape est terminée, on revient sur la grande carte
-  if (run.mode === 'rush') {
-    if (run.inNode) { run.rushStep++; run.inNode = false; }
-    return showRush(run);
-  }
   playTheme(run.act === LAST_ACT ? 'sommet-tour-du-temps' : run.zone.id);
   if (run.act === LAST_ACT) return showSummit(run);
   persist(run, false);
@@ -457,7 +458,14 @@ function showMap(run: Run): void {
 function showRush(run: Run): void {
   clear();
   if (!run.rushDraftDone) { persist(run, false); return renderRushDraft(screen, run, () => showRush(run)); }
+  run.introAct = run.act;
   persist(run, false);
+  // Avant le premier combat : « Début du Boss Rush » sur le décor des Colonnes Lances
+  if (!run.rushIntroDone) {
+    run.rushIntroDone = true;
+    playTheme(run.zone.id);
+    return renderRushIntro(screen, () => showRush(run));
+  }
   playTheme(run.zone.id);
   renderRushMap(screen, run, () => rushEnter(run));
 }
@@ -513,6 +521,7 @@ function rushFight(run: Run, kind: 'elite' | 'boss' | 'final'): void {
       }, () => showMap(run));
     },
   );
+  (window as unknown as { __test: unknown }).__test = view;
 }
 
 /** Cinématique d'ouverture d'un acte : écran noir, « Acte 2 », le nom de la zone, et le cri d'Arceus. */
