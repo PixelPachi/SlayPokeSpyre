@@ -348,6 +348,10 @@ export class Run {
   kecleonInvest = 0;
   /** Easter egg : 1 000 ₽ placés, Kecleon a confié Facture Salée. */
   kecleonPartner = false;
+  /** Munja Noël : la prochaine récompense de cartes a une carte déjà améliorée (sage). */
+  niceReward = false;
+  /** Munja Noël : verdict du Père Noël au dernier combat (affiché sur l'écran de récompense). */
+  santaVerdict?: 'sage' | 'charbon';
 
   /** Étape atteinte au sommet (0 = pas encore commencé). */
   summitStep = 0;

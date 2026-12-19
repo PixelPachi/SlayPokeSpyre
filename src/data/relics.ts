@@ -188,6 +188,8 @@ export const RELICS: RelicDef[] = [
     text: 'La Brûlure que tu infliges devient du Magma : mêmes effets que la Brûlure, et la cible subit 25 % de dégâts en plus.', shared: true },
   { id: 'foulard-rose', name: 'Foulard Rose', sprite: 'foulard-rose', rarity: 'quete', owner: 'riolu', free: true,
     text: 'Quand tu attaques deux fois le même Pokémon dans un tour, il subit 2 Attraction (1 chance sur 3 de ne pas agir).', shared: true },
+  { id: 'hotte-pere-noel', name: 'Hotte du Père Noël', sprite: 'hotte-pere-noel', rarity: 'quete', owner: 'munja', free: true,
+    text: 'Munja Noël : un Cadeau de plus au premier tour de chaque combat.' },
   { id: 'mue-de-ningale', name: 'Mue de Ningale', sprite: 'mue-de-ningale', rarity: 'quete', owner: 'munja', free: true,
     text: 'Commence chaque combat avec 1 Mue. (Ningale : elle donne +1 Attaque. Les autres : elle annule ta prochaine perte de PV.)', shared: true },
   { id: 'pierre-dure', name: 'Pierre Dure', sprite: 'pierre-dure', rarity: 'quete', owner: 'caninos', free: true,

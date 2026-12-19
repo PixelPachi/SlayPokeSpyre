@@ -123,6 +123,8 @@ CARDS.push(
   curse('ombre-traquante', 'Ombre Traquante', 'spectre', [{ kind: 'statut', status: 'attaque', stacks: 1, on: 'tous' }]),
   curse('chaine-maudite', 'Chaîne Maudite', 'acier', [{ kind: 'statut', status: 'paralysie', stacks: 1, on: 'soi' }]),
 );
+// Charbon (Munja Noël) : une malédiction qui ne fait rien… sauf pour Munja Noël, qui la joue (3 Brûlure)
+CARDS.push({ id: 'charbon', name: 'Charbon', character: 'normal', pokeType: 'feu', category: 'statut', rarity: 'depart', cost: 1, target: 'soi', effects: [], keywords: ['injouable'], upgrade: {} });
 export const CURSES = ['voeu-brise', 'cauchemar', 'poisse', 'mauvais-oeil', 'entrave', 'regard-noir', 'torpeur', 'gelure', 'braise-maudite', 'venin-ancien', 'dette', 'amnesie', 'ombre-traquante', 'chaine-maudite'];
 // Cartes de gardien : glissées dans ton deck pendant un combat de gardien, injouables, elles agissent quand on les pioche
 const bossCard = (id: string, name: string, pokeType: CardDef['pokeType'], onDraw: CardDef['onDraw']): CardDef => ({

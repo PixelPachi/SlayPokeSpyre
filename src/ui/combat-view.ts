@@ -236,6 +236,11 @@ export class CombatView {
       char: this.combat.player.character, mega: !!this.combat.player.isMega, fused: this.combat.fused,
       c: { ...(st.ach ?? {}), adaptable: this.combat.adaptableCount, deguise: this.combat.disguise ? 1 : 0, autres: new Set(Object.keys(st.cards).map((id) => { try { return cardDef(id).character; } catch { return 'normal'; } }).filter((x) => x !== 'normal' && x !== this.combat.player.character)).size },
     };
+    // Munja Noël : le Père Noël passe — sage, une récompense déjà améliorée ; turbulent, du Charbon
+    if (this.combat.noel && this.run.lastFight.won) {
+      if (this.combat.naughty > this.combat.nice) { this.run.addCard('charbon'); this.run.santaVerdict = 'charbon'; }
+      else { this.run.niceReward = true; this.run.santaVerdict = 'sage'; }
+    }
     if (this.run.lastFight.won) for (const id of ['raikou', 'entei', 'suicune']) if (this.opts.enemies.includes(id) && !this.run.dogsBeaten.includes(id)) this.run.dogsBeaten.push(id);
     this.run.lowestHpPct = Math.min(this.run.lowestHpPct ?? 100, Math.floor((hpNow / Math.max(1, this.run.maxHp)) * 100));
     this.run.metZorua = this.combat.metZorua; // Zorua sauvage rencontré pendant CE combat
@@ -303,7 +308,7 @@ export class CombatView {
         </div>
         <div class="hand">${c.hand.map((card, i) => this.cardHtml(card, i, c.hand.length)).join('')}</div>
         <div class="pile exhaust" data-tip="Cartes épuisées : ${c.exhaustPile.length}. Retirées jusqu'à la fin du combat. Clique pour les voir.">
-          <span>${c.exhaustPile.length}</span><small>Épuisées</small>
+          <span>${c.exhaustPile.length}</span><small>${c.noel ? 'Hotte' : 'Épuisées'}</small>
         </div>
         <div class="pile discard" data-tip="Défausse : ${c.discardPile.length} carte(s). Clique pour les voir.">
           <span>${c.discardPile.length}</span><small>Défausse</small>

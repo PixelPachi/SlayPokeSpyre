@@ -291,6 +291,7 @@ export class Combat {
     this.iceWalls = ch.id === 'mime' && opts.skin === 'galar';
     this.grudge = ch.id === 'zorua' && opts.skin === 'zhisui';
     this.ninja = ch.id === 'munja' && opts.skin === 'ningale';
+    this.noel = ch.id === 'munja' && opts.skin === 'noel';
     if (this.ninja) this.player.mueAttaque = 1;
     if (ch.id === 'caninos' && !this.soulDog && !this.rockHead && !this.shinySkin) for (const e of this.enemies) this.addStatus(e, e.uid, 'attaque', -1);
 
@@ -524,6 +525,17 @@ export class Combat {
   ninjaFree = 0;
   /** Peau Neuve : cartes épuisées comptées. @internal */
   shedCount = 0;
+  /** Munja Noël : Hotte, Cadeaux, sage ou turbulent, Boules de Noël et Étoile. */
+  noel = false;
+  /** @internal */ giftsOpened = 0;
+  /** @internal */ ribbon = false;
+  /** @internal */ starLit = false;
+  /** Sage (techniques) et turbulent (attaques) : compté pendant le combat. */
+  nice = 0;
+  naughty = 0;
+  /** @internal */ chimneyTurn = -1;
+  /** Charbons dans la pioche, la main et la défausse. */
+  coalCount(): number { return [...this.hand, ...this.drawPile, ...this.discardPile].filter((k) => k.defId === 'charbon').length; }
   /** Tours de Ningale (1 Vitesse tous les 2 tours). @internal */
   ninjaTurns = 0;
   /** Contrecoups annulés par Tête de Roc pendant ce combat (Caninos d'Hisui). */

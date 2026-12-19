@@ -2,7 +2,7 @@
 import type { CharacterId } from '../core/model';
 import type { PokeType } from '../core/types';
 
-export type SkinStat = 'shinies' | 'elites' | 'bosses' | 'combats' | 'wins' | 'maxMoney' | `ko-${PokeType}` | `ko-${string}`;
+export type SkinStat = 'decembre' | 'shinies' | 'elites' | 'bosses' | 'combats' | 'wins' | 'maxMoney' | `ko-${PokeType}` | `ko-${string}`;
 
 export interface SkinDef {
   /** Cartes propres au skin (rangées sous ce skin dans le Glossaire). */
@@ -175,6 +175,12 @@ export const SKINS: Record<CharacterId, SkinDef[]> = {
     talent: { name: 'Turbo', text: 'Gagne 1 Vitesse tous les 2 tours (Ningale), puis à chaque tour (Ninjask), et 1 Vitesse par carte épuisée. À 4 Vitesse, elle est dépensée : la prochaine carte à 1 PA est gratuite et fait piocher 1 carte. Les Mues ne se consomment plus : chaque Mue donne +1 Attaque, et une perte de PV en retire une. Remplace Garde Mystik.' },
     perks: ['PV normaux : plus de limite à 1 PV.', 'Évolue en Ninjask (Insecte/Vol) à l’acte 2.'],
     deck: ['nin-combo-griffe', 'nin-combo-griffe', 'nin-combo-griffe', 'nin-combo-griffe', 'nin-garde-terreuse', 'nin-garde-terreuse', 'nin-garde-terreuse', 'nin-garde-terreuse', 'nin-agilite', 'mun-mue'],
+  }, {
+    id: 'noel', name: 'Munja Noël', stat: 'decembre', goal: 1, dex: [292], types: ['glace', 'spectre'], relic: 'hotte-pere-noel', baseForm: { name: 'Munja Noël', types: ['glace', 'spectre'] },
+    goalText: 'Jouer une partie avec Munja en décembre. Munja Noël (Glace/Spectre) range ses cartes épuisées dans sa Hotte, reçoit un Cadeau à chaque tour, devient sage ou turbulent selon ses cartes jouées, et ses Mues deviennent des Boules de Noël. Le Charbon se joue (3 Brûlure).',
+    talent: { name: 'Esprit de Noël', text: 'Garde Garde Mystik. Les cartes épuisées vont dans la Hotte. Un Cadeau en main à chaque tour. Sage (plus de techniques que d’attaques) : une récompense déjà améliorée ; turbulent : un Charbon dans ton deck. Tes Mues sont des Boules de Noël : brisées, elles gèlent l’attaquant ; à 5, l’Étoile s’allume (+3 Attaque, une fois par combat). Feu de cheminée : le Charbon se joue (1 PA, 3 Brûlure).' },
+    perks: ['Type Glace/Spectre.', 'Un Cadeau à chaque tour.', 'Le Charbon se joue : 3 Brûlure à la cible.'],
+    deck: ['noe-ball-glace', 'noe-ball-glace', 'noe-ball-glace', 'noe-guirlande', 'noe-guirlande', 'noe-guirlande', 'mun-faux-chage', 'mun-faux-chage', 'mun-depit', 'mun-depit'],
   }],
   evoli: [shinyPassive('Évolution Prismatique : garde Adaptabilité ; +1 Étincelle à chaque effet Adaptable déclenché ; une carte chromatique déclenche en plus l’effet Adaptable d’une autre évolution au hasard.'), primordial('Évoli', [133, 134, 135, 136, 196, 197, 470, 471, 700])],
   zorua: [shinyPassive('Imposteur Prismatique : garde son déguisement Imposteur ; +2 Étincelles à chaque imitation (Imposteur) ; une carte chromatique laisse dans ta main une copie Fugace d’elle-même.'), primordial('Zorua', [570, 571]), {

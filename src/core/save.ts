@@ -141,6 +141,7 @@ export function equipSkin(s: SaveData, c: CharacterId, id: string | undefined): 
 export function recordRunStats(s: SaveData, c: CharacterId, add: Partial<Record<SkinStat, number>>, bossIds: string[] = []): SkinDef[] {
   const before = (SKINS[c] ?? []).filter((k) => skinUnlocked(s, c, k)).map((k) => k.id);
   const cur = { ...s.stats?.[c] };
+  if (new Date().getMonth() === 11) cur.decembre = (cur.decembre ?? 0) + 1; // skin de saison (Munja Noël)
   for (const [k, v] of Object.entries(add)) cur[k as SkinStat] = k === 'maxMoney' ? Math.max(cur.maxMoney ?? 0, v ?? 0) : (cur[k as SkinStat] ?? 0) + (v ?? 0);
   s.stats = { ...s.stats, [c]: cur };
   s.beaten = { ...s.beaten, [c]: [...new Set([...beatenBosses(s, c), ...bossIds])] };

@@ -106,6 +106,8 @@ export function startPlayerTurn(self: Combat): void {
   if (pw['ombre-eternelle']) self.resolve({ kind: 'recupere-epuisee', count: pw['ombre-eternelle'] }, cardDef('mun-griffe'), undefined); // Ombre Éternelle (Munja)
   if (pw['jet-de-sable']) for (let i = 0; i < pw['jet-de-sable']; i++) { const alive = self.aliveEnemies(); if (alive.length) { const e = self.rng.pick(alive); self.addStatus(e, e.uid, 'attaque', -1); } } // Jet de Sable (Munja)
   if (pw.malediction) { for (const e of self.aliveEnemies()) self.loseHp(e, e.uid, pw.malediction, 'carte'); self.checkEnd(); } // Malédiction (Munja)
+  // Munja Noël : un Cadeau à chaque tour (deux au premier avec la Hotte du Père Noël)
+  if (self.noel) self.addBossCards('noe-cadeau-surprise', 1 + (self.turn <= 1 && self.has('hotte-pere-noel') ? 1 : 0), 'main');
   // Turbo (Ningale : 1 Vitesse tous les 2 tours ; Ninjask : à chaque tour) + pouvoir Turbo
   if (self.ninja) {
     self.player.mueAttaque = 1;

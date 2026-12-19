@@ -4,6 +4,7 @@
 // pour les statuts complexes (confusion, ligote, concentration).
 //
 // Aucun import d'exécution vers engine.ts (seulement `import type`) : pas de dépendance circulaire.
+import { lightStar } from '../effects/noel';
 import type { StatusId } from '../../model';
 import type { Combat } from '../engine';
 import type { Fighter, Who } from '../types';
@@ -63,6 +64,7 @@ export function addStatus(c: Combat, f: Fighter, who: Who, status: StatusId, sta
   STATUS_DEFS[x.status]?.afterStack?.(x, v);
   for (const rule of AFTER_APPLY) rule(x, v);
   if (f === c.player && x.status === 'etincelle' && x.stacks > 0) c.achAdd('etincelles', x.stacks);
+  if (f === c.player && c.noel && x.status === 'mue' && (f.statuses.mue ?? 0) >= 5) lightStar(c); // l'Étoile au sommet du sapin
   if (f === c.player && x.status === 'defense' && f.evoTalent === 'noctali') c.achPeak('lueurLunaire', f.statuses.defense ?? 0); // succès Noctali // succès des skins chromatiques
   // Turbo (Ningale / Ninjask) : à 4 Vitesse, elle est dépensée et la prochaine carte à 1 PA est gratuite
   if (f === c.player && c.ninja && x.status === 'vitesse') {

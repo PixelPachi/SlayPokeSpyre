@@ -45,13 +45,20 @@ export function absorbWithMue(c: Combat, f: Fighter, who: Who): boolean {
   if (!f.statuses.mue) delete f.statuses.mue;
   c.events.push({ type: 'status', target: who, status: 'mue', stacks: -1 });
   if (who === 'player') espritFrappeur(c);
+  // Munja Noël : la Boule de Noël brisée gèle l'ennemi qui l'a brisée ; Sapin Illuminé : éclats sur tous les ennemis
+  if (who === 'player' && c.noel) {
+    const a = c.attacker;
+    if (a && a.hp > 0) c.addStatus(a, a.uid, 'gel', 1);
+    const tree = c.player.powers['sapin-illumine'] ?? 0;
+    if (tree) for (const e of c.aliveEnemies()) c.dealDamage(e, e.uid, tree, 'normal');
+  }
   // Pierre Nuit (Munja) : la dernière Mue perdue rend Intangible, une fois par combat
   if (who === 'player' && !c.player.statuses.mue && c.has('pierre-nuit') && !c.pierreNuit) {
     c.pierreNuit = true;
     c.relicFired('pierre-nuit', () => c.addStatus(c.player, 'player', 'intangible', 1));
   }
   if (who === 'player' && c.player.powers['carapace-vide']) c.gainBlock(c.player, 'player', c.player.powers['carapace-vide']); // Carapace Vide (Munja)
-  c.events.push(who === 'player' ? { type: 'player-move', name: 'Mue !' } : { type: 'enemy-move', uid: who as number, name: 'Mue !' });
+  c.events.push(who === 'player' ? { type: 'player-move', name: c.noel ? '🎄 Boule de Noël brisée !' : 'Mue !' } : { type: 'enemy-move', uid: who as number, name: 'Mue !' });
   return true;
 }
 

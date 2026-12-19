@@ -155,6 +155,9 @@ export const POWER_INFO: Record<PowerId, { label: string; text: (n: number) => s
   linceul: { label: 'Linceul Spectral', text: (n) => `Au début de ton tour, ${n} Mue par malédiction dans ta main.` },
   'roi-maudit': { label: 'Roi des Malédictions', text: (n) => `Au début de ton tour, ${n > 1 ? `${n} malédictions arrivent` : 'une malédiction arrive'} en main. Tes attaques infligent ${3 * n} dégâts de plus par malédiction en main.` },
   'ningale-eternel': { label: 'Ningale Éternel', text: (n) => `Chaque carte épuisée donne 1 Mue (${3 * n} par tour au plus).` },
+  cheminee: { label: 'Cheminée', text: (n) => `La première carte épuisée de chaque tour fait piocher ${n} carte${n > 1 ? 's' : ''}.` },
+  'paquet-piege': { label: 'Paquet Piégé', text: (n) => `Quand un Cadeau soigne un ennemi, il subit ${20 * n} dégâts juste après.` },
+  'sapin-illumine': { label: 'Sapin Illuminé', text: (n) => `Quand une Boule de Noël se brise, inflige ${n} dégâts à tous les ennemis.` },
   'turbo-ninjask': { label: 'Turbo', text: (n) => `Au début de chaque tour, gagne ${n} Vitesse de plus.` },
   'peau-neuve': { label: 'Peau Neuve', text: (n) => `Toutes les 2 cartes épuisées, gagne ${n} Mue.` },
   'danse-lames-plus': { label: 'Danse Lames+', text: (n) => `Au début de ton tour, pioche ${2 * n} cartes de plus, puis épuise ${n > 1 ? `${n} cartes` : 'une carte'} de ta main.` },
@@ -233,6 +236,8 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
         if (e.cumul) parts.push(`+${e.cumul} dégâts à chaque utilisation.`);
         if (e.parMalediction) parts.push(`+${e.parMalediction} par malédiction dans ton deck.`);
         if (e.parEpuisee) parts.push(`+${e.parEpuisee} par carte épuisée.`);
+        if (e.parCadeaux) parts.push(`+${e.parCadeaux} par Cadeau ouvert ce combat.`);
+        if (e.parCharbon) parts.push(`+${e.parCharbon} par Charbon dans ton deck.`);
         if (e.attaqueCible) parts.push(`Utilise l’<b>Attaque de la cible</b>${(e.attaqueCibleX ?? 1) > 1 ? ` ×${e.attaqueCibleX}` : ''} à la place de la tienne (si elle est négative, elle compte pour 0).`);
         if (e.doubleSiStatut) parts.push(`Doublés si la cible a ${STATUS_INFO[e.doubleSiStatut].label}.`);
         if (e.siCopieEnMain) parts.push(`<b>${e.siCopieEnMain}</b> si tu as une carte copie en main.`);
@@ -436,6 +441,17 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
       case 'bebe-attaque': parts.push(`${e.times > 1 ? `Le Bébé attaque ${e.times} fois` : 'Le Bébé attaque'}${e.status ? ` et inflige ${e.stacks} ${STATUS_INFO[e.status].label}` : ''}.`); break;
       case 'protection-aura': parts.push(`+1 Protection par ${e.per} Aura <i>(sans la consommer)</i>.`); break;
       case 'protection-par-soi': parts.push(`Gagne ${e.mult > 1 ? `${e.mult} × ` : ''}ta ${STATUS_INFO[e.status].label} en Protection.`); break;
+      case 'ouvre-cadeau': parts.push('Ouvre un Cadeau : une carte de la Hotte revient améliorée, 6, 12 ou 18 dégâts… ou l’ennemi récupère 10 PV, ou un Charbon.'); break;
+      case 'ouvre-cadeaux-main': parts.push('Ouvre tous les Cadeaux de ta main.'); break;
+      case 'ajoute-cadeaux': parts.push(`Ajoute ${e.count} Cadeaux à ta main.`); break;
+      case 'ruban': parts.push('Ton prochain Cadeau ne peut pas mal tourner.'); break;
+      case 'sage': if ((e.naughty ?? 0) < 0) parts.push('Compte comme une technique (sage).'); else parts.push(`Compte pour ${1 + (e.nice ?? 0)} techniques (sage).`); break;
+      case 'liste-noel': parts.push('Montre ton compte sage / turbulent.'); break;
+      case 'retire-charbon': parts.push('Retire un Charbon de ta main, ta défausse ou ta pioche.'); break;
+      case 'etoile': parts.push('Allume l’Étoile : +3 Attaque jusqu’à la fin du combat (une fois par combat).'); break;
+      case 'gel-degats': parts.push(`Inflige ${e.amount} dégâts à chaque ennemi gelé.`); break;
+      case 'epuise-main-pioche': parts.push('Épuise ta main, puis pioche autant de cartes.'); break;
+      case 'choix-epuisee': parts.push(`Reprends une carte de ta Hotte (cartes épuisées)${e.free ? ', gratuite ce tour' : ''}.`); break;
       case 'mues-doubles': parts.push('Tes Mues comptent double pour l’Attaque jusqu’à la fin du tour.'); break;
       case 'perd-statut': parts.push(`Consomme toute ta ${STATUS_INFO[e.status].label}.`); break;
       case 'pioche-par-soi': parts.push(`Pioche 1 carte par ${e.per} ${STATUS_INFO[e.status].label}.`); break;

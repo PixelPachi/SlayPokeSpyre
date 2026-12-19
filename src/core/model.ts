@@ -66,7 +66,7 @@ export type PowerId =
   | 'feu-enfer' // Caninos
   | 'pantomime' | 'zone-magique' | 'vitrail' | 'maconnerie' | 'reconstruction' | 'double-vitrage' | 'scene-ouverte' | 'mur-invisible' // M. Mime
   | 'eclosion-fantome' // Munja : une Mue au début de chaque tour
-  | 'voile-nocturne' | 'danse-lames' | 'danse-lames-plus' | 'turbo-ninjask' | 'peau-neuve' | 'larcin' | 'jet-de-sable' | 'malediction' | 'esprit-frappeur' // Munja
+  | 'voile-nocturne' | 'danse-lames' | 'danse-lames-plus' | 'turbo-ninjask' | 'peau-neuve' | 'cheminee' | 'paquet-piege' | 'sapin-illumine' | 'larcin' | 'jet-de-sable' | 'malediction' | 'esprit-frappeur' // Munja
   | 'pacte-spectral' | 'miroir-spectral' | 'malefice' | 'possession' | 'carapace-vide' | 'ombre-eternelle' | 'linceul' | 'roi-maudit' | 'ningale-eternel'
   | 'illusion-parfaite' | 'mille-visages' | 'fausse-identite' | 'comedien' | 'cauchemar-illusoire' // Zorua
   | 'maitre-illusion' | 'faussaire' | 'carnaval' | 'grand-imposteur' | 'escroquerie' | 'typage' | 'brume-illusoire' | 'role-principal' | 'echo-trompeur' | 'malice' | 'labyrinthe' // Zorua // Munja : malédictions et Mue
@@ -145,6 +145,9 @@ export type Effect =
       hitsParPioche?: boolean;
       /** +1 coup par tranche de hitsParSoiPer cumuls de ce statut sur le lanceur (Lame d'Air de Ninjask). */
       hitsParSoi?: StatusId;
+      /** Munja Noël : + X dégâts par Cadeau ouvert / par Charbon dans le deck. */
+      parCadeaux?: number;
+      parCharbon?: number;
       hitsParSoiPer?: number;
       /** Flamme / Foudre Fusion : dégâts doublés si la carte jouée juste avant est de ce type. */
       doubleSiDernierType?: PokeType;
@@ -202,6 +205,17 @@ export type Effect =
   | { kind: 'mur'; mur: 'mur-protection' | 'mur-lumiere' } // active un mur pendant 5 tours (7 avec Lumargile)
   | { kind: 'ameliore-main' } // les cartes en main sont améliorées pour ce combat
   | { kind: 'purge' } // le lanceur perd tous ses statuts négatifs
+  | { kind: 'ouvre-cadeau' } // Munja Noël : Cadeau (carte de la Hotte améliorée, dégâts, soin de l'ennemi ou Charbon)
+  | { kind: 'ouvre-cadeaux-main' } // Nuit de Noël : ouvre tous les Cadeaux de la main
+  | { kind: 'ajoute-cadeaux'; count: number }
+  | { kind: 'ruban' } // Ruban Doré : le prochain Cadeau ne peut pas mal tourner
+  | { kind: 'sage'; nice?: number; naughty?: number } // compte sage / turbulent
+  | { kind: 'liste-noel' }
+  | { kind: 'retire-charbon' }
+  | { kind: 'etoile' } // allume l'Étoile (+3 Attaque, une fois par combat)
+  | { kind: 'gel-degats'; amount: number } // dégâts à chaque ennemi gelé
+  | { kind: 'epuise-main-pioche' } // épuise la main, pioche autant
+  | { kind: 'choix-epuisee'; free?: boolean } // reprends une carte épuisée de ton choix
   | { kind: 'mues-doubles' } // Éclosion Ninjask : les Mues comptent double pour l'Attaque jusqu'à la fin du tour
   | { kind: 'perd-statut'; status: StatusId } // le lanceur perd tout ce statut (consomme la Rage / l'Élan)
   | { kind: 'pioche-par-soi'; status: StatusId; per: number } // pioche 1 carte par tranche de « per » points de ton statut

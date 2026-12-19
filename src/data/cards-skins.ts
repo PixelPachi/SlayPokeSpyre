@@ -31,6 +31,7 @@ const mur = (m: 'mur-protection' | 'mur-lumiere'): Effect => ({ kind: 'mur', mur
 const quel = cardMaker('quelorior', 'quel');
 const zor = cardMaker('zorua', 'zor');
 const nin = cardMaker('munja', 'nin');
+const noe = cardMaker('munja', 'noe');
 const grief = (n: number, on: 'cible' | 'soi' | 'tous' = 'cible'): Effect => st('rancoeur', n, on);
 /** Carte signature full art d'un skin (bénédiction de Célébi) : jamais proposée en récompense. */
 const sig = (d: CardDef, skinId: string): CardDef => ({ ...d, skin: skinId, fullArt: true, special: true });
@@ -351,5 +352,39 @@ export const SKIN_CARDS: CardDef[] = [
     // Rare
     sig(nin('double-eclosion', 'Double Éclosion', 'insecte', 'attaque', 'legendaire', 3, 'tous', [st('vitesse', 4, 'soi'), st('mue', 2, 'soi'), dmg(0, { parSoi: 'mue', parSoiX: 3 })], { cost: 2 }, ['epuisee']), 'ningale'),
     nin('eclosion-ninjask', 'Éclosion Ninjask', 'insecte', 'technique', 'rare', 3, 'soi', [st('vitesse', 4, 'soi'), { kind: 'mues-doubles' }], { cost: 2 }, ['epuisee']),
+  ]),
+  // ——— Munja · Noël : la Hotte, un Cadeau par tour, sage ou turbulent, Boules de Noël et Étoile, Charbon jouable ———
+  ...skin('munja', 'noe', 'noel', [
+    noe('ball-glace', 'Ball’Glace', 'glace', 'attaque', 'depart', 1, 'ennemi', [dmg(6), st('gel', 1)], { effects: [dmg(9), st('gel', 1)] }),
+    noe('guirlande', 'Guirlande', 'glace', 'technique', 'depart', 1, 'soi', [st('mue', 1, 'soi')], { cost: 0 }),
+    // Hotte et épuisement
+    noe('emballage', 'Emballage', 'normal', 'technique', 'commune', 0, 'soi', [{ kind: 'epuise-choix', count: 1, draw: 1 }], { effects: [{ kind: 'epuise-choix', count: 1, draw: 2 }] }),
+    noe('papier-cadeau', 'Papier Cadeau', 'normal', 'technique', 'commune', 1, 'soi', [{ kind: 'epuise-choix', count: 2 }, st('mue', 1, 'soi')], { effects: [{ kind: 'epuise-choix', count: 2 }, st('mue', 2, 'soi')] }),
+    noe('lettre-pere-noel', 'Lettre au Père Noël', 'normal', 'technique', 'peu-commune', 1, 'soi', [{ kind: 'choix-epuisee', free: true }], { cost: 0 }),
+    noe('distribution', 'Distribution', 'glace', 'attaque', 'peu-commune', 2, 'tous', [dmg(0, { parEpuisee: 2 })], { effects: [dmg(0, { parEpuisee: 3 })] }),
+    noe('livraison-express', 'Livraison Express', 'normal', 'technique', 'rare', 1, 'soi', [{ kind: 'epuise-main-pioche' }], { cost: 0 }),
+    noe('cheminee', 'Cheminée', 'feu', 'talent', 'peu-commune', 1, 'soi', [power('cheminee', 1)], { cost: 0 }),
+    // Cadeaux
+    noe('cadeau', 'Cadeau', 'normal', 'attaque', 'commune', 1, 'ennemi', [{ kind: 'ouvre-cadeau' }], { cost: 0 }),
+    noe('pile-de-cadeaux', 'Pile de Cadeaux', 'normal', 'technique', 'commune', 1, 'soi', [{ kind: 'ajoute-cadeaux', count: 2 }], { effects: [{ kind: 'ajoute-cadeaux', count: 3 }] }),
+    noe('ruban-dore', 'Ruban Doré', 'fee', 'technique', 'commune', 0, 'soi', [{ kind: 'ruban' }], { effects: [{ kind: 'ruban' }, draw(1)] }),
+    noe('surprise', 'Surprise !', 'normal', 'attaque', 'peu-commune', 2, 'ennemi', [dmg(0, { parCadeaux: 4 })], { effects: [dmg(0, { parCadeaux: 5 })] }),
+    noe('paquet-piege', 'Paquet Piégé', 'tenebres', 'talent', 'rare', 1, 'soi', [power('paquet-piege', 1)], { cost: 0 }),
+    // Sage ou turbulent, Charbon
+    noe('chant-de-noel', 'Chant de Noël', 'fee', 'technique', 'commune', 1, 'soi', [prot(6), { kind: 'sage', nice: 1 }], { effects: [prot(9), { kind: 'sage', nice: 1 }] }),
+    noe('liste-pere-noel', 'Liste du Père Noël', 'normal', 'technique', 'commune', 0, 'soi', [{ kind: 'liste-noel' }, draw(1)], { effects: [{ kind: 'liste-noel' }, draw(2)] }),
+    noe('betise', 'Bêtise', 'tenebres', 'attaque', 'commune', 1, 'ennemi', [dmg(8), { kind: 'sage', nice: 1, naughty: -1 }], { effects: [dmg(11), { kind: 'sage', nice: 1, naughty: -1 }] }),
+    noe('charbon-ardent', 'Charbon Ardent', 'feu', 'attaque', 'peu-commune', 2, 'ennemi', [dmg(6, { parCharbon: 4 })], { effects: [dmg(9, { parCharbon: 5 })] }),
+    noe('sucre-d-orge', 'Sucre d’Orge', 'fee', 'technique', 'peu-commune', 1, 'soi', [{ kind: 'retire-charbon' }, st('mue', 2, 'soi')], { effects: [{ kind: 'retire-charbon' }, st('mue', 3, 'soi')] }),
+    // Boules de Noël et Gel
+    noe('chute-de-neige', 'Chute de Neige', 'glace', 'attaque', 'commune', 1, 'ennemi', [dmg(5), st('gel', 2)], { effects: [dmg(7), st('gel', 2)] }),
+    noe('tempete-de-noel', 'Tempête de Noël', 'glace', 'attaque', 'peu-commune', 2, 'tous', [dmg(7), st('gel', 1, 'tous')], { effects: [dmg(10), st('gel', 1, 'tous')] }),
+    noe('boule-scintillante', 'Boule Scintillante', 'glace', 'technique', 'commune', 1, 'soi', [st('mue', 2, 'soi')], { effects: [st('mue', 3, 'soi')] }),
+    noe('sapin-illumine', 'Sapin Illuminé', 'plante', 'talent', 'rare', 2, 'soi', [power('sapin-illumine', 4)], { cost: 1 }),
+    noe('etoile-du-berger', 'Étoile du Berger', 'fee', 'technique', 'rare', 2, 'soi', [{ kind: 'etoile' }], { cost: 1 }, ['epuisee']),
+    noe('neige-eternelle', 'Neige Éternelle', 'glace', 'attaque', 'peu-commune', 1, 'tous', [{ kind: 'gel-degats', amount: 6 }], { effects: [{ kind: 'gel-degats', amount: 9 }] }),
+    sig(noe('nuit-de-noel', 'Nuit de Noël', 'glace', 'technique', 'legendaire', 3, 'soi', [{ kind: 'ouvre-cadeaux-main' }, { kind: 'ajoute-cadeaux', count: 2 }], { cost: 2 }, ['epuisee']), 'noel'),
+    // Le Cadeau reçu à chaque tour (pas dans les récompenses)
+    { ...noe('cadeau-surprise', 'Cadeau Surprise', 'normal', 'technique', 'depart', 0, 'ennemi', [{ kind: 'ouvre-cadeau' }], {}, ['epuisee']), special: true },
   ]),
 ];

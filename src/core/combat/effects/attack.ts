@@ -7,7 +7,7 @@ import { typeMultiplier } from '../../types';
 export const ATTACK_EFFECTS: EffectHandlers = {
   degats: (c, eff, d, target, p) => {
     const hits = (eff.hitsParSoi ? Math.floor((c.player.statuses[eff.hitsParSoi] ?? 0) / (eff.hitsParSoiPer ?? 1)) : 0) + (eff.hitsParJouees ? c.cardsThisTurn : 0) + (eff.hitsParPioche ? c.drawnTurn : 0) + (eff.parPosipi ? (c.duo?.posipiTurn ?? 0) : eff.hitsSiDeguise && c.disguise ? eff.hitsSiDeguise : eff.hitsMax ? c.rng.int(eff.hits ?? 1, eff.hitsMax) : (eff.hits ?? 1));
-    let base = eff.amount + (eff.parProtection ? p.block + (p.statuses.clone ?? 0) : 0) + (eff.cumul ? c.cumul[baseName(d.name)] ?? 0 : 0) + (eff.parCopie ? eff.parCopie * c.copiesOf(d) : 0) + (eff.parEpuisee ? eff.parEpuisee * c.exhaustCount() : 0) + (eff.parMalediction ? eff.parMalediction * c.curseCount() : 0);
+    let base = eff.amount + (eff.parProtection ? p.block + (p.statuses.clone ?? 0) : 0) + (eff.cumul ? c.cumul[baseName(d.name)] ?? 0 : 0) + (eff.parCopie ? eff.parCopie * c.copiesOf(d) : 0) + (eff.parEpuisee ? eff.parEpuisee * c.exhaustCount() : 0) + (eff.parMalediction ? eff.parMalediction * c.curseCount() : 0) + (eff.parCadeaux ? eff.parCadeaux * c.giftsOpened : 0) + (eff.parCharbon ? eff.parCharbon * c.coalCount() : 0);
     if (eff.seuilEpuisee && c.exhaustCount() >= eff.seuilEpuisee.min) base = eff.seuilEpuisee.amount;
     if (eff.champ && c.terrain?.id === eff.champ) base *= 2;
     if (eff.facade && c.hasBadStatus()) base *= 2;

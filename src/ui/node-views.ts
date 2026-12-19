@@ -66,7 +66,13 @@ export function renderReward(
   // Quelorior n'apprend pas de cartes : il ne fait que copier (Gribouille)
   if (o.cards.length && !run.noCardGain) loot.push({ kind: 'cards', taken: false });
   // Pokémon chromatique vaincu : une des capacités proposées est déjà améliorée
-  const upIdx = o.shinyUp ? o.cards.findIndex((id) => Object.keys(cardDef(id).upgrade ?? {}).length > 0) : -1;
+  // Munja Noël sage : une des capacités proposées est déjà améliorée
+  const nice = run.niceReward && o.cards.length > 0;
+  if (nice) run.niceReward = false;
+  const santa = run.santaVerdict;
+  run.santaVerdict = undefined;
+  if (santa) setTimeout(() => toast(santa === 'sage' ? '🎅 Tu as été sage : une des capacités proposées est déjà améliorée !' : '🎅 Tu as été turbulent… un Charbon rejoint ton deck.'), 300);
+  const upIdx = o.shinyUp || nice ? o.cards.findIndex((id) => Object.keys(cardDef(id).upgrade ?? {}).length > 0) : -1;
   const row = (l: typeof loot[number]): string => {
     switch (l.kind) {
       case 'money':
