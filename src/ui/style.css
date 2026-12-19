@@ -973,10 +973,10 @@ img.sprite, .roster img { image-rendering: pixelated; }
 
 /* ——— Cadres Gemini : boîte de dialogue (événements) et panneau de menu (fenêtres) ——— */
 .event-panel { border: 56px solid transparent; border-radius: 0; background: none; padding: 0 14px;
-  border-image: url('../assets/ui/cadre-dialogue.png') 118 fill / 56px stretch; filter: drop-shadow(0 10px 24px rgba(0, 0, 0, .6)); }
+  border-image: url('../assets/ui/cadre-dialogue.webp') 118 fill / 56px stretch; filter: drop-shadow(0 10px 24px rgba(0, 0, 0, .6)); }
 .event-panel.tarot { padding: 0 8px; }
 .panel { border: 62px solid transparent; border-radius: 0; background: none; padding: 0 12px;
-  border-image: url('../assets/ui/cadre-menu.png') 140 fill / 62px stretch; filter: drop-shadow(0 10px 24px rgba(0, 0, 0, .6)); }
+  border-image: url('../assets/ui/cadre-menu.webp') 140 fill / 62px stretch; filter: drop-shadow(0 10px 24px rgba(0, 0, 0, .6)); }
 /* ——— Pioche : dos de carte du personnage, en pile ——— */
 .pile.draw.has-back { left: 148px; bottom: 30px; width: 66px; height: 96px; border: 0; border-radius: 6px; background: none; }
 .pile.draw.has-back::before, .pile.draw.has-back::after { content: ''; position: absolute; inset: 0; border-radius: 6px;

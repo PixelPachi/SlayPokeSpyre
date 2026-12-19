@@ -3,7 +3,7 @@ import { currentEeveeForm } from '../data/evoli';
 // Il suffit de déposer les PNG dans src/assets/cartes/ : seules les images présentes sont utilisées,
 // sinon la carte garde son cadre dessiné en CSS et l'icône de sa catégorie.
 
-const FRAMES = import.meta.glob<string>('../assets/cartes/cadres/*.png', { eager: true, query: '?url', import: 'default' });
+const FRAMES = import.meta.glob<string>('../assets/cartes/cadres/*.{png,webp}', { eager: true, query: '?url', import: 'default' });
 // Illustrations des capacités (src/assets/cartes/illustrations/) :
 //   neutres/<slug>.webp            version sans Pokémon, utilisée par au moins une carte du joueur
 //   ennemis/<slug>.webp            version sans Pokémon, utilisée seulement par les ennemis
@@ -12,7 +12,7 @@ const FRAMES = import.meta.glob<string>('../assets/cartes/cadres/*.png', { eager
 const ARTS = import.meta.glob<string>('../assets/cartes/illustrations/**/*.{png,webp,jpg}', { eager: true, query: '?url', import: 'default' });
 
 const byName = (files: Record<string, string>) =>
-  new Map(Object.entries(files).map(([path, url]) => [path.split('/').pop()!.replace(/\.png$/, ''), url]));
+  new Map(Object.entries(files).map(([path, url]) => [path.split('/').pop()!.replace(/\.(png|webp)$/, ''), url]));
 const FRAME_URLS = byName(FRAMES);
 const FULL = import.meta.glob<string>('../assets/cartes/full/*.{png,webp,jpg}', { eager: true, query: '?url', import: 'default' });
 const FULL_URLS = new Map(Object.entries(FULL).map(([p, u]) => [p.split('/').pop()!.replace(/\.(png|webp|jpg)$/, ''), u]));
@@ -20,9 +20,9 @@ const FULL_URLS = new Map(Object.entries(FULL).map(([p, u]) => [p.split('/').pop
 export function fullArtUrl(id: string): string | undefined {
   return FULL_URLS.get(id.replace(/^.*:/, ''));
 }
-const ORBS = import.meta.glob<string>('../assets/orbes/*.png', { eager: true, query: '?url', import: 'default' });
+const ORBS = import.meta.glob<string>('../assets/orbes/*.{png,webp}', { eager: true, query: '?url', import: 'default' });
 const ORB_URLS = byName(ORBS);
-const BACKS = import.meta.glob<string>('../assets/ui/dos-*.png', { eager: true, query: '?url', import: 'default' });
+const BACKS = import.meta.glob<string>('../assets/ui/dos-*.{png,webp}', { eager: true, query: '?url', import: 'default' });
 const BACK_URLS = byName(BACKS);
 
 /** Dos de carte Gemini d'un personnage (pour la pioche). */

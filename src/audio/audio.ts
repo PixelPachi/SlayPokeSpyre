@@ -46,6 +46,12 @@ const FILE_TRACKS: Record<string, string> = {
   'gardien-3': 'music/gardien.mp3',
 };
 /** Vrai si une musique enregistrée existe pour cet identifiant. */
+/** Musiques : version Opus légère (.ogg) quand le navigateur sait la lire, sinon le MP3 d'origine. */
+let OPUS: boolean | undefined;
+function musicFile(mp3: string): string {
+  if (OPUS === undefined) { try { OPUS = !!new Audio().canPlayType('audio/ogg; codecs=opus'); } catch { OPUS = false; } }
+  return OPUS && mp3.startsWith('music/') ? mp3.replace(/\.mp3$/, '.ogg') : mp3;
+}
 export function hasTrack(id: string): boolean { return !!FILE_TRACKS[id]; }
 let fileAudio: HTMLAudioElement | null = null;
 let fileTrack: string | null = null;
@@ -388,7 +394,7 @@ export function playTheme(id: string): void {
     if (song) { fade = 0; applyVolumes(); song = null; }
     current = id;
     fileTrack = id;
-    fileAudio = new Audio(`${import.meta.env.BASE_URL}${FILE_TRACKS[id]}`);
+    fileAudio = new Audio(`${import.meta.env.BASE_URL}${musicFile(FILE_TRACKS[id])}`);
     fileAudio.loop = true;
     fileAudio.volume = fileVolume();
     fileAudio.play().catch(() => { pending = id; current = null; fileTrack = null; fileAudio = null; });
