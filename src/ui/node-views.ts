@@ -1,4 +1,5 @@
 import { ENEMY_DEFS } from '../data/enemies';
+import { wildCopies, rollSigs } from '../data/signatures';
 import { saveHooks } from '../core/save';
 import { EEVEE_EVOS, setEeveeForm } from '../data/evoli';
 import type { EeveeEvo, Card } from '../core/model';
@@ -345,8 +346,15 @@ export function renderShop(root: HTMLElement, run: Run, done: Done, onAttack?: (
   // Kecleon chromatique : moitié prix ; Flambeur : la ristourne de ses placements
   const price = (p: number) => Math.floor(p * (shiny ? 0.5 : 1) * (1 - rebate()));
   // Quelorior : les cartes sont exposées mais grisées, il ne peut pas les acheter
-  const offers = [...run.cardChoices('boutique', 5), ...run.neutralChoices(2)].map((id) => ({ id, base: cardPrice(id), price: price(cardPrice(id)), sold: false }));
-  const cardsLocked = run.noCardGain;
+  // Boss Rush : Quelorior trouve chez Kecleon des capacités d'ennemis copiées (et, rarement, une signature)
+  const rushCopies = run.mode === 'rush' && run.noCardGain;
+  const offerIds = rushCopies
+    ? wildCopies(run, 7, (id) => cardDef(id).name)
+    : [...run.cardChoices('boutique', 5), ...run.neutralChoices(2)];
+  let sigSlot = -1;
+  if (rushCopies && run.rng.next() < 0.2) { const sig = rollSigs(run, 'dominant', 1)[0]; if (sig) { sigSlot = run.rng.int(0, offerIds.length - 1); offerIds[sigSlot] = sig; } } // rarement, une signature (plus chère)
+  const offers = offerIds.map((id, i) => { const base = cardPrice(id) * (i === sigSlot ? 2 : 1); return { id, base, price: price(base), sold: false }; });
+  const cardsLocked = run.noCardGain && !rushCopies;
   if (offers.some((x) => x.id.includes('chroma:'))) setTimeout(() => sfx('shiny'), 400); // une carte chromatique en vitrine
   const items = run.rollRelics(2).map((id) => ({ id, base: relicPrice(id), price: price(relicPrice(id)), sold: false }));
   const berries = Array.from({ length: 3 }, () => run.rollBerry()).map((id) => ({ id, base: berryPrice(id), price: price(berryPrice(id)), sold: false }));
@@ -365,7 +373,7 @@ export function renderShop(root: HTMLElement, run: Run, done: Done, onAttack?: (
   // Quelorior : toiles vendues ici (3 au plus) ; les autres : l'Étal de Quelorior (ses 3 dernières toiles, d'une run à l'autre)
   let artSold = 0;
   let stallOpen = false;
-  const toiles = () => (run.character === 'quelorior' ? [] : saveHooks.toiles?.list() ?? []);
+  const toiles = () => (run.character === 'quelorior' || run.mode === 'rush' ? [] : saveHooks.toiles?.list() ?? []);
   const toileBuyPrice = (t: { defId: string; upgraded: boolean }) => price(cardPrice(t.defId) + (t.upgraded ? 25 : 0) + TAG_BUY * (cardDef(t.defId).tags?.length ?? 0));
   let carpetScroll = 0;
   const draw = () => {

@@ -2395,3 +2395,8 @@ html.mobile, html.mobile body { overscroll-behavior: none; -webkit-touch-callout
 .run-end.rush.lose { background: radial-gradient(circle at 50% 35%, #4a1a3c 0, #200c1e 60%, #0a0610); }
 .run-end.rush h1 { color: #ffc4f0; text-shadow: 0 4px 0 #000, 0 0 22px #e070d0; }
 .run-end.rush .exp-box { border-color: rgba(230, 140, 220, 0.5); }
+
+/* Victoire de l'Ascension (Dialga Primal) : bleu sombre plutôt que doré */
+.run-end.win:not(.rush) { background: radial-gradient(circle at 50% 35%, #1c3358 0, #0c1730 55%, #05070f); }
+.run-end.win:not(.rush) h1 { color: #bfe1ff; text-shadow: 0 4px 0 #000, 0 0 22px #4c9dff; }
+.run-end.win:not(.rush) .exp-box { border-color: rgba(120, 180, 255, 0.5); }

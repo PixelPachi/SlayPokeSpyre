@@ -156,7 +156,8 @@ export function copyDef(defId: string, upgraded: boolean): CardDef | undefined {
   if (m.talent) {
     const t = ENEMY_TALENTS[m.talent];
     return { id: defId, name: `${m.name}${upgraded ? '+' : ''}`, character: 'normal', pokeType: m.pokeType ?? 'normal', category: 'talent', rarity: 'commune', cost: upgraded ? 0 : 1, target: 'soi',
-      effects: [{ kind: 'pouvoir', power: t.copy.power, amount: t.copy.amount }], upgrade: {}, artName: m.name, copiedFrom: ENEMY_DEFS[enemyId]!.name };
+      // Améliorée : 0 PA et des valeurs un peu plus hautes (+50 %, au moins +1)
+      effects: [{ kind: 'pouvoir', power: t.copy.power, amount: upgraded ? t.copy.amount + Math.max(1, Math.round(t.copy.amount * 0.5)) : t.copy.amount }], upgrade: {}, artName: m.name, copiedFrom: ENEMY_DEFS[enemyId]!.name };
   }
   const offensive = m.damage !== undefined || !!m.playerStatus;
   // Bonus de la capacité signature copiée par Quelorior (Onde Originelle touche tout le monde, etc.)

@@ -4,8 +4,7 @@ import type { Run } from '../core/run';
 import { RUSH_STEPS } from '../core/run';
 import { ENEMY_DEFS } from '../data/enemies';
 import { allCards, cardDef } from '../data/cards';
-import { copyId, copyDef } from '../data/copies';
-import { ZONES } from '../data/zones';
+import { wildCopies } from '../data/signatures';
 import { nodeIcon } from './map-view';
 import { renderCard } from './card';
 import { topbar } from './run-ui';
@@ -91,17 +90,7 @@ export function renderRushIntro(root: HTMLElement, done: () => void): void {
 export function renderRushDraft(root: HTMLElement, run: Run, done: () => void): void {
   const pool: string[] = [];
   // Quelorior : 15 capacités de Pokémon adverses copiées (sans capacité signature)
-  if (run.noCardGain) {
-    const wild = [...new Set(ZONES.filter((z) => z.act >= 1 && z.act <= 3).flatMap((z) => z.encounters.flat()))];
-    const moves = wild.flatMap((id) => (ENEMY_DEFS[id]?.moves ?? []).filter((m) => !m.signature && !m.talent && m.intent !== 'recharge').map((m) => copyId(id, m.id)))
-      .filter((id) => { try { return !!copyDef(id, false); } catch { return false; } });
-    const seen = new Set<string>();
-    while (pool.length < 15 && moves.length) {
-      const id = moves.splice(run.rng.int(0, moves.length - 1), 1)[0];
-      const name = cardDef(id).name;
-      if (!seen.has(name)) { seen.add(name); pool.push(id); }
-    }
-  }
+  if (run.noCardGain) pool.push(...wildCopies(run, 15, (id) => cardDef(id).name));
   // Skin avec ses propres cartes : au moins 5 d'entre elles dans la sélection
   const skinCards = run.skin ? allCards().filter((d) => d.skin === run.skin && !d.special && d.rarity !== 'depart' && d.category !== 'statut' && (d.character === run.character || d.character === 'normal')).map((d) => d.id) : [];
   while (!run.noCardGain && pool.length < Math.min(5, skinCards.length)) { const id = run.rng.pick(skinCards); if (!pool.includes(id)) pool.push(id); }
