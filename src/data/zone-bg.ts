@@ -22,6 +22,7 @@ export const ZONE_BG: Record<string, [number, number]> = {
   'foret-de-neuvartault': [1280, -25],
   'grotte-taupiqueur': [1280, -75],
   'tour-carillon': [1280, -62],
+  'colonnes-lances': [1280, -215],
 };
 
 /** Cadrage effectif : on garde la ligne des pieds (y≈390 dans la scène) au même endroit du décor,

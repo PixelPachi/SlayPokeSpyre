@@ -2,7 +2,7 @@
 // Intimidation pour Arbok…), qui reste active tout le combat. Copiée par Quelorior, elle devient une carte Talent.
 import type { EnemyDef, EnemyMove, PowerId } from '../core/model';
 
-export type EnemyTalentId = 'pico-defense' | 'peau-dure' | 'intimidation' | 'statik' | 'point-poison' | 'corps-ardent' | 'fermete' | 'regeneration' | 'coque-armure' | 'cran' | 'medic-nature';
+export type EnemyTalentId = 'pico-defense' | 'peau-dure' | 'intimidation' | 'statik' | 'point-poison' | 'corps-ardent' | 'fermete' | 'regeneration' | 'coque-armure' | 'cran' | 'medic-nature' | 'distorsion-spatiale';
 
 export const ENEMY_TALENTS: Record<EnemyTalentId, { name: string; type: EnemyMove['pokeType']; text: string; copy: { power: PowerId; amount: number } }> = {
   'pico-defense': { name: 'Pico Défense', type: 'acier', text: 'Chaque coup que tu lui portes te renvoie 3 dégâts.', copy: { power: 'peau-dure', amount: 2 } },
@@ -15,6 +15,7 @@ export const ENEMY_TALENTS: Record<EnemyTalentId, { name: string; type: EnemyMov
   regeneration: { name: 'Régé-Force', type: 'psy', text: 'Récupère 5 % de ses PV max (au moins 4) à chacun de ses tours.', copy: { power: 'aqua-anneau', amount: 3 } },
   'coque-armure': { name: 'Coque Armure', type: 'eau', text: 'Gagne 6 % de ses PV max en Protection (au moins 5) à chacun de ses tours.', copy: { power: 'voile-aurore', amount: 4 } },
   cran: { name: 'Cran', type: 'combat', text: 'La première fois qu’il subit un statut négatif, il gagne Attaque +2.', copy: { power: 'aiguisage', amount: 1 } },
+  'distorsion-spatiale': { name: 'Distorsion Spatiale', type: 'dragon', text: 'La première carte que tu joues à chaque tour coûte 1 PA de plus.', copy: { power: 'aiguisage', amount: 1 } },
   'medic-nature': { name: 'Médic Nature', type: 'normal', text: 'À chacun de ses tours, se débarrasse d’un statut négatif.', copy: { power: 'medic-nature', amount: 1 } },
 };
 
@@ -41,6 +42,8 @@ export const ENEMY_TALENT_OF: Record<string, EnemyTalentId> = {
   mygavolt: 'statik', lamperoie: 'statik',
   sharpedo: 'peau-dure',
   drattak: 'intimidation',
+  // Boss Rush : talent unique de Palkia
+  'palkia-rush': 'distorsion-spatiale',
 };
 
 /** La « carte Talent » qu'un Pokémon joue au premier tour. */

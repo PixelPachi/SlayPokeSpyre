@@ -12,7 +12,7 @@ import { BERRIES, MAX_BERRIES } from '../data/berries';
 import { isCopy } from '../data/copies';
 import { allCards, cardDef, chromaId, ENCHANTS, enchantId, neutralPool, rewardPool, rollEnchant } from '../data/cards';
 import { CHARACTERS } from '../data/characters';
-import { type ZoneDef, ZONES, zonesOfAct } from '../data/zones';
+import { type ZoneDef, ZONES, zonesOfAct, RUSH_ZONE } from '../data/zones';
 import { ULTRA_RULES, ultraRuleOf, type UltraRuleId } from '../data/zone-rules';
 import { allRelics, type RelicRarity } from '../data/relics';
 
@@ -44,6 +44,13 @@ export const SECRET_ACT = 5;
 export const SECRET_ROWS = 8;
 /** Le sommet n'a pas de carte : Noctunoir, un Centre Pokémon, le Marché Kecleon, puis Dialga Primal. */
 export const SUMMIT_STEPS = ['elite', 'centre', 'boutique', 'boss'] as const;
+
+/** Boss Rush : 3 sections (3 dominants, un gardien, Kecleon, Centre, 2 événements), puis Kecleon, Centre et Palkia. */
+export type RushStep = 'elite' | 'boss' | 'boutique' | 'centre' | 'evenement' | 'final';
+export const RUSH_STEPS: { type: RushStep; act: number }[] = [1, 2, 3].flatMap((act) => [
+  ...(['elite', 'elite', 'elite', 'boss', 'boutique', 'centre'] as RushStep[]).map((type) => ({ type, act })),
+  ...(act < 3 ? (['evenement', 'evenement'] as RushStep[]).map((type) => ({ type, act })) : []),
+]).concat([{ type: 'final', act: 3 }]);
 
 /** Parts du GDD (le trésor et le Centre Pokémon d'avant-boss sont placés à part). */
 const WEIGHTS: [NodeType, number][] = [
@@ -148,6 +155,16 @@ export class Run {
     return skinDef(this.character, this.skin)?.relic ?? CHARACTERS[this.character].starterRelic;
   }
   duelsWon = 0;
+  /** Mode de jeu : l'Ascension (la Tour du Temps) ou le Boss Rush. */
+  mode: 'ascension' | 'rush' = 'ascension';
+  /** Boss Rush : étape en cours, dominants et gardiens tirés au début, combat de dominant qui donne un objet (un par section). */
+  rushStep = 0;
+  rushElites: string[][] = [];
+  rushBosses: string[] = [];
+  rushRelicAt: number[] = [];
+  /** Améliorations achetées chez le Kecleon du Boss Rush (50 ₽, puis 75, 100…). */
+  rushUpgrades = 0;
+  rushDraftDone = false;
   bossNames: string[] = [];
   bossIds: string[] = [];
   /** Chances qu'un « ? » cache autre chose qu'un événement (augmentent à chaque fois que ça n'arrive pas). */
@@ -227,6 +244,7 @@ export class Run {
 
   /** Gardien de la zone pour cette run : le gardien habituel ou un autre possible (Reshiram à la Tour Dragospire…). */
   get bossId(): string {
+    if (this.mode === 'rush') return this.rushBosses[this.act - 1] ?? 'palkia-rush';
     const z = this.zone;
     if (z.rule === 'ultra') return ULTRA_RULES[this.ultraRule].boss; // Necrozma prend la forme liée à la règle
 
@@ -239,6 +257,7 @@ export class Run {
 
   /** Étage de la tour, compté depuis la base (16 étages par acte, gardien compris). */
   get floor(): number {
+    if (this.mode === 'rush') return this.rushStep;
     if (this.act === LAST_ACT) return (this.act - 1) * (MAP_ROWS + 1) + this.summitStep;
     if (this.act > LAST_ACT) return (LAST_ACT - 1) * (MAP_ROWS + 1) + SUMMIT_STEPS.length + (this.pos ? this.pos.row + 1 : 0);
     return (this.act - 1) * (MAP_ROWS + 1) + (this.pos ? this.pos.row + 1 : 0);
@@ -370,7 +389,7 @@ export class Run {
     const { zoneId, rngState, version: _v, ...rest } = data as Record<string, unknown> & { zoneId: string; rngState: number; version: number };
     const run = new Run(String(rest.seed), rest.character as CharacterId, rest.unlocked as string[] | undefined, rest.unlockedRelics as string[]);
     Object.assign(run, rest);
-    run.zone = ZONES.find((z) => z.id === zoneId) ?? run.zone;
+    run.zone = zoneId === RUSH_ZONE.id ? RUSH_ZONE : ZONES.find((z) => z.id === zoneId) ?? run.zone;
     run.rng.snapshot = rngState;
     return run;
   }
@@ -403,6 +422,35 @@ export class Run {
     if (this.duoHp) { this.maxHp += 6; this.duoHp = { posipi: this.duoMax, negapi: this.duoMax }; }
     else if (this.duoFused) this.maxHp += 6;
     this.hp = this.maxHp;
+  }
+
+  /** Boss Rush : les Colonnes Lances, les 9 dominants et les 3 gardiens de la run sont tirés d'avance. */
+  setupRush(): void {
+    this.mode = 'rush';
+    this.zone = RUSH_ZONE;
+    this.act = 1;
+    this.rushStep = 0;
+    this.rushElites = [];
+    this.rushBosses = [];
+    this.rushRelicAt = [];
+    for (const act of [1, 2, 3]) {
+      const zones = zonesOfAct(act).filter((z) => !z.rule);
+      const groups = [...new Map(zones.flatMap((z) => z.elites).map((g) => [g.join('+'), g])).values()];
+      const first = RUSH_STEPS.findIndex((s) => s.act === act && s.type === 'elite');
+      for (let k = 0; k < 3; k++) this.rushElites[first + k] = groups.length ? groups.splice(this.rng.int(0, groups.length - 1), 1)[0] : ['tranchodon'];
+      const bosses = zones.flatMap((z) => [z.boss, ...(z.altBosses ?? [])]);
+      this.rushBosses.push(this.rng.pick(bosses));
+      this.rushRelicAt.push(first + this.rng.int(0, 2));
+    }
+  }
+
+  /** Boss Rush : passe à la section suivante (sans soin : il y a des Centres Pokémon). */
+  rushNextSection(): void {
+    const act = RUSH_STEPS[this.rushStep]?.act ?? this.act;
+    if (act === this.act) return;
+    this.act = act;
+    if (this.duoHp) { this.maxHp += 6; this.duoHp = { posipi: this.duoMax, negapi: this.duoMax }; }
+    else if (this.duoFused) this.maxHp += 6;
   }
 
   nodeAt(row: number, col: number): MapNode | undefined {
@@ -745,6 +793,7 @@ export class Run {
   }
 
   encounter(type: 'combat' | 'elite' | 'boss'): string[] {
+    if (this.mode === 'rush' && type === 'elite') return [...(this.rushElites[this.rushStep] ?? ['tranchodon'])];
     if (type === 'boss') return this.bossId.split('+');
     if (type === 'elite' && this.act === LAST_ACT) return [...this.summitElite];
     if (type === 'elite') {

@@ -258,6 +258,14 @@ export const ZONES: ZoneDef[] = [
   },
 ];
 
+/** Boss Rush : les Colonnes Lances, une seule grande carte (hors des zones de la Tour du Temps). */
+export const RUSH_ZONE: ZoneDef = {
+  id: 'colonnes-lances', name: 'Colonnes Lances', region: 'Sinnoh', act: 0,
+  encounters: [['rattata']], elites: [], boss: 'palkia-rush',
+  background: 'backgrounds/colonnes-lances.jpg', palette: ['#c9a6ff', '#5b4a8a', '#140c2a'], mood: 'dragon',
+  season: 'L’espace se déchire', weather: 'cristaux',
+};
+
 export function zonesOfAct(act: number): ZoneDef[] {
   return ZONES.filter((z) => z.act === act);
 }

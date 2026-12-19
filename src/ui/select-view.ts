@@ -47,7 +47,7 @@ const UNLOCK_TEXT: Record<CharacterId, string> = {
   evoli: 'Avoir 8 types de cartes différents dans un même deck',
 };
 
-export function renderSelect(root: HTMLElement, save: SaveData, onStart: (c: CharacterId) => void, onBack?: () => void): void {
+export function renderSelect(root: HTMLElement, save: SaveData, onStart: (c: CharacterId) => void, onBack?: () => void, startLabel = 'Grimper la Tour du Temps'): void {
   let current: CharacterId = 'riolu';
   const UNLOCKED = playableCharacters(save);
 
@@ -83,7 +83,7 @@ export function renderSelect(root: HTMLElement, save: SaveData, onStart: (c: Cha
             ${expBlock(save, current)}
             ${skinBlock(save, current)}
             <div class="sheet-actions">
-              <button class="btn primary start">Grimper la Tour du Temps</button>
+              <button class="btn primary start">${startLabel}</button>
 
             </div>`}
         </div>

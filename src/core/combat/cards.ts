@@ -107,6 +107,8 @@ export function costOf(c: Combat, card: Card): number {
   // Créativité (Mew) : les cartes créées pendant le combat coûtent 1 PA de moins
   if (c.player.powers['creation-reduite'] && card.uid >= 100000) cost -= c.player.powers['creation-reduite'];
   if (c.has('poudre-vite') && isCopy(d.id) && d.copiedSignature) cost -= 1; // Poudre Vite (Quelorior) : seulement les signatures
+  // Distorsion Spatiale (Palkia, Boss Rush) : la première carte de chaque tour coûte 1 PA de plus
+  if (c.cardsThisTurn === 0 && c.phase === 'joueur' && c.aliveEnemies().some((e) => e.talents?.includes('distorsion-spatiale'))) cost += 1;
   return Math.max(0, cost);
 }
 

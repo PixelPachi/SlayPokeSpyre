@@ -11,7 +11,8 @@ import '@fontsource/lilita-one/400.css';
 import './ui/style.css';
 import type { CharacterId } from './core/model';
 import { randomSeed } from './core/rng';
-import { BOSS_ROW, LAST_ACT, Run, runHooks, SECRET_ACT, SUMMIT_STEPS } from './core/run';
+import { BOSS_ROW, LAST_ACT, Run, runHooks, SECRET_ACT, SUMMIT_STEPS, RUSH_STEPS } from './core/run';
+import { renderModeSelect, renderRushMap, renderRushDraft, type GameMode } from './ui/rush-view';
 import { CombatView } from './ui/combat-view';
 import { renderMap } from './ui/map-view';
 import { renderZoneChoice } from './ui/zone-choice';
@@ -247,7 +248,8 @@ function title(): void {
     onContinue: continueRun,
     onPlay: () => {
       clearRun();
-      menu();
+      clear();
+      renderModeSelect(screen, (m) => menu(m), title);
     },
     onGlossary: () => {
       clear();
@@ -300,22 +302,24 @@ function continueRun(): void {
   }
   activeRun = run;
   syncSkinLabels(run);
+  if (run.mode === 'rush') return run.inNode ? rushEnter(run) : showRush(run);
   if (run.act === LAST_ACT) return run.inNode ? summitStep(run) : showSummit(run);
   if (run.inNode && run.pos) return enterNode(run, run.pos.row, run.pos.col);
   showMap(run);
 }
 
-function menu(): void {
+function menu(mode: GameMode = new URLSearchParams(location.search).has('bossrush') ? 'rush' : 'ascension'): void {
   clear();
   playTheme('titre');
-  renderSelect(screen, save, (id) => startRun(id), title);
+  renderSelect(screen, save, (id) => startRun(id, mode), title, mode === 'rush' ? 'Lancer le Boss Rush' : undefined);
 }
 
-function startRun(character: CharacterId): void {
+function startRun(character: CharacterId, mode: GameMode = new URLSearchParams(location.search).has('bossrush') ? 'rush' : 'ascension'): void {
   const params = new URLSearchParams(location.search);
   const run = new Run(params.get('seed') ?? randomSeed(), character, characterUnlocks(save, character), characterRelics(save, character));
   run.applySkin(equippedSkin(save, character), skinDef(character, equippedSkin(save, character)));
   activeRun = run;
+  if (mode === 'rush') run.setupRush();
   // Rouages du Temps et de l'Espace : seulement après avoir apaisé Dialga Primal avec au moins 3 Pokémon différents
   const dialgaWins = (['riolu', 'vipelierre', 'kangourex', 'caninos', 'mew', 'quelorior', 'duo', 'mime', 'munja', 'zorua', 'evoli'] as CharacterId[]).filter((c) => beatenBosses(save, c).includes('dialga-primal')).length;
   run.cogsUnlocked = dialgaWins >= 3 || params.has('rouages') || params.has('tous');
@@ -362,6 +366,7 @@ function startRun(character: CharacterId): void {
   if (params.get('noeud') === 'ct') { clear(); return renderTmShop(screen, run, () => showMap(run)); }
   if (params.get('noeud') === 'centre') { clear(); return renderCentre(screen, run, () => showMap(run)); }
   if (params.get('evenement')) { clear(); return renderEvent(screen, run, () => showMap(run), params.get('evenement')!, (f) => duel(run, f)); }
+  if (run.mode === 'rush') { if (params.get('etape')) run.rushStep = Math.min(RUSH_STEPS.length - 1, Number(params.get('etape'))); return showRush(run); }
   if (run.act === LAST_ACT) return showSummit(run);
   showMap(run);
 }
@@ -426,6 +431,11 @@ function showMap(run: Run): void {
   }
   // Capsule Mémoire : choix encore en attente (ex. partie rechargée avant d'avoir choisi)
   if (run.capsulePending && !capsuleOpen) { promptCapsule(run); }
+  // Boss Rush : l'étape est terminée, on revient sur la grande carte
+  if (run.mode === 'rush') {
+    if (run.inNode) { run.rushStep++; run.inNode = false; }
+    return showRush(run);
+  }
   playTheme(run.act === LAST_ACT ? 'sommet-tour-du-temps' : run.zone.id);
   if (run.act === LAST_ACT) return showSummit(run);
   persist(run, false);
@@ -441,6 +451,68 @@ function showMap(run: Run): void {
     playTheme('guilde-grodoudou');
     renderEvent(screen, run, () => { run.welcomeDone = true; showMap(run); }, 'accueil', (f) => duel(run, f));
   });
+}
+
+/** Boss Rush : la grande carte des Colonnes Lances (et, au tout début, le choix des 5 cartes). */
+function showRush(run: Run): void {
+  clear();
+  if (!run.rushDraftDone) { persist(run, false); return renderRushDraft(screen, run, () => showRush(run)); }
+  persist(run, false);
+  playTheme(run.zone.id);
+  renderRushMap(screen, run, () => rushEnter(run));
+}
+
+/** Boss Rush : entre dans l'étape en cours (sauvegardée avant, pour la reprendre). */
+function rushEnter(run: Run): void {
+  const s = RUSH_STEPS[run.rushStep];
+  if (!s) return endRun(run, true);
+  run.rushNextSection();
+  persist(run, true);
+  const back = () => showMap(run);
+  clear();
+  switch (s.type) {
+    case 'elite': case 'boss': case 'final': return rushFight(run, s.type);
+    case 'boutique': return renderShop(screen, run, back, (onWin) => kecleonFight(run, onWin));
+    case 'centre': return renderCentre(screen, run, back);
+    case 'evenement': run.eventsSeen++; return renderEvent(screen, run, back, undefined, (f) => duel(run, f));
+  }
+}
+
+/** Boss Rush : combats de dominants (baie, 50 ₽, 3 cartes ; un par section donne un objet), de gardiens et contre Palkia. */
+function rushFight(run: Run, kind: 'elite' | 'boss' | 'final'): void {
+  clear();
+  const enemies = kind === 'final' ? ['palkia-rush'] : run.encounter(kind);
+  playTheme(kind === 'final' ? 'dialga' : kind === 'boss' ? `gardien-${Math.min(3, run.act)}` : run.zone.id);
+  run.lastEnemies = enemies;
+  const label = kind === 'final' ? 'Maître de l’espace' : kind === 'boss' ? 'Gardien' : 'Pokémon dominant';
+  view = new CombatView(
+    screen, run,
+    { seed: `${run.seed}-rush-${run.rushStep}`, enemies, label, boss: kind !== 'elite', elite: kind === 'elite', oneHp: run.zenFights > 0 },
+    (r) => {
+      clear();
+      run.hp = r.hp;
+      if (r.consumed?.length) run.relics = run.relics.filter((id) => !r.consumed!.includes(id));
+      if (!r.victory) return endRun(run, false);
+      if (run.zenFights > 0 && --run.zenFights === 0) run.relics = run.relics.filter((id) => id !== 'encens-zen');
+      if (r.fled) return showMap(run);
+      run.shiniesMet += r.shinies;
+      if (kind === 'elite') {
+        run.elitesDefeated++;
+        return renderReward(screen, run, {
+          money: run.relics.includes('relique-or') ? 0 : 50 * (r.shinies > 0 ? 2 : 1), cards: run.cardChoices('elite'), shinyUp: r.shinies > 0, label,
+          title: 'Pokémon dominant vaincu !', berry: run.rollBerry(), ...(run.rushRelicAt.includes(run.rushStep) ? { relic: run.rollRelics(1)[0] } : {}),
+        }, () => showMap(run));
+      }
+      run.bossesDefeated++;
+      run.bossNames.push(ENEMY_DEFS[enemies[0]]?.name ?? 'Gardien');
+      run.bossIds.push(...enemies);
+      if (kind === 'final') return endRun(run, true);
+      renderReward(screen, run, {
+        money: run.moneyReward('boss', r.shinies), cards: run.cardChoices('boss'), shinyUp: r.shinies > 0, label,
+        title: `${ENEMY_DEFS[enemies[0]]?.name ?? 'Le gardien'} est vaincu !`, relicChoices: run.bossRelicChoices(), berry: run.rollBerry(),
+      }, () => showMap(run));
+    },
+  );
 }
 
 /** Cinématique d'ouverture d'un acte : écran noir, « Acte 2 », le nom de la zone, et le cri d'Arceus. */
@@ -665,8 +737,14 @@ function endRun(run: Run, victory: boolean): void {
   clearRun();
   activeRun = null;
   // Dialga Primal apaisé : la run compte comme terminée (succès, complétion, déblocages) même si on tombe dans l'acte secret
-  const cleared = victory || run.bossIds.includes('dialga-primal');
-  const { lines, total: exp } = expBreakdown(run, victory);
+  const cleared = run.mode === 'rush' ? false : victory || run.bossIds.includes('dialga-primal');
+  let { lines, total: exp } = expBreakdown(run, victory);
+  // Boss Rush : moins d'EXP que l'Ascension
+  if (run.mode === 'rush') {
+    lines = lines.map((l) => (l.label === 'Tour du Temps conquise !' ? { ...l, label: 'Boss Rush terminé : Palkia vaincu !' } : l));
+    const cut = Math.round(exp * 0.4);
+    if (cut > 0) { lines.push({ label: 'Boss Rush (−40 % d’EXP)', amount: -cut }); exp -= cut; }
+  }
   // Évoli : se débloque avec 8 types de cartes différents dans le même deck (vérifié à la fin de la run)
   if (!(save.characters ?? []).includes('evoli') && new Set(run.deck.map((k) => cardDef(k.defId, k.upgraded).pokeType)).size >= 8) {
     save.characters = [...(save.characters ?? []), 'evoli'];
@@ -693,7 +771,7 @@ function endRun(run: Run, victory: boolean): void {
   const fresh = unlockCharacters(save, run.bossesDefeated, cleared, run.bossIds.includes('arceus'));
   announce(checkAchievements({ save, run, runEnd: { victory: cleared } }));
   if (fresh.length) toast(`Nouveau Pokémon jouable : ${fresh.map((c) => CHARACTERS[c].name).join(', ')} !`);
-  renderRunEnd(screen, run, victory, { exp, lines, ...result, total: save.exp[run.character] ?? 0 }, title, () => startRun(run.character));
+  renderRunEnd(screen, run, victory, { exp, lines, ...result, total: save.exp[run.character] ?? 0 }, title, () => startRun(run.character, run.mode));
   // Skin débloqué : un grand cadre avec le visuel du skin, par-dessus l'écran de fin
   showSkinUnlocks(run.character, newSkins);
 }
@@ -718,5 +796,5 @@ function showSkinUnlocks(character: CharacterId, skins: { id: string; name: stri
 
 // Les paramètres de test (?tous, ?seed, ?acte, ?evenement, ?boutique) mènent directement au choix du Pokémon
 const dev = new URLSearchParams(location.search);
-if (['tous', 'seed', 'acte', 'evenement', 'boutique', 'combat'].some((k) => dev.has(k))) menu();
+if (['tous', 'seed', 'acte', 'evenement', 'boutique', 'combat', 'bossrush'].some((k) => dev.has(k))) menu();
 else title();

@@ -1,0 +1,107 @@
+// Modes de jeu (Ascension, Boss Rush) et écrans propres au Boss Rush : la grande carte des Colonnes Lances
+// et le choix des 5 cartes ajoutées au deck de départ.
+import type { Run } from '../core/run';
+import { RUSH_STEPS } from '../core/run';
+import { ENEMY_DEFS } from '../data/enemies';
+import { cardDef } from '../data/cards';
+import { renderCard } from './card';
+import { topbar } from './run-ui';
+import { bindDeck } from './node-views';
+import { asset, esc } from './util';
+import { sfx } from '../audio/audio';
+
+export type GameMode = 'ascension' | 'rush';
+
+/** Écran « Nouvelle partie » : choisir le mode de jeu avant le Pokémon. */
+export function renderModeSelect(root: HTMLElement, onPick: (m: GameMode) => void, onBack: () => void): void {
+  const modes = [
+    { id: 'ascension', name: 'Ascension', text: 'Grimpe la Tour du Temps : trois actes, des cartes à explorer, et Dialga Primal au sommet.', img: 'ui/modes/ascension.webp' },
+    { id: 'rush', name: 'Boss Rush', text: 'Une seule grande carte : 9 Pokémon dominants, 3 gardiens, et Palkia au bout des Colonnes Lances. Rapporte moins d’EXP.', img: 'ui/modes/boss-rush.webp' },
+    { id: 'soon', name: 'En construction', text: 'Un prochain mode de jeu…', img: 'ui/modes/en-construction.webp' },
+  ];
+  root.innerHTML = `
+    <div class="mode-screen">
+      <img class="mode-bg" src="${asset('title/ecran-titre.jpg')}" alt="">
+      <div class="mode-shade"></div>
+      <button class="btn back-title">← Écran titre</button>
+      <h1 class="mode-title">Choisis ton mode de jeu</h1>
+      <div class="mode-row">
+        ${modes.map((m) => `<button class="mode-card ${m.id === 'soon' ? 'soon' : ''}" data-mode="${m.id}" ${m.id === 'soon' ? 'disabled' : ''}>
+          <div class="mode-img"><img src="${asset(m.img)}" alt="" onerror="this.style.display='none'"></div>
+          <b>${esc(m.name)}</b><span>${esc(m.text)}</span>
+        </button>`).join('')}
+      </div>
+    </div>`;
+  root.querySelector('.back-title')!.addEventListener('click', onBack);
+  root.querySelectorAll<HTMLElement>('.mode-card:not(.soon)').forEach((b) => b.addEventListener('click', () => { sfx('clic'); onPick(b.dataset.mode as GameMode); }));
+}
+
+const STEP_INFO: Record<string, { label: string; text: string }> = {
+  elite: { label: 'Pokémon dominant', text: 'Baie, 50 ₽ et une capacité au choix' },
+  boss: { label: 'Gardien', text: 'Objet de gardien, ₽ et une capacité rare' },
+  boutique: { label: 'Marché Kecleon', text: 'Cartes, objets et améliorations (pas de baies)' },
+  centre: { label: 'Centre Pokémon', text: 'Repos ou entraînement' },
+  evenement: { label: 'Événement', text: 'Qui sait ce qui t’attend ?' },
+  final: { label: 'Palkia', text: 'Le maître de l’espace' },
+};
+
+const dexOf = (id: string) => { const e = ENEMY_DEFS[id]; return e?.sprite ?? String(e?.dex ?? 0); };
+
+/** La grande carte du Boss Rush : trois sections puis Palkia, une étape après l'autre. */
+export function renderRushMap(root: HTMLElement, run: Run, onNext: () => void): void {
+  const rows = [1, 2, 3].map((act) => RUSH_STEPS.map((s, i) => ({ ...s, i })).filter((s) => s.act === act));
+  const node = (s: { type: string; act: number; i: number }) => {
+    const state = s.i < run.rushStep ? 'done' : s.i === run.rushStep ? 'next' : 'later';
+    const info = STEP_INFO[s.type];
+    const enemy = s.type === 'elite' ? run.rushElites[s.i]?.[0] : s.type === 'boss' ? run.rushBosses[s.act - 1]?.split('+')[0] : s.type === 'final' ? 'palkia-rush' : null;
+    const icon = enemy ? `<img src="${asset(`sprites/pokemon/front/${dexOf(enemy)}.png`)}" alt="">`
+      : s.type === 'boutique' ? `<img src="${asset('sprites/pokemon/front/352.png')}" alt="">`
+      : s.type === 'centre' ? '<span class="rush-glyph cross">✚</span>' : '<span class="rush-glyph">?</span>';
+    const name = enemy ? ENEMY_DEFS[enemy]?.name ?? info.label : info.label;
+    const gift = s.type === 'elite' && run.rushRelicAt.includes(s.i) ? '<i class="rush-gift" data-tip="Ce combat donne aussi un objet tenu">🎁</i>' : '';
+    return `<button class="rush-node ${state} rush-${s.type}" ${state === 'next' ? '' : 'disabled'} data-tip="${esc(`${info.label} — ${info.text}`)}">
+      <div class="rush-icon">${icon}${gift}</div><small>${state === 'done' ? 'Terminé' : esc(name)}</small>
+    </button>`;
+  };
+  root.innerHTML = `
+    <div class="rush-map" style="--rush-bg:url('${new URL(asset('illustrations/cartes/colonnes-lances.webp'), location.href).href}')">
+      ${topbar(run, 'Boss Rush · Colonnes Lances')}
+      <div class="weather weather-cristaux"></div>
+      <h1 class="rush-title">Boss Rush — Colonnes Lances</h1>
+      <div class="rush-rows">
+        ${rows.map((r, k) => `<div class="rush-row ${run.act === k + 1 ? 'current' : ''}"><div class="rush-row-label">${k === 2 ? 'Section 3 · Final' : `Section ${k + 1}`}</div><div class="rush-path">${r.map(node).join('<span class="rush-link"></span>')}</div></div>`).join('')}
+      </div>
+    </div>`;
+  root.querySelector('.rush-node.next')?.addEventListener('click', onNext);
+  bindDeck(root, run);
+}
+
+/** Début du Boss Rush : 15 cartes de ton Pokémon, tu en ajoutes jusqu'à 5 à ton deck de départ. */
+export function renderRushDraft(root: HTMLElement, run: Run, done: () => void): void {
+  const pool: string[] = [];
+  for (let k = 0; k < 8 && pool.length < 15; k++) for (const id of run.cardChoices(k < 4 ? 'elite' : 'combat', 15, 0)) if (!pool.includes(id) && pool.length < 15) pool.push(id);
+  const picked = new Set<number>();
+  const draw = () => {
+    root.innerHTML = `
+      <div class="rush-draft">
+        ${topbar(run, 'Boss Rush · Préparation')}
+        <h1 class="node-title">Prépare ton équipe</h1>
+        <p class="node-sub">Choisis jusqu’à 5 capacités à ajouter à ton deck de départ.</p>
+        <div class="rush-draft-grid">${pool.map((id, i) => `<div class="rush-draft-card ${picked.has(i) ? 'on' : ''} ${!picked.has(i) && picked.size >= 5 ? 'full' : ''}" data-i="${i}">${renderCard(cardDef(id))}</div>`).join('')}</div>
+        <button class="btn primary rush-draft-ok">${picked.size ? `Ajouter ${picked.size} carte${picked.size > 1 ? 's' : ''} (${picked.size}/5)` : 'Partir sans carte en plus'}</button>
+      </div>`;
+    root.querySelectorAll<HTMLElement>('.rush-draft-card').forEach((el) => el.addEventListener('click', () => {
+      const i = Number(el.dataset.i);
+      if (picked.has(i)) picked.delete(i); else if (picked.size < 5) picked.add(i);
+      sfx('clic');
+      draw();
+    }));
+    root.querySelector('.rush-draft-ok')!.addEventListener('click', () => {
+      for (const i of picked) run.addCard(pool[i]);
+      run.rushDraftDone = true;
+      done();
+    });
+    bindDeck(root, run);
+  };
+  draw();
+}

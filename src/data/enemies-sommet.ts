@@ -107,4 +107,26 @@ export const SUMMIT_ENEMIES: EnemyDef[] = [
       pattern: ['luminocanon', 'hurle-temps', 'recharge', 'pouvoir-antique', 'tete-de-fer', 'distorsion', 'hurle-temps', 'recharge', 'draco-choc'],
     },
   },
+  // ——— Boss Rush : Palkia, maître de l'espace, au bout des Colonnes Lances ———
+  {
+    id: 'palkia-rush', name: 'Palkia', dex: 484, types: ['eau', 'dragon'], hp: [420, 420],
+    moves: [
+      { id: 'talent-distorsion-spatiale', name: 'Distorsion Spatiale', weight: 0, intent: 'boost', pokeType: 'dragon', talent: 'distorsion-spatiale' },
+      { id: 'hydrocanon', name: 'Hydrocanon', weight: 0, intent: 'attaque', pokeType: 'eau', damage: 20 },
+      { id: 'draco-choc', name: 'Draco-Choc', weight: 0, intent: 'attaque', pokeType: 'dragon', damage: 17 },
+      { id: 'tranche', name: 'Tranche', weight: 0, intent: 'attaque', pokeType: 'normal', damage: 6, hits: 3 },
+      { id: 'aqua-jet', name: 'Aqua-Jet', weight: 0, intent: 'attaque', pokeType: 'eau', damage: 9, playerStatus: { status: 'defense', stacks: -1 } },
+      { id: 'puissance', name: 'Puissance', weight: 0, intent: 'boost', selfStatus: { status: 'attaque', stacks: 2 }, block: 28 },
+      { id: 'repli-spatial', name: 'Repli Spatial', weight: 0, intent: 'handicap', playerStatus: { status: 'confusion', stacks: 2 }, block: 15 },
+      // Capacité signature : Spatio-Rift, annoncée un tour à l'avance
+      { id: 'spatio-rift', name: 'Spatio-Rift', weight: 0, intent: 'attaque', pokeType: 'dragon', damage: 40, signature: true },
+      { id: 'recharge', name: 'Recharge', weight: 0, intent: 'recharge' },
+    ],
+    opener: 'talent-distorsion-spatiale',
+    pattern: ['hydrocanon', 'tranche', 'puissance', 'spatio-rift', 'recharge', 'aqua-jet', 'draco-choc', 'repli-spatial', 'spatio-rift', 'recharge'],
+    phase2: {
+      below: 0.5, name: 'L’espace se déchire !', block: 30, selfStatus: { status: 'attaque', stacks: 2 },
+      pattern: ['draco-choc', 'spatio-rift', 'recharge', 'hydrocanon', 'tranche', 'repli-spatial', 'spatio-rift', 'recharge', 'aqua-jet'],
+    },
+  },
 ];

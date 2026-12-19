@@ -370,6 +370,7 @@ export function renderShop(root: HTMLElement, run: Run, done: Done, onAttack?: (
   const draw = () => {
     if (!looted && run.gambler) for (const o of [...offers, ...items, ...berries]) if (!o.sold) o.price = price(o.base); // la ristourne grandit avec les placements
     const removeCost = looted ? 0 : price(75 + 25 * run.removals);
+    const upCost = looted ? 0 : price(50 + 25 * run.rushUpgrades); // Boss Rush : Kecleon améliore les cartes
     const full = run.berries.length >= MAX_BERRIES;
     const tip = (name: string, text: string) => `data-tip="<b>${esc(name)}</b><br>${esc(text)}"`;
     const priceTag = (o: { price: number; sold: boolean }, extra = '') => `<div class="price ${!o.sold && run.money < o.price ? 'too-expensive' : ''}">${o.sold ? 'Vendu' : `${o.price} ₽`}${extra}</div>`;
@@ -397,19 +398,22 @@ export function renderShop(root: HTMLElement, run: Run, done: Done, onAttack?: (
             ${pickedItem === i && !o.sold && run.money >= o.price ? '<button class="btn primary buy-relic">Acheter</button>' : ''}
           </div>`; }).join('')}
         </div></div>
-        <div class="carpet-sec"><h3 class="carpet-sec-title">Baies</h3><div class="carpet-tiles">
+        ${run.mode === 'rush' ? '' : `<div class="carpet-sec"><h3 class="carpet-sec-title">Baies</h3><div class="carpet-tiles">
         ${berries.map((o, i) => { const b = BERRY_DEFS[o.id]; const blocked = !o.sold && (run.money < o.price || full); return `
           <div class="shop-tile shop-berry ${o.sold ? 'sold' : ''} ${blocked ? 'poor' : ''} ${pickedBerry === i ? 'picked' : ''}" data-i="${i}" ${tip(b.name, full && !o.sold ? `${b.text} — Sac plein : jette une baie (clic sur une baie en haut) pour en acheter.` : b.text)}>
             <img src="${asset(`sprites/items/${b.sprite}.png`)}" alt=""><span class="tile-name">${esc(b.name)}</span>
             ${full && !o.sold ? '<div class="price too-expensive">Sac plein</div>' : priceTag(o)}
             ${pickedBerry === i && !blocked ? '<button class="btn primary buy-berry">Acheter</button>' : ''}
           </div>`; }).join('')}
-        </div></div>
+        </div></div>`}
         <div class="carpet-sec services"><h3 class="carpet-sec-title">Services</h3>
         ${run.character === 'quelorior' && !run.gambler ? `<button class="choice sell-art" ${artSold < 3 && run.deck.some((c) => isCopy(c.defId)) ? '' : 'disabled'}><b>Vendre des toiles</b><span>${artSold >= 3 ? 'Déjà 3 toiles vendues ici' : `Lunatique : vends une carte copiée (${TOILE_PRICE} ₽, ${TOILE_PRICE * 2} ₽ si elle coûte 2 PA ou plus, +15 ₽ améliorée${run.skin === 'tag' ? `, +${TAG_SELL} ₽ par couleur de tag` : ''}) — encore ${3 - artSold}`}</span></button>` : ''}
         ${run.gambler && !looted ? `<div class="choice invest-box"><b>💼 Placer chez Kecleon</b><span data-tip="Chaque prochain passage chez Kecleon rapporte 25 % de ce que tu as placé. −5 % sur tout le marché par tranche de 50 ₽ placés (−50 % au plus).">Placé ${run.kecleonInvest} ₽ · +${Math.floor(run.kecleonInvest * 0.25)} ₽/passage · ristourne −${Math.round(rebate() * 100)} %</span>
           <div class="invest-btns">${[50, 100].map((v) => `<button class="btn invest" data-v="${v}" ${run.money < v ? 'disabled' : ''}>+${v} ₽</button>`).join('')}<button class="btn invest" data-v="all" ${run.money <= 0 ? 'disabled' : ''}>Tout (${run.money} ₽)</button></div></div>` : ''}
         ${toiles().length ? `<button class="choice open-stall ${stallOpen ? 'on' : ''}"><b>🎨 Étal de Quelorior</b><span>Ses ${toiles().length} dernières toiles vendues</span></button>` : ''}
+        ${run.mode === 'rush' ? `<button class="choice rush-upgrade ${run.money < upCost || !run.deck.some((c) => !c.upgraded && !CURSES.includes(c.defId)) ? 'poor' : ''}" ${run.money < upCost || !run.deck.some((c) => !c.upgraded && !CURSES.includes(c.defId)) ? 'disabled' : ''}>
+          <b>Améliorer une capacité</b><span class="${run.money < upCost ? 'too-expensive' : ''}">${upCost} ₽ — le prix monte de 25 ₽ à chaque fois</span>
+        </button>` : ''}
         <button class="choice remove ${removed || run.money < removeCost ? 'poor' : ''}" ${removed || run.money < removeCost ? 'disabled' : ''}>
           <b>Oublier une capacité</b><span class="${!removed && run.money < removeCost ? 'too-expensive' : ''}">${removed ? 'Déjà fait ici' : `${removeCost} ₽ — retire une carte du deck`}</span>
         </button>
@@ -531,6 +535,17 @@ export function renderShop(root: HTMLElement, run: Run, done: Done, onAttack?: (
         }
         draw();
       }));
+    root.querySelector('.rush-upgrade')?.addEventListener('click', () =>
+      openDeckOverlay(root, {
+        title: 'Quelle capacité améliorer ?', cancelLabel: 'Retour', upgradePreview: true, cards: run.deck.filter((c) => !c.upgraded && !CURSES.includes(c.defId) && c.defId !== 'charbon'),
+        onPick: (uid) => {
+          run.money -= upCost;
+          run.rushUpgrades++;
+          run.upgradeCard(uid);
+          sfx('soin');
+          draw();
+        },
+      }, run));
     root.querySelector('.remove')?.addEventListener('click', () =>
       openDeckOverlay(root, {
         title: 'Quelle capacité oublier ?', cancelLabel: 'Retour', cards: run.deck.filter((c) => !UNREMOVABLE.includes(c.defId)),
