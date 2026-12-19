@@ -34,6 +34,8 @@ export interface SaveData {
   toiles?: { defId: string; upgraded: boolean }[];
   /** Boss Rush remportés (Palkia vaincu), tous Pokémon confondus. */
   rushWins?: number;
+  /** Cartes Solaires ou Lunaires jouées, tous Pokémon confondus (skin Évoli Éclipse). */
+  astralPlayed?: number;
 }
 
 export interface RunRecord {
@@ -82,6 +84,7 @@ export function backfillCompletions(s: SaveData): void {
 }
 
 export function statOf(s: SaveData, c: CharacterId, stat: SkinStat): number {
+  if (stat === 'astral') return s.astralPlayed ?? 0; // cartes Solaires / Lunaires jouées, tous Pokémon confondus
   return s.stats?.[c]?.[stat] ?? 0;
 }
 

@@ -92,7 +92,7 @@ export function renderRushDraft(root: HTMLElement, run: Run, done: () => void): 
   // Quelorior : 15 capacités de Pokémon adverses copiées (sans capacité signature)
   if (run.noCardGain) pool.push(...wildCopies(run, 15, (id) => cardDef(id).name));
   // Skin avec ses propres cartes : au moins 5 d'entre elles dans la sélection
-  const skinCards = run.skin ? allCards().filter((d) => d.skin === run.skin && !d.special && d.rarity !== 'depart' && d.category !== 'statut' && (d.character === run.character || d.character === 'normal')).map((d) => d.id) : [];
+  const skinCards = run.skin ? allCards().filter((d) => d.skin === run.skin && !d.special && !d.eeveeForm && d.rarity !== 'depart' && d.category !== 'statut' && (d.character === run.character || d.character === 'normal')).map((d) => d.id) : [];
   while (!run.noCardGain && pool.length < Math.min(5, skinCards.length)) { const id = run.rng.pick(skinCards); if (!pool.includes(id)) pool.push(id); }
   for (let k = 0; k < 8 && !run.noCardGain && pool.length < 15; k++) for (const id of run.cardChoices(k < 4 ? 'elite' : 'combat', 15, 0)) if (!pool.includes(id) && pool.length < 15) pool.push(id);
   const picked = new Set<number>();

@@ -1144,10 +1144,10 @@ function renderEeveeChoice(root: HTMLElement, run: Run, done: Done): void {
   root.innerHTML = `<div class="act-intro eevee-choice">
     <p class="act-num">Acte 2</p>
     <h1>Évoli va évoluer !</h1>
-    <p>Chaque attaque Évo de ton deck éveille une forme possible. Choisis la sienne.</p>
+    <p>${run.skin === 'eclipse' ? 'Le soleil ou la lune ? Mentali Solaire rend tes cartes Adaptable Solaires, Noctali Lunaire les rend Lunaires.' : 'Chaque attaque Évo de ton deck éveille une forme possible. Choisis la sienne.'}</p>
     <div class="eevee-options">
       ${evos.map((e) => `<button class="eevee-opt" data-evo="${e.id}" style="--evo:${e.color}">
-        <img src="${asset(`sprites/pokemon/front/${e.dex}.png`)}" alt=""><b>${e.name}</b>
+        <img src="${asset(`sprites/pokemon/front/${e.dex}.png`)}" alt=""><b>${run.skin === 'eclipse' ? (e.id === 'mentali' ? 'Mentali Solaire' : 'Noctali Lunaire') : e.name}</b>
         <span class="type-badge" style="background:${TYPE_COLORS[e.type]}">${TYPE_LABELS[e.type]}</span>
         <small>Adaptable : ${e.adaptable}.</small></button>`).join('')}
       ${stase ? `<button class="eevee-opt" data-evo="" style="--evo:#c8874a"><img src="${asset('sprites/pokemon/front/133.png')}" alt=""><b>Rester Évoli</b><span class="type-badge" style="background:${TYPE_COLORS.normal}">Normal</span><small>Pierre Stase : tes effets Adaptable se déclenchent deux fois.</small></button>` : ''}

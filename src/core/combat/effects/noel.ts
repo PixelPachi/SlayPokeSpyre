@@ -66,6 +66,7 @@ export const NOEL_EFFECTS: Partial<EffectHandlers> = {
   ruban: (c) => { c.ribbon = true; c.events.push({ type: 'player-move', name: 'Ruban Doré : ton prochain Cadeau sera une bonne surprise' }); },
   sage: (c, eff) => { c.nice += eff.nice ?? 0; c.naughty = Math.max(0, c.naughty + (eff.naughty ?? 0)); },
   'liste-noel': (c) => { c.pendingChoice = { ids: ['noe-liste-sage', 'noe-liste-turbulent'], upgraded: false, title: `Liste du Père Noël — ${c.nice} sage · ${c.naughty} turbulent`, hint: 'Ajoute 2 points du côté de ton choix.' }; },
+  equinoxe: (c) => { c.equinox = { turn: c.turn, idx: c.cardsThisTurn + 1 }; },
   'point-noel': (c, eff) => { if (eff.side === 'sage') c.nice += 2; else c.naughty += 2; },
   'depit-noel': (c, _eff, _d, target) => {
     const per = target && target.hp > 0 ? c.previewIntentDamage(target) : null;

@@ -741,6 +741,7 @@ export class Run {
 
   /** Évolutions possibles : une par attaque Évo présente dans le deck. */
   eeveeOptions(): EeveeEvo[] {
+    if (this.skin === 'eclipse') return ['mentali', 'noctali']; // Évoli Éclipse : Mentali Solaire ou Noctali Lunaire
     return EEVEE_EVOS.filter((e) => this.deck.some((k) => k.defId === e.evoCard || k.defId.endsWith(`:${e.evoCard}`))).map((e) => e.id);
   }
 
@@ -768,7 +769,7 @@ export class Run {
     if (this.shedinja) pool = pool.filter((c) => !hasRecoil(c as unknown as CardDef));
     // Cartes jouables endormi : seulement si le deck contient une carte qui t'endort (sauf Mew Onirique)
     // Cartes d'une évolution d'Évoli : seulement pour Évoli, et sous cette forme
-    pool = pool.filter((c) => { const f = (c as unknown as CardDef).eeveeForm; return !f || this.skin === 'glitch' || (this.character === 'evoli' && this.eeveeEvo === f); });
+    pool = pool.filter((c) => { const f = (c as unknown as CardDef).eeveeForm; return !f || this.skin === 'glitch' || (this.character === 'evoli' && this.eeveeEvo === f && (this.skin !== 'eclipse' || (c as unknown as CardDef).skin === 'eclipse')); });
     if (this.skin !== 'onirique' && !this.deck.some((k) => putsSelfToSleep(cardDef(k.defId, k.upgraded)))) pool = pool.filter((c) => !playableAsleep(c as unknown as CardDef));
     if (this.character === 'duo') return pool.filter((c) => !c.duoFusion || this.duoFused);
     return this.character === 'quelorior' ? pool.filter((c) => c.category !== 'attaque') : pool;

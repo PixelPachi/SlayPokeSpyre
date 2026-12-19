@@ -527,6 +527,8 @@ export class Combat {
   shedCount = 0;
   /** Munja Noël : Hotte, Cadeaux, sage ou turbulent, Boules de Noël et Étoile. */
   noel = false;
+  /** Équinoxe (Évoli Éclipse) : la carte jouée en position idx (ce tour-là) compte comme Solaire et Lunaire. */
+  equinox: { turn: number; idx: number } | null = null;
   /** @internal */ giftsOpened = 0;
   /** @internal */ ribbon = false;
   /** @internal */ starLit = false;

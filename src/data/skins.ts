@@ -2,7 +2,7 @@
 import type { CharacterId } from '../core/model';
 import type { PokeType } from '../core/types';
 
-export type SkinStat = 'decembre' | 'shinies' | 'elites' | 'bosses' | 'combats' | 'wins' | 'maxMoney' | `ko-${PokeType}` | `ko-${string}`;
+export type SkinStat = 'decembre' | 'astral' | 'shinies' | 'elites' | 'bosses' | 'combats' | 'wins' | 'maxMoney' | `ko-${PokeType}` | `ko-${string}`;
 
 export interface SkinDef {
   /** Cartes propres au skin (rangées sous ce skin dans le Glossaire). */
@@ -182,7 +182,13 @@ export const SKINS: Record<CharacterId, SkinDef[]> = {
     perks: [],
     deck: ['noe-ball-glace', 'noe-ball-glace', 'noe-ball-glace', 'noe-guirlande', 'noe-guirlande', 'noe-guirlande', 'noe-faux-chage', 'noe-faux-chage', 'noe-depit-mere-noel', 'noe-depit-mere-noel'],
   }],
-  evoli: [shinyPassive('Évolution Prismatique : garde Adaptabilité ; +1 Étincelle par effet Adaptable ; une carte chromatique déclenche aussi l’effet d’une autre évolution au hasard.'), primordial('Évoli', [133, 134, 135, 136, 196, 197, 470, 471, 700])],
+  evoli: [shinyPassive('Évolution Prismatique : garde Adaptabilité ; +1 Étincelle par effet Adaptable ; une carte chromatique déclenche aussi l’effet d’une autre évolution au hasard.'), primordial('Évoli', [133, 134, 135, 136, 196, 197, 470, 471, 700]), {
+    id: 'eclipse', name: 'Évoli Éclipse', stat: 'astral', goal: 10, dex: [133, 196, 197],
+    goalText: 'Jouer 10 cartes Solaires ou Lunaires, avec n’importe quel Pokémon (toutes runs confondues). Évoli Éclipse joue avec les bonus Solaire (1re carte du tour) et Lunaire (2e carte du tour), et évolue à l’acte 2 en Mentali Solaire ou en Noctali Lunaire.',
+    talent: { name: 'Cycle Astral', text: 'À l’acte 2, évolue en Mentali Solaire ou en Noctali Lunaire : ses cartes Adaptable deviennent alors Solaires (Mentali) ou Lunaires (Noctali).' },
+    relic: 'pierre-eclipse',
+    deck: ['ecl-rayon-aurore', 'ecl-rayon-aurore', 'ecl-rayon-aurore', 'ecl-rayon-aurore', 'ecl-voile-crepuscule', 'ecl-voile-crepuscule', 'ecl-voile-crepuscule', 'ecl-voile-crepuscule', 'evo-regard-touchant', 'ecl-equinoxe'],
+  }],
   zorua: [shinyPassive('Imposteur Prismatique : garde Imposteur ; +2 Étincelles par imitation ; une carte chromatique laisse une copie Fugace d’elle-même en main.'), primordial('Zorua', [570, 571]), {
     id: 'zhisui', name: 'Zorua d’Hisui', stat: 'bosses', goal: 1, bosses: [], kills: { type: ['normal', 'spectre'], goal: 15 }, relic: 'masque-kitsune', dex: [570, 571], types: ['normal', 'spectre'],
     evolutions: [{ act: 2, dex: 571, name: 'Zoroark d’Hisui', types: ['normal', 'spectre'], hp: 10 }],

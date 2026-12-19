@@ -250,7 +250,7 @@ export const ENCHANTS: Record<string, { name: string; text: string; rarity?: Enc
   },
   fortifiant: { name: 'Fortifiant', rarity: 'rare', text: '+1 Attaque', ok: () => true, apply: (d) => ({ ...d, effects: [...d.effects, { kind: 'statut', status: 'attaque', stacks: 1 + EB, on: 'soi' }] }) },
   lunaire: {
-    name: 'Lunaire', rarity: 'rare', text: 'valeurs +30 % à partir du 4e tour', ok: (d) => d.category !== 'statut' && !d.keywords?.includes('lunaire') && !d.keywords?.includes('injouable'),
+    name: 'Lunaire', rarity: 'rare', text: 'valeurs +30 % si c’est la deuxième carte jouée du tour', ok: (d) => d.category !== 'statut' && !d.keywords?.includes('lunaire') && !d.keywords?.includes('injouable'),
     apply: (d) => ({ ...d, keywords: [...(d.keywords ?? []), 'lunaire'] }),
   },
   solaire: {

@@ -18,11 +18,11 @@ const mk = (hand: string[], extra: Record<string, unknown> = {}, enemies = ['rat
 
 describe('Évoli', () => {
   it('45 cartes Évoli, 9 attaques Évo rares, 9 cartes par évolution', () => {
-    const own = allCards().filter((d) => d.character === 'evoli' && !d.eeveeForm);
+    const own = allCards().filter((d) => d.character === 'evoli' && !d.eeveeForm && d.skin !== 'eclipse');
     expect(own).toHaveLength(46);
     expect(own.filter((d) => d.name.startsWith('Évo-') && d.rarity === 'rare' && d.category === 'attaque')).toHaveLength(9);
     for (const e of EEVEE_EVOS) {
-      const evo = allCards().filter((d) => d.eeveeForm === e.id);
+      const evo = allCards().filter((d) => d.eeveeForm === e.id && d.skin !== 'eclipse');
       expect(evo, e.name).toHaveLength(9);
       expect(evo.filter((d) => d.category === 'talent')).toHaveLength(1);
       expect(evo.filter((d) => d.rarity === 'rare').length, e.name).toBeGreaterThanOrEqual(3);
@@ -153,5 +153,14 @@ describe('Fin de combat', () => {
     expect(c.phase).toBe('victoire');
     expect(c.player.hp).toBeLessThan(hp0);
     expect(c.player.hp).toBeGreaterThanOrEqual(1);
+  });
+});
+
+describe('Évoli Éclipse', () => {
+  it('23 cartes de skin (20 + départ), 6 Mentali Solaires et 6 Noctali Lunaires', () => {
+    const ecl = allCards().filter((d) => d.skin === 'eclipse');
+    expect(ecl.filter((d) => !d.eeveeForm).length).toBe(23);
+    expect(ecl.filter((d) => d.eeveeForm === 'mentali').length).toBe(6);
+    expect(ecl.filter((d) => d.eeveeForm === 'noctali').length).toBe(6);
   });
 });

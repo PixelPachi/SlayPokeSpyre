@@ -382,6 +382,7 @@ runHooks.fightEnded = (run) => {
   // M. Mime : se débloque après avoir posé 5 murs (Mur Protection ou Mur Lumière), toutes runs confondues
   const c = run.lastFight?.c ?? {};
   save.wallsPosed = (save.wallsPosed ?? 0) + (c['murs-poses'] ?? 0);
+  save.astralPlayed = (save.astralPlayed ?? 0) + (c.astral ?? 0);
   if ((save.wallsPosed ?? 0) >= 5 && !(save.characters ?? []).includes('mime')) {
     save.characters = [...(save.characters ?? []), 'mime'];
     showAchievement({ name: 'Nouveau Pokémon : M. Mime', icon: '🤡', text: '5 murs posés : M. Mime rejoint l’équipe !', hard: true }, 300);

@@ -24,14 +24,16 @@ it('Solaire : +30 % si c’est la première carte jouée du tour', () => {
   expect(dmgOf(c.def(c.hand.find((x) => x.defId === id)!))).toBe(base);
 });
 
-it('Lunaire : +30 % à partir du 4e tour', () => {
+it('Lunaire : +30 % si c’est la deuxième carte jouée du tour', () => {
   const id = enchantId('lunaire', 'charge');
   const base = dmgOf(cardDef('charge'));
   const c = mk([id, 'charge', 'charge', 'charge', 'charge']);
   const k = { uid: 77, defId: id, upgraded: false };
   expect(dmgOf(c.def(k))).toBe(base);
-  c.turn = 4;
+  c.cardsThisTurn = 1;
   expect(dmgOf(c.def(k))).toBe(Math.ceil(base * 1.3));
+  c.cardsThisTurn = 2;
+  expect(dmgOf(c.def(k))).toBe(base);
 });
 
 it('Renversé : les dégâts deviennent de la Protection', () => {
@@ -68,4 +70,24 @@ it('une carte Renversée se joue : elle donne de la Protection', () => {
   const c = mk([id, 'charge', 'charge', 'charge', 'charge']);
   c.play(c.hand.find((x) => x.defId === id)!.uid);
   expect(c.player.block).toBeGreaterThan(0);
+});
+
+it('Pierre d’Éclipse : la 4e carte du tour compte comme Solaire et Lunaire, une fois par combat, sans cumul', () => {
+  const deck = Array.from({ length: 10 }, (_, i) => ({ uid: i + 1, defId: i === 0 ? enchantId('lunaire', 'charge') : 'charge', upgraded: false }));
+  const c = new Combat({ character: 'riolu', deck, enemies: ['rattata'], seed: 'ECL', hp: 70, maxHp: 70, relics: ['pierre-eclipse'] } as never);
+  c.player.energy = 9; c.enemies[0].hp = c.enemies[0].maxHp = 999;
+  const base = dmgOf(cardDef('charge'));
+  c.cardsThisTurn = 3;
+  const plain = c.hand.find((x) => x.defId === 'charge')!;
+  expect(dmgOf(c.def(plain))).toBe(Math.ceil(Math.ceil(base * 1.69)));
+  c.cardsThisTurn = 0;
+  for (let i = 0; i < 4; i++) c.play(c.hand.find((x) => x.defId === 'charge')!.uid, c.enemies[0].uid);
+  expect(c.used.has('pierre-eclipse')).toBe(true);
+});
+
+it('Évoli Éclipse : les cartes Adaptable deviennent Lunaires en Noctali', () => {
+  const deck = Array.from({ length: 10 }, (_, i) => ({ uid: i + 1, defId: 'ecl-lumiere-astrale', upgraded: false }));
+  const c = new Combat({ character: 'evoli', skin: 'eclipse', eeveeEvo: 'noctali', deck, enemies: ['rattata'], seed: 'ECL', hp: 70, maxHp: 70 } as never);
+  const k = c.hand[0];
+  expect(c.def(k).keywords).toContain('lunaire');
 });

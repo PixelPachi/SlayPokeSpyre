@@ -155,6 +155,8 @@ export const POWER_INFO: Record<PowerId, { label: string; text: (n: number) => s
   linceul: { label: 'Linceul Spectral', text: (n) => `Au début de ton tour, ${n} Mue par malédiction dans ta main.` },
   'roi-maudit': { label: 'Roi des Malédictions', text: (n) => `Au début de ton tour, ${n > 1 ? `${n} malédictions arrivent` : 'une malédiction arrive'} en main. Tes attaques infligent ${3 * n} dégâts de plus par malédiction en main.` },
   'ningale-eternel': { label: 'Ningale Éternel', text: (n) => `Chaque carte épuisée donne 1 Mue (${3 * n} par tour au plus).` },
+  'lever-soleil': { label: 'Lever du Soleil', text: (n) => `Chaque fois qu’une carte déclenche son bonus Solaire, gagne ${3 * n} Protection.` },
+  'lune-montante': { label: 'Lune Montante', text: (n) => `Chaque fois qu’une carte déclenche son bonus Lunaire, pioche ${n} carte${n > 1 ? 's' : ''}.` },
   'feu-de-charbon': { label: 'Feu de Charbon', text: () => 'Le Charbon se joue : 1 PA, 3 Brûlure à la cible.' },
   'atelier-lutins': { label: 'Atelier des Lutins', text: () => 'Tes Cadeaux coûtent 0 PA.' },
   cheminee: { label: 'Cheminée', text: (n) => `La première carte épuisée de chaque tour fait piocher ${n} carte${n > 1 ? 's' : ''}.` },
@@ -449,6 +451,7 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
       case 'ruban': parts.push('Ton prochain Cadeau ne peut pas mal tourner.'); break;
       case 'sage': if ((e.naughty ?? 0) < 0) parts.push('Compte comme une technique (sage).'); else parts.push(`Compte pour ${1 + (e.nice ?? 0)} techniques (sage).`); break;
       case 'liste-noel': parts.push('Ajoute 2 points à Sage ou à Turbulent, au choix.'); break;
+      case 'equinoxe': parts.push('La prochaine carte jouée ce tour compte comme <b>Solaire</b> et <b>Lunaire</b>.'); break;
       case 'point-noel': parts.push(e.side === 'sage' ? '+2 points Sage.' : '+2 points Turbulent.'); break;
       case 'depit-noel': parts.push('Sage : gagne autant de Protection que les dégâts que la cible prépare. Turbulent : lui inflige ce montant.'); break;
       case 'retire-charbon': parts.push('Retire un Charbon de ta main, ta défausse ou ta pioche.'); break;

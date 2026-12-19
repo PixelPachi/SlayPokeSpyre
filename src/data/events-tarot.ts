@@ -347,7 +347,7 @@ export const TAROT_EVENTS: GameEvent[] = [
         label: 'Suivre le reflet', detail: '1 chance sur 2 : une carte rare… ou −12 PV',
         apply: (r) => (r.rng.next() < 0.5 ? `Le reflet était vrai : tu apprends ${addRandomCard(r, 'boss')}.` : (hurt(r, 12), 'Une illusion ! Tu tombes dans l’eau glacée : −12 PV.')),
       },
-      { label: 'Hurler avec lui', detail: 'Enchante une carte : Lunaire (valeurs +30 % à partir du 4e tour)', apply: () => ({ pick: 'enchanter', enchant: 'lunaire', text: 'La lune se reflète sur quelle carte ?' }) },
+      { label: 'Hurler avec lui', detail: 'Enchante une carte : Lunaire (valeurs +30 % si c’est la deuxième carte jouée du tour)', apply: () => ({ pick: 'enchanter', enchant: 'lunaire', text: 'La lune se reflète sur quelle carte ?' }) },
       { label: 'Le défier sous la lune', detail: 'Combat contre Lougaroc. Victoire : une carte rare au choix et des ₽', apply: () => ({ fight: 'lougaroc-duel', text: 'Lougaroc cesse de hurler et montre les crocs. Le duel commence !' }) },
     ],
   },

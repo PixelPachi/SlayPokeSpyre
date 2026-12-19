@@ -25,13 +25,33 @@ export function copiesOf(self: Combat, d: CardDef): number {
   return all.filter((c) => c.defId === d.id || c.defId.endsWith(':' + id) || c.defId === id).length;
 }
 
+/** Évoli Éclipse : une fois évolué, ses cartes Adaptable deviennent Lunaires (Noctali) ou Solaires (Mentali). */
+function astralKeywords(c: Combat, d: CardDef): CardDef['keywords'] {
+  const kw = d.keywords;
+  if (c.skin !== 'eclipse' || c.player.character !== 'evoli' || !kw?.includes('adaptable')) return kw;
+  const add = c.eeveeEvo === 'noctali' ? 'lunaire' : c.eeveeEvo === 'mentali' ? 'solaire' : null;
+  return add && !kw.includes(add) ? [...kw, add] : kw;
+}
+
+/** Bonus Solaire (1re carte du tour) et Lunaire (2e carte du tour) de la carte jouée maintenant.
+ *  Pierre d'Éclipse (4e carte, une fois par combat) et Équinoxe : la carte compte comme les deux (sans cumul). */
+export function astralFlags(c: Combat, d: CardDef): { sol: boolean; lun: boolean; stone: boolean } {
+  if (c.phase !== 'joueur') return { sol: false, lun: false, stone: false };
+  const kw = astralKeywords(c, d) ?? [];
+  const n = c.cardsThisTurn;
+  const stone = n === 3 && c.has('pierre-eclipse') && !c.used.has('pierre-eclipse');
+  const both = stone || (!!c.equinox && c.equinox.turn === c.turn && c.equinox.idx === n);
+  return { sol: both || (kw.includes('solaire') && n === 0), lun: both || (kw.includes('lunaire') && n === 1), stone };
+}
+
 export function def(c: Combat, card: Card): CardDef {
-  const d = defBase(c, card);
-  if (!d.keywords) return d;
-  // Lunaire : à partir du 4e tour ; Solaire : première carte jouée du tour — toutes les valeurs +30 %
-  let f = 1;
-  if (d.keywords.includes('lunaire') && c.turn >= 4) f *= 1.3;
-  if (d.keywords.includes('solaire') && c.cardsThisTurn === 0 && c.phase === 'joueur') f *= 1.3;
+  const d0 = defBase(c, card);
+  const kw = astralKeywords(c, d0);
+  const d = kw === d0.keywords ? d0 : { ...d0, keywords: kw };
+  if (!kw && !c.equinox && !c.has('pierre-eclipse')) return d;
+  // Solaire (1re carte jouée du tour) et Lunaire (2e carte jouée du tour) : toutes les valeurs +30 %
+  const { sol, lun } = astralFlags(c, d);
+  const f = (sol ? 1.3 : 1) * (lun ? 1.3 : 1);
   return f > 1 ? scaleValues(d, f) : d;
 }
 
@@ -317,6 +337,16 @@ export function playCard(self: Combat, cardUid: number, targetUid?: number): boo
   if (isCopy(d.id) && self.phase === 'joueur') {
     if (d.category === 'attaque' && self.has('poudre-metal')) self.gainBlock(self.player, 'player', 3);
     if (self.has('encens-veine')) self.moneyGained += 3;
+  }
+  // Solaire / Lunaire : talents qui réagissent au bonus, Pierre d'Éclipse consommée, compteur du skin Évoli Éclipse
+  if (self.phase === 'joueur') {
+    const fl = astralFlags(self, cardDef(card.defId, card.upgraded));
+    if (fl.stone) self.used.add('pierre-eclipse');
+    if (fl.sol && self.player.powers['lever-soleil']) self.gainBlock(self.player, 'player', 3 * self.player.powers['lever-soleil']);
+    if (fl.lun && self.player.powers['lune-montante']) self.draw(self.player.powers['lune-montante']);
+    const kws = def(self, card).keywords ?? [];
+    if (kws.includes('lunaire') || kws.includes('solaire')) self.achAdd('astral');
+    if (fl.sol || fl.lun) self.achAdd('astralBonus');
   }
   self.cardsThisTurn++;
   // Âme Tourmentée (Spiritomb) : tant qu'elle est en main, chaque carte jouée coûte 2 PV

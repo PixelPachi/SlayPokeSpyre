@@ -27,6 +27,7 @@ const PF = duoSide('posipi');
 const NP = duoSide('negapi');
 const purge: Effect = { kind: 'purge' };
 const mime = cardMaker('mime', 'mime');
+const ecl = cardMaker('evoli', 'ecl');
 const mur = (m: 'mur-protection' | 'mur-lumiere'): Effect => ({ kind: 'mur', mur: m });
 const quel = cardMaker('quelorior', 'quel');
 const zor = cardMaker('zorua', 'zor');
@@ -394,4 +395,49 @@ export const SKIN_CARDS: CardDef[] = [
     { ...noe('liste-turbulent', 'Turbulent', 'tenebres', 'technique', 'depart', 0, 'soi', [{ kind: 'point-noel', side: 'turbulent' }], {}), special: true },
     { ...noe('cadeau-surprise', 'Cadeau Surprise', 'normal', 'technique', 'depart', 1, 'ennemi', [{ kind: 'ouvre-cadeau' }], {}, ['epuisee']), special: true },
   ]),
+  // ——— Évoli Éclipse : cartes Solaires (1re carte du tour) et Lunaires (2e carte du tour) ———
+  ...skin('evoli', 'ecl', 'eclipse', [
+    // Départ
+    ecl('rayon-aurore', 'Rayon d’Aurore', 'normal', 'attaque', 'depart', 1, 'ennemi', [dmg(6)], { effects: [dmg(9)] }, ['solaire']),
+    ecl('voile-crepuscule', 'Voile de Crépuscule', 'normal', 'technique', 'depart', 1, 'soi', [prot(5)], { effects: [prot(8)] }, ['lunaire']),
+    ecl('equinoxe', 'Équinoxe', 'normal', 'technique', 'depart', 0, 'soi', [{ kind: 'equinoxe' }], { effects: [{ kind: 'equinoxe' }, draw(1)] }),
+    // Communes
+    ecl('aurore-vive', 'Aurore Vive', 'normal', 'attaque', 'commune', 1, 'ennemi', [dmg(7)], { effects: [dmg(10)] }, ['solaire']),
+    ecl('griffe-crepuscule', 'Griffe Crépuscule', 'tenebres', 'attaque', 'commune', 1, 'ennemi', [dmg(4), prot(3)], { effects: [dmg(6), prot(4)] }, ['lunaire']),
+    ecl('eclat-du-matin', 'Éclat du Matin', 'fee', 'technique', 'commune', 0, 'soi', [draw(1)], { effects: [draw(2)] }, ['solaire']),
+    ecl('pas-lunaire', 'Pas Lunaire', 'normal', 'technique', 'commune', 1, 'soi', [prot(7)], { effects: [prot(10)] }, ['lunaire']),
+    ecl('rayon-dore', 'Rayon Doré', 'normal', 'attaque', 'commune', 1, 'tous', [dmg(4)], { effects: [dmg(6)] }, ['solaire']),
+    ecl('morsure-nocturne', 'Morsure Nocturne', 'tenebres', 'attaque', 'commune', 1, 'ennemi', [dmg(6), st('attaque', -1)], { effects: [dmg(8), st('attaque', -1)] }, ['lunaire']),
+    ecl('chaleur-solaire', 'Chaleur Solaire', 'feu', 'technique', 'commune', 1, 'soi', [prot(5), heal(2)], { effects: [prot(7), heal(3)] }, ['solaire']),
+    ecl('voile-etoile', 'Voile d’Étoiles', 'fee', 'technique', 'commune', 1, 'soi', [prot(4), draw(1)], { effects: [prot(6), draw(1)] }, ['lunaire']),
+    // Peu communes
+    ecl('double-astre', 'Double Astre', 'psy', 'attaque', 'peu-commune', 1, 'ennemi', [multi(3, 2)], { effects: [multi(4, 2)] }, ['solaire', 'lunaire']),
+    ecl('midi', 'Midi', 'normal', 'technique', 'peu-commune', 0, 'soi', [{ kind: 'pa', amount: 1 }], { effects: [{ kind: 'pa', amount: 1 }, draw(1)] }, ['solaire', 'epuisee']),
+    ecl('minuit', 'Minuit', 'tenebres', 'technique', 'peu-commune', 1, 'soi', [draw(2)], { cost: 0 }, ['lunaire']),
+    ecl('couronne-solaire', 'Couronne Solaire', 'feu', 'attaque', 'peu-commune', 2, 'ennemi', [dmg(12), st('brulure', 2)], { effects: [dmg(16), st('brulure', 3)] }, ['solaire']),
+    ecl('halo-lunaire', 'Halo Lunaire', 'fee', 'technique', 'peu-commune', 1, 'soi', [prot(6), st('defense', 1, 'soi')], { effects: [prot(9), st('defense', 1, 'soi')] }, ['lunaire']),
+    ecl('crepuscule', 'Crépuscule', 'tenebres', 'attaque', 'peu-commune', 2, 'ennemi', [dmg(9), prot(6)], { effects: [dmg(12), prot(8)] }, ['solaire', 'lunaire']),
+    ecl('lumiere-astrale', 'Lumière Astrale', 'psy', 'attaque', 'peu-commune', 1, 'ennemi', [dmg(6)], { effects: [dmg(9)] }, ['solaire', 'adaptable']),
+    // Rares
+    ecl('eruption-solaire', 'Éruption Solaire', 'feu', 'attaque', 'rare', 3, 'tous', [dmg(14)], { cost: 2 }, ['solaire']),
+    ecl('pleine-lune', 'Pleine Lune', 'fee', 'attaque', 'rare', 2, 'ennemi', [dmg(18)], { effects: [dmg(24)] }, ['lunaire']),
+    ecl('eclipse-totale', 'Éclipse Totale', 'tenebres', 'technique', 'rare', 1, 'soi', [prot(10), draw(1)], { cost: 0 }, ['solaire', 'lunaire', 'epuisee']),
+    ecl('lever-du-soleil', 'Lever du Soleil', 'feu', 'talent', 'rare', 1, 'soi', [power('lever-soleil', 1)], { cost: 0 }),
+    ecl('lune-montante', 'Lune Montante', 'tenebres', 'talent', 'rare', 1, 'soi', [power('lune-montante', 1)], { cost: 0 }),
+    // Mentali Solaire (acte 2)
+    { ...ecl('prisme-solaire', 'Prisme Solaire', 'psy', 'attaque', 'commune', 1, 'ennemi', [dmg(6), st('attaque', 1, 'soi')], { effects: [dmg(9), st('attaque', 1, 'soi')] }, ['solaire']), eeveeForm: 'mentali' as const },
+    { ...ecl('psyko-aube', 'Psyko-Aube', 'psy', 'attaque', 'peu-commune', 2, 'ennemi', [dmg(13)], { effects: [dmg(17)] }, ['solaire']), eeveeForm: 'mentali' as const },
+    { ...ecl('clairvoyance-doree', 'Clairvoyance Dorée', 'psy', 'technique', 'commune', 0, 'soi', [draw(2)], { effects: [draw(3)] }, ['solaire']), eeveeForm: 'mentali' as const },
+    { ...ecl('aura-de-midi', 'Aura de Midi', 'psy', 'technique', 'peu-commune', 1, 'soi', [st('attaque', 2, 'soi')], { cost: 0 }, ['solaire', 'epuisee']), eeveeForm: 'mentali' as const },
+    { ...ecl('lumi-psy', 'Lumi-Psy', 'psy', 'attaque', 'commune', 1, 'tous', [dmg(5)], { effects: [dmg(7)] }, ['solaire']), eeveeForm: 'mentali' as const },
+    { ...ecl('diademe-solaire', 'Diadème Solaire', 'psy', 'talent', 'rare', 2, 'soi', [power('lever-soleil', 2)], { cost: 1 }), eeveeForm: 'mentali' as const },
+    // Noctali Lunaire (acte 2)
+    { ...ecl('croc-de-minuit', 'Croc de Minuit', 'tenebres', 'attaque', 'commune', 1, 'ennemi', [dmg(6), st('defense', 1, 'soi')], { effects: [dmg(8), st('defense', 1, 'soi')] }, ['lunaire']), eeveeForm: 'noctali' as const },
+    { ...ecl('tenebres-lunaires', 'Ténèbres Lunaires', 'tenebres', 'attaque', 'rare', 2, 'ennemi', [dmg(8, { parSoi: 'defense', parSoiX: 3 })], { effects: [dmg(12, { parSoi: 'defense', parSoiX: 3 })] }, ['lunaire']), eeveeForm: 'noctali' as const },
+    { ...ecl('garde-nocturne', 'Garde Nocturne', 'tenebres', 'technique', 'commune', 1, 'soi', [prot(8), st('defense', 1, 'soi')], { effects: [prot(11), st('defense', 1, 'soi')] }, ['lunaire']), eeveeForm: 'noctali' as const },
+    { ...ecl('regard-de-lune', 'Regard de Lune', 'tenebres', 'technique', 'commune', 0, 'ennemi', [st('attaque', -2)], { effects: [st('attaque', -3)] }, ['lunaire']), eeveeForm: 'noctali' as const },
+    { ...ecl('anneaux-lunaires', 'Anneaux Lunaires', 'fee', 'technique', 'peu-commune', 1, 'soi', [heal(5), prot(4)], { effects: [heal(7), prot(6)] }, ['lunaire']), eeveeForm: 'noctali' as const },
+    { ...ecl('anneaux-d-argent', 'Anneaux d’Argent', 'tenebres', 'talent', 'rare', 2, 'soi', [power('lune-montante', 2)], { cost: 1 }), eeveeForm: 'noctali' as const },
+  ]),
+
 ];
