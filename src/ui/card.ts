@@ -44,6 +44,8 @@ function frameKey(d: CardDef): string {
   if (d.skin === 'dragon') return 'kan-dragon';
   if (d.skin === 'feerique') return 'rio-feerique';
   if (d.skin === 'alchimiste' || d.id === 'vip-catalyse') return 'vip-alchimiste';
+  if (d.skin === 'noel') return 'mun-noel';
+  if (d.skin === 'ningale') return 'mun-ningale';
   if (d.skin === 'shiny') return 'shiny'; // cartes exclusives au skin Chromatique : cadre nacré irisé
   return d.character;
 }
