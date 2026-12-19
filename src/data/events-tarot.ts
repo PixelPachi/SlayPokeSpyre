@@ -51,22 +51,22 @@ const hasUpgradable = (r: Run) => r.deck.some((c) => !c.upgraded);
 export const TAROT_EVENTS: GameEvent[] = [
   {
     id: 'tarot-fou', title: '0 — Le Fou', image: 'tarot/le-fou.webp', tarot: true,
-    text: 'Togepi, baluchon sur l’épaule, s’avance gaiement vers le vide. Le Fou ne regarde jamais où il met les pieds… et c’est pour ça qu’il trouve ce que les autres ratent.',
+    text: 'Psykokwak, baluchon sur l’épaule, s’avance distraitement vers le vide en suivant un papillon. Le Fou ne regarde jamais où il met les pieds… et c’est pour ça qu’il trouve ce que les autres ratent.',
     choices: [
       {
         label: 'Sauter avec lui', detail: '1 chance sur 2 : un objet tenu… ou −12 PV',
         apply: (r) => (r.rng.next() < 0.5 ? `Tu atterris sur un trésor : ${giveRelic(r)} !` : (hurt(r, 12), 'La chute est rude : tu perds 12 PV.')),
       },
-      { label: 'Le retenir', detail: 'Récupère 10 PV', apply: (r) => `Togepi te remercie d’un sourire. Tu récupères ${r.heal(10)} PV.` },
+      { label: 'Le retenir', detail: 'Récupère 10 PV', apply: (r) => `Psykokwak se tient la tête, perplexe, puis te sourit. Tu récupères ${r.heal(10)} PV.` },
     ],
   },
   {
     id: 'tarot-bateleur', title: 'I — Le Bateleur', image: 'tarot/le-bateleur.webp', tarot: true,
-    text: 'Alakazam fait danser coupes et cuillères sur sa table. « Donne-moi une technique, je t’en rendrai une autre. Le tour est toujours meilleur que l’original… presque. »',
+    text: 'Mistigrix fait léviter cartes, coupes et baguette au-dessus de sa table d’illusionniste. « Donne-moi une technique, je t’en rendrai une autre. Le tour est toujours meilleur que l’original… presque. »',
     choices: [
       {
         label: 'Lui confier une carte', detail: 'Transforme une carte en une autre au hasard',
-        apply: () => ({ pick: 'transformer', text: 'Quelle carte Alakazam doit-il transformer ?' }),
+        apply: () => ({ pick: 'transformer', text: 'Quelle carte Mistigrix doit-il transformer ?' }),
       },
       {
         label: 'Payer pour un tour', detail: 'Perd 60 ₽, améliore 2 cartes au hasard',
@@ -79,14 +79,14 @@ export const TAROT_EVENTS: GameEvent[] = [
       {
         label: 'Demander un tour enchanté', detail: 'Perd 40 ₽, enchante une carte de ton choix',
         available: (r) => r.money >= 40,
-        apply: (r) => { r.money -= 40; return { pick: 'enchanter', text: 'Alakazam agite ses cuillères… Quelle carte doit-il enchanter ?' }; },
+        apply: (r) => { r.money -= 40; return { pick: 'enchanter', text: 'Mistigrix agite sa baguette… Quelle carte doit-il enchanter ?' }; },
       },
-      { label: 'Passer ton chemin', detail: 'Rien ne se passe', apply: () => 'Alakazam hausse les épaules et reprend son numéro.' },
+      { label: 'Passer ton chemin', detail: 'Rien ne se passe', apply: () => 'Mistigrix hausse les épaules et reprend son numéro.' },
     ],
   },
   {
     id: 'tarot-papesse', title: 'II — La Papesse', image: 'tarot/la-papesse.webp', tarot: true,
-    text: 'Gothitelle lit un parchemin couvert de techniques oubliées. Le savoir se partage… à qui sait écouter.',
+    text: 'Sorcilence feuillette un grimoire couvert de techniques oubliées. Le savoir se partage… à qui sait écouter.',
     choices: [
       {
         label: 'Étudier le parchemin', detail: 'Améliore une carte de ton choix',
@@ -99,7 +99,7 @@ export const TAROT_EVENTS: GameEvent[] = [
   },
   {
     id: 'tarot-imperatrice', title: 'III — L’Impératrice', image: 'tarot/l-imperatrice.webp', tarot: true,
-    text: 'Nidoqueen veille sur la forêt depuis son trône de bois. Elle protège ceux qui la respectent comme ses propres petits.',
+    text: 'Florges veille sur les champs depuis son trône de fleurs, entourée de Flabébé. Elle protège ceux qui la respectent comme ses propres petits.',
     choices: [
       { label: 'Accepter sa protection', detail: '+7 PV max', apply: (r) => (gainMax(r, 7), 'Tu te sens plus robuste : +7 PV max.') },
       { label: 'Recevoir ses soins', detail: 'Récupère 40 % de tes PV max', apply: (r) => `Ses soins te remettent sur pied : +${r.heal(Math.round(r.maxHp * 0.4))} PV.` },
@@ -107,7 +107,7 @@ export const TAROT_EVENTS: GameEvent[] = [
   },
   {
     id: 'tarot-empereur', title: 'IV — L’Empereur', image: 'tarot/l-empereur.webp', tarot: true,
-    text: 'Nidoking siège, sceptre en main. Ici, tout se paie : en Pokédollars ou en sueur.',
+    text: 'Pingoléon siège sur son trône de glace, trident en main. Ici, tout se paie : en Pokédollars ou en sueur.',
     choices: [
       {
         label: 'Payer le tribut', detail: 'Perd 80 ₽, gagne un objet tenu',
@@ -118,15 +118,15 @@ export const TAROT_EVENTS: GameEvent[] = [
         },
       },
       {
-        label: 'Le défier en duel', detail: 'Combat contre Nidoking. Victoire : une carte rare au choix et des ₽',
-        apply: () => ({ fight: 'nidoking-duel', text: 'Nidoking se lève de son trône. Le duel commence !' }),
+        label: 'Le défier en duel', detail: 'Combat contre Pingoléon. Victoire : une carte rare au choix et des ₽',
+        apply: () => ({ fight: 'pingoleon-duel', text: 'Pingoléon se lève de son trône de glace. Le duel commence !' }),
       },
-      { label: 'S’incliner', detail: 'Rien ne se passe', apply: () => 'Nidoking te laisse passer d’un grognement.' },
+      { label: 'S’incliner', detail: 'Rien ne se passe', apply: () => 'Pingoléon te laisse passer d’un hochement de bec dédaigneux.' },
     ],
   },
   {
     id: 'tarot-pape', title: 'V — Le Pape', image: 'tarot/le-pape.webp', tarot: true,
-    text: 'Roigada bénit les voyageurs de la tour. « Laisse derrière toi ce qui t’alourdit, et repars plus léger. »',
+    text: 'Leuphorie bénit les voyageurs de la tour. « Laisse derrière toi ce qui t’alourdit, et repars plus léger. »',
     choices: [
       {
         label: 'Recevoir sa bénédiction', detail: 'Retire une carte de ton deck',
@@ -139,26 +139,26 @@ export const TAROT_EVENTS: GameEvent[] = [
         apply: (r) => {
           r.money -= 40;
           gainMax(r, 5);
-          return 'Roigada sourit : +5 PV max.';
+          return 'Leuphorie sourit : +5 PV max.';
         },
       },
     ],
   },
   {
     id: 'tarot-amoureux', title: 'VI — L’Amoureux', image: 'tarot/l-amoureux.webp', tarot: true,
-    text: 'Gardevoir et Gallame te tendent chacun la main, sous le regard de Togekiss. Le cœur ou la raison : il faut choisir.',
+    text: 'Deux Wimessir, l’un tendre, l’autre réfléchi, te tendent chacun la main. Le cœur ou la raison : il faut choisir.',
     choices: [
-      { label: 'Suivre le cœur (Gardevoir)', detail: 'Récupère 25 PV', apply: (r) => `Une douce chaleur t’envahit : +${r.heal(25)} PV.` },
+      { label: 'Suivre le cœur', detail: 'Récupère 25 PV', apply: (r) => `Une douce chaleur t’envahit : +${r.heal(25)} PV.` },
       {
-        label: 'Suivre la raison (Gallame)', detail: 'Améliore une carte de ton choix',
+        label: 'Suivre la raison', detail: 'Améliore une carte de ton choix',
         available: hasUpgradable,
-        apply: () => ({ pick: 'ameliorer', text: 'Gallame t’aide à affûter une technique.' }),
+        apply: () => ({ pick: 'ameliorer', text: 'Wimessir t’aide à affûter une technique.' }),
       },
     ],
   },
   {
     id: 'tarot-chariot', title: 'VII — Le Chariot', image: 'tarot/le-chariot.webp', tarot: true,
-    text: 'Lucario, en armure, mène un chariot tiré par deux Tauros à travers les étages. « Monte ! On va vite… et haut. »',
+    text: 'Brutalibré, debout sur son char, mène deux Galopa lancés au galop à travers les étages. « Monte ! On va vite… et haut. »',
     choices: [
       {
         label: 'Sauter à bord', detail: 'Perd 8 PV, améliore 2 cartes au hasard',
@@ -170,7 +170,7 @@ export const TAROT_EVENTS: GameEvent[] = [
   },
   {
     id: 'tarot-justice', title: 'VIII — La Justice', image: 'tarot/la-justice.webp', tarot: true,
-    text: 'Tranchodon siège sur son trône, l’épée dans une main, la balance dans l’autre. Chaque faute a son prix, chaque prix sa récompense.',
+    text: 'Cobaltium se dresse, droit et fier, une balance dorée suspendue entre ses cornes. Chaque faute a son prix, chaque prix sa récompense.',
     choices: [
       {
         label: 'Avouer tes fautes', detail: 'Perd 8 PV, retire une carte',
@@ -187,7 +187,7 @@ export const TAROT_EVENTS: GameEvent[] = [
   },
   {
     id: 'tarot-ermite', title: 'IX — L’Ermite', image: 'tarot/l-ermite.webp', tarot: true,
-    text: 'Noarfang, perché sur une branche sous les étoiles, tend sa lanterne vers toi. Sa lumière n’éclaire qu’un pas à la fois.',
+    text: 'Mélancolux flotte au-dessus d’un sentier enneigé et t’éclaire de sa flamme. Sa lumière n’éclaire qu’un pas à la fois.',
     choices: [
       {
         label: 'Suivre sa lanterne', detail: 'Améliore une carte de ton choix',
@@ -200,7 +200,7 @@ export const TAROT_EVENTS: GameEvent[] = [
   },
   {
     id: 'tarot-roue', title: 'X — La Roue de Fortune', image: 'tarot/la-roue-de-fortune.webp', tarot: true,
-    text: 'Archéodong tourne au centre d’une grande roue pendant que des Spinda titubent autour. Tout peut arriver.',
+    text: 'Togedemaru, roulé en boule, fait tourner une grande roue dorée qui crépite d’étincelles. Tout peut arriver.',
     choices: [
       {
         label: 'Faire tourner la roue', detail: 'Au hasard : ₽, objet, carte rare… ou malchance',
@@ -211,7 +211,7 @@ export const TAROT_EVENTS: GameEvent[] = [
           if (roll === 2 && r.noCardGain) return `La roue s’arrête sur un trésor : ${giveRelic(r)}.`; // Quelorior n'apprend pas de cartes
           if (roll === 2) return `Une technique rare : ${addRandomCard(r, 'boss')} !`;
           if (roll === 3) return `Coup de chance : améliorées ${upgradeRandom(r, 2)}.`;
-          if (roll === 4) return (hurt(r, 10), 'Un Spinda te percute en titubant : −10 PV.');
+          if (roll === 4) return (hurt(r, 10), 'Une étincelle de Togedemaru te frappe de plein fouet : −10 PV.');
           const lost = Math.min(r.money, 50);
           r.money -= lost;
           return `Ta bourse s’ouvre en route : −${lost} ₽.`;
@@ -222,30 +222,30 @@ export const TAROT_EVENTS: GameEvent[] = [
   },
   {
     id: 'tarot-force', title: 'XI — La Force', image: 'tarot/la-force.webp', tarot: true,
-    text: 'Une jeune fille apaise un Machopeur assis en tailleur, d’une simple main sur la tête. La vraie force, c’est la douceur.',
+    text: 'Une petite Flabébé apaise un Némélios rugissant d’une simple caresse sur la crinière. La vraie force, c’est la douceur.',
     choices: [
       {
-        label: 'Défier Machopeur', detail: 'Combat contre Machopeur. Victoire : une carte rare au choix et des ₽',
-        apply: () => ({ fight: 'machopeur-duel', text: 'Machopeur se relève et fait craquer ses poings. En garde !' }),
+        label: 'Défier Némélios', detail: 'Combat contre Némélios. Victoire : une carte rare au choix et des ₽',
+        apply: () => ({ fight: 'nemelios-duel', text: 'Némélios secoue sa crinière de feu et rugit. En garde !' }),
       },
       { label: 'Méditer avec lui', detail: '+4 PV max, récupère 10 PV', apply: (r) => (gainMax(r, 4), `Le calme vous gagne tous les deux. +4 PV max et +${r.heal(10)} PV.`) },
     ],
   },
   {
     id: 'tarot-pendu', title: 'XII — Le Pendu', image: 'tarot/le-pendu.webp', tarot: true,
-    text: 'Migalos pend la tête en bas à une branche. Vu à l’envers, le monde révèle ce qu’on ne voyait pas.',
+    text: 'Une pomme-dragon pend la tête en bas à une branche. Vu à l’envers, le monde révèle ce qu’on ne voyait pas.',
     choices: [
       {
         label: 'Se suspendre avec lui', detail: '−6 PV max, améliore 3 cartes au hasard',
         available: hasUpgradable,
         apply: (r) => (loseMax(r, 6), `Le sang te monte à la tête… mais tout s’éclaire. Améliorées : ${upgradeRandom(r, 3)}.`),
       },
-      { label: 'Le détacher', detail: 'Gagne 35 ₽', apply: (r) => ((r.money += 35), 'Migalos te remercie avec quelques pièces trouvées dans sa toile : +35 ₽.') },
+      { label: 'Le détacher', detail: 'Gagne 35 ₽', apply: (r) => ((r.money += 35), 'La pomme roule au sol et laisse tomber quelques pièces cachées dans le feuillage : +35 ₽.') },
     ],
   },
   {
     id: 'tarot-mort', title: 'XIII — La Mort', image: 'tarot/la-mort.webp', tarot: true,
-    text: 'Absol avance sous un drapeau noir, suivi d’une grande ombre. La Mort n’est pas une fin : seulement une transformation.',
+    text: 'Yveltal déploie ses ailes au-dessus d’une plaine grise… où des fleurs repoussent déjà. La Mort n’est pas une fin : seulement une transformation.',
     choices: [
       {
         label: 'Laisser partir le passé', detail: 'Perd 6 PV, retire 2 cartes',
@@ -261,7 +261,7 @@ export const TAROT_EVENTS: GameEvent[] = [
   },
   {
     id: 'tarot-temperance', title: 'XIV — La Tempérance', image: 'tarot/la-temperance.webp', tarot: true,
-    text: 'Milobellus verse l’eau d’une coupe dans l’autre, sans jamais en perdre une goutte. Tout est question d’équilibre.',
+    text: 'Manaphy verse l’eau d’une jarre dans l’autre, sans jamais en perdre une goutte. Tout est question d’équilibre.',
     choices: [
       { label: 'Boire à la coupe', detail: 'Récupère 30 % de tes PV max et +3 PV max', apply: (r) => (gainMax(r, 3), `L’eau est pure : +3 PV max et +${r.heal(Math.round(r.maxHp * 0.3))} PV.`) },
       {
@@ -272,7 +272,7 @@ export const TAROT_EVENTS: GameEvent[] = [
   },
   {
     id: 'tarot-diable', title: 'XV — Le Diable', image: 'tarot/le-diable.webp', tarot: true,
-    text: 'Darkrai plane au-dessus d’un autel où Malosse et un petit Pokémon sont enchaînés. « Tout est à vendre… il suffit de me donner un peu de toi-même. »',
+    text: 'Malamandre se prélasse sur un autel de flammes violettes où deux Tritox sont enchaînés. « Tout est à vendre… il suffit de me donner un peu de toi-même. »',
     choices: [
       { label: 'Vendre ta vigueur', detail: '−6 PV max, gagne une carte rare', apply: (r) => (loseMax(r, 6), `Le pacte est scellé : tu apprends ${addRandomCard(r, 'boss')}.`) },
       {
@@ -286,7 +286,7 @@ export const TAROT_EVENTS: GameEvent[] = [
   },
   {
     id: 'tarot-maison-dieu', title: 'XVI — La Maison Dieu', image: 'tarot/la-maison-dieu.webp', tarot: true,
-    text: 'La foudre frappe une tour et des Pokémon sont projetés dans le vide. Ce qui s’effondre laisse parfois tomber des trésors.',
+    text: 'Fulguris frappe la tour de sa foudre et des pierres sont projetées dans le vide. Ce qui s’effondre laisse parfois tomber des trésors.',
     choices: [
       {
         label: 'Courir sous l’orage', detail: 'Perds 15 PV, gagne un objet tenu et 50 ₽',
@@ -302,7 +302,7 @@ export const TAROT_EVENTS: GameEvent[] = [
   },
   {
     id: 'tarot-etoile', title: 'XVII — L’Étoile', image: 'tarot/l-etoile.webp', tarot: true,
-    text: 'Jirachi s’éveille au-dessus d’une source de lumière. Il exauce un vœu, un seul, tous les mille ans… mais les vœux ne se réalisent pas toujours comme on l’espère.',
+    text: 'Staross verse de l’eau étoilée dans un lac sous un ciel rempli d’étoiles. Il exauce un vœu, un seul… mais les vœux ne se réalisent pas toujours comme on l’espère.',
     choices: [
       {
         label: 'Faire un vœu', detail: '1 chance sur 2 : le Rappel Max… ou une malédiction', card: 'voeu-brise',
@@ -310,7 +310,7 @@ export const TAROT_EVENTS: GameEvent[] = [
         apply: (r) => {
           if (r.rng.next() < 0.5) {
             r.addRelic('rappel-max');
-            return 'Ton vœu est exaucé ! Jirachi te confie un Rappel Max : si tu tombes K.O., tu te relèveras une fois.';
+            return 'Ton vœu est exaucé ! Staross te confie un Rappel Max : si tu tombes K.O., tu te relèveras une fois.';
           }
           r.addCard('voeu-brise');
           return 'Le vœu se brise en mille éclats… Une malédiction, Vœu Brisé, rejoint ton deck.';
@@ -321,7 +321,7 @@ export const TAROT_EVENTS: GameEvent[] = [
   },
   {
     id: 'tarot-lune', title: 'XVIII — La Lune', image: 'tarot/la-lune.webp', tarot: true,
-    text: 'Noctali hurle à la pleine lune pendant que Lokhlass glisse sur l’eau. Les reflets mentent… parfois.',
+    text: 'Lougaroc hurle à la pleine lune, au carrefour de deux chemins qui s’enfoncent dans la brume. Les reflets mentent… parfois.',
     choices: [
       {
         label: 'Suivre le reflet', detail: '1 chance sur 2 : une carte rare… ou −12 PV',
@@ -332,7 +332,7 @@ export const TAROT_EVENTS: GameEvent[] = [
   },
   {
     id: 'tarot-soleil', title: 'XIX — Le Soleil', image: 'tarot/le-soleil.webp', tarot: true,
-    text: 'Pikachu, Pichu, Héliatronc et Pyrax dansent sous un grand soleil. Une journée parfaite pour reprendre des forces.',
+    text: 'Groudon se chauffe sous un grand soleil pendant que des Tournegrin jouent autour de lui. Une journée parfaite pour reprendre des forces.',
     choices: [
       { label: 'Profiter du soleil', detail: 'Récupère 20 PV et gagne 40 ₽', apply: (r) => ((r.money += 40), `+${r.heal(20)} PV et 40 ₽ trouvés dans l’herbe.`) },
       {
@@ -344,7 +344,7 @@ export const TAROT_EVENTS: GameEvent[] = [
   },
   {
     id: 'tarot-jugement', title: 'XX — Le Jugement', image: 'tarot/le-jugement.webp', tarot: true,
-    text: 'Lugia sonne la trompette et les âmes se relèvent. L’heure est venue de renaître.',
+    text: 'Xerneas fait briller ses bois et les âmes des Pokémon se relèvent. L’heure est venue de renaître.',
     choices: [
       {
         label: 'Répondre à l’appel', detail: 'Retire une carte, puis améliore-en une',
@@ -356,12 +356,12 @@ export const TAROT_EVENTS: GameEvent[] = [
   },
   {
     id: 'tarot-monde', title: 'XXI — Le Monde', image: 'tarot/le-monde.webp', tarot: true,
-    text: 'Mew flotte au centre d’une couronne de lauriers, entouré des quatre vents. Il connaît les techniques du monde entier… et propose d’échanger les tiennes.',
+    text: 'Palkia trône au centre d’une couronne de lauriers, un petit globe étoilé entre les mains. Il connaît les techniques du monde entier… et propose d’échanger les tiennes.',
     choices: [
       {
-        label: 'Confier tes techniques à Mew', detail: 'Jusqu’à 5 cartes deviennent des cartes d’autres Pokémon ou neutres',
+        label: 'Confier tes techniques à Palkia', detail: 'Jusqu’à 5 cartes deviennent des cartes d’autres Pokémon ou neutres',
         available: (r) => r.deck.length > 1,
-        apply: () => ({ pick: 'monde', count: 5, text: 'Donne une carte à Mew (5 au maximum, « Terminer » pour arrêter).' }),
+        apply: () => ({ pick: 'monde', count: 5, text: 'Donne une carte à Palkia (5 au maximum, « Terminer » pour arrêter).' }),
       },
       { label: 'Embrasser le monde', detail: 'Récupère 25 PV', apply: (r) => `La couronne de lauriers t’apaise : +${r.heal(25)} PV.` },
     ],
@@ -400,14 +400,14 @@ const addCurses = (r: Run, n: number) => {
 
 const REVERSED: Record<string, NonNullable<GameEvent['reversed']>> = {
   'tarot-fou': {
-    text: 'La carte est à l’envers : Togepi saute dans le vide les yeux bandés… et t’entraîne avec lui.',
+    text: 'La carte est à l’envers : Psykokwak saute dans le vide les yeux fermés… et t’entraîne avec lui.',
     choices: [
       { label: 'Sauter les yeux fermés', detail: 'Perd la moitié de tes PV, gagne 2 objets tenus', apply: (r) => (hurt(r, Math.floor(r.hp / 2)), `Atterrissage brutal… au milieu d’un trésor : ${giveRelic(r)} et ${giveRelic(r)}.`) },
-      leave('Tu recules du bord. Togepi boude.'),
+      leave('Tu recules du bord. Psykokwak se gratte la tête.'),
     ],
   },
   'tarot-bateleur': {
-    text: 'À l’envers, le Bateleur devient l’escroc : Alakazam mélange ton deck entier sous tes yeux.',
+    text: 'À l’envers, le Bateleur devient l’escroc : Mistigrix mélange ton deck entier sous tes yeux.',
     choices: [
       { label: 'Le laisser faire', detail: 'Transforme 5 cartes au hasard', apply: (r) => {
         const pool = [...r.deck];
@@ -424,7 +424,7 @@ const REVERSED: Record<string, NonNullable<GameEvent['reversed']>> = {
     ],
   },
   'tarot-papesse': {
-    text: 'Le parchemin de Gothitelle est à l’envers : un savoir interdit, qui coûte cher à qui le lit.',
+    text: 'Le grimoire de Sorcilence est à l’envers : un savoir interdit, qui coûte cher à qui le lit.',
     choices: [
       { label: 'Lire le savoir interdit', detail: 'Améliore TOUTES tes cartes, −15 PV max', available: hasUpgradable, apply: (r) => {
         loseMax(r, 15);
@@ -436,7 +436,7 @@ const REVERSED: Record<string, NonNullable<GameEvent['reversed']>> = {
     ],
   },
   'tarot-imperatrice': {
-    text: 'À l’envers, Nidoqueen devient étouffante : elle te protège… jusqu’à t’empêcher de bouger.',
+    text: 'À l’envers, Florges devient étouffante : elle te protège… jusqu’à t’empêcher de bouger.',
     choices: [
       { label: 'Se laisser couver', detail: '+20 PV max et tous tes PV, mais 2 malédictions', apply: (r) => {
         gainMax(r, 20);
@@ -448,14 +448,14 @@ const REVERSED: Record<string, NonNullable<GameEvent['reversed']>> = {
     ],
   },
   'tarot-empereur': {
-    text: 'L’Empereur inversé est un tyran : Nidoking, fou de rage, exige un combat à mort.',
+    text: 'L’Empereur inversé est un tyran : Pingoléon, fou de rage, exige un combat à mort.',
     choices: [
-      { label: 'Affronter le tyran', detail: 'Duel contre un Nidoking enragé. Victoire : carte rare, objet tenu et ₽', apply: () => ({ fight: 'nidoking-duel', text: 'Nidoking écrase son trône d’un coup de queue !', power: 1.5, relic: true }) },
+      { label: 'Affronter le tyran', detail: 'Duel contre un Pingoléon enragé. Victoire : carte rare, objet tenu et ₽', apply: () => ({ fight: 'pingoleon-duel', text: 'Pingoléon brise son trône de glace d’un coup de trident !', power: 1.5, relic: true }) },
       leave('Tu t’enfuis avant qu’il ne te remarque.'),
     ],
   },
   'tarot-pape': {
-    text: 'Le Pape inversé prêche l’hérésie : Roigada brûle les écritures… et tes techniques avec.',
+    text: 'Le Pape inversé prêche l’hérésie : Leuphorie, l’air sombre, déchire les écritures… et tes techniques avec.',
     choices: [
       { label: 'Brûler tes écritures', detail: 'Retire jusqu’à 3 cartes, −8 PV max', available: (r) => r.canThin(6), apply: (r) => (loseMax(r, 8), { pick: 'retirer', count: 3, text: 'Jette au feu jusqu’à 3 cartes (« Terminer » pour arrêter).' }) },
       leave('Tu gardes tes écritures intactes.'),
@@ -473,14 +473,14 @@ const REVERSED: Record<string, NonNullable<GameEvent['reversed']>> = {
     ],
   },
   'tarot-chariot': {
-    text: 'Le Chariot inversé s’emballe : les Tauros foncent sans contrôle à travers les étages.',
+    text: 'Le Chariot inversé s’emballe : les Galopa foncent sans contrôle à travers les étages.',
     choices: [
       { label: 'S’accrocher', detail: 'Perds 15 PV, gagne 3 cartes de ton Pokémon', available: (r) => r.hp > 15, apply: (r) => (hurt(r, 15), `Tu ramasses tout ce qui tombe du chariot : ${addRandomCard(r, 'combat')}, ${addRandomCard(r, 'combat')} et ${addRandomCard(r, 'elite')}.`) },
       leave('Tu plonges sur le côté et laisses passer le chariot fou.'),
     ],
   },
   'tarot-justice': {
-    text: 'La Justice inversée est truquée : Tranchodon fait pencher la balance… contre toi.',
+    text: 'La Justice inversée est truquée : Cobaltium fait pencher la balance… contre toi.',
     choices: [
       { label: 'Accepter le verdict truqué', detail: 'Tombe à 1 PV, gagne 2 objets tenus', apply: (r) => {
         r.hp = 1;
@@ -490,7 +490,7 @@ const REVERSED: Record<string, NonNullable<GameEvent['reversed']>> = {
     ],
   },
   'tarot-ermite': {
-    text: 'L’Ermite inversé, c’est l’exil : Noarfang éteint sa lanterne, et tu dois avancer sans protection.',
+    text: 'L’Ermite inversé, c’est l’exil : Mélancolux éteint sa flamme, et tu dois avancer sans protection.',
     choices: [
       { label: 'Partir en exil', detail: 'Retire toutes tes protections de départ, +10 PV max', apply: (r) => {
         const { shields: base } = starterSets(r);
@@ -516,21 +516,21 @@ const REVERSED: Record<string, NonNullable<GameEvent['reversed']>> = {
     ],
   },
   'tarot-force': {
-    text: 'La Force inversée, c’est la rage : Machopeur a perdu son calme et frappe tout ce qui bouge.',
+    text: 'La Force inversée, c’est la rage : Némélios a perdu son calme et brûle tout ce qui bouge.',
     choices: [
-      { label: 'Affronter sa rage', detail: 'Duel contre un Machopeur enragé. Victoire : carte rare, objet tenu et ₽', apply: () => ({ fight: 'machopeur-duel', text: 'Machopeur hurle et se jette sur toi !', power: 1.5, relic: true }) },
+      { label: 'Affronter sa rage', detail: 'Duel contre un Némélios enragé. Victoire : carte rare, objet tenu et ₽', apply: () => ({ fight: 'nemelios-duel', text: 'Némélios rugit et se jette sur toi, crinière en flammes !', power: 1.5, relic: true }) },
       leave('Tu le laisses se calmer seul.'),
     ],
   },
   'tarot-pendu': {
-    text: 'Le Pendu inversé coupe la corde : Migalos tombe, et sa toile pleine de trésors avec lui.',
+    text: 'Le Pendu inversé coupe la corde : la pomme-dragon tombe, et les trésors cachés dans ses branches avec elle.',
     choices: [
       { label: 'Couper la corde', detail: '−10 PV max, gagne 200 ₽', apply: (r) => (loseMax(r, 10), (r.money += 200), 'La toile se déchire : 200 ₽ tombent à tes pieds. −10 PV max.') },
-      leave('Tu laisses Migalos à sa méditation.'),
+      leave('Tu laisses la pomme-dragon à sa méditation.'),
     ],
   },
   'tarot-mort': {
-    text: 'La Mort inversée refuse de te prendre : Absol t’offre un sursis… contre une part de toi.',
+    text: 'La Mort inversée refuse de te prendre : Yveltal t’offre un sursis… contre une part de toi.',
     choices: [
       { label: 'Accepter le sursis', detail: '−30 % de tes PV max, gagne le Rappel Max', available: (r) => !r.relics.includes('rappel-max'), apply: (r) => {
         loseMax(r, Math.round(r.maxHp * 0.3));
@@ -541,7 +541,7 @@ const REVERSED: Record<string, NonNullable<GameEvent['reversed']>> = {
     ],
   },
   'tarot-temperance': {
-    text: 'La Tempérance inversée, c’est l’excès : Milobellus renverse les deux coupes sur ton deck.',
+    text: 'La Tempérance inversée, c’est l’excès : Manaphy renverse les deux jarres sur ton deck.',
     choices: [
       { label: 'Tout boire', detail: 'Duplique TOUTES tes cartes, −10 PV max', apply: (r) => {
         const copy = [...r.deck];
@@ -580,7 +580,7 @@ const REVERSED: Record<string, NonNullable<GameEvent['reversed']>> = {
     text: 'L’Étoile inversée exauce les vœux… à l’envers : la chance tourne beaucoup plus fort.',
     choices: [
       { label: 'Faire un vœu inversé', detail: '1 chance sur 2 : 2 objets tenus… ou 3 malédictions', apply: (r) => (r.rng.next() < 0.5
-        ? `Jirachi rit à l’envers : ${giveRelic(r)} et ${giveRelic(r)} !`
+        ? `Staross clignote à l’envers : ${giveRelic(r)} et ${giveRelic(r)} !`
         : (addCurses(r, 3), 'Le vœu explose : 3 Vœu Brisé rejoignent ton deck.')) },
       leave('Tu ne fais aucun vœu.'),
     ],
@@ -622,7 +622,7 @@ const REVERSED: Record<string, NonNullable<GameEvent['reversed']>> = {
     ],
   },
   'tarot-monde': {
-    text: 'Le Monde inversé : Mew retourne la couronne, et ton deck entier change de forme.',
+    text: 'Le Monde inversé : Palkia retourne la couronne, et ton deck entier change de forme.',
     choices: [
       { label: 'Tout transformer', detail: 'Perd 20 PV, transforme TOUTES les cartes de ton deck en cartes au hasard de tout le jeu', available: (r) => r.hp > 20, apply: (r) => (hurt(r, 20), `Le monde bascule : tes ${transformAll(r)} cartes sont transformées.`) },
       leave('Tu reposes la couronne.'),

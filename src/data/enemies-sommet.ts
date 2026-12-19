@@ -27,6 +27,28 @@ export const SUMMIT_ENEMIES: EnemyDef[] = [
     ],
   },
   {
+    id: 'pingoleon-duel', name: 'Pingoléon', dex: 395, types: ['eau', 'acier'], hp: [64, 68],
+    moves: [
+      { id: 'hydrocanon', name: 'Hydrocanon', weight: 25, intent: 'attaque', pokeType: 'eau', damage: 14 },
+      { id: 'griffe-acier', name: 'Griffe Acier', weight: 25, intent: 'attaque', pokeType: 'acier', damage: 9, selfStatus: { status: 'attaque', stacks: 1 } },
+      { id: 'laser-glace', name: 'Laser Glace', weight: 20, intent: 'attaque', pokeType: 'glace', damage: 8, playerStatus: { status: 'gel', stacks: 1 } },
+      { id: 'danse-pluie', name: 'Danse Pluie', weight: 15, intent: 'boost', block: 12, selfStatus: { status: 'defense', stacks: 1 } },
+      // Capacité signature : le trident de l'Empereur
+      { id: 'trident-imperial', name: 'Trident Impérial', weight: 15, intent: 'attaque', pokeType: 'eau', damage: 5, hits: 3, playerStatus: { status: 'defense', stacks: -1 }, signature: true },
+    ],
+  },
+  {
+    id: 'nemelios-duel', name: 'Némélios', dex: 668, types: ['feu', 'normal'], hp: [60, 64],
+    moves: [
+      { id: 'lance-flammes', name: 'Lance-Flammes', weight: 25, intent: 'attaque', pokeType: 'feu', damage: 12, playerStatus: { status: 'brulure', stacks: 2 } },
+      { id: 'machouille', name: 'Mâchouille', weight: 25, intent: 'attaque', pokeType: 'tenebres', damage: 13 },
+      { id: 'crocs-feu', name: 'Crocs Feu', weight: 20, intent: 'attaque', pokeType: 'feu', damage: 6, hits: 2 },
+      { id: 'rugissement', name: 'Rugissement', weight: 15, intent: 'boost', block: 10, selfStatus: { status: 'attaque', stacks: 2 } },
+      // Capacité signature : la crinière du roi lion
+      { id: 'criniere-ardente', name: 'Crinière Ardente', weight: 15, intent: 'attaque', pokeType: 'feu', damage: 16, playerStatus: { status: 'brulure', stacks: 3 }, signature: true },
+    ],
+  },
+  {
     id: 'machopeur-duel', name: 'Machopeur', dex: 67, types: ['combat'], hp: [58, 62],
     moves: [
       { id: 'balayage', name: 'Balayage', weight: 30, intent: 'attaque', pokeType: 'combat', damage: 12 },
