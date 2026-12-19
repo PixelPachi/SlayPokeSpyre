@@ -25,10 +25,6 @@ export function copiesOf(self: Combat, d: CardDef): number {
   return all.filter((c) => c.defId === d.id || c.defId.endsWith(':' + id) || c.defId === id).length;
 }
 
-function givesMue(d: CardDef): boolean {
-  return d.effects.some((e) => (e.kind === 'statut' && e.status === 'mue' && e.on === 'soi') || e.kind === 'mue-si-multi' || e.kind === 'mue-differee');
-}
-
 export function def(c: Combat, card: Card): CardDef {
   // Carte Rêve (Mew Onirique) : valeurs doublées
   // Carte glitchée (MissingNo.) : la version tirée au hasard à la pioche
@@ -39,9 +35,7 @@ export function def(c: Combat, card: Card): CardDef {
   const eb = c.player.powers['trame-destin'] ?? 0;
   const d0 = eb > 0 && card.defId.includes('ench:') ? withEnchantBonus(eb, () => cardDef(card.defId, card.upgraded)) : cardDef(card.defId, card.upgraded);
   const rt = d0.typeHasard ? c.rolledTypes.get(card.uid) : undefined;
-  const d1 = rt ? { ...d0, pokeType: rt } : d0; // Puissance Cachée copiée : type tiré à la pioche
-  // Munja Noël : toute carte qui donne des Mues (Boules de Noël) s'épuise
-  const d = c.noel && d1.category !== 'talent' && !d1.keywords?.includes('epuisee') && givesMue(d1) ? { ...d1, keywords: [...(d1.keywords ?? []), 'epuisee' as const] } : d1;
+  const d = rt ? { ...d0, pokeType: rt } : d0; // Puissance Cachée copiée : type tiré à la pioche
   // Munja Noël (Feu de cheminée) : le Charbon se joue, 1 PA, 3 Brûlure à la cible
   if (c.noel && card.defId === 'charbon') return { ...d, category: 'technique', target: 'ennemi', keywords: [], effects: [{ kind: 'statut', status: 'brulure', stacks: 3, on: 'cible' }] };
   // Zorua : ses attaques Ténèbres prennent le type de son déguisement
