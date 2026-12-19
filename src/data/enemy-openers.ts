@@ -12,8 +12,8 @@ export const ENEMY_TALENTS: Record<EnemyTalentId, { name: string; type: EnemyMov
   'point-poison': { name: 'Point Poison', type: 'poison', text: 'Chaque coup que tu lui portes a 30 % de chances de t’infliger 2 Poison.', copy: { power: 'pics-toxik', amount: 1 } },
   'corps-ardent': { name: 'Corps Ardent', type: 'feu', text: 'Chaque coup que tu lui portes a 30 % de chances de t’infliger 2 Brûlure.', copy: { power: 'braises', amount: 1 } },
   fermete: { name: 'Fermeté', type: 'roche', text: 'Survit une fois à un coup fatal avec 1 PV.', copy: { power: 'fermete', amount: 1 } },
-  regeneration: { name: 'Régé-Force', type: 'psy', text: 'Récupère 4 PV à chacun de ses tours.', copy: { power: 'aqua-anneau', amount: 3 } },
-  'coque-armure': { name: 'Coque Armure', type: 'eau', text: 'Gagne 5 Protection à chacun de ses tours.', copy: { power: 'voile-aurore', amount: 4 } },
+  regeneration: { name: 'Régé-Force', type: 'psy', text: 'Récupère 5 % de ses PV max (au moins 4) à chacun de ses tours.', copy: { power: 'aqua-anneau', amount: 3 } },
+  'coque-armure': { name: 'Coque Armure', type: 'eau', text: 'Gagne 6 % de ses PV max en Protection (au moins 5) à chacun de ses tours.', copy: { power: 'voile-aurore', amount: 4 } },
   cran: { name: 'Cran', type: 'combat', text: 'La première fois qu’il subit un statut négatif, il gagne Attaque +2.', copy: { power: 'aiguisage', amount: 1 } },
   'medic-nature': { name: 'Médic Nature', type: 'normal', text: 'À chacun de ses tours, se débarrasse d’un statut négatif.', copy: { power: 'medic-nature', amount: 1 } },
 };
@@ -31,6 +31,16 @@ export const ENEMY_TALENT_OF: Record<string, EnemyTalentId> = {
   kabuto: 'coque-armure', kokiyas: 'coque-armure', crustabri: 'coque-armure', krabby: 'coque-armure', ecrapince: 'coque-armure', coquiperl: 'coque-armure', lokhlass: 'coque-armure', osselait: 'coque-armure', ossatueur: 'coque-armure',
   machoc: 'cran', machopeur: 'cran', makuhita: 'cran', ursaring: 'cran',
   staross: 'medic-nature', altaria: 'medic-nature', tylton: 'medic-nature',
+  // Dominants : leur talent d'origine quand il colle aux mécaniques du jeu
+  rattatac: 'cran', mackogneur: 'cran', mouscoto: 'cran',
+  migalos: 'point-poison', chapignon: 'point-poison', zeroid: 'point-poison',
+  flagadoss: 'regeneration',
+  chartor: 'corps-ardent', maganon: 'corps-ardent',
+  galegon: 'fermete', tarinorme: 'fermete', rhinoferos: 'fermete',
+  bastiodon: 'coque-armure', lamantine: 'coque-armure',
+  mygavolt: 'statik', lamperoie: 'statik',
+  sharpedo: 'peau-dure',
+  drattak: 'intimidation',
 };
 
 /** La « carte Talent » qu'un Pokémon joue au premier tour. */

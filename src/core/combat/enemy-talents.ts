@@ -43,8 +43,8 @@ export function talentOnStatus(c: Combat, e: EnemyState, status: StatusId, stack
 /** Début du tour de l'ennemi : Régé-Force, Coque Armure, Médic Nature, Intimidation. */
 export function talentOnTurn(c: Combat, e: EnemyState): void {
   if (!e.talents?.length) return;
-  if (has(e, 'regeneration') && e.hp < e.maxHp) c.healEnemy(e, 4);
-  if (has(e, 'coque-armure')) c.gainBlock(e, e.uid, 5);
+  if (has(e, 'regeneration') && e.hp < e.maxHp) c.healEnemy(e, Math.max(4, Math.round(e.maxHp * 0.05)));
+  if (has(e, 'coque-armure')) c.gainBlock(e, e.uid, Math.max(5, Math.round(e.maxHp * 0.06)));
   if (has(e, 'intimidation') && (e.flags.intim ?? 0) > 0) { e.flags.intim--; c.addStatus(c.player, 'player', 'attaque', -1); }
   if (has(e, 'medic-nature')) {
     const bad = BAD.filter((s) => (e.statuses[s] ?? 0) > 0);
