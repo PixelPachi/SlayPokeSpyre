@@ -23,7 +23,7 @@ const hurt = (r: Run, n: number) => {
 };
 /** Améliore des cartes au hasard ; renvoie leurs noms. */
 const upgradeRandom = (r: Run, n: number): string => {
-  const pool = r.deck.filter((c) => !c.upgraded && !CURSES.includes(c.defId));
+  const pool = r.deck.filter((c) => !c.upgraded && !CURSES.includes(c.defId) && c.defId !== 'charbon');
   const names: string[] = [];
   for (let i = 0; i < n && pool.length; i++) {
     const c = pool.splice(r.rng.int(0, pool.length - 1), 1)[0];
@@ -347,7 +347,7 @@ export const TAROT_EVENTS: GameEvent[] = [
         label: 'Suivre le reflet', detail: '1 chance sur 2 : une carte rare… ou −12 PV',
         apply: (r) => (r.rng.next() < 0.5 ? `Le reflet était vrai : tu apprends ${addRandomCard(r, 'boss')}.` : (hurt(r, 12), 'Une illusion ! Tu tombes dans l’eau glacée : −12 PV.')),
       },
-      { label: 'Hurler avec lui', detail: 'Enchante une carte : Lunaire (valeurs +50 % à partir du 4e tour)', apply: () => ({ pick: 'enchanter', enchant: 'lunaire', text: 'La lune se reflète sur quelle carte ?' }) },
+      { label: 'Hurler avec lui', detail: 'Enchante une carte : Lunaire (valeurs +30 % à partir du 4e tour)', apply: () => ({ pick: 'enchanter', enchant: 'lunaire', text: 'La lune se reflète sur quelle carte ?' }) },
       { label: 'Le défier sous la lune', detail: 'Combat contre Lougaroc. Victoire : une carte rare au choix et des ₽', apply: () => ({ fight: 'lougaroc-duel', text: 'Lougaroc cesse de hurler et montre les crocs. Le duel commence !' }) },
     ],
   },
@@ -355,7 +355,7 @@ export const TAROT_EVENTS: GameEvent[] = [
     id: 'tarot-soleil', title: 'XIX — Le Soleil', image: 'tarot/le-soleil.webp', tarot: true,
     text: 'Groudon se chauffe sous un grand soleil pendant que des Tournegrin jouent autour de lui. Une journée parfaite pour reprendre des forces.',
     choices: [
-      { label: 'Recevoir la chaleur de Groudon', detail: '3 cartes deviennent Solaires (valeurs +50 % si première carte jouée du tour)', apply: () => ({ pick: 'enchanter', enchant: 'solaire', count: 3, text: 'Groudon fait briller le soleil sur quelle carte ?' }) },
+      { label: 'Recevoir la chaleur de Groudon', detail: '3 cartes deviennent Solaires (valeurs +30 % si première carte jouée du tour)', apply: () => ({ pick: 'enchanter', enchant: 'solaire', count: 3, text: 'Groudon fait briller le soleil sur quelle carte ?' }) },
       { label: 'Jouer avec les Tournegrin', detail: '+3 PV max et récupère 20 PV', apply: (r) => (gainMax(r, 3), `Une journée parfaite : +3 PV max et +${r.heal(20)} PV.`) },
     ],
   },

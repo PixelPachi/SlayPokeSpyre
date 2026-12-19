@@ -28,10 +28,10 @@ export function copiesOf(self: Combat, d: CardDef): number {
 export function def(c: Combat, card: Card): CardDef {
   const d = defBase(c, card);
   if (!d.keywords) return d;
-  // Lunaire : à partir du 4e tour ; Solaire : première carte jouée du tour — toutes les valeurs +50 %
+  // Lunaire : à partir du 4e tour ; Solaire : première carte jouée du tour — toutes les valeurs +30 %
   let f = 1;
-  if (d.keywords.includes('lunaire') && c.turn >= 4) f *= 1.5;
-  if (d.keywords.includes('solaire') && c.cardsThisTurn === 0 && c.phase === 'joueur') f *= 1.5;
+  if (d.keywords.includes('lunaire') && c.turn >= 4) f *= 1.3;
+  if (d.keywords.includes('solaire') && c.cardsThisTurn === 0 && c.phase === 'joueur') f *= 1.3;
   return f > 1 ? scaleValues(d, f) : d;
 }
 

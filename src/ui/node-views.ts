@@ -758,7 +758,7 @@ export function renderEvent(root: HTMLElement, run: Run, done: Done, forcedId?: 
       }));
       return;
     }
-    let cards = p.pick === 'ameliorer' ? run.deck.filter((c) => !c.upgraded && !CURSES.includes(c.defId))
+    let cards = p.pick === 'ameliorer' ? run.deck.filter((c) => !c.upgraded && !CURSES.includes(c.defId) && c.defId !== 'charbon')
       : p.pick === 'enchanter' && p.enchant ? run.deck.filter((c) => ENCHANTS[p.enchant!]?.ok(cardDef(c.defId, c.upgraded)) && !cardDef(c.defId, c.upgraded).enchants?.includes(p.enchant!))
       : p.pick === 'glitcher' ? run.deck.filter((c) => { const d = cardDef(c.defId, c.upgraded); return !d.glitch && d.category !== 'statut' && !CURSES.includes(c.defId) && !d.keywords?.includes('injouable'); })
       : p.pick === 'enchanter' ? run.deck.filter((c) => { const d = cardDef(c.defId, c.upgraded); return (!d.enchant || run.weaver) && d.category !== 'statut' && !d.keywords?.includes('injouable'); })
@@ -819,7 +819,7 @@ export function renderEvent(root: HTMLElement, run: Run, done: Done, forcedId?: 
           results.push(`${name} devient ${cardDef(id).name} !`);
         }
         refreshBar();
-        if (left > 1 && run.deck.length > 1) return doPick({ ...p, text: p.pick === 'monde' ? `Encore ${left - 1} au maximum. ${results.join(' ')}` : `Encore ${left - 1} carte${left - 1 > 1 ? 's' : ''} : ${p.text}` }, left - 1);
+        if (left > 1 && run.deck.length > 1) return doPick({ ...p, text: p.pick === 'monde' ? `Encore ${left - 1} au maximum. ${results.join(' ')}` : `Encore ${left - 1} carte${left - 1 > 1 ? 's' : ''} : ${p.text.replace(/^Encore \d+ cartes? : /, '')}` }, left - 1);
         if (p.then) return doPick({ pick: p.then, text: p.then === 'ameliorer' ? 'Puis, quelle carte renaît plus forte ?' : 'Choisis une carte.' }, 1);
         showResult(results.join(' '));
       },

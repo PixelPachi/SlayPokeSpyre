@@ -14,24 +14,24 @@ const mk = (ids: string[]) => {
   return c;
 };
 
-it('Solaire : +50 % si c’est la première carte jouée du tour', () => {
+it('Solaire : +30 % si c’est la première carte jouée du tour', () => {
   const id = enchantId('solaire', 'charge');
   const base = dmgOf(cardDef('charge'));
   const c = mk([id, id, 'charge', 'charge', 'charge']);
   const k = c.hand.find((x) => x.defId === id)!;
-  expect(dmgOf(c.def(k))).toBe(Math.ceil(base * 1.5));
+  expect(dmgOf(c.def(k))).toBe(Math.ceil(base * 1.3));
   c.play(c.hand.find((x) => x.defId === 'charge')!.uid, c.enemies[0].uid);
   expect(dmgOf(c.def(c.hand.find((x) => x.defId === id)!))).toBe(base);
 });
 
-it('Lunaire : +50 % à partir du 4e tour', () => {
+it('Lunaire : +30 % à partir du 4e tour', () => {
   const id = enchantId('lunaire', 'charge');
   const base = dmgOf(cardDef('charge'));
   const c = mk([id, 'charge', 'charge', 'charge', 'charge']);
   const k = { uid: 77, defId: id, upgraded: false };
   expect(dmgOf(c.def(k))).toBe(base);
   c.turn = 4;
-  expect(dmgOf(c.def(k))).toBe(Math.ceil(base * 1.5));
+  expect(dmgOf(c.def(k))).toBe(Math.ceil(base * 1.3));
 });
 
 it('Renversé : les dégâts deviennent de la Protection', () => {
@@ -46,4 +46,26 @@ it('Chariot, Lune, Empereur, Force : les adversaires et la carte signature exist
   for (const id of ['char-brutalibre', 'lougaroc-duel', 'pingoleon-duel', 'nemelios-duel']) expect(ENEMY_DEFS[id]).toBeTruthy();
   expect(cardDef(copyId('char-brutalibre', 'char-ardent')).name).toBe('Char Ardent');
   expect(TAROT_EVENTS.find((e) => e.id === 'tarot-chariot')!.choices.some((c) => c.label === 'Défier le char')).toBe(true);
+});
+
+it('Jugement : une carte retirée peut renaître, améliorée ; une carte Épuisée peut devenir éternelle', async () => {
+  const { Run } = await import('../src/core/run');
+  const r = new Run('JUG', 'riolu');
+  const ev = TAROT_EVENTS.find((e) => e.id === 'tarot-jugement')!;
+  const reborn = ev.choices.find((c) => c.label === 'Faire renaître une carte')!;
+  expect(reborn.available!(r)).toBe(false);
+  r.removeCard(r.deck[0].uid);
+  expect(reborn.available!(r)).toBe(true);
+  const out = reborn.apply(r) as { offer: string[]; upgraded: boolean };
+  expect(out.offer.length).toBeGreaterThan(0);
+  expect(out.upgraded).toBe(true);
+  r.addCard('noe-guirlande');
+  expect(ev.choices.find((c) => c.label === 'Rendre une carte éternelle')!.available!(r)).toBe(true);
+});
+
+it('une carte Renversée se joue : elle donne de la Protection', () => {
+  const id = enchantId('renverse', 'charge');
+  const c = mk([id, 'charge', 'charge', 'charge', 'charge']);
+  c.play(c.hand.find((x) => x.defId === id)!.uid);
+  expect(c.player.block).toBeGreaterThan(0);
 });
