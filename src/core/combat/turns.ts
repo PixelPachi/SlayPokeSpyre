@@ -106,7 +106,7 @@ export function startPlayerTurn(self: Combat): void {
   if (pw['ombre-eternelle']) self.resolve({ kind: 'recupere-epuisee', count: pw['ombre-eternelle'] }, cardDef('mun-griffe'), undefined); // Ombre Éternelle (Munja)
   if (pw['jet-de-sable']) for (let i = 0; i < pw['jet-de-sable']; i++) { const alive = self.aliveEnemies(); if (alive.length) { const e = self.rng.pick(alive); self.addStatus(e, e.uid, 'attaque', -1); } } // Jet de Sable (Munja)
   if (pw.malediction) { for (const e of self.aliveEnemies()) self.loseHp(e, e.uid, pw.malediction, 'carte'); self.checkEnd(); } // Malédiction (Munja)
-  if (pw['eclosion-fantome']) self.addStatus(self.player, 'player', 'mue', pw['eclosion-fantome']); // Éclosion Fantôme (Munja)
+  if (pw['eclosion-fantome'] && !(self.player.statuses.mue ?? 0)) self.addStatus(self.player, 'player', 'mue', pw['eclosion-fantome']); // Éclosion Fantôme (Munja)
   if (pw.braises) for (const e of self.aliveEnemies()) self.addStatus(e, e.uid, 'brulure', pw.braises);
   // Talents copiés sur les Pokémon sauvages
   if (pw.intimidation) for (let i = 0; i < pw.intimidation; i++) { const alive = self.aliveEnemies(); if (alive.length) { const e = self.rng.pick(alive); self.addStatus(e, e.uid, 'attaque', -1); } }
@@ -151,7 +151,7 @@ export function startPlayerTurn(self: Combat): void {
   const photoId = self.has('photo-ningale') ? 'photo-ningale' : self.has('photo-encadree') ? 'photo-encadree' : '';
   const photo = noMue && photoId ? 1 : 0;
   if (photo) self.relicFired(photoId);
-  self.draw(scales ? 3 : HAND_SIZE - (self.has('orbe-platine') ? 1 : 0) + (self.turn === 1 && self.has('pierre-ovale') ? 1 : 0) + (pw['lumi-queue'] ?? 0) + photo + (pw['danse-lames'] ?? 0) + (self.zoneRule === 'gravite-ultra' ? 1 : 0));
+  self.draw(scales ? 3 : HAND_SIZE - (self.has('orbe-platine') ? 1 : 0) + (self.turn === 1 && self.has('pierre-ovale') ? 1 : 0) + (pw['lumi-queue'] ?? 0) + photo + (pw['danse-lames'] ?? 0) + 2 * (pw['danse-lames-plus'] ?? 0) + (self.zoneRule === 'gravite-ultra' ? 1 : 0));
   // Héritage Évolutif (Évoli) : l'effet Adaptable au début du tour
   for (let i = 0; i < (pw['heritage-evoli'] ?? 0); i++) triggerAdaptable(self);
   // Réveil de Mew Onirique : +2 PA et 2 cartes
@@ -200,7 +200,8 @@ export function startPlayerTurn(self: Combat): void {
     self.pendingCapsule = { uid: k.uid, target: alive.length ? self.rng.pick(alive).uid : undefined };
   }
   // Danse Lames (Munja) : puis épuise une carte de ta main
-  if (pw['danse-lames'] && self.hand.length) self.pendingPick = { from: 'main', count: Math.min(pw['danse-lames'], self.hand.length), title: pw['danse-lames'] > 1 ? `Danse Lames : quelles ${Math.min(pw['danse-lames'], self.hand.length)} cartes épuiser ?` : 'Danse Lames : quelle carte épuiser ?' };
+  const dl = (pw['danse-lames'] ?? 0) + (pw['danse-lames-plus'] ?? 0);
+  if (dl && self.hand.length) self.pendingPick = { from: 'main', count: Math.min(dl, self.hand.length), title: dl > 1 ? `Danse Lames : quelles ${Math.min(dl, self.hand.length)} cartes épuiser ?` : 'Danse Lames : quelle carte épuiser ?' };
   if (scales) self.events.push({ type: 'player-move', name: 'Écaille Poudreuse : tu ne pioches que 3 cartes' });
   self.handDraw = false;
   // Savoir de Créhelf : un talent de ton Pokémon au hasard, gratuit

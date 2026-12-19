@@ -65,7 +65,7 @@ export type PowerId =
   | 'feu-enfer' // Caninos
   | 'pantomime' | 'zone-magique' | 'vitrail' | 'maconnerie' | 'reconstruction' | 'double-vitrage' | 'scene-ouverte' | 'mur-invisible' // M. Mime
   | 'eclosion-fantome' // Munja : une Mue au début de chaque tour
-  | 'voile-nocturne' | 'danse-lames' | 'larcin' | 'jet-de-sable' | 'malediction' | 'esprit-frappeur' // Munja
+  | 'voile-nocturne' | 'danse-lames' | 'danse-lames-plus' | 'larcin' | 'jet-de-sable' | 'malediction' | 'esprit-frappeur' // Munja
   | 'pacte-spectral' | 'miroir-spectral' | 'malefice' | 'possession' | 'carapace-vide' | 'ombre-eternelle' | 'linceul' | 'roi-maudit' | 'ningale-eternel'
   | 'illusion-parfaite' | 'mille-visages' | 'fausse-identite' | 'comedien' | 'cauchemar-illusoire' // Zorua
   | 'maitre-illusion' | 'faussaire' | 'carnaval' | 'grand-imposteur' | 'escroquerie' | 'typage' | 'brume-illusoire' | 'role-principal' | 'echo-trompeur' | 'malice' | 'labyrinthe' // Zorua // Munja : malédictions et Mue
@@ -236,7 +236,7 @@ export type Effect =
   | { kind: 'double-enchant' } // Toile Onirique : la prochaine carte enchantée a ses valeurs doublées
   | { kind: 'epuise-main'; perCard: number } // Lame du Néant : épuise la main, dégâts par carte épuisée
   | { kind: 'epuise-choix'; count: number; draw?: number } // Munja : choisis des cartes de ta main à épuiser (puis pioche)
-  | { kind: 'echange-epuisement'; count: number } // Tour de Magie : une carte de la main contre une carte épuisée au hasard
+  | { kind: 'echange-epuisement'; count: number; back?: number } // Tour de Magie : une carte de la main contre une carte épuisée au hasard
   | { kind: 'epuise-defausse'; count: number; block: number } // Rancune : choisis jusqu'à X cartes de ta défausse à épuiser
   | { kind: 'epuise-defausse-hasard'; count: number } // Croix Fantôme : épuise une carte au hasard de ta défausse
   | { kind: 'mue-si-multi'; amount: number } // Reflet : Mue si la cible prépare une attaque à plusieurs coups

@@ -265,7 +265,10 @@ export function cardAsMove(c: Combat, card: Card, e?: EnemyState, filler = true)
     else if (eff.kind === 'protection-aura' || eff.kind === 'aura-protection' || eff.kind === 'protection-par-bebe' || eff.kind === 'protection-pv-bebe' || eff.kind === 'bebe-protection') block += 8;
     else if (eff.kind === 'soin') heal += eff.amount;
     else if (eff.kind === 'statut' && eff.on !== 'soi' && !eff.si && !playerStatus) playerStatus = { status: eff.status, stacks: eff.stacks };
-    else if (eff.kind === 'statut' && eff.on === 'soi' && !selfStatus) selfStatus = { status: eff.status, stacks: eff.stacks };
+    else if (eff.kind === 'statut' && eff.on === 'soi' && (!selfStatus || eff.status === 'mue')) selfStatus = { status: eff.status, stacks: eff.stacks };
+    // Cartes de Munja qui donnent des Mues plus tard ou sous condition : Arceus gagne ses Mues tout de suite
+    else if ((eff.kind === 'mue-si-multi' || eff.kind === 'mue-differee') && selfStatus?.status !== 'mue') selfStatus = { status: 'mue', stacks: eff.amount };
+    else if (eff.kind === 'pouvoir' && eff.power === 'eclosion-fantome' && selfStatus?.status !== 'mue') selfStatus = { status: 'mue', stacks: eff.amount };
   }
   const base = { id: `miroir-${d.id}`, name: d.name, weight: 0, pokeType: d.pokeType, signature: true, mirrorOf: card.defId, mirrorUp: card.upgraded,
     block: block || undefined, heal: heal || undefined, playerStatus, selfStatus };

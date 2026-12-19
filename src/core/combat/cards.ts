@@ -668,12 +668,12 @@ export function pickCard(c: Combat, uid: number): void {
     const [k] = pile.splice(i, 1);
     // Tour de Magie : une carte épuisée au hasard prend sa place
     const pool = c.exhaustPile.filter((x) => retrievable(c, x));
-    const back = p.swap && pool.length ? c.rng.pick(pool) : undefined;
+    const backs = p.swap ? c.rng.shuffle(pool).slice(0, Math.max(1, p.swapBack ?? 1)) : [];
     c.events.push({ type: 'player-move', name: `${c.def(k).name} est épuisée` });
     c.exhaustCard(k);
-    if (back) {
+    for (const back of backs) {
       c.exhaustPile.splice(c.exhaustPile.indexOf(back), 1);
-      c.hand.push(back);
+      if (c.hand.length < MAX_HAND) c.hand.push(back); else c.discardPile.push(back);
       c.events.push({ type: 'player-move', name: `${c.def(back).name} revient en main` });
     }
     if (p.block && c.phase === 'joueur') c.gainBlock(c.player, 'player', p.block + (c.player.statuses.defense ?? 0));

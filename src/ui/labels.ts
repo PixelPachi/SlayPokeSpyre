@@ -122,7 +122,7 @@ export const POWER_INFO: Record<PowerId, { label: string; text: (n: number) => s
   'double-vitrage': { label: 'Double Vitrage', text: (n) => `Avec tes deux murs, chaque coup subi fait encore ${3 * n} dégâts de moins.` },
   'scene-ouverte': { label: 'Scène Ouverte', text: (n) => `Chaque carte à 0 PA jouée inflige ${3 * n} dégâts à un ennemi au hasard.` },
   'mur-invisible': { label: 'Mur Invisible', text: () => 'Au début de ton tour, si tu n’as aucun mur, pose un Mur Protection.' },
-  'eclosion-fantome': { label: 'Éclosion Fantôme', text: (n) => `Au début de chaque tour, gagne ${n} Mue.` },
+  'eclosion-fantome': { label: 'Éclosion Fantôme', text: (n) => `Au début de chaque tour, si tu n’as pas de Mue, gagne ${n} Mue.` },
   'voile-nocturne': { label: 'Voile Nocturne', text: (n) => `Chaque carte épuisée inflige ${4 * n} dégâts à un ennemi au hasard et donne ${2 * n} Protection.` },
   larcin: { label: 'Larcin', text: (n) => `Chaque carte épuisée donne ${3 * n} Protection et inflige ${3 * n} dégâts à un ennemi au hasard.` },
   'jet-de-sable': { label: 'Jet de Sable', text: (n) => `Au début de ton tour, ${n} Faiblesse (−1 Attaque) à un ennemi au hasard.` },
@@ -154,6 +154,7 @@ export const POWER_INFO: Record<PowerId, { label: string; text: (n: number) => s
   linceul: { label: 'Linceul Spectral', text: (n) => `Au début de ton tour, ${n} Mue par malédiction dans ta main.` },
   'roi-maudit': { label: 'Roi des Malédictions', text: (n) => `Au début de ton tour, ${n > 1 ? `${n} malédictions arrivent` : 'une malédiction arrive'} en main. Tes attaques infligent ${3 * n} dégâts de plus par malédiction en main.` },
   'ningale-eternel': { label: 'Ningale Éternel', text: (n) => `Chaque carte épuisée donne 1 Mue (${3 * n} par tour au plus).` },
+  'danse-lames-plus': { label: 'Danse Lames+', text: (n) => `Au début de ton tour, pioche ${2 * n} cartes de plus, puis épuise ${n > 1 ? `${n} cartes` : 'une carte'} de ta main.` },
   'danse-lames': { label: 'Danse Lames', text: (n) => `Au début de ton tour, pioche ${n} carte${n > 1 ? 's' : ''} de plus, puis épuise ${n > 1 ? `${n} cartes` : 'une carte'} de ta main.` },
   'feu-enfer': { label: 'Feu d’Enfer', text: (n) => `Tes Détonations infligent +${n} dégât${n > 1 ? 's' : ''} par Brûlure consommée, puis rallument ${2 * n} Brûlure sur la cible.` },
   'eclat-eternel': { label: 'Éclat Éternel', text: (n) => `Au début de chaque tour, ${n > 1 ? `${n} cartes au hasard de ta main deviennent` : 'une carte au hasard de ta main devient'} <b>chromatique${n > 1 ? 's' : ''}</b>.` },
@@ -357,7 +358,7 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
       case 'double-enchant': parts.push('Double les valeurs de la prochaine carte <b>enchantée</b> que tu joues.'); break;
       case 'epuise-main': parts.push(`Épuise ta main et inflige ${e.perCard} dégâts par carte détruite.`); break;
       case 'epuise-choix': parts.push(`Épuise ${e.count > 1 ? `${e.count} cartes` : '1 carte'} de ta main.${e.draw ? ` Pioche ${e.draw} cartes.` : ''}`); break;
-      case 'echange-epuisement': parts.push(`Échange ${e.count > 1 ? `${e.count} cartes` : 'une carte'} de ta main contre ${e.count > 1 ? 'des cartes épuisées' : 'une carte épuisée'} au hasard.`); break;
+      case 'echange-epuisement': parts.push((e.back ?? 1) > 1 ? `Échange une carte de ta main contre ${e.back} cartes épuisées au hasard.` : `Échange ${e.count > 1 ? `${e.count} cartes` : 'une carte'} de ta main contre ${e.count > 1 ? 'des cartes épuisées' : 'une carte épuisée'} au hasard.`); break;
       case 'epuise-defausse': parts.push(`Épuise jusqu’à ${e.count} cartes de ta défausse. Gagne ${e.block} Protection par carte épuisée.`); break;
       case 'epuise-defausse-hasard': parts.push(`Épuise ${e.count > 1 ? `${e.count} cartes` : '1 carte'} au hasard de ta défausse.`); break;
       case 'mue-si-multi': parts.push(`Si la cible prépare une attaque à plusieurs coups, gagne ${e.amount} Mue.`); break;

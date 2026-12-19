@@ -96,7 +96,7 @@ export const CARDS_FLOW_EFFECTS: EffectHandlers = {
     }
   },
   'echange-epuisement': (c, eff, d) => {
-    if (c.hand.length && c.exhaustPile.some((k) => c.retrievable(k))) c.pendingPick = { from: 'main', count: eff.count, swap: true, title: `${d.name} : quelle carte échanger contre une carte épuisée ?` };
+    if (c.hand.length && c.exhaustPile.some((k) => c.retrievable(k))) c.pendingPick = { from: 'main', count: eff.count, swap: true, swapBack: eff.back, title: (eff.back ?? 1) > 1 ? `${d.name} : quelle carte échanger contre ${eff.back} cartes épuisées ?` : `${d.name} : quelle carte échanger contre une carte épuisée ?` };
   },
   'epuise-defausse': (c, eff, d) => {
     if (c.discardPile.length) c.pendingPick = { from: 'defausse', count: eff.count, block: eff.block, optional: true, title: `${d.name} : épuise jusqu'à ${eff.count} cartes de ta défausse` };
@@ -325,7 +325,7 @@ export const CARDS_FLOW_EFFECTS: EffectHandlers = {
     // Copies améliorées (les cartes du deck de la run ne changent pas)
     let n = 0;
     c.hand = c.hand.map((k) => {
-      if (k.upgraded || k === c.playingCard || !CARD_DEFS[k.defId]?.upgrade || CURSES.includes(k.defId)) return k;
+      if (k.upgraded || k === c.playingCard || CURSES.includes(k.defId) || !canUpgradeId(k.defId)) return k; // une carte enchantée s'améliore aussi (l'enchantement garde ses valeurs)
       n++; return { ...k, upgraded: true };
     });
     if (n) c.events.push({ type: 'player-move', name: `${n} carte${n > 1 ? 's' : ''} améliorée${n > 1 ? 's' : ''} pour ce combat` });
@@ -456,3 +456,9 @@ export const CARDS_FLOW_EFFECTS: EffectHandlers = {
     for (const e of pick.effects) if (self.phase === 'joueur') self.resolve(e, pick, t);
   },
 };
+
+/** La carte a-t-elle une version améliorée ? (cartes enchantées, taguées, copiées… comprises) */
+function canUpgradeId(defId: string): boolean {
+  if (CARD_DEFS[defId]) return !!CARD_DEFS[defId].upgrade;
+  try { const a = cardDef(defId, false), b = cardDef(defId, true); return JSON.stringify({ ...a, name: '' }) !== JSON.stringify({ ...b, name: '' }); } catch { return false; }
+}

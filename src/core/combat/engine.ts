@@ -752,6 +752,8 @@ export class Combat {
     from: 'main' | 'epuisement' | 'defausse'; count: number; title: string;
     /** Tour de Magie : la carte choisie part, une carte épuisée au hasard la remplace. */
     swap?: boolean;
+    /** Tour de Magie+ : nombre de cartes épuisées rendues contre la carte choisie. */
+    swapBack?: number;
     /** Protection par carte choisie (Rancune). */
     block?: number;
     /** Cartes piochées une fois le choix fini (Vantardise). */
