@@ -87,7 +87,7 @@ it('Éclosion Ninjask : les Mues comptent double ce tour ; Bourdon dépense la V
 });
 
 it('25 cartes de skin, toutes liées à Ningale', () => {
-  const cards = Object.values(CARD_DEFS).filter((d) => d.skin === 'ningale');
+  const cards = Object.values(CARD_DEFS).filter((d) => d.skin === 'ningale' && !d.special);
   expect(cards.length).toBe(25);
   for (const d of cards) expect(cardDef(d.id).character).toBe('munja');
 });
@@ -101,4 +101,15 @@ it('Mue de Ningale : objet de départ du skin (1 Mue au début du combat), puis 
   expect(c.player.statuses.mue).toBe(1);
   const { RELICS } = await import('../src/data/relics');
   expect(RELICS.find((x) => x.id === 'mue-de-ningale')?.shared).toBe(true);
+});
+
+it('Double Éclosion : signature du skin (Célébi), 4 Vitesse, 2 Mues, 3 dégâts par Mue à tous', async () => {
+  const { SKIN_SIGNATURE_CARDS } = await import('../src/data/events-celebi');
+  expect(SKIN_SIGNATURE_CARDS.ningale).toBe('nin-double-eclosion');
+  const c = mk(['nin-double-eclosion']);
+  const e = c.enemies[0];
+  c.play(c.hand[0].uid, e.uid);
+  expect(c.player.statuses.mue).toBe(2);
+  expect(c.ninjaFree).toBe(1);
+  expect(e.hp).toBeLessThan(999);
 });

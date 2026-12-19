@@ -349,6 +349,7 @@ export const SKIN_CARDS: CardDef[] = [
     nin('ponction', 'Ponction', 'insecte', 'attaque', 'commune', 1, 'ennemi', [dmg(6, { drain: true })], { effects: [dmg(9, { drain: true })] }),
     nin('coud-boue', 'Coud’Boue', 'sol', 'attaque', 'commune', 1, 'ennemi', [dmg(6), st('attaque', -1)], { effects: [dmg(8), st('attaque', -1)] }),
     // Rare
+    sig(nin('double-eclosion', 'Double Éclosion', 'insecte', 'attaque', 'legendaire', 3, 'tous', [st('vitesse', 4, 'soi'), st('mue', 2, 'soi'), dmg(0, { parSoi: 'mue', parSoiX: 3 })], { cost: 2 }, ['epuisee']), 'ningale'),
     nin('eclosion-ninjask', 'Éclosion Ninjask', 'insecte', 'technique', 'rare', 3, 'soi', [st('vitesse', 4, 'soi'), { kind: 'mues-doubles' }], { cost: 2 }, ['epuisee']),
   ]),
 ];
