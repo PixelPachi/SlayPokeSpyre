@@ -25,6 +25,12 @@ export const NEUTRAL_CARDS: CardDef[] = [
   // ——— Skins primordiaux : le cri de Dialga Primal remplace une carte de départ ———
   n('hurle-temps', 'Hurle-Temps', 'dragon', 'attaque', 'depart', 2, 'ennemi', [dmg(30), { kind: 'recharge', amount: 2 }], { effects: [dmg(40), { kind: 'recharge', amount: 2 }] }),
 
+  // ——— Lunaire et Solaire : plus fortes au fil du combat, ou en ouverture de tour ———
+  n('croissant-lunaire', 'Croissant Lunaire', 'fee', 'attaque', 'commune', 1, 'ennemi', [dmg(3, { hits: 2 })], { effects: [dmg(4, { hits: 2 })] }, ['lunaire']),
+  n('lame-de-minuit', 'Lame de Minuit', 'tenebres', 'attaque', 'peu-commune', 2, 'ennemi', [dmg(12), prot(5)], { effects: [dmg(16), prot(6)] }, ['lunaire']),
+  n('aube-ardente', 'Aube Ardente', 'fee', 'attaque', 'commune', 1, 'ennemi', [dmg(7), st('brulure', 1)], { effects: [dmg(9), st('brulure', 2)] }, ['solaire']),
+  n('rayon-matinal', 'Rayon Matinal', 'electrik', 'attaque', 'peu-commune', 2, 'tous', [dmg(7)], { effects: [dmg(10)] }, ['solaire']),
+
   // ——— Sommeil ———
   n('paresse', 'Paresse', 'normal', 'technique', 'peu-commune', 1, 'soi', [{ kind: 'repos', turns: 3, healPct: 0.5 }, { kind: 'ajoute-sommeil' }], { cost: 0 }, ['epuisee']),
   // Jouables seulement endormi
