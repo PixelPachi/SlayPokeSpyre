@@ -188,6 +188,8 @@ export const RELICS: RelicDef[] = [
     text: 'La Brûlure que tu infliges devient du Magma : mêmes effets que la Brûlure, et la cible subit 25 % de dégâts en plus.', shared: true },
   { id: 'foulard-rose', name: 'Foulard Rose', sprite: 'foulard-rose', rarity: 'quete', owner: 'riolu', free: true,
     text: 'Quand tu attaques deux fois le même Pokémon dans un tour, il subit 2 Attraction (1 chance sur 3 de ne pas agir).', shared: true },
+  { id: 'mue-de-ningale', name: 'Mue de Ningale', sprite: 'mue-de-ningale', rarity: 'quete', owner: 'munja', free: true,
+    text: 'Commence chaque combat avec 1 Mue. (Ningale : elle donne +1 Attaque. Les autres : elle annule ta prochaine perte de PV.)', shared: true },
   { id: 'pierre-dure', name: 'Pierre Dure', sprite: 'pierre-dure', rarity: 'quete', owner: 'caninos', free: true,
     text: 'Tes attaques de type Normal deviennent de type Roche.', shared: true },
   { id: 'plaque-toxik', name: 'Plaque Toxik', sprite: 'toxic-plate', rarity: 'quete', owner: 'vipelierre', free: true,

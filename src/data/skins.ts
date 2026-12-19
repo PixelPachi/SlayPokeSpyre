@@ -169,7 +169,7 @@ export const SKINS: Record<CharacterId, SkinDef[]> = {
   }],
   munja: [shinyPassive('Garde Mystik Dorée : garde Garde Mystik ; +1 Étincelle chaque fois qu’une carte est épuisée ; une carte chromatique te donne 1 Mue.'), primordial('Munja', [292]), {
     id: 'ningale', name: 'Ningale', stat: 'bosses', goal: 1, bosses: [], kills: { type: ['sol', 'insecte'], goal: 10 }, dex: [292, 291],
-    baseForm: { name: 'Ningale', types: ['insecte', 'sol'] }, maxHp: 62,
+    baseForm: { name: 'Ningale', types: ['insecte', 'sol'] }, maxHp: 62, relic: 'mue-de-ningale',
     evolutions: [{ act: 2, dex: 291, name: 'Ninjask', types: ['insecte', 'vol'], hp: 10 }],
     goalText: 'Mettre K.O. 10 Pokémon de type Sol ou Insecte en jouant Munja. Munja redevient Ningale (Insecte/Sol), qui évolue en Ninjask (Insecte/Vol) à l’acte 2 : il a des PV normaux et perd Garde Mystik. Ses Mues ne se consomment plus : chacune donne +1 Attaque, et il en perd une à chaque perte de PV. Turbo : sa Vitesse monte toute seule (et à chaque carte épuisée) ; à 4, sa prochaine carte à 1 PA est gratuite et fait piocher une carte.',
     talent: { name: 'Turbo', text: 'Gagne 1 Vitesse tous les 2 tours (Ningale), puis à chaque tour (Ninjask), et 1 Vitesse par carte épuisée. À 4 Vitesse, elle est dépensée : la prochaine carte à 1 PA est gratuite et fait piocher 1 carte. Les Mues ne se consomment plus : chaque Mue donne +1 Attaque, et une perte de PV en retire une. Remplace Garde Mystik.' },

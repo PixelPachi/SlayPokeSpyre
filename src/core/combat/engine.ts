@@ -301,6 +301,7 @@ export class Combat {
     if (this.has('pinceau') || this.has('bombe-blanche')) this.player.maxEnergy = Math.min(3, this.player.maxEnergy); // Pinceau : 3 PA au maximum
     this.player.energy = this.player.maxEnergy;
     if (this.has('orbe-adamant')) for (const e of this.enemies) this.addStatus(e, e.uid, 'attaque', 1);
+    if (this.has('mue-de-ningale')) this.addStatus(this.player, 'player', 'mue', 1);
     if (this.has('orbe-toxique')) this.addStatus(this.player, 'player', 'poison', 4);
     if (this.has('orbe-flamme')) this.addStatus(this.player, 'player', 'brulure', 2);
     // Pile Synchro (Duo) : chaque combat commence sur un Champ Électrifié

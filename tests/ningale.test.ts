@@ -91,3 +91,14 @@ it('25 cartes de skin, toutes liées à Ningale', () => {
   expect(cards.length).toBe(25);
   for (const d of cards) expect(cardDef(d.id).character).toBe('munja');
 });
+
+it('Mue de Ningale : objet de départ du skin (1 Mue au début du combat), puis trouvable par tous une fois le skin débloqué', async () => {
+  const r = new Run('N3', 'munja');
+  r.applySkin('ningale', skinDef('munja', 'ningale'));
+  expect(r.relics[0]).toBe('mue-de-ningale');
+  expect(r.relics).not.toContain('photo-ningale');
+  const c = new Combat({ character: 'riolu', deck: Array.from({ length: 10 }, (_, i) => ({ uid: i + 1, defId: 'pisto-poing', upgraded: false })), enemies: ['rattata'], seed: 'MN', relics: ['mue-de-ningale'], hp: 80, maxHp: 80 } as never);
+  expect(c.player.statuses.mue).toBe(1);
+  const { RELICS } = await import('../src/data/relics');
+  expect(RELICS.find((x) => x.id === 'mue-de-ningale')?.shared).toBe(true);
+});
