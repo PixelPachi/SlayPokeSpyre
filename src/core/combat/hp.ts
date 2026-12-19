@@ -75,6 +75,7 @@ export function applyHpLoss(c: Combat, f: Fighter, who: Who, amount: number): vo
     // Rage (Kangourex) : chaque perte de PV donne 1 Rage (Rancune en ajoute)
     c.addStatus(c.player, 'player', 'rage', 1 + (c.player.powers.rancune ?? 0));
   }
+  if (who === 'player' && lost > 0 && c.ninja && (c.player.statuses.mue ?? 0) > 0) c.addStatus(c.player, 'player', 'mue', -1); // Ningale : une perte de PV coûte une Mue
   if (who === 'player' && lost > 0) {
     c.ceintureBonus = true;
     c.gainAura(lost); // Aura : les PV perdus renforcent la prochaine attaque

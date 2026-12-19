@@ -416,7 +416,7 @@ describe('cartes de tous les personnages', async () => {
   });
 
   it('Munja : toutes ses cartes de récompense sont débloquables (et pas comptées comme cartes de départ)', () => {
-    const pool = rewardPool('munja');
+    const pool = rewardPool('munja').filter((c) => !c.skin); // les cartes du skin Ningale se débloquent avec le skin
     const unlockIds = Object.values(UNLOCKS.munja!).flat();
     expect(pool.length).toBe(92);
     expect(new Set(unlockIds).size).toBe(unlockIds.length);

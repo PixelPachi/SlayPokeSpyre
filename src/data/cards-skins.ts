@@ -30,6 +30,7 @@ const mime = cardMaker('mime', 'mime');
 const mur = (m: 'mur-protection' | 'mur-lumiere'): Effect => ({ kind: 'mur', mur: m });
 const quel = cardMaker('quelorior', 'quel');
 const zor = cardMaker('zorua', 'zor');
+const nin = cardMaker('munja', 'nin');
 const grief = (n: number, on: 'cible' | 'soi' | 'tous' = 'cible'): Effect => st('rancoeur', n, on);
 /** Carte signature full art d'un skin (bénédiction de Célébi) : jamais proposée en récompense. */
 const sig = (d: CardDef, skinId: string): CardDef => ({ ...d, skin: skinId, fullArt: true, special: true });
@@ -316,4 +317,38 @@ export const SKIN_CARDS: CardDef[] = [
     zor('grief-absolu', 'Grief Absolu', 'spectre', 'talent', 'legendaire', 3, 'soi', [power('grief-absolu', 1)], { cost: 2 }),
   ]),
   sig({ ...zor('masque-de-rancune', 'Masque de la Rancune', 'spectre', 'technique', 'rare', 2, 'tous', [grief(8, 'tous'), { kind: 'execute-rancoeur' }], { cost: 1 }) }, 'zhisui'),
+  // ——— Munja · Ningale → Ninjask : PV normaux, les Mues donnent +1 Attaque (−1 Mue par perte de PV), la Vitesse rend une carte gratuite ———
+  ...skin('munja', 'nin', 'ningale', [
+    nin('combo-griffe', 'Combo-Griffe', 'normal', 'attaque', 'depart', 1, 'ennemi', [multi(2, 3)], { effects: [multi(3, 3)] }),
+    nin('garde-terreuse', 'Garde Terreuse', 'sol', 'technique', 'depart', 1, 'soi', [prot(5)], { effects: [prot(8)] }),
+    nin('agilite', 'Agilité', 'psy', 'technique', 'depart', 1, 'soi', [st('vitesse', 2, 'soi')], { effects: [st('vitesse', 3, 'soi')] }, ['epuisee']),
+    // Vitesse
+    nin('pique-aerien', 'Piqué Aérien', 'vol', 'attaque', 'commune', 1, 'ennemi', [dmg(6), st('vitesse', 1, 'soi')], { effects: [dmg(9), st('vitesse', 1, 'soi')] }),
+    nin('va-et-vient', 'Va-et-Vient', 'insecte', 'attaque', 'commune', 1, 'ennemi', [dmg(7), draw(1)], { effects: [dmg(10), draw(1)] }),
+    nin('survinsecte', 'Survinsecte', 'insecte', 'attaque', 'commune', 1, 'ennemi', [dmg(5), st('vitesse', 1, 'soi')], { effects: [dmg(6), st('vitesse', 2, 'soi')] }),
+    nin('lame-d-air', 'Lame d’Air', 'vol', 'attaque', 'peu-commune', 1, 'ennemi', [dmg(3, { hits: 2, hitsParSoi: 'vitesse', hitsParSoiPer: 2 })], { effects: [dmg(4, { hits: 2, hitsParSoi: 'vitesse', hitsParSoiPer: 2 })] }),
+    nin('entaille-croisee', 'Entaille Croisée', 'insecte', 'attaque', 'commune', 2, 'ennemi', [multi(7, 2)], { effects: [multi(10, 2)] }),
+    nin('rafale-argentee', 'Rafale Argentée', 'insecte', 'attaque', 'peu-commune', 2, 'tous', [dmg(7), st('vitesse', 1, 'soi'), st('mue', 1, 'soi')], { effects: [dmg(10), st('vitesse', 1, 'soi'), st('mue', 1, 'soi')] }),
+    nin('vrombissement', 'Vrombissement', 'insecte', 'attaque', 'peu-commune', 2, 'ennemi', [dmg(8, { parSoi: 'vitesse', parSoiX: 5 }), { kind: 'perd-statut', status: 'vitesse' }], { effects: [dmg(11, { parSoi: 'vitesse', parSoiX: 6 }), { kind: 'perd-statut', status: 'vitesse' }] }),
+    nin('turbo', 'Turbo', 'insecte', 'talent', 'rare', 2, 'soi', [power('turbo-ninjask', 1)], { cost: 1 }),
+    // Mues
+    nin('ecailles-muees', 'Écailles Muées', 'insecte', 'technique', 'commune', 0, 'soi', [st('mue', 1, 'soi'), draw(1)], { effects: [st('mue', 1, 'soi'), draw(2)] }, ['epuisee']),
+    nin('tranche', 'Tranche', 'normal', 'attaque', 'commune', 2, 'ennemi', [dmg(10, { parSoi: 'mue', parSoiX: 2 })], { effects: [dmg(13, { parSoi: 'mue', parSoiX: 2 })] }),
+    nin('aile-d-acier', 'Aile d’Acier', 'acier', 'attaque', 'peu-commune', 2, 'ennemi', [dmg(11), st('mue', 1, 'soi')], { effects: [dmg(15), st('mue', 1, 'soi')] }),
+    nin('serres-d-acier', 'Serres d’Acier', 'acier', 'attaque', 'commune', 1, 'ennemi', [dmg(5), st('mue', 1, 'soi')], { effects: [dmg(7), st('mue', 1, 'soi')] }),
+    nin('peau-neuve', 'Peau Neuve', 'insecte', 'talent', 'peu-commune', 1, 'soi', [power('peau-neuve', 1)], { cost: 0 }),
+    nin('mue-eclatee', 'Mue Éclatée', 'insecte', 'attaque', 'rare', 2, 'tous', [dmg(0, { parSoi: 'mue', parSoiX: 5 }), { kind: 'perd-statut', status: 'mue' }], { effects: [dmg(0, { parSoi: 'mue', parSoiX: 7 }), { kind: 'perd-statut', status: 'mue' }] }),
+    // Épuisement
+    nin('delestage', 'Délestage', 'insecte', 'technique', 'commune', 0, 'soi', [{ kind: 'epuise-choix', count: 1, draw: 1 }], { effects: [{ kind: 'epuise-choix', count: 1, draw: 2 }] }),
+    nin('acceleration', 'Accélération', 'insecte', 'technique', 'peu-commune', 1, 'soi', [draw(2), { kind: 'epuise-choix', count: 1 }], { effects: [draw(3), { kind: 'epuise-choix', count: 1 }] }),
+    nin('picpic', 'Picpic', 'vol', 'attaque', 'commune', 1, 'ennemi', [multi(3, 2), st('vitesse', 1, 'soi')], { effects: [multi(4, 2), st('vitesse', 1, 'soi')] }),
+    // Défense
+    nin('ailes-bourdonnantes', 'Ailes Bourdonnantes', 'insecte', 'technique', 'commune', 1, 'soi', [prot(7), st('vitesse', 1, 'soi')], { effects: [prot(10), st('vitesse', 1, 'soi')] }),
+    nin('envol', 'Envol', 'vol', 'technique', 'peu-commune', 2, 'soi', [prot(14), st('vitesse', 1, 'soi')], { effects: [prot(19), st('vitesse', 1, 'soi')] }),
+    // Ningale
+    nin('ponction', 'Ponction', 'insecte', 'attaque', 'commune', 1, 'ennemi', [dmg(6, { drain: true })], { effects: [dmg(9, { drain: true })] }),
+    nin('coud-boue', 'Coud’Boue', 'sol', 'attaque', 'commune', 1, 'ennemi', [dmg(6), st('attaque', -1)], { effects: [dmg(8), st('attaque', -1)] }),
+    // Rare
+    nin('eclosion-ninjask', 'Éclosion Ninjask', 'insecte', 'technique', 'rare', 3, 'soi', [st('vitesse', 4, 'soi'), { kind: 'mues-doubles' }], { cost: 2 }, ['epuisee']),
+  ]),
 ];

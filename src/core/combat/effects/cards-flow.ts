@@ -274,7 +274,7 @@ export const CARDS_FLOW_EFFECTS: EffectHandlers = {
     }
   },
   'malediction-en-carte': (c) => {
-    const pool = Object.values(CARD_DEFS).filter((x) => x.character === 'munja' && !x.special && (x.rarity === 'commune' || x.rarity === 'peu-commune')).map((x) => x.id);
+    const pool = Object.values(CARD_DEFS).filter((x) => x.character === 'munja' && !x.special && !x.skin && (x.rarity === 'commune' || x.rarity === 'peu-commune')).map((x) => x.id);
     c.hand = c.hand.map((k) => {
       if (!CURSES.includes(k.defId) || !pool.length) return k;
       const card = { uid: c.nextTempUid++, defId: c.rng.pick(pool), upgraded: false };

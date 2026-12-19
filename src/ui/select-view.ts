@@ -57,7 +57,7 @@ export function renderSelect(root: HTMLElement, save: SaveData, onStart: (c: Cha
     const ill = ILLUSTRATIONS[current];
     // La fiche suit le skin équipé : types, talent, objet et deck de départ
     const skin = locked ? undefined : skinDef(current, equippedSkin(save, current));
-    const types = skin?.types ?? (skin?.addDragon ? primordialTypes(ch.types) : ch.types);
+    const types = skin?.types ?? skin?.baseForm?.types ?? (skin?.addDragon ? primordialTypes(ch.types) : ch.types);
     const talent = skin?.talent ?? ch.talent;
     const relic = skin?.relic ?? ch.starterRelic;
     let starter = skin?.deck?.length ? [...skin.deck] : [...ch.starterDeck];
@@ -72,10 +72,10 @@ export function renderSelect(root: HTMLElement, save: SaveData, onStart: (c: Cha
         <h1 class="logo">SlayPoke<span>Spyre</span></h1>
         ${onBack ? '<button class="btn back-title">← Écran titre</button>' : ''}
         <div class="select-sheet">
-          <div class="sheet-name">${locked && (current === 'mew' || current === 'quelorior') ? '???' : esc(ch.name)}</div>
+          <div class="sheet-name">${locked && (current === 'mew' || current === 'quelorior') ? '???' : esc(skin?.baseForm?.name ?? ch.name)}</div>
           <div class="sheet-types">${types.map((t) => `<span class="type-badge" style="background:${TYPE_COLORS[t]}">${TYPE_LABELS[t]}</span>`).join('')}</div>
           ${locked ? `<p class="sheet-locked">Verrouillé<br><small>${esc(UNLOCK_TEXT[current])}</small></p>` : `
-            <div class="sheet-row"><b>PV</b> ${ch.maxHp}</div>
+            <div class="sheet-row${changed(!!skin?.maxHp)}"><b>PV</b> ${skin?.maxHp ?? ch.maxHp}</div>
             <div class="sheet-row${changed(!!skin?.talent)}"><b>Talent — ${esc(talent.name)}</b><br>${esc(talent.text)}</div>
             ${relic ? `<div class="sheet-row sheet-relic${changed(!!skin?.relic)}">${relicIcon(relic)}<div><b>Objet — ${esc(relicDef(relic).name)}</b><br>${esc(relicDef(relic).text)}</div></div>` : ''}
             <div class="sheet-row${changed(!!(skin?.deck || skin?.firstCard || skin?.extraCards))}"><b>Deck de départ</b><br>${deck}</div>

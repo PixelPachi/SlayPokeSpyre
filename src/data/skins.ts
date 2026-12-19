@@ -46,6 +46,10 @@ export interface SkinDef {
   extraCards?: string[];
   /** Le skin remplace la lignée d'évolution (ex. Arcanâme, évolution inventée du Chien de la Lanterne). */
   evolutions?: { act: number; dex: number; name: string; types: PokeType[]; hp: number }[];
+  /** Forme de départ propre au skin (ex. Ningale pour Munja). */
+  baseForm?: { name: string; types: PokeType[] };
+  /** PV max de départ propres au skin (ex. Ningale : Munja perd sa limite de 1 PV). */
+  maxHp?: number;
   /** Talent affiché sur la fiche de sélection quand le skin change le talent. */
   talent?: { name: string; text: string };
   /** Autres changements affichés sur la fiche de sélection. */
@@ -163,7 +167,15 @@ export const SKINS: Record<CharacterId, SkinDef[]> = {
     deck: ['mime-eclats-givres', 'mime-eclats-givres', 'mime-eclats-givres', 'mime-eclats-givres', 'mime-garde-givree', 'mime-garde-givree', 'mime-garde-givree', 'mime-garde-givree', 'mime-mur-de-givre', 'mime-miroir-de-glace'],
     evolutions: [{ act: 2, dex: 866, name: 'M. Glaquette', types: ['glace', 'psy'], hp: 12 }],
   }],
-  munja: [shinyPassive('Garde Mystik Dorée : garde Garde Mystik ; +1 Étincelle chaque fois qu’une carte est épuisée ; une carte chromatique te donne 1 Mue.'), primordial('Munja', [292])],
+  munja: [shinyPassive('Garde Mystik Dorée : garde Garde Mystik ; +1 Étincelle chaque fois qu’une carte est épuisée ; une carte chromatique te donne 1 Mue.'), primordial('Munja', [292]), {
+    id: 'ningale', name: 'Ningale', stat: 'bosses', goal: 1, bosses: [], kills: { type: ['sol', 'insecte'], goal: 10 }, dex: [292, 291],
+    baseForm: { name: 'Ningale', types: ['insecte', 'sol'] }, maxHp: 62,
+    evolutions: [{ act: 2, dex: 291, name: 'Ninjask', types: ['insecte', 'vol'], hp: 10 }],
+    goalText: 'Mettre K.O. 10 Pokémon de type Sol ou Insecte en jouant Munja. Munja redevient Ningale (Insecte/Sol), qui évolue en Ninjask (Insecte/Vol) à l’acte 2 : il a des PV normaux et perd Garde Mystik. Ses Mues ne se consomment plus : chacune donne +1 Attaque, et il en perd une à chaque perte de PV. Turbo : sa Vitesse monte toute seule (et à chaque carte épuisée) ; à 4, sa prochaine carte à 1 PA est gratuite et fait piocher une carte.',
+    talent: { name: 'Turbo', text: 'Gagne 1 Vitesse tous les 2 tours (Ningale), puis à chaque tour (Ninjask), et 1 Vitesse par carte épuisée. À 4 Vitesse, elle est dépensée : la prochaine carte à 1 PA est gratuite et fait piocher 1 carte. Les Mues ne se consomment plus : chaque Mue donne +1 Attaque, et une perte de PV en retire une. Remplace Garde Mystik.' },
+    perks: ['PV normaux : plus de limite à 1 PV.', 'Évolue en Ninjask (Insecte/Vol) à l’acte 2.'],
+    deck: ['nin-combo-griffe', 'nin-combo-griffe', 'nin-combo-griffe', 'nin-combo-griffe', 'nin-garde-terreuse', 'nin-garde-terreuse', 'nin-garde-terreuse', 'nin-garde-terreuse', 'nin-agilite', 'mun-mue'],
+  }],
   evoli: [shinyPassive('Évolution Prismatique : garde Adaptabilité ; +1 Étincelle à chaque effet Adaptable déclenché ; une carte chromatique déclenche en plus l’effet Adaptable d’une autre évolution au hasard.'), primordial('Évoli', [133, 134, 135, 136, 196, 197, 470, 471, 700])],
   zorua: [shinyPassive('Imposteur Prismatique : garde son déguisement Imposteur ; +2 Étincelles à chaque imitation (Imposteur) ; une carte chromatique laisse dans ta main une copie Fugace d’elle-même.'), primordial('Zorua', [570, 571]), {
     id: 'zhisui', name: 'Zorua d’Hisui', stat: 'bosses', goal: 1, bosses: [], kills: { type: ['normal', 'spectre'], goal: 15 }, relic: 'masque-kitsune', dex: [570, 571], types: ['normal', 'spectre'],

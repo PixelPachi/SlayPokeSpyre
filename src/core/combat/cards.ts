@@ -79,6 +79,8 @@ export function costOf(c: Combat, card: Card): number {
     if (c.has('herbe-illusion') && !c.mirrorTurn) return 0;
     cost = Math.max(0, cost - (c.player.powers['fausse-identite'] ?? 0));
   }
+  // Turbo (Ningale) : la prochaine carte à 1 PA est gratuite
+  if (cost === 1 && c.ninjaFree > 0) return 0;
   // Orbe Adrénaline : la première carte à 1 PA de chaque tour est gratuite
   if (cost === 1 && c.has('orbe-adrenaline') && c.adrenalineTurn !== c.turn) return 0;
   // Herbe Pouvoir : une fois par combat, la première carte à 2 PA ou plus est gratuite
@@ -149,7 +151,11 @@ export function playCard(self: Combat, cardUid: number, targetUid?: number): boo
     if (!target || target.hp <= 0) return false;
   }
 
+  // Turbo : on regarde si c'est la gratuité de la Vitesse qui joue
+  let turboUse = false;
+  if (self.ninjaFree > 0) { self.ninjaFree--; turboUse = self.costOf(card) === 1; self.ninjaFree++; }
   const paid = self.costOf(card);
+  if (turboUse) { self.ninjaFree--; self.events.push({ type: 'player-move', name: `Turbo : ${d.name} est gratuite !` }); self.draw(1); }
   // Coût X : les valeurs de la carte sont multipliées par les PA dépensés
   let xd = d.xCost ? scaleX(d, paid + (self.player.powers['surtension'] ?? 0)) : d; // Surtension (Multipi) : X + 1
   // Skin chromatique : à 5 Étincelles (ou carte créée déjà chromatique par Mew), la carte devient chromatique
@@ -561,6 +567,10 @@ export function exhaustCard(c: Combat, card: Card): void {
   c.exhaustPile.push(card);
   if (c.def(card).category === 'talent') return;
   if (c.phase !== 'joueur') return;
+  if (c.ninja && c.phase === 'joueur') {
+    c.addStatus(c.player, 'player', 'vitesse', 1); // Turbo : chaque carte épuisée donne 1 Vitesse
+    if (c.player.powers['peau-neuve'] && ++c.shedCount % 2 === 0) c.addStatus(c.player, 'player', 'mue', c.player.powers['peau-neuve']);
+  }
   const d = c.def(card);
   if (c.shinySkin && c.chromaCharm && c.player.character === 'munja') c.gainSpark(1); // Mue Dorée
   // Voile Nocturne et Larcin : dégâts à un ennemi au hasard et Protection

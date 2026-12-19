@@ -40,6 +40,7 @@ export function expireTenace(c: Combat): void {
 /** Mue (Munja) : annule la prochaine perte de PV et perd un cumul (un par coup qui passe la Protection). */
 export function absorbWithMue(c: Combat, f: Fighter, who: Who): boolean {
   if ((f.statuses.mue ?? 0) <= 0) return false;
+  if (who === 'player' && c.ninja) return false; // Ningale : les Mues donnent de l'Attaque, elles n'annulent rien
   f.statuses.mue! -= 1;
   if (!f.statuses.mue) delete f.statuses.mue;
   c.events.push({ type: 'status', target: who, status: 'mue', stacks: -1 });
@@ -56,7 +57,7 @@ export function absorbWithMue(c: Combat, f: Fighter, who: Who): boolean {
 
 /** Garde Mystik (Munja) : rien d'autre qu'une attaque ne peut lui faire perdre des PV. */
 export function mysticGuard(c: Combat, who: Who): boolean {
-  return who === 'player' && c.player.character === 'munja';
+  return who === 'player' && c.player.character === 'munja' && !c.ninja;
 }
 
 /** Esprit Frappeur (Munja) : l'ennemi qui brise une Mue ou déclenche la Ceinture Force subit des dégâts. */

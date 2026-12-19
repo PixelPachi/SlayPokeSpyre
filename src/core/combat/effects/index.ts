@@ -25,6 +25,7 @@ const HANDLERS: EffectHandlers = {
   'adaptable-main': (c) => { for (const k of c.hand) c.adaptableUids.add(k.uid); c.events.push({ type: 'player-move', name: 'Cœur Adaptable : ta main devient Adaptable !' }); },
   'soigne-statut': (c) => cureOneStatus(c),
   'execute-rancoeur': (c) => checkGrudge(c),
+  'mues-doubles': (c) => { c.player.mueAttaque = 2; c.events.push({ type: 'player-move', name: 'Éclosion : tes Mues comptent double !' }); },
   'atout-evolutif': (c, _eff, _d, target) => allAdaptables(c, target),
 };
 

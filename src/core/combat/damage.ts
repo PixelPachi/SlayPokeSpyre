@@ -12,7 +12,7 @@ import { baseName, hasAnyStatus } from './utils';
 /** Dégâts d'un coup : base + Attaque → bonus de type → table des types → Paralysie/Brûlure/Peur → arrondi. */
 export function computeDamage(base: number, attacker: Fighter, defender: Fighter, type: PokeType) {
   // Lueur Lunaire (Noctali) : la Défense s'ajoute à l'Attaque
-  let dmg = Math.max(0, base + (attacker.statuses.attaque ?? 0) + (attacker.evoTalent === 'noctali' ? Math.max(0, attacker.statuses.defense ?? 0) : 0));
+  let dmg = Math.max(0, base + (attacker.statuses.attaque ?? 0) + (attacker.mueAttaque ? (attacker.statuses.mue ?? 0) * attacker.mueAttaque : 0) + (attacker.evoTalent === 'noctali' ? Math.max(0, attacker.statuses.defense ?? 0) : 0));
   if (defender.evoTalent === 'pyroli' && type === 'feu') return { amount: 0, effectiveness: effectivenessOf(0, true) }; // Torche
   if (attacker.types.includes(type)) dmg *= SAME_TYPE_BONUS;
   if (attacker.evoTalent === 'voltali' && (defender.statuses.paralysie ?? 0) > 0) dmg *= 1.25; // Absorb Volt
@@ -143,7 +143,7 @@ export function previewCardDamage(c: Combat, card: Card, targetUid?: number): nu
   if (hit) base += c.babyBonus(hit);
   if (!target) {
     // Sans cible : bonus de type et statuts du joueur seulement
-    let dmg = Math.max(0, base + c.relicFlat(d) + (c.player.statuses.attaque ?? 0));
+    let dmg = Math.max(0, base + c.relicFlat(d) + (c.player.statuses.attaque ?? 0) + (c.player.mueAttaque ? (c.player.statuses.mue ?? 0) * c.player.mueAttaque : 0));
     if (c.player.types.includes(d.pokeType)) dmg *= SAME_TYPE_BONUS;
     if (c.adaptability && c.player.types.includes(d.pokeType)) dmg *= 1.35;
     if (d.peauFeerique) dmg *= 1.25;

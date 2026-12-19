@@ -173,7 +173,7 @@ export function renderCentre(root: HTMLElement, run: Run, done: Done): void {
     <h1 class="node-title">Centre Pokémon</h1>
     <p class="node-sub">« Bonjour ! Bienvenue au Centre Pokémon de la Tour du Temps. »</p>
     <div class="choice-row centre-row">
-      ${run.character === 'munja'
+      ${run.shedinja
         ? `<button class="choice centre-act meditate" ${run.relics.includes('ceinture-force') ? 'disabled' : ''}><img src="${asset('sprites/items/focus-sash.png')}" alt=""><b>Méditation de Munja</b><span>${run.relics.includes('ceinture-force') ? 'Tu tiens déjà une Ceinture Force' : 'Ajoute une Ceinture Force à tes objets tenus'}</span></button>`
         : `<button class="choice centre-act heal" ${run.relics.includes('cendre-sacree') ? 'disabled' : ''}><img src="${asset('ui/centre/soin.webp')}" alt=""><b>Se soigner</b><span>${run.relics.includes('cendre-sacree') ? 'Impossible : la Cendre Sacrée t’en empêche' : `Récupère ${Math.min(heal, run.maxHp - run.hp)} PV (30 % des PV max)`}</span></button>`}
       ${run.relics.includes('oeuf-de-dragon') ? `<button class="choice centre-act couver"><img src="${asset('sprites/items/oeuf-de-dragon.png')}" alt=""><b>Couver l’œuf</b><span>Œuf de Dragon : Draby commence chaque combat avec +1 Puissance et +1 Défense de plus (couvé ${run.dragonEgg} fois)</span></button>` : ''}
@@ -597,7 +597,7 @@ export function renderEvent(root: HTMLElement, run: Run, done: Done, forcedId?: 
   const glitchy = run.zone.id === 'monde-glitche' && run.rng.next() < 0.45 ? EVENTS.filter((e) => e.id === 'missingno') : [];
   const pool = glitchy.length ? glitchy : rares.length && run.rng.next() < 0.08 ? rares : unown.length && run.rng.next() < 0.5 ? unown : tarot.length && (run.rng.next() < 0.4 || !classic.length) ? tarot : classic.length ? classic : EVENTS.filter((e) => !e.zone);
   const forced = forcedId?.replace(/-inverse$/, '');
-  const ev: GameEvent = forced === 'accueil' ? welcomeEvent(run) : forced === 'celebi' ? celebiEvent(run) : forced === 'lacs' ? lacsEvent(run) : forced === 'spiritomb' || (!forced && run.relics.includes('cle-de-voute') && !run.seenEvents.includes('spiritomb')) ? spiritombEvent() : forced === 'photo-ningale' || (!forced && run.character === 'munja' && run.act === 2 && run.relics.includes('photo-ningale') && !run.seenEvents.includes('photo-ningale')) ? photoEvent() : [...TAROT_EVENTS, ...EVENTS, ...RARE_EVENTS].find((e) => e.id === forced) ?? run.rng.pick(pool);
+  const ev: GameEvent = forced === 'accueil' ? welcomeEvent(run) : forced === 'celebi' ? celebiEvent(run) : forced === 'lacs' ? lacsEvent(run) : forced === 'spiritomb' || (!forced && run.relics.includes('cle-de-voute') && !run.seenEvents.includes('spiritomb')) ? spiritombEvent() : forced === 'photo-ningale' || (!forced && run.shedinja && run.act === 2 && run.relics.includes('photo-ningale') && !run.seenEvents.includes('photo-ningale')) ? photoEvent() : [...TAROT_EVENTS, ...EVENTS, ...RARE_EVENTS].find((e) => e.id === forced) ?? run.rng.pick(pool);
   run.seenEvents.push(ev.id);
   // Arcane inversé (1 chance sur 4) : la carte est retournée, avec des effets extrêmes
   const reversed = !!ev.reversed && (forcedId ? forcedId.endsWith('-inverse') : run.rng.next() < 0.25);
@@ -1136,7 +1136,7 @@ export function nameCreatedCard(box: HTMLElement, run: Run, uid: number, done: (
 /** Choix d'événement possible ? Quelorior ne peut pas gagner ni transformer de cartes (seulement en dupliquer). */
 function choiceOk(c: { available?: (r: Run) => boolean; detail: string }, run: Run): boolean {
   // Munja : les pertes de PV des événements ne lui coûtent rien, donc les conditions de PV ne le bloquent pas
-  const asked = run.character === 'munja' ? new Proxy(run, { get: (t, k) => (k === 'hp' ? Infinity : Reflect.get(t, k, t)) }) : run;
+  const asked = run.shedinja ? new Proxy(run, { get: (t, k) => (k === 'hp' ? Infinity : Reflect.get(t, k, t)) }) : run;
   if (!(c.available?.(asked) ?? true)) return false;
   // (sauf carte signature — Célébi, Pokémon des lacs — et récompenses mixtes avec un objet tenu ou des ₽ : il garde l'objet et les ₽)
   if (run.noCardGain && !/dupli|duel|combat contre|signature|objet|₽/i.test(c.detail) && /(gagne|ajoute)[^.·]*carte|carte rare|transforme|deviennent des cartes|au hasard : ₽, objet, carte/i.test(c.detail)) return false;

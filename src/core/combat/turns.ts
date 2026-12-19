@@ -106,6 +106,13 @@ export function startPlayerTurn(self: Combat): void {
   if (pw['ombre-eternelle']) self.resolve({ kind: 'recupere-epuisee', count: pw['ombre-eternelle'] }, cardDef('mun-griffe'), undefined); // Ombre Éternelle (Munja)
   if (pw['jet-de-sable']) for (let i = 0; i < pw['jet-de-sable']; i++) { const alive = self.aliveEnemies(); if (alive.length) { const e = self.rng.pick(alive); self.addStatus(e, e.uid, 'attaque', -1); } } // Jet de Sable (Munja)
   if (pw.malediction) { for (const e of self.aliveEnemies()) self.loseHp(e, e.uid, pw.malediction, 'carte'); self.checkEnd(); } // Malédiction (Munja)
+  // Turbo (Ningale : 1 Vitesse tous les 2 tours ; Ninjask : à chaque tour) + pouvoir Turbo
+  if (self.ninja) {
+    self.player.mueAttaque = 1;
+    self.ninjaTurns++;
+    const v = (self.player.dex === 291 ? 1 : self.ninjaTurns % 2 === 0 ? 1 : 0) + (pw['turbo-ninjask'] ?? 0);
+    if (v) self.addStatus(self.player, 'player', 'vitesse', v);
+  }
   if (pw['eclosion-fantome'] && !(self.player.statuses.mue ?? 0)) self.addStatus(self.player, 'player', 'mue', pw['eclosion-fantome']); // Éclosion Fantôme (Munja)
   if (pw.braises) for (const e of self.aliveEnemies()) self.addStatus(e, e.uid, 'brulure', pw.braises);
   // Talents copiés sur les Pokémon sauvages

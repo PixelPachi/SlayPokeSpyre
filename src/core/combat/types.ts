@@ -3,6 +3,8 @@ import type { Card, CardDef, CharacterId, DuoSide, EnemyMove, Form, PowerId, Sta
 import type { Effectiveness, PokeType } from '../types';
 
 export interface Fighter {
+  /** Ningale / Ninjask : chaque Mue donne autant d'Attaque (2 pendant Éclosion Ninjask). */
+  mueAttaque?: number;
   /** Évoli : talent d'évolution actif (Célébi). */
   evoTalent?: import('../model').EeveeEvo;
   name: string;

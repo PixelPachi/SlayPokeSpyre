@@ -117,10 +117,12 @@ export class Run {
   private _maxHp = 1;
   /** PV max (Munja : toujours 1, rien ne peut les augmenter ni les baisser). */
   get maxHp(): number { return this._maxHp; }
-  set maxHp(v: number) { this._maxHp = this.character === 'munja' ? 1 : v; }
+  set maxHp(v: number) { this._maxHp = this.shedinja ? 1 : v; }
   /** PV actuels (Munja : 1 ; hors combat, ce qui lui ferait perdre des PV ne lui en coûte pas). */
   get hp(): number { return this._hp; }
-  set hp(v: number) { this._hp = this.character === 'munja' ? 1 : v; }
+  set hp(v: number) { this._hp = this.shedinja ? 1 : v; }
+  /** Munja avec sa limite de 1 PV (pas le skin Ningale). */
+  get shedinja(): boolean { return this.character === 'munja' && this.skin !== 'ningale'; }
   money = 99;
   deck: Card[] = [];
   map: MapNode[][];
@@ -197,6 +199,9 @@ export class Run {
     for (const id of def?.extraCards ?? []) this.addCard(id);
     for (const k of this.deck) k.defId = this.glitchify(k.defId); // MissingNo. : le deck de départ aussi
     this.building = false;
+    // Skin à PV propres (Ningale : Munja perd sa limite de 1 PV)
+    const skHp = (skinDef(this.character, skin) as { maxHp?: number } | undefined)?.maxHp;
+    if (skHp) { const evo = this.evolutions.filter((e) => e.act <= this.act).reduce((s, e) => s + e.hp, 0); this.maxHp = skHp + evo; this.hp = this.maxHp; }
     // Skin chromatique : le Charme Chroma remplace l'objet de départ
     if (skin === 'shiny') this.relics = ['charme-chroma', ...this.relics.filter((r) => r !== 'charme-chroma' && r !== (def?.relic ?? ch.starterRelic))];
   }
@@ -258,8 +263,8 @@ export class Run {
     if (ev) return { dex: ev.dex, name: ev.name, types: [ev.type] };
     const ch = CHARACTERS[this.character];
     const evo = this.evolutions.filter((e) => e.act <= this.act).pop();
-    const f = evo ? { dex: evo.dex, name: evo.name, types: evo.types } : { dex: ch.dex[0], name: ch.name, types: ch.types };
     const sk = skinDef(this.character, this.skin);
+    const f = evo ? { dex: evo.dex, name: evo.name, types: evo.types } : { dex: ch.dex[0], name: sk?.baseForm?.name ?? ch.name, types: sk?.baseForm?.types ?? ch.types };
     if (sk?.types) return { ...f, types: [...sk.types] };
     return sk?.addDragon ? { ...f, types: primordialTypes(f.types) } : f;
   }
@@ -272,7 +277,7 @@ export class Run {
     if (i < 0) return null;
     const prev = i > 0 ? evos[i - 1] : null;
     return {
-      from: prev ? { dex: prev.dex, name: prev.name, types: prev.types } : { dex: ch.dex[0], name: ch.name, types: ch.types },
+      from: prev ? { dex: prev.dex, name: prev.name, types: prev.types } : { dex: ch.dex[0], name: skinDef(this.character, this.skin)?.baseForm?.name ?? ch.name, types: skinDef(this.character, this.skin)?.baseForm?.types ?? ch.types },
       to: { dex: evos[i].dex, name: evos[i].name, types: evos[i].types },
     };
   }
@@ -699,7 +704,7 @@ export class Run {
     // Cartes de skin : seulement avec le skin porté
     pool = pool.filter((c) => (!c.skin || c.skin === this.skin || this.skin === 'glitch' || (this.relics.includes('capsule-universelle') && (this.unlockedSkins ?? []).some((k) => k.endsWith(`:${c.skin}`)))) && !(c as { special?: boolean }).special);
     // Munja : aucune carte à recul (perte de PV pour soi), Garde Mystik les rendrait gratuites
-    if (this.character === 'munja') pool = pool.filter((c) => !hasRecoil(c as unknown as CardDef));
+    if (this.shedinja) pool = pool.filter((c) => !hasRecoil(c as unknown as CardDef));
     // Cartes jouables endormi : seulement si le deck contient une carte qui t'endort (sauf Mew Onirique)
     // Cartes d'une évolution d'Évoli : seulement pour Évoli, et sous cette forme
     pool = pool.filter((c) => { const f = (c as unknown as CardDef).eeveeForm; return !f || this.skin === 'glitch' || (this.character === 'evoli' && this.eeveeEvo === f); });

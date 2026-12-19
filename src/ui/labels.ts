@@ -54,6 +54,7 @@ export const STATUS_INFO: Record<StatusId, { label: string; color: string; text:
   tourmente: { label: 'Tourmente', color: '#b0344e', text: (n) => `Inflige 25 % de dégâts en moins pendant ${n} tour${n > 1 ? 's' : ''}.` },
   'abri-total': { label: 'Abri total', color: '#8fd3ff', text: () => 'Les attaques ennemies sont annulées jusqu’à ton prochain tour. Épuisement éternel : la carte ne revient jamais des cartes épuisées.' },
   intangible: { label: 'Intangible', color: '#9b8cff', text: () => 'Les attaques et techniques ennemies passent à travers toi jusqu’à ton prochain tour.' },
+  vitesse: { label: 'Vitesse', color: '#9fd6ff', text: (n) => `${n}/4 : à 4, elle est dépensée et ta prochaine carte à 1 PA est gratuite (et pioche 1 carte).` },
   mue: { label: 'Mue', color: '#d9c38c', text: (n) => `Annule la prochaine perte de PV (un cumul par coup qui passe la Protection). ${n} cumul${n > 1 ? 's' : ''}, ne disparaît que consommé.` },
   elan: { label: 'Élan', color: '#ffb84d', text: (n) => `Au début de ton prochain tour, gagne ${n} Protection. L’Élan est ensuite divisé par deux à la fin de ton tour.` },
 };
@@ -154,6 +155,8 @@ export const POWER_INFO: Record<PowerId, { label: string; text: (n: number) => s
   linceul: { label: 'Linceul Spectral', text: (n) => `Au début de ton tour, ${n} Mue par malédiction dans ta main.` },
   'roi-maudit': { label: 'Roi des Malédictions', text: (n) => `Au début de ton tour, ${n > 1 ? `${n} malédictions arrivent` : 'une malédiction arrive'} en main. Tes attaques infligent ${3 * n} dégâts de plus par malédiction en main.` },
   'ningale-eternel': { label: 'Ningale Éternel', text: (n) => `Chaque carte épuisée donne 1 Mue (${3 * n} par tour au plus).` },
+  'turbo-ninjask': { label: 'Turbo', text: (n) => `Au début de chaque tour, gagne ${n} Vitesse de plus.` },
+  'peau-neuve': { label: 'Peau Neuve', text: (n) => `Toutes les 2 cartes épuisées, gagne ${n} Mue.` },
   'danse-lames-plus': { label: 'Danse Lames+', text: (n) => `Au début de ton tour, pioche ${2 * n} cartes de plus, puis épuise ${n > 1 ? `${n} cartes` : 'une carte'} de ta main.` },
   'danse-lames': { label: 'Danse Lames', text: (n) => `Au début de ton tour, pioche ${n} carte${n > 1 ? 's' : ''} de plus, puis épuise ${n > 1 ? `${n} cartes` : 'une carte'} de ta main.` },
   'feu-enfer': { label: 'Feu d’Enfer', text: (n) => `Tes Détonations infligent +${n} dégât${n > 1 ? 's' : ''} par Brûlure consommée, puis rallument ${2 * n} Brûlure sur la cible.` },
@@ -254,6 +257,7 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
         else if (e.drain) parts.push('Récupère la moitié des dégâts infligés.');
         if (e.hitsParJouees) parts.push('+1 coup par carte déjà jouée ce tour.');
         if (e.hitsParPioche) parts.push('+1 coup par carte piochée ce tour.');
+        if (e.hitsParSoi) parts.push(`+1 coup par tranche de ${e.hitsParSoiPer ?? 1} ${STATUS_INFO[e.hitsParSoi].label}.`);
         if (e.doubleSiDernierType) parts.push(`Doublés si ta carte précédente était de type ${TYPE_LABELS[e.doubleSiDernierType]}.`);
         if (e.jugement) parts.push('Prend le type de ta carte précédente et touche toujours super efficacement.');
         if (e.typeDernier) parts.push('Prend le type de ta carte précédente.');
@@ -432,6 +436,7 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
       case 'bebe-attaque': parts.push(`${e.times > 1 ? `Le Bébé attaque ${e.times} fois` : 'Le Bébé attaque'}${e.status ? ` et inflige ${e.stacks} ${STATUS_INFO[e.status].label}` : ''}.`); break;
       case 'protection-aura': parts.push(`+1 Protection par ${e.per} Aura <i>(sans la consommer)</i>.`); break;
       case 'protection-par-soi': parts.push(`Gagne ${e.mult > 1 ? `${e.mult} × ` : ''}ta ${STATUS_INFO[e.status].label} en Protection.`); break;
+      case 'mues-doubles': parts.push('Tes Mues comptent double pour l’Attaque jusqu’à la fin du tour.'); break;
       case 'perd-statut': parts.push(`Consomme toute ta ${STATUS_INFO[e.status].label}.`); break;
       case 'pioche-par-soi': parts.push(`Pioche 1 carte par ${e.per} ${STATUS_INFO[e.status].label}.`); break;
       case 'protection-par-statut': parts.push(`Gagne ${e.mult > 1 ? `${e.mult} × ` : ''}la ${STATUS_INFO[e.status].label} de la cible en Protection.`); break;

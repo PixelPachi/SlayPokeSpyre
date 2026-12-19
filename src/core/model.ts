@@ -41,6 +41,7 @@ export type StatusId =
   | 'intangible' // Munja (Hantise Giratina) : ignore les actions ennemies jusqu'à son prochain tour
   | 'maudit' // Caninos Lanterne : perd X PV à chaque carte que tu pioches pendant ton tour, -1 par tour
   | 'rancoeur' // Zorua d'Hisui : à la fin de son tour, la cible est exécutée si sa Rancœur dépasse ses PV restants
+  | 'vitesse' // Ningale / Ninjask : à 4, la prochaine carte à 1 PA est gratuite (et pioche 1)
   | 'mue'; // Munja : empêche la prochaine perte de PV (un cumul par coup), ne disparaît que consommée
 
 export type Statuses = Partial<Record<StatusId, number>>;
@@ -65,7 +66,7 @@ export type PowerId =
   | 'feu-enfer' // Caninos
   | 'pantomime' | 'zone-magique' | 'vitrail' | 'maconnerie' | 'reconstruction' | 'double-vitrage' | 'scene-ouverte' | 'mur-invisible' // M. Mime
   | 'eclosion-fantome' // Munja : une Mue au début de chaque tour
-  | 'voile-nocturne' | 'danse-lames' | 'danse-lames-plus' | 'larcin' | 'jet-de-sable' | 'malediction' | 'esprit-frappeur' // Munja
+  | 'voile-nocturne' | 'danse-lames' | 'danse-lames-plus' | 'turbo-ninjask' | 'peau-neuve' | 'larcin' | 'jet-de-sable' | 'malediction' | 'esprit-frappeur' // Munja
   | 'pacte-spectral' | 'miroir-spectral' | 'malefice' | 'possession' | 'carapace-vide' | 'ombre-eternelle' | 'linceul' | 'roi-maudit' | 'ningale-eternel'
   | 'illusion-parfaite' | 'mille-visages' | 'fausse-identite' | 'comedien' | 'cauchemar-illusoire' // Zorua
   | 'maitre-illusion' | 'faussaire' | 'carnaval' | 'grand-imposteur' | 'escroquerie' | 'typage' | 'brume-illusoire' | 'role-principal' | 'echo-trompeur' | 'malice' | 'labyrinthe' // Zorua // Munja : malédictions et Mue
@@ -142,6 +143,9 @@ export type Effect =
       parArgent?: number;
       /** +1 coup par carte piochée pendant ce tour (Évoli). */
       hitsParPioche?: boolean;
+      /** +1 coup par tranche de hitsParSoiPer cumuls de ce statut sur le lanceur (Lame d'Air de Ninjask). */
+      hitsParSoi?: StatusId;
+      hitsParSoiPer?: number;
       /** Flamme / Foudre Fusion : dégâts doublés si la carte jouée juste avant est de ce type. */
       doubleSiDernierType?: PokeType;
       /** Jugement : prend le type de ta dernière carte et touche toujours super efficacement. */
@@ -198,6 +202,7 @@ export type Effect =
   | { kind: 'mur'; mur: 'mur-protection' | 'mur-lumiere' } // active un mur pendant 5 tours (7 avec Lumargile)
   | { kind: 'ameliore-main' } // les cartes en main sont améliorées pour ce combat
   | { kind: 'purge' } // le lanceur perd tous ses statuts négatifs
+  | { kind: 'mues-doubles' } // Éclosion Ninjask : les Mues comptent double pour l'Attaque jusqu'à la fin du tour
   | { kind: 'perd-statut'; status: StatusId } // le lanceur perd tout ce statut (consomme la Rage / l'Élan)
   | { kind: 'pioche-par-soi'; status: StatusId; per: number } // pioche 1 carte par tranche de « per » points de ton statut
   | { kind: 'soin-par-statut'; status: StatusId; mult: number } // soin = statut de la cible × mult

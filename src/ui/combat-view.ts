@@ -373,9 +373,9 @@ export class CombatView {
     return `
       <div class="hpbar">
         ${f.block > 0 ? `<div class="block-badge ${iconUrl('protection') ? 'has-ico' : ''}" ${iconUrl('protection') ? `style="--ico:url('${iconUrl('protection')}')"` : ''} data-tip="Protection : absorbe les dégâts avant les PV. Disparaît au début de ton tour.">${f.block}</div>` : ''}
-        <div class="hp-track ${f.block > 0 ? 'shielded' : ''}"><div class="hp-fill" style="width:${pct}%;background:${mue > 0 ? 'var(--hp-mue)' : color}"></div>${grudge > 0 ? `<div class="hp-grudge" style="width:${Math.min(grudge, Math.max(0, f.hp)) / f.maxHp * 100}%" data-tip="Rancœur ${grudge} : exécuté à la fin de son tour si elle dépasse ses PV (${f.hp})."></div>` : ''}</div>
+        <div class="hp-track ${f.block > 0 ? 'shielded' : ''}"><div class="hp-fill" style="width:${pct}%;background:${mue > 0 && !this.combat.ninja ? 'var(--hp-mue)' : color}"></div>${grudge > 0 ? `<div class="hp-grudge" style="width:${Math.min(grudge, Math.max(0, f.hp)) / f.maxHp * 100}%" data-tip="Rancœur ${grudge} : exécuté à la fin de son tour si elle dépasse ses PV (${f.hp})."></div>` : ''}</div>
         <div class="hp-text">${f.hp}/${f.maxHp}${grudge > 0 ? ` <span class="grudge-num">(${grudge})</span>` : ''}</div>
-        ${mue > 0 ? `<div class="mue-badge" data-tip="${esc(STATUS_INFO.mue.label)} : ${esc(STATUS_INFO.mue.text(mue))}">${iconImg('mue') || '🐚'}<b>${mue}</b></div>` : ''}
+        ${mue > 0 ? `<div class="mue-badge" data-tip="${esc(STATUS_INFO.mue.label)} : ${this.combat.ninja ? `+${mue} Attaque (chaque Mue donne +1 Attaque, une perte de PV en retire une).` : esc(STATUS_INFO.mue.text(mue))}">${iconImg('mue') || '🐚'}<b>${mue}</b></div>` : ''}
       </div>`;
   }
 
