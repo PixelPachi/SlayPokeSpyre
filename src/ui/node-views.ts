@@ -334,22 +334,22 @@ export function renderShop(root: HTMLElement, run: Run, done: Done, onAttack?: (
   // Flambeur : ses placements chez Kecleon rapportent 25 % à chaque nouveau passage
   const interest = run.gambler && run.kecleonInvest > 0 ? Math.floor(run.kecleonInvest * 0.25) : 0;
   if (interest) run.money += interest;
-  // Kecleon chromatique : moitié prix ; Flambeur : encore -50 %
-  const price = (p: number) => Math.floor(p * (shiny ? 0.5 : 1) * (run.gambler ? 0.5 : 1));
-  /** Ristourne du Flambeur sur les objets tenus : −5 % par tranche de 50 ₽ placés (−50 % au plus). */
+  /** Ristourne du Flambeur : −5 % sur tout le marché par tranche de 50 ₽ placés (−50 % au plus). */
   const rebate = () => (run.gambler ? Math.min(0.5, Math.floor(run.kecleonInvest / 50) * 0.05) : 0);
-  const itemPrice = (base: number) => Math.floor(price(base) * (1 - rebate()));
+  // Kecleon chromatique : moitié prix ; Flambeur : la ristourne de ses placements
+  const price = (p: number) => Math.floor(p * (shiny ? 0.5 : 1) * (1 - rebate()));
   // Quelorior : les cartes sont exposées mais grisées, il ne peut pas les acheter
-  const offers = [...run.cardChoices('boutique', 5), ...run.neutralChoices(2)].map((id) => ({ id, price: price(cardPrice(id)), sold: false }));
+  const offers = [...run.cardChoices('boutique', 5), ...run.neutralChoices(2)].map((id) => ({ id, base: cardPrice(id), price: price(cardPrice(id)), sold: false }));
   const cardsLocked = run.noCardGain;
   if (offers.some((x) => x.id.includes('chroma:'))) setTimeout(() => sfx('shiny'), 400); // une carte chromatique en vitrine
-  const items = run.rollRelics(2).map((id) => ({ id, base: relicPrice(id), price: itemPrice(relicPrice(id)), sold: false }));
-  const berries = Array.from({ length: 3 }, () => run.rollBerry()).map((id) => ({ id, price: price(berryPrice(id)), sold: false }));
+  const items = run.rollRelics(2).map((id) => ({ id, base: relicPrice(id), price: price(relicPrice(id)), sold: false }));
+  const berries = Array.from({ length: 3 }, () => run.rollBerry()).map((id) => ({ id, base: berryPrice(id), price: price(berryPrice(id)), sold: false }));
   let pickedItem: number | null = null;
   let pickedBerry: number | null = null;
   let looted = false;
   const sale = run.rng.int(0, 4);
-  if (offers[sale]) offers[sale].price = Math.floor(offers[sale].price / 2);
+  if (offers[sale]) offers[sale].base = Math.floor(offers[sale].base / 2);
+  if (offers[sale]) offers[sale].price = price(offers[sale].base);
   let removed = false;
   let picked: number | null = null;
 
@@ -362,14 +362,14 @@ export function renderShop(root: HTMLElement, run: Run, done: Done, onAttack?: (
   const toileBuyPrice = (t: { defId: string; upgraded: boolean }) => price(cardPrice(t.defId) + (t.upgraded ? 25 : 0) + TAG_BUY * (cardDef(t.defId).tags?.length ?? 0));
   let carpetScroll = 0;
   const draw = () => {
-    if (!looted) for (const o of items) if (!o.sold) o.price = itemPrice(o.base); // la ristourne grandit avec les placements
+    if (!looted && run.gambler) for (const o of [...offers, ...items, ...berries]) if (!o.sold) o.price = price(o.base); // la ristourne grandit avec les placements
     const removeCost = looted ? 0 : price(75 + 25 * run.removals);
     const full = run.berries.length >= MAX_BERRIES;
     const tip = (name: string, text: string) => `data-tip="<b>${esc(name)}</b><br>${esc(text)}"`;
     const priceTag = (o: { price: number; sold: boolean }, extra = '') => `<div class="price ${!o.sold && run.money < o.price ? 'too-expensive' : ''}">${o.sold ? 'Vendu' : `${o.price} ₽`}${extra}</div>`;
     const carpet = `
       <div class="carpet-head">
-        <h2>${looted ? 'Sers-toi : tout est gratuit !' : shiny ? '★ Tout est à moitié prix !' : run.gambler ? '🎰 Rabais du Flambeur : −50 % !' : 'Les articles de Kecleon'}</h2>
+        <h2>${looted ? 'Sers-toi : tout est gratuit !' : shiny ? '★ Tout est à moitié prix !' : run.gambler && rebate() ? `💼 Ristourne de l’associé : −${Math.round(rebate() * 100)} % !` : 'Les articles de Kecleon'}</h2>
         <span class="carpet-money">${run.money} ₽</span>
         <button class="btn close-carpet">← Retour à l’échoppe</button>
       </div>
@@ -401,7 +401,7 @@ export function renderShop(root: HTMLElement, run: Run, done: Done, onAttack?: (
         </div></div>
         <div class="carpet-sec services"><h3 class="carpet-sec-title">Services</h3>
         ${run.character === 'quelorior' && !run.gambler ? `<button class="choice sell-art" ${artSold < 3 && run.deck.some((c) => isCopy(c.defId)) ? '' : 'disabled'}><b>Vendre des toiles</b><span>${artSold >= 3 ? 'Déjà 3 toiles vendues ici' : `Lunatique : vends une carte copiée (${TOILE_PRICE} ₽, ${TOILE_PRICE * 2} ₽ si elle coûte 2 PA ou plus, +15 ₽ améliorée${run.skin === 'tag' ? `, +${TAG_SELL} ₽ par couleur de tag` : ''}) — encore ${3 - artSold}`}</span></button>` : ''}
-        ${run.gambler && !looted ? `<div class="choice invest-box"><b>💼 Placer chez Kecleon</b><span data-tip="Chaque prochain passage chez Kecleon rapporte 25 % de ce que tu as placé. −5 % sur ses objets tenus par tranche de 50 ₽ placés (−50 % au plus).">Placé ${run.kecleonInvest} ₽ · +${Math.floor(run.kecleonInvest * 0.25)} ₽/passage · objets −${Math.round(rebate() * 100)} %</span>
+        ${run.gambler && !looted ? `<div class="choice invest-box"><b>💼 Placer chez Kecleon</b><span data-tip="Chaque prochain passage chez Kecleon rapporte 25 % de ce que tu as placé. −5 % sur tout le marché par tranche de 50 ₽ placés (−50 % au plus).">Placé ${run.kecleonInvest} ₽ · +${Math.floor(run.kecleonInvest * 0.25)} ₽/passage · ristourne −${Math.round(rebate() * 100)} %</span>
           <div class="invest-btns">${[50, 100].map((v) => `<button class="btn invest" data-v="${v}" ${run.money < v ? 'disabled' : ''}>+${v} ₽</button>`).join('')}<button class="btn invest" data-v="all" ${run.money <= 0 ? 'disabled' : ''}>Tout (${run.money} ₽)</button></div></div>` : ''}
         ${toiles().length ? `<button class="choice open-stall ${stallOpen ? 'on' : ''}"><b>🎨 Étal de Quelorior</b><span>Ses ${toiles().length} dernières toiles vendues</span></button>` : ''}
         <button class="choice remove ${removed || run.money < removeCost ? 'poor' : ''}" ${removed || run.money < removeCost ? 'disabled' : ''}>
