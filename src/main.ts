@@ -12,6 +12,7 @@ import './ui/style.css';
 import type { CharacterId } from './core/model';
 import { randomSeed } from './core/rng';
 import { BOSS_ROW, LAST_ACT, Run, runHooks, SECRET_ACT, SUMMIT_STEPS, RUSH_STEPS } from './core/run';
+import { SIGNATURE_CARDS, SKIN_SIGNATURE_CARDS } from './data/events-celebi';
 import { renderModeSelect, renderRushMap, renderRushDraft, renderRushIntro, type GameMode } from './ui/rush-view';
 import { CombatView } from './ui/combat-view';
 import { renderMap } from './ui/map-view';
@@ -515,8 +516,12 @@ function rushFight(run: Run, kind: 'elite' | 'boss' | 'final'): void {
       run.bossNames.push(ENEMY_DEFS[enemies[0]]?.name ?? 'Gardien');
       run.bossIds.push(...enemies);
       if (kind === 'final') return endRun(run, true);
+      // Très rarement (6 %), un gardien du Boss Rush propose la carte full art du Pokémon
+      const bossCards = run.cardChoices('boss');
+      const sig = run.duoFused ? 'duo-surtension' : (run.skin && SKIN_SIGNATURE_CARDS[run.skin]) || SIGNATURE_CARDS[run.character];
+      if (sig && !run.noCardGain && !run.deck.some((c) => c.defId === sig) && run.rng.next() < 0.06) bossCards[run.rng.int(0, bossCards.length - 1)] = sig;
       renderReward(screen, run, {
-        money: run.moneyReward('boss', r.shinies), cards: run.cardChoices('boss'), shinyUp: r.shinies > 0, label,
+        money: run.moneyReward('boss', r.shinies), cards: bossCards, shinyUp: r.shinies > 0, label,
         title: `${ENEMY_DEFS[enemies[0]]?.name ?? 'Le gardien'} est vaincu !`, relicChoices: run.bossRelicChoices(), berry: run.rollBerry(),
       }, () => showMap(run));
     },

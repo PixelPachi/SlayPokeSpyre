@@ -4,6 +4,8 @@ import type { Run } from '../core/run';
 import { RUSH_STEPS } from '../core/run';
 import { ENEMY_DEFS } from '../data/enemies';
 import { allCards, cardDef } from '../data/cards';
+import { copyId, copyDef } from '../data/copies';
+import { ZONES } from '../data/zones';
 import { nodeIcon } from './map-view';
 import { renderCard } from './card';
 import { topbar } from './run-ui';
@@ -88,17 +90,29 @@ export function renderRushIntro(root: HTMLElement, done: () => void): void {
 /** Début du Boss Rush : 15 cartes de ton Pokémon, tu en ajoutes jusqu'à 5 à ton deck de départ. */
 export function renderRushDraft(root: HTMLElement, run: Run, done: () => void): void {
   const pool: string[] = [];
+  // Quelorior : 15 capacités de Pokémon adverses copiées (sans capacité signature)
+  if (run.noCardGain) {
+    const wild = [...new Set(ZONES.filter((z) => z.act >= 1 && z.act <= 3).flatMap((z) => z.encounters.flat()))];
+    const moves = wild.flatMap((id) => (ENEMY_DEFS[id]?.moves ?? []).filter((m) => !m.signature && !m.talent && m.intent !== 'recharge').map((m) => copyId(id, m.id)))
+      .filter((id) => { try { return !!copyDef(id, false); } catch { return false; } });
+    const seen = new Set<string>();
+    while (pool.length < 15 && moves.length) {
+      const id = moves.splice(run.rng.int(0, moves.length - 1), 1)[0];
+      const name = cardDef(id).name;
+      if (!seen.has(name)) { seen.add(name); pool.push(id); }
+    }
+  }
   // Skin avec ses propres cartes : au moins 5 d'entre elles dans la sélection
   const skinCards = run.skin ? allCards().filter((d) => d.skin === run.skin && !d.special && d.rarity !== 'depart' && d.category !== 'statut' && (d.character === run.character || d.character === 'normal')).map((d) => d.id) : [];
-  while (pool.length < Math.min(5, skinCards.length)) { const id = run.rng.pick(skinCards); if (!pool.includes(id)) pool.push(id); }
-  for (let k = 0; k < 8 && pool.length < 15; k++) for (const id of run.cardChoices(k < 4 ? 'elite' : 'combat', 15, 0)) if (!pool.includes(id) && pool.length < 15) pool.push(id);
+  while (!run.noCardGain && pool.length < Math.min(5, skinCards.length)) { const id = run.rng.pick(skinCards); if (!pool.includes(id)) pool.push(id); }
+  for (let k = 0; k < 8 && !run.noCardGain && pool.length < 15; k++) for (const id of run.cardChoices(k < 4 ? 'elite' : 'combat', 15, 0)) if (!pool.includes(id) && pool.length < 15) pool.push(id);
   const picked = new Set<number>();
   const draw = () => {
     root.innerHTML = `
       <div class="rush-draft">
         ${topbar(run, 'Boss Rush · Préparation')}
         <h1 class="node-title">Prépare ton équipe</h1>
-        <p class="node-sub">Choisis jusqu’à 5 capacités à ajouter à ton deck de départ.</p>
+        <p class="node-sub">${run.noCardGain ? 'Quelorior a croqué 15 capacités adverses : choisis-en jusqu’à 5 pour ton deck de départ.' : 'Choisis jusqu’à 5 capacités à ajouter à ton deck de départ.'}</p>
         <div class="rush-draft-grid">${pool.map((id, i) => `<div class="rush-draft-card ${picked.has(i) ? 'on' : ''} ${!picked.has(i) && picked.size >= 5 ? 'full' : ''}" data-i="${i}">${renderCard(cardDef(id))}</div>`).join('')}</div>
         <button class="btn primary rush-draft-ok">${picked.size ? `Ajouter ${picked.size} carte${picked.size > 1 ? 's' : ''} (${picked.size}/5)` : 'Partir sans carte en plus'}</button>
       </div>`;

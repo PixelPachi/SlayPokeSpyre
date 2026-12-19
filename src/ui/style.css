@@ -2364,3 +2364,16 @@ html.mobile, html.mobile body { overscroll-behavior: none; -webkit-touch-callout
 @keyframes rushIntroText { from { opacity: 0; transform: scale(.85); letter-spacing: 12px; } }
 @keyframes rushIntroOut { to { opacity: 0; } }
 .rush-icon .node-art { width: 58px; height: 58px; margin: 0; image-rendering: auto; }
+
+/* ——— Boss Rush : le marché Kecleon en quatre boutons ——— */
+.rush-hidden { display: none; }
+.rush-shop-btns { display: grid; grid-template-columns: repeat(2, 300px); gap: 16px 34px; justify-content: center; margin: 14px auto 6px; }
+.rush-shop-btn { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 14px 12px 16px; border-radius: 18px; border: 3px solid #e8d38a; background: linear-gradient(#2d4a2ae8, #173016f0); color: #f3f0d8; cursor: pointer; font: inherit; box-shadow: 0 6px 16px #0008; transition: transform .15s, box-shadow .15s; }
+.rush-shop-btn:hover:not(:disabled) { transform: translateY(-5px); box-shadow: 0 10px 24px #000a, 0 0 18px #ffe08a77; }
+.rush-shop-btn:disabled { filter: grayscale(.8) brightness(.7); cursor: not-allowed; }
+.rush-shop-btn img { width: 118px; height: 118px; border-radius: 14px; }
+.rush-shop-btn b { font-size: 20px; color: #ffe08a; }
+.rush-shop-btn span { font-size: 14px; opacity: .9; }
+.rush-shop-back { margin: 4px 0 6px 12px; }
+.rush-shop.tab-cartes .carpet-bottom { display: none; }
+.rush-shop.tab-objets > .carpet-sec-title, .rush-shop.tab-objets > .card-row.shop, .rush-shop.tab-objets .services { display: none; }

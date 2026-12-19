@@ -360,6 +360,7 @@ export function renderShop(root: HTMLElement, run: Run, done: Done, onAttack?: (
   let picked: number | null = null;
 
   let carpetOpen = false;
+  let rushTab: 'menu' | 'cartes' | 'objets' = 'menu';
   let carpetShown = false;
   // Quelorior : toiles vendues ici (3 au plus) ; les autres : l'Étal de Quelorior (ses 3 dernières toiles, d'une run à l'autre)
   let artSold = 0;
@@ -374,12 +375,14 @@ export function renderShop(root: HTMLElement, run: Run, done: Done, onAttack?: (
     const full = run.berries.length >= MAX_BERRIES;
     const tip = (name: string, text: string) => `data-tip="<b>${esc(name)}</b><br>${esc(text)}"`;
     const priceTag = (o: { price: number; sold: boolean }, extra = '') => `<div class="price ${!o.sold && run.money < o.price ? 'too-expensive' : ''}">${o.sold ? 'Vendu' : `${o.price} ₽`}${extra}</div>`;
-    const carpet = `
+    const carpetHead = `
       <div class="carpet-head">
         <h2>${looted ? 'Sers-toi : tout est gratuit !' : shiny ? '★ Tout est à moitié prix !' : run.gambler && rebate() ? `💼 Ristourne de l’associé : −${Math.round(rebate() * 100)} % !` : 'Les articles de Kecleon'}</h2>
         <span class="carpet-money">${run.money} ₽</span>
         <button class="btn close-carpet">← Retour à l’échoppe</button>
       </div>
+`;
+    const carpetBody = `
       <h3 class="carpet-sec-title">Capacités</h3>
       <div class="card-row shop">
         ${offers.map((o, i) => `
@@ -419,6 +422,15 @@ export function renderShop(root: HTMLElement, run: Run, done: Done, onAttack?: (
         </button>
         </div>
       </div>`;
+    // Boss Rush : quatre gros boutons (retirer, améliorer, cartes, objets tenus) à la place du tapis complet
+    const rushMenu = `<div class="rush-shop-btns">
+        <button class="rush-shop-btn rs-remove" ${removed || run.money < removeCost ? 'disabled' : ''}><img src="${asset('ui/kecleon/retirer.webp')}" alt=""><b>Oublier une capacité</b><span>${removed ? 'Déjà fait ici' : `${removeCost} ₽`}</span></button>
+        <button class="rush-shop-btn rs-upgrade" ${run.money < upCost || !run.deck.some((c) => !c.upgraded && !CURSES.includes(c.defId) && c.defId !== 'charbon') ? 'disabled' : ''}><img src="${asset('ui/kecleon/ameliorer.webp')}" alt=""><b>Améliorer une capacité</b><span>${upCost} ₽ (+25 ₽ à chaque fois)</span></button>
+        <button class="rush-shop-btn rs-cards"><img src="${asset('ui/kecleon/cartes.webp')}" alt=""><b>Acheter des capacités</b><span>${offers.filter((o) => !o.sold).length} en vitrine</span></button>
+        <button class="rush-shop-btn rs-relics"><img src="${asset('ui/kecleon/objets.webp')}" alt=""><b>Objets tenus</b><span>${items.filter((o) => !o.sold).length} en vitrine</span></button>
+      </div>`;
+    const carpet = run.mode !== 'rush' ? carpetHead + carpetBody
+      : `<div class="rush-shop tab-${rushTab}">${carpetHead}${rushTab === 'menu' ? `${rushMenu}<div class="rush-hidden">${carpetBody}</div>` : `<button class="btn rush-shop-back">← Les services de Kecleon</button>${carpetBody}`}</div>`;
     root.innerHTML = shell(run, 'Marché Kecleon', shopScene({
       keeper: looted ? '' : asset(`sprites/pokemon/${shiny ? 'shiny' : 'front'}/352.png`), heroHtml: heroImgs(run, 'shop-hero'),
       scenic: true, bg: looted ? 'backgrounds/marche-kecleon-vide.webp' : shiny ? 'backgrounds/marche-kecleon-shiny.webp' : 'backgrounds/marche-kecleon-v2.webp',
@@ -535,6 +547,11 @@ export function renderShop(root: HTMLElement, run: Run, done: Done, onAttack?: (
         }
         draw();
       }));
+    root.querySelector('.rush-shop-back')?.addEventListener('click', () => { rushTab = 'menu'; draw(); });
+    root.querySelector('.rs-cards')?.addEventListener('click', () => { rushTab = 'cartes'; draw(); });
+    root.querySelector('.rs-relics')?.addEventListener('click', () => { rushTab = 'objets'; draw(); });
+    root.querySelector('.rs-remove')?.addEventListener('click', () => (root.querySelector('.remove') as HTMLElement | null)?.click());
+    root.querySelector('.rs-upgrade')?.addEventListener('click', () => (root.querySelector('.rush-upgrade') as HTMLElement | null)?.click());
     root.querySelector('.rush-upgrade')?.addEventListener('click', () =>
       openDeckOverlay(root, {
         title: 'Quelle capacité améliorer ?', cancelLabel: 'Retour', upgradePreview: true, cards: run.deck.filter((c) => !c.upgraded && !CURSES.includes(c.defId) && c.defId !== 'charbon'),
