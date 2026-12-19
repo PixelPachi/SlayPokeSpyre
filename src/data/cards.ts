@@ -205,7 +205,7 @@ export function withEnchantBonus<T>(b: number, fn: () => T): T { const old = EB;
 
 /** Enchantements du Marché noir : un bonus ajouté à une carte. */
 export type EnchantRarity = 'commun' | 'rare' | 'epique' | 'legendaire';
-export const ENCHANTS: Record<string, { name: string; text: string; rarity?: EnchantRarity; ok: (d: CardDef) => boolean; apply: (d: CardDef) => CardDef }> = {
+export const ENCHANTS: Record<string, { name: string; text: string; rarity?: EnchantRarity; hidden?: boolean; ok: (d: CardDef) => boolean; apply: (d: CardDef) => CardDef }> = {
   vif: { name: 'Vif', text: 'coûte 1 PA de moins', ok: (d) => d.cost > 0, apply: (d) => ({ ...d, cost: d.cost - 1 }) },
   force: {
     name: 'Puissant', text: '+3 dégâts', ok: (d) => d.effects.some((e) => e.kind === 'degats'),
@@ -249,6 +249,25 @@ export const ENCHANTS: Record<string, { name: string; text: string; rarity?: Enc
     apply: (d) => ({ ...d, effects: [{ kind: 'casse-protection' }, ...d.effects] }),
   },
   fortifiant: { name: 'Fortifiant', rarity: 'rare', text: '+1 Attaque', ok: () => true, apply: (d) => ({ ...d, effects: [...d.effects, { kind: 'statut', status: 'attaque', stacks: 1 + EB, on: 'soi' }] }) },
+  lunaire: {
+    name: 'Lunaire', rarity: 'rare', text: 'ajoute Lunaire (valeurs +50 % à partir du 4e tour)', ok: (d) => d.category !== 'statut' && !d.keywords?.includes('lunaire') && !d.keywords?.includes('injouable'),
+    apply: (d) => ({ ...d, keywords: [...(d.keywords ?? []), 'lunaire'] }),
+  },
+  solaire: {
+    name: 'Solaire', rarity: 'rare', text: 'ajoute Solaire (valeurs +50 % si c’est la première carte jouée du tour)', ok: (d) => d.category !== 'statut' && !d.keywords?.includes('solaire') && !d.keywords?.includes('injouable'),
+    apply: (d) => ({ ...d, keywords: [...(d.keywords ?? []), 'solaire'] }),
+  },
+  // Le Pendu (tarot) : la carte voit le monde à l'envers — ses dégâts deviennent de la Protection et inversement
+  renverse: {
+    name: 'Renversé', hidden: true, text: 'ses dégâts deviennent de la Protection, et sa Protection des dégâts',
+    ok: (d) => (d.category === 'attaque' || d.category === 'technique') && d.effects.some((e) => e.kind === 'degats' || e.kind === 'protection') && d.effects.every((e) => e.kind !== 'degats' || !e.hits),
+    apply: (d) => {
+      const effects = d.effects.map((e): Effect => e.kind === 'degats' ? { kind: 'protection', amount: e.amount } : e.kind === 'protection' ? { kind: 'degats', amount: e.amount } : e);
+      const hits = effects.some((e) => e.kind === 'degats');
+      const target = hits ? (d.target === 'soi' ? 'ennemi' : d.target) : d.effects.some((e) => e.kind === 'statut' && (e.on === 'cible' || e.on === 'tous')) ? d.target : 'soi';
+      return { ...d, effects, target, category: hits ? 'attaque' : 'technique' };
+    },
+  },
   // ——— Épiques (violets) ———
   perenne: {
     name: 'Pérenne', rarity: 'epique', text: 'annule l’effet Épuisée de la carte', ok: (d) => !!d.keywords?.includes('epuisee'),
@@ -281,7 +300,7 @@ export const ENCHANT_ODDS: Record<EnchantRarity, number> = { commun: 0.8, rare: 
 
 /** Tire un enchantement qui convient à la carte : les rares et légendaires sont bien plus rares. */
 export function rollEnchant(d: CardDef, rand: () => number, exclude: string[] = []): string | null {
-  const ok = Object.keys(ENCHANTS).filter((k) => ENCHANTS[k].ok(d) && !exclude.includes(k));
+  const ok = Object.keys(ENCHANTS).filter((k) => !ENCHANTS[k].hidden && ENCHANTS[k].ok(d) && !exclude.includes(k));
   if (!ok.length) return null;
   const x = rand();
   const L = ENCHANT_ODDS.legendaire, E = L + ENCHANT_ODDS.epique, R = E + ENCHANT_ODDS.rare;
@@ -386,6 +405,16 @@ export function scaleX(d: CardDef, x: number, amountsOnly = false): CardDef {
       case 'statut': return { ...e, stacks: e.stacks * x };
       default: return e;
     }
+  });
+  return { ...d, effects };
+}
+
+/** Lunaire / Solaire : toutes les valeurs des effets multipliées (arrondi au supérieur). */
+export function scaleValues(d: CardDef, f: number): CardDef {
+  const effects = d.effects.map((e): Effect => {
+    const o = { ...e } as Record<string, unknown>;
+    for (const k of ['amount', 'stacks', 'dmg', 'bonus', 'perCard'] as const) if (typeof o[k] === 'number' && (o[k] as number) > 0 && k in e) o[k] = Math.ceil((o[k] as number) * f);
+    return o as unknown as Effect;
   });
   return { ...d, effects };
 }

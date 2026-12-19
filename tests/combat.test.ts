@@ -638,7 +638,7 @@ describe('arcanes majeurs', async () => {
         run.money = 200;
         const before = run.maxHp;
         const r = c.apply(run);
-        expect(typeof r === 'string' || 'fight' in r || 'step' in r || 'offer' in r || ['retirer', 'ameliorer', 'dupliquer', 'transformer', 'monde', 'enchanter'].includes(r.pick), `${ev.id} ${c.label}`).toBe(true);
+        expect(typeof r === 'string' || 'fight' in r || 'step' in r || 'offer' in r || ['retirer', 'ameliorer', 'dupliquer', 'transformer', 'monde', 'enchanter', 'fusionner'].includes(r.pick), `${ev.id} ${c.label}`).toBe(true);
         expect(run.hp, ev.id).toBeGreaterThan(0);
         expect(run.hp, ev.id).toBeLessThanOrEqual(run.maxHp);
         if (ev.id === 'tarot-diable' && i < 3) expect(run.maxHp).toBeLessThan(before);

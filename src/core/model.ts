@@ -348,7 +348,7 @@ export type Effect =
   | { kind: 'perte-argent'; amount: number } // malédiction Dette : tu perds des Pokédollars
   | { kind: 'defausse-hasard'; count: number }; // malédiction Amnésie : défausse des cartes au hasard // Couleur Caméléon copiée : prend le type de ta dernière carte jusqu'à la fin du tour
 
-export type Keyword = 'epuisee' | 'conservee' | 'ephemere' | 'innee' | 'injouable' | 'echo' | 'eternelle' | 'imposteur' | 'glitchee' | 'adaptable';
+export type Keyword = 'epuisee' | 'conservee' | 'ephemere' | 'innee' | 'injouable' | 'echo' | 'eternelle' | 'imposteur' | 'glitchee' | 'adaptable' | 'lunaire' | 'solaire';
 
 export type CardCategory = 'attaque' | 'technique' | 'talent' | 'statut';
 export type Rarity = 'depart' | 'commune' | 'peu-commune' | 'rare' | 'legendaire';

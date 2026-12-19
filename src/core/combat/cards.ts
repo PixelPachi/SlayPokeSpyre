@@ -2,7 +2,7 @@
 import { zoneGuard } from './damage';
 import type { Combat } from './engine';
 import type { CardDef, Card, DuoSide, Effect, StatusId } from '../model';
-import { cardDef, scaleX, CARD_DEFS, CURSES, enchantId, withEnchantBonus } from '../../data/cards';
+import { cardDef, scaleX, scaleValues, CARD_DEFS, CURSES, enchantId, withEnchantBonus } from '../../data/cards';
 import { MAX_TAGS, TAG_COLORS, TRAME_EXCLUDE, WEAVE_FX } from '../../data/tissage';
 import { ENEMY_DEFS } from '../../data/enemies';
 import { copyDef, copyId } from '../../data/copies';
@@ -26,6 +26,16 @@ export function copiesOf(self: Combat, d: CardDef): number {
 }
 
 export function def(c: Combat, card: Card): CardDef {
+  const d = defBase(c, card);
+  if (!d.keywords) return d;
+  // Lunaire : à partir du 4e tour ; Solaire : première carte jouée du tour — toutes les valeurs +50 %
+  let f = 1;
+  if (d.keywords.includes('lunaire') && c.turn >= 4) f *= 1.5;
+  if (d.keywords.includes('solaire') && c.cardsThisTurn === 0 && c.phase === 'joueur') f *= 1.5;
+  return f > 1 ? scaleValues(d, f) : d;
+}
+
+function defBase(c: Combat, card: Card): CardDef {
   // Carte Rêve (Mew Onirique) : valeurs doublées
   // Carte glitchée (MissingNo.) : la version tirée au hasard à la pioche
   if (c.tempGlitch.has(card.uid) && !c.hand.includes(card) && c.playingCard !== card) { c.tempGlitch.delete(card.uid); c.glitchDefs.delete(card.uid); } // Disque Étrange : redevient normale

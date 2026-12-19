@@ -194,7 +194,7 @@ let STATUS_ALIAS: Partial<Record<StatusId, StatusId>> = {};
 export function setStatusAlias(alias: Partial<Record<StatusId, StatusId>>): void { STATUS_ALIAS = alias; }
 
 const KEYWORD_LABELS: Record<NonNullable<CardDef['keywords']>[number], string> = {
-  epuisee: 'Épuisée', conservee: 'Conservée', ephemere: 'Éphémère', innee: 'Innée', injouable: 'Injouable', echo: 'Écho', eternelle: 'Épuisement éternel', imposteur: 'Imposteur', glitchee: 'Glitchée', adaptable: 'Adaptable',
+  epuisee: 'Épuisée', conservee: 'Conservée', ephemere: 'Éphémère', innee: 'Innée', injouable: 'Injouable', echo: 'Écho', eternelle: 'Épuisement éternel', imposteur: 'Imposteur', glitchee: 'Glitchée', adaptable: 'Adaptable', lunaire: 'Lunaire', solaire: 'Solaire',
 };
 
 const signed = (n: number) => (n > 0 ? `+${n}` : `−${-n}`);

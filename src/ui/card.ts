@@ -194,6 +194,8 @@ const EXTRA_KW = [
   kw('Adaptable', '#e0a35a', 'Évoli : un effet en plus selon sa forme. Évoli : pioche 1 carte · Aquali : 3 Protection · Pyroli : Détonation de la Brûlure · Voltali : 4 dégâts · Mentali : +1 Attaque · Noctali : +1 Défense · Phyllali : 2 Vampigraine · Givrali : 1 Gel · Nymphali : soigne un statut. Chez un autre Pokémon, l’effet suit sa mécanique (Kangourex : Invocation 2, Riolu : 2 Aura, Caninos : 2 Élan…).'),
   kw('Reroll', '#ff4fd8', 'Les cartes glitchées de ta main changent à nouveau de coût, de valeurs, de statuts et de type, comme si tu venais de les piocher (sauf les cartes figées).'),
   kw('tague', '#ff5cc8', 'Tag (Quelorior Tagueur de Rue) : choisis une bombe parmi toutes les couleurs. Chaque couleur ajoute un petit effet à la toile (dégâts, Protection, pioche, statut…) et colore son cadre. Jusqu’à 3 couleurs par toile.'),
+  kw('Lunaire', '#b9c8ff', 'À partir du 4e tour d’un combat, toutes les valeurs de la carte augmentent de 50 %.'),
+  kw('Solaire', '#ffb347', 'Si c’est la première carte jouée du tour, toutes ses valeurs augmentent de 50 %.'),
   kw('Écho', '#ffd76a', 'La première fois que la carte est jouée dans un combat, elle se joue deux fois.'),
 ];
 const KW_INFOS = [...Object.values(STATUS_INFO), ...EXTRA_KW];

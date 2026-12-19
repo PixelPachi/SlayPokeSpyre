@@ -1,4 +1,6 @@
-import { eventCards } from './signatures';
+import { eventCards, rollSigs } from './signatures';
+import { copyId } from './copies';
+import { BERRY_DEFS, MAX_BERRIES } from './berries';
 // Les 22 arcanes majeurs du tarot : des événements mystères avec la carte à gauche et les choix à droite.
 // Chaque arcane a son thème (le Diable : pactes contre des PV max, la Roue : le hasard, la Mort : oublier…).
 import type { Run } from '../core/run';
@@ -47,6 +49,15 @@ const giveRelic = (r: Run): string => {
   return relicDef(id).name;
 };
 const hasUpgradable = (r: Run) => r.deck.some((c) => !c.upgraded);
+/** 3 baies différentes au choix (L'Impératrice). */
+const berryStep = (r: Run) => {
+  const ids: string[] = [];
+  for (let i = 0; i < 12 && ids.length < 3; i++) { const b = r.rollBerry(); if (!ids.includes(b)) ids.push(b); }
+  return { step: { text: 'Les Flabébé déposent trois baies à tes pieds. Laquelle cueilles-tu ?', choices: ids.map((id) => ({
+    label: BERRY_DEFS[id].name, detail: BERRY_DEFS[id].text,
+    apply: (rr: Run) => (rr.giveBerry(id) ? `Tu ranges la ${BERRY_DEFS[id].name} dans ton sac.` : `Ton sac est plein : tu choisiras quelle baie jeter pour garder la ${BERRY_DEFS[id].name}.`),
+  })) } };
+};
 
 export const TAROT_EVENTS: GameEvent[] = [
   {
@@ -101,8 +112,9 @@ export const TAROT_EVENTS: GameEvent[] = [
     id: 'tarot-imperatrice', title: 'III — L’Impératrice', image: 'tarot/l-imperatrice.webp', tarot: true,
     text: 'Florges veille sur les champs depuis son trône de fleurs, entourée de Flabébé. Elle protège ceux qui la respectent comme ses propres petits.',
     choices: [
+      { label: 'Cueillir une baie', detail: 'Choisis 1 baie parmi 3', apply: (r) => berryStep(r) },
+      { label: 'Recevoir le pollen fleuri', detail: 'Enchante une carte : Semeur (+3 Vampigraine)', apply: () => ({ pick: 'enchanter', enchant: 'semeur', text: 'Florges saupoudre son pollen. Sur quelle carte ?' }) },
       { label: 'Accepter sa protection', detail: '+7 PV max', apply: (r) => (gainMax(r, 7), 'Tu te sens plus robuste : +7 PV max.') },
-      { label: 'Recevoir ses soins', detail: 'Récupère 40 % de tes PV max', apply: (r) => `Ses soins te remettent sur pied : +${r.heal(Math.round(r.maxHp * 0.4))} PV.` },
     ],
   },
   {
@@ -134,13 +146,14 @@ export const TAROT_EVENTS: GameEvent[] = [
         apply: () => ({ pick: 'retirer', text: 'De quelle technique veux-tu te défaire ?' }),
       },
       {
-        label: 'Faire une offrande', detail: 'Perd 40 ₽, +5 PV max',
-        available: (r) => r.money >= 40,
-        apply: (r) => {
-          r.money -= 40;
-          gainMax(r, 5);
-          return 'Leuphorie sourit : +5 PV max.';
-        },
+        label: 'Être purifié', detail: 'Retire une malédiction de ton deck',
+        available: (r) => r.deck.some((c) => CURSES.includes(c.defId) || c.defId === 'charbon'),
+        apply: () => ({ pick: 'retirer', filter: 'malediction', text: 'Leuphorie pose ses mains sur quelle malédiction ?' }),
+      },
+      {
+        label: 'Faire une offrande', detail: 'Perd 60 ₽, retire jusqu’à 2 malédictions',
+        available: (r) => r.money >= 60 && r.deck.some((c) => CURSES.includes(c.defId) || c.defId === 'charbon'),
+        apply: (r) => ((r.money -= 60), { pick: 'retirer', filter: 'malediction', count: 2, text: 'Leuphorie accepte ton offrande. Quelles malédictions disparaissent ?' }),
       },
     ],
   },
@@ -164,6 +177,10 @@ export const TAROT_EVENTS: GameEvent[] = [
         label: 'Sauter à bord', detail: 'Perd 8 PV, améliore 2 cartes au hasard',
         available: (r) => r.hp > 8 && hasUpgradable(r),
         apply: (r) => (hurt(r, 8), `Secoué mais grandi par le voyage. Améliorées : ${upgradeRandom(r, 2)}.`),
+      },
+      {
+        label: 'Défier le char', detail: 'Combat contre Brutalibré et ses Galopa. Victoire : sa carte signature Char Ardent et des ₽', card: copyId('char-brutalibre', 'char-ardent'),
+        apply: () => ({ fight: 'char-brutalibre', text: 'Brutalibré fait claquer les rênes : les Galopa chargent !', reward: { card: copyId('char-brutalibre', 'char-ardent') } }),
       },
       { label: 'S’écarter', detail: 'Gagne 30 ₽ tombés du chariot', apply: (r) => ((r.money += 30), 'Le chariot passe en trombe et laisse tomber 30 ₽.') },
     ],
@@ -194,7 +211,7 @@ export const TAROT_EVENTS: GameEvent[] = [
         available: hasUpgradable,
         apply: () => ({ pick: 'ameliorer', text: 'Sa lumière révèle une technique à perfectionner.' }),
       },
-      { label: 'Méditer à ses côtés', detail: 'Récupère 18 PV', apply: (r) => `Le silence te repose : +${r.heal(18)} PV.` },
+      { label: 'Brûler le passé dans sa flamme', detail: 'Transforme une carte en une autre, déjà améliorée', apply: () => ({ pick: 'transformer', upgraded: true, text: 'Quelle carte jettes-tu dans la flamme de Mélancolux ?' }) },
       { label: 'Approcher la flamme de la lanterne', detail: '−6 PV, enchante une carte de ton choix', available: (r) => r.hp > 6, apply: (r) => (hurt(r, 6), { pick: 'enchanter', text: 'La flamme bleue danse. Quelle carte lui présentes-tu ?' }) },
     ],
   },
@@ -240,6 +257,7 @@ export const TAROT_EVENTS: GameEvent[] = [
         available: hasUpgradable,
         apply: (r) => (loseMax(r, 6), `Le sang te monte à la tête… mais tout s’éclaire. Améliorées : ${upgradeRandom(r, 3)}.`),
       },
+      { label: 'Voir le monde à l’envers', detail: 'Une carte devient Renversée : ses dégâts deviennent de la Protection, et inversement', apply: () => ({ pick: 'enchanter', enchant: 'renverse', text: 'Quelle carte suspends-tu la tête en bas ?' }) },
       { label: 'Le détacher', detail: 'Gagne 35 ₽', apply: (r) => ((r.money += 35), 'La pomme roule au sol et laisse tomber quelques pièces cachées dans le feuillage : +35 ₽.') },
     ],
   },
@@ -263,6 +281,7 @@ export const TAROT_EVENTS: GameEvent[] = [
     id: 'tarot-temperance', title: 'XIV — La Tempérance', image: 'tarot/la-temperance.webp', tarot: true,
     text: 'Manaphy verse l’eau d’une jarre dans l’autre, sans jamais en perdre une goutte. Tout est question d’équilibre.',
     choices: [
+      { label: 'Mêler les deux eaux', detail: 'Fusionne deux cartes, comme à la Pension', apply: () => ({ pick: 'fusionner', text: 'Manaphy prend sa première jarre. Quelle carte y verses-tu ?' }) },
       { label: 'Boire à la coupe', detail: 'Récupère 30 % de tes PV max et +3 PV max', apply: (r) => (gainMax(r, 3), `L’eau est pure : +3 PV max et +${r.heal(Math.round(r.maxHp * 0.3))} PV.`) },
       {
         label: 'Rééquilibrer ton deck', detail: 'Duplique une carte de ton choix',
@@ -316,6 +335,7 @@ export const TAROT_EVENTS: GameEvent[] = [
           return 'Le vœu se brise en mille éclats… Une malédiction, Vœu Brisé, rejoint ton deck.';
         },
       },
+      { label: 'Recueillir une étoile filante', detail: 'Gagne une carte signature de gardien au hasard', apply: (r) => { const id = rollSigs(r, 'gardien', 1)[0]; if (!id) return 'L’étoile s’éteint avant de toucher le lac.'; r.addCard(id); return `Une étoile tombe dans tes mains : ${cardDef(id).name} !`; } },
       { label: 'Contempler les étoiles', detail: 'Récupère 12 PV', apply: (r) => `Tu laisses passer ta chance, apaisé : +${r.heal(12)} PV.` },
     ],
   },
@@ -327,19 +347,16 @@ export const TAROT_EVENTS: GameEvent[] = [
         label: 'Suivre le reflet', detail: '1 chance sur 2 : une carte rare… ou −12 PV',
         apply: (r) => (r.rng.next() < 0.5 ? `Le reflet était vrai : tu apprends ${addRandomCard(r, 'boss')}.` : (hurt(r, 12), 'Une illusion ! Tu tombes dans l’eau glacée : −12 PV.')),
       },
-      { label: 'Attendre l’aube', detail: 'Récupère 10 PV', apply: (r) => `La nuit passe, paisible : +${r.heal(10)} PV.` },
+      { label: 'Hurler avec lui', detail: 'Enchante une carte : Lunaire (valeurs +50 % à partir du 4e tour)', apply: () => ({ pick: 'enchanter', enchant: 'lunaire', text: 'La lune se reflète sur quelle carte ?' }) },
+      { label: 'Le défier sous la lune', detail: 'Combat contre Lougaroc. Victoire : une carte rare au choix et des ₽', apply: () => ({ fight: 'lougaroc-duel', text: 'Lougaroc cesse de hurler et montre les crocs. Le duel commence !' }) },
     ],
   },
   {
     id: 'tarot-soleil', title: 'XIX — Le Soleil', image: 'tarot/le-soleil.webp', tarot: true,
     text: 'Groudon se chauffe sous un grand soleil pendant que des Tournegrin jouent autour de lui. Une journée parfaite pour reprendre des forces.',
     choices: [
-      { label: 'Profiter du soleil', detail: 'Récupère 20 PV et gagne 40 ₽', apply: (r) => ((r.money += 40), `+${r.heal(20)} PV et 40 ₽ trouvés dans l’herbe.`) },
-      {
-        label: 'S’entraîner avec eux', detail: 'Améliore une carte de ton choix',
-        available: hasUpgradable,
-        apply: () => ({ pick: 'ameliorer', text: 'Quelle technique travailles-tu au soleil ?' }),
-      },
+      { label: 'Recevoir la chaleur de Groudon', detail: '3 cartes deviennent Solaires (valeurs +50 % si première carte jouée du tour)', apply: () => ({ pick: 'enchanter', enchant: 'solaire', count: 3, text: 'Groudon fait briller le soleil sur quelle carte ?' }) },
+      { label: 'Jouer avec les Tournegrin', detail: '+3 PV max et récupère 20 PV', apply: (r) => (gainMax(r, 3), `Une journée parfaite : +3 PV max et +${r.heal(20)} PV.`) },
     ],
   },
   {
@@ -350,6 +367,21 @@ export const TAROT_EVENTS: GameEvent[] = [
         label: 'Répondre à l’appel', detail: 'Retire une carte, puis améliore-en une',
         available: (r) => r.canThin(5),
         apply: () => ({ pick: 'retirer', then: 'ameliorer', text: 'D’abord, quelle carte laisses-tu derrière toi ?' }),
+      },
+      {
+        label: 'Faire renaître une carte', detail: 'Une carte retirée plus tôt revient, améliorée (1 parmi 3)',
+        available: (r) => r.removedCards.some((c) => !CURSES.includes(c.defId) && c.defId !== 'charbon'),
+        apply: (r) => {
+          const ids = [...new Set(r.removedCards.filter((c) => !CURSES.includes(c.defId) && c.defId !== 'charbon').map((c) => c.defId))];
+          const pick: string[] = [];
+          while (pick.length < 3 && ids.length) pick.push(ids.splice(r.rng.int(0, ids.length - 1), 1)[0]);
+          return { offer: pick, upgraded: true, text: 'Les bois de Xerneas s’illuminent : une carte oubliée se relève.' };
+        },
+      },
+      {
+        label: 'Rendre une carte éternelle', detail: 'Une carte Épuisée de ton choix ne s’épuise plus',
+        available: (r) => r.deck.some((c) => cardDef(c.defId, c.upgraded).keywords?.includes('epuisee')),
+        apply: () => ({ pick: 'enchanter', enchant: 'perenne', filter: 'epuisee', text: 'Quelle carte Xerneas fait-il renaître pour toujours ?' }),
       },
       { label: 'Ignorer l’appel', detail: 'Rien ne se passe', apply: () => 'La trompette se tait. Tu poursuis ta route.' },
     ],
@@ -443,6 +475,12 @@ const REVERSED: Record<string, NonNullable<GameEvent['reversed']>> = {
         r.heal(r.maxHp);
         addCurses(r, 2);
         return 'Tu te sens invincible… et lourd : +20 PV max, PV au maximum, 2 Vœu Brisé dans ton deck.';
+      } },
+      { label: 'Dévaliser son jardin', detail: 'Remplis ton sac de baies, mais 1 malédiction', apply: (r) => {
+        const got: string[] = [];
+        while (r.berries.length < MAX_BERRIES) { const b = r.rollBerry(); r.addBerry(b); got.push(BERRY_DEFS[b].name); }
+        addCurses(r, 1);
+        return got.length ? `Tu remplis ton sac (${got.join(', ')})… et une malédiction te suit.` : 'Ton sac était déjà plein… mais la malédiction te suit quand même.';
       } },
       leave('Tu t’éclipses avant qu’elle ne te serre trop fort.'),
     ],

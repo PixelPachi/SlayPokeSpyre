@@ -48,6 +48,27 @@ export const SUMMIT_ENEMIES: EnemyDef[] = [
       { id: 'criniere-ardente', name: 'Crinière Ardente', weight: 15, intent: 'attaque', pokeType: 'feu', damage: 16, playerStatus: { status: 'brulure', stacks: 3 }, signature: true },
     ],
   },
+  // ——— Le Chariot : Brutalibré sur son char tiré par deux Galopa (capacité signature unique à l'arcane) ———
+  {
+    id: 'char-brutalibre', name: 'Brutalibré', dex: 701, types: ['combat', 'feu'], hp: [66, 70],
+    moves: [
+      { id: 'manchette', name: 'Manchette', weight: 25, intent: 'attaque', pokeType: 'combat', damage: 12 },
+      { id: 'nitrocharge', name: 'Nitrocharge', weight: 25, intent: 'attaque', pokeType: 'feu', damage: 9, selfStatus: { status: 'attaque', stacks: 1 } },
+      { id: 'pietinement', name: 'Piétinement', weight: 20, intent: 'attaque', pokeType: 'sol', damage: 4, hits: 3 },
+      { id: 'gonflette', name: 'Gonflette', weight: 15, intent: 'boost', selfStatus: { status: 'attaque', stacks: 2 }, block: 10 },
+      { id: 'char-ardent', name: 'Char Ardent', weight: 15, intent: 'attaque', pokeType: 'feu', damage: 6, hits: 3, playerStatus: { status: 'brulure', stacks: 2 }, signature: true },
+    ],
+  },
+  // ——— La Lune : Lougaroc forme Nocturne ———
+  {
+    id: 'lougaroc-duel', name: 'Lougaroc', dex: 745, sprite: '10126', types: ['roche'], hp: [60, 64],
+    moves: [
+      { id: 'lame-de-roc', name: 'Lame de Roc', weight: 30, intent: 'attaque', pokeType: 'roche', damage: 14 },
+      { id: 'machouille', name: 'Mâchouille', weight: 25, intent: 'attaque', pokeType: 'tenebres', damage: 11, playerStatus: { status: 'defense', stacks: -1 } },
+      { id: 'contre', name: 'Contre', weight: 20, intent: 'attaque', pokeType: 'combat', damage: 7, hits: 2 },
+      { id: 'hurlement', name: 'Hurlement', weight: 25, intent: 'boost', selfStatus: { status: 'attaque', stacks: 2 }, block: 8 },
+    ],
+  },
   {
     id: 'machopeur-duel', name: 'Machopeur', dex: 67, types: ['combat'], hp: [58, 62],
     moves: [

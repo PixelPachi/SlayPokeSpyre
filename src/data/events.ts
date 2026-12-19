@@ -17,13 +17,13 @@ export interface EventChoice {
   card?: string;
 }
 
-export type PickKind = 'retirer' | 'ameliorer' | 'dupliquer' | 'transformer' | 'monde' | 'enchanter' | 'glitcher' | 'destinee';
+export type PickKind = 'retirer' | 'ameliorer' | 'dupliquer' | 'transformer' | 'monde' | 'enchanter' | 'glitcher' | 'destinee' | 'fusionner';
 export interface EventPick {
   pick: PickKind; text: string; count?: number; then?: PickKind;
   /** Enchanter : un enchantement précis (ex. Pérenne), ou une rareté minimale. */
   enchant?: string; minRarity?: 'rare' | 'epique';
   /** Seulement certaines cartes du deck. */
-  filter?: 'enchantee' | 'epuisee';
+  filter?: 'enchantee' | 'epuisee' | 'malediction';
   /** Transformer : la nouvelle carte est déjà améliorée. */
   upgraded?: boolean;
 }

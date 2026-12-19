@@ -1,7 +1,7 @@
 import { ENEMY_DEFS } from '../data/enemies';
 import { saveHooks } from '../core/save';
 import { EEVEE_EVOS, setEeveeForm } from '../data/evoli';
-import type { EeveeEvo } from '../core/model';
+import type { EeveeEvo, Card } from '../core/model';
 import { welcomeEvent } from '../data/events-accueil';
 import { celebiEvent } from '../data/events-celebi';
 import { lacsEvent } from '../data/events-lacs';
@@ -17,7 +17,7 @@ import { sfx } from '../audio/audio';
 // Écrans des nœuds hors combat : récompenses, Centre Pokémon, Marché Kecleon, événement, trésor, fin de run.
 import type { Run } from '../core/run';
 import { cardPrice } from '../core/run';
-import { cardDef, CURSES, namedId } from '../data/cards';
+import { cardDef, CURSES, namedId, canFuse, fusionId } from '../data/cards';
 import { LEVEL_EXP, MAX_LEVEL, levelFor, type ExpLine, RELIC_UNLOCKS, UNLOCKS } from '../data/unlocks';
 import type { CharacterId } from '../core/model';
 import { CHARACTERS } from '../data/characters';
@@ -765,6 +765,32 @@ export function renderEvent(root: HTMLElement, run: Run, done: Done, forcedId?: 
       : run.deck.filter((c) => (p.pick !== 'retirer' && p.pick !== 'transformer' && p.pick !== 'monde') || !UNREMOVABLE.includes(c.defId));
     if (p.filter === 'enchantee') cards = cards.filter((c) => !!cardDef(c.defId, c.upgraded).enchants?.length);
     if (p.filter === 'epuisee') cards = cards.filter((c) => !!cardDef(c.defId, c.upgraded).keywords?.includes('epuisee'));
+    if (p.filter === 'malediction') cards = cards.filter((c) => CURSES.includes(c.defId) || c.defId === 'charbon');
+    // La Tempérance : fusionne deux cartes, comme à la Pension
+    if (p.pick === 'fusionner') {
+      const okPair = (a: Card, b: Card) => canFuse(cardDef(a.defId, a.upgraded), cardDef(b.defId, b.upgraded)) && (!run.noCardGain || isCopy(a.defId) || isCopy(b.defId));
+      const elig = run.deck.filter((c) => run.deck.some((o) => o.uid !== c.uid && okPair(c, o)));
+      if (elig.length < 2) return showResult([...results, 'Aucune paire de cartes ne peut fusionner.'].join(' '));
+      openDeckOverlay(root, {
+        title: p.text, cards: elig, cancelLabel: 'Annuler',
+        onPick: (uidA) => {
+          const a = run.deck.find((c) => c.uid === uidA)!;
+          openDeckOverlay(root, {
+            title: `${cardDef(a.defId, a.upgraded).name} + … ? Choisis la deuxième carte`, cards: run.deck.filter((o) => o.uid !== uidA && okPair(a, o)), cancelLabel: 'Annuler',
+            onPick: (uidB) => {
+              const b = run.deck.find((c) => c.uid === uidB)!;
+              run.removeCard(uidA); run.removeCard(uidB);
+              run.addCard(fusionId(a.defId, a.upgraded, b.defId, b.upgraded));
+              sfx('soin'); refreshBar();
+              showResult(`${cardDef(a.defId, a.upgraded).name} et ${cardDef(b.defId, b.upgraded).name} ne font plus qu’une : ${cardDef(run.deck[run.deck.length - 1].defId).name} !`);
+            },
+            onCancel: () => showResult('Manaphy repose ses jarres.'),
+          }, run);
+        },
+        onCancel: () => showResult('Manaphy repose ses jarres.'),
+      }, run);
+      return;
+    }
     if (!cards.length) return showResult([...results, 'Aucune carte ne convient.'].join(' '));
     openDeckOverlay(root, {
       title: p.text, cards, upgradePreview: p.pick === 'ameliorer', cancelLabel: results.length || p.pick === 'monde' ? 'Terminer' : 'Annuler',

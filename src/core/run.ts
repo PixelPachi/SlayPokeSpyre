@@ -447,7 +447,7 @@ export class Run {
     else if (opts.min) {
       // Enchantement d'une rareté minimale (événements Psy) : rare, épique ou légendaire
       const rank: Record<string, number> = { commun: 0, rare: 1, epique: 2, legendaire: 3 };
-      const ok = Object.keys(ENCHANTS).filter((x) => ENCHANTS[x].ok(d) && !(d.enchants ?? []).includes(x) && rank[ENCHANTS[x].rarity ?? 'commun'] >= rank[opts.min!]);
+      const ok = Object.keys(ENCHANTS).filter((x) => !ENCHANTS[x].hidden && ENCHANTS[x].ok(d) && !(d.enchants ?? []).includes(x) && rank[ENCHANTS[x].rarity ?? 'commun'] >= rank[opts.min!]);
       const x = this.rng.next();
       const want = x < 0.12 ? 'legendaire' : x < 0.4 ? 'epique' : 'rare';
       const pool = ok.filter((y) => (ENCHANTS[y].rarity ?? 'commun') === want);
@@ -496,8 +496,12 @@ export class Run {
   removeCard(uid: number): void {
     if (UNREMOVABLE.includes(this.deck.find((c) => c.uid === uid)?.defId ?? '')) return; // Âme Tourmentée
     if (this.deck.length <= 1) return; // jamais de deck vide : le combat ne pourrait plus se gagner
+    const gone = this.deck.find((c) => c.uid === uid);
+    if (gone) this.removedCards.push({ defId: gone.defId, upgraded: gone.upgraded });
     this.deck = this.deck.filter((c) => c.uid !== uid);
   }
+  /** Cartes retirées du deck pendant la run (le Jugement peut en faire renaître une). */
+  removedCards: { defId: string; upgraded: boolean }[] = [];
 
   upgradeCard(uid: number): void {
     const c = this.deck.find((x) => x.uid === uid);
