@@ -461,7 +461,7 @@ export interface EnemyMove {
   ally?: boolean;
   /** Appelle un allié (id d'ennemi), au plus `max` en même temps. */
   summon?: { id: string; max: number };
-  /** Défausse des cartes au hasard de la main du joueur. */
+  /** Épuise des cartes au hasard du joueur (main, défausse puis pioche), montrées à l'écran. */
   discard?: number;
   /** Se soigne. */
   heal?: number;

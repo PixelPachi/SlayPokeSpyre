@@ -11,7 +11,7 @@ import { hasWall } from './statuses/walls';
 import { confusedEnemyAttack } from './statuses/confusion';
 import { ENEMY_DEFS } from '../../data/enemies';
 import { VIVILLON_PATTERNS } from '../../data/enemies-zones-3';
-import { scaleX, cardDef } from '../../data/cards';
+import { scaleX, cardDef, CURSES } from '../../data/cards';
 
 /** Fait agir un ennemi (appelé un par un par l'interface, pour animer). */
 export function enemyAct(c: Combat, uid: number): void {
@@ -178,7 +178,7 @@ export function runMove(c: Combat, e: EnemyState, uid: number, mv: EnemyMove, fr
   }
   if (m.selfStatus) c.addStatus(sup, supUid, m.selfStatus.status, m.selfStatus.stacks);
   if (m.addCards && c.phase === 'ennemi' && !ghost) c.addBossCards(m.addCards.id, m.addCards.count, m.addCards.to);
-  if (m.discard && c.phase === 'ennemi' && !ghost) c.discardRandom(m.discard);
+  if (m.discard && c.phase === 'ennemi' && !ghost) exhaustByEnemy(c, m.discard, m.name);
   if (m.summon) c.summon(m.summon.id, m.summon.max);
   // Gromago (Corps en Or) : chaque attaque te vole 20 ₽ et le renforce
   if (m.damage !== undefined && !sheltered && c.gimmickOf(e) === 'corps-en-or' && c.phase === 'ennemi') {
@@ -365,3 +365,23 @@ export function summon(c: Combat, id: string, max: number): void {
 
 /** Dialga Primal retenu par les Chaînes Rouges (ses 2 premiers tours). */
 export function chained(c: Combat, e: EnemyState): boolean { return e.defId === 'dialga-primal' && c.turn <= 2 && c.has('chaines-rouges'); }
+
+/** Attaque d'un gardien ou d'un dominant qui épuise tes cartes : au hasard dans ta main, puis ta défausse, puis ta pioche
+ *  (les malédictions sont épargnées). Les cartes épuisées sont montrées à l'écran. */
+export function exhaustByEnemy(c: Combat, n: number, by: string): void {
+  const ok = (k: Card) => !CURSES.includes(k.defId) && c.def(k).category !== 'statut';
+  const gone: Card[] = [];
+  for (const pile of [c.hand, c.discardPile, c.drawPile]) {
+    while (gone.length < n) {
+      const pool = pile.filter(ok);
+      if (!pool.length) break;
+      const k = c.rng.pick(pool);
+      pile.splice(pile.indexOf(k), 1);
+      gone.push(k);
+    }
+  }
+  if (!gone.length) return;
+  for (const k of gone) c.exhaustCard(k);
+  c.events.push({ type: 'card-exhausted', defs: gone.map((k) => c.def(k)), by });
+  c.events.push({ type: 'player-move', name: `${gone.map((k) => c.def(k).name).join(', ')} ${gone.length > 1 ? 'sont épuisées' : 'est épuisée'}` });
+}

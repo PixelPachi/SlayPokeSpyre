@@ -717,6 +717,9 @@ export class CombatView {
         case 'show-card':
           this.showPlayedCard(ev.def, ev.label, ev.failed);
           break;
+        case 'card-exhausted':
+          this.showExhaustedCards(ev.defs, ev.by);
+          break;
         case 'card-added':
           this.showAddedCard(ev.def, ev.to, ev.count);
           break;
@@ -803,7 +806,7 @@ export class CombatView {
     if (m.pierce) extra.push('<b>Ignore ta Protection.</b>');
     if (m.perMoney) extra.push(`(${m.perMoney} dégâts par tranche de 10 ₽ que tu as)`);
     if (m.addCards) extra.push(`Ajoute ${m.addCards.count} <b>${esc(cardDef(m.addCards.id).name)}</b> à ta ${m.addCards.to === 'main' ? 'main' : m.addCards.to === 'defausse' ? 'défausse' : 'pioche'}.`);
-    if (m.discard) extra.push(`Défausse ${m.discard} de tes cartes au hasard.`);
+    if (m.discard) extra.push(`Épuise ${m.discard > 1 ? `${m.discard} de tes cartes` : 'une de tes cartes'} au hasard.`);
     if (m.summon) extra.push('Appelle une ouvrière en renfort.');
     if (m.mega) extra.push(`Devient <b>${esc(m.mega.name)}</b>.`);
     const text = [cardText(def, null, null), ...extra].filter(Boolean).join(' ');
@@ -852,6 +855,28 @@ export class CombatView {
       }, 750);
       setTimeout(() => box.remove(), 1350);
     }, delay);
+  }
+
+  /** Cartes épuisées par un gardien ou un dominant : montrées au centre, elles brûlent puis filent vers les cartes épuisées. */
+  private showExhaustedCards(defs: CardDef[], by: string): void {
+    setTimeout(() => this.showExhaustedNow(defs, by), 1300); // après la carte de l'attaque ennemie
+  }
+
+  private showExhaustedNow(defs: CardDef[], by: string): void {
+    const box = document.createElement('div');
+    box.className = 'exhausted-cards';
+    box.innerHTML = `<div class="added-label">${esc(by)} : ${defs.length > 1 ? 'cartes épuisées' : 'carte épuisée'}</div><div class="exhausted-row">${defs.map((d) => renderCard(d)).join('')}</div>`;
+    this.fx.appendChild(box);
+    const dest = this.root.querySelector('.pile.exhaust');
+    setTimeout(() => {
+      if (dest) {
+        const r = dest.getBoundingClientRect(), b = box.getBoundingClientRect(), s = this.root.getBoundingClientRect(), k = s.width / this.root.offsetWidth || 1;
+        box.style.setProperty('--tx', `${(r.left + r.width / 2 - (b.left + b.width / 2)) / k}px`);
+        box.style.setProperty('--ty', `${(r.top + r.height / 2 - (b.top + b.height / 2)) / k}px`);
+      }
+      box.classList.add('go');
+    }, 1700);
+    setTimeout(() => box.remove(), 2350);
   }
 
   /** Carte activée par une autre carte (Atout, Photocopie, Métronome) : affichée au centre un instant. */

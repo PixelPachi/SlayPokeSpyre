@@ -2276,3 +2276,11 @@ html.mobile, html.mobile body { overscroll-behavior: none; -webkit-touch-callout
 :root { --hp-mue: linear-gradient(90deg, #f7d84a, #e6b422); }
 .hpbar .mue-badge { display: inline-flex; align-items: center; gap: 3px; margin-left: 4px; padding: 1px 7px; border-radius: 10px; background: #3b3010cc; border: 1px solid #f2cf4a; color: #ffe27a; font-weight: 900; font-size: 13px; text-shadow: 0 1px 2px #000; cursor: help; }
 .hpbar .mue-badge img { width: 16px; height: 16px; }
+
+/* Cartes épuisées par un gardien / dominant */
+.exhausted-cards { position: absolute; left: 50%; top: 42%; z-index: 61; transform: translate(-50%, -50%); pointer-events: none; animation: addedIn .35s ease-out; transition: transform .6s cubic-bezier(.5,0,.8,.4), opacity .6s; }
+.exhausted-cards .added-label { color: #ffb38a; font-size: 17px; }
+.exhausted-row { display: flex; gap: 12px; justify-content: center; }
+.exhausted-row .card { width: 170px; animation: exhaustBurn 1.7s ease-in forwards; }
+.exhausted-cards.go { transform: translate(calc(-50% + var(--tx, 0px)), calc(-50% + var(--ty, 0px))) scale(.2); opacity: 0; }
+@keyframes exhaustBurn { 0% { filter: none; } 35% { filter: drop-shadow(0 0 14px #ff6a2a) brightness(1.1); } 100% { filter: drop-shadow(0 0 18px #7a2cff) grayscale(.85) brightness(.6); } }
