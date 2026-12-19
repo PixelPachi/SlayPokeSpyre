@@ -372,6 +372,7 @@ export const SKIN_CARDS: CardDef[] = [
     noe('ruban-dore', 'Ruban Doré', 'fee', 'technique', 'commune', 0, 'soi', [{ kind: 'ruban' }], { effects: [{ kind: 'ruban' }, { kind: 'ajoute-cadeaux', count: 1 }] }),
     noe('surprise', 'Surprise !', 'normal', 'attaque', 'peu-commune', 2, 'ennemi', [dmg(0, { parCadeaux: 4 })], { effects: [dmg(0, { parCadeaux: 5 })] }),
     noe('atelier-des-lutins', 'Atelier des Lutins', 'normal', 'talent', 'peu-commune', 1, 'soi', [power('atelier-lutins', 1)], { cost: 0 }),
+    noe('feu-de-charbon', 'Feu de Charbon', 'feu', 'talent', 'peu-commune', 1, 'soi', [power('feu-de-charbon', 1)], { cost: 0 }),
     noe('paquet-piege', 'Paquet Piégé', 'tenebres', 'talent', 'rare', 1, 'soi', [power('paquet-piege', 1)], { cost: 0 }),
     // Sage ou turbulent, Charbon
     noe('chant-de-noel', 'Chant de Noël', 'fee', 'technique', 'commune', 1, 'soi', [prot(6), { kind: 'sage', nice: 1 }], { effects: [prot(9), { kind: 'sage', nice: 1 }] }),
@@ -390,6 +391,6 @@ export const SKIN_CARDS: CardDef[] = [
     // Le Cadeau reçu à chaque tour (pas dans les récompenses)
     { ...noe('liste-sage', 'Sage', 'fee', 'technique', 'depart', 0, 'soi', [{ kind: 'point-noel', side: 'sage' }], {}), special: true },
     { ...noe('liste-turbulent', 'Turbulent', 'tenebres', 'technique', 'depart', 0, 'soi', [{ kind: 'point-noel', side: 'turbulent' }], {}), special: true },
-    { ...noe('cadeau-surprise', 'Cadeau Surprise', 'normal', 'technique', 'depart', 0, 'ennemi', [{ kind: 'ouvre-cadeau' }], {}, ['epuisee']), special: true },
+    { ...noe('cadeau-surprise', 'Cadeau Surprise', 'normal', 'technique', 'depart', 1, 'ennemi', [{ kind: 'ouvre-cadeau' }], {}, ['epuisee']), special: true },
   ]),
 ];

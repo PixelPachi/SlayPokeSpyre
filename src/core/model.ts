@@ -66,7 +66,7 @@ export type PowerId =
   | 'feu-enfer' // Caninos
   | 'pantomime' | 'zone-magique' | 'vitrail' | 'maconnerie' | 'reconstruction' | 'double-vitrage' | 'scene-ouverte' | 'mur-invisible' // M. Mime
   | 'eclosion-fantome' // Munja : une Mue au début de chaque tour
-  | 'voile-nocturne' | 'danse-lames' | 'danse-lames-plus' | 'turbo-ninjask' | 'peau-neuve' | 'cheminee' | 'atelier-lutins' | 'paquet-piege' | 'sapin-illumine' | 'larcin' | 'jet-de-sable' | 'malediction' | 'esprit-frappeur' // Munja
+  | 'voile-nocturne' | 'danse-lames' | 'danse-lames-plus' | 'turbo-ninjask' | 'peau-neuve' | 'cheminee' | 'atelier-lutins' | 'feu-de-charbon' | 'paquet-piege' | 'sapin-illumine' | 'larcin' | 'jet-de-sable' | 'malediction' | 'esprit-frappeur' // Munja
   | 'pacte-spectral' | 'miroir-spectral' | 'malefice' | 'possession' | 'carapace-vide' | 'ombre-eternelle' | 'linceul' | 'roi-maudit' | 'ningale-eternel'
   | 'illusion-parfaite' | 'mille-visages' | 'fausse-identite' | 'comedien' | 'cauchemar-illusoire' // Zorua
   | 'maitre-illusion' | 'faussaire' | 'carnaval' | 'grand-imposteur' | 'escroquerie' | 'typage' | 'brume-illusoire' | 'role-principal' | 'echo-trompeur' | 'malice' | 'labyrinthe' // Zorua // Munja : malédictions et Mue

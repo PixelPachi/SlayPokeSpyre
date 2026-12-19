@@ -46,9 +46,11 @@ it('ouvrir des Cadeaux : dégâts, soin de l’ennemi, Charbon ou carte de la Ho
   expect(e.hp).toBeLessThan(500);
 });
 
-it('le Charbon se joue avec Munja Noël : 3 Brûlure', () => {
-  const c = mk(['charbon']);
+it('le Charbon est injouable, sauf après le talent Feu de Charbon : 3 Brûlure', () => {
+  const c = mk(['charbon', 'noe-feu-de-charbon']);
   const e = c.enemies[0];
+  expect(c.canPlay(c.hand.find((k) => k.defId === 'charbon')!)).toBe(false);
+  c.play(c.hand.find((k) => k.defId === 'noe-feu-de-charbon')!.uid);
   expect(c.canPlay(c.hand.find((k) => k.defId === 'charbon')!)).toBe(true);
   c.play(c.hand.find((k) => k.defId === 'charbon')!.uid, e.uid);
   expect(e.statuses.brulure).toBe(3);
@@ -77,14 +79,14 @@ it('sage ou turbulent : compte des attaques et des techniques', () => {
   expect(c.nice).toBe(2);
 });
 
-it('la run : Munja Noël Glace/Spectre, garde 1 PV, Hotte du Père Noël et deck du skin ; 27 cartes de skin hors signature', () => {
+it('la run : Munja Noël Glace/Spectre, garde 1 PV, Hotte du Père Noël et deck du skin ; 28 cartes de skin hors signature', () => {
   const r = new Run('NO', 'munja');
   r.applySkin('noel', skinDef('munja', 'noel'));
   expect(r.maxHp).toBe(1);
   expect(r.relics[0]).toBe('hotte-pere-noel');
   expect(r.form.types).toEqual(['glace', 'spectre']);
   const cards = Object.values(CARD_DEFS).filter((d) => d.skin === 'noel' && !d.special);
-  expect(cards.length).toBe(27);
+  expect(cards.length).toBe(28);
   expect(r.deck.map((k) => k.defId)).toContain('noe-faux-chage');
   expect(r.deck.map((k) => k.defId)).toContain('noe-depit-mere-noel');
 });

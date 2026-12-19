@@ -71,7 +71,6 @@ export function renderReward(
   if (nice) run.niceReward = false;
   const santa = run.santaVerdict;
   run.santaVerdict = undefined;
-  if (santa) setTimeout(() => toast(santa === 'sage' ? '🎅 Tu as été sage : une des capacités proposées est déjà améliorée !' : '🎅 Tu as été turbulent… un Charbon rejoint ton deck.'), 300);
   const upIdx = o.shinyUp || nice ? o.cards.findIndex((id) => Object.keys(cardDef(id).upgrade ?? {}).length > 0) : -1;
   const row = (l: typeof loot[number]): string => {
     switch (l.kind) {
@@ -103,6 +102,7 @@ export function renderReward(
   }
   const panel = () => `
       <div class="loot-panel">
+        ${santa ? `<div class="santa-verdict ${santa}"><img src="${asset(`ui/noel-${santa === 'sage' ? 'sage' : 'turbulent'}.png`)}" alt=""><span><b>${santa === 'sage' ? 'Sage' : 'Turbulent'}</b><small>${santa === 'sage' ? 'Une des capacités proposées est déjà améliorée.' : 'Un Charbon rejoint ton deck…'}</small></span></div>` : ''}
         <h1 class="node-title">${esc(o.title)}</h1>
         <div class="loot-list">${loot.map((l, i) => l.taken ? '' : `<button class="loot-row ${l.kind === 'berry' && run.berries.length >= MAX_BERRIES ? 'full' : ''}" data-i="${i}">${row(l)}</button>`).join('') || '<p class="node-sub">Tout est ramassé !</p>'}</div>
         <button class="btn primary proceed">Continuer ›</button>

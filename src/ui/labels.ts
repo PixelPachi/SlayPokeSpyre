@@ -155,6 +155,7 @@ export const POWER_INFO: Record<PowerId, { label: string; text: (n: number) => s
   linceul: { label: 'Linceul Spectral', text: (n) => `Au début de ton tour, ${n} Mue par malédiction dans ta main.` },
   'roi-maudit': { label: 'Roi des Malédictions', text: (n) => `Au début de ton tour, ${n > 1 ? `${n} malédictions arrivent` : 'une malédiction arrive'} en main. Tes attaques infligent ${3 * n} dégâts de plus par malédiction en main.` },
   'ningale-eternel': { label: 'Ningale Éternel', text: (n) => `Chaque carte épuisée donne 1 Mue (${3 * n} par tour au plus).` },
+  'feu-de-charbon': { label: 'Feu de Charbon', text: () => 'Le Charbon se joue : 1 PA, 3 Brûlure à la cible.' },
   'atelier-lutins': { label: 'Atelier des Lutins', text: () => 'Tes Cadeaux coûtent 0 PA.' },
   cheminee: { label: 'Cheminée', text: (n) => `La première carte épuisée de chaque tour fait piocher ${n} carte${n > 1 ? 's' : ''}.` },
   'paquet-piege': { label: 'Paquet Piégé', text: (n) => `Quand un Cadeau soigne un ennemi, il subit ${20 * n} dégâts juste après.` },

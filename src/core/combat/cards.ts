@@ -36,8 +36,8 @@ export function def(c: Combat, card: Card): CardDef {
   const d0 = eb > 0 && card.defId.includes('ench:') ? withEnchantBonus(eb, () => cardDef(card.defId, card.upgraded)) : cardDef(card.defId, card.upgraded);
   const rt = d0.typeHasard ? c.rolledTypes.get(card.uid) : undefined;
   const d = rt ? { ...d0, pokeType: rt } : d0; // Puissance Cachée copiée : type tiré à la pioche
-  // Munja Noël (Feu de cheminée) : le Charbon se joue, 1 PA, 3 Brûlure à la cible
-  if (c.noel && card.defId === 'charbon') return { ...d, category: 'technique', target: 'ennemi', keywords: [], effects: [{ kind: 'statut', status: 'brulure', stacks: 3, on: 'cible' }] };
+  // Feu de Charbon (Munja Noël) : le Charbon se joue, 1 PA, 3 Brûlure à la cible
+  if (c.player.powers['feu-de-charbon'] && card.defId === 'charbon') return { ...d, category: 'technique', target: 'ennemi', keywords: [], effects: [{ kind: 'statut', status: 'brulure', stacks: 3, on: 'cible' }] };
   // Zorua : ses attaques Ténèbres prennent le type de son déguisement
   if (c.player.evoTalent === 'nymphali' && d.category === 'attaque' && d.pokeType === 'normal') return { ...d, pokeType: 'fee', peauFeerique: true };
   if (c.player.character === 'zorua' && d.category === 'attaque' && d.pokeType === 'tenebres' && c.player.types[0] && c.player.types[0] !== 'tenebres') return { ...d, pokeType: c.player.types[0] };
@@ -156,7 +156,7 @@ export function playCard(self: Combat, cardUid: number, targetUid?: number): boo
   }
 
   // Munja Noël : sage (techniques) ou turbulent (attaques)
-  if (self.noel && card.defId !== 'noe-cadeau-surprise' && card.defId !== 'noe-faux-chage') { if (d.category === 'attaque') self.naughty++; else if (d.category === 'technique') self.nice++; }
+  if (self.noel && card.defId !== 'noe-cadeau-surprise' && card.defId !== 'noe-faux-chage' && card.defId !== 'charbon') { if (d.category === 'attaque') self.naughty++; else if (d.category === 'technique') self.nice++; }
   // Turbo : on regarde si c'est la gratuité de la Vitesse qui joue
   let turboUse = false;
   if (self.ninjaFree > 0) { self.ninjaFree--; turboUse = self.costOf(card) === 1; self.ninjaFree++; }

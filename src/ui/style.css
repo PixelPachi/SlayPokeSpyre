@@ -2274,7 +2274,7 @@ html.mobile, html.mobile body { overscroll-behavior: none; -webkit-touch-callout
 
 /* Mue (Munja) : à côté des PV, barre de PV dorée tant qu'une Mue protège */
 :root { --hp-mue: linear-gradient(90deg, #f7d84a, #e6b422); }
-.hpbar .mue-badge { display: inline-flex; align-items: center; gap: 3px; margin-left: 4px; padding: 1px 7px; border-radius: 10px; background: #3b3010cc; border: 1px solid #f2cf4a; color: #ffe27a; font-weight: 900; font-size: 13px; text-shadow: 0 1px 2px #000; cursor: help; }
+.hpbar .mue-badge { position: absolute; left: calc(100% + 4px); top: 50%; transform: translateY(-50%); white-space: nowrap; display: inline-flex; align-items: center; gap: 3px; margin-left: 4px; padding: 1px 7px; border-radius: 10px; background: #3b3010cc; border: 1px solid #f2cf4a; color: #ffe27a; font-weight: 900; font-size: 13px; text-shadow: 0 1px 2px #000; cursor: help; }
 .hpbar .mue-badge img { width: 16px; height: 16px; }
 
 /* Cartes épuisées par un gardien / dominant */
@@ -2294,3 +2294,12 @@ html.mobile, html.mobile body { overscroll-behavior: none; -webkit-touch-callout
 .choice.invest-box span { font-size: 12px; }
 .invest-btns { margin-top: 4px; }
 .invest-btns .btn { padding: 2px 8px; font-size: 12px; }
+
+/* Munja Noël : verdict sage / turbulent au-dessus de « Victoire ! » */
+.santa-verdict { display: flex; align-items: center; gap: 10px; margin: 0 auto 6px; width: max-content; padding: 6px 16px 6px 8px; border-radius: 14px; border: 2px solid; text-shadow: 0 1px 2px #000; animation: addedIn .35s ease-out; }
+.santa-verdict img { width: 52px; height: 52px; image-rendering: pixelated; filter: drop-shadow(0 2px 2px #000); }
+.santa-verdict span { display: flex; flex-direction: column; text-align: left; }
+.santa-verdict b { font-size: 19px; }
+.santa-verdict small { font-size: 13px; opacity: .9; }
+.santa-verdict.sage { background: #0f3a22dd; border-color: #7fe0a0; color: #c9ffd9; }
+.santa-verdict.charbon { background: #3a1010dd; border-color: #ff7a6a; color: #ffd2c9; }
