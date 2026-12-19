@@ -17,6 +17,8 @@ export interface SkinDef {
   also?: { stat: SkinStat; goal: number; label: string };
   /** Gardiens à vaincre avec ce personnage (ids d'ennemis) : remplace la statistique. */
   bosses?: string[];
+  /** Nombre de gardiens de la liste à vaincre (par défaut : tous). */
+  bossesNeeded?: number;
   /** Formes qui ont un sprite pour ce skin (n° du Pokédex). */
   dex?: number[];
   /** Skin primordial : le Pokémon gagne le type Dragon (Acier devient Dragon). */
@@ -70,11 +72,11 @@ const primordial = (name: string, dex: number[], extra: Partial<SkinDef> = {}): 
 
 export const SKINS: Record<CharacterId, SkinDef[]> = {
   riolu: [shinyPassive('Aura Dorée : 1 Étincelle par tranche de 3 Aura gagnée ; une Aurasphère chromatique transperce la Protection.'), {
-    id: 'magma', name: 'Cramoisi', stat: 'bosses', goal: 2, bosses: ['camerupt', 'heatran'], dex: [447, 448, 10059], types: ['combat', 'feu'],
+    id: 'magma', name: 'Cramoisi', stat: 'bosses', goal: 1, bosses: ['camerupt', 'heatran'], bossesNeeded: 1, dex: [447, 448, 10059], types: ['combat', 'feu'],
     deck: ['rio-petit-poing-feu', 'rio-petit-poing-feu', 'rio-petit-poing-feu', 'rio-petit-poing-feu', 'rio-armure-magma', 'rio-armure-magma', 'rio-armure-magma', 'rio-armure-magma', 'rio-detonation-energetique'],
     relic: 'orbe-rouge',
     talent: { name: 'Justicier Cramoisi', text: 'Commence chaque combat avec 3 Aura. L’Aura ne renforce plus les attaques : elle inflige autant de Brûlure à la cible (sauf Aurasphère et les cartes d’Aura).' },
-    goalText: 'Vaincre le gardien du Mont Chimnée (Camérupt) et celui du Mont Abrupt (Heatran) en jouant Riolu. L’Aura ne renforce plus les attaques : elle inflige autant de Brûlure à la cible (sauf Aurasphère et les cartes d’Aura). L’Orbe Rouge remplace la Ceinture Noire : la Brûlure infligée devient du Magma (la cible subit 25 % de dégâts en plus).',
+    goalText: 'Vaincre le gardien du Mont Chimnée (Camérupt) ou celui du Mont Abrupt (Heatran) en jouant Riolu. L’Aura ne renforce plus les attaques : elle inflige autant de Brûlure à la cible (sauf Aurasphère et les cartes d’Aura). L’Orbe Rouge remplace la Ceinture Noire : la Brûlure infligée devient du Magma (la cible subit 25 % de dégâts en plus).',
   }, primordial('Riolu', [447, 448, 10059]), {
     id: 'feerique', name: 'Lucario Féerique', stat: 'bosses', goal: 1, bosses: [], kills: { type: 'dragon', goal: 15 }, dex: [447, 448, 10059],
     goalText: 'Mettre K.O. 15 Pokémon de type Dragon en jouant Riolu. Il devient Fée, Peau Féerique remplace Justicier (ses attaques Normal deviennent Fée) et le Foulard Rose remplace la Ceinture Noire (attaquer deux fois le même Pokémon dans un tour lui inflige Attraction), son deck de départ devient féerique (Frappe Câline, Voile Cœur, Cœur à Cœur) et il a 10 cartes Attraction propres à ce skin.',

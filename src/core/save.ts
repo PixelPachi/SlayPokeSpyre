@@ -97,7 +97,8 @@ export function killCount(s: SaveData, c: CharacterId, kills: NonNullable<SkinDe
 export function skinProgress(s: SaveData, c: CharacterId, skin: SkinDef): [number, number] {
   const k = skin.kills ? Math.min(skin.kills.goal, killCount(s, c, skin.kills)) : 0;
   const kg = skin.kills?.goal ?? 0;
-  if (skin.bosses) return [skin.bosses.filter((b) => beatenBosses(s, c).includes(b)).length + k, skin.bosses.length + kg];
+  const bn = skin.bossesNeeded ?? skin.bosses?.length ?? 0;
+  if (skin.bosses) return [Math.min(bn, skin.bosses.filter((b) => beatenBosses(s, c).includes(b)).length) + k, bn + kg];
   const a = skin.also ? Math.min(skin.also.goal, statOf(s, c, skin.also.stat)) : 0;
   return [Math.min(skin.goal, statOf(s, c, skin.stat)) + a, skin.goal + (skin.also?.goal ?? 0)];
 }
@@ -106,7 +107,7 @@ export function skinProgress(s: SaveData, c: CharacterId, skin: SkinDef): [numbe
 export function skinDetail(s: SaveData, c: CharacterId, skin: SkinDef): string {
   const parts: string[] = [];
   if (skin.maxMoney) parts.push(`record ${Math.min(skin.maxMoney, statOf(s, c, 'maxMoney'))}/${skin.maxMoney} ₽`);
-  if (skin.bosses?.length) parts.push(`gardiens ${skin.bosses.filter((b) => beatenBosses(s, c).includes(b)).length}/${skin.bosses.length}`);
+  if (skin.bosses?.length) { const bn = skin.bossesNeeded ?? skin.bosses.length; parts.push(`gardiens ${Math.min(bn, skin.bosses.filter((b) => beatenBosses(s, c).includes(b)).length)}/${bn}`); }
   if (skin.kills) parts.push(`K.O. ${Math.min(skin.kills.goal, killCount(s, c, skin.kills))}/${skin.kills.goal}`);
   if (skin.also) parts.push(`${skin.stat === 'wins' ? 'victoire' : skin.stat} ${Math.min(skin.goal, statOf(s, c, skin.stat))}/${skin.goal}`, `${skin.also.label} ${Math.min(skin.also.goal, statOf(s, c, skin.also.stat))}/${skin.also.goal}`);
   if (!parts.length) { const [n, g] = skinProgress(s, c, skin); return `${n}/${g}`; }
