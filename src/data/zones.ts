@@ -35,35 +35,35 @@ export interface ZoneDef {
 export const ZONES: ZoneDef[] = [
   {
     id: 'foret-de-jade', name: 'Forêt de Jade', region: 'Kanto', act: 1,
-    encounters: [['chenipan', 'aspicot'], ['roucool'], ['rattata', 'rattata'], ['chenipan', 'rattata'], ['aspicot', 'aspicot'], ['kabuto'], ['minidraco'], ['pikachu'], ['mystherbe'], ['taupiqueur'], ['rondoudou'], ['kabuto', 'pikachu'], ['minidraco', 'mystherbe']],
+    encounters: [['chenipan', 'aspicot'], ['roucool'], ['rattata', 'rattata'], ['chenipan', 'rattata'], ['aspicot', 'aspicot'], ['kabuto'], ['minidraco'], ['pikachu'], ['mystherbe'], ['taupiqueur'], ['rondoudou'], ['kabuto', 'pikachu'], ['minidraco', 'mystherbe'], ['nidoran-m'], ['nidoran-f'], ['nidoran-m', 'nidoran-f'], ['nidoran-f', 'rattata']],
     elites: [['rattatac'], ['papilusion']], boss: 'dardargnan',
     background: 'backgrounds/foret-de-jade.jpg', palette: ['#bfe6a3', '#4f8a2c', '#163322'], mood: 'insecte',
     season: 'Été lumineux', weather: 'pollen',
   },
   {
     id: 'bois-aux-chenes', name: 'Bois aux Chênes', region: 'Johto', act: 1,
-    encounters: [['hoothoot'], ['coxy', 'mimigal'], ['hoothoot', 'coxy'], ['mimigal', 'mimigal'], ['coxy', 'coxy'], ['marcacrin'], ['hericendre'], ['marill'], ['malosse'], ['natu'], ['marcacrin', 'marill'], ['hericendre', 'malosse']],
+    encounters: [['hoothoot'], ['coxy', 'mimigal'], ['hoothoot', 'coxy'], ['mimigal', 'mimigal'], ['coxy', 'coxy'], ['marcacrin'], ['hericendre'], ['marill'], ['malosse'], ['natu'], ['marcacrin', 'marill'], ['hericendre', 'malosse'], ['mimitoss'], ['pomdepik'], ['mimitoss', 'pomdepik'], ['pomdepik', 'hoothoot']],
     elites: [['migalos'], ['coxyclaque']], boss: 'scarhino',
     background: 'backgrounds/bois-aux-chenes.jpg', palette: ['#e0a96a', '#7a5528', '#2a1a10'], mood: 'insecte',
     season: 'Automne au crépuscule', weather: 'feuilles-or',
   },
   {
     id: 'bois-clematis', name: 'Bois Clématis', region: 'Hoenn', act: 1,
-    encounters: [['zigzaton'], ['chenipotte', 'balignon'], ['zigzaton', 'chenipotte'], ['balignon', 'balignon'], ['chenipotte', 'chenipotte', 'zigzaton'], ['tarinor'], ['medhyena'], ['tarsal'], ['makuhita'], ['gobou'], ['tarinor', 'tarsal'], ['medhyena', 'makuhita']],
+    encounters: [['zigzaton'], ['chenipotte', 'balignon'], ['zigzaton', 'chenipotte'], ['balignon', 'balignon'], ['chenipotte', 'chenipotte', 'zigzaton'], ['tarinor'], ['medhyena'], ['tarsal'], ['makuhita'], ['gobou'], ['tarinor', 'tarsal'], ['medhyena', 'makuhita'], ['parecool'], ['nirondelle'], ['nirondelle', 'nirondelle'], ['parecool', 'zigzaton']],
     elites: [['chapignon'], ['pifeuil']], boss: 'charmillon', altBosses: ['muciole+lumivole'],
     background: 'backgrounds/bois-clematis.jpg', palette: ['#ffd6e8', '#6fa63c', '#2c4a22'], mood: 'plante',
     season: 'Printemps en fleurs', weather: 'petales',
   },
   {
     id: 'foret-de-vestigion', name: 'Forêt de Vestigion', region: 'Sinnoh', act: 1,
-    encounters: [['cheniti', 'apitrini'], ['ceribou'], ['apitrini', 'apitrini'], ['cheniti', 'ceribou'], ['cheniti', 'cheniti', 'apitrini'], ['archeomire'], ['lixy'], ['keunotor'], ['baudrive'], ['tiplouf'], ['archeomire', 'keunotor'], ['lixy', 'baudrive']],
+    encounters: [['cheniti', 'apitrini'], ['ceribou'], ['apitrini', 'apitrini'], ['cheniti', 'ceribou'], ['cheniti', 'cheniti', 'apitrini'], ['archeomire'], ['lixy'], ['keunotor'], ['baudrive'], ['tiplouf'], ['archeomire', 'keunotor'], ['lixy', 'baudrive'], ['pachirisu'], ['laporeille'], ['pachirisu', 'laporeille'], ['laporeille', 'cheniti']],
     elites: [['cerifleur'], ['cheniselle']], boss: 'apireine',
     background: 'backgrounds/foret-de-vestigion.jpg', palette: ['#dfeaf2', '#b9c9d4', '#1d2a36'], mood: 'plante',
     season: 'Hiver enneigé', weather: 'neige',
   },
   {
     id: 'foret-d-empoigne', name: "Forêt d'Empoigne", region: 'Unys', act: 1,
-    encounters: [['larveyette', 'venipatte'], ['chlorobule'], ['venipatte', 'venipatte'], ['larveyette', 'chlorobule'], ['larveyette', 'larveyette', 'venipatte'], ['tic'], ['ponchiot'], ['scrutella'], ['mascaiman'], ['kungfouine'], ['tic', 'scrutella'], ['ponchiot', 'mascaiman']],
+    encounters: [['larveyette', 'venipatte'], ['chlorobule'], ['venipatte', 'venipatte'], ['larveyette', 'chlorobule'], ['larveyette', 'larveyette', 'venipatte'], ['tic'], ['ponchiot'], ['scrutella'], ['mascaiman'], ['kungfouine'], ['tic', 'scrutella'], ['ponchiot', 'mascaiman'], ['doudouvet'], ['ratentif'], ['doudouvet', 'ratentif'], ['ratentif', 'ratentif']],
     elites: [['couverdure'], ['manternel']], boss: 'brutapode',
     background: 'backgrounds/foret-d-empoigne.jpg', palette: ['#ff9a5a', '#a1471f', '#3a1508'], mood: 'insecte',
     season: 'Automne flamboyant', weather: 'feuilles-rouges',
@@ -79,7 +79,7 @@ export const ZONES: ZoneDef[] = [
 
   {
     id: 'foret-de-neuvartault', name: 'Forêt de Neuvartault', region: 'Kalos', act: 1,
-    encounters: [['lepidonille', 'lepidonille'], ['passerouge'], ['lepidonille', 'peregrain'], ['sapereau', 'lepidonille'], ['flabebe'], ['dedenne'], ['pandespiegle'], ['psystigri'], ['helionceau'], ['feuillajou', 'flamajou', 'flotajou'], ['flabebe', 'dedenne'], ['pandespiegle', 'psystigri'], ['peregrain', 'peregrain', 'lepidonille']],
+    encounters: [['lepidonille', 'lepidonille'], ['passerouge'], ['lepidonille', 'peregrain'], ['sapereau', 'lepidonille'], ['flabebe'], ['dedenne'], ['pandespiegle'], ['psystigri'], ['helionceau'], ['feuillajou', 'flamajou', 'flotajou'], ['flabebe', 'dedenne'], ['pandespiegle', 'psystigri'], ['peregrain', 'peregrain', 'lepidonille'], ['couafarel'], ['grenousse'], ['couafarel', 'grenousse'], ['grenousse', 'flabebe']],
     elites: [['floette'], ['pandarbare']], boss: 'prismillon',
     background: 'backgrounds/foret-de-neuvartault.jpg', palette: ['#cfeec0', '#5f9e46', '#1c3a1e'], mood: 'insecte',
     season: 'Fin de printemps, papillons dans la lumière', weather: 'pollen',
@@ -94,42 +94,42 @@ export const ZONES: ZoneDef[] = [
   // ——— Acte 2 : le cœur de la tour (grottes et montagnes) ———
   {
     id: 'tour-lavanville', name: 'Tour Pokémon de Lavanville', region: 'Kanto', act: 1,
-    encounters: [['fantominus'], ['osselait', 'fantominus'], ['fantominus', 'fantominus'], ['osselait', 'osselait'], ['nosferapti'], ['abo'], ['abra'], ['miaouss'], ['psykokwak'], ['abo', 'miaouss'], ['abra', 'psykokwak']],
+    encounters: [['fantominus'], ['osselait', 'fantominus'], ['fantominus', 'fantominus'], ['osselait', 'osselait'], ['nosferapti'], ['abo'], ['abra'], ['miaouss'], ['psykokwak'], ['abo', 'miaouss'], ['abra', 'psykokwak'], ['polichombr'], ['soporifik'], ['polichombr', 'fantominus'], ['soporifik', 'abra']],
     elites: [['spectrum'], ['ectoplasma']], boss: 'ossatueur-gardien',
     background: 'backgrounds/tour-lavanville.jpg', palette: ['#6b5a8f', '#2e2440', '#120c1d'], mood: 'spectre',
     season: 'Nuit de brume et de feux follets', weather: 'feux-follets',
   },
   {
     id: 'mont-selenite', name: 'Mont Sélénite', region: 'Kanto', act: 2,
-    encounters: [['nosferapti', 'nosferapti'], ['racaillou', 'paras'], ['melofee'], ['nosferapti', 'racaillou'], ['paras', 'paras', 'nosferapti'], ['magneti'], ['kokiyas'], ['sabelette'], ['kadabra'], ['magneti', 'sabelette'], ['kokiyas', 'kadabra']],
+    encounters: [['nosferapti', 'nosferapti'], ['racaillou', 'paras'], ['melofee'], ['nosferapti', 'racaillou'], ['paras', 'paras', 'nosferapti'], ['magneti'], ['kokiyas'], ['sabelette'], ['kadabra'], ['magneti', 'sabelette'], ['kokiyas', 'kadabra'], ['nidorino'], ['nidorina'], ['nidorino', 'nidorina']],
     elites: [['nosferalto'], ['parasect']], boss: 'melodelfe',
     background: 'backgrounds/mont-selenite.jpg', palette: ['#3b3570', '#6b6a8a', '#120f26'], mood: 'fee',
     season: 'Nuit de pleine lune', weather: 'cristaux',
   },
   {
     id: 'puits-ramoloss', name: 'Puits Ramoloss', region: 'Johto', act: 2,
-    encounters: [['ramoloss'], ['ptitard', 'smogo'], ['ptitard', 'ptitard'], ['smogo', 'ramoloss'], ['ptitard', 'smogo', 'ptitard'], ['maraiste'], ['qwilfish'], ['teddiursa'], ['corayon'], ['maraiste', 'teddiursa'], ['qwilfish', 'corayon']],
+    encounters: [['ramoloss'], ['ptitard', 'smogo'], ['ptitard', 'ptitard'], ['smogo', 'ramoloss'], ['ptitard', 'smogo', 'ptitard'], ['maraiste'], ['qwilfish'], ['teddiursa'], ['corayon'], ['maraiste', 'teddiursa'], ['qwilfish', 'corayon'], ['tentacool'], ['tetarte'], ['tentacool', 'ptitard']],
     elites: [['flagadoss'], ['tentacruel']], boss: 'roigada',
     background: 'backgrounds/puits-ramoloss.jpg', palette: ['#5d7f86', '#3d5157', '#11201f'], mood: 'eau',
     season: 'Saison des pluies', weather: 'gouttes',
   },
   {
     id: 'mont-chimnee', name: 'Mont Chimnée', region: 'Hoenn', act: 2,
-    encounters: [['chamallot'], ['spoink', 'spinda'], ['chamallot', 'spoink'], ['spinda', 'spinda'], ['spoink', 'spoink', 'chamallot'], ['tylton'], ['mysdibule'], ['skelenox'], ['galekid'], ['tylton', 'skelenox'], ['mysdibule', 'galekid']],
+    encounters: [['chamallot'], ['spoink', 'spinda'], ['chamallot', 'spoink'], ['spinda', 'spinda'], ['spoink', 'spoink', 'chamallot'], ['tylton'], ['mysdibule'], ['skelenox'], ['galekid'], ['tylton', 'skelenox'], ['mysdibule', 'galekid'], ['ponyta'], ['meditikka'], ['ponyta', 'chamallot']],
     elites: [['chartor'], ['galegon']], boss: 'camerupt',
     background: 'backgrounds/mont-chimnee.jpg', palette: ['#ff8a4a', '#4a2a22', '#1a0805'], mood: 'feu',
     season: 'Été caniculaire', weather: 'cendres',
   },
   {
     id: 'mont-couronne', name: 'Mont Couronné', region: 'Sinnoh', act: 2,
-    encounters: [['machoc', 'moufouette'], ['kranidos'], ['dinoclier', 'machoc'], ['moufouette', 'kranidos'], ['machoc', 'machoc', 'moufouette'], ['kirlia'], ['griknot'], ['blizzi'], ['rozbouton'], ['kirlia', 'blizzi'], ['griknot', 'rozbouton']],
+    encounters: [['machoc', 'moufouette'], ['kranidos'], ['dinoclier', 'machoc'], ['moufouette', 'kranidos'], ['machoc', 'machoc', 'moufouette'], ['kirlia'], ['griknot'], ['blizzi'], ['rozbouton'], ['kirlia', 'blizzi'], ['griknot', 'rozbouton'], ['hippopotas'], ['cadoizo'], ['cadoizo', 'blizzi']],
     elites: [['bastiodon'], ['tarinorme']], boss: 'charkos',
     background: 'backgrounds/mont-couronne.jpg', palette: ['#9fb0c4', '#5c6675', '#1a2029'], mood: 'roche',
     season: "Brume d'altitude", weather: 'poussiere',
   },
   {
     id: 'grotte-electrolithe', name: 'Grotte Électrolithe', region: 'Unys', act: 2,
-    encounters: [['statitik', 'statitik'], ['anchwatt', 'grindur'], ['rototaupe'], ['statitik', 'anchwatt'], ['statitik', 'statitik', 'anchwatt'], ['tutafeh'], ['coupenotte'], ['cryptero'], ['solochi'], ['tutafeh', 'cryptero'], ['coupenotte', 'solochi']],
+    encounters: [['statitik', 'statitik'], ['anchwatt', 'grindur'], ['rototaupe'], ['statitik', 'anchwatt'], ['statitik', 'statitik', 'anchwatt'], ['tutafeh'], ['coupenotte'], ['cryptero'], ['solochi'], ['tutafeh', 'cryptero'], ['coupenotte', 'solochi'], ['nodulithe'], ['elektek'], ['elektek', 'statitik']],
     elites: [['mygavolt'], ['lamperoie']], boss: 'ohmassacre',
     background: 'backgrounds/grotte-electrolithe.jpg', palette: ['#2a3a6a', '#2b2b3d', '#0b0d1a'], mood: 'electrik',
     season: "Nuit d'orage", weather: 'etincelles',
@@ -137,7 +137,7 @@ export const ZONES: ZoneDef[] = [
 
   {
     id: 'iles-ecume', name: 'Îles Écume', region: 'Kanto', act: 2,
-    encounters: [['otaria'], ['krabby', 'krabby'], ['akwakwak'], ['poissirene', 'krabby'], ['lippouti'], ['crustabri'], ['kokiyas', 'otaria'], ['lippouti', 'poissirene'], ['crustabri', 'kokiyas'], ['otaria', 'lippouti'], ['akwakwak', 'poissirene', 'krabby']],
+    encounters: [['otaria'], ['krabby', 'krabby'], ['akwakwak'], ['poissirene', 'krabby'], ['lippouti'], ['crustabri'], ['kokiyas', 'otaria'], ['lippouti', 'poissirene'], ['crustabri', 'kokiyas'], ['otaria', 'lippouti'], ['akwakwak', 'poissirene', 'krabby'], ['stari'], ['hypotrempe', 'hypotrempe'], ['stari', 'krabby']],
     elites: [['lamantine'], ['lippoutou']], boss: 'artikodin',
     background: 'backgrounds/iles-ecume.jpg', palette: ['#bfe3f2', '#5d8fb0', '#0e2233'], mood: 'glace',
     season: 'Grottes gelées battues par la mer', weather: 'neige',
@@ -145,14 +145,14 @@ export const ZONES: ZoneDef[] = [
 
   {
     id: 'ville-engloutie', name: 'Ville Engloutie', region: 'Hoenn', act: 2,
-    encounters: [['loupio'], ['carvanha', 'carvanha'], ['ecrapince'], ['coquiperl', 'lovdisc'], ['wailmer'], ['obalie', 'obalie'], ['relicanth'], ['loupio', 'carvanha'], ['ecrapince', 'coquiperl'], ['lovdisc', 'lovdisc', 'carvanha'], ['relicanth', 'loupio'], ['wailmer', 'lovdisc']],
+    encounters: [['loupio'], ['carvanha', 'carvanha'], ['ecrapince'], ['coquiperl', 'lovdisc'], ['wailmer'], ['obalie', 'obalie'], ['relicanth'], ['loupio', 'carvanha'], ['ecrapince', 'coquiperl'], ['lovdisc', 'lovdisc', 'carvanha'], ['relicanth', 'loupio'], ['wailmer', 'lovdisc'], ['remoraid'], ['babimanta'], ['remoraid', 'remoraid']],
     elites: [['sharpedo'], ['serpang', 'rosabyss']], boss: 'kyogre',
     background: 'backgrounds/ville-engloutie.jpg', palette: ['#2a6a9a', '#1d4a6a', '#06182a'], mood: 'eau',
     season: 'Les profondeurs de l’océan', weather: 'gouttes',
   },
   {
     id: 'terres-sauvages', name: 'Terres Sauvages', region: 'Galar', act: 2, rule: 'meteo-sauvage', eliteLabel: 'Tanière Dynamax',
-    encounters: [['moumouton'], ['minisange', 'minisange'], ['voltoutou'], ['rongourmand', 'goupilou'], ['khelocrok'], ['charbi'], ['tournicoton', 'moumouton'], ['goupilou', 'goupilou'], ['voltoutou', 'minisange'], ['charbi', 'khelocrok'], ['rongourmand', 'tournicoton']],
+    encounters: [['moumouton'], ['minisange', 'minisange'], ['voltoutou'], ['rongourmand', 'goupilou'], ['khelocrok'], ['charbi'], ['tournicoton', 'moumouton'], ['goupilou', 'goupilou'], ['voltoutou', 'minisange'], ['charbi', 'khelocrok'], ['rongourmand', 'tournicoton'], ['toxizap'], ['grillepattes'], ['toxizap', 'voltoutou']],
     elites: [['corvaillus-dynamax'], ['torgamord-dynamax'], ['monthracite-dynamax']], boss: 'zacian', altBosses: ['zamazenta'],
     background: 'backgrounds/terres-sauvages.jpg', palette: ['#9cc07a', '#5a7a3a', '#1a2a14'], mood: 'normal',
     season: 'Le temps change à chaque combat', weather: 'vent',
@@ -175,28 +175,28 @@ export const ZONES: ZoneDef[] = [
   },
   {
     id: 'mont-argente', name: 'Mont Argenté', region: 'Johto', act: 3,
-    encounters: [['donphan'], ['farfuret', 'feuforeve'], ['ursaring'], ['farfuret', 'farfuret'], ['feuforeve', 'donphan'], ['granbull'], ['steelix'], ['lokhlass'], ['hypnomade'], ['noarfang'], ['granbull', 'lokhlass'], ['steelix', 'hypnomade']],
+    encounters: [['donphan'], ['farfuret', 'feuforeve'], ['ursaring'], ['farfuret', 'farfuret'], ['feuforeve', 'donphan'], ['granbull'], ['steelix'], ['lokhlass'], ['hypnomade'], ['noarfang'], ['granbull', 'lokhlass'], ['steelix', 'hypnomade'], ['tygnon'], ['mammochon'], ['tygnon', 'farfuret']],
     elites: [['ymphect'], ['cizayox']], boss: 'tyranocif',
     background: 'backgrounds/mont-argente.jpg', palette: ['#e8eef4', '#aab6c2', '#2a3340'], mood: 'glace',
     season: 'Hiver éternel', weather: 'blizzard',
   },
   {
     id: 'pilier-celeste', name: 'Pilier Céleste', region: 'Hoenn', act: 3,
-    encounters: [['kaorine'], ['altaria', 'draby'], ['branette', 'branette'], ['kaorine', 'branette'], ['draby', 'draby', 'altaria'], ['solaroc'], ['tengalice'], ['tropius'], ['metang'], ['solaroc', 'tropius'], ['tengalice', 'metang']],
+    encounters: [['kaorine'], ['altaria', 'draby'], ['branette', 'branette'], ['kaorine', 'branette'], ['draby', 'draby', 'altaria'], ['solaroc'], ['tengalice'], ['tropius'], ['metang'], ['solaroc', 'tropius'], ['tengalice', 'metang'], ['seleroc'], ['ninjask'], ['seleroc', 'solaroc']],
     elites: [['drattak'], ['metalosse']], boss: 'rayquaza',
     background: 'backgrounds/pilier-celeste.jpg', palette: ['#ffd9a8', '#8a8f9a', '#26304a'], mood: 'dragon',
     season: 'Aube au-dessus des nuages', weather: 'vent',
   },
   {
     id: 'mont-abrupt', name: 'Mont Abrupt', region: 'Sinnoh', act: 3,
-    encounters: [['magmar'], ['grolem'], ['rhinocorne', 'smogogo'], ['magmar', 'smogogo'], ['rhinocorne', 'magmar'], ['carmache'], ['tritosor'], ['scorvol'], ['demolosse'], ['carmache', 'scorvol'], ['tritosor', 'demolosse']],
+    encounters: [['magmar'], ['grolem'], ['rhinocorne', 'smogogo'], ['magmar', 'smogogo'], ['rhinocorne', 'magmar'], ['carmache'], ['tritosor'], ['scorvol'], ['demolosse'], ['carmache', 'scorvol'], ['tritosor', 'demolosse'], ['coatox'], ['libegon'], ['coatox', 'smogogo']],
     elites: [['maganon'], ['dimoret']], boss: 'heatran',
     background: 'backgrounds/mont-abrupt.jpg', palette: ['#c2412a', '#4a2620', '#160806'], mood: 'feu',
     season: 'Crépuscule de magma', weather: 'cendres',
   },
   {
     id: 'tour-dragospire', name: 'Tour Dragospire', region: 'Unys', act: 3,
-    encounters: [['gringolem'], ['drakkarmin'], ['incisache', 'polarhume'], ['polarhume', 'polarhume'], ['gringolem', 'incisache'], ['zeblitz'], ['shaofouine'], ['mastouffe'], ['lakmecygne'], ['zeblitz', 'mastouffe'], ['shaofouine', 'lakmecygne']],
+    encounters: [['gringolem'], ['drakkarmin'], ['incisache', 'polarhume'], ['polarhume', 'polarhume'], ['gringolem', 'incisache'], ['zeblitz'], ['shaofouine'], ['mastouffe'], ['lakmecygne'], ['zeblitz', 'mastouffe'], ['shaofouine', 'lakmecygne'], ['crocorible'], ['darumacho'], ['crocorible', 'draby']],
     elites: [['tranchodon'], ['trioxhydre']], boss: 'zekrom', altBosses: ['reshiram'],
     background: 'backgrounds/tour-dragospire.jpg', palette: ['#5a6a8a', '#7d8494', '#141a28'], mood: 'dragon',
     season: "Tempête de neige et d'éclairs", weather: 'orage',
@@ -204,7 +204,7 @@ export const ZONES: ZoneDef[] = [
 
   {
     id: 'repaire-rocket', name: 'Repaire Rocket', region: 'Kanto et de Johto', act: 3,
-    encounters: [['arbok'], ['grotadmorv'], ['nostenfer', 'cornebre'], ['nidoking'], ['nidoqueen', 'nidoking'], ['cornebre', 'cornebre'], ['smogogo', 'arbok'], ['demolosse'], ['grotadmorv', 'nostenfer'], ['demolosse', 'cornebre'], ['nidoqueen']],
+    encounters: [['arbok'], ['grotadmorv'], ['nostenfer', 'cornebre'], ['nidoking'], ['nidoqueen', 'nidoking'], ['cornebre', 'cornebre'], ['smogogo', 'arbok'], ['demolosse'], ['grotadmorv', 'nostenfer'], ['demolosse', 'cornebre'], ['nidoqueen'], ['rapasdepic'], ['magneton'], ['magneton', 'arbok']],
     elites: [['rhinoferos'], ['persian-rocket']], boss: 'mewtwo',
     background: 'backgrounds/repaire-rocket.jpg', palette: ['#5a2a4a', '#2a2030', '#0c0810'], mood: 'poison',
     season: 'Laboratoire secret', weather: 'etincelles',
@@ -212,21 +212,21 @@ export const ZONES: ZoneDef[] = [
 
   {
     id: 'tour-carillon', name: 'Tour Carillon', region: 'Johto', act: 3,
-    encounters: [['galopa'], ['feunard'], ['typhlosion'], ['aligatueur'], ['meganium'], ['airmure'], ['noctali', 'cornebre'], ['pyroli', 'aquali'], ['voltali', 'noctali'], ['galopa', 'feunard'], ['magmar', 'galopa'], ['airmure', 'cornebre']],
+    encounters: [['galopa'], ['feunard'], ['typhlosion'], ['aligatueur'], ['meganium'], ['airmure'], ['noctali', 'cornebre'], ['pyroli', 'aquali'], ['voltali', 'noctali'], ['galopa', 'feunard'], ['magmar', 'galopa'], ['airmure', 'cornebre'], ['givrali'], ['phyllali'], ['givrali', 'phyllali']],
     elites: [['raikou'], ['entei'], ['suicune']], boss: 'ho-oh',
     background: 'backgrounds/tour-carillon.jpg', palette: ['#f2a25a', '#8a3a22', '#2a0e08'], mood: 'feu',
     season: 'Automne doré, cloches au vent', weather: 'feuilles-rouges',
   },
   {
     id: 'zone-zero', name: 'Zone Zéro', region: 'Paldea', act: 3,
-    encounters: [['germeclat'], ['brutalibre'], ['lougaroc'], ['flambusard', 'germeclat'], ['altaria', 'farfuret'], ['donphan'], ['carmache', 'tenefix'], ['chevroum'], ['corboss'], ['tenefix', 'germeclat'], ['flambusard'], ['brutalibre', 'farfuret']],
+    encounters: [['germeclat'], ['brutalibre'], ['lougaroc'], ['flambusard', 'germeclat'], ['altaria', 'farfuret'], ['donphan'], ['carmache', 'tenefix'], ['chevroum'], ['corboss'], ['tenefix', 'germeclat'], ['flambusard'], ['brutalibre', 'farfuret'], ['scorplane'], ['scovilain'], ['scorplane', 'farfuret']],
     elites: [['fort-ivoire'], ['flotte-meche'], ['hotte-de-fer'], ['tetes-de-fer'], ['rugit-lune'], ['garde-de-fer']], boss: 'koraidon', altBosses: ['miraidon'],
     background: 'backgrounds/zone-zero.jpg', palette: ['#8ad0c8', '#4a6a5a', '#101e22'], mood: 'dragon',
     season: 'Le fond du cratère, entre passé et futur', weather: 'cristaux',
   },
   {
     id: 'ultra-breche', name: 'Ultra-Brèche', region: 'Alola', act: 3, rule: 'ultra',
-    encounters: [['bombydou'], ['boumata'], ['mimiqui'], ['dodoala'], ['ecaid'], ['rocabot', 'rocabot'], ['bombydou', 'mimiqui'], ['boumata', 'rocabot'], ['ecaid', 'bombydou'], ['dodoala', 'rocabot'], ['mimiqui', 'ecaid']],
+    encounters: [['bombydou'], ['boumata'], ['mimiqui'], ['dodoala'], ['ecaid'], ['rocabot', 'rocabot'], ['bombydou', 'mimiqui'], ['boumata', 'rocabot'], ['ecaid', 'bombydou'], ['dodoala', 'rocabot'], ['mimiqui', 'ecaid'], ['froussardine'], ['lucanon'], ['lucanon', 'bombydou']],
     elites: [['zeroid'], ['mouscoto'], ['cablifere'], ['katagami'], ['engloutyran']], boss: 'necrozma-couchant', altBosses: ['necrozma-aurore'],
     background: 'backgrounds/ultra-breche.jpg', palette: ['#6a4ab0', '#2a2050', '#08061a'], mood: 'psy',
     season: 'Une dimension hors du monde', weather: 'etincelles',
@@ -235,7 +235,7 @@ export const ZONES: ZoneDef[] = [
   // ——— Sommet : le combat final ———
   {
     id: 'sommet-tour-du-temps', name: 'Sommet de la Tour du Temps', region: 'Tour du Temps', act: 4,
-    encounters: [['noctunoir']], elites: [['noctunoir'], ['massko']], boss: 'dialga-primal',
+    encounters: [['noctunoir'], ['archeodong'], ['rhinastoc']], elites: [['noctunoir'], ['massko']], boss: 'dialga-primal',
     background: 'backgrounds/sommet-tour-du-temps.jpg', palette: ['#4a3a8a', '#4a4560', '#0a0618'], mood: 'dragon',
     season: 'Le temps se désagrège', weather: 'temps',
   },
@@ -243,7 +243,7 @@ export const ZONES: ZoneDef[] = [
   // ——— Acte secret : la Salle Originelle (Rouage du Temps + Rouage de l'Espace) ———
   {
     id: 'salle-originelle', name: 'Salle Originelle', region: 'Au-delà du temps et de l’espace', act: 5,
-    encounters: [['maganon'], ['elekable'], ['momartik'], ['bouldeneu'], ['maganon', 'momartik'], ['elekable', 'bouldeneu']],
+    encounters: [['maganon'], ['elekable'], ['momartik'], ['bouldeneu'], ['maganon', 'momartik'], ['elekable', 'bouldeneu'], ['togekiss'], ['magnezone'], ['togekiss', 'momartik']],
     elites: [['gallame-mega'], ['gardevoir-mega']], boss: 'arceus',
     background: 'backgrounds/salle-originelle.jpg', palette: ['#c9a85a', '#e8e0c8', '#2a1f3a'], mood: 'normal',
     season: 'L’escalier vers le ciel', weather: 'vent',
@@ -251,7 +251,7 @@ export const ZONES: ZoneDef[] = [
   // ——— Acte secret bis : le Monde Distorsion (Chaînes Rouges + les deux Rouages) ———
   {
     id: 'monde-distorsion', name: 'Monde Distorsion', region: 'L’envers du monde', act: 5, inverted: true,
-    encounters: [['magireve'], ['grodrive'], ['noctunoir'], ['momartik'], ['magireve', 'noctunoir'], ['grodrive', 'momartik']],
+    encounters: [['magireve'], ['grodrive'], ['noctunoir'], ['momartik'], ['magireve', 'noctunoir'], ['grodrive', 'momartik'], ['banshitrouye'], ['moyade'], ['moyade', 'magireve']],
     elites: [['darkrai'], ['cresselia']], boss: 'giratina-originel',
     background: 'backgrounds/monde-distorsion.jpg', palette: ['#5a4a6a', '#3a3040', '#0a0610'], mood: 'spectre',
     season: 'La gravité est inversée', weather: 'feux-follets',

@@ -14,6 +14,7 @@ import { NEW_ZONE_ENEMIES } from './enemies-nouvelles-zones';
 import { CHEST_ENEMIES } from './enemies-coffre';
 import { GLITCH_ENEMIES } from './enemies-glitch';
 import { ZONES3_ENEMIES } from './enemies-zones-3';
+import { REINFORCEMENT_ENEMIES } from './enemies-renforts';
 
 const ENEMIES: EnemyDef[] = [
   // Zorua sauvage : se cache sous l'apparence d'un autre Pokémon (1 chance sur 100), se révèle au premier coup
@@ -309,7 +310,7 @@ const ENEMIES: EnemyDef[] = [
   },
 ];
 
-export const ENEMY_DEFS: Record<string, EnemyDef> = Object.fromEntries([...ENEMIES, ...ACT2_ENEMIES, ...ACT3_ENEMIES, ...ROCKET_ENEMIES, ...ALPHA_ENEMIES, ...ECUME_ENEMIES, ...SUMMIT_ENEMIES, ...ORIGIN_ENEMIES, ...NEW_ZONE_ENEMIES, ...CHEST_ENEMIES, ...GLITCH_ENEMIES, ...ZONES3_ENEMIES, ...DOMINANT_ENEMIES, ...WILD_ENEMIES].map((e) => [e.id, withWalls(withOpener(e))]));
+export const ENEMY_DEFS: Record<string, EnemyDef> = Object.fromEntries([...ENEMIES, ...ACT2_ENEMIES, ...ACT3_ENEMIES, ...ROCKET_ENEMIES, ...ALPHA_ENEMIES, ...ECUME_ENEMIES, ...SUMMIT_ENEMIES, ...ORIGIN_ENEMIES, ...NEW_ZONE_ENEMIES, ...CHEST_ENEMIES, ...GLITCH_ENEMIES, ...ZONES3_ENEMIES, ...DOMINANT_ENEMIES, ...WILD_ENEMIES, ...REINFORCEMENT_ENEMIES].map((e) => [e.id, withWalls(withOpener(e))]));
 
 /** Les capacités « Mur Lumière » et « Protection » posent vraiment leur mur (3 tours), en plus de leur Protection. */
 function withWalls(e: EnemyDef): EnemyDef {
