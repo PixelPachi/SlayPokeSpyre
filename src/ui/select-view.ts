@@ -4,6 +4,7 @@ import { equipSkin, equippedSkin, skinDetail, skinProgress, skinUnlocked } from 
 import type { CharacterId } from '../core/model';
 import { TYPE_LABELS } from '../core/types';
 import { cardDef } from '../data/cards';
+import { renderCard } from './card';
 import type { SaveData } from '../core/save';
 import { characterLevel, playableCharacters } from '../core/save';
 import { LEVEL_EXP, MAX_LEVEL } from '../data/unlocks';
@@ -13,6 +14,9 @@ import { CHARACTERS } from '../data/characters';
 import { TYPE_COLORS } from './labels';
 import { asset, esc } from './util';
 
+// Dos de cartes de chaque Pokémon (icône du deck de départ)
+const BACK_FILES = import.meta.glob<string>('../assets/ui/dos-*.webp', { eager: true, query: '?url', import: 'default' });
+const BACKS: Partial<Record<string, string>> = Object.fromEntries(Object.entries(BACK_FILES).map(([p, u]) => [p.split('/').pop()!.replace('dos-', '').replace('.webp', ''), u]));
 // Petites icônes Gemini du carré de sélection
 const ICON_FILES = import.meta.glob<string>('../assets/ui/icones/*.png', { eager: true, query: '?url', import: 'default' });
 const ICONS: Partial<Record<string, string>> = Object.fromEntries(Object.entries(ICON_FILES).map(([p, u]) => [p.split('/').pop()!.replace('.png', ''), u]));
@@ -49,6 +53,7 @@ const UNLOCK_TEXT: Record<CharacterId, string> = {
 
 export function renderSelect(root: HTMLElement, save: SaveData, onStart: (c: CharacterId) => void, onBack?: () => void, startLabel = 'Grimper la Tour du Temps'): void {
   let current: CharacterId = 'riolu';
+  let lastStarter: string[] = [];
   const UNLOCKED = playableCharacters(save);
 
   const draw = () => {
@@ -63,7 +68,9 @@ export function renderSelect(root: HTMLElement, save: SaveData, onStart: (c: Cha
     let starter = skin?.deck?.length ? [...skin.deck] : [...ch.starterDeck];
     if (skin?.firstCard && starter.length) starter[0] = skin.firstCard;
     starter = [...starter, ...(skin?.extraCards ?? [])];
-    const deck = countDeck(starter);
+    // (les types sont déjà affichés en badges : pas besoin de les répéter dans les effets du skin)
+    const perks = (skin?.perks ?? []).filter((x) => !/^Type /.test(x));
+    lastStarter = starter;
     const changed = (b: boolean) => (b ? ' skin-changed' : '');
     root.innerHTML = `
       <div class="select ${locked ? 'locked' : ''}">
@@ -72,16 +79,16 @@ export function renderSelect(root: HTMLElement, save: SaveData, onStart: (c: Cha
         <h1 class="logo">SlayPoke<span>Spyre</span></h1>
         ${onBack ? '<button class="btn back-title">← Écran titre</button>' : ''}
         <div class="select-sheet">
+          ${locked ? '' : `<button class="sheet-deck-btn" data-tip="Deck de départ (${starter.length} cartes)"><span class="deck-stack">${[0, 1, 2].map(() => `<img src="${BACKS[current] ?? BACKS.riolu}" alt="">`).join('')}</span><b>${starter.length}</b></button>`}
           <div class="sheet-name">${locked && (current === 'mew' || current === 'quelorior') ? '???' : esc(skin?.baseForm?.name ?? ch.name)}</div>
           <div class="sheet-types">${types.map((t) => `<span class="type-badge" style="background:${TYPE_COLORS[t]}">${TYPE_LABELS[t]}</span>`).join('')}</div>
           ${locked ? `<p class="sheet-locked">Verrouillé<br><small>${esc(UNLOCK_TEXT[current])}</small></p>` : `
             <div class="sheet-row${changed(!!skin?.maxHp)}"><b>PV</b> ${skin?.maxHp ?? ch.maxHp}</div>
             <div class="sheet-row${changed(!!skin?.talent)}"><b>Talent — ${esc(talent.name)}</b><br>${esc(talent.text)}</div>
             ${relic ? `<div class="sheet-row sheet-relic${changed(!!skin?.relic)}">${relicIcon(relic)}<div><b>Objet — ${esc(relicDef(relic).name)}</b><br>${esc(relicDef(relic).text)}</div></div>` : ''}
-            <div class="sheet-row${changed(!!(skin?.deck || skin?.firstCard || skin?.extraCards))}"><b>Deck de départ</b><br>${deck}</div>
-            ${skin?.perks?.length ? `<div class="sheet-row skin-changed"><b>Skin ${esc(skin.name)}</b><br>${skin.perks.map(esc).join('<br>')}</div>` : ''}
-            ${expBlock(save, current)}
+            ${perks.length ? `<div class="sheet-row skin-changed"><b>Skin ${esc(skin!.name)}</b><br>${perks.map(esc).join('<br>')}</div>` : ''}
             ${skinBlock(save, current)}
+            ${expBlock(save, current)}
             <div class="sheet-actions">
               <button class="btn primary start">${startLabel}</button>
 
@@ -111,6 +118,8 @@ export function renderSelect(root: HTMLElement, save: SaveData, onStart: (c: Cha
       equipSkin(save, current, sk.dataset.skin || undefined);
       return draw();
     }
+    if (t.closest('.sheet-deck-btn')) return showStarter(root, lastStarter, CHARACTERS[current].name);
+    if (t.closest('.starter-overlay') && (t.classList.contains('starter-overlay') || t.closest('.starter-close'))) { root.querySelector('.starter-overlay')?.remove(); return; }
     if (t.closest('.back-title') && onBack) {
       root.onclick = null;
       return onBack();
@@ -128,10 +137,15 @@ function skinCondition(goal: string): string {
   return goal.split(/(?<=\.)\s+(?=[A-ZÀÂÉÈÊÎÔÙÇŒ])/)[0];
 }
 
-function countDeck(ids: string[]): string {
+/** Deck de départ : les cartes elles-mêmes, par-dessus l'écran de sélection. */
+function showStarter(root: HTMLElement, ids: string[], who: string): void {
+  root.querySelector('.starter-overlay')?.remove();
   const counts = new Map<string, number>();
   for (const id of ids) counts.set(id, (counts.get(id) ?? 0) + 1);
-  return [...counts].map(([id, n]) => `${n} × ${esc(cardDef(id).name)}`).join(', ');
+  root.insertAdjacentHTML('beforeend', `<div class="starter-overlay"><div class="starter-box">
+    <h2>Deck de départ — ${esc(who)}</h2>
+    <div class="starter-cards">${[...counts].map(([id, n]) => `<div class="starter-card">${renderCard(cardDef(id))}${n > 1 ? `<span class="gained-n">×${n}</span>` : ''}</div>`).join('')}</div>
+    <button class="btn starter-close">Fermer</button></div></div>`);
 }
 
 function expBlock(save: SaveData, c: CharacterId): string {

@@ -42,7 +42,7 @@ export const CHARACTERS: Record<CharacterId, CharacterDef> = {
   },
   quelorior: {
     id: 'quelorior', name: 'Quelorior', dex: [235], types: ['normal'], maxHp: 72,
-    talent: { name: 'Lunatique', text: 'Au Marché Kecleon, il peut vendre jusqu’à 3 de ses toiles (cartes copiées) contre des Pokédollars : ses 3 dernières toiles vendues se retrouvent sur l’Étal de Quelorior, achetables par tous les Pokémon dans les runs suivantes.' },
+    talent: { name: 'Lunatique', text: 'Vend jusqu’à 3 toiles (cartes copiées) par Marché Kecleon ; ses 3 dernières toiles vendues restent sur l’Étal de Quelorior pour tous les Pokémon.' },
     starterRelic: 'pinceau',
     starterDeck: ['quel-gribouille', 'quel-gribouille'],
   },
@@ -54,7 +54,7 @@ export const CHARACTERS: Record<CharacterId, CharacterDef> = {
   },
   munja: {
     id: 'munja', name: 'Munja', dex: [292], types: ['insecte', 'spectre'], maxHp: 1,
-    talent: { name: 'Garde Mystik', text: 'Il ne peut subir de dégâts que des attaques : rien ne l’atteint par les talents, la météo, les statuts ou les malédictions. Ses PV max restent à 1 quoi qu’il arrive.' },
+    talent: { name: 'Garde Mystik', text: 'Ne subit de dégâts que des attaques (ni talents, ni météo, ni statuts, ni malédictions). Ses PV max restent à 1.' },
     starterRelic: 'photo-ningale',
     starterDeck: ['mun-griffe', 'mun-griffe', 'mun-griffe', 'mun-mue', 'mun-mue', 'mun-mue', 'mun-faux-chage', 'mun-faux-chage', 'mun-depit', 'mun-depit'],
   },
@@ -73,7 +73,7 @@ export const CHARACTERS: Record<CharacterId, CharacterDef> = {
   },
   duo: {
     id: 'duo', name: 'Posipi & Négapi', dex: [311, 312], types: ['electrik'], maxHp: 80,
-    talent: { name: 'Plus & Moins', text: 'Deux combattants de 40 PV (+3 PV max chacun à chaque acte) : celui en première ligne encaisse les coups. Jouer une carte de celui en retrait le fait passer devant (Relais). Posipi : +2 dégâts à la prochaine carte Négapi. Négapi : +2 Protection et −1 PA à la prochaine carte Posipi à 2 PA ou plus. Alterner Posipi → Négapi → Posipi → Négapi dans un tour crée une Décharge Synchro.' },
+    talent: { name: 'Plus & Moins', text: 'Deux combattants de 40 PV (+3 par acte) : celui devant encaisse les coups, jouer une carte de l’autre le fait passer devant (Relais). Posipi : +2 dégâts à la prochaine carte Négapi. Négapi : +2 Protection et −1 PA à la prochaine carte Posipi à 2 PA ou plus. Alterner 4 fois crée une Décharge Synchro.' },
     starterRelic: 'pile-synchro',
     starterDeck: ['duo-eclair', 'duo-eclair', 'duo-eclair', 'duo-eclair', 'duo-bouclier', 'duo-bouclier', 'duo-bouclier', 'duo-bouclier', 'duo-coup-main', 'duo-etincelle'],
   },
