@@ -378,7 +378,7 @@ export const SKIN_CARDS: CardDef[] = [
     noe('liste-pere-noel', 'Liste du Père Noël', 'normal', 'technique', 'commune', 0, 'soi', [{ kind: 'liste-noel' }, draw(1)], { effects: [{ kind: 'liste-noel' }, draw(2)] }),
     noe('betise', 'Bêtise', 'tenebres', 'attaque', 'commune', 1, 'ennemi', [dmg(8), { kind: 'sage', nice: 1, naughty: -1 }], { effects: [dmg(11), { kind: 'sage', nice: 1, naughty: -1 }] }),
     noe('charbon-ardent', 'Charbon Ardent', 'feu', 'attaque', 'peu-commune', 2, 'ennemi', [dmg(6, { parCharbon: 4 })], { effects: [dmg(9, { parCharbon: 5 })] }),
-    noe('sucre-d-orge', 'Sucre d’Orge', 'fee', 'technique', 'peu-commune', 1, 'soi', [{ kind: 'retire-charbon' }, st('mue', 2, 'soi')], { effects: [{ kind: 'retire-charbon' }, st('mue', 3, 'soi')] }, ['epuisee']),
+    noe('sucre-d-orge', 'Sucre d’Orge', 'fee', 'technique', 'peu-commune', 1, 'soi', [{ kind: 'retire-charbon' }, st('mue', 1, 'soi')], { effects: [{ kind: 'retire-charbon' }, st('mue', 2, 'soi')] }, ['epuisee']),
     // Boules de Noël et Gel
     noe('chute-de-neige', 'Chute de Neige', 'glace', 'attaque', 'commune', 1, 'ennemi', [dmg(5), st('gel', 2)], { effects: [dmg(7), st('gel', 2)] }),
     noe('tempete-de-noel', 'Tempête de Noël', 'glace', 'attaque', 'peu-commune', 2, 'tous', [dmg(7), st('gel', 1, 'tous')], { effects: [dmg(10), st('gel', 1, 'tous')] }),
