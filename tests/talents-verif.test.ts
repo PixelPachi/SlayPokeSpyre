@@ -44,7 +44,10 @@ describe('copiées par Quelorior', () => {
       const id = copyId(firstOf(t), `talent-${t}`);
       const d = cardDef(id);
       expect(d.category).toBe('talent');
-      expect(cardDef(id, true).cost).toBe(0);
+      const fixed = ['fermete', 'medic-nature'].includes(ENEMY_TALENTS[t].copy.power);
+      const amt = (up: boolean) => (cardDef(id, up).effects[0] as { amount: number }).amount;
+      if (fixed) expect(cardDef(id, true).cost).toBe(0);
+      else { expect(cardDef(id, true).cost).toBe(1); expect(amt(true)).toBeGreaterThan(amt(false)); }
       const c = mk('quelorior', 'rattata', [id]);
       const k = [...c.hand, ...c.drawPile].find((x) => x.defId === id)!;
       c.hand = [k, ...c.hand.filter((x) => x !== k)];

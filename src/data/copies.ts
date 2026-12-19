@@ -70,7 +70,7 @@ export const COPY_BONUS: Record<string, { text: string; apply: (k: CopyCard) => 
   'raz-de-maree': { text: 'Touche tous les ennemis.', apply: tous },
   'eruption-cendree': { text: 'Touche tous les ennemis.', apply: tous },
   'charge-blindee': { text: 'Protection doublée.', apply: (k) => { for (const e of k.effects) if (e.kind === 'protection') e.amount *= 2; } },
-  rempart: { text: 'La Protection reste au tour suivant.', apply: (k) => { k.effects = k.effects.map((e) => (e.kind === 'protection' ? { kind: 'clone', amount: e.amount } : e)); } },
+  rempart: { text: 'La Protection reste au tour suivant.', apply: (k) => { k.effects = k.effects.map((e) => (e.kind === 'protection' ? { kind: 'clone', amount: e.amount } : e)); k.keywords = [...(k.keywords ?? []), 'epuisee']; } },
   'boussole-magnetique': { text: 'Pioche 1 carte, gratuite ce tour.', apply: add({ kind: 'pioche-gratuite', amount: 1 }) },
   'decharge-abyssale': { text: '+1 PA.', apply: add({ kind: 'pa', amount: 1 }) },
   'filet-electrique': { text: 'Touche tous les ennemis.', apply: tous },
@@ -155,9 +155,10 @@ export function copyDef(defId: string, upgraded: boolean): CardDef | undefined {
   // Carte Talent d'un Pokémon sauvage copiée : un vrai talent pour le joueur
   if (m.talent) {
     const t = ENEMY_TALENTS[m.talent];
-    return { id: defId, name: `${m.name}${upgraded ? '+' : ''}`, character: 'normal', pokeType: m.pokeType ?? 'normal', category: 'talent', rarity: 'commune', cost: upgraded ? 0 : 1, target: 'soi',
-      // Améliorée : 0 PA et des valeurs un peu plus hautes (+50 %, au moins +1)
-      effects: [{ kind: 'pouvoir', power: t.copy.power, amount: upgraded ? t.copy.amount + Math.max(1, Math.round(t.copy.amount * 0.5)) : t.copy.amount }], upgrade: {}, artName: m.name, copiedFrom: ENEMY_DEFS[enemyId]!.name };
+    // Améliorée : valeurs un peu plus hautes (+50 %, au moins +1) ; 0 PA seulement pour les talents sans valeur (Fermeté, Médic Nature)
+    const fixed = ['fermete', 'medic-nature'].includes(t.copy.power);
+    return { id: defId, name: `${m.name}${upgraded ? '+' : ''}`, character: 'normal', pokeType: m.pokeType ?? 'normal', category: 'talent', rarity: 'commune', cost: upgraded && fixed ? 0 : 1, target: 'soi',
+      effects: [{ kind: 'pouvoir', power: t.copy.power, amount: upgraded && !fixed ? t.copy.amount + Math.max(1, Math.round(t.copy.amount * 0.5)) : t.copy.amount }], upgrade: {}, artName: m.name, copiedFrom: ENEMY_DEFS[enemyId]!.name };
   }
   const offensive = m.damage !== undefined || !!m.playerStatus;
   // Bonus de la capacité signature copiée par Quelorior (Onde Originelle touche tout le monde, etc.)
