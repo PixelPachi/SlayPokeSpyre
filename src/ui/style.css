@@ -2377,3 +2377,21 @@ html.mobile, html.mobile body { overscroll-behavior: none; -webkit-touch-callout
 .rush-shop-back { margin: 4px 0 6px 12px; }
 .rush-shop.tab-cartes .carpet-bottom { display: none; }
 .rush-shop.tab-objets > .carpet-sec-title, .rush-shop.tab-objets > .card-row.shop, .rush-shop.tab-objets .services { display: none; }
+
+/* Écran de fin : statistiques à gauche, EXP à droite, déblocages en bas (sans défilement) */
+.run-end { gap: 8px; padding: 16px 0; }
+.run-end h1 { font-size: 40px; }
+.run-end p { font-size: 16px; margin: 0; max-width: 900px; }
+.run-end .run-stats { margin: 2px 0 4px; gap: 18px; }
+.run-end .run-stats div { padding: 6px 18px; }
+.run-end .run-stats b { font-size: 26px; }
+.end-cols { display: grid; grid-template-columns: 590px 590px; gap: 18px; align-items: start; }
+.end-cols .fight-stats { width: auto; margin: 0; }
+.end-cols .fight-stats.empty { color: #aab; text-align: center; padding: 20px; }
+.end-cols .exp-box { width: auto; box-sizing: border-box; }
+.end-cols .exp-detail { max-height: 230px; overflow-y: auto; }
+.run-end .unlock-row .card { zoom: .62; }
+.run-end.rush.win, .run-end.rush { background: radial-gradient(circle at 50% 35%, #5a2a6a 0, #2a1236 55%, #0c0612); }
+.run-end.rush.lose { background: radial-gradient(circle at 50% 35%, #4a1a3c 0, #200c1e 60%, #0a0610); }
+.run-end.rush h1 { color: #ffc4f0; text-shadow: 0 4px 0 #000, 0 0 22px #e070d0; }
+.run-end.rush .exp-box { border-color: rgba(230, 140, 220, 0.5); }

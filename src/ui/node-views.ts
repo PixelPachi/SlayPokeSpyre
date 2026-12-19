@@ -948,27 +948,32 @@ export function renderRunEnd(
   const startTotal = xp.total - xp.exp;
   const startLvl = xp.before;
   root.innerHTML = `
-    <div class="run-end ${victory ? 'win' : 'lose'}">
-      <h1>${victory ? 'Dialga Primal est apaisé !' : 'Fin de la run'}</h1>
-      <p>${victory
+    <div class="run-end ${victory ? 'win' : 'lose'} ${run.mode === 'rush' ? 'rush' : ''}">
+      <h1>${run.mode === 'rush' ? (victory ? 'La faille est refermée !' : 'Fin du Boss Rush') : victory ? 'Dialga Primal est apaisé !' : 'Fin de la run'}</h1>
+      <p>${run.mode === 'rush'
+        ? (victory ? `${esc(name)} a vaincu Palkia et refermé la faille qu’il avait ouverte au-dessus des Colonnes Lances. L’espace se recoud doucement… Merci d'avoir joué !`
+          : `${esc(name)} est tombé à l'étape ${run.floor + 1} du Boss Rush, dans les Colonnes Lances.`)
+        : victory
         ? `${esc(name)} a atteint le sommet de la Tour du Temps et rendu au temps son cours. Les engrenages se remettent à tourner… Merci d'avoir joué !`
         : `${esc(name)} est tombé à l'étage ${run.floor} de la Tour du Temps.`}</p>
       <div class="run-stats">
-        <div><b>${run.floor}</b><span>étage atteint</span></div>
+        <div><b>${run.mode === 'rush' ? run.floor : run.floor}</b><span>${run.mode === 'rush' ? 'étapes franchies' : 'étage atteint'}</span></div>
         <div><b>${run.elitesDefeated}</b><span>dominants vaincus</span></div>
         <div><b>${run.deck.length}</b><span>cartes dans le deck</span></div>
       </div>
-      ${fightStatsHtml(run)}
+      <div class="end-cols">
+      ${fightStatsHtml(run) || '<div class="fight-stats empty">Aucun combat livré.</div>'}
       <div class="exp-box">
         <div class="exp-detail">${xp.lines.map((l, i) => `
           <div class="exp-row" style="--d:${i}">
             <span>${esc(l.label)}${l.count !== undefined ? ` <em>× ${l.count}</em>` : ''}</span>
-            <b>+${l.amount}</b>
+            <b>${l.amount < 0 ? '−' : '+'}${Math.abs(l.amount)}</b>
           </div>`).join('') || '<div class="exp-row" style="--d:0"><span>Aucune EXP cette fois…</span><b>+0</b></div>'}
         </div>
         <div class="exp-line"><b class="exp-total">+0 EXP</b> pour ${esc(name)} · <span class="exp-lvl">niveau ${startLvl}</span> <span class="lvl-up" hidden>Niveau supérieur !</span></div>
         <div class="exp-bar"><div class="exp-fill"></div></div>
         <div class="exp-next"></div>
+      </div>
       </div>
       ${xp.newCards.length ? `
         <p class="unlock-title">Nouvelles capacités débloquées :</p>

@@ -200,6 +200,9 @@ export function openDeckOverlay(host: HTMLElement, o: DeckPickOptions, run: Run)
         </div>
         <div class="up-actions"><button class="btn primary up-confirm">Améliorer</button><button class="btn up-other">Choisir une autre carte</button></div>`;
       el.appendChild(box);
+      // Toujours centré sur ce qu'on voit, même si la liste de cartes a défilé
+      const sc = [el, ...el.querySelectorAll<HTMLElement>('*')].find((x) => x !== box && !box.contains(x) && x.scrollTop > 0 && x.contains(box)) ?? (el.scrollTop > 0 ? el : null);
+      if (sc) { box.style.top = `${sc.scrollTop}px`; box.style.bottom = 'auto'; box.style.height = `${sc.clientHeight}px`; }
       return;
     }
     if (card && o.onPick) {
