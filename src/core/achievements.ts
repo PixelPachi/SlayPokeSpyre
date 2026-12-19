@@ -126,7 +126,50 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   { id: 'evo-adaptable', name: 'Touche-à-tout', icon: '🦊', char: 'evoli', text: 'Déclencher 8 effets Adaptable dans un même combat avec Évoli.', check: (c) => n(c, 'evoli', 'adaptable') >= 8 },
   { id: 'evo-pioche', name: 'Curiosité sans fin', icon: '🃏', char: 'evoli', text: 'Piocher 10 cartes pendant un même tour avec Évoli.', check: (c) => n(c, 'evoli', 'piocheTour') >= 10 },
   { id: 'evo-reste', name: 'Rester soi-même', icon: '🤎', char: 'evoli', hard: true, text: 'Apaiser Dialga Primal en restant Évoli (Pierre Stase).', check: (c) => won(c) && c.run!.character === 'evoli' && !!c.run!.eeveeStayed },
+  // ——— Skins ———
+  ...skinAchievements(),
+  // ——— Évoli : une par évolution ———
+  ...(['aquali', 'pyroli', 'voltali', 'mentali', 'noctali', 'phyllali', 'givrali', 'nymphali'] as const).map((f): AchievementDef => {
+    const name = f.charAt(0).toUpperCase() + f.slice(1);
+    const titles: Record<string, string> = { aquali: 'Fils de l’onde', pyroli: 'Cœur ardent', voltali: 'Survolté', mentali: 'Esprit lumineux', noctali: 'Enfant de la nuit', phyllali: 'Feuille vivante', givrali: 'Âme de givre', nymphali: 'Ruban enchanteur' };
+    const icons: Record<string, string> = { aquali: '💧', pyroli: '🔥', voltali: '⚡', mentali: '🔮', noctali: '🌙', phyllali: '🍃', givrali: '❄️', nymphali: '🎀' };
+    return { id: `evo-${f}`, name: titles[f], icon: icons[f], char: 'evoli', text: `Vaincre un gardien avec Évoli évolué en ${name}.`, check: (c) => as(c, 'evoli') && !!c.fight!.won && c.fight!.boss && c.run?.eeveeEvo === f };
+  }),
 ];
+
+/** Un succès par skin, tiré de la mécanique du skin. */
+function skinAchievements(): AchievementDef[] {
+  const NAMES: Record<string, string> = { riolu: 'Riolu', vipelierre: 'Vipélierre', kangourex: 'Kangourex', caninos: 'Caninos', mew: 'Mew', quelorior: 'Quelorior', duo: 'Posipi et Négapi', mime: 'M. Mime', munja: 'Munja', zorua: 'Zorua', evoli: 'Évoli' };
+  const sk = (c: AchievementCtx, ch: CharacterId, skin: string) => as(c, ch) && c.run?.skin === skin;
+  const out: AchievementDef[] = [];
+  // Chromatiques : leur passif donne des Étincelles
+  const SHINY: [CharacterId, string, number][] = [['riolu', 'Aura dorée', 20], ['vipelierre', 'Sève scintillante', 20], ['kangourex', 'Bébé porte-bonheur', 15], ['caninos', 'Flamme dorée', 25], ['mew', 'Mirage étincelant', 15],
+    ['quelorior', 'Chef-d’œuvre chromatique', 20], ['duo', 'Pôles scintillants', 25], ['mime', 'Rideau scintillant', 20], ['munja', 'Garde dorée', 20], ['zorua', 'Imposteur prismatique', 20], ['evoli', 'Évolution prismatique', 20]];
+  for (const [ch, name, goal] of SHINY) out.push({ id: `skin-shiny-${ch}`, name, icon: '✨', char: ch, text: `Gagner ${goal} Étincelles dans un même combat avec ${NAMES[ch]} Chromatique.`, check: (c) => sk(c, ch, 'shiny') && (c.fight!.c?.etincelles ?? 0) >= goal });
+  // Primordiaux : leur nom appelle un face-à-face avec Dialga Primal
+  for (const ch of Object.keys(NAMES) as CharacterId[]) out.push({ id: `skin-primordial-${ch}`, name: `${NAMES[ch]} des origines`, icon: '🐉', char: ch, hard: true, text: `Apaiser Dialga Primal avec ${NAMES[ch]} Primordial.`, check: (c) => won(c) && c.run!.character === ch && c.run!.skin === 'primordial' });
+  const deckOf = (c: AchievementCtx) => c.run?.deck ?? [];
+  const def = (id: string) => { try { return cardDef(id); } catch { return undefined; } };
+  out.push(
+    { id: 'skin-magma', name: 'Justicier cramoisi', icon: '🔥', char: 'riolu', text: 'Infliger 30 Brûlure à un même ennemi avec Riolu Cramoisi.', check: (c) => sk(c, 'riolu', 'magma') && (c.fight!.peakBurn ?? 0) >= 30 },
+    { id: 'skin-feerique', name: 'Poing féerique', icon: '🎀', char: 'riolu', text: 'Infliger 40 dégâts en un seul coup avec Lucario Féerique.', check: (c) => sk(c, 'riolu', 'feerique') && (c.fight!.maxHit ?? 0) >= 40 },
+    { id: 'skin-alchimiste', name: 'Grand alchimiste', icon: '⚗️', char: 'vipelierre', text: 'Infliger 40 Poison à un même ennemi avec Vipélierre Alchimiste.', check: (c) => sk(c, 'vipelierre', 'alchimiste') && (c.fight!.peakPoison ?? 0) >= 40 },
+    { id: 'skin-tisserand', name: 'Tisserand des étoiles', icon: '🕸️', char: 'vipelierre', text: 'Avoir une carte portant 3 enchantements avec le Tisserand de Soie Astrale.', check: (c) => c.run?.character === 'vipelierre' && c.run.skin === 'tisserand' && deckOf(c).some((k) => (def(k.defId)?.enchants?.length ?? 0) >= 3) },
+    { id: 'skin-oceanique', name: 'Gardienne des mers', icon: '🌊', char: 'kangourex', text: 'Avoir 8 cartes de type Eau dans ton deck avec le Gardien Océanique.', check: (c) => c.run?.character === 'kangourex' && c.run.skin === 'oceanique' && deckOf(c).filter((k) => def(k.defId)?.pokeType === 'eau').length >= 8 },
+    { id: 'skin-dragon', name: 'La couvée a grandi', icon: '🐲', char: 'kangourex', text: 'Vaincre un gardien de l’acte 3 avec la Mère Dragon (Bébé Drattak).', check: (c) => sk(c, 'kangourex', 'dragon') && !!c.fight!.won && c.fight!.boss && (c.run?.act ?? 0) >= 3 },
+    { id: 'skin-lanterne', name: 'Veilleur des âmes', icon: '🏮', char: 'caninos', text: 'Déclencher Feu des Âmes 12 fois dans un même combat avec le Chien de la Lanterne.', check: (c) => sk(c, 'caninos', 'lanterne') && (c.fight!.c?.feuAmes ?? 0) >= 12 },
+    { id: 'skin-hisui', name: 'Crâne de pierre', icon: '🪨', char: 'caninos', text: 'Éviter 5 contrecoups avec Tête de Roc dans un même combat avec Caninos d’Hisui.', check: (c) => sk(c, 'caninos', 'hisui') && (c.fight!.c?.teteDeRoc ?? 0) >= 5 },
+    { id: 'skin-onirique', name: 'Rêve éveillé', icon: '💭', char: 'mew', text: 'S’endormir 2 fois dans un même combat avec Mew Onirique.', check: (c) => sk(c, 'mew', 'onirique') && (c.fight!.c?.reveSommeil ?? 0) >= 2 },
+    { id: 'skin-glitch', name: 'Données corrompues', icon: '👾', char: 'mew', text: 'Avoir des cartes de 6 Pokémon différents dans ton deck avec Mew Glitch.', check: (c) => c.run?.character === 'mew' && c.run.skin === 'glitch' && new Set(deckOf(c).map((k) => def(k.defId)?.character).filter((x) => x && x !== 'normal' && x !== 'mew')).size >= 6 },
+    { id: 'skin-nectar', name: 'Doux poison', icon: '🍯', char: 'duo', text: 'Infliger 30 Poison à un même ennemi avec Nectar et Venin.', check: (c) => sk(c, 'duo', 'nectar') && (c.fight!.peakPoison ?? 0) >= 30 },
+    { id: 'skin-galar', name: 'Pluie de glace', icon: '🧊', char: 'mime', text: 'Faire tomber 5 Stalactites de Glace dans un même combat avec M. Mime de Galar.', check: (c) => sk(c, 'mime', 'galar') && (c.fight!.c?.stalactites ?? 0) >= 5 },
+    { id: 'skin-ningale', name: 'Plus vite que l’ombre', icon: '🦗', char: 'munja', text: 'Jouer 6 cartes gratuites grâce à la Vitesse dans un même combat avec Ningale.', check: (c) => sk(c, 'munja', 'ningale') && (c.fight!.c?.turbo ?? 0) >= 6 },
+    { id: 'skin-zhisui', name: 'Rancune éternelle', icon: '🦊', char: 'zorua', text: 'Exécuter 3 ennemis par la Rancœur dans un même combat avec Zorua d’Hisui.', check: (c) => sk(c, 'zorua', 'zhisui') && (c.fight!.c?.rancoeurKills ?? 0) >= 3 },
+    { id: 'skin-flambeur', name: 'Le casse du siècle', icon: '🎰', char: 'quelorior', hard: true, text: 'Vaincre Kecleon dans son marché avec Quelorior Flambeur.', check: (c) => sk(c, 'quelorior', 'flambeur') && !!c.fight!.won && c.fight!.enemies.includes('kecleon') },
+    { id: 'skin-tag', name: 'Street art', icon: '🎨', char: 'quelorior', text: 'Avoir des cartes taguées de 4 couleurs différentes dans ton deck avec le Tagueur de Rue.', check: (c) => c.run?.character === 'quelorior' && c.run.skin === 'tag' && new Set(deckOf(c).filter((k) => k.defId.startsWith('tag:')).map((k) => k.defId.split(':')[1])).size >= 4 },
+  );
+  return out;
+}
 
 let skinCounter: (s: SaveData) => number = () => 0;
 /** Branché par l'interface (évite une dépendance circulaire avec les skins). */

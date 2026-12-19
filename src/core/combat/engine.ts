@@ -530,6 +530,7 @@ export class Combat {
   recoilAvoided = 0;
   /** Tête de Roc annule un contrecoup : compteur + talents du skin. @internal */
   avoidRecoil(): void {
+    this.achAdd('teteDeRoc');
     this.recoilAvoided++;
     this.events.push({ type: 'player-move', name: 'Tête de Roc !' });
     const pw = this.player.powers;

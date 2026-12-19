@@ -155,7 +155,7 @@ export function playCard(self: Combat, cardUid: number, targetUid?: number): boo
   let turboUse = false;
   if (self.ninjaFree > 0) { self.ninjaFree--; turboUse = self.costOf(card) === 1; self.ninjaFree++; }
   const paid = self.costOf(card);
-  if (turboUse) { self.ninjaFree--; self.events.push({ type: 'player-move', name: `Turbo : ${d.name} est gratuite !` }); self.draw(1); }
+  if (turboUse) { self.achAdd('turbo'); self.ninjaFree--; self.events.push({ type: 'player-move', name: `Turbo : ${d.name} est gratuite !` }); self.draw(1); }
   // Coût X : les valeurs de la carte sont multipliées par les PA dépensés
   let xd = d.xCost ? scaleX(d, paid + (self.player.powers['surtension'] ?? 0)) : d; // Surtension (Multipi) : X + 1
   // Skin chromatique : à 5 Étincelles (ou carte créée déjà chromatique par Mew), la carte devient chromatique
@@ -243,6 +243,7 @@ export function playCard(self: Combat, cardUid: number, targetUid?: number): boo
     self.player.statuses.somnolence! -= 5;
     if (!self.player.statuses.somnolence) delete self.player.statuses.somnolence;
     self.dreamSleepPending = true;
+    self.achAdd('reveSommeil');
     self.events.push({ type: 'player-move', name: 'Mew sombre doucement dans le sommeil…' });
   }
   // Duo de Choc (Kangourex) : ta première attaque de chaque tour fait aussi attaquer le Bébé
@@ -394,6 +395,7 @@ export function draw(c: Combat, n: number): void {
   // Feu des Âmes (Chien de la Lanterne) : chaque pioche pendant le tour brûle tous les ennemis
   if (c.soulDog && !c.handDraw && c.phase === 'joueur' && c.hand.length > before) {
     c.events.push({ type: 'player-move', name: 'Feu des Âmes !' });
+    c.achAdd('feuAmes');
     for (const e of c.aliveEnemies()) c.dealDamage(e, e.uid, 2 + (c.player.powers['bucher-ames'] ?? 0), 'normal');
     c.checkEnd();
   }
@@ -752,6 +754,7 @@ export function checkGrudge(c: Combat): void {
     if (r > 0 && (r > e.hp || (absolute && r >= e.hp))) {
       c.events.push({ type: 'enemy-move', uid: e.uid, name: 'La Rancœur l’emporte !' });
       c.events.push({ type: 'grudge-kill', uid: e.uid });
+      c.achAdd('rancoeurKills');
       c.loseHp(e, e.uid, e.hp, 'carte');
       // Masque Kitsune : l'ennemi exécuté laisse une de ses capacités, gratuite pour le combat
       if (c.has('masque-kitsune')) {

@@ -62,6 +62,7 @@ export function addStatus(c: Combat, f: Fighter, who: Who, status: StatusId, sta
   else f.statuses[x.status] = v;
   STATUS_DEFS[x.status]?.afterStack?.(x, v);
   for (const rule of AFTER_APPLY) rule(x, v);
+  if (f === c.player && x.status === 'etincelle' && x.stacks > 0) c.achAdd('etincelles', x.stacks); // succès des skins chromatiques
   // Turbo (Ningale / Ninjask) : à 4 Vitesse, elle est dépensée et la prochaine carte à 1 PA est gratuite
   if (f === c.player && c.ninja && x.status === 'vitesse') {
     while ((f.statuses.vitesse ?? 0) >= 4) {
