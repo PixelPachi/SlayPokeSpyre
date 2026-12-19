@@ -769,8 +769,14 @@ function endRun(run: Run, victory: boolean): void {
     floor: run.floor, act: run.act, zone: run.zone.name,
     killedBy: run.lastEnemies.map((id) => ({ name: ENEMY_DEFS[id]?.name ?? id, dex: ENEMY_DEFS[id]?.dex ?? 0 })),
     deck: run.deck.map((c) => ({ id: c.defId, up: c.upgraded })), relics: [...run.relics], berries: [...run.berries],
-    exp, seed: run.seed, maxHp: run.maxHp,
+    exp, seed: run.seed, maxHp: run.maxHp, mode: run.mode,
   });
+  // Boss Rush remporté : compteur (succès) et case de complétion du Pokémon, quel que soit le skin
+  if (run.mode === 'rush' && victory) {
+    save.rushWins = (save.rushWins ?? 0) + 1;
+    (save.completions ??= {})[`${run.character}:boss-rush`] ??= Date.now();
+    writeSave(save);
+  }
   const result = grantExp(save, run.character, exp);
   const newSkins = recordRunStats(save, run.character, {
     shinies: run.shiniesMet, elites: run.elitesDefeated, bosses: run.bossesDefeated, combats: run.combatsWon, wins: cleared ? 1 : 0,

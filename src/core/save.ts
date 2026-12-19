@@ -32,6 +32,8 @@ export interface SaveData {
   completions?: Record<string, number>;
   /** Étal de Quelorior : ses 3 dernières toiles vendues (achetables par tous au Marché Kecleon). */
   toiles?: { defId: string; upgraded: boolean }[];
+  /** Boss Rush remportés (Palkia vaincu), tous Pokémon confondus. */
+  rushWins?: number;
 }
 
 export interface RunRecord {
@@ -40,6 +42,8 @@ export interface RunRecord {
   form: string;
   skin?: string;
   victory: boolean;
+  /** Mode de jeu (Boss Rush : ne compte pas comme une run gagnée de l'Ascension). */
+  mode?: 'ascension' | 'rush';
   /** Dialga Primal apaisé (même si la run s'est terminée dans l'acte secret) : compte pour la complétion. */
   cleared?: boolean;
   floor: number;
@@ -57,7 +61,7 @@ export interface RunRecord {
 
 export function addHistory(s: SaveData, r: RunRecord): void {
   s.history = [r, ...(s.history ?? [])].slice(0, 5);
-  if (r.victory || r.cleared) markCompletion(s, r.character, r.skin, r.date, r.form);
+  if ((r.victory || r.cleared) && r.mode !== 'rush') markCompletion(s, r.character, r.skin, r.date, r.form);
   writeSave(s);
 }
 
@@ -73,7 +77,7 @@ export function markCompletion(s: SaveData, c: CharacterId, skin: string | undef
 
 /** Anciennes sauvegardes : on retrouve les victoires déjà faites (historique, statistiques). */
 export function backfillCompletions(s: SaveData): void {
-  for (const r of s.history ?? []) if (r.victory || r.cleared) markCompletion(s, r.character, r.skin, r.date, r.form);
+  for (const r of s.history ?? []) if ((r.victory || r.cleared) && r.mode !== 'rush') markCompletion(s, r.character, r.skin, r.date, r.form);
   for (const [c, st] of Object.entries(s.stats ?? {})) if ((st?.wins ?? 0) > 0) (s.completions ??= {})[c] ??= 0;
 }
 

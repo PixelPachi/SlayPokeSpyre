@@ -194,11 +194,11 @@ export function renderGlossary(root: HTMLElement, save: SaveData, onBack: () => 
 function completionHtml(save: SaveData): string {
   const comp = save.completions ?? {};
   const owned = new Set(playableCharacters(save));
-  const entries = ROSTER.map((c) => ({ c, list: [{ key: c, skin: undefined as string | undefined, name: CHARACTERS[c].name, dex: CHARACTERS[c].dex[0], form: false }, ...SKINS[c].map((k) => ({ key: `${c}:${k.id}`, skin: k.id as string | undefined, name: k.name, dex: k.dex?.[0] ?? CHARACTERS[c].dex[0], form: false })), ...(c === 'evoli' ? EEVEE_EVOS.map((e) => ({ key: `evoli:forme:${e.id}`, skin: undefined, name: e.name, dex: e.dex, form: true })) : [])] }));
+  const entries = ROSTER.map((c) => ({ c, list: [{ key: c, skin: undefined as string | undefined, name: CHARACTERS[c].name, dex: CHARACTERS[c].dex[0], form: false, rush: false }, ...SKINS[c].map((k) => ({ key: `${c}:${k.id}`, skin: k.id as string | undefined, name: k.name, dex: k.dex?.[0] ?? CHARACTERS[c].dex[0], form: false, rush: false })), ...(c === 'evoli' ? EEVEE_EVOS.map((e) => ({ key: `evoli:forme:${e.id}`, skin: undefined, name: e.name, dex: e.dex, form: true, rush: false })) : []), { key: `${c}:boss-rush`, skin: undefined, name: 'Boss Rush terminé', dex: 484, form: false, rush: true }] }));
   const total = entries.reduce((n, e) => n + e.list.length, 0);
   const got = entries.reduce((n, e) => n + e.list.filter((x) => x.key in comp).length, 0);
   const pct = Math.round((got / Math.max(1, total)) * 100);
-  return `<p class="gl-note">Complétion : <b>${got} / ${total}</b> (${pct} %) · gagne une run avec chaque Pokémon et avec chacun de ses skins.</p>
+  return `<p class="gl-note">Complétion : <b>${got} / ${total}</b> (${pct} %) · gagne une run avec chaque Pokémon et avec chacun de ses skins, et le Boss Rush avec chaque Pokémon.</p>
     <div class="comp-bar"><i style="width:${pct}%"></i></div>
     ${entries.map(({ c, list }) => {
       const known = owned.has(c);
@@ -209,8 +209,8 @@ function completionHtml(save: SaveData): string {
         const date = comp[x.key] ? `Obtenu le ${new Date(comp[x.key]).toLocaleDateString('fr-FR')}` : 'Obtenu';
         const sprite = asset(skinSprite(x.dex, x.skin));
         return `<div class="ach-card comp-card ${done ? 'got' : 'locked'}">
-          <img class="comp-ico" src="${sprite}" alt="">
-          <div><b>${known ? esc(x.skin || x.form ? x.name : 'Run gagnée') : '???'}</b><em>${x.form ? `Gagner une run en ayant évolué en ${known ? esc(x.name) : '???'}.` : x.skin ? `Gagner une run avec le skin ${known ? esc(x.name) : '???'}.` : `Gagner une run avec ${known ? esc(CHARACTERS[c].name) : 'ce Pokémon'}.`}</em>${done ? `<small>${date}</small>` : ''}</div>
+          <img class="comp-ico" src="${x.rush ? asset('ui/modes/boss-rush.webp') : sprite}" alt="">
+          <div><b>${known ? esc(x.skin || x.form || x.rush ? x.name : 'Run gagnée') : '???'}</b><em>${x.rush ? `Remporter le Boss Rush avec ${known ? esc(CHARACTERS[c].name) : 'ce Pokémon'} (n’importe quel skin).` : x.form ? `Gagner une run en ayant évolué en ${known ? esc(x.name) : '???'}.` : x.skin ? `Gagner une run avec le skin ${known ? esc(x.name) : '???'}.` : `Gagner une run avec ${known ? esc(CHARACTERS[c].name) : 'ce Pokémon'}.`}</em>${done ? `<small>${date}</small>` : ''}</div>
         </div>`;
       }).join('')}</div>`;
     }).join('')}`;
