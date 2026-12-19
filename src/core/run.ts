@@ -346,6 +346,8 @@ export class Run {
   seenEvents: string[] = [];
   /** Quelorior Flambeur : ₽ placés chez Kecleon (25 % d'intérêts à chaque passage, ristourne sur les objets tenus). */
   kecleonInvest = 0;
+  /** Easter egg : 1 000 ₽ placés, Kecleon a confié Facture Salée. */
+  kecleonPartner = false;
 
   /** Étape atteinte au sommet (0 = pas encore commencé). */
   summitStep = 0;

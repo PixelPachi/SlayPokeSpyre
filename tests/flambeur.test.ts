@@ -27,3 +27,9 @@ it('succès du Flambeur : placer 1 000 ₽ chez Kecleon', () => {
   expect(a.check({ save: {} as never, run: { character: 'quelorior', skin: 'flambeur', kecleonInvest: 1000 } as never })).toBe(true);
   expect(a.check({ save: {} as never, run: { character: 'quelorior', skin: 'flambeur', kecleonInvest: 999 } as never })).toBe(false);
 });
+
+it('Easter egg : la copie de Facture Salée de Kecleon existe', async () => {
+  const { cardDef } = await import('../src/data/cards');
+  const d = cardDef('copie:kecleon:facture-salee');
+  expect(d.name).toBe('Facture Salée');
+});

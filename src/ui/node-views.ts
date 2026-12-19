@@ -8,7 +8,7 @@ import { lacsEvent } from '../data/events-lacs';
 import { spiritombEvent } from '../data/events-spiritomb';
 import { photoEvent } from '../data/events-munja';
 import { casinoEvent } from '../data/events-casino';
-import { isCopy } from '../data/copies';
+import { isCopy, COPY_PREFIX } from '../data/copies';
 import { UNREMOVABLE } from '../data/cards-spiritomb';
 import { DESTINY_BLADES, MAX_TAGS, TRAME_EXCLUDE, TRIGGERS, WEAVE_FX, tagId, destineeId, trameFx, trameId, triggerChoices, weaveChoices, weaveId } from '../data/tissage';
 import { zoneBgFrame } from '../data/zone-bg';
@@ -39,7 +39,7 @@ import { heroImgs, openDeckOverlay, relicCard, relicIcon, relicTrayHtml, topbar,
 import { relicDef } from '../data/relics';
 import { BERRY_DEFS } from '../data/berries';
 import { relicPrice } from '../data/relics';
-import { asset, esc } from './util';
+import { asset, esc, toast } from './util';
 import { weatherParticles } from './combat-view';
 
 type Done = () => void;
@@ -447,6 +447,16 @@ export function renderShop(root: HTMLElement, run: Run, done: Done, onAttack?: (
       run.money -= v;
       run.kecleonInvest += v;
       sfx('clic');
+      // Easter egg : 1 000 ₽ placés, Kecleon fait de toi son associé et te confie sa technique secrète
+      if (run.kecleonInvest >= 1000 && !run.kecleonPartner) {
+        run.kecleonPartner = true;
+        const sig = `${COPY_PREFIX}kecleon:facture-salee`;
+        run.addCard(sig);
+        sfx('shiny');
+        draw();
+        toast(`🤝 Kecleon : « 1 000 ₽ ! Tu es mon associé maintenant. » Il te confie sa technique secrète : ${cardDef(sig).name} rejoint ton deck !`);
+        return;
+      }
       draw();
     }));
     root.querySelector('.close-carpet')?.addEventListener('click', () => { carpetOpen = false; picked = pickedItem = pickedBerry = null; draw(); });
