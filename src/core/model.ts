@@ -107,6 +107,7 @@ export type Effect =
       cumul?: number; // chaque utilisation donne +cumul dégâts à toutes les cartes du même nom (pour le combat)
       peurChance?: number; // chance d'appliquer 1 Peur à chaque cible touchée
       parCoup?: { status: StatusId; stacks: number }; // statut appliqué à l'ennemi touché, à chaque coup (Braises Vives)
+      parCoupFusion?: { status: StatusId; stacks: number }[]; // fusion : statuts de l'autre carte appliqués à chaque coup
       nonLetal?: boolean; // Faux-Chage : ne peut pas mettre la cible K.O. (elle garde au moins 1 PV)
       recul?: number; // le lanceur perd ce nombre de PV si la cible avait de la Protection
       siBebe?: number; // + ces dégâts si le Bébé Kangourex est debout

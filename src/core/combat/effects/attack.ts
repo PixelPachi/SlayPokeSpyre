@@ -70,6 +70,7 @@ export const ATTACK_EFFECTS: EffectHandlers = {
         if (eff.peurChance && t.hp > 0 && (eff.peurChance >= 1 || c.rng.next() < eff.peurChance)) c.addStatus(t, t.uid, 'peur', 1);
         // Statut à chaque coup sur l'ennemi touché (passe par l'effet « statut » : Pic Venin, etc. s'appliquent)
         if (eff.parCoup && t.hp > 0) c.resolve({ kind: 'statut', status: eff.parCoup.status, stacks: eff.parCoup.stacks, on: 'cible' }, d, t);
+        for (const pc of eff.parCoupFusion ?? []) if (t.hp > 0) c.resolve({ kind: 'statut', status: pc.status, stacks: pc.stacks, on: 'cible' }, d, t);
       }
     }
     if (eff.drainTotal) c.healPlayer(dealt); // Rayon Spectral copié

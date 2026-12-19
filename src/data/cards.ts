@@ -1,6 +1,6 @@
 // Toutes les cartes du jeu. Ajouter une carte = ajouter une entrée ici (aucun code à écrire).
 // Règle du GDD : la plupart des cartes portent le nom d'une capacité que le Pokémon peut apprendre dans les jeux.
-import type { CardDef, Effect } from '../core/model';
+import type { CardDef, Effect, StatusId } from '../core/model';
 import { stackEffects, trameDef, weaveDef, destineeDef, tagDef } from './tissage';
 import { QUELORIOR_CARDS } from './cards-quelorior';
 import { DUO_CARDS } from './cards-duo';
@@ -154,8 +154,7 @@ export function canFuse(a: CardDef, b: CardDef): boolean {
   const ok = (d: CardDef) => (d.category === 'attaque' || d.category === 'technique') && !d.keywords?.includes('injouable')
     && !d.onDraw && !d.fusion && !d.requires && !d.enchant;
   if (!ok(a) || !ok(b)) return false;
-  const t = new Set([a.target, b.target]);
-  return !(t.has('ennemi') && t.has('tous'));
+  return true; // une attaque sur un ennemi fusionnée avec une attaque de zone devient une attaque de zone
 }
 
 const RANK = { depart: 0, commune: 1, 'peu-commune': 2, rare: 3, legendaire: 4 } as Record<string, number>;
@@ -164,7 +163,23 @@ function fusionDef(defId: string, upgraded: boolean): CardDef {
   const [ra, rb] = defId.slice(7).split('|');
   const A = cardDef(ra.replace(/\+$/, ''), ra.endsWith('+') || upgraded);
   const B = cardDef(rb.replace(/\+$/, ''), rb.endsWith('+') || upgraded);
-  const target = A.target === 'soi' ? B.target : A.target;
+  const aoe = A.target === 'tous' || B.target === 'tous';
+  const target = aoe ? 'tous' : A.target === 'soi' ? B.target : A.target;
+  let raw = [...A.effects, ...B.effects].map((e) => ({ ...e }) as Effect);
+  // Attaque de zone : les statuts de la cible vont sur tous les ennemis
+  if (aoe) for (const e of raw) if (e.kind === 'statut' && e.on === 'cible') e.on = 'tous';
+  // Attaque à plusieurs coups : les statuts infligés à l'ennemi s'appliquent à chaque coup
+  const multi = raw.find((e) => e.kind === 'degats' && ((e.hits ?? 1) > 1 || !!e.hitsMax));
+  if (multi && multi.kind === 'degats') {
+    const perHit = raw.filter((e) => e.kind === 'statut' && e.stacks !== 0 && !e.si && (e.on === 'cible' || (aoe && e.on === 'tous'))
+      && Object.keys(e).every((k) => ['kind', 'status', 'stacks', 'on'].includes(k)));
+    if (perHit.length) {
+      const list: { status: StatusId; stacks: number }[] = [];
+      for (const e of perHit) if (e.kind === 'statut') { const tw = list.find((x) => x.status === e.status); if (tw) tw.stacks += e.stacks; else list.push({ status: e.status, stacks: e.stacks }); }
+      multi.parCoupFusion = [...(multi.parCoupFusion ?? []), ...list];
+      raw = raw.filter((e) => !perHit.includes(e));
+    }
+  }
   const kw = [...new Set([...(A.keywords ?? []), ...(B.keywords ?? [])])];
   return {
     id: defId, name: `${A.name.replace(/\+$/, '')} & ${B.name.replace(/\+$/, '')}${upgraded ? '+' : ''}`,
@@ -172,7 +187,7 @@ function fusionDef(defId: string, upgraded: boolean): CardDef {
     category: A.category === 'attaque' || B.category === 'attaque' ? 'attaque' : 'technique',
     rarity: (RANK[A.rarity] ?? 0) >= (RANK[B.rarity] ?? 0) ? A.rarity : B.rarity,
     cost: Math.max(A.cost, B.cost, A.cost + B.cost - 1), target,
-    effects: stackEffects([...A.effects, ...B.effects]), keywords: kw.length ? kw : undefined,
+    effects: stackEffects(raw), keywords: kw.length ? kw : undefined,
     upgrade: {}, artName: A.artName ?? A.name.replace(/\+$/, ''), fusion: [ra, rb],
     // Duo : deux cartes Négapi (ou deux Posipi) restent de ce côté (le Relais marche) ; un mélange donne une carte double
     duoSide: A.duoSide && A.duoSide === B.duoSide ? A.duoSide : undefined,
