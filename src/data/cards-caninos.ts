@@ -43,7 +43,7 @@ export const CANINOS_CARDS: CardDef[] = [
   { ...c('voile-ectoplasme', 'Voile d’Ectoplasme', 'spectre', 'technique', 'depart', 1, 'soi', [prot(5)], { effects: [prot(7), { kind: 'ajoute-pioche', id: 'can-ame', count: 1 }] }), skin: 'lanterne' },
   { ...c('morsure-spectrale', 'Morsure Spectrale', 'spectre', 'attaque', 'depart', 1, 'ennemi', [dmg(5), st('maudit', 2)], { effects: [dmg(7), st('maudit', 3)] }), skin: 'lanterne' },
   { ...c('lechouille-ame', 'Léchouille des Âmes', 'spectre', 'attaque', 'depart', 1, 'ennemi', [dmg(2), draw(1)], { effects: [dmg(4), draw(1)] }), skin: 'lanterne' }, // cartes du skin Chien de la Lanterne
-  { ...c('flamme-maudite', 'Flamme Maudite', 'feu', 'attaque', 'depart', 2, 'ennemi', [dmg(7), st('maudit', 2)], { effects: [dmg(9), st('maudit', 3)] }), skin: 'lanterne' },
+  { ...c('flamme-maudite', 'Flamme Maudite', 'feu', 'attaque', 'depart', 2, 'ennemi', [dmg(7), st('maudit', 3)], { cost: 1 }), skin: 'lanterne' },
   { ...c('ame', 'Âme', 'spectre', 'technique', 'depart', 0, 'soi', [draw(2)], { effects: [draw(3)] }, ['epuisee']), skin: 'lanterne' },
   c('aboiement', 'Aboiement', 'tenebres', 'attaque', 'commune', 1, 'tous', [dmg(3), st('attaque', -1, 'tous')], { effects: [dmg(5), st('attaque', -1, 'tous')] }, ['epuisee']),
   c('calinerie', 'Câlinerie', 'fee', 'attaque', 'commune', 2, 'ennemi', [dmg(11), st('attaque', -1)], { effects: [dmg(15), st('attaque', -1)] }),
