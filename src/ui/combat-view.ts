@@ -1139,9 +1139,9 @@ export class CombatView {
     if (!ch || this.root.querySelector('.card-choice')) return;
     const box = document.createElement('div');
     box.className = 'card-choice';
-    box.innerHTML = `<div class="card-choice-title">Choisis un Aromate</div>
+    box.innerHTML = `<div class="card-choice-title">${ch.title ?? 'Choisis un Aromate'}</div>
       <div class="card-row card-choice-row">${ch.ids.map((id) => renderCard(cardDef(id, ch.upgraded), { classes: 'pickable' }).replace('<div class="card', `<div data-pick="${id}" class="card`)).join('')}</div>
-      <div class="card-choice-hint">Il rejoint ta main, puis ton deck jusqu'à la fin du combat.</div>`;
+      <div class="card-choice-hint">${ch.hint ?? 'Il rejoint ta main, puis ton deck jusqu\'à la fin du combat.'}</div>`;
     box.addEventListener('click', (ev) => {
       const el = (ev.target as HTMLElement).closest<HTMLElement>('[data-pick]');
       if (!el) return;

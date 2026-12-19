@@ -65,7 +65,15 @@ export const NOEL_EFFECTS: Partial<EffectHandlers> = {
   'ajoute-cadeaux': (c, eff) => c.addBossCards(GIFT_ID, eff.count, 'main'),
   ruban: (c) => { c.ribbon = true; c.events.push({ type: 'player-move', name: 'Ruban Doré : ton prochain Cadeau sera une bonne surprise' }); },
   sage: (c, eff) => { c.nice += eff.nice ?? 0; c.naughty = Math.max(0, c.naughty + (eff.naughty ?? 0)); },
-  'liste-noel': (c) => c.events.push({ type: 'player-move', name: `📜 Liste du Père Noël : ${c.nice} sage · ${c.naughty} turbulent${c.naughty > c.nice ? ' — gare au Charbon !' : ' — tu es sur la bonne liste !'}` }),
+  'liste-noel': (c) => { c.pendingChoice = { ids: ['noe-liste-sage', 'noe-liste-turbulent'], upgraded: false, title: `Liste du Père Noël — ${c.nice} sage · ${c.naughty} turbulent`, hint: 'Ajoute 2 points du côté de ton choix.' }; },
+  'point-noel': (c, eff) => { if (eff.side === 'sage') c.nice += 2; else c.naughty += 2; },
+  'depit-noel': (c, _eff, _d, target) => {
+    const per = target && target.hp > 0 ? c.previewIntentDamage(target) : null;
+    const total = per ? per * (target!.intent.hits ?? 1) : 0;
+    if (!total) { c.events.push({ type: 'player-move', name: 'Dépit de Mère Noël : la cible n’attaque pas' }); return; }
+    if (c.naughty > c.nice) { c.events.push({ type: 'player-move', name: `Dépit de Mère Noël (turbulent) : ${total} dégâts !` }); c.dealDamage(target!, target!.uid, total, 'normal'); c.checkEnd(); }
+    else c.gainBlock(c.player, 'player', total);
+  },
   'retire-charbon': (c) => {
     for (const pile of [c.hand, c.discardPile, c.drawPile]) {
       const i = pile.findIndex((k) => k.defId === 'charbon');
@@ -74,7 +82,8 @@ export const NOEL_EFFECTS: Partial<EffectHandlers> = {
   },
   etoile: (c) => lightStar(c),
   'gel-degats': (c, eff) => {
-    for (const e of c.aliveEnemies()) if ((e.statuses.gel ?? 0) > 0) c.dealDamage(e, e.uid, eff.amount, 'normal');
+    const n = c.aliveEnemies().filter((e) => (e.statuses.gel ?? 0) > 0).length;
+    if (n) for (const e of c.aliveEnemies()) c.dealDamage(e, e.uid, eff.amount * n, 'normal');
     c.checkEnd();
   },
   'epuise-main-pioche': (c) => {

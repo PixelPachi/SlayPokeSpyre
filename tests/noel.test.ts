@@ -77,12 +77,45 @@ it('sage ou turbulent : compte des attaques et des techniques', () => {
   expect(c.nice).toBe(2);
 });
 
-it('la run : Munja Noël Glace/Spectre, garde 1 PV, Hotte du Père Noël et deck du skin ; 25 cartes de skin', () => {
+it('la run : Munja Noël Glace/Spectre, garde 1 PV, Hotte du Père Noël et deck du skin ; 27 cartes de skin hors signature', () => {
   const r = new Run('NO', 'munja');
   r.applySkin('noel', skinDef('munja', 'noel'));
   expect(r.maxHp).toBe(1);
   expect(r.relics[0]).toBe('hotte-pere-noel');
   expect(r.form.types).toEqual(['glace', 'spectre']);
-  const cards = Object.values(CARD_DEFS).filter((d) => d.skin === 'noel' && d.id !== 'noe-cadeau-surprise');
-  expect(cards.length).toBe(25);
+  const cards = Object.values(CARD_DEFS).filter((d) => d.skin === 'noel' && !d.special);
+  expect(cards.length).toBe(27);
+  expect(r.deck.map((k) => k.defId)).toContain('noe-faux-chage');
+  expect(r.deck.map((k) => k.defId)).toContain('noe-depit-mere-noel');
+});
+
+it('Faux-Chage de Noël ne compte pas ; les cartes à Mue s’épuisent ; Liste : 2 points au choix ; Atelier : Cadeaux gratuits', () => {
+  const c = mk(['noe-faux-chage', 'noe-guirlande', 'noe-liste-pere-noel', 'noe-atelier-des-lutins', 'noe-cadeau']);
+  const id = (d: string) => c.hand.find((k) => k.defId === d)!.uid;
+  const e = c.enemies[0];
+  c.play(id('noe-faux-chage'), e.uid);
+  expect(c.naughty).toBe(0);
+  c.play(id('noe-guirlande'));
+  expect(c.exhaustPile.some((k) => k.defId === 'noe-guirlande')).toBe(true);
+  c.play(id('noe-liste-pere-noel'));
+  expect(c.pendingChoice?.ids).toEqual(['noe-liste-sage', 'noe-liste-turbulent']);
+  const before = c.naughty;
+  c.chooseCard('noe-liste-turbulent');
+  expect(c.naughty).toBe(before + 2);
+  expect(c.costOf(c.hand.find((k) => k.defId === 'noe-cadeau')!)).toBe(1);
+  c.play(id('noe-atelier-des-lutins'));
+  expect(c.costOf(c.hand.find((k) => k.defId === 'noe-cadeau')!)).toBe(0);
+});
+
+it('Dépit de Mère Noël : Protection si sage, dégâts si turbulent', () => {
+  for (const naughty of [false, true]) {
+    const c = mk(['noe-depit-mere-noel']);
+    const e = c.enemies[0];
+    e.intent = { kind: 'attaque', damage: 7 } as never;
+    const dmg = c.previewIntentDamage(e)!;
+    if (naughty) c.naughty = 5;
+    const hp = e.hp;
+    c.play(c.hand.find((k) => k.defId === 'noe-depit-mere-noel')!.uid, e.uid);
+    if (naughty) expect(hp - e.hp).toBe(dmg); else expect(c.player.block).toBe(dmg);
+  }
 });

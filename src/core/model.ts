@@ -66,7 +66,7 @@ export type PowerId =
   | 'feu-enfer' // Caninos
   | 'pantomime' | 'zone-magique' | 'vitrail' | 'maconnerie' | 'reconstruction' | 'double-vitrage' | 'scene-ouverte' | 'mur-invisible' // M. Mime
   | 'eclosion-fantome' // Munja : une Mue au début de chaque tour
-  | 'voile-nocturne' | 'danse-lames' | 'danse-lames-plus' | 'turbo-ninjask' | 'peau-neuve' | 'cheminee' | 'paquet-piege' | 'sapin-illumine' | 'larcin' | 'jet-de-sable' | 'malediction' | 'esprit-frappeur' // Munja
+  | 'voile-nocturne' | 'danse-lames' | 'danse-lames-plus' | 'turbo-ninjask' | 'peau-neuve' | 'cheminee' | 'atelier-lutins' | 'paquet-piege' | 'sapin-illumine' | 'larcin' | 'jet-de-sable' | 'malediction' | 'esprit-frappeur' // Munja
   | 'pacte-spectral' | 'miroir-spectral' | 'malefice' | 'possession' | 'carapace-vide' | 'ombre-eternelle' | 'linceul' | 'roi-maudit' | 'ningale-eternel'
   | 'illusion-parfaite' | 'mille-visages' | 'fausse-identite' | 'comedien' | 'cauchemar-illusoire' // Zorua
   | 'maitre-illusion' | 'faussaire' | 'carnaval' | 'grand-imposteur' | 'escroquerie' | 'typage' | 'brume-illusoire' | 'role-principal' | 'echo-trompeur' | 'malice' | 'labyrinthe' // Zorua // Munja : malédictions et Mue
@@ -210,6 +210,8 @@ export type Effect =
   | { kind: 'ajoute-cadeaux'; count: number }
   | { kind: 'ruban' } // Ruban Doré : le prochain Cadeau ne peut pas mal tourner
   | { kind: 'sage'; nice?: number; naughty?: number } // compte sage / turbulent
+  | { kind: 'point-noel'; side: 'sage' | 'turbulent' } // choix de la Liste du Père Noël
+  | { kind: 'depit-noel' } // Dépit de Mère Noël : protection (sage) ou dégâts (turbulent) égaux à l'intention de la cible
   | { kind: 'liste-noel' }
   | { kind: 'retire-charbon' }
   | { kind: 'etoile' } // allume l'Étoile (+3 Attaque, une fois par combat)

@@ -731,7 +731,7 @@ export class Combat {
   /** Baies gagnées pendant le combat (l'interface les ajoute au sac). */
   berryGifts = 0;
   /** Choix de carte en attente (Aromathérapie) : on ne peut rien jouer tant qu'on n'a pas choisi. */
-  pendingChoice: { ids: string[]; upgraded: boolean } | null = null;
+  pendingChoice: { ids: string[]; upgraded: boolean; title?: string; hint?: string } | null = null;
   /** Gribouille Taggué : la toile copiée attend sa couleur de tag (3 effets de tissage proposés). */
   pendingTag: { inner: string; options: string[]; upgraded: boolean; /** Fresque : carte de la main retaguée */ uid?: number } | null = null;
   /** Gribouille Taggué : choisit la couleur (l'effet) du tag ; la toile taguée rejoint le deck. */
