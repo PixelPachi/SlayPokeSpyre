@@ -2461,3 +2461,9 @@ html.mobile, html.mobile body { overscroll-behavior: none; -webkit-touch-callout
 
 .sheet-wide .sheet-name, .sheet-wide .sheet-types { padding-left: 14px; }
 .select .sheet-wide .sheet-deck-btn { right: 52px; }
+/* Skins par lignes de 3, colonne de droite étroite (laisse voir l'illustration) */
+.select .select-sheet.sheet-wide { width: min(600px, calc(100vw - 48px)); }
+.sheet-wide .sheet-cols { grid-template-columns: 1fr auto; }
+.sheet-wide .sheet-skins .skin-list { display: grid !important; grid-template-columns: repeat(3, 72px); gap: 5px !important; }
+.sheet-wide .sheet-skins .skin-btn { width: 72px !important; }
+.sheet-wide .sheet-col:last-child { width: 226px; }
