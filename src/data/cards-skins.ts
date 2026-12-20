@@ -398,8 +398,9 @@ export const SKIN_CARDS: CardDef[] = [
   // ——— Évoli Éclipse : cartes Solaires (1re carte du tour) et Lunaires (2e carte du tour) ———
   ...skin('evoli', 'ecl', 'eclipse', [
     // Départ
-    ecl('rayon-aurore', 'Rayon d’Aurore', 'normal', 'attaque', 'depart', 1, 'ennemi', [dmg(6)], { effects: [dmg(9)] }, ['solaire']),
+    ecl('rayon-aurore', 'Rayon d’Aurore', 'feu', 'attaque', 'depart', 1, 'ennemi', [dmg(6)], { effects: [dmg(9)] }, ['solaire']),
     ecl('voile-crepuscule', 'Voile de Crépuscule', 'normal', 'technique', 'depart', 1, 'soi', [prot(5)], { effects: [prot(8)] }, ['lunaire']),
+    ecl('regard-eclipse', 'Regard d’Éclipse', 'normal', 'technique', 'depart', 0, 'soi', [st('attaque', 1, 'soi')], { effects: [st('attaque', 1, 'soi'), draw(1)] }),
     ecl('equinoxe', 'Équinoxe', 'normal', 'technique', 'depart', 0, 'soi', [{ kind: 'equinoxe' }], { effects: [{ kind: 'equinoxe' }, draw(1)] }),
     // Communes
     ecl('aurore-vive', 'Aurore Vive', 'normal', 'attaque', 'commune', 1, 'ennemi', [dmg(7)], { effects: [dmg(10)] }, ['solaire']),

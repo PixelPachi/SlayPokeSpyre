@@ -187,7 +187,7 @@ export const SKINS: Record<CharacterId, SkinDef[]> = {
     goalText: 'Jouer 10 cartes Solaires ou Lunaires, avec n’importe quel Pokémon (toutes runs confondues). Évoli Éclipse joue avec les bonus Solaire (1re carte du tour) et Lunaire (2e carte du tour), et évolue à l’acte 2 en Mentali Solaire ou en Noctali Lunaire.',
     talent: { name: 'Cycle Astral', text: 'À l’acte 2, évolue en Mentali Solaire ou en Noctali Lunaire : ses cartes Adaptable deviennent alors Solaires (Mentali) ou Lunaires (Noctali).' },
     relic: 'pierre-eclipse',
-    deck: ['ecl-rayon-aurore', 'ecl-rayon-aurore', 'ecl-rayon-aurore', 'ecl-rayon-aurore', 'ecl-voile-crepuscule', 'ecl-voile-crepuscule', 'ecl-voile-crepuscule', 'ecl-voile-crepuscule', 'evo-regard-touchant', 'ecl-equinoxe'],
+    deck: ['ecl-rayon-aurore', 'ecl-rayon-aurore', 'ecl-rayon-aurore', 'ecl-rayon-aurore', 'ecl-voile-crepuscule', 'ecl-voile-crepuscule', 'ecl-voile-crepuscule', 'ecl-voile-crepuscule', 'ecl-regard-eclipse', 'ecl-equinoxe'],
   }],
   zorua: [shinyPassive('Imposteur Prismatique : garde Imposteur ; +2 Étincelles par imitation ; une carte chromatique laisse une copie Fugace d’elle-même en main.'), primordial('Zorua', [570, 571]), {
     id: 'zhisui', name: 'Zorua d’Hisui', stat: 'bosses', goal: 1, bosses: [], kills: { type: ['normal', 'spectre'], goal: 15 }, relic: 'masque-kitsune', dex: [570, 571], types: ['normal', 'spectre'],

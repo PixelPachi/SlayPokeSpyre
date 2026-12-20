@@ -552,7 +552,8 @@ export class CombatView {
       costTooHigh: c.costOf(card) > c.player.energy,
     });
     if (!fl.sol && !fl.lun) return html;
-    const badge = `<i class="astral-badge">${fl.sol ? '<b class="astral-sun"></b>' : ''}${fl.lun ? '<b class="astral-moon"></b>' : ''}</i>`;
+    const kind = fl.sol && fl.lun ? ['eclipse', 'Éclipse'] : fl.sol ? ['sun', 'Solaire'] : ['moon', 'Lunaire'];
+    const badge = `<i class="astral-tag astral-tag-${kind[0]}"><b class="astral-${kind[0]}"></b>${kind[1]}</i>`;
     const end = html.lastIndexOf('</div>');
     return `${html.slice(0, end)}${badge}${html.slice(end)}`;
   }
