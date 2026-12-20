@@ -488,7 +488,7 @@ function rushEnter(run: Run): void {
   }
 }
 
-/** Boss Rush : combats de dominants (baie, 50 ₽, 3 cartes ; un par section donne un objet), de gardiens et contre Palkia. */
+/** Boss Rush : combats de dominants (baie, 80 ₽, 3 cartes ; un par section donne un objet), de gardiens et contre Palkia. */
 function rushFight(run: Run, kind: 'elite' | 'boss' | 'final'): void {
   clear();
   const enemies = kind === 'final' ? ['palkia-rush'] : run.encounter(kind);
@@ -509,7 +509,7 @@ function rushFight(run: Run, kind: 'elite' | 'boss' | 'final'): void {
       if (kind === 'elite') {
         run.elitesDefeated++;
         return renderReward(screen, run, {
-          money: run.relics.includes('relique-or') ? 0 : 50 * (r.shinies > 0 ? 2 : 1), cards: run.cardChoices('elite'), shinyUp: r.shinies > 0, label,
+          money: run.relics.includes('relique-or') ? 0 : Math.floor(80 * (r.shinies > 0 ? 2 : 1) * (run.relics.includes('piece-rune') ? 1.5 : 1)), cards: run.cardChoices('elite'), shinyUp: r.shinies > 0, label,
           title: 'Pokémon dominant vaincu !', berry: run.rollBerry(), ...(run.rushRelicAt.includes(run.rushStep) ? { relic: run.rollRelics(1)[0] } : {}),
         }, () => showMap(run));
       }
@@ -522,7 +522,7 @@ function rushFight(run: Run, kind: 'elite' | 'boss' | 'final'): void {
       const sig = run.duoFused ? 'duo-surtension' : (run.skin && SKIN_SIGNATURE_CARDS[run.skin]) || SIGNATURE_CARDS[run.character];
       if (sig && !run.noCardGain && !run.deck.some((c) => c.defId === sig) && run.rng.next() < 0.06) bossCards[run.rng.int(0, bossCards.length - 1)] = sig;
       renderReward(screen, run, {
-        money: run.moneyReward('boss', r.shinies), cards: bossCards, shinyUp: r.shinies > 0, label,
+        money: Math.floor(run.moneyReward('boss', r.shinies) * 1.5), cards: bossCards, shinyUp: r.shinies > 0, label,
         title: `${ENEMY_DEFS[enemies[0]]?.name ?? 'Le gardien'} est vaincu !`, relicChoices: run.bossRelicChoices(), berry: run.rollBerry(),
       }, () => showMap(run));
     },

@@ -39,7 +39,7 @@ export function renderModeSelect(root: HTMLElement, onPick: (m: GameMode) => voi
 }
 
 const STEP_INFO: Record<string, { label: string; text: string }> = {
-  elite: { label: 'Pokémon dominant', text: 'Baie, 50 ₽ et une capacité au choix' },
+  elite: { label: 'Pokémon dominant', text: 'Baie, 80 ₽ et une capacité au choix' },
   boss: { label: 'Gardien', text: 'Objet de gardien, ₽ et une capacité rare' },
   boutique: { label: 'Marché Kecleon', text: 'Cartes, objets et améliorations (pas de baies)' },
   centre: { label: 'Centre Pokémon', text: 'Repos ou entraînement' },
