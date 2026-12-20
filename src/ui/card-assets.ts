@@ -75,7 +75,7 @@ export function playerOrbKey(character: string): string {
   if (cardSkin === 'glitch' && character === 'mew') return 'mew-glitch';
   if (cardSkin === 'dragon' && character === 'kangourex') return 'kan-dragon';
   if (cardSkin === 'noel' && character === 'munja') return 'mun-noel';
-  if (cardSkin === 'eclipse' && character === 'evoli' && ORB_URLS.has(frameFile('evo-eclipse'))) return 'evo-eclipse';
+  if (cardSkin === 'eclipse' && character === 'evoli') return currentEeveeForm() === 'mentali' ? 'evo-eclipse-soleil' : currentEeveeForm() === 'noctali' ? 'evo-eclipse-lune' : 'evo-eclipse';
   if (cardSkin === 'ningale' && character === 'munja') return 'mun-ningale';
   if (character === 'evoli' && currentEeveeForm()) return `evo-${currentEeveeForm()}`;
   if (character === 'quelorior') return 'quel-toile'; // compteur de PA : la tache d'encre des attaques copiées

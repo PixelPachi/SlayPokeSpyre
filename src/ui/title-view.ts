@@ -209,7 +209,7 @@ function completionHtml(save: SaveData): string {
         const date = comp[x.key] ? `Obtenu le ${new Date(comp[x.key]).toLocaleDateString('fr-FR')}` : 'Obtenu';
         const sprite = asset(skinSprite(x.dex, x.skin));
         return `<div class="ach-card comp-card ${done ? 'got' : 'locked'}">
-          <img class="comp-ico" src="${x.rush ? asset('ui/modes/boss-rush.webp') : sprite}" alt="">
+          <img class="comp-ico" src="${x.rush ? asset(`ui/rush/${c}.png`) : sprite}" alt="">
           <div><b>${known ? esc(x.skin || x.form || x.rush ? x.name : 'Run gagnée') : '???'}</b><em>${x.rush ? `Remporter le Boss Rush avec ${known ? esc(CHARACTERS[c].name) : 'ce Pokémon'} (n’importe quel skin).` : x.form ? `Gagner une run en ayant évolué en ${known ? esc(x.name) : '???'}.` : x.skin ? `Gagner une run avec le skin ${known ? esc(x.name) : '???'}.` : `Gagner une run avec ${known ? esc(CHARACTERS[c].name) : 'ce Pokémon'}.`}</em>${done ? `<small>${date}</small>` : ''}</div>
         </div>`;
       }).join('')}</div>`;
