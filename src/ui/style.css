@@ -2442,3 +2442,16 @@ html.mobile, html.mobile body { overscroll-behavior: none; -webkit-touch-callout
 .astral-moon { background: url('../assets/ui/astral-lune.png') center / contain no-repeat; filter: drop-shadow(0 0 5px #6d82ff); animation: astralPulse 1.6s ease-in-out infinite; }
 @keyframes astralPulse { 50% { transform: scale(1.12); } }
 .card.super-eff .astral-tag, .card.not-eff .astral-tag, .card.imm-eff .astral-tag, .card.duo-relay .astral-tag { top: -38px; }
+
+/* Sélection : portraits en bas au centre, fiche rectangulaire en haut à gauche */
+.select-roster.roster-cards { left: 50%; right: auto; bottom: 18px; transform: translateX(-50%); flex-direction: row; align-items: flex-end; gap: 10px; }
+.roster.roster-card { width: 88px; height: 131px; padding: 0; border: none; border-radius: 9px; background: none; overflow: visible; position: relative; transition: transform .15s; }
+.roster.roster-card img { width: 100%; height: 100%; object-fit: cover; border-radius: 9px; filter: drop-shadow(0 4px 6px #000a) !important; opacity: 1 !important; }
+.roster.roster-card:hover { transform: translateY(-6px); }
+.roster.roster-card.on { transform: translateY(-10px); box-shadow: none; }
+.roster.roster-card.on::after { content: ''; position: absolute; inset: -6px; border-radius: 13px; border: 4px solid var(--gold); box-shadow: 0 0 18px rgba(245, 200, 76, .8), inset 0 0 10px rgba(245, 200, 76, .5); pointer-events: none; }
+.roster.roster-card.locked img { filter: drop-shadow(0 4px 6px #000a) brightness(.9) !important; }
+.select .select-sheet.sheet-wide { left: 24px; top: 18px; bottom: auto; max-height: calc(100vh - 200px); width: min(680px, calc(100vw - 48px)); padding: 14px 20px 0; }
+.sheet-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; flex: 1; min-height: 0; }
+.sheet-col { display: flex; flex-direction: column; min-height: 0; }
+.sheet-wide .sheet-actions { margin-top: auto; padding-top: 12px; }

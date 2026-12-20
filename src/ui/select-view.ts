@@ -17,13 +17,9 @@ import { asset, esc } from './util';
 // Dos de cartes de chaque Pokémon (icône du deck de départ)
 const BACK_FILES = import.meta.glob<string>('../assets/ui/dos-*.webp', { eager: true, query: '?url', import: 'default' });
 const BACKS: Partial<Record<string, string>> = Object.fromEntries(Object.entries(BACK_FILES).map(([p, u]) => [p.split('/').pop()!.replace('dos-', '').replace('.webp', ''), u]));
-// Petites icônes Gemini du carré de sélection
-const ICON_FILES = import.meta.glob<string>('../assets/ui/icones/*.png', { eager: true, query: '?url', import: 'default' });
-const ICONS: Partial<Record<string, string>> = Object.fromEntries(Object.entries(ICON_FILES).map(([p, u]) => [p.split('/').pop()!.replace('.png', ''), u]));
 
 const ORDER: CharacterId[] = ['riolu', 'vipelierre', 'kangourex', 'caninos', 'mew', 'quelorior', 'duo', 'mime', 'munja', 'zorua', 'evoli'];
 /** Carré de sélection sur deux lignes : la nouvelle ligne (Munja) au-dessus de la première. */
-const ROSTER_ROWS: CharacterId[][] = [['munja', 'zorua', 'evoli'], ORDER.filter((id) => id !== 'munja' && id !== 'zorua' && id !== 'evoli')];
 const ILLUSTRATIONS: Partial<Record<CharacterId, string>> = {
   riolu: 'illustrations/riolu.webp',
   vipelierre: 'illustrations/vipelierre.webp',
@@ -76,31 +72,30 @@ export function renderSelect(root: HTMLElement, save: SaveData, onStart: (c: Cha
       <div class="select ${locked ? 'locked' : ''}">
         ${ill ? `<img class="select-bg" src="${asset(skin && skin.id !== 'normal' ? `illustrations/skins/${current}-${skin.id}.webp` : ill)}" onerror="this.onerror=null;this.src='${asset(ill)}'" alt="">` : '<div class="select-bg secret"></div>'}
         <div class="select-shade"></div>
-        <h1 class="logo">SlayPoke<span>Spyre</span></h1>
         ${onBack ? '<button class="btn back-title">← Écran titre</button>' : ''}
-        <div class="select-sheet">
+        <div class="select-sheet sheet-wide">
           ${locked ? '' : `<button class="sheet-deck-btn" data-tip="Deck de départ (${starter.length} cartes)"><span class="deck-stack">${[0, 1, 2].map(() => `<img src="${BACKS[current] ?? BACKS.riolu}" alt="">`).join('')}</span><b>${starter.length}</b></button>`}
           <div class="sheet-name">${locked && (current === 'mew' || current === 'quelorior') ? '???' : esc(skin?.baseForm?.name ?? ch.name)}</div>
           <div class="sheet-types">${types.map((t) => `<span class="type-badge" style="background:${TYPE_COLORS[t]}">${TYPE_LABELS[t]}</span>`).join('')}</div>
-          ${locked ? `<p class="sheet-locked">Verrouillé<br><small>${esc(UNLOCK_TEXT[current])}</small></p>` : `
+          ${locked ? `<p class="sheet-locked">Verrouillé<br><small>${esc(UNLOCK_TEXT[current])}</small></p>` : `<div class="sheet-cols"><div class="sheet-col">
             <div class="sheet-row${changed(!!skin?.maxHp)}"><b>PV</b> ${skin?.maxHp ?? ch.maxHp}</div>
             <div class="sheet-row${changed(!!skin?.talent)}"><b>Talent — ${esc(talent.name)}</b><br>${esc(talent.text)}</div>
             ${relic ? `<div class="sheet-row sheet-relic${changed(!!skin?.relic)}">${relicIcon(relic)}<div><b>Objet — ${esc(relicDef(relic).name)}</b><br>${esc(relicDef(relic).text)}</div></div>` : ''}
             ${perks.length ? `<div class="sheet-row skin-changed"><b>Skin ${esc(skin!.name)}</b><br>${perks.map(esc).join('<br>')}</div>` : ''}
+            </div><div class="sheet-col">
             ${skinBlock(save, current)}
             ${expBlock(save, current)}
             <div class="sheet-actions">
               <button class="btn primary start">${startLabel}</button>
-
-            </div>`}
+            </div></div></div>`}
         </div>
-        <div class="select-roster">
-          ${ROSTER_ROWS.map((row) => `<div class="roster-row">${row.map((id) => {
+        <div class="select-roster roster-cards">
+          ${ORDER.map((id) => {
             const lockedId = !UNLOCKED.includes(id);
-            return `<button class="roster ${id === current ? 'on' : ''} ${lockedId ? 'locked' : ''}" data-id="${id}" data-tip="${lockedId ? 'Verrouillé' : esc(CHARACTERS[id].name)}">
-              <img class="${ICONS[id] ? 'icon' : ''}" src="${ICONS[id] ?? asset(`sprites/pokemon/artwork/${CHARACTERS[id].dex[0]}.png`)}" alt="">
+            return `<button class="roster roster-card ${id === current ? 'on' : ''} ${lockedId ? 'locked' : ''}" data-id="${id}" data-tip="${lockedId ? 'Verrouillé' : esc(CHARACTERS[id].name)}">
+              <img src="${asset(`ui/roster/${lockedId ? 'locked' : id}.webp`)}" alt="">
             </button>`;
-          }).join('')}</div>`).join('')}
+          }).join('')}
         </div>
       </div>`;
   };
