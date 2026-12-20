@@ -2427,3 +2427,13 @@ html.mobile, html.mobile body { overscroll-behavior: none; -webkit-touch-callout
 .skin-btn img { width: 50px !important; height: 50px !important; }
 .sheet-skins .skin-list { gap: 4px !important; }
 .sheet-skins .skin-btn { width: calc((100% - 16px) / 5) !important; }
+
+/* Solaire / Lunaire : la carte déclenchera son bonus si elle est jouée maintenant */
+.hand .card.astral-sol .card-inner { box-shadow: 0 0 0 2px #ffc94a, 0 0 14px 4px rgba(255, 176, 40, .85), 0 0 30px 8px rgba(255, 140, 20, .45); }
+.hand .card.astral-lun .card-inner { box-shadow: 0 0 0 2px #5a6ee0, 0 0 14px 4px rgba(60, 80, 200, .85), 0 0 30px 8px rgba(30, 30, 120, .55); }
+.hand .card.astral-sol.astral-lun .card-inner { box-shadow: 0 0 0 2px #e8d28a, -6px 6px 16px 4px rgba(255, 170, 30, .9), 6px -6px 16px 4px rgba(50, 70, 210, .95); }
+.astral-badge { position: absolute; top: -12px; right: 16px; z-index: 30; display: flex; gap: 2px; pointer-events: none; }
+.astral-badge b { display: block; width: 26px; height: 26px; border-radius: 50%; }
+.astral-sun { background: radial-gradient(circle, #fff6c0 0 30%, #ffc23a 45%, #ff9a1a 62%, rgba(255,150,20,0) 70%), repeating-conic-gradient(#ffb52e 0 12deg, transparent 12deg 30deg); filter: drop-shadow(0 0 5px #ffb020); animation: astralPulse 1.6s ease-in-out infinite; }
+.astral-moon { background: radial-gradient(circle, #1d2560 0 62%, rgba(29,37,96,0) 72%); box-shadow: inset -8px 5px 0 0 #eef2ff; filter: drop-shadow(0 0 5px #6d82ff); animation: astralPulse 1.6s ease-in-out infinite; }
+@keyframes astralPulse { 50% { transform: scale(1.12); } }

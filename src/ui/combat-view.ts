@@ -8,6 +8,7 @@ import { playCry, sfx, sfxType } from '../audio/audio';
 import type { BerryFx } from '../data/berries';
 // Écran de combat : affichage, glisser-déposer des cartes, animations des chiffres.
 import { saveHooks } from '../core/save';
+import { astralFlags } from '../core/combat';
 import { backUrl, iconImg, iconUrl, orbUrl, playerOrbKey } from './card-assets';
 import { ENEMY_DEFS } from '../data/enemies';
 import { Combat, type CombatEvent, type EnemyState, type Fighter, type Who } from '../core/combat';
@@ -538,15 +539,22 @@ export class CombatView {
       else if (res.includes('super')) eff = 'super-eff part-eff';
       else if (res.includes('weak') || res.includes('imm')) eff = 'not-eff part-eff';
     }
-    return renderCard(d, {
+    // Solaire / Lunaire : la carte déclencherait son bonus si on la jouait maintenant → contour lumineux + astre
+    const fl = astralFlags(c, d);
+    const astral = `${fl.sol ? 'astral-sol' : ''} ${fl.lun ? 'astral-lun' : ''}`;
+    const html = renderCard(d, {
       uid: card.uid,
-      classes: `${playable ? 'playable' : 'unplayable'} ${this.selected === card.uid ? 'selected' : ''} ${eff} ${c.duo && d.duoSide && d.duoSide !== c.duo.front && playable ? `duo-relay ${c.nectar ? `relay-${d.duoSide}` : ''}` : ''} ${c.chromaCharm && ((c.player.statuses.etincelle ?? 0) >= 5 || c.isChromaCard(card.uid)) && playable ? 'chroma-next' : ''} ${c.dreamUids.has(card.uid) ? 'dream-card' : ''}`,
+      classes: `${astral} ${playable ? 'playable' : 'unplayable'} ${this.selected === card.uid ? 'selected' : ''} ${eff} ${c.duo && d.duoSide && d.duoSide !== c.duo.front && playable ? `duo-relay ${c.nectar ? `relay-${d.duoSide}` : ''}` : ''} ${c.chromaCharm && ((c.player.statuses.etincelle ?? 0) >= 5 || c.isChromaCard(card.uid)) && playable ? 'chroma-next' : ''} ${c.dreamUids.has(card.uid) ? 'dream-card' : ''}`,
       style: `--rot:${(i - mid) * 4}deg;--lift:${Math.abs(i - mid) * 6}px`,
       text: cardText(d, dmg, base && base.kind === 'degats' ? base.amount : null),
       stab: c.player.types.includes(d.pokeType),
       cost: c.costOf(card),
       costTooHigh: c.costOf(card) > c.player.energy,
     });
+    if (!fl.sol && !fl.lun) return html;
+    const badge = `<i class="astral-badge">${fl.sol ? '<b class="astral-sun"></b>' : ''}${fl.lun ? '<b class="astral-moon"></b>' : ''}</i>`;
+    const end = html.lastIndexOf('</div>');
+    return `${html.slice(0, end)}${badge}${html.slice(end)}`;
   }
 
   private endOverlay(): string {
