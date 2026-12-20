@@ -99,7 +99,23 @@ export function renderSelect(root: HTMLElement, save: SaveData, onStart: (c: Cha
           }).join('')}
         </div>
       </div>`;
+    fitSheet();
   };
+
+  /** Petits écrans (mobile) : la fiche est réduite pour tenir entière entre le haut et les portraits, sans défiler. */
+  const fitSheet = () => {
+    const sheet = root.querySelector<HTMLElement>('.select-sheet.sheet-wide');
+    const roster = root.querySelector<HTMLElement>('.select-roster');
+    if (!sheet || !roster) return;
+    sheet.style.transform = 'none'; sheet.style.top = '0px';
+    const natural = sheet.offsetHeight;
+    const avail = roster.offsetTop - 64; // place pour le bouton « Écran titre » en haut à gauche
+    const z = Math.min(1, avail / natural);
+    sheet.style.transformOrigin = 'top left';
+    sheet.style.transform = z < 1 ? `scale(${z})` : 'none';
+    sheet.style.top = `${Math.max(52, (avail - natural * z) / 2 + 52)}px`;
+  };
+  window.addEventListener('resize', () => { if (root.isConnected) fitSheet(); });
 
   root.onclick = (ev) => {
     const t = ev.target as HTMLElement;
