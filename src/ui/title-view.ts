@@ -268,7 +268,9 @@ function cardsHtml(save: SaveData, who: CharacterId | 'neutres' | 'ennemis', ski
     return `${chips}${skinChips}
       <p class="gl-note"><b>${esc(k.name)}</b> — ${esc(k.goalText)}</p>
       ${ids.length ? `<h3>Cartes de départ du skin</h3><div class="deck-grid gl-cards">${ids.map((id) => fc(cardDef(id))).join('')}</div>` : ''}
-      ${allCards().some((d) => d.skin === k.id) ? `<h3>Cartes obtenables seulement avec ce skin</h3><div class="deck-grid gl-cards">${allCards().filter((d) => d.skin === k.id && d.rarity !== 'depart').map((d) => fc(d)).join('')}</div>` : ''}
+      ${allCards().some((d) => d.skin === k.id) ? `<h3>Cartes obtenables seulement avec ce skin</h3><div class="deck-grid gl-cards">${allCards().filter((d) => d.skin === k.id && d.rarity !== 'depart' && !d.eeveeForm).map((d) => fc(d)).join('')}</div>` : ''}
+      ${k.id === 'eclipse' ? ([['mentali', 'Mentali Solaire', 196], ['noctali', 'Noctali Lunaire', 197]] as const).map(([f, name, dex]) => `<h3 class="glc-enemy"><img src="${asset(skinSprite(dex, 'eclipse'))}" alt="">${name} <small>· cartes obtenables une fois évolué</small></h3>
+        <div class="deck-grid gl-cards">${allCards().filter((d) => d.skin === k.id && d.eeveeForm === f).map((d) => fc(d)).join('')}</div>`).join('') : ''}
       ${typeCards.length ? `<h3>Cartes de type ${k.typeCards!.map((t) => TYPE_LABELS[t]).join(', ')} qu'il peut apprendre</h3><div class="deck-grid gl-cards">${typeCards.map((d) => fc(d)).join('')}</div>` : ''}
       ${!ids.length && !typeCards.length && !allCards().some((d) => d.skin === k.id) ? '<p class="gl-note">Ce skin garde les mêmes cartes que le Pokémon de base.</p>' : ''}
 `;
