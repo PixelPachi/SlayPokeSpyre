@@ -2470,3 +2470,7 @@ html.mobile, html.mobile body { overscroll-behavior: none; -webkit-touch-callout
 
 .sheet-wide .sheet-actions { position: static !important; }
 .select .back-title { left: 16px; right: auto; top: 10px; }
+/* Deck de départ : même panneau que la fiche de sélection, cartes espacées */
+.starter-box { background: url('../assets/ui/fond-fiche.webp') center / 100% 100% no-repeat; border: none; border-radius: 10px; box-shadow: 0 10px 30px #000c; padding: 30px 46px 34px; gap: 16px; }
+.starter-cards { gap: 22px 26px; }
+.starter-card { padding: 6px 20px; }
