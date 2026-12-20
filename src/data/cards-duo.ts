@@ -31,16 +31,16 @@ export const DUO_CARDS: CardDef[] = [
   P('rayon-signal', 'Rayon Signal', 'insecte', 'attaque', 'commune', 1, 'ennemi', [dmg(6), st('confusion', 1)], { effects: [dmg(8), st('confusion', 2)] }),
   P('torgnoles', 'Torgnoles', 'normal', 'attaque', 'commune', 1, 'ennemi', [multi(2, 2, 5)], { effects: [multi(3, 2, 5)] }),
   P('toile-elek', 'Toile Élek', 'electrik', 'attaque', 'commune', 1, 'tous', [dmg(4), st('paralysie', 1, 'tous')], { effects: [dmg(6), st('paralysie', 1, 'tous')] }),
-  { ...P('charme', 'Charme Câlin', 'fee', 'technique', 'commune', 0, 'ennemi', [st('attaque', -2)], { effects: [st('attaque', -3)] }, ['epuisee']), artName: 'Charme' },
+  { ...P('charme', 'Charme Câlin', 'fee', 'technique', 'commune', 0, 'ennemi', [st('attaque', -2)], { effects: [st('attaque', -3)] }, ['epuisee']) },
   // ——— Posipi : peu communes ———
-  { ...P('tonnerre', 'Tonnerre Plus', 'electrik', 'attaque', 'peu-commune', 2, 'ennemi', [dmg(14), st('paralysie', 1)], { effects: [dmg(18), st('paralysie', 1)] }), artName: 'Tonnerre' },
+  { ...P('tonnerre', 'Tonnerre Plus', 'electrik', 'attaque', 'peu-commune', 2, 'ennemi', [dmg(14), st('paralysie', 1)], { effects: [dmg(18), st('paralysie', 1)] }) },
   P('charge-foudre', 'Charge Foudre', 'electrik', 'attaque', 'peu-commune', 2, 'ennemi', [dmg(19), { kind: 'perte-pv', amount: 3 }], { effects: [dmg(24), { kind: 'perte-pv', amount: 3 }] }),
-  { ...P('cage-eclair', 'Prison Électrique', 'electrik', 'technique', 'peu-commune', 1, 'ennemi', [st('paralysie', 3)], { effects: [st('paralysie', 4)] }), artName: 'Cage-Éclair' },
-  { ...P('eclat-magique', 'Éclat Pétillant', 'fee', 'attaque', 'peu-commune', 2, 'tous', [dmg(9)], { effects: [dmg(12)] }), artName: 'Éclat Magique' },
+  { ...P('cage-eclair', 'Prison Électrique', 'electrik', 'technique', 'peu-commune', 1, 'ennemi', [st('paralysie', 3)], { effects: [st('paralysie', 4)] }) },
+  { ...P('eclat-magique', 'Éclat Pétillant', 'fee', 'attaque', 'peu-commune', 2, 'tous', [dmg(9)], { effects: [dmg(12)] }) },
   P('machination', 'Machination', 'tenebres', 'technique', 'peu-commune', 1, 'soi', [st('attaque', 2, 'soi')], { effects: [st('attaque', 3, 'soi')] }, ['epuisee']),
   P('electrocution', 'Électrocution', 'electrik', 'attaque', 'peu-commune', 1, 'ennemi', [multi(4, 2)], { effects: [multi(5, 2)] }),
   // ——— Posipi : rares ———
-  { ...P('fatal-foudre', 'Foudre Synchro', 'electrik', 'attaque', 'rare', 3, 'ennemi', [dmg(27), st('paralysie', 2)], { effects: [dmg(34), st('paralysie', 2)] }), artName: 'Fatal-Foudre' },
+  { ...P('fatal-foudre', 'Foudre Synchro', 'electrik', 'attaque', 'rare', 3, 'ennemi', [dmg(27), st('paralysie', 2)], { effects: [dmg(34), st('paralysie', 2)] }) },
   P('luminocanon', 'Luminocanon', 'acier', 'attaque', 'rare', 2, 'ennemi', [dmg(16), st('defense', -2)], { effects: [dmg(21), st('defense', -2)] }),
   P('plus-synchro', 'Plus Synchro', 'electrik', 'talent', 'rare', 1, 'soi', [power('plus-synchro', 2)], { effects: [power('plus-synchro', 3)] }),
 
@@ -49,12 +49,12 @@ export const DUO_CARDS: CardDef[] = [
   N('ecran-lumiere', 'Écran Lumière', 'psy', 'technique', 'commune', 1, 'soi', [prot(6), draw(1)], { effects: [prot(9), draw(1)] }),
   N('chargeur', 'Chargeur', 'electrik', 'technique', 'commune', 1, 'soi', [prot(5), st('attaque', 1, 'soi')], { effects: [prot(8), st('attaque', 1, 'soi')] }),
   N('machoire-electrique', 'Mâchoire Électrique', 'electrik', 'attaque', 'commune', 1, 'ennemi', [dmg(5), prot(4)], { effects: [dmg(7), prot(6)] }),
-  { ...N('onde-folie', 'Onde Moins', 'spectre', 'technique', 'commune', 1, 'ennemi', [st('confusion', 2), prot(3)], { effects: [st('confusion', 3), prot(4)] }), artName: 'Onde Folie' },
+  { ...N('onde-folie', 'Onde Moins', 'spectre', 'technique', 'commune', 1, 'ennemi', [st('confusion', 2), prot(3)], { effects: [st('confusion', 3), prot(4)] }) },
   N('entrave', 'Entrave', 'normal', 'technique', 'commune', 1, 'ennemi', [st('attaque', -2), prot(3)], { effects: [st('attaque', -2), prot(6)] }, ['epuisee']),
   // ——— Négapi : peu communes ———
   N('mur-lumiere', 'Mur Lumière', 'psy', 'technique', 'peu-commune', 2, 'soi', [wall('mur-lumiere')], { cost: 1 }),
   N('armure', 'Armure', 'normal', 'technique', 'peu-commune', 1, 'soi', [prot(5), st('defense', 1, 'soi')], { effects: [prot(7), st('defense', 1, 'soi')] }),
-  { ...N('gyroballe', 'Gyro-Moins', 'acier', 'attaque', 'peu-commune', 2, 'ennemi', [dmg(4, { parProtection: true })], { effects: [dmg(8, { parProtection: true })] }), artName: 'Gyroballe' },
+  { ...N('gyroballe', 'Gyro-Moins', 'acier', 'attaque', 'peu-commune', 2, 'ennemi', [dmg(4, { parProtection: true })], { effects: [dmg(8, { parProtection: true })] }) },
   N('recharge', 'Recharge', 'electrik', 'technique', 'peu-commune', 0, 'soi', [prot(3), pa(1)], { effects: [prot(5), pa(1)] }, ['epuisee']),
   N('electacle', 'Électacle', 'electrik', 'attaque', 'peu-commune', 1, 'tous', [dmg(5), prot(5)], { effects: [dmg(7), prot(7)] }),
   N('soin', 'Soin', 'normal', 'technique', 'peu-commune', 1, 'soi', [{ kind: 'duo-soin', amount: 8 }], { effects: [{ kind: 'duo-soin', amount: 12 }] }, ['epuisee']),
@@ -68,7 +68,7 @@ export const DUO_CARDS: CardDef[] = [
 
   // ——— Multipi (fusion par le Pointeau ADN) : cartes violettes ———
   // Les attaques et défenses de départ fusionnent
-  { ...c('fusion-eclair', 'Éclair Pôle X', 'electrik', 'attaque', 'depart', 1, 'ennemi', [dmg(6), prot(5)], { effects: [dmg(9), prot(8)] }), duoFusion: true, artName: 'Éclair' },
+  { ...c('fusion-eclair', 'Éclair Pôle X', 'electrik', 'attaque', 'depart', 1, 'ennemi', [dmg(6), prot(5)], { effects: [dmg(9), prot(8)] }), duoFusion: true },
   // Cartes à coût X (proposées seulement une fois fusionné)
   ...([
     c('decharge-x', 'Décharge X', 'electrik', 'attaque', 'commune', 0, 'ennemi', [multi(7, 1)], { effects: [multi(9, 1)] }),

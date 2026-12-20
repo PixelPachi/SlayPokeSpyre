@@ -274,7 +274,7 @@ export const SKIN_CARDS: CardDef[] = [
     mime('garde-givree', 'Garde Givrée', 'glace', 'technique', 'depart', 1, 'soi', [prot(5)], { effects: [prot(8)] }),
     mime('mur-de-givre', 'Mur de Givre', 'glace', 'technique', 'depart', 1, 'soi', [mur('mur-protection')], { cost: 0 }),
     mime('miroir-de-glace', 'Miroir de Glace', 'psy', 'technique', 'depart', 1, 'soi', [mur('mur-lumiere')], { cost: 0 }),
-    { ...mime('stalactite', 'Stalactite de Glace', 'glace', 'attaque', 'depart', 0, 'ennemi', [dmg(4), st('gel', 1)], { effects: [dmg(6), st('gel', 1)] }, ['epuisee']), special: true, artName: 'Stalactite' },
+    { ...mime('stalactite', 'Stalactite de Glace', 'glace', 'attaque', 'depart', 0, 'ennemi', [dmg(4), st('gel', 1)], { effects: [dmg(6), st('gel', 1)] }, ['epuisee']), special: true },
     mime('brise-glace', 'Brise-Glace', 'glace', 'attaque', 'commune', 1, 'ennemi', [dmg(6, { contre: 'gel' })], { effects: [dmg(9, { contre: 'gel' })] }),
     mime('bise-glaciale', 'Bise Glaciale', 'glace', 'attaque', 'commune', 1, 'tous', [dmg(3), st('gel', 1, 'tous')], { effects: [dmg(5), st('gel', 1, 'tous')] }),
     mime('lyophilisation', 'Lyophilisation', 'glace', 'attaque', 'commune', 1, 'ennemi', [dmg(5, { parStatut: 'gel', parStatutX: 3 })], { effects: [dmg(7, { parStatut: 'gel', parStatutX: 4 })] }),
