@@ -93,7 +93,7 @@ export function renderSelect(root: HTMLElement, save: SaveData, onStart: (c: Cha
           ${ORDER.map((id) => {
             const lockedId = !UNLOCKED.includes(id);
             return `<button class="roster roster-card ${id === current ? 'on' : ''} ${lockedId ? 'locked' : ''}" data-id="${id}" data-tip="${lockedId ? 'Verrouillé' : esc(CHARACTERS[id].name)}">
-              <img src="${asset(`ui/roster/${lockedId ? 'locked' : id}.webp`)}" alt="">
+              <img src="${asset(`ui/roster/${id}.webp`)}" alt="">
             </button>`;
           }).join('')}
         </div>
