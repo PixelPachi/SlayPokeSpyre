@@ -85,9 +85,10 @@ export function renderSelect(root: HTMLElement, save: SaveData, onStart: (c: Cha
             </div><div class="sheet-col">
             ${skinBlock(save, current)}
             ${expBlock(save, current)}
+            </div></div>
             <div class="sheet-actions">
               <button class="btn primary start">${startLabel}</button>
-            </div></div></div>`}
+            </div>`}
         </div>
         <div class="select-roster roster-cards">
           ${ORDER.map((id) => {
