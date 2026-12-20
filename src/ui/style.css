@@ -2458,3 +2458,6 @@ html.mobile, html.mobile body { overscroll-behavior: none; -webkit-touch-callout
 .sheet-wide .sheet-actions .start { width: 60% !important; }
 .select .select-sheet.sheet-wide { background: url('../assets/ui/fond-fiche.webp') center / 100% 100% no-repeat; border: none; border-radius: 10px; box-shadow: 0 10px 30px #000c; padding: 22px 32px 0; }
 .sheet-wide .sheet-deck-btn { top: 22px; right: 30px; }
+
+.sheet-wide .sheet-name, .sheet-wide .sheet-types { padding-left: 14px; }
+.select .sheet-wide .sheet-deck-btn { right: 52px; }
