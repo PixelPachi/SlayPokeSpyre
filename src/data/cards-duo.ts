@@ -17,7 +17,7 @@ export const DUO_CARDS: CardDef[] = [
   { ...c('surtension', 'Surtension', 'electrik', 'talent', 'rare', 2, 'soi', [power('surtension', 1)], { cost: 1 }), fullArt: true, special: true, duoFusion: true },
   { ...c('frotte-frimousse', 'Frotte-Frimousse', 'electrik', 'talent', 'rare', 2, 'soi', [power('frotte-frimousse', 4)], { cost: 1 }), fullArt: true, special: true },
   // ——— Départ ———
-  { ...P('eclair', 'Éclair Plus', 'electrik', 'attaque', 'depart', 1, 'ennemi', [dmg(6)], { effects: [dmg(9)] }), artName: 'Éclair' },
+  { ...P('eclair', 'Éclair Plus', 'electrik', 'attaque', 'depart', 1, 'ennemi', [dmg(6)], { effects: [dmg(9)] }) },
   N('bouclier', 'Bouclier', 'electrik', 'technique', 'depart', 1, 'soi', [prot(5)], { effects: [prot(8)] }),
   P('coup-main', "Coup d'Main", 'normal', 'technique', 'commune', 0, 'soi', [draw(1)], { effects: [draw(2)] }),
   N('etincelle', 'Étincelle', 'electrik', 'attaque', 'commune', 1, 'ennemi', [dmg(0, { parProtection: true })], { effects: [dmg(3, { parProtection: true })] }),
