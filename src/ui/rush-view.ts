@@ -94,7 +94,12 @@ export function renderRushDraft(root: HTMLElement, run: Run, done: () => void): 
   // Skin avec ses propres cartes : au moins 5 d'entre elles dans la sélection
   const skinCards = run.skin ? allCards().filter((d) => d.skin === run.skin && !d.special && !d.eeveeForm && d.rarity !== 'depart' && d.category !== 'statut' && (d.character === run.character || d.character === 'normal')).map((d) => d.id) : [];
   while (!run.noCardGain && pool.length < Math.min(5, skinCards.length)) { const id = run.rng.pick(skinCards); if (!pool.includes(id)) pool.push(id); }
-  for (let k = 0; k < 8 && !run.noCardGain && pool.length < 15; k++) for (const id of run.cardChoices(k < 4 ? 'elite' : 'combat', 15, 0)) if (!pool.includes(id) && pool.length < 15) pool.push(id);
+  // Une seule version de chaque capacité (pas de doublon normal / chromatique)
+  const names = new Set(pool.map((id) => cardDef(id).name));
+  const add = (id: string) => { const n = cardDef(id).name; if (pool.length < 15 && !names.has(n)) { names.add(n); pool.push(id); } };
+  for (let k = 0; k < 8 && !run.noCardGain && pool.length < 15; k++) for (const id of run.cardChoices(k < 4 ? 'elite' : 'combat', 15, 0)) add(id);
+  // Peu de cartes débloquées : on complète avec des cartes neutres pour en proposer toujours 15
+  for (let k = 0; k < 10 && !run.noCardGain && pool.length < 15; k++) for (const id of run.cardChoices('combat', 15, 1)) add(id);
   const picked = new Set<number>();
   const draw = () => {
     root.innerHTML = `
