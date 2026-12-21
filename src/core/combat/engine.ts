@@ -848,6 +848,8 @@ export class Combat {
   lastImitated: { defId: string; upgraded: boolean } | null = null;
   imitatedTurn = 0;
   roleRestore: import('../types').PokeType[] | null = null;
+  /** Rôle (Zorua) : le type emprunté dure jusqu’à la fin du tour ennemi. */
+  roleKeep = false;
   mirrorTurn = false;
   /** Zorua : cartes copies (créées par Imposteur), tour de Kaléidoscope, Plagiat en attente, réductions du tour,
    *  Doublure de Scène, carte jouée normalement malgré Imposteur, forme gardée pour l'acte (Changement de Costume). @internal */

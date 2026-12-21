@@ -397,7 +397,7 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
       case 'retour-baton': parts.push('Inflige autant de dégâts que l’attaque prévue par la cible.'); break;
       case 'permutation': parts.push('Échange tes statuts et bonus avec ceux de la cible.'); break;
       case 'metamorphe': parts.push('Déguisé : 2 capacités du Pokémon imité arrivent en main. Sinon : une capacité de la cible.'); break;
-      case 'role': parts.push('Prends le type de la cible jusqu’à la fin du tour.'); break;
+      case 'role': parts.push('Prends le type de la cible jusqu’à la fin du tour ennemi.'); break;
       case 'prot-deguise': parts.push(`Gagne <b>${e.amount}</b> Protection, +${e.bonus} si Zorua est déguisé.`); break;
       case 'defausse-choix': parts.push(`Défausse ${e.count > 1 ? `${e.count} cartes` : '1 carte'} de ta main.`); break;
       case 'cherche-imposteur': parts.push('Pioche une carte <b>Imposteur</b> de ta pioche.'); break;

@@ -155,6 +155,7 @@ export const DEFENSE_EFFECTS: EffectHandlers = {
     if (!target || target.hp <= 0) return;
     c.roleRestore ??= [...p.types];
     p.types = [...target.types];
+    c.roleKeep = true;
     c.events.push({ type: 'player-move', name: `Rôle : tu prends le type de ${target.name}` });
   },
   'mue-si-multi': (c, eff, _d, target, p) => {

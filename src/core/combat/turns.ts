@@ -16,6 +16,7 @@ import type { CardDef } from '../model';
 
 export function startPlayerTurn(self: Combat): void {
   self.endingTurn = false;
+  if (self.roleRestore && self.roleKeep) { self.player.types = self.roleRestore; self.roleRestore = null; self.roleKeep = false; } // Rôle (Zorua) : fin du tour ennemi
   // Photo de Ningale (Munja) : aucune Mue au début du tour → une carte de plus
   const noMue = !((self.player.statuses.mue ?? 0) > 0);
   self.turn++;
@@ -235,7 +236,7 @@ export function startPlayerTurn(self: Combat): void {
 export function endPlayerTurn(self: Combat): void {
   if (self.phase !== 'joueur') return;
   self.endingTurn = true;
-  if (self.roleRestore) { self.player.types = self.roleRestore; self.roleRestore = null; } // Rôle (Zorua) : fin du tour
+  if (self.roleRestore && !self.roleKeep) { self.player.types = self.roleRestore; self.roleRestore = null; } // type emprunté : fin du tour (Rôle : fin du tour ennemi)
   self.savedEnergy = Math.min(3, self.player.energy);
   if (self.player.powers['grief-absolu']) { checkGrudge(self); if (self.phase !== 'joueur') return; } // Grief Absolu : la Rancœur frappe aussi à la fin de ton tour
   // Pierre Lune : à la fin du 7e tour, 52 dégâts à tous les ennemis
