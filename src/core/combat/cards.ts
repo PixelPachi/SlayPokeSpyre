@@ -588,7 +588,7 @@ export function useBerry(c: Combat, name: string, fx: BerryFx, targetUid?: numbe
   if (c.phase !== 'joueur') return false;
   const p = c.player;
   c.events.push({ type: 'player-move', name: `${name} !` });
-  if (fx.maxHp) { p.maxHp += fx.maxHp; }
+  if (fx.maxHp) { p.maxHp += fx.maxHp; if (c.duo) { c.duo.maxes[c.duo.front] = p.maxHp; c.duo.max = p.maxHp; } } // Duo : seul celui qui mange la baie gagne les PV max
   if (fx.heal) c.healPlayer(fx.heal);
   if (fx.cure) for (const s of fx.cure === 'tous' ? BAD_STATUSES : fx.cure) delete p.statuses[s];
   if (fx.cure === 'tous' && (p.statuses.attaque ?? 0) < 0) delete p.statuses.attaque;

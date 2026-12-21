@@ -83,7 +83,7 @@ export class CombatView {
   ) {
     run.syncDuo();
     this.combat = new Combat({
-      duoHp: run.duoHp ?? undefined, relicOwner: run.relicOwner, duoFused: run.duoFused,
+      duoHp: run.duoHp ?? undefined, duoMax: run.duoHp ? { posipi: run.duoMaxOf('posipi'), negapi: run.duoMaxOf('negapi') } : undefined, relicOwner: run.relicOwner, duoFused: run.duoFused,
       character: run.character, deck: run.deck, enemies: opts.enemies, seed: opts.seed,
       hp: run.hp, maxHp: run.maxHp, relics: run.relics,
       form: run.form, disguise: run.disguise?.enemyId, disguiseCards: run.disguise?.cards, capsule: run.capsule, act: run.act, money: run.money, familiarBonus: (run.act - 1) * 3, dragonEgg: run.dragonEgg, eeveeEvo: run.eeveeEvo, eeveeTalent: run.eeveeTalent, eeveeStayed: run.eeveeStayed, eeveePlus: run.eeveePlus, enemyPower: opts.enemyPower, boss: opts.boss, elite: opts.elite, skin: run.skin, oneHp: opts.oneHp, echo: opts.echo,
@@ -281,7 +281,7 @@ export class CombatView {
     ].join('');
     const prevHand = this.snapshotHand();
     this.el.innerHTML = `
-      ${topbar(this.run, `${this.opts.label} · tour ${c.turn}`, p.hp, c.duo ? { ...c.duoHp(), max: c.duo.max } : undefined)}
+      ${topbar(this.run, `${this.opts.label} · tour ${c.turn}`, p.hp, c.duo ? { ...c.duoHp(), maxes: { ...c.duo.maxes, [c.duo.front]: c.player.maxHp } } : undefined)}
       ${fieldChips ? `<div class="field-chips">${fieldChips}</div>` : ''}
       <div class="field">
         <div class="fighter player ${p.block > 0 ? 'has-block' : ''} ${(p.statuses.sommeil ?? 0) > 0 ? 'asleep' : ''}" data-who="player">
@@ -355,11 +355,12 @@ export class CombatView {
     const back = d.front === 'posipi' ? 'negapi' : 'posipi';
     const hp = d.hp[back], ko = hp <= 0;
     const name = back === 'posipi' ? 'Posipi' : 'Négapi';
-    const pct = Math.max(0, (hp / d.max) * 100);
+    const bmax = d.maxes[back];
+    const pct = Math.max(0, (hp / bmax) * 100);
     const both = c.duoBoth();
-    return `<div class="duo-back ${ko ? 'ko' : ''} ${Date.now() - this.duoSlideAt < 700 ? 'duo-out' : ''}" data-tip="<b>${name}</b> (en retrait) : ${hp}/${d.max} PV.${ko ? '<br><b>K.O.</b> — Court-Circuit : ses cartes sont injouables. Il se relèvera au Centre Pokémon, grâce à un événement qui rend des PV ou au prochain acte.' : '<br>Joue une de ses cartes pour le faire passer devant (Relais).'}">
+    return `<div class="duo-back ${ko ? 'ko' : ''} ${Date.now() - this.duoSlideAt < 700 ? 'duo-out' : ''}" data-tip="<b>${name}</b> (en retrait) : ${hp}/${bmax} PV.${ko ? '<br><b>K.O.</b> — Court-Circuit : ses cartes sont injouables. Il se relèvera au Centre Pokémon, grâce à un événement qui rend des PV ou au prochain acte.' : '<br>Joue une de ses cartes pour le faire passer devant (Relais).'}">
         <img src="${asset(skinSprite(back === 'posipi' ? 311 : 312, this.run.skin))}" alt="${name}">
-        <div class="duo-mini-hp"><div style="width:${pct}%"></div></div><span>${ko ? 'K.O.' : `${hp}/${d.max}`}</span>
+        <div class="duo-mini-hp"><div style="width:${pct}%"></div></div><span>${ko ? 'K.O.' : `${hp}/${bmax}`}</span>
         ${c.player.block && !ko ? `<b class="duo-shared-block" data-tip="La Protection est partagée : elle couvre aussi ${name} quand il passe devant.">🛡 ${c.player.block}</b>` : ''}
       </div>
       <div class="duo-bonus ${c.nectar ? 'nectar' : ''}">
@@ -1194,7 +1195,7 @@ export class CombatView {
   eatBerry(name: string, fx: BerryFx, targetUid?: number): boolean {
     if (this.busy || !this.combat.useBerry(name, fx, targetUid)) return false;
     sfx('baie');
-    if (fx.maxHp) this.run.maxHp += fx.maxHp;
+    if (fx.maxHp) { if (this.combat.duo && this.run.duoHp) this.run.duoGainMax(this.combat.duo.front, fx.maxHp, false); else this.run.maxHp += fx.maxHp; }
     this.refresh();
     return true;
   }

@@ -55,6 +55,8 @@ export function addStatus(c: Combat, f: Fighter, who: Who, status: StatusId, sta
   // Feuille Garde (Phyllali) : aucun statut négatif
   if (f === c.player && f.evoTalent === 'phyllali' && stacks > 0 && (BAD.has(status) || ((status === 'attaque' || status === 'defense') && stacks < 0))) { c.achAdd('feuilleGarde'); return; }
   if (f === c.player && f.evoTalent === 'phyllali' && (status === 'attaque' || status === 'defense') && stacks < 0) { c.achAdd('feuilleGarde'); return; }
+  // Ligoté infligé au joueur : jamais plus de 2 cumuls
+  if (f === c.player && status === 'ligote' && stacks > 0) { stacks = Math.min(stacks, 2 - (f.statuses.ligote ?? 0)); if (stacks <= 0) return; }
   const x: ApplyCtx = { c, f, who, status, stacks, requested: stacks };
   for (const rule of BEFORE_APPLY) if (rule(x)) return;
   STATUS_DEFS[x.status]?.beforeStack?.(x);

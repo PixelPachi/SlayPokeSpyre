@@ -27,3 +27,39 @@ describe('gardiens possibles', () => {
     expect(seen).toEqual({ duo: true, reshiram: true });
   });
 });
+
+describe('Duo : PV max individuels', () => {
+  it('Baie Grena / PV Plus : seul celui qui la prend gagne les PV max ; les pertes restent partagées', () => {
+    const run = new Run('DUOMAX', 'duo');
+    const base = run.duoMaxOf('posipi');
+    expect(run.duoMaxOf('negapi')).toBe(base);
+    run.duoGainMax('negapi', 3);
+    expect(run.duoMaxOf('negapi')).toBe(base + 3);
+    expect(run.duoMaxOf('posipi')).toBe(base);
+    run.addRelic('pv-plus');
+    expect(run.duoMaxOf('posipi')).toBe(base + 14);
+    run.setRelicOwner('pv-plus', 'negapi');
+    expect(run.duoMaxOf('posipi')).toBe(base);
+    expect(run.duoMaxOf('negapi')).toBe(base + 17);
+    run.maxHp -= 6; // perte d'événement : partagée
+    expect(run.duoMaxOf('posipi')).toBe(base - 3);
+    expect(run.duoMaxOf('negapi')).toBe(base + 14);
+  });
+});
+
+it('Baie Grena en combat : seul celui de devant gagne les PV max', () => {
+  const deck = Array.from({ length: 10 }, (_, i) => ({ uid: i + 1, defId: 'duo-eclair', upgraded: false }));
+  const c = new Combat({ character: 'duo', deck, enemies: ['rattata'], seed: 'G', hp: 80, maxHp: 80, duoHp: { posipi: 40, negapi: 40 } } as never);
+  const front = c.duo!.front, back = front === 'posipi' ? 'negapi' : 'posipi';
+  c.useBerry('Grena', { maxHp: 3 });
+  expect(c.player.maxHp).toBe(43);
+  expect(c.duo!.maxes[back]).toBe(40);
+});
+
+it('Ligoté infligé au joueur : 2 cumuls au maximum', () => {
+  const deck = Array.from({ length: 10 }, (_, i) => ({ uid: i + 1, defId: 'charge', upgraded: false }));
+  const c = new Combat({ character: 'riolu', deck, enemies: ['rattata'], seed: 'L', hp: 70, maxHp: 70 } as never);
+  c.addStatus(c.player, 'player', 'ligote', 1);
+  c.addStatus(c.player, 'player', 'ligote', 3);
+  expect(c.player.statuses.ligote).toBe(2);
+});

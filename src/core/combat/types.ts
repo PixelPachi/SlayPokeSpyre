@@ -165,6 +165,8 @@ export interface CombatOptions {
   echo?: boolean;
   /** Duo : PV de Posipi et Négapi, et qui porte chaque objet. */
   duoHp?: Record<DuoSide, number>;
+  /** Duo : PV max de chacun (Baie Grena, PV Plus… ne profitent qu'à celui qui les a pris). */
+  duoMax?: Record<DuoSide, number>;
   /** Duo fusionné en Multipi (Pointeau ADN). */
   duoFused?: boolean;
   relicOwner?: Record<string, DuoSide>;

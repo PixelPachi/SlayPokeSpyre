@@ -211,9 +211,10 @@ export class Combat {
       const max = Math.floor((opts.maxHp ?? ch.maxHp) / 2);
       const hp = opts.duoHp ?? { posipi: max, negapi: max };
       const front: DuoSide = hp.posipi > 0 ? 'posipi' : 'negapi';
-      this.duo = { front, hp: { ...hp }, max, plus: 0, minus: 0, seq: [], surged: false, posipiTurn: 0, owner: { ...(opts.relicOwner ?? {}) } };
-      this.player.maxHp = max;
-      this.player.hp = Math.min(max, hp[front]);
+      const maxes = opts.duoMax ?? { posipi: max, negapi: max };
+      this.duo = { front, hp: { ...hp }, max: maxes[front], maxes: { ...maxes }, plus: 0, minus: 0, seq: [], surged: false, posipiTurn: 0, owner: { ...(opts.relicOwner ?? {}) } };
+      this.player.maxHp = maxes[front];
+      this.player.hp = Math.min(maxes[front], hp[front]);
       this.duoForm();
     }
     // Méga-Évolution : la Méga-Gemme tenue (et le bon stade) transforme le Pokémon pour tout le combat
@@ -557,7 +558,7 @@ export class Combat {
 
   /** @internal */ fireTrames(trigger: string): void { fireTramesFn(this, trigger); }
   /** Duo Posipi & Négapi (null pour les autres personnages). */
-  duo: { front: DuoSide; hp: Record<DuoSide, number>; max: number; plus: number; minus: number; seq: DuoSide[]; surged: boolean; posipiTurn: number; owner: Record<string, DuoSide> } | null = null;
+  duo: { front: DuoSide; hp: Record<DuoSide, number>; max: number; maxes: Record<DuoSide, number>; plus: number; minus: number; seq: DuoSide[]; surged: boolean; posipiTurn: number; owner: Record<string, DuoSide> } | null = null;
   /** @internal */ duoRelayed = false;
   /** @internal */ doubleWoven = 0;
   /** Copies de Gribouille à ajouter améliorées au deck. */

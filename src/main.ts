@@ -53,7 +53,7 @@ runHooks.relicPicked = (run, id) => {
     </div>`;
   (screen.parentElement ?? screen).appendChild(box); // hors de l'écran : survit au rafraîchissement de la boutique
   box.querySelectorAll<HTMLElement>('[data-s]').forEach((b) => b.addEventListener('click', () => {
-    run.relicOwner[id] = b.dataset.s as 'posipi' | 'negapi';
+    run.setRelicOwner(id, b.dataset.s as 'posipi' | 'negapi');
     box.remove();
     document.querySelectorAll('.tb-relics').forEach((el) => (el.innerHTML = relicTrayHtml(run)));
   }));
@@ -129,8 +129,10 @@ stage.addEventListener('click', (ev) => {
   menu.style.top = `${(r.bottom - s.top) / k + 6}px`;
   const inCombat = !!view && document.contains(stage.querySelector('.combat'));
   const canEat = inCombat || !b.combatOnly;
+  // Duo hors combat : on choisit qui mange la baie (seul lui gagne les PV ou les PV max)
+  const duoPick = !inCombat && canEat && !!run.duoHp && !run.duoFused && !!(b.fx.maxHp || b.fx.heal);
   menu.innerHTML = `<b>${b.name}</b><span>${b.text}</span>
-    <button class="btn small primary eat" ${canEat ? '' : 'disabled'}>${canEat ? 'Manger' : 'Seulement en combat'}</button>
+    ${duoPick ? `<button class="btn small primary eat" data-side="posipi">Posipi la mange</button><button class="btn small primary eat" data-side="negapi">Négapi la mange</button>` : `<button class="btn small primary eat" ${canEat ? '' : 'disabled'}>${canEat ? 'Manger' : 'Seulement en combat'}</button>`}
     ${run.relics.includes('plaque-toxik') && !b.noDrop ? '<button class="btn small transmute">☠ Transformer en baie empoisonnée</button>' : ''}
     <button class="btn small toss">Jeter la baie</button>`;
   // Plaque Toxik (Vipélierre Alchimiste) : la baie devient une baie empoisonnée, plus forte si elle était rare
@@ -143,8 +145,9 @@ stage.addEventListener('click', (ev) => {
     toast(`${b.name} devient une ${BERRY_DEFS[run.berries[i]].name} !`);
     persist(run, run.inNode);
   });
-  menu.querySelector('.eat')!.addEventListener('click', (e) => {
+  menu.querySelectorAll<HTMLElement>('.eat').forEach((btn) => btn.addEventListener('click', (e) => {
     e.stopPropagation();
+    const side = btn.dataset.side as 'posipi' | 'negapi' | undefined;
     const eaten = () => {
       run.berries.splice(i, 1);
       menu.remove();
@@ -157,15 +160,21 @@ stage.addEventListener('click', (ev) => {
       if (!view!.eatBerry(b.name, b.fx)) return;
     } else {
       sfx('baie');
-      if (b.fx.maxHp) run.maxHp += b.fx.maxHp;
-      if (b.fx.heal) run.hp = Math.min(run.maxHp, run.hp + b.fx.heal);
-      document.querySelectorAll('.tb-hp').forEach((el) => (el.textContent = `PV ${run.hp}/${run.maxHp}`));
+      if (side) {
+        if (b.fx.maxHp) run.duoGainMax(side, b.fx.maxHp);
+        if (b.fx.heal) run.duoHealSide(side, b.fx.heal);
+        document.querySelectorAll('.tb-hp').forEach((el) => (el.textContent = `Posipi ${run.duoHp!.posipi}/${run.duoMaxOf('posipi')} · Négapi ${run.duoHp!.negapi}/${run.duoMaxOf('negapi')}`));
+      } else {
+        if (b.fx.maxHp) run.maxHp += b.fx.maxHp;
+        if (b.fx.heal) run.hp = Math.min(run.maxHp, run.hp + b.fx.heal);
+        document.querySelectorAll('.tb-hp').forEach((el) => (el.textContent = `PV ${run.hp}/${run.maxHp}`));
+      }
     }
     run.berries.splice(i, 1);
     menu.remove();
     document.querySelectorAll('.tb-berries').forEach((el) => (el.innerHTML = berrySlots(run)));
     persist(run, run.inNode);
-  });
+  }));
   menu.querySelector('.toss')!.addEventListener('click', (e) => {
     e.stopPropagation();
     run.berries.splice(i, 1);

@@ -9,8 +9,8 @@ export const DUO_BABY_EFFECTS: EffectHandlers = {
     if (!c.duo || !c.duoBoth()) return;
     const o = c.duoOther(c.duo.front);
     const a = c.player.hp;
-    c.player.hp = Math.min(c.duo.max, c.duo.hp[o]);
-    c.duo.hp[o] = Math.min(c.duo.max, a);
+    c.player.hp = Math.min(c.player.maxHp, c.duo.hp[o]);
+    c.duo.hp[o] = Math.min(c.duo.maxes[o], a);
     c.events.push({ type: 'player-move', name: 'Inversion de Pôles : les PV sont échangés !' });
   },
   'duo-relais': (c, _eff, d) => {
@@ -24,7 +24,7 @@ export const DUO_BABY_EFFECTS: EffectHandlers = {
     if (!c.duo) return void c.healPlayer(eff.amount);
     const o = c.duoOther(c.duo.front);
     if (c.duo.hp[o] <= 0) return;
-    const h = Math.min(eff.amount, c.duo.max - c.duo.hp[o]);
+    const h = Math.min(eff.amount, c.duo.maxes[o] - c.duo.hp[o]);
     c.duo.hp[o] += h;
     c.events.push({ type: 'player-move', name: `${o === 'posipi' ? 'Posipi' : 'Négapi'} récupère ${h} PV` });
   },

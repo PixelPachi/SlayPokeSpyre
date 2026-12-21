@@ -420,7 +420,7 @@ export class Run {
     this.pos = null;
     this.visited = [];
     // Duo : Posipi et Négapi gagnent chacun 3 PV max par acte, et un partenaire K.O. se relève
-    if (this.duoHp) { this.maxHp += 6; this.duoHp = { posipi: this.duoMax, negapi: this.duoMax }; }
+    if (this.duoHp) { this.maxHp += 6; this.duoHp = { posipi: this.duoMaxOf('posipi'), negapi: this.duoMaxOf('negapi') }; }
     else if (this.duoFused) this.maxHp += 6;
     this.hp = this.maxHp;
   }
@@ -450,7 +450,7 @@ export class Run {
     const act = RUSH_STEPS[this.rushStep]?.act ?? this.act;
     if (act === this.act) return;
     this.act = act;
-    if (this.duoHp) { this.maxHp += 6; this.duoHp = { posipi: this.duoMax, negapi: this.duoMax }; }
+    if (this.duoHp) { this.maxHp += 6; this.duoHp = { posipi: this.duoMaxOf('posipi'), negapi: this.duoMaxOf('negapi') }; }
     else if (this.duoFused) this.maxHp += 6;
   }
 
@@ -578,6 +578,7 @@ export class Run {
     this.hp = Math.max(1, this.duoHp.posipi + this.duoHp.negapi);
     this.duoHp = null;
     this.relicOwner = {};
+    this.duoBonus = { posipi: 0, negapi: 0 };
     this.duoFused = true;
     // Chaque paire Éclair Plus + Bouclier fusionne en une Éclair Pôle X (carte violette : attaque + défense)
     const atk = this.deck.filter((c) => c.defId === 'duo-eclair');
@@ -613,19 +614,51 @@ export class Run {
     if (this.disguiseAct !== this.act) { this.disguiseAct = this.act; this.disguiseUses = 0; }
     this.disguiseUses++;
   }
-  get duoMax(): number { return Math.floor(this.maxHp / 2); }
+  /** Duo : PV max gagnés par un seul des deux (Baie Grena, PV Plus…). Le reste des PV max est partagé à parts égales. */
+  duoBonus: Record<DuoSide, number> = { posipi: 0, negapi: 0 };
+  duoMaxOf(s: DuoSide): number {
+    const b = this.duoBonus ?? { posipi: 0, negapi: 0 };
+    return Math.floor((this.maxHp - b.posipi - b.negapi) / 2) + b[s];
+  }
+  /** Seul `s` gagne n PV max (et n PV s'il est debout, sauf si `withHp` est faux : PV déjà comptés en combat). */
+  duoGainMax(s: DuoSide, n: number, withHp = true): void {
+    this.duoBonus ??= { posipi: 0, negapi: 0 };
+    this.maxHp += n;
+    this.duoBonus[s] += n;
+    if (withHp && this.duoHp && this.duoHp[s] > 0) { this.duoHp[s] += n; this.hp = this.duoHp.posipi + this.duoHp.negapi; }
+  }
+  /** Change le porteur d'un objet du Duo (les PV max du PV Plus suivent l'objet). */
+  setRelicOwner(id: string, s: DuoSide): void {
+    this.duoBonus ??= { posipi: 0, negapi: 0 };
+    const old = this.relicOwner[id];
+    this.relicOwner[id] = s;
+    if (id === 'pv-plus' && old && old !== s && this.duoHp) {
+      this.duoBonus[old] -= 14; this.duoHp[old] = Math.max(this.duoHp[old] > 0 ? 1 : 0, this.duoHp[old] - 14);
+      this.duoGainMax(s, 0); this.duoBonus[s] += 14; if (this.duoHp[s] > 0) this.duoHp[s] += 14;
+      this.hp = this.duoHp.posipi + this.duoHp.negapi;
+    }
+  }
+  /** Duo, hors combat : seul `s` profite du soin (sans relever un K.O.). */
+  duoHealSide(s: DuoSide, n: number): number {
+    this.syncDuo();
+    const d = this.duoHp!;
+    if (d[s] <= 0) return 0;
+    const h = Math.min(n, this.duoMaxOf(s) - d[s]);
+    d[s] += h; this.hp = d.posipi + d.negapi;
+    return h;
+  }
 
   /** Remet d'accord les PV du Duo avec `hp` (soins ou dégâts appliqués ailleurs) : un K.O. ne se relève pas ici. */
   syncDuo(): void {
     const d = this.duoHp;
     if (!d) return;
-    const max = this.duoMax;
+    const mx = (s: DuoSide) => this.duoMaxOf(s);
     let delta = this.hp - (d.posipi + d.negapi);
     const sides: DuoSide[] = ['posipi', 'negapi'];
     if (delta > 0) {
       for (const s of [...sides].sort((a, b) => d[a] - d[b])) {
         if (d[s] <= 0) continue;
-        const g = Math.min(delta, max - d[s]);
+        const g = Math.min(delta, mx(s) - d[s]);
         d[s] += g; delta -= g;
       }
     } else if (delta < 0) {
@@ -638,19 +671,19 @@ export class Run {
         for (const x of alive) { const l = Math.min(share, d[x] - 1, loss); d[x] -= l; loss -= l; }
       }
     }
-    for (const s of sides) d[s] = Math.min(max, Math.max(0, d[s]));
+    for (const s of sides) d[s] = Math.min(mx(s), Math.max(0, d[s]));
     this.hp = d.posipi + d.negapi;
   }
 
   /** Soin du Duo (Centre Pokémon, événements) : partagé entre les deux, relève un partenaire K.O. */
   private duoHeal(n: number): number {
     this.syncDuo();
-    const d = this.duoHp!, max = this.duoMax;
+    const d = this.duoHp!, mx = (s: DuoSide) => this.duoMaxOf(s);
     let left = n;
     const order: DuoSide[] = (['posipi', 'negapi'] as DuoSide[]).sort((a, b) => d[a] - d[b]);
     const half = Math.ceil(n / 2);
-    for (const s of order) { const g = Math.min(half, max - d[s], left); d[s] += g; left -= g; }
-    for (const s of order) { const g = Math.min(max - d[s], left); d[s] += g; left -= g; }
+    for (const s of order) { const g = Math.min(half, mx(s) - d[s], left); d[s] += g; left -= g; }
+    for (const s of order) { const g = Math.min(mx(s) - d[s], left); d[s] += g; left -= g; }
     this.hp = d.posipi + d.negapi;
     return n - left;
   }
@@ -886,7 +919,7 @@ export class Run {
     if (id === 'capsule-memoire' && !this.capsule) { this.capsulePending = true; runHooks.capsule?.(this); } // la carte à enfermer se choisit tout de suite
     // PV Plus : +14 PV max (7 pour chacun du Duo)
     if (id === 'pv-plus') {
-      if (this.duoHp) { this.maxHp += 14; this.hp += 14; this.duoHp.posipi += 7; this.duoHp.negapi += 7; }
+      if (this.duoHp) this.duoGainMax('posipi', 14); // porté par Posipi d'abord ; suit l'objet si on le donne à Négapi
       else { this.maxHp += 14; this.hp += 14; }
     }
     // Duo : chaque objet tenu a un porteur, choisi à la récupération (Posipi par défaut)

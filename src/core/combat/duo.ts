@@ -33,7 +33,10 @@ export function duoSwap(c: Combat, reason: 'relais' | 'ko'): void {
   const d = c.duo!;
   const to = c.duoOther(d.front);
   d.hp[d.front] = c.player.hp;
+  d.maxes[d.front] = c.player.maxHp;
   d.front = to;
+  d.max = d.maxes[to];
+  c.player.maxHp = d.maxes[to];
   c.player.hp = d.hp[to];
   c.duoForm();
   // Frotte-Frimousse : chaque Relais électrise tous les ennemis
