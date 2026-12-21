@@ -73,7 +73,7 @@ export const CHARACTERS: Record<CharacterId, CharacterDef> = {
   },
   duo: {
     id: 'duo', name: 'Posipi & Négapi', dex: [311, 312], types: ['electrik'], maxHp: 80,
-    talent: { name: 'Plus & Moins', text: 'Deux combattants de 40 PV (+3 par acte) : celui devant encaisse les coups, jouer une carte de l’autre le fait passer devant (Relais). Posipi : +2 dégâts à la prochaine carte Négapi. Négapi : +2 Protection et −1 PA à la prochaine carte Posipi à 2 PA ou plus. Alterner 4 fois crée une Décharge Synchro.' },
+    talent: { name: 'Plus & Moins', text: 'Deux combattants de 40 PV (+3 par acte) : celui devant encaisse les coups, jouer une carte de l’autre le fait passer devant (Relais). Posipi : +2 dégâts à la prochaine carte Négapi. Négapi : +2 Protection et −1 PA à la prochaine carte Posipi à 2 PA ou plus. Alterner 4 fois crée une Décharge Synchro (une fois par combat).' },
     starterRelic: 'pile-synchro',
     starterDeck: ['duo-eclair', 'duo-eclair', 'duo-eclair', 'duo-eclair', 'duo-bouclier', 'duo-bouclier', 'duo-bouclier', 'duo-bouclier', 'duo-coup-main', 'duo-etincelle'],
   },

@@ -74,7 +74,7 @@ export function glossaryTermSections(): { title: string; note?: string; terms: T
         { name: 'Âme (Chien de la Lanterne)', text: 'Carte Spectre (0 PA, pioche 2, Épuisée) : la Lanterne Bleue en ajoute 3 à ta pioche au début de chaque combat, et certaines cartes réagissent quand tu en pioches une.' },
         { name: 'Copie (Quelorior)', text: 'Gribouille copie la capacité que prépare l’ennemi : elle rejoint ton deck pour la run.' },
         { name: 'Relais (Posipi & Négapi)', text: 'Jouer une carte du partenaire en retrait le fait passer en première ligne, où il encaisse les coups.' },
-        { name: 'Décharge Synchro', text: 'Alterner Posipi → Négapi → Posipi → Négapi dans un même tour déclenche une Décharge Synchro.' },
+        { name: 'Décharge Synchro', text: 'Alterner Posipi → Négapi → Posipi → Négapi dans un même tour crée une Décharge Synchro (une fois par combat, elle s’épuise).' },
         { name: 'Fusion Multipi', text: 'Avec le Pointeau ADN, Posipi et Négapi fusionnent au Centre Pokémon : PV et objets réunis, +1 PA par tour, Plus et Moins actifs sur toutes les cartes.' },
         { name: 'Reroll (Mew Glitch)', text: 'Les cartes glitchées de ta main changent à nouveau de coût, de valeurs et de statuts, comme si tu venais de les piocher.' },
         { name: 'Figer (Mew Glitch)', text: 'Les cartes glitchées de ta main gardent leur coût et leurs valeurs actuels jusqu’à la fin du combat : elles ne changent plus quand tu les pioches ni avec un Reroll.' },

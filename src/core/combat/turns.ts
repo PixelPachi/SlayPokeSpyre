@@ -35,7 +35,7 @@ export function startPlayerTurn(self: Combat): void {
   // Prescience : les dégâts annoncés tombent maintenant
   for (const x of self.delayed.splice(0)) { const e = self.enemy(x.uid); if (e && e.hp > 0) { self.events.push({ type: 'player-move', name: `${x.name ?? 'Prescience'} !` }); self.dealDamage(e, e.uid, x.amount, 'normal'); } }
   if (self.aliveEnemies().length === 0) self.checkEnd();
-  if (self.duo) { self.duo.seq = []; self.duo.surged = false; self.duo.posipiTurn = 0; }
+  if (self.duo) { self.duo.seq = []; self.duo.posipiTurn = 0; } // la Décharge Synchro ne se crée qu’une fois par combat
   self.pileAtk = false; self.pileDef = false; self.fusedSeq = [];
   if (self.tempEpine) { self.player.statuses.epine = Math.max(0, (self.player.statuses.epine ?? 0) - self.tempEpine); self.tempEpine = 0; }
   if (self.player.familiar) self.player.familiar.block = 0;

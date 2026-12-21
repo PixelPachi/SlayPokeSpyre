@@ -366,7 +366,7 @@ export class CombatView {
         ${both && d.plus ? `<span class="plus" data-tip="<b>Plus</b> : ta prochaine carte Négapi inflige ${d.plus} dégâts de plus.">＋${d.plus}</span>` : ''}
         ${both && d.minus ? `<span class="minus" data-tip="<b>Moins</b> : ta prochaine carte Posipi à 2 PA ou plus coûte ${d.minus} PA de moins.">−${d.minus} PA</span>` : ''}
         ${!both ? '<span class="cc" data-tip="<b>Court-Circuit</b> : un des deux est K.O., les bonus Plus et Moins sont perdus.">⚡ Court-Circuit</span>' : ''}
-        <span class="seq" data-tip="Surcharge : alterne Posipi → Négapi → Posipi → Négapi dans le même tour pour créer une Décharge Synchro.">${d.seq.slice(-4).map((s) => `<i class="${s}"></i>`).join('')}</span>
+        <span class="seq" data-tip="Surcharge : alterne Posipi → Négapi → Posipi → Négapi dans le même tour pour créer une Décharge Synchro (une fois par combat).">${d.seq.slice(-4).map((s) => `<i class="${s}"></i>`).join('')}</span>
       </div>`;
   }
 
