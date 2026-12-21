@@ -62,7 +62,10 @@ export const OTHER_ADAPTABLE: Record<string, string> = {
 };
 /** Pokémon joué (pour le texte d'Adaptable). */
 let shownOwner = 'evoli';
-export function setAdaptableOwner(c: string | null | undefined): void { shownOwner = c ?? 'evoli'; }
+let ownerSet: string | null = null;
+export function setAdaptableOwner(c: string | null | undefined): void { shownOwner = c ?? 'evoli'; ownerSet = c ?? null; }
+/** Pokémon joué en ce moment (null hors d'une run). */
+export function adaptableOwner(): string | null { return ownerSet; }
 
 /** Texte de l'effet Adaptable pour une forme (Évoli si aucune), ou celui du Pokémon joué s'il n'est pas Évoli. */
 export function adaptableText(f: EeveeEvo | null = shownForm): string {

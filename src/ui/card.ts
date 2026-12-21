@@ -1,6 +1,8 @@
 import { TAG_COLORS, tagFxName } from '../data/tissage';
 import { ENCHANTS, cardDef } from '../data/cards';
 import { TERRAINS, WEATHER } from '../core/weather';
+import { adaptableOwner, adaptableText, currentEeveeForm, eeveeEvo } from '../data/evoli';
+import { CHARACTERS } from '../data/characters';
 // Rendu HTML d'une carte, partagé par le combat, les récompenses, la boutique et le deck.
 import type { CardDef } from '../core/model';
 import { TYPE_LABELS } from '../core/types';
@@ -176,6 +178,14 @@ function nameSize(name: string): number {
 
 /** Infobulle sur les noms de statuts dans le texte d'une carte (Brûlure, Poison, Peur…). */
 const kw = (label: string, color: string, text: string) => ({ label, color, text: () => text });
+/** Infobulle d'Adaptable : seulement l'effet du Pokémon joué (tout le détail hors d'une run). */
+function adaptableTip(full: string): string {
+  const who = adaptableOwner();
+  if (!who) return full;
+  const name = who === 'evoli' ? (eeveeEvo(currentEeveeForm())?.name ?? 'Évoli') : (CHARACTERS[who as keyof typeof CHARACTERS]?.name ?? who);
+  const t = adaptableText();
+  return `${name} : ${t.charAt(0).toUpperCase()}${t.slice(1)}.`;
+}
 const EXTRA_KW = [
   kw('Détonation', '#ff6a2f', 'Consomme toute la Brûlure de la cible et lui inflige 2 dégâts par point de Brûlure consommé, tout de suite.'),
   kw('Invocation', '#e8b04a', 'Le Bébé gagne autant de PV max et de PV. S’il est K.O., il revient avec autant de PV.'),
@@ -196,7 +206,7 @@ const EXTRA_KW = [
   kw('Âme Ardente', '#5fd3ff', 'Carte créée pendant le combat (0 PA, épuisée) : inflige 5 dégâts à un ennemi au hasard et pioche 1 carte.'),
   kw('Âme Maudite', '#5fd3ff', 'Carte créée pendant le combat (0 PA, épuisée) : applique 2 Maudit et pioche 1 carte.'),
   kw('Âme Gardienne', '#5fd3ff', 'Carte créée pendant le combat (0 PA, épuisée) : donne 4 Protection et pioche 1 carte.'),
-  kw('Adaptable', '#e0a35a', 'Évoli : un effet en plus selon sa forme. Évoli : pioche 1 carte · Aquali : 3 Protection · Pyroli : Détonation de la Brûlure · Voltali : 4 dégâts · Mentali : +1 Attaque · Noctali : +1 Défense · Phyllali : 2 Vampigraine · Givrali : 1 Gel · Nymphali : soigne un statut. Chez un autre Pokémon, l’effet suit sa mécanique (Kangourex : Invocation 2, Riolu : 2 Aura, Caninos : 2 Élan…).'),
+  { label: 'Adaptable', color: '#e0a35a', text: () => adaptableTip('Évoli : un effet en plus selon sa forme. Évoli : pioche 1 carte · Aquali : 3 Protection · Pyroli : Détonation de la Brûlure · Voltali : 4 dégâts · Mentali : +1 Attaque · Noctali : +1 Défense · Phyllali : 2 Vampigraine · Givrali : 1 Gel · Nymphali : soigne un statut. Chez un autre Pokémon, l’effet suit sa mécanique (Kangourex : Invocation 2, Riolu : 2 Aura, Caninos : 2 Élan…).') },
   kw('Reroll', '#ff4fd8', 'Les cartes glitchées de ta main changent à nouveau de coût, de valeurs, de statuts et de type, comme si tu venais de les piocher (sauf les cartes figées).'),
   kw('tague', '#ff5cc8', 'Tag (Quelorior Tagueur de Rue) : choisis une bombe parmi toutes les couleurs. Chaque couleur ajoute un petit effet à la toile (dégâts, Protection, pioche, statut…) et colore son cadre. Jusqu’à 3 couleurs par toile.'),
   kw('Lunaire', '#b9c8ff', 'Si c’est la deuxième carte jouée du tour, toutes ses valeurs augmentent de 30 %.'),
