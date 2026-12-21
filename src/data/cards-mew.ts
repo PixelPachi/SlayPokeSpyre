@@ -76,7 +76,7 @@ export const MEW_CARDS: CardDef[] = [
   c('damocles', 'Damoclès', 'normal', 'attaque', 'peu-commune', 2, 'ennemi', [dmg(20), hpLoss(5)], { effects: [dmg(26), hpLoss(5)] }),
   c('tera-explosion', 'Téra Explosion', 'normal', 'attaque', 'peu-commune', 2, 'ennemi', [dmg(10, { contreStatut: true })], { effects: [dmg(13, { contreStatut: true })] }),
   c('force-ajoutee', 'Force Ajoutée', 'psy', 'attaque', 'peu-commune', 1, 'ennemi', [dmg(4, { parSoi: 'attaque' }), draw(1)], { effects: [dmg(6, { parSoi: 'attaque' }), draw(1)] }),
-  c('vaste-pouvoir', 'Vaste Pouvoir', 'psy', 'attaque', 'peu-commune', 2, 'tous', [dmg(9)], { effects: [dmg(12)] }),
+  c('vaste-pouvoir', 'Vaste Pouvoir', 'psy', 'attaque', 'peu-commune', 2, 'tous', [dmg(9, { champ: 'champ-psychique' })], { effects: [dmg(12, { champ: 'champ-psychique' })] }),
   c('plenitude', 'Plénitude', 'psy', 'technique', 'peu-commune', 1, 'soi', [st('attaque', 1, 'soi'), st('defense', 1, 'soi')], { cost: 0 }, ['epuisee']),
 
   // ——— Rares (13) ———

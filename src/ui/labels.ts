@@ -261,7 +261,7 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
         if (e.recul) parts.push(`Perd <b class="down">${e.recul}</b> PV si la cible avait de la Protection.`);
         if (e.facade) parts.push('Double si tu as un statut néfaste ou une baisse d’Attaque ou de Défense.');
         if (e.revanche) parts.push('Double si tu as perdu des PV au dernier tour ennemi.');
-        if (e.champ) parts.push(`Double si le <b>${e.champ === 'champ-herbu' ? 'Champ Herbu' : e.champ}</b> est actif.`);
+        if (e.champ) parts.push(`Double si le <b>${TERRAINS[e.champ as keyof typeof TERRAINS]?.name ?? e.champ}</b> est actif.`);
         if (e.drainTotal) parts.push('Récupère tous les dégâts infligés.');
         else if (e.drain) parts.push('Récupère la moitié des dégâts infligés.');
         if (e.hitsParJouees) parts.push('+1 coup par carte déjà jouée ce tour.');
