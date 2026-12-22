@@ -135,16 +135,16 @@ export const POWER_INFO: Record<PowerId, { label: string; text: (n: number) => s
   'grand-imposteur': { label: 'Grand Imposteur', text: (n) => `Chaque transformation Imposteur fait piocher ${n > 1 ? `${n} cartes` : 'une carte'}.` },
   escroquerie: { label: 'Escroquerie', text: () => 'Chaque fois qu’un ennemi gagne de l’Attaque, tu en gagnes autant.' },
   typage: { label: 'Typage', text: (n) => `Déguisé : tes attaques du type de ton déguisement infligent ${3 * n} dégâts de plus.` },
-  'brume-illusoire': { label: 'Brume Illusoire', text: (n) => `Chaque capacité imitée jouée donne ${3 * n} Protection.` },
-  'role-principal': { label: 'Rôle Principal', text: () => 'Les capacités imitées arrivent améliorées.' },
+  'brume-illusoire': { label: 'Brume Illusoire', text: (n) => `Chaque attaque du déguisement jouée donne ${3 * n} Protection.` },
+  'role-principal': { label: 'Rôle Principal', text: () => 'Les attaques du déguisement arrivent améliorées.' },
   'echo-trompeur': { label: 'Écho Trompeur', text: (n) => `Au début de ton tour, ${n} Tourmente à un ennemi au hasard.` },
   malice: { label: 'Malice', text: (n) => `Chaque Tourmente que tu poses donne +${n} Attaque.` },
   labyrinthe: { label: 'Labyrinthe', text: () => 'La Tourmente des ennemis ne diminue plus.' },
   'illusion-parfaite': { label: 'Illusion Parfaite', text: (n) => `Chaque fois qu’une carte Imposteur se transforme : +${n} PA, et la copie coûte 0 ce tour.` },
   'code-source': { label: 'Code Source', text: (n) => `Au début de ton tour, gagne ${n} Protection par carte glitchée dans ta main.` },
   'mille-visages': { label: 'Mille Visages', text: (n) => `Au début de ton tour, ${n > 1 ? `${n} cartes au hasard` : 'une carte au hasard'} de ta main ${n > 1 ? 'deviennent' : 'devient'} une copie de ta meilleure carte en main.` },
-  'fausse-identite': { label: 'Fausse Identité', text: (n) => `Les capacités imitées coûtent ${n} PA de moins.` },
-  comedien: { label: 'Comédien', text: () => 'Les capacités imitées ne disparaissent plus : elles restent dans ton deck jusqu’à la fin du combat.' },
+  'fausse-identite': { label: 'Fausse Identité', text: (n) => `Les attaques du déguisement coûtent ${n} PA de moins.` },
+  comedien: { label: 'Comédien', text: () => 'Les attaques du déguisement ne disparaissent plus : elles restent dans ton deck jusqu’à la fin du combat.' },
   'cauchemar-illusoire': { label: 'Cauchemar Illusoire', text: (n) => `Les ennemis sous Tourmente se blessent de ${25 * n} % des dégâts qu’ils veulent t’infliger.` },
   'pacte-spectral': { label: 'Pacte Spectral', text: (n) => `Quand tu pioches une malédiction, pioche ${n > 1 ? `${n} cartes` : 'une carte'} de plus.` },
   'miroir-spectral': { label: 'Miroir Spectral', text: (n) => `Chaque fois qu’une carte est épuisée, pioche ${n > 1 ? `${n} cartes` : 'une carte'}.` },
@@ -415,9 +415,9 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
       case 'vol-attaque': parts.push(`Vole ${e.amount} Attaque à la cible.`); break;
       case 'retournement': parts.push('Les bonus d’Attaque et de Défense de la cible deviennent des malus.'); break;
       case 'second-visage': parts.push(e.act ? 'Zorua prend la forme de la cible jusqu’au début de l’acte suivant (sans son talent).' : 'Zorua prend la forme de la cible pour ce combat (sans son talent).'); break;
-      case 'masque-use': parts.push('Les capacités imitées de ta main sont gratuites ce tour.'); break;
-      case 'grand-final': parts.push('Joue gratuitement toutes les capacités imitées de ta main.'); break;
-      case 'doublure-scene': parts.push('La prochaine capacité imitée jouée ce tour est jouée deux fois.'); break;
+      case 'masque-use': parts.push('Les attaques du déguisement de ta main sont gratuites ce tour.'); break;
+      case 'grand-final': parts.push('Joue gratuitement toutes les attaques du déguisement de ta main.'); break;
+      case 'doublure-scene': parts.push('La prochaine attaque du déguisement jouée ce tour est jouée deux fois.'); break;
       case 'prot-si-statut': parts.push(`Gagne ${e.amount} Protection si la cible a ${STATUS_INFO[e.status].label}.`); break;
       case 'statut-si-attaque': parts.push(`Si la cible attaque : ${e.stacks} ${STATUS_INFO[e.status].label}.`); break;
       case 'relance-intention': parts.push('La cible change d’intention.'); break;

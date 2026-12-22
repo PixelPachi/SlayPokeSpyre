@@ -82,7 +82,7 @@ export const RELICS: RelicDef[] = [
   { id: 'joyau-tenebres', name: 'Joyau Ténèbres', sprite: 'joyau-tenebres', rarity: 'commun', owner: 'zorua',
     text: 'Tant que Zorua est déguisé, il a +1 Attaque.' },
   { id: 'herbe-illusion', name: 'Herbe Illusion', sprite: 'herbe-illusion', rarity: 'peu-commun', owner: 'zorua',
-    text: 'La première capacité imitée de chaque tour ne coûte pas de PA.' },
+    text: 'La première attaque du déguisement de chaque tour ne coûte pas de PA.' },
   { id: 'masque-rechange', name: 'Masque de Rechange', sprite: 'masque-rechange', rarity: 'rare', owner: 'zorua',
     text: 'Le talent Imposteur peut servir deux fois par acte.' },
   { id: 'capsule-universelle', name: 'Capsule Universelle', sprite: 'tm-normal', rarity: 'rare', owner: 'commun',
