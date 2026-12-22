@@ -609,6 +609,8 @@ export class Combat {
   /** @internal */ tempEpine = 0;
   /** Élan accumulé au tour précédent : devient de la Protection au début du tour. @internal */
   elanBlock = 0;
+  /** Course Ardente : l'Élan n'est pas divisé à la fin de ce tour. */
+  elanKeepTurn = 0;
   /** Foulard Rose : attaques reçues par chaque ennemi ce tour-ci. @internal */
   attacksOn: Record<number, number> = {};
   /** Skin Alchimiste (Vipélierre) : ses Vampigraines deviennent du Poison. */

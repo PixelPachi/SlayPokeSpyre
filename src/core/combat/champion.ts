@@ -72,6 +72,7 @@ function adjust(c: Combat, m: EnemyMove, card: Card, who: CharacterId): EnemyMov
     if (eff.kind === 'aura' && who === 'riolu') selfStatus = { status: 'attaque', stacks: 1 };
     if (eff.kind === 'statut' && eff.on === 'soi' && eff.status === 'elan' && who === 'caninos') selfStatus = { status: 'attaque', stacks: 1 };
     if (eff.kind === 'detonation') damage += 10;
+    if (eff.kind === 'champion') { if (d.category === 'attaque') damage += Math.max(4, Math.round(eff.n)); else block += 6; }
     if (eff.kind === 'si-relais') for (const fx of eff.fx) if (fx.kind === 'degats') damage += fx.amount;
   }
   const out: EnemyMove = { ...m, block: block || undefined, selfStatus };

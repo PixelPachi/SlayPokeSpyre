@@ -28,7 +28,7 @@ export function cureOneStatus(c: Combat): void {
 }
 
 /** Applique l'effet Adaptable d'une forme (null = Évoli). */
-function applyForm(c: Combat, form: EeveeEvo | null, t?: EnemyState): void {
+export function applyForm(c: Combat, form: EeveeEvo | null, t?: EnemyState): void {
   if (c.phase !== 'joueur') return;
   switch (form) {
     case null: c.draw(1); break;

@@ -33,7 +33,7 @@ export function drawFoes(rng: Rng, me: CharacterId, holder?: TournoiChampion): T
 const PLAYABLE = (id: string): boolean => {
   const d = cardDef(id);
   if (d.category === 'talent' || d.category === 'statut' || d.special || d.xCost) return false;
-  return d.effects.some((e) => ['degats', 'protection', 'statut', 'soin', 'mur', 'mur-manquant', 'bebe-attaque', 'aura', 'detonation', 'si-relais', 'degats-aura', 'lance-soleil', 'clone'].includes(e.kind));
+  return d.effects.some((e) => ['degats', 'protection', 'statut', 'soin', 'mur', 'mur-manquant', 'bebe-attaque', 'aura', 'detonation', 'si-relais', 'degats-aura', 'lance-soleil', 'clone', 'champion'].includes(e.kind));
 };
 
 /** Deck d'un champion pour un tour donné. Duo : un deck pour Posipi, un pour Négapi. */

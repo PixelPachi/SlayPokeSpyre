@@ -533,8 +533,9 @@ function tournoiFight(run: Run): void {
         money: run.relics.includes('relique-or') ? 0 : run.rng.int(60, 120) * (run.relics.includes('piece-rune') ? 1.5 : 1) | 0,
         cards: run.cardChoices('combat'), label: 'Champion vaincu', title: `${name} est vaincu !`, berry: run.rollBerry(),
       }, () => showTournoi(run));
-      if (run.noCardGain) return reward();
-      renderSteal(screen, run, name, setup.decks.flat(), reward);
+      // Quelorior n'apprend rien : il vole des toiles (copies des cartes du champion)
+      const stolen = run.noCardGain ? setup.decks.flat().filter((k) => !k.defId.startsWith('copie:')).map((k) => ({ ...k, defId: `copie:carte:${k.defId}` })) : setup.decks.flat();
+      renderSteal(screen, run, name, stolen, reward);
     },
   );
   (window as unknown as { __test: unknown }).__test = view;

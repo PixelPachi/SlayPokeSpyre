@@ -347,7 +347,8 @@ export type Effect =
   | { kind: 'tag-main' }
   | { kind: 'recupere-defausse'; count: number; free?: boolean } // Recyclage (tag Kaki) : reprends des cartes de ta défausse en main // Fresque Murale : ajoute une couleur à une carte de ta main, pour toute la run
   | { kind: 'perte-argent'; amount: number } // malédiction Dette : tu perds des Pokédollars
-  | { kind: 'defausse-hasard'; count: number }; // malédiction Amnésie : défausse des cartes au hasard // Couleur Caméléon copiée : prend le type de ta dernière carte jusqu'à la fin du tour
+  | { kind: 'defausse-hasard'; count: number }
+  | { kind: 'champion'; id: string; n: number }; // effets uniques des cartes de Champion (Tournoi) // malédiction Amnésie : défausse des cartes au hasard // Couleur Caméléon copiée : prend le type de ta dernière carte jusqu'à la fin du tour
 
 export type Keyword = 'epuisee' | 'conservee' | 'ephemere' | 'innee' | 'injouable' | 'echo' | 'eternelle' | 'imposteur' | 'glitchee' | 'adaptable' | 'lunaire' | 'solaire';
 

@@ -1,9 +1,9 @@
 // Cartes de Champion : 4 cartes par Pokémon jouable, débloquées pour tous les modes
 // une fois le Tournoi des Champions gagné avec ce Pokémon.
 import type { CardDef, CharacterId, Effect } from '../core/model';
-import { bebeAtk, bebePow, bebeProt, cardMaker, dmg, draw, invoc, multi, pa, prot, st } from './card-kit';
+import { cardMaker, dmg, draw, pa, prot, st } from './card-kit';
 
-const aura = (amount: number): Effect => ({ kind: 'aura', amount });
+const ch = (id: string, n: number): Effect => ({ kind: 'champion', id, n });
 
 const ri = cardMaker('riolu', 'riolu-ch');
 const vi = cardMaker('vipelierre', 'vip-ch');
@@ -19,59 +19,59 @@ const ev = cardMaker('evoli', 'evo-ch');
 
 export const TOURNOI_CARDS: CardDef[] = [
   // ——— Riolu ———
-  ri('direct', 'Direct du Champion', 'combat', 'attaque', 'commune', 1, 'ennemi', [dmg(7), aura(3)], { effects: [dmg(10), aura(4)] }),
-  ri('garde', 'Garde du Vainqueur', 'combat', 'technique', 'peu-commune', 1, 'soi', [{ kind: 'aura-protection', mult: 1 }, draw(1)], { effects: [{ kind: 'aura-protection', mult: 1.5 }, draw(1)] }),
-  ri('onde', 'Onde de Ferveur', 'combat', 'attaque', 'peu-commune', 2, 'tous', [dmg(6), aura(5)], { effects: [dmg(9), aura(6)] }),
-  ri('souffle', 'Souffle du Vainqueur', 'combat', 'technique', 'rare', 0, 'soi', [{ kind: 'perte-pv', amount: 4 }, pa(2), aura(6)], { effects: [{ kind: 'perte-pv', amount: 3 }, pa(2), aura(9)] }, ['epuisee']),
+  ri('direct', 'Direct du Champion', 'combat', 'attaque', 'commune', 1, 'ennemi', [ch('direct', 7)], { effects: [ch('direct', 10)] }),
+  ri('garde', 'Garde du Vainqueur', 'combat', 'technique', 'peu-commune', 1, 'soi', [ch('aura-clone', 1)], { effects: [ch('aura-clone', 1.5)] }),
+  ri('onde', 'Onde de Ferveur', 'combat', 'attaque', 'rare', 2, 'tous', [ch('onde', 4)], { effects: [ch('onde', 8)] }),
+  ri('souffle', 'Souffle du Vainqueur', 'combat', 'technique', 'peu-commune', 0, 'soi', [ch('souffle', 10)], { effects: [ch('souffle', 16)] }, ['epuisee']),
   // ——— Vipélierre ———
-  vi('liane', 'Liane Triomphale', 'plante', 'attaque', 'commune', 1, 'ennemi', [dmg(6), st('ligote', 1)], { effects: [dmg(9), st('ligote', 1)] }),
-  vi('racines', 'Racines du Podium', 'plante', 'technique', 'commune', 1, 'ennemi', [st('vampigraine', 4), prot(4)], { effects: [st('vampigraine', 6), prot(6)] }),
-  vi('spirale', 'Spirale Florale', 'plante', 'attaque', 'peu-commune', 2, 'tous', [dmg(7), st('vampigraine', 2, 'tous')], { effects: [dmg(10), st('vampigraine', 3, 'tous')] }),
-  vi('floraison', 'Floraison Royale', 'plante', 'technique', 'rare', 1, 'ennemi', [{ kind: 'multiplie-statut', status: 'vampigraine', mult: 2 }], { cost: 0 }, ['epuisee']),
+  vi('liane', 'Liane Triomphale', 'plante', 'attaque', 'commune', 1, 'ennemi', [dmg(4, { parStatut: 'ligote', parStatutX: 5 }), st('ligote', 1)], { effects: [dmg(6, { parStatut: 'ligote', parStatutX: 7 }), st('ligote', 1)] }),
+  vi('racines', 'Racines du Podium', 'plante', 'technique', 'commune', 1, 'ennemi', [st('vampigraine', 3), ch('racines', 1)], { effects: [st('vampigraine', 4), ch('racines', 2)] }),
+  vi('spirale', 'Spirale Florale', 'plante', 'attaque', 'peu-commune', 2, 'tous', [dmg(5), ch('spirale', 2)], { effects: [dmg(8), ch('spirale', 1)] }),
+  vi('floraison', 'Floraison Royale', 'plante', 'technique', 'rare', 1, 'soi', [ch('floraison', 1)], { effects: [ch('floraison', 2)] }, ['epuisee']),
   // ——— Kangourex ———
-  ka('coup-double', 'Coup Double Maternel', 'normal', 'attaque', 'commune', 1, 'ennemi', [dmg(5), bebeAtk(2)], { effects: [dmg(7), bebeAtk(2)] }),
-  ka('calin', 'Câlin Protecteur', 'normal', 'technique', 'commune', 1, 'soi', [prot(6), bebeProt(6)], { effects: [prot(9), bebeProt(9)] }),
-  ka('ruee', 'Ruée Familiale', 'normal', 'attaque', 'peu-commune', 2, 'ennemi', [dmg(8), { kind: 'bebe-furie', bonus: 1 }], { effects: [dmg(10), { kind: 'bebe-furie', bonus: 2 }] }),
-  ka('berceuse', 'Berceuse du Champion', 'normal', 'technique', 'rare', 1, 'soi', [invoc(6), bebePow(2)], { effects: [invoc(9), bebePow(3)] }, ['epuisee']),
+  ka('coup-double', 'Coup Double Maternel', 'normal', 'attaque', 'commune', 1, 'ennemi', [ch('coup-double', 3)], { effects: [ch('coup-double', 5)] }),
+  ka('calin', 'Câlin Protecteur', 'normal', 'technique', 'commune', 1, 'soi', [ch('calin', 5)], { effects: [ch('calin', 8)] }),
+  ka('ruee', 'Ruée Familiale', 'normal', 'attaque', 'peu-commune', 2, 'ennemi', [dmg(4, { parBebePvMax: true })], { effects: [dmg(8, { parBebePvMax: true })] }),
+  ka('berceuse', 'Berceuse du Champion', 'normal', 'technique', 'rare', 1, 'ennemi', [{ kind: 'bebe-soin', amount: 99 }, st('sommeil', 1)], { cost: 0 }, ['epuisee']),
   // ——— Caninos ———
-  ca('crocs', 'Crocs du Podium', 'feu', 'attaque', 'commune', 1, 'ennemi', [dmg(5), st('brulure', 2), st('elan', 1, 'soi')], { effects: [dmg(7), st('brulure', 3), st('elan', 1, 'soi')] }),
-  ca('course', 'Course Ardente', 'feu', 'technique', 'commune', 1, 'soi', [st('elan', 3, 'soi'), draw(1)], { effects: [st('elan', 4, 'soi'), draw(1)] }),
-  ca('eruption', 'Éruption Triomphale', 'feu', 'attaque', 'peu-commune', 2, 'ennemi', [{ kind: 'detonation', status: 'brulure', per: 3 }], { effects: [{ kind: 'detonation', status: 'brulure', per: 4 }] }),
-  ca('flamme', 'Flamme Olympique', 'feu', 'attaque', 'rare', 2, 'tous', [dmg(6, { parSoi: 'elan', parSoiX: 1 }), st('brulure', 2, 'tous')], { effects: [dmg(9, { parSoi: 'elan', parSoiX: 1 }), st('brulure', 3, 'tous')] }),
+  ca('crocs', 'Crocs du Podium', 'feu', 'attaque', 'commune', 1, 'ennemi', [st('brulure', 2), ch('crocs', 5)], { effects: [st('brulure', 3), ch('crocs', 7)] }),
+  ca('course', 'Course Ardente', 'feu', 'technique', 'commune', 1, 'soi', [ch('course', 3)], { effects: [ch('course', 5)] }),
+  ca('eruption', 'Éruption Triomphale', 'feu', 'attaque', 'peu-commune', 2, 'tous', [ch('eruption', 3)], { effects: [ch('eruption', 4)] }),
+  ca('flamme', 'Flamme Olympique', 'feu', 'attaque', 'rare', 2, 'tous', [ch('flamme', 4)], { effects: [ch('flamme', 8)] }, ['epuisee']),
   // ——— Mew ———
-  me('rafale', 'Psyko-Rafale', 'psy', 'attaque', 'commune', 1, 'ennemi', [dmg(7), draw(1)], { effects: [dmg(10), draw(1)] }),
-  me('souvenir', 'Souvenir Ancestral', 'psy', 'technique', 'peu-commune', 1, 'soi', [{ kind: 'ajoute-carte', from: 'tous', count: 1, free: true }], { effects: [{ kind: 'ajoute-carte', from: 'tous', count: 2, free: true }] }, ['epuisee']),
-  me('prisme', 'Prisme Psychique', 'psy', 'attaque', 'peu-commune', 2, 'ennemi', [dmg(4, { parTypesMain: 2 })], { effects: [dmg(4, { parTypesMain: 3 })] }),
-  me('genome', 'Génome Parfait', 'psy', 'technique', 'rare', 2, 'soi', [st('attaque', 1, 'soi'), st('defense', 1, 'soi'), draw(2)], { cost: 1 }, ['epuisee']),
+  me('rafale', 'Psyko-Rafale', 'psy', 'attaque', 'commune', 1, 'ennemi', [dmg(0, { parTypesMain: 3 })], { effects: [dmg(0, { parTypesMain: 4 })] }),
+  me('souvenir', 'Souvenir Ancestral', 'psy', 'technique', 'peu-commune', 1, 'soi', [ch('souvenir', 1)], { effects: [ch('souvenir', 2)] }, ['epuisee']),
+  me('prisme', 'Prisme Psychique', 'psy', 'attaque', 'peu-commune', 2, 'ennemi', [dmg(10, { jugement: true })], { effects: [dmg(14, { jugement: true })] }),
+  me('genome', 'Génome Parfait', 'psy', 'technique', 'rare', 2, 'ennemi', [ch('genome', 1)], { cost: 1 }, ['epuisee']),
   // ——— Quelorior ———
-  qu('pinceau', 'Pinceau Doré', 'normal', 'attaque', 'commune', 1, 'ennemi', [dmg(6), { kind: 'argent', amount: 5 }], { effects: [dmg(9), { kind: 'argent', amount: 8 }] }),
-  qu('croquis', 'Croquis Express', 'normal', 'technique', 'peu-commune', 1, 'soi', [{ kind: 'copie' }], { cost: 0 }, ['epuisee']),
-  qu('palette', 'Palette Éclatante', 'normal', 'attaque', 'peu-commune', 2, 'aleatoire', [multi(4, 3)], { effects: [multi(5, 4)] }),
-  qu('chef-d-oeuvre', 'Chef-d’Œuvre', 'normal', 'attaque', 'rare', 3, 'ennemi', [dmg(14, { parArgent: 2 })], { cost: 2 }),
+  qu('pinceau', 'Pinceau Doré', 'normal', 'attaque', 'commune', 1, 'ennemi', [ch('pinceau', 6)], { effects: [ch('pinceau', 9)] }),
+  qu('croquis', 'Croquis Express', 'normal', 'technique', 'peu-commune', 1, 'ennemi', [ch('croquis', 1)], { effects: [ch('croquis', 2)] }, ['epuisee']),
+  qu('palette', 'Palette Éclatante', 'normal', 'attaque', 'peu-commune', 2, 'aleatoire', [ch('palette', 3)], { effects: [ch('palette', 5)] }),
+  qu('chef-d-oeuvre', 'Chef-d’Œuvre', 'normal', 'attaque', 'rare', 2, 'ennemi', [ch('chef', 3)], { effects: [ch('chef', 4)] }),
   // ——— Posipi & Négapi ———
-  { ...du('etincelle', 'Étincelle Champion', 'electrik', 'attaque', 'commune', 1, 'ennemi', [dmg(5), { kind: 'si-relais', fx: [dmg(5)] }], { effects: [dmg(7), { kind: 'si-relais', fx: [dmg(7)] }] }), duoSide: 'posipi' },
-  { ...du('bouclier', 'Bouclier Négatif', 'electrik', 'technique', 'commune', 1, 'soi', [prot(7), { kind: 'si-relais', fx: [draw(1)] }], { effects: [prot(10), { kind: 'si-relais', fx: [draw(1)] }] }), duoSide: 'negapi' },
-  du('tonnerre', 'Tonnerre Partagé', 'electrik', 'attaque', 'peu-commune', 2, 'ennemi', [dmg(10), { kind: 'duo-soin', amount: 4 }], { effects: [dmg(13), { kind: 'duo-soin', amount: 6 }] }),
-  du('synchro', 'Synchro Victorieuse', 'electrik', 'technique', 'rare', 1, 'soi', [{ kind: 'duo-relais' }, pa(1), draw(1)], { cost: 0 }, ['epuisee']),
+  { ...du('etincelle', 'Étincelle Champion', 'electrik', 'attaque', 'commune', 1, 'ennemi', [ch('etincelle', 5)], { effects: [ch('etincelle', 8)] }), duoSide: 'posipi' },
+  { ...du('bouclier', 'Bouclier Négatif', 'electrik', 'technique', 'commune', 1, 'soi', [prot(6), { kind: 'epine-tour', amount: 4 }], { effects: [prot(9), { kind: 'epine-tour', amount: 6 }] }), duoSide: 'negapi' },
+  du('tonnerre', 'Tonnerre Partagé', 'electrik', 'attaque', 'peu-commune', 2, 'ennemi', [ch('tonnerre', 4)], { effects: [ch('tonnerre', 3)] }),
+  du('synchro', 'Synchro Victorieuse', 'electrik', 'technique', 'rare', 1, 'soi', [{ kind: 'duo-relais' }, prot(5), pa(1)], { cost: 0 }, ['epuisee']),
   // ——— M. Mime ———
-  mi('mur', 'Mur Triomphal', 'psy', 'technique', 'commune', 1, 'soi', [{ kind: 'mur-manquant' }, prot(3)], { effects: [{ kind: 'mur-manquant' }, prot(6)] }),
+  mi('mur', 'Mur Triomphal', 'psy', 'technique', 'commune', 1, 'soi', [{ kind: 'mur-manquant' }, { kind: 'selon-mur', protection: [prot(4)], lumiere: [prot(4)] }], { effects: [{ kind: 'mur-manquant' }, { kind: 'selon-mur', protection: [prot(7)], lumiere: [prot(7)] }] }),
   mi('pantomime', 'Pantomime Éclatante', 'psy', 'attaque', 'peu-commune', 1, 'ennemi', [dmg(5), { kind: 'brise', protection: [prot(8)], lumiere: [dmg(10)] }], { effects: [dmg(7), { kind: 'brise', protection: [prot(11)], lumiere: [dmg(14)] }] }),
-  mi('rappel', 'Rappel en Scène', 'psy', 'technique', 'peu-commune', 1, 'soi', [{ kind: 'prolonge-murs', amount: 2 }, draw(1)], { effects: [{ kind: 'prolonge-murs', amount: 3 }, draw(1)] }),
-  mi('rideau', 'Tombée du Rideau', 'psy', 'attaque', 'rare', 2, 'tous', [{ kind: 'degats-murs', per: 2 }], { effects: [{ kind: 'degats-murs', per: 3 }] }),
+  mi('rappel', 'Rappel en Scène', 'psy', 'technique', 'peu-commune', 1, 'soi', [{ kind: 'recupere-epuisee', count: 1 }, { kind: 'prolonge-murs', amount: 1 }], { effects: [{ kind: 'recupere-epuisee', count: 2 }, { kind: 'prolonge-murs', amount: 1 }] }),
+  mi('rideau', 'Tombée du Rideau', 'psy', 'attaque', 'rare', 2, 'tous', [{ kind: 'brise-tout', protection: [dmg(12)], lumiere: [dmg(12)] }], { effects: [{ kind: 'brise-tout', protection: [dmg(17)], lumiere: [dmg(17)] }] }),
   // ——— Munja ———
-  mu('griffe', 'Griffe d’Outre-Monde', 'spectre', 'attaque', 'commune', 1, 'ennemi', [dmg(5, { parEpuisee: 1 })], { effects: [dmg(8, { parEpuisee: 1 })] }),
-  mu('carapace', 'Exuvie Dorée', 'insecte', 'technique', 'peu-commune', 1, 'soi', [st('mue', 1, 'soi'), { kind: 'epuise-choix', count: 1, draw: 1 }], { effects: [st('mue', 1, 'soi'), prot(4), { kind: 'epuise-choix', count: 1, draw: 1 }] }),
-  mu('pacte', 'Pacte Funeste', 'spectre', 'technique', 'peu-commune', 0, 'soi', [{ kind: 'ajoute-malediction', count: 1, to: 'defausse' }, pa(1), draw(2)], { effects: [{ kind: 'ajoute-malediction', count: 1, to: 'defausse' }, pa(1), draw(3)] }),
-  mu('requiem', 'Requiem du Ninja', 'spectre', 'attaque', 'rare', 2, 'tous', [dmg(6, { parMalediction: 2 })], { effects: [dmg(9, { parMalediction: 2 })] }),
+  mu('griffe', 'Griffe d’Outre-Monde', 'spectre', 'attaque', 'commune', 1, 'ennemi', [dmg(4, { parMalediction: 3 })], { effects: [dmg(6, { parMalediction: 4 })] }),
+  mu('carapace', 'Exuvie Dorée', 'insecte', 'technique', 'peu-commune', 1, 'soi', [st('mue', 2, 'soi'), { kind: 'purge-maledictions', block: 2 }], { effects: [st('mue', 2, 'soi'), { kind: 'purge-maledictions', block: 4 }] }, ['epuisee']),
+  mu('pacte', 'Pacte Funeste', 'spectre', 'technique', 'peu-commune', 0, 'soi', [{ kind: 'epuise-choix', count: 1 }, pa(2)], { effects: [{ kind: 'epuise-choix', count: 1, draw: 1 }, pa(2)] }),
+  mu('requiem', 'Requiem du Ninja', 'spectre', 'attaque', 'rare', 2, 'tous', [dmg(6, { seuilEpuisee: { min: 10, amount: 30 } })], { effects: [dmg(9, { seuilEpuisee: { min: 8, amount: 30 } })] }),
   // ——— Zorua ———
-  zo('feinte', 'Feinte Royale', 'tenebres', 'attaque', 'commune', 1, 'ennemi', [dmg(6), st('tourmente', 1)], { effects: [dmg(9), st('tourmente', 1)] }),
-  zo('masque', 'Masque du Champion', 'tenebres', 'technique', 'commune', 1, 'soi', [{ kind: 'prot-deguise', amount: 5, bonus: 5 }], { effects: [{ kind: 'prot-deguise', amount: 7, bonus: 7 }] }),
-  zo('illusion', 'Illusion Sournoise', 'tenebres', 'attaque', 'peu-commune', 1, 'ennemi', [{ kind: 'vol-attaque', amount: 1 }, dmg(7)], { effects: [{ kind: 'vol-attaque', amount: 2 }, dmg(9)] }),
+  zo('feinte', 'Feinte Royale', 'tenebres', 'attaque', 'commune', 1, 'ennemi', [dmg(6), { kind: 'statut-si-attaque', status: 'ratage', stacks: 1 }], { effects: [dmg(9), { kind: 'statut-si-attaque', status: 'ratage', stacks: 1 }] }),
+  zo('masque', 'Masque du Champion', 'tenebres', 'technique', 'peu-commune', 1, 'ennemi', [{ kind: 'second-visage' }, prot(5)], { effects: [{ kind: 'second-visage' }, prot(9)] }),
+  zo('illusion', 'Illusion Sournoise', 'tenebres', 'attaque', 'peu-commune', 1, 'ennemi', [dmg(4), st('leurre', 1)], { effects: [dmg(7), st('leurre', 1)] }),
   zo('trone', 'Trône Volé', 'tenebres', 'technique', 'rare', 1, 'ennemi', [{ kind: 'vol-bonus' }, draw(1)], { cost: 0 }, ['epuisee']),
   // ——— Évoli ———
-  ev('charge', 'Charge Prometteuse', 'normal', 'attaque', 'commune', 1, 'ennemi', [dmg(7)], { effects: [dmg(10)], keywords: ['adaptable'] }),
+  ev('charge', 'Charge Prometteuse', 'normal', 'attaque', 'commune', 1, 'ennemi', [dmg(5, { parAdaptable: 1 })], { effects: [dmg(7, { parAdaptable: 2 })], keywords: ['adaptable'] }),
   ev('calin', 'Câlin Évolutif', 'normal', 'technique', 'commune', 1, 'soi', [{ kind: 'protection-par-pioche', per: 2, base: 4 }], { effects: [{ kind: 'protection-par-pioche', per: 3, base: 5 }] }),
-  ev('eveil', 'Éveil Multiple', 'normal', 'technique', 'peu-commune', 1, 'soi', [draw(2), { kind: 'soigne-statut' }], { effects: [draw(3), { kind: 'soigne-statut' }] }),
+  ev('eveil', 'Éveil Multiple', 'normal', 'technique', 'peu-commune', 1, 'ennemi', [ch('eveil', 2)], { effects: [ch('eveil', 3)] }),
   ev('potentiel', 'Potentiel Infini', 'normal', 'technique', 'rare', 2, 'ennemi', [{ kind: 'atout-evolutif' }], { cost: 1 }, ['epuisee']),
 ];
 
