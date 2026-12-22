@@ -14,7 +14,7 @@ import { randomSeed } from './core/rng';
 import { BOSS_ROW, LAST_ACT, Run, runHooks, SECRET_ACT, SUMMIT_STEPS, RUSH_STEPS } from './core/run';
 import { SIGNATURE_CARDS, SKIN_SIGNATURE_CARDS } from './data/events-celebi';
 import { renderModeSelect, renderRushMap, renderRushDraft, renderRushIntro, type GameMode } from './ui/rush-view';
-import { renderTournoiBracket, renderTournoiIntro, renderVestiaire } from './ui/tournoi-view';
+import { renderSteal, renderTournoiBracket, renderTournoiIntro, renderVestiaire } from './ui/tournoi-view';
 import { championSetup } from './core/tournoi';
 import { championEnemies, TOURNOI_ROUNDS } from './data/champions';
 import { CombatView } from './ui/combat-view';
@@ -334,7 +334,7 @@ function startRun(character: CharacterId, mode: GameMode = new URLSearchParams(l
   run.applySkin(equippedSkin(save, character), skinDef(character, equippedSkin(save, character)));
   activeRun = run;
   if (mode === 'rush') run.setupRush();
-  if (mode === 'tournoi') run.setupTournoi();
+  if (mode === 'tournoi') run.setupTournoi(save.tournoiChampion);
   // Rouages du Temps et de l'Espace : seulement après avoir apaisé Dialga Primal avec au moins 3 Pokémon différents
   const dialgaWins = (['riolu', 'vipelierre', 'kangourex', 'caninos', 'mew', 'quelorior', 'duo', 'mime', 'munja', 'zorua', 'evoli'] as CharacterId[]).filter((c) => beatenBosses(save, c).includes('dialga-primal')).length;
   run.cogsUnlocked = dialgaWins >= 3 || params.has('rouages') || params.has('tous');
@@ -527,14 +527,14 @@ function tournoiFight(run: Run): void {
       run.tournoiRound++;
       if (run.tournoiRound >= TOURNOI_ROUNDS.length) return endRun(run, true);
       run.tournoiVestiaire = true;
-      // Butin : des Pokédollars et une carte volée dans le deck du champion
-      const pool = [...new Set(setup.decks.flat().map((k) => k.defId))].filter((id) => cardDef(id).rarity !== 'depart');
-      const cards = run.rng.shuffle(pool.length >= 3 ? pool : [...new Set(setup.decks.flat().map((k) => k.defId))]).slice(0, 3);
       persist(run, false);
-      renderReward(screen, run, {
+      // Butin : 2 cartes volées parmi toutes celles du champion, puis ₽, baie et 1 carte de ton Pokémon parmi 3
+      const reward = () => renderReward(screen, run, {
         money: run.relics.includes('relique-or') ? 0 : run.rng.int(60, 120) * (run.relics.includes('piece-rune') ? 1.5 : 1) | 0,
-        cards, label: 'Champion vaincu', title: `${name} est vaincu ! Vole-lui une carte`, berry: run.rollBerry(),
+        cards: run.cardChoices('combat'), label: 'Champion vaincu', title: `${name} est vaincu !`, berry: run.rollBerry(),
       }, () => showTournoi(run));
+      if (run.noCardGain) return reward();
+      renderSteal(screen, run, name, setup.decks.flat(), reward);
     },
   );
   (window as unknown as { __test: unknown }).__test = view;
@@ -853,6 +853,7 @@ function endRun(run: Run, victory: boolean): void {
   if (run.mode === 'tournoi' && victory) {
     const first = save.completions?.[`${run.character}:tournoi`] === undefined;
     save.tournoiWins = (save.tournoiWins ?? 0) + 1;
+    save.tournoiChampion = { character: run.character, skin: run.skin, deck: run.deck.map((k) => ({ defId: k.defId, upgraded: k.upgraded })) };
     (save.completions ??= {})[`${run.character}:tournoi`] ??= Date.now();
     writeSave(save);
     if (first) showAchievement({ name: `Champion du Tournoi : ${CHARACTERS[run.character].name}`, icon: '🏆', text: '4 nouvelles cartes et un Ruban de Champion sont débloqués pour tous les modes de jeu !', hard: true }, 600);

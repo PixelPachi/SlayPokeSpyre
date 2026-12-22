@@ -2527,3 +2527,38 @@ html.mobile, html.mobile body { overscroll-behavior: none; -webkit-touch-callout
 .mirror-preview.champ-top { right: auto; left: 50%; top: auto; bottom: calc(100% + 34px); transform: translateX(-50%); }
 .mirror-preview.champ-top .mp-card { width: 60px; height: 84px; }
 .mirror-preview.champ-top .card { transform: scale(.4); }
+/* Tournoi : bracket */
+.bracket { position: absolute; inset: 0; pointer-events: none; }
+.bracket svg { position: absolute; left: 0; top: 0; }
+.bracket path { fill: none; stroke: #ffd76a33; stroke-width: 3; }
+.bracket path.on { stroke: #ffd76a; stroke-width: 4; filter: drop-shadow(0 0 4px #ffb347); }
+.bk-node { position: absolute; width: 50px; height: 50px; margin: -25px 0 0 -25px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(#5a2c14, #1f0c05); border: 3px solid #8a5a2a; }
+.bk-node img { width: 62px; height: 62px; margin-top: -8px; image-rendering: pixelated; object-fit: contain; }
+.bk-node.empty { background: #0006; border-style: dashed; border-color: #8a5a2a66; }
+.bk-node.me { border-color: #7fd0ff; box-shadow: 0 0 12px #7fd0ff99; }
+.bk-node.next { border-color: #ffd76a; box-shadow: 0 0 16px #ffd76a; animation: tnPulse 1.6s ease-in-out infinite; }
+.bk-node.hidden img { filter: brightness(0) drop-shadow(0 0 2px #ffd76a66); }
+.bk-node.lost img { filter: grayscale(1) brightness(.6); }
+.bk-node.lost::after { content: '✕'; position: absolute; color: #ff6b5a; font-weight: 900; font-size: 26px; text-shadow: 0 1px 3px #000; }
+.bk-node.titre { width: 70px; height: 70px; margin: -35px 0 0 -35px; border-color: #ffd76a; background: radial-gradient(#8a5a14, #2a1505); }
+.bk-node.titre img { width: 84px; height: 84px; }
+.bk-crown { position: absolute; top: -22px; font-style: normal; font-size: 22px; }
+.bk-node.qual { width: 42px; height: 42px; margin: -21px 0 0 -21px; }
+.bk-node.qual img { width: 52px; height: 52px; }
+.bk-label { position: absolute; transform: translateX(-50%); color: #ffd76a; font-weight: 900; font-size: 13px; text-shadow: 0 1px 3px #000; white-space: nowrap; }
+.tn-card.bk-card { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); width: 250px; margin: 0; padding: 10px 12px 12px; gap: 4px; }
+.bk-card .tn-foe { height: 90px; }
+.bk-card .tn-foe img { height: 104px; margin-top: -10px; }
+.bk-card .tn-name { font-size: 18px; }
+.bk-card .tn-name em { font-size: 13px; display: block; }
+.bk-card .tn-stats { font-size: 13px; gap: 10px; }
+.bk-card .tn-gimmick { font-size: 11.5px; padding: 5px 8px; }
+.bk-card .tn-go { font-size: 15px; min-width: 90%; }
+/* Tournoi : vol de cartes */
+.steal-grid { position: relative; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 8px; width: 1180px; max-height: 520px; overflow-y: auto; padding: 14px 6px; margin-top: 6px; }
+.steal-card { background: none; border: 0; padding: 0; cursor: pointer; border-radius: 14px; transition: transform .15s; }
+.steal-card { width: 150px; height: 210px; }
+.steal-card .card { transform: none; margin: 0; }
+.steal-card:hover { transform: translateY(-4px); }
+.steal-card.on { filter: drop-shadow(0 0 10px #ffd76a) drop-shadow(0 0 4px #ffd76a); transform: translateY(-6px); }
+.steal-bar { position: relative; display: flex; gap: 14px; margin: 8px 0; }

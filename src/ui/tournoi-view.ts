@@ -3,12 +3,15 @@ import type { Run } from '../core/run';
 import type { CharacterId } from '../core/model';
 import { CHARACTERS } from '../data/characters';
 import { SKINS, skinSprite } from '../data/skins';
-import { CHAMPION_STYLE, TOURNOI_ROUNDS, championForm } from '../data/champions';
+import { BRACKET_FILLERS, CHAMPION_STYLE, TOURNOI_ROUNDS, championForm } from '../data/champions';
+import { Rng } from '../core/rng';
 import { allRelics } from '../data/relics';
 import { topbar, openDeckOverlay, relicIcon } from './run-ui';
 import { bindDeck, renderShop } from './node-views';
 import { asset, esc } from './util';
 import { sfx } from '../audio/audio';
+import { cardDef } from '../data/cards';
+import { renderCard } from './card';
 
 type Done = () => void;
 
@@ -19,37 +22,103 @@ function foeLook(run: Run, i: number): { name: string; sprite: string; skin?: st
   const form = championForm(f.character, i);
   const skin = f.skin ? SKINS[f.character]?.find((k) => k.id === f.skin) : undefined;
   const sprite = f.character === 'duo' ? 'sprites/pokemon/front/311.png' : skin ? skinSprite(form.dex, skin.id) : `sprites/pokemon/front/${form.dex}.png`;
-  return { name: f.character === 'duo' ? CHARACTERS.duo.name : form.name, sprite, skin: skin?.name, c: f.character };
+  return { name: f.former ? `${form.name} (ton champion)` : f.character === 'duo' ? CHARACTERS.duo.name : form.name, sprite, skin: skin?.name, c: f.character };
 }
 
-/** Le tableau : les 7 tours, le prochain adversaire et sa fiche. */
+/** Le tableau du tournoi : qualifications, puis un vrai bracket (huitièmes → finale) et le Champion en titre. */
 export function renderTournoiBracket(root: HTMLElement, run: Run, onFight: Done): void {
   const cur = run.tournoiRound;
   const look = foeLook(run, cur);
   const r = TOURNOI_ROUNDS[cur];
-  const st = CHAMPION_STYLE[look.c];
-  const slot = (i: number) => {
-    const l = foeLook(run, i);
-    const state = i < cur ? 'done' : i === cur ? 'next' : 'later';
-    // Les adversaires à venir restent une surprise (silhouette), sauf le Champion en titre
-    const hidden = state === 'later' && i !== TOURNOI_ROUNDS.length - 1;
-    return `<div class="tn-slot ${state} ${hidden ? 'hidden' : ''} ${i === TOURNOI_ROUNDS.length - 1 ? 'titre' : ''}">
-      <div class="tn-ico"><img src="${asset(l.sprite)}" alt="">${state === 'done' ? '<i class="tn-check">✔</i>' : ''}</div>
-      <small>${esc(TOURNOI_ROUNDS[i].short)}</small>
-    </div>`;
+  const foe = run.tournoiFoes[cur];
+  const st = foe.former ? { gimmick: 'Ton champion', text: 'Le Pokémon et le deck de ta dernière victoire au tournoi : bats-le pour prendre sa place.' } : CHAMPION_STYLE[look.c];
+  // Le reste du tableau est rempli de Pokémon tirés d'après la graine de la run
+  const rng = new Rng(`${run.seed}:bracket`);
+  const fillers = rng.shuffle([...BRACKET_FILLERS]);
+  let fi = 0;
+  const filler = () => `sprites/pokemon/front/${fillers[fi++ % fillers.length]}.png`;
+  const me = run.form ?? { dex: CHARACTERS[run.character].dex[0] };
+  const meSprite = skinSprite(me.dex, run.skin);
+  // Huitièmes : 8 matchs (4 à gauche, 4 à droite). Le joueur est en haut à gauche.
+  // Ses adversaires : 1/8 = tour 2, vainqueur du match voisin = tour 3, autre quart = tour 4, finale = tour 5 (côté droit).
+  type Slot = { sprite: string; foe?: number; me?: boolean };
+  const eighth: Slot[] = Array.from({ length: 16 }, () => ({ sprite: filler() }));
+  eighth[0] = { sprite: meSprite, me: true };
+  eighth[1] = { sprite: foeLook(run, 2).sprite, foe: 2 };
+  eighth[2 + rng.int(0, 1)] = { sprite: foeLook(run, 3).sprite, foe: 3 };
+  eighth[4 + rng.int(0, 3)] = { sprite: foeLook(run, 4).sprite, foe: 4 };
+  eighth[8 + rng.int(0, 7)] = { sprite: foeLook(run, 5).sprite, foe: 5 };
+  // Vainqueurs des autres matchs (une fois le tour joué) : l'adversaire prévu s'il y en a un, sinon au hasard
+  const winners = (slots: Slot[]): Slot[] => Array.from({ length: slots.length / 2 }, (_, i) => {
+    const a = slots[2 * i], b = slots[2 * i + 1];
+    if (a.me) return a;
+    if (a.foe !== undefined) return a;
+    if (b.foe !== undefined) return b;
+    return rng.next() < 0.5 ? a : b;
+  });
+  const quarter = winners(eighth), semi = winners(quarter), fin = winners(semi);
+  const roundOf = [2, 3, 4, 5]; // tour du joueur pour chaque colonne (1/8, 1/4, 1/2, finale)
+  // Une colonne est « jouée » quand le joueur a passé ce tour
+  const played = (col: number) => cur > roundOf[col];
+  const hiddenFoe = (s: Slot) => s.foe !== undefined && s.foe > cur;
+  const W = 1280, top = 128, H = 560;
+  const colX = [150, 270, 385, 500]; // gauche ; la droite est symétrique
+  const ys = (n: number, k: number) => top + (H / n) * (k + 0.5);
+  let svg = '';
+  let html = '';
+  const node = (x: number, y: number, s: Slot | null, cls = '') => {
+    if (!s) { html += `<div class="bk-node empty ${cls}" style="left:${x}px;top:${y}px"></div>`; return; }
+    const lost = !s.me && s.foe !== undefined && s.foe < cur;
+    html += `<div class="bk-node ${s.me ? 'me' : ''} ${s.foe === cur ? 'next' : ''} ${hiddenFoe(s) ? 'hidden' : ''} ${lost ? 'lost' : ''} ${cls}" style="left:${x}px;top:${y}px"><img src="${asset(s.sprite)}" alt=""></div>`;
   };
+  const line = (x1: number, y1: number, x2: number, y2: number, on: boolean) => {
+    const mx = (x1 + x2) / 2;
+    svg += `<path d="M${x1} ${y1} H${mx} V${y2} H${x2}" class="${on ? 'on' : ''}"/>`;
+  };
+  const fx = W / 2, fy = top + H / 2 - 64;
+  const cols: Slot[][] = [eighth, quarter, semi];
+  for (const side of [0, 1]) {
+    const X = (x: number) => (side ? W - x : x);
+    for (let c = 0; c < 3; c++) {
+      const list = cols[c].slice(side * cols[c].length / 2, (side + 1) * cols[c].length / 2);
+      const n = list.length;
+      list.forEach((s, k) => {
+        const shown = c === 0 || played(c - 1);
+        node(X(colX[c]), ys(n, k), shown ? s : null);
+        // lien vers le match suivant
+        const nx = c === 2 ? (side ? fx + 70 : fx - 70) : X(colX[c + 1]);
+        const ny = c === 2 ? fy : ys(n / 2, Math.floor(k / 2));
+        line(X(colX[c]) + (side ? -26 : 26), ys(n, k), nx + (side ? 26 : -26), ny, side === 0 && k === 0 && played(c));
+      });
+    }
+  }
+  // Finale (au centre) et Champion en titre au-dessus
+  node(fx - 70, fy, played(2) ? fin[0] : null, 'final');
+  node(fx + 70, fy, played(2) ? fin[1] : null, 'final');
+  html += `<div class="bk-label" style="left:${fx}px;top:${fy - 46}px">Finale</div>`;
+  const titre = foeLook(run, 6);
+  html += `<div class="bk-node titre ${cur === 6 ? 'next' : ''}" style="left:${fx}px;top:${top + 40}px"><img src="${asset(titre.sprite)}" alt=""><i class="bk-crown">👑</i></div>`;
+  html += `<div class="bk-label" style="left:${fx}px;top:${top - 44}px">Champion en titre</div>`;
+  svg += `<path d="M${fx} ${fy - 30} V${top + 74}" class="${cur >= 6 ? 'on' : ''}"/>`;
+  // Qualifications : deux petits combats avant les huitièmes
+  const qx = 50;
+  [0, 1].forEach((i) => {
+    const l = foeLook(run, i);
+    html += `<div class="bk-node qual ${i === cur ? 'next' : ''} ${i < cur ? 'lost' : ''} ${i > cur ? 'hidden' : ''}" style="left:${qx}px;top:${ys(8, 0) + (i ? 70 : 0) + 60}px"><img src="${asset(l.sprite)}" alt=""></div>`;
+  });
+  html += `<div class="bk-label" style="left:${qx}px;top:${ys(8, 0) + 18}px">Qualif.</div>`;
+  svg += `<path d="M${qx + 26} ${ys(8, 0) + 95} H${colX[0] - 70} V${ys(8, 0)} H${colX[0] - 26}" class="${cur >= 2 ? 'on' : ''}"/>`;
+  ['1/8', '1/4', '1/2'].forEach((t, c) => { html += `<div class="bk-label" style="left:${colX[c]}px;top:${top - 18}px">${t}</div><div class="bk-label" style="left:${W - colX[c]}px;top:${top - 18}px">${t}</div>`; });
   root.innerHTML = `
     <div class="tournoi-screen" style="${bgVar()}">
       ${topbar(run, `Tournoi des Champions · ${r.name}`)}
-      <h1 class="tn-title">Tournoi des Champions</h1>
-      <div class="tn-ladder">${TOURNOI_ROUNDS.map((_, i) => slot(i)).join('<span class="tn-link"></span>')}</div>
-      <div class="tn-card">
+      <div class="bracket"><svg viewBox="0 0 ${W} 720" width="${W}" height="720">${svg}</svg>${html}</div>
+      <div class="tn-card bk-card">
         <div class="tn-round">${esc(r.name)}</div>
-        <div class="tn-foe"><img class="${look.c === 'duo' ? 'duo' : ''}" src="${asset(look.sprite)}" alt="">${look.c === 'duo' ? `<img class="duo" src="${asset('sprites/pokemon/front/312.png')}" alt="">` : ''}</div>
+        <div class="tn-foe"><img src="${asset(look.sprite)}" alt="">${look.c === 'duo' && !foe.former ? `<img src="${asset('sprites/pokemon/front/312.png')}" alt="">` : ''}</div>
         <div class="tn-name">${esc(look.name)}${look.skin ? ` <em>· ${esc(look.skin)}</em>` : ''}</div>
-        <div class="tn-stats"><span>❤ ${look.c === 'duo' ? `2 × ${Math.round(r.hp * 0.55)}` : r.hp} PV</span><span>⚡ ${r.pa} PA${cur === 5 ? ' (+1 tous les 3 tours)' : ''}</span></div>
+        <div class="tn-stats"><span>❤ ${look.c === 'duo' ? `2 × ${Math.round(r.hp * 0.55)}` : r.hp} PV</span><span>⚡ ${r.pa} PA${cur === 5 ? ' (+1 / 3 tours)' : ''}</span></div>
         <div class="tn-gimmick"><b>★ ${esc(st.gimmick)}</b><span>${esc(st.text)}</span></div>
-        <p class="tn-hint">Le champion joue ses propres cartes : survole son intention pour voir celles qu’il va jouer.</p>
         <button class="btn primary tn-go">Entrer dans l’arène</button>
       </div>
     </div>`;
@@ -129,4 +198,32 @@ function rareRelics(run: Run): string[] {
   const owned = new Set(run.relics);
   const pool = allRelics().filter((r) => r.rarity === 'rare' && !owned.has(r.id) && (r.owner === 'commun' || r.owner === run.character) && !r.champion && (r.owner === 'commun' || run.unlockedRelics.includes(r.id) || r.free));
   return run.rng.shuffle(pool.map((r) => r.id)).slice(0, 3);
+}
+
+/** Après une victoire : vole 2 cartes parmi toutes celles que le champion avait pour ce combat. */
+export function renderSteal(root: HTMLElement, run: Run, name: string, cards: { defId: string; upgraded: boolean }[], done: Done): void {
+  const seen = new Set<string>();
+  const list = cards.filter((k) => { const key = `${k.defId}|${k.upgraded}`; if (seen.has(key)) return false; seen.add(key); return true; })
+    .sort((a, b) => cardDef(a.defId).name.localeCompare(cardDef(b.defId).name));
+  const picked = new Set<number>();
+  root.innerHTML = `
+    <div class="tournoi-screen steal" style="${bgVar()}">
+      ${topbar(run, 'Tournoi des Champions · Butin')}
+      <h1 class="tn-title">${esc(name)} est vaincu !</h1>
+      <p class="tn-sub">Vole-lui <b>2 cartes</b> parmi toutes celles qu’il avait pour ce combat.</p>
+      <div class="steal-grid">${list.map((k, i) => `<button class="steal-card" data-i="${i}">${renderCard(cardDef(k.defId, k.upgraded))}</button>`).join('')}</div>
+      <div class="steal-bar"><button class="btn steal-skip">Ne rien voler</button><button class="btn primary steal-ok" disabled>Voler (0/2)</button></div>
+    </div>`;
+  const ok = root.querySelector<HTMLButtonElement>('.steal-ok')!;
+  root.querySelectorAll<HTMLElement>('.steal-card').forEach((b) => b.addEventListener('click', () => {
+    const i = Number(b.dataset.i);
+    if (picked.has(i)) picked.delete(i); else if (picked.size < 2) picked.add(i); else return;
+    b.classList.toggle('on', picked.has(i));
+    sfx('clic');
+    ok.disabled = picked.size === 0;
+    ok.textContent = `Voler (${picked.size}/2)`;
+  }));
+  ok.addEventListener('click', () => { for (const i of picked) run.addCard(list[i].defId, list[i].upgraded); sfx('baie'); done(); });
+  root.querySelector('.steal-skip')!.addEventListener('click', done);
+  bindDeck(root, run);
 }

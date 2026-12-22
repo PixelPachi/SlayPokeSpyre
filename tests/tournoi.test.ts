@@ -39,6 +39,14 @@ describe('Tournoi des Champions', () => {
       expect(acted, `${ch} ${round}`).toBeGreaterThan(0);
     }
   });
+  it('le dernier vainqueur devient le Champion en titre, avec le deck de sa run', () => {
+    const deck = [...Array(6)].map(() => ({ defId: 'riolu-ch-direct', upgraded: true }));
+    const foes = drawFoes(new Rng('h'), 'mew', { character: 'riolu', skin: 'magma', deck });
+    expect(foes[6]).toMatchObject({ character: 'riolu', skin: 'magma', former: true });
+    expect(foes.slice(0, 6).some((f) => f.character === 'riolu')).toBe(false);
+    const d = championDecks('S', 6, foes[6]);
+    expect(d[0].filter((k) => k.defId === 'riolu-ch-direct')).toHaveLength(6);
+  });
   it('4 cartes et un Ruban par Pokémon', () => {
     for (const ch of TOURNOI_ROSTER) {
       expect(championCards(ch)).toHaveLength(4);

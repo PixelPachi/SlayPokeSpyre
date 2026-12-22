@@ -434,12 +434,12 @@ export class Run {
   }
 
   /** Tournoi des Champions : 7 champions tirés d'avance, dans l'Arène des Champions. */
-  setupTournoi(): void {
+  setupTournoi(holder?: import('./tournoi').TournoiChampion): void {
     this.mode = 'tournoi';
     this.zone = TOURNOI_ZONE;
     this.act = 1;
     this.tournoiRound = 0;
-    this.tournoiFoes = drawFoes(this.rng, this.character);
+    this.tournoiFoes = drawFoes(this.rng, this.character, holder);
   }
 
   /** Boss Rush : les Colonnes Lances, les 9 dominants et les 3 gardiens de la run sont tirés d'avance. */

@@ -7,12 +7,21 @@ import { cardDef, rewardPool } from '../data/cards';
 import { TOURNOI_ROSTER, TOURNOI_ROUNDS, championForm } from '../data/champions';
 import type { ChampionSetup } from './combat/champion';
 
-export interface TournoiFoe { character: CharacterId; skin?: string }
+export interface TournoiFoe {
+  character: CharacterId; skin?: string;
+  /** Champion en titre : le Pokémon et le deck de ta dernière victoire au tournoi. */
+  former?: boolean;
+  deck?: { defId: string; upgraded: boolean }[];
+}
+
+/** Le dernier vainqueur du tournoi (sauvegardé) devient le Champion en titre. */
+export type TournoiChampion = { character: CharacterId; skin?: string; deck: { defId: string; upgraded: boolean }[] };
 
 /** 7 adversaires parmi les 10 autres Pokémon (jamais deux fois le même) ; le Champion en titre a toujours un skin. */
-export function drawFoes(rng: Rng, me: CharacterId): TournoiFoe[] {
-  const pool = rng.shuffle(TOURNOI_ROSTER.filter((c) => c !== me));
+export function drawFoes(rng: Rng, me: CharacterId, holder?: TournoiChampion): TournoiFoe[] {
+  const pool = rng.shuffle(TOURNOI_ROSTER.filter((c) => c !== me && c !== holder?.character));
   return TOURNOI_ROUNDS.map((_, i) => {
+    if (holder && i === TOURNOI_ROUNDS.length - 1) return { character: holder.character, skin: holder.skin, former: true, deck: holder.deck.map((k) => ({ ...k })) };
     const c = pool[i];
     const skins = (SKINS[c] ?? []).filter((k) => k.id !== 'glitch' && k.id !== 'primordial');
     const withSkin = skins.length > 0 && (i === TOURNOI_ROUNDS.length - 1 || rng.next() < 0.3);
@@ -42,6 +51,13 @@ export function championDecks(seed: string, round: number, foe: TournoiFoe): { d
     while (ids.length < 8 && own.length) ids.push(rng.pick(own));
     return ids.map((defId) => ({ defId, upgraded: rng.next() < r.upgrade }));
   };
+  // Champion en titre : le deck de la run gagnante (complété si trop peu de cartes jouables)
+  if (foe.deck) {
+    const own = foe.deck.filter((k) => PLAYABLE(k.defId));
+    const pad = (list: { defId: string; upgraded: boolean }[]) => { const out = [...list]; while (out.length < 8 && pool.length) out.push({ defId: rng.pick(pool), upgraded: true }); return out; };
+    if (foe.character === 'duo') return [pad(own.filter((k) => cardDef(k.defId).duoSide !== 'negapi')), pad(own.filter((k) => cardDef(k.defId).duoSide !== 'posipi'))];
+    return [pad(own)];
+  }
   if (foe.character === 'duo') return [build((id) => cardDef(id).duoSide !== 'negapi'), build((id) => cardDef(id).duoSide !== 'posipi')];
   return [build(() => true)];
 }
@@ -51,13 +67,13 @@ export function championSetup(seed: string, round: number, foe: TournoiFoe, play
   const r = TOURNOI_ROUNDS[round];
   const form = championForm(foe.character, round);
   const skin = foe.skin ? SKINS[foe.character]?.find((k) => k.id === foe.skin) : undefined;
-  const zorua = foe.character === 'zorua';
+  const zorua = foe.character === 'zorua' && !foe.deck;
   return {
     character: foe.character, round, pa: r.pa, hp: r.hp, dmg: r.dmg,
     decks: zorua ? [playerDeck.filter((k) => PLAYABLE(k.defId)).map((k) => ({ ...k }))] : championDecks(seed, round, foe),
     form,
     spriteUrl: zorua && playerLook ? playerLook.sprite : skin ? skinSprite(form.dex, skin.id) : undefined,
-    name: zorua && playerLook ? `${playerLook.name} ?` : undefined,
+    name: zorua && playerLook ? `${playerLook.name} ?` : foe.former ? `${form.name} (champion en titre)` : undefined,
     skinName: skin?.name,
   };
 }

@@ -37,6 +37,8 @@ export interface SaveData {
   rushWins?: number;
   /** Tournois des Champions gagnés (tous Pokémon confondus). */
   tournoiWins?: number;
+  /** Dernier vainqueur du tournoi : il devient le Champion en titre jusqu'à la prochaine victoire. */
+  tournoiChampion?: import('./tournoi').TournoiChampion;
   /** Cartes Solaires ou Lunaires jouées, tous Pokémon confondus (skin Évoli Éclipse). */
   astralPlayed?: number;
 }
