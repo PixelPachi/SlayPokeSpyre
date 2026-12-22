@@ -25,7 +25,8 @@ export function drawFoes(rng: Rng, me: CharacterId, holder?: TournoiChampion): T
     if (holder && i === TOURNOI_ROUNDS.length - 1) return { character: holder.character, skin: holder.skin, former: true, deck: holder.deck.map((k) => ({ ...k })) };
     const c = pool[i];
     // Le skin chromatique est aussi rare qu'un Pokémon chromatique en run classique
-    if (rng.next() < SHINY_CHANCE) return { character: c, skin: 'shiny' };
+    // (le Champion en titre n'est chromatique que si ta dernière victoire au tournoi s'est faite avec le skin chromatique)
+    if (i < TOURNOI_ROUNDS.length - 1 && rng.next() < SHINY_CHANCE) return { character: c, skin: 'shiny' };
     const skins = (SKINS[c] ?? []).filter((k) => k.id !== 'glitch' && k.id !== 'primordial' && k.id !== 'shiny');
     const withSkin = skins.length > 0 && (i === TOURNOI_ROUNDS.length - 1 || rng.next() < 0.3);
     return { character: c, skin: withSkin ? rng.pick(skins).id : undefined };

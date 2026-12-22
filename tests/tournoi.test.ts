@@ -19,6 +19,7 @@ describe('Tournoi des Champions', () => {
       expect(new Set(foes.map((f) => f.character)).size).toBe(foes.length);
       expect(foes.some((f) => f.character === 'riolu')).toBe(false);
       expect(foes[6].skin).toBeTruthy();
+      expect(foes[6].skin).not.toBe('shiny');
     }
   });
   it('chaque champion a un deck jouable et joue ses cartes pendant plusieurs tours', () => {

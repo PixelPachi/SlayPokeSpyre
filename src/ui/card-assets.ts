@@ -108,6 +108,13 @@ export function artNoPokemon(name: string): string | undefined {
   return undefined;
 }
 
+/** N'importe quelle illustration de ce nom (celle d'un personnage si aucune version sans Pokémon n'existe). */
+export function artAny(name: string): string | undefined {
+  const s = artSlug(name.replace(/\+$/, ''));
+  for (const [k, url] of ART_URLS) if (k.endsWith(`/${s}`)) return url;
+  return undefined;
+}
+
 // Icônes Gemini des statuts, de l'Aura, des talents, de la Protection et des intentions ennemies.
 const ICONS = import.meta.glob<string>('../assets/ui/statuts/*.png', { eager: true, query: '?url', import: 'default' });
 const ICON_URLS = byName(ICONS);
