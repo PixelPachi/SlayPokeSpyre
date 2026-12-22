@@ -1,6 +1,7 @@
 // Tournoi des Champions : tirage des adversaires et decks des champions.
 import type { CharacterId } from './model';
 import { Rng } from './rng';
+import { SHINY_CHANCE } from './combat/constants';
 import { CHARACTERS } from '../data/characters';
 import { SKINS, skinSprite } from '../data/skins';
 import { cardDef, rewardPool } from '../data/cards';
@@ -23,7 +24,9 @@ export function drawFoes(rng: Rng, me: CharacterId, holder?: TournoiChampion): T
   return TOURNOI_ROUNDS.map((_, i) => {
     if (holder && i === TOURNOI_ROUNDS.length - 1) return { character: holder.character, skin: holder.skin, former: true, deck: holder.deck.map((k) => ({ ...k })) };
     const c = pool[i];
-    const skins = (SKINS[c] ?? []).filter((k) => k.id !== 'glitch' && k.id !== 'primordial');
+    // Le skin chromatique est aussi rare qu'un Pokémon chromatique en run classique
+    if (rng.next() < SHINY_CHANCE) return { character: c, skin: 'shiny' };
+    const skins = (SKINS[c] ?? []).filter((k) => k.id !== 'glitch' && k.id !== 'primordial' && k.id !== 'shiny');
     const withSkin = skins.length > 0 && (i === TOURNOI_ROUNDS.length - 1 || rng.next() < 0.3);
     return { character: c, skin: withSkin ? rng.pick(skins).id : undefined };
   });
