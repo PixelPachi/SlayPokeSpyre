@@ -8,7 +8,7 @@ import type { CardDef } from '../core/model';
 import { TYPE_LABELS } from '../core/types';
 import { CATEGORY_LABELS, CHARACTER_COLORS, STATUS_INFO, TYPE_COLORS, cardText } from './labels';
 import { asset, esc } from './util';
-import { artAny, artNoPokemon, artUrl, orbUrl, frameUrl, fullArtUrl } from './card-assets';
+import { artNoPokemon, artUrl, orbUrl, frameUrl, fullArtUrl } from './card-assets';
 
 export interface CardRenderOptions {
   uid?: number;
@@ -78,8 +78,8 @@ const isEnemyCard = (d: CardDef) => d.id.startsWith('ennemi-') || (d.id.includes
 function cardArt(d: CardDef): string | undefined {
   const src = artSource(d);
   // Signature copiée : une illustration dédiée (avec le Pokémon) si le nom est partagé avec une carte neutre (Jackpot, Blizzard)
-  // Copie d'une capacité ennemie : la version sans Pokémon, sinon l'illustration d'un personnage qui a la même capacité
-  if (isEnemyCard(src)) return (src.copiedSignature ? artNoPokemon(`sig ${src.artName ?? src.name}`) : undefined) ?? artNoPokemon(src.artName ?? src.name) ?? artAny(src.artName ?? src.name);
+  // Copie d'une capacité ennemie : la même illustration que quand l'ennemi l'utilise
+  if (isEnemyCard(src)) return (src.copiedSignature ? artNoPokemon(`sig ${src.artName ?? src.name}`) : undefined) ?? artNoPokemon(src.artName ?? src.name);
   // Duo : d'abord l'illustration Gemini avec Posipi / Négapi (au nom de la carte), sinon l'attaque d'origine
   if (src.character === 'duo') return artUrl(src.name, 'duo') ?? artUrl(src.artName ?? src.name, 'duo') ?? artNoPokemon(src.artName ?? src.name);
   return artUrl(src.artName ?? src.name, src.character);

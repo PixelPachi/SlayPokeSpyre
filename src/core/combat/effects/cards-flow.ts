@@ -403,7 +403,7 @@ export const CARDS_FLOW_EFFECTS: EffectHandlers = {
     if (!def) return;
     // la capacité qu'il prépare, sinon une de ses capacités au hasard
     // Champion (ou Arceus) : il prépare une vraie carte → Gribouille copie cette carte
-    const shown = [target.intent, ...(target.extraIntents ?? [])].filter((m) => m?.mirrorOf);
+    const shown = c.gimmickOf(target) === 'champion' ? [target.intent, ...(target.extraIntents ?? [])].filter((m) => m?.mirrorOf) : [];
     const real = shown[c.gribouillePick ?? 0] ?? shown[0];
     c.gribouillePick = null;
     const move = real ?? def.moves.find((m) => m.id === target.intent?.id) ?? c.rng.pick(def.moves);

@@ -28,6 +28,8 @@ import {
   previewCardDamage as previewCardDamageFn,
   previewOn as previewOnFn,
   previewIntentDamage as previewIntentDamageFn,
+  previewMoveDamage as previewMoveDamageFn,
+  previewChampionDamages as previewChampionDamagesFn,
   moveBonus as moveBonusFn,
   babyBonus as babyBonusFn,
   babyPlan as babyPlanFn,
@@ -664,6 +666,8 @@ export class Combat {
 
   /** Dégâts par coup annoncés par l'intention d'un ennemi. */
   previewIntentDamage(e: EnemyState): number | null { return previewIntentDamageFn(this, e); }
+  previewMoveDamage(e: EnemyState, m: EnemyMove): number | null { return previewMoveDamageFn(this, e, m); }
+  previewChampionDamages(e: EnemyState): (number | null)[] { return previewChampionDamagesFn(this, e); }
 
   // ——— Actions du joueur ———
 

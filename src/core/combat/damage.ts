@@ -181,6 +181,27 @@ export function previewOn(c: Combat, card: Card, targetUid: number): { perHit: n
 }
 
 /** Dégâts par coup annoncés par l'intention d'un ennemi. */
+/** Dégâts (par coup) d'une capacité précise de l'ennemi, tels qu'ils te toucheront. */
+export function previewMoveDamage(c: Combat, e: EnemyState, m: EnemyMove): number | null {
+  if (m.damage === undefined) return null;
+  if (c.chained(e)) return 0;
+  return Math.floor(computeDamage(m.damage + c.moveBonus(e, m), e, c.player, m.pokeType ?? 'normal').amount * c.fieldMult(m.pokeType ?? 'normal', c.has('lunettes-filtre')));
+}
+
+/** Champion : dégâts par coup de chacune de ses cartes, en tenant compte des effets des cartes jouées avant (Peur, Attaque…). */
+export function previewChampionDamages(c: Combat, e: EnemyState): (number | null)[] {
+  const moves = [e.intent, ...(e.extraIntents ?? [])];
+  const atk = { ...e, statuses: { ...e.statuses } } as EnemyState;
+  const def = { ...c.player, statuses: { ...c.player.statuses } } as typeof c.player;
+  return moves.map((m) => {
+    const out = m.damage === undefined || c.chained(e) ? (m.damage === undefined ? null : 0)
+      : Math.floor(computeDamage(m.damage + c.moveBonus(e, m), atk, def, m.pokeType ?? 'normal').amount * c.fieldMult(m.pokeType ?? 'normal', c.has('lunettes-filtre')));
+    if (m.playerStatus) def.statuses[m.playerStatus.status] = (def.statuses[m.playerStatus.status] ?? 0) + m.playerStatus.stacks;
+    if (m.selfStatus) atk.statuses[m.selfStatus.status] = (atk.statuses[m.selfStatus.status] ?? 0) + m.selfStatus.stacks;
+    return out;
+  });
+}
+
 export function previewIntentDamage(c: Combat, e: EnemyState): number | null {
   if (e.intent.damage === undefined) return null;
   if (c.chained(e)) return 0; // retenu par les Chaînes Rouges

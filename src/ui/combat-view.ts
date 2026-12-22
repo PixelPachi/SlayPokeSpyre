@@ -472,7 +472,13 @@ export class CombatView {
     const dmg = this.combat.previewIntentDamage(e);
     let label = '';
     let tip = esc(m.name);
-    if (m.intent === 'attaque') {
+    const allMoves = [m, ...(e.extraIntents ?? [])];
+    const champDmg = this.combat.gimmickOf(e) === 'champion' ? this.combat.previewChampionDamages(e) : null;
+    const champTotal = champDmg ? allMoves.reduce((s, x, i) => s + (champDmg[i] ?? 0) * (x.hits ?? 1), 0) : 0;
+    if (champDmg && champTotal > 0) {
+      label = `${champTotal}`;
+      tip += ` : ${champTotal} dégâts en tout (${allMoves.map((x, i) => (champDmg[i] !== null ? `${esc(x.name)} ${champDmg[i]}${(x.hits ?? 1) > 1 ? `×${x.hits}` : ''}` : '')).filter(Boolean).join(', ')})`;
+    } else if (m.intent === 'attaque') {
       label = `${dmg}${m.hits && m.hits > 1 ? `×${m.hits}` : ''}`;
       tip += ` : attaque ${m.pokeType ? TYPE_LABELS[m.pokeType] : ''} de ${label} dégâts`;
       if (m.playerStatus) tip += ` et ${m.playerStatus.stacks} ${STATUS_INFO[m.playerStatus.status].label}`;
@@ -497,7 +503,20 @@ export class CombatView {
     if (mate) { tip = tip.replace('gagne', `donne à ${mate.name}`).replace('récupère', `soigne ${mate.name} de`).replace('se renforce', `renforce ${mate.name}`); label = `${label} → ${mate.name}`; }
     const color = m.pokeType ? TYPE_COLORS[m.pokeType] : '#888';
     // Miroir Originel : on voit à l'avance quelle carte de ton deck Arceus va copier
-    const mirrors = [m, ...(e.extraIntents ?? [])].filter((x) => x.mirrorOf).map((x) => this.combat.mirrorDef(x.mirrorOf!, !!x.mirrorUp));
+    const mirrorIdx = [m, ...(e.extraIntents ?? [])].map((x, i) => (x.mirrorOf ? i : -1)).filter((i) => i >= 0);
+    const mirrorMoves = mirrorIdx.map((i) => [m, ...(e.extraIntents ?? [])][i]);
+    const mirrors = mirrorMoves.map((x) => this.combat.mirrorDef(x.mirrorOf!, !!x.mirrorUp));
+    // Champion : les cartes annoncées montrent les vrais dégâts qu'elles vont t'infliger (Attaque, types, réduction du tournoi…)
+    const mirrorText = (i: number) => {
+      const mv = mirrorMoves[i], d = mirrors[i];
+      const dm = champDmg ? champDmg[mirrorIdx[i]] : this.combat.previewMoveDamage(e, mv);
+      // Talent de skin (Alchimie, Justicier Cramoisi…) : le statut réellement infligé
+      const ps = mv.playerStatus;
+      let swapped = false;
+      const d2 = ps ? { ...d, effects: d.effects.map((x) => (x.kind === 'statut' && x.on !== 'soi' && !swapped && (swapped = true) ? { ...x, status: ps.status, stacks: ps.stacks } : x)) } : d;
+      const baseAmt = (d2.effects.find((x) => x.kind === 'degats') as { amount?: number } | undefined)?.amount ?? null;
+      return dm !== null && baseAmt !== null ? cardText(d2, dm, baseAmt) : ps ? cardText(d2, null, null) : undefined;
+    };
     const grib = (e.extraIntents ?? []).some((x) => x.id === 'gribouille-champion');
     const champ = this.combat.gimmickOf(e) === 'champion';
     if (mirrors.length || grib) tip = champ ? `<b>${esc(e.name)}</b> va jouer ${[...mirrors.map((d) => `<b>${esc(d.name)}</b>`), ...(grib ? ['<b>Gribouille</b> (copie la dernière carte que tu joues ce tour)'] : [])].join(' puis ')}.` : `<b>Miroir Originel</b> : Arceus va jouer ${mirrors.map((d) => `<b>${esc(d.name)}</b>`).join(' puis ')}, avec les mêmes effets que tes cartes.`;
@@ -507,9 +526,9 @@ export class CombatView {
       const { def, text } = this.enemyMoveCard(m, dmg ?? 0);
       hover = `<div class="intent-card">${m.signature ? '<span class="sig">Capacité exclusive</span>' : ''}${renderCard(def, { classes: `no-cost ${m.signature ? 'signature' : ''}`, text })}</div>`;
     }
-    return `${mirrors.length || grib ? `<div class="mirror-preview n${mirrors.length} ${champ ? 'champ' : ''} ${champ && this.combat.enemies.length > 1 ? 'champ-top' : ''}" data-tip="${tip}"><small>${champ ? 'Va jouer ses cartes' : 'Va jouer tes cartes'}</small><div class="mp-row">${mirrors.map((d, i) => `<div class="mp-card" data-i="${i}">${renderCard({ ...d, enchants: undefined, enchant: undefined }, { classes: 'no-cost' })}</div>`).join('')}${grib ? '<div class="mp-card mp-grib"><b>?</b><span>Gribouille</span><small>ta dernière carte</small></div>' : ''}</div></div>` : ''}
-      <div class="intent intent-${m.intent} ${hover ? 'has-card' : ''} ${m.glitch ? 'intent-glitch' : ''}" ${hover ? '' : `data-tip="${tip}"`} style="--tc:${color}">
-        ${iconImg(`intent-${m.intent}`, 'intent-ico') || INTENT_ICONS[m.intent]}<span>${label}</span>${m.randomType && m.pokeType ? `<em class="intent-type" style="background:${color}">${TYPE_LABELS[m.pokeType]}</em>` : ''}
+    return `${mirrors.length || grib ? `<div class="mirror-preview n${mirrors.length} ${champ ? 'champ' : ''} ${champ && this.combat.enemies.length > 1 ? 'champ-top' : ''}" data-tip="${tip}"><small>${champ ? 'Va jouer ses cartes' : 'Va jouer tes cartes'}</small><div class="mp-row">${mirrors.map((d, i) => `<div class="mp-card" data-i="${i}">${renderCard({ ...d, enchants: undefined, enchant: undefined }, { classes: 'no-cost', text: champ ? mirrorText(i) : undefined })}</div>`).join('')}${grib ? '<div class="mp-card mp-grib"><b>?</b><span>Gribouille</span><small>ta dernière carte</small></div>' : ''}</div></div>` : ''}
+      <div class="intent intent-${champTotal > 0 ? 'attaque' : m.intent} ${hover ? 'has-card' : ''} ${m.glitch ? 'intent-glitch' : ''}" ${hover ? '' : `data-tip="${tip}"`} style="--tc:${color}">
+        ${iconImg(`intent-${champTotal > 0 ? 'attaque' : m.intent}`, 'intent-ico') || INTENT_ICONS[champTotal > 0 ? 'attaque' : m.intent]}<span>${label}</span>${m.randomType && m.pokeType ? `<em class="intent-type" style="background:${color}">${TYPE_LABELS[m.pokeType]}</em>` : ''}
         ${hover}
       </div>${this.stolenHtml(e)}`;
   }
