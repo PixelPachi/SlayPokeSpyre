@@ -270,7 +270,7 @@ export const RUSH_ZONE: ZoneDef = {
 export const TOURNOI_ZONE: ZoneDef = {
   id: 'arene-champions', name: 'Arène des Champions', region: 'Tournoi', act: 0,
   encounters: [['rattata']], elites: [], boss: 'champ-riolu',
-  background: 'backgrounds/arene-champions.webp', palette: ['#ffd76a', '#b5552a', '#2a0e08'], mood: 'combat',
+  background: 'backgrounds/arene-combat.webp', palette: ['#ffd76a', '#b5552a', '#2a0e08'], mood: 'combat',
   season: 'Le public retient son souffle', weather: 'etincelles',
 };
 

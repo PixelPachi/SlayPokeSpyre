@@ -15,7 +15,7 @@ import { renderCard } from './card';
 
 type Done = () => void;
 
-const bgVar = () => `--tournoi-bg:url('${new URL(asset('backgrounds/arene-champions.webp'), location.href).href}')`;
+const bgVar = (f = 'arene-champions') => `--tournoi-bg:url('${new URL(asset(`backgrounds/${f}.webp`), location.href).href}')`;
 
 /** Icône « tête » d'un Pokémon jouable (et de son skin) pour le tableau. */
 const headIcon = (c: CharacterId, skin?: string) => `ui/tetes/${c}${skin && skin !== 'glitch-fige' ? `-${skin}` : ''}.png`;
@@ -155,7 +155,7 @@ export function renderVestiaire(root: HTMLElement, run: Run, done: Done): void {
   const card = (cls: string, img: string, title: string, text: string, off = false) =>
     `<button class="choice centre-act ${cls}" ${off ? 'disabled' : ''}><img src="${asset(img)}" alt=""><b>${title}</b><span>${text}</span></button>`;
   root.innerHTML = `
-    <div class="tournoi-screen vestiaire" style="${bgVar()}">
+    <div class="tournoi-screen vestiaire" style="${bgVar('vestiaire')}">
       ${topbar(run, 'Tournoi des Champions · Vestiaire')}
       <h1 class="tn-title">Vestiaire</h1>
       <p class="tn-sub">${full ? 'Tes Pokémon ont été entièrement soignés avant le prochain grand combat. ' : ''}${titre ? 'Avant d’affronter le Champion en titre, choisis un objet rare.' : `Prochain combat : ${esc(TOURNOI_ROUNDS[next].name)}. Une seule action !`}</p>
@@ -229,7 +229,7 @@ export function renderSteal(root: HTMLElement, run: Run, name: string, cards: { 
     .sort((a, b) => cardDef(a.defId).name.localeCompare(cardDef(b.defId).name));
   const picked = new Set<number>();
   root.innerHTML = `
-    <div class="tournoi-screen steal" style="${bgVar()}">
+    <div class="tournoi-screen steal" style="${bgVar('vestiaire')}">
       ${topbar(run, 'Tournoi des Champions · Butin')}
       <h1 class="tn-title">${esc(name)} est vaincu !</h1>
       <p class="tn-sub">Vole-lui <b>2 cartes</b> parmi toutes celles qu’il avait pour ce combat.</p>
