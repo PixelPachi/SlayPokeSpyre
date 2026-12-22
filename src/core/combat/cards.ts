@@ -284,6 +284,7 @@ function playCardInner(self: Combat, cardUid: number, targetUid?: number): boole
     }
   }
   if (!d.effects.some((e) => e.kind === 'copie')) self.lastPlayed = d;
+  if (self.phase === 'joueur') { self.lastPlayedCard = { uid: card.uid, defId: card.defId, upgraded: card.upgraded }; self.lastPlayedTurn = self.turn; }
   if (self.duo && d.duoSide && self.phase === 'joueur') self.duoAfterCard(d);
   // Mew Onirique : un Rêve joué donne 1 Somnolence ; à 5, Mew sombre dans le sommeil (à son prochain tour)
   if (self.dreamUids.delete(card.uid) && self.oniric && self.phase === 'joueur') self.addStatus(self.player, 'player', 'somnolence', 1);

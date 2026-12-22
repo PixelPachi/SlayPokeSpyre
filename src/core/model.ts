@@ -460,6 +460,8 @@ export interface EnemyMove {
   /** Miroir Originel (Arceus) : la carte du joueur copiée (et si elle est améliorée). */
   mirrorOf?: string;
   mirrorUp?: boolean;
+  /** Champion : une de TES cartes qu'il copie (Gène Ancestral de Mew, Gribouille de Quelorior). */
+  copied?: boolean;
   weight: number;
   intent: IntentKind;
   /** Type de l'attaque (pour les dégâts). */

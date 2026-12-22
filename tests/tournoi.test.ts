@@ -47,6 +47,19 @@ describe('Tournoi des Champions', () => {
     const d = championDecks('S', 6, foes[6]);
     expect(d[0].filter((k) => k.defId === 'riolu-ch-direct')).toHaveLength(6);
   });
+  it('Gribouille (Quelorior) rejoue la dernière carte jouée pendant le tour', () => {
+    const run = new Run('G', 'riolu');
+    const setup = championSetup('G', 2, { character: 'quelorior' }, run.deck);
+    const c = new Combat({ character: 'riolu', deck: run.deck, enemies: championEnemies('quelorior'), seed: 'G', relics: [], hp: 999, maxHp: 999, champion: setup } as never);
+    const e = c.enemies[0];
+    expect((e.extraIntents ?? []).some((m) => m.id === 'gribouille-champion')).toBe(true);
+    const k = c.hand.find((x) => x.defId === 'ruse' || x.defId.includes('ruse')) ?? c.hand[0];
+    c.playCard(k.uid, e.uid);
+    c.endPlayerTurn();
+    c.enemyAct(e.uid);
+    const names = c.drainEvents().filter((x: { type: string }) => x.type === 'enemy-move').map((x) => (x as { name?: string }).name);
+    expect(names.some((n: string | undefined) => n?.startsWith('Gribouille'))).toBe(true);
+  });
   it('4 cartes et un Ruban par Pokémon', () => {
     for (const ch of TOURNOI_ROSTER) {
       expect(championCards(ch)).toHaveLength(4);

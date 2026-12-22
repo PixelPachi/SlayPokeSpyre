@@ -1,6 +1,6 @@
 // Ennemis : action du tour, intentions, Miroir Originel d'Arceus, gardiens (talents, phases, invocations).
 import { activateTalent, talentOnTurn } from './enemy-talents';
-import { championMove } from './champion';
+import { championMove, GRIBOUILLE, resolveGribouille } from './champion';
 import type { Combat } from './engine';
 import { thawEnemy, enemyIncapacitated } from './statuses/skip-turn';
 import type { EnemyState } from './types';
@@ -33,7 +33,12 @@ export function enemyAct(c: Combat, uid: number): void {
   } else if (!enemyIncapacitated(c, e, uid, frozen)) { // Gel, Attraction, Sommeil
     c.runMove(e, uid, e.intent, frozen);
     // Miroir Originel : Arceus joue aussi une deuxième de tes cartes
-    for (const x of e.extraIntents ?? []) if (c.phase === 'ennemi' && e.hp > 0) c.runMove(e, uid, x, frozen);
+    for (const x0 of e.extraIntents ?? []) {
+      if (c.phase !== 'ennemi' || e.hp <= 0) break;
+      const x = x0.id === GRIBOUILLE ? resolveGribouille(c, e) : x0;
+      if (!x) { c.events.push({ type: 'enemy-move', uid, name: 'Gribouille : rien à copier !' }); continue; }
+      c.runMove(e, uid, x, frozen);
+    }
   }
   // Disparition (Giratina) : il reste intouchable jusqu'à son prochain tour
   if (e.intent.id === 'disparition' && c.gimmickOf(e) === 'revenant' && e.hp > 0) {

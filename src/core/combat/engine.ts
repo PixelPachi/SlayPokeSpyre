@@ -147,6 +147,9 @@ export class Combat {
   copiedCards: string[] = [];
   /** @internal */ enemyPower?: number;
   /** @internal */ lastPlayed: CardDef | null = null;
+  /** Dernière carte jouée par le joueur (Gribouille du champion Quelorior). */
+  lastPlayedCard: Card | null = null;
+  lastPlayedTurn = 0;
   /** Tournoi des Champions. */
   champion: import('./champion').ChampionSetup | null = null;
   /** @internal */ championPiles = new Map<number, { draw: Card[]; discard: Card[] }>();

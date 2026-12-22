@@ -496,15 +496,16 @@ export class CombatView {
     const color = m.pokeType ? TYPE_COLORS[m.pokeType] : '#888';
     // Miroir Originel : on voit à l'avance quelle carte de ton deck Arceus va copier
     const mirrors = [m, ...(e.extraIntents ?? [])].filter((x) => x.mirrorOf).map((x) => this.combat.mirrorDef(x.mirrorOf!, !!x.mirrorUp));
+    const grib = (e.extraIntents ?? []).some((x) => x.id === 'gribouille-champion');
     const champ = this.combat.gimmickOf(e) === 'champion';
-    if (mirrors.length) tip = champ ? `<b>${esc(e.name)}</b> va jouer ${mirrors.map((d) => `<b>${esc(d.name)}</b>`).join(' puis ')}.` : `<b>Miroir Originel</b> : Arceus va jouer ${mirrors.map((d) => `<b>${esc(d.name)}</b>`).join(' puis ')}, avec les mêmes effets que tes cartes.`;
+    if (mirrors.length || grib) tip = champ ? `<b>${esc(e.name)}</b> va jouer ${[...mirrors.map((d) => `<b>${esc(d.name)}</b>`), ...(grib ? ['<b>Gribouille</b> (copie la dernière carte que tu joues ce tour)'] : [])].join(' puis ')}.` : `<b>Miroir Originel</b> : Arceus va jouer ${mirrors.map((d) => `<b>${esc(d.name)}</b>`).join(' puis ')}, avec les mêmes effets que tes cartes.`;
     // Survol de l'intention : la carte qu'il va utiliser
     let hover = '';
     if (!mirrors.length && m.intent !== 'recharge' && !m.flee) {
       const { def, text } = this.enemyMoveCard(m, dmg ?? 0);
       hover = `<div class="intent-card">${m.signature ? '<span class="sig">Capacité exclusive</span>' : ''}${renderCard(def, { classes: `no-cost ${m.signature ? 'signature' : ''}`, text })}</div>`;
     }
-    return `${mirrors.length ? `<div class="mirror-preview n${mirrors.length} ${champ ? 'champ' : ''} ${champ && this.combat.enemies.length > 1 ? 'champ-top' : ''}" data-tip="${tip}"><small>${champ ? 'Va jouer ses cartes' : 'Va jouer tes cartes'}</small><div class="mp-row">${mirrors.map((d) => `<div class="mp-card">${renderCard({ ...d, enchants: undefined, enchant: undefined }, { classes: 'no-cost' })}</div>`).join('')}</div></div>` : ''}
+    return `${mirrors.length || grib ? `<div class="mirror-preview n${mirrors.length} ${champ ? 'champ' : ''} ${champ && this.combat.enemies.length > 1 ? 'champ-top' : ''}" data-tip="${tip}"><small>${champ ? 'Va jouer ses cartes' : 'Va jouer tes cartes'}</small><div class="mp-row">${mirrors.map((d) => `<div class="mp-card">${renderCard({ ...d, enchants: undefined, enchant: undefined }, { classes: 'no-cost' })}</div>`).join('')}${grib ? '<div class="mp-card mp-grib"><b>?</b><span>Gribouille</span><small>ta dernière carte</small></div>' : ''}</div></div>` : ''}
       <div class="intent intent-${m.intent} ${hover ? 'has-card' : ''} ${m.glitch ? 'intent-glitch' : ''}" ${hover ? '' : `data-tip="${tip}"`} style="--tc:${color}">
         ${iconImg(`intent-${m.intent}`, 'intent-ico') || INTENT_ICONS[m.intent]}<span>${label}</span>${m.randomType && m.pokeType ? `<em class="intent-type" style="background:${color}">${TYPE_LABELS[m.pokeType]}</em>` : ''}
         ${hover}
@@ -794,8 +795,9 @@ export class CombatView {
     this.fx.querySelector('.enemy-card')?.remove();
     const box = document.createElement('div');
     box.className = 'enemy-card';
+    const champ = !!e && this.combat.gimmickOf(e) === 'champion';
     box.innerHTML = orig
-      ? `<div class="enemy-card-who"><span class="sig mirror">Miroir Originel</span>${esc(e?.name ?? '')} utilise TA carte !</div>${renderCard(def, { classes: 'no-cost mirror-card' })}`
+      ? `<div class="enemy-card-who">${champ ? (m.copied ? `<span class="sig mirror">${m.name.startsWith('Gribouille') ? 'Gribouille' : 'Gène Ancestral'}</span>${esc(e?.name ?? '')} utilise TA carte !` : `<span class="sig champ">Champion</span>${esc(e?.name ?? '')} joue sa carte`) : `<span class="sig mirror">Miroir Originel</span>${esc(e?.name ?? '')} utilise TA carte !`}</div>${renderCard(def, { classes: `no-cost ${champ && !m.copied ? '' : 'mirror-card'}` })}`
       : `<div class="enemy-card-who">${m.signature ? '<span class="sig">Capacité exclusive</span>' : ''}${esc(e?.name ?? '')} utilise</div>${renderCard(def, { classes: `no-cost ${m.signature ? 'signature' : ''}`, text })}`;
     if (orig) box.classList.add('mirror');
     this.fx.appendChild(box);

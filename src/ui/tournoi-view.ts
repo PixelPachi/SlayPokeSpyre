@@ -17,12 +17,15 @@ type Done = () => void;
 
 const bgVar = () => `--tournoi-bg:url('${new URL(asset('backgrounds/arene-champions.webp'), location.href).href}')`;
 
-function foeLook(run: Run, i: number): { name: string; sprite: string; skin?: string; c: CharacterId } {
+/** Icône « tête » d'un Pokémon jouable (et de son skin) pour le tableau. */
+const headIcon = (c: CharacterId, skin?: string) => `ui/tetes/${c}${skin && skin !== 'glitch-fige' ? `-${skin}` : ''}.png`;
+
+function foeLook(run: Run, i: number): { name: string; sprite: string; head: string; skin?: string; c: CharacterId } {
   const f = run.tournoiFoes[i];
   const form = championForm(f.character, i);
   const skin = f.skin ? SKINS[f.character]?.find((k) => k.id === f.skin) : undefined;
   const sprite = f.character === 'duo' ? 'sprites/pokemon/front/311.png' : skin ? skinSprite(form.dex, skin.id) : `sprites/pokemon/front/${form.dex}.png`;
-  return { name: f.former ? `${form.name} (ton champion)` : f.character === 'duo' ? CHARACTERS.duo.name : form.name, sprite, skin: skin?.name, c: f.character };
+  return { name: f.former ? `${form.name} (ton champion)` : f.character === 'duo' ? CHARACTERS.duo.name : form.name, sprite, head: headIcon(f.character, f.skin), skin: skin?.name, c: f.character };
 }
 
 /** Le tableau du tournoi : qualifications, puis un vrai bracket (huitièmes → finale) et le Champion en titre. */
@@ -37,17 +40,16 @@ export function renderTournoiBracket(root: HTMLElement, run: Run, onFight: Done)
   const fillers = rng.shuffle([...BRACKET_FILLERS]);
   let fi = 0;
   const filler = () => `sprites/pokemon/front/${fillers[fi++ % fillers.length]}.png`;
-  const me = run.form ?? { dex: CHARACTERS[run.character].dex[0] };
-  const meSprite = skinSprite(me.dex, run.skin);
   // Huitièmes : 8 matchs (4 à gauche, 4 à droite). Le joueur est en haut à gauche.
   // Ses adversaires : 1/8 = tour 2, vainqueur du match voisin = tour 3, autre quart = tour 4, finale = tour 5 (côté droit).
-  type Slot = { sprite: string; foe?: number; me?: boolean };
+  type Slot = { sprite: string; foe?: number; me?: boolean; head?: boolean };
   const eighth: Slot[] = Array.from({ length: 16 }, () => ({ sprite: filler() }));
-  eighth[0] = { sprite: meSprite, me: true };
-  eighth[1] = { sprite: foeLook(run, 2).sprite, foe: 2 };
-  eighth[2 + rng.int(0, 1)] = { sprite: foeLook(run, 3).sprite, foe: 3 };
-  eighth[4 + rng.int(0, 3)] = { sprite: foeLook(run, 4).sprite, foe: 4 };
-  eighth[8 + rng.int(0, 7)] = { sprite: foeLook(run, 5).sprite, foe: 5 };
+  const fh = (i: number): Slot => ({ sprite: foeLook(run, i).head, foe: i, head: true });
+  eighth[0] = { sprite: headIcon(run.character, run.skin), me: true, head: true };
+  eighth[1] = fh(2);
+  eighth[2 + rng.int(0, 1)] = fh(3);
+  eighth[4 + rng.int(0, 3)] = fh(4);
+  eighth[8 + rng.int(0, 7)] = fh(5);
   // Vainqueurs des autres matchs (une fois le tour joué) : l'adversaire prévu s'il y en a un, sinon au hasard
   const winners = (slots: Slot[]): Slot[] => Array.from({ length: slots.length / 2 }, (_, i) => {
     const a = slots[2 * i], b = slots[2 * i + 1];
@@ -60,7 +62,7 @@ export function renderTournoiBracket(root: HTMLElement, run: Run, onFight: Done)
   const roundOf = [2, 3, 4, 5]; // tour du joueur pour chaque colonne (1/8, 1/4, 1/2, finale)
   // Une colonne est « jouée » quand le joueur a passé ce tour
   const played = (col: number) => cur > roundOf[col];
-  const hiddenFoe = (s: Slot) => s.foe !== undefined && s.foe > cur;
+  const hiddenFoe = (_s: Slot) => false;
   const W = 1280, top = 128, H = 560;
   const colX = [150, 270, 385, 500]; // gauche ; la droite est symétrique
   const ys = (n: number, k: number) => top + (H / n) * (k + 0.5);
@@ -69,7 +71,7 @@ export function renderTournoiBracket(root: HTMLElement, run: Run, onFight: Done)
   const node = (x: number, y: number, s: Slot | null, cls = '') => {
     if (!s) { html += `<div class="bk-node empty ${cls}" style="left:${x}px;top:${y}px"></div>`; return; }
     const lost = !s.me && s.foe !== undefined && s.foe < cur;
-    html += `<div class="bk-node ${s.me ? 'me' : ''} ${s.foe === cur ? 'next' : ''} ${hiddenFoe(s) ? 'hidden' : ''} ${lost ? 'lost' : ''} ${cls}" style="left:${x}px;top:${y}px"><img src="${asset(s.sprite)}" alt=""></div>`;
+    html += `<div class="bk-node ${s.me ? 'me' : ''} ${s.foe === cur ? 'next' : ''} ${hiddenFoe(s) ? 'hidden' : ''} ${lost ? 'lost' : ''} ${s.head ? 'head' : 'filler'} ${cls}" style="left:${x}px;top:${y}px"><img src="${asset(s.sprite)}" alt=""></div>`;
   };
   const line = (x1: number, y1: number, x2: number, y2: number, on: boolean) => {
     const mx = (x1 + x2) / 2;
@@ -97,14 +99,14 @@ export function renderTournoiBracket(root: HTMLElement, run: Run, onFight: Done)
   node(fx + 70, fy, played(2) ? fin[1] : null, 'final');
   html += `<div class="bk-label" style="left:${fx}px;top:${fy - 46}px">Finale</div>`;
   const titre = foeLook(run, 6);
-  html += `<div class="bk-node titre ${cur === 6 ? 'next' : ''}" style="left:${fx}px;top:${top + 40}px"><img src="${asset(titre.sprite)}" alt=""><i class="bk-crown">👑</i></div>`;
+  html += `<div class="bk-node titre head ${cur === 6 ? 'next' : ''}" style="left:${fx}px;top:${top + 40}px"><img src="${asset(titre.head)}" alt=""><i class="bk-crown">👑</i></div>`;
   html += `<div class="bk-label" style="left:${fx}px;top:${top - 44}px">Champion en titre</div>`;
   svg += `<path d="M${fx} ${fy - 30} V${top + 74}" class="${cur >= 6 ? 'on' : ''}"/>`;
   // Qualifications : deux petits combats avant les huitièmes
   const qx = 50;
   [0, 1].forEach((i) => {
     const l = foeLook(run, i);
-    html += `<div class="bk-node qual ${i === cur ? 'next' : ''} ${i < cur ? 'lost' : ''} ${i > cur ? 'hidden' : ''}" style="left:${qx}px;top:${ys(8, 0) + (i ? 70 : 0) + 60}px"><img src="${asset(l.sprite)}" alt=""></div>`;
+    html += `<div class="bk-node qual head ${i === cur ? 'next' : ''} ${i < cur ? 'lost' : ''}" style="left:${qx}px;top:${ys(8, 0) + (i ? 70 : 0) + 60}px"><img src="${asset(l.head)}" alt=""></div>`;
   });
   html += `<div class="bk-label" style="left:${qx}px;top:${ys(8, 0) + 18}px">Qualif.</div>`;
   svg += `<path d="M${qx + 26} ${ys(8, 0) + 95} H${colX[0] - 70} V${ys(8, 0)} H${colX[0] - 26}" class="${cur >= 2 ? 'on' : ''}"/>`;

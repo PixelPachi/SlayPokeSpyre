@@ -76,6 +76,18 @@ function adjust(c: Combat, m: EnemyMove, card: Card, who: CharacterId): EnemyMov
   return out;
 }
 
+export const GRIBOUILLE = 'gribouille-champion';
+
+/** Gribouille du champion Quelorior : ta dernière carte jouée ce tour, rejouée contre toi. */
+export function resolveGribouille(c: Combat, e: EnemyState): EnemyMove | null {
+  const k = c.lastPlayedCard;
+  if (!k || c.lastPlayedTurn !== c.turn) return null;
+  const m = c.cardAsMove(k, e, false);
+  if (!useful(m)) return null;
+  const mult = c.champion?.dmg ?? 1;
+  return { ...m, name: `Gribouille : ${m.name}`, copied: true, damage: m.damage ? Math.max(1, Math.round(m.damage * mult)) : m.damage };
+}
+
 const useful = (m: EnemyMove) => (m.damage ?? 0) > 0 || !!m.playerStatus || (m.block ?? 0) > 0 || (m.heal ?? 0) > 0 || !!m.selfStatus;
 
 /** Tour d'un champion : pioche 5 cartes, en choisit jusqu'à 3 selon ses PA. */
@@ -127,15 +139,13 @@ export function championMove(c: Combat, e: EnemyState): EnemyMove {
   if (who === 'mew' && e.step % 3 === 0) {
     const all = [...c.hand, ...c.drawPile, ...c.discardPile];
     const ok = all.filter((k) => useful(c.cardAsMove(k, e, false)));
-    if (ok.length) chosen.push(c.cardAsMove(c.rng.pick(ok), e));
+    if (ok.length) chosen.push({ ...c.cardAsMove(c.rng.pick(ok), e), copied: true });
   }
-  // Quelorior : Gribouille copie ta dernière carte
-  if (who === 'quelorior' && c.lastPlayed) {
-    const m = c.cardAsMove({ uid: -1, defId: c.lastPlayed.id.replace(/\+$/, ''), upgraded: false }, e, false);
-    if (useful(m)) chosen.push({ ...m, name: `Gribouille : ${m.name}` });
-  }
+  // Quelorior : Gribouille copiera la dernière carte que tu joues pendant ton prochain tour (décidé au moment où il agit)
+  if (who === 'quelorior') chosen.push({ id: GRIBOUILLE, name: 'Gribouille', weight: 0, intent: 'inconnu', copied: true });
   const mult = s.dmg ?? 1;
   if (mult !== 1) for (let i = 0; i < chosen.length; i++) if (chosen[i].damage) chosen[i] = { ...chosen[i], damage: Math.max(1, Math.round(chosen[i].damage! * mult)) };
+  if (chosen.length && chosen.every((m) => m.id === GRIBOUILLE)) chosen.unshift({ id: 'garde', name: 'Garde', weight: 0, intent: 'defense', block: 6 + 2 * s.round });
   if (!chosen.length) return { id: 'garde', name: 'Garde', weight: 0, intent: 'defense', block: 8 + 2 * s.round };
   e.extraIntents = chosen.slice(1);
   return chosen[0];

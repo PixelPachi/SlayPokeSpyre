@@ -2562,3 +2562,13 @@ html.mobile, html.mobile body { overscroll-behavior: none; -webkit-touch-callout
 .steal-card:hover { transform: translateY(-4px); }
 .steal-card.on { filter: drop-shadow(0 0 10px #ffd76a) drop-shadow(0 0 4px #ffd76a); transform: translateY(-6px); }
 .steal-bar { position: relative; display: flex; gap: 14px; margin: 8px 0; }
+.mp-grib { display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 8px; background: linear-gradient(#f4ecd8, #d9c9a3); border: 2px dashed #8a6a2a; color: #4a3210; font: 800 11px 'Nunito', sans-serif; text-align: center; line-height: 1.1; }
+.mp-grib b { font-size: 30px; line-height: 1; }
+.mp-grib small { font-size: 9px; font-weight: 700; }
+.enemy-card .sig.champ { background: linear-gradient(90deg, #ffb347, #ffd76a); color: #3a1a05; }
+.bk-node { overflow: hidden; }
+.bk-node.head img { width: 100%; height: 100%; margin: 0; border-radius: 50%; image-rendering: pixelated; }
+.bk-node.filler { overflow: visible; }
+.bk-node.filler img { width: 62px; height: 62px; margin-top: -8px; }
+.bk-node.titre { overflow: visible; }
+.bk-node.titre img { border-radius: 50%; }
