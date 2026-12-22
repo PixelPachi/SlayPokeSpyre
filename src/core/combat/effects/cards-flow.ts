@@ -402,8 +402,10 @@ export const CARDS_FLOW_EFFECTS: EffectHandlers = {
     const def = ENEMY_DEFS[target.defId];
     if (!def) return;
     // la capacité qu'il prépare, sinon une de ses capacités au hasard
-    const move = def.moves.find((m) => m.id === target.intent?.id) ?? c.rng.pick(def.moves);
-    let id = copyId(target.defId, move.id);
+    // Champion (ou Arceus) : il prépare une vraie carte → Gribouille copie cette carte
+    const real = [target.intent, ...(target.extraIntents ?? [])].find((m) => m?.mirrorOf);
+    const move = real ?? def.moves.find((m) => m.id === target.intent?.id) ?? c.rng.pick(def.moves);
+    let id = real ? `copie:carte:${real.mirrorOf}` : copyId(target.defId, move.id);
     if (eff.enchant) { const k = rollEnchant(cardDef(id), () => c.rng.next()); if (k) id = enchantId(k, id); }
     if (!eff.tag) c.copiedCards.push(id); // Gribouille Taggué : seule la toile taguée rejoint le deck (à la fin du choix)
     c.achAdd('copies');

@@ -6,6 +6,7 @@ import type { Combat } from './engine';
 import type { EnemyState } from './types';
 import { typeMultiplier } from '../types';
 import { championDecks } from '../tournoi';
+import { glitchMove } from './enemy-ai';
 
 export interface ChampionSetup {
   character: CharacterId;
@@ -23,6 +24,8 @@ export interface ChampionSetup {
   /** Nom affiché (Zorua prend le tien). */
   name?: string;
   skinName?: string;
+  /** Skin du champion (son talent d'adversaire). */
+  skin?: string;
 }
 
 interface Pile { draw: Card[]; discard: Card[] }
@@ -47,6 +50,8 @@ export function initChampions(c: Combat, setup: ChampionSetup): void {
     const cards = (setup.decks[i] ?? setup.decks[0] ?? []).map((k) => ({ uid: 900000 + i * 1000 + n++, defId: k.defId, upgraded: k.upgraded }));
     c.championPiles.set(e.uid, { draw: c.rng.shuffle(cards), discard: [] });
     if (setup.character === 'munja') c.addStatus(e, e.uid, 'mue', 2);
+    if (setup.skin === 'primordial') { if (!e.types.includes('dragon')) e.types = [...e.types, 'dragon']; c.addStatus(e, e.uid, 'attaque', 2); }
+    if (setup.skin === 'hisui') c.addStatus(e, e.uid, 'defense', 2);
   });
 }
 
@@ -107,8 +112,8 @@ export function championMove(c: Combat, e: EnemyState): EnemyMove {
     e.flags.evolved = 1;
     const best = [...EEVEE].sort((a, b) => typeMultiplier(b.type, c.player.types) - typeMultiplier(a.type, c.player.types))[0];
     const top = EEVEE.filter((x) => typeMultiplier(x.type, c.player.types) === typeMultiplier(best.type, c.player.types));
-    const evo = c.rng.pick(top);
-    e.name = evo.name; e.dex = evo.dex; e.types = [evo.type]; e.spriteUrl = undefined;
+    const evo = s.skin === 'eclipse' ? (c.rng.next() < 0.5 ? { dex: 196, name: 'Mentali Solaire', type: 'psy' as PokeType } : { dex: 197, name: 'Noctali Lunaire', type: 'tenebres' as PokeType }) : c.rng.pick(top);
+    e.name = evo.name; e.dex = evo.dex; e.types = [evo.type]; e.spriteUrl = s.skin === 'eclipse' ? `sprites/pokemon/skins/eclipse/${evo.dex}.png` : undefined;
     c.addStatus(e, e.uid, 'attaque', 2);
     c.healEnemy(e, Math.round(e.maxHp * 0.1));
     c.events.push({ type: 'enemy-move', uid: e.uid, name: `Évoli évolue en ${evo.name} !` });
@@ -117,7 +122,7 @@ export function championMove(c: Combat, e: EnemyState): EnemyMove {
   if (who === 'vipelierre' && ((c.player.statuses.ligote ?? 0) > 0 || (c.player.statuses.vampigraine ?? 0) > 0) && e.hp < e.maxHp) c.healEnemy(e, 3 + s.round);
   if (!pile) return { id: 'garde', name: 'Garde', weight: 0, intent: 'defense', block: 8 + 2 * s.round };
   // PA : la Finale gagne 1 PA tous les 3 tours
-  let pa = s.pa + (s.round === 5 ? Math.floor(e.step / 3) : 0) - (who === 'duo' ? 1 : 0);
+  let pa = s.pa + (s.round === 5 ? Math.floor(e.step / 3) : 0) - (who === 'duo' ? 1 : 0) + (s.skin === 'ningale' ? Math.floor(e.step / 2) : 0);
   const hand: Card[] = [];
   for (let i = 0; i < 5; i++) { const k = drawOne(c, pile); if (k) hand.push(k); }
   const options = hand.map((k) => ({ k, m: adjust(c, c.cardAsMove(k, e, false), k, who), cost: c.mirrorDef(k.defId, k.upgraded).cost }))
@@ -143,10 +148,54 @@ export function championMove(c: Combat, e: EnemyState): EnemyMove {
   }
   // Quelorior : Gribouille copiera la dernière carte que tu joues pendant ton prochain tour (décidé au moment où il agit)
   if (who === 'quelorior') chosen.push({ id: GRIBOUILLE, name: 'Gribouille', weight: 0, intent: 'inconnu', copied: true });
+  skinTalent(c, e, s, chosen);
   const mult = s.dmg ?? 1;
   if (mult !== 1) for (let i = 0; i < chosen.length; i++) if (chosen[i].damage) chosen[i] = { ...chosen[i], damage: Math.max(1, Math.round(chosen[i].damage! * mult)) };
   if (chosen.length && chosen.every((m) => m.id === GRIBOUILLE)) chosen.unshift({ id: 'garde', name: 'Garde', weight: 0, intent: 'defense', block: 6 + 2 * s.round });
   if (!chosen.length) return { id: 'garde', name: 'Garde', weight: 0, intent: 'defense', block: 8 + 2 * s.round };
   e.extraIntents = chosen.slice(1);
   return chosen[0];
+}
+
+const TYPES: PokeType[] = ['normal', 'feu', 'eau', 'plante', 'electrik', 'glace', 'combat', 'poison', 'sol', 'vol', 'psy', 'insecte', 'roche', 'spectre', 'dragon', 'tenebres', 'acier', 'fee'];
+
+/** Talents des champions selon leur skin (inspirés du vrai talent du skin). */
+function skinTalent(c: Combat, e: EnemyState, s: ChampionSetup, chosen: EnemyMove[]): void {
+  const k = s.skin;
+  if (!k) return;
+  const each = (f: (m: EnemyMove) => EnemyMove) => { for (let i = 0; i < chosen.length; i++) if (chosen[i].id !== GRIBOUILLE) chosen[i] = f(chosen[i]); };
+  const atk = (m: EnemyMove) => (m.damage ?? 0) > 0;
+  switch (k) {
+    case 'shiny':
+      if (e.step % 3 === 0 && chosen[0]) { const m = chosen[0]; chosen[0] = { ...m, name: `${m.name} ✦`, damage: m.damage ? m.damage * 2 : m.damage, block: m.block ? m.block * 2 : m.block }; }
+      break;
+    case 'magma': each((m) => (atk(m) && !m.playerStatus ? { ...m, playerStatus: { status: 'brulure', stacks: 1 } } : m)); break;
+    case 'feerique': each((m) => (atk(m) && m.pokeType === 'normal' ? { ...m, pokeType: 'fee' } : m)); break;
+    case 'oceanique': each((m) => (atk(m) && m.pokeType === 'normal' ? { ...m, pokeType: 'eau' } : m)); break;
+    case 'hisui': each((m) => (atk(m) ? { ...m, pokeType: 'roche' } : m)); break;
+    case 'alchimiste': each((m) => (m.playerStatus?.status === 'vampigraine' ? { ...m, playerStatus: { status: 'poison', stacks: m.playerStatus.stacks * 2 } } : m)); break;
+    case 'tisserand': each((m) => ({ ...m, damage: m.damage ? m.damage + 2 : m.damage, block: m.block ? m.block + 2 : m.block })); break;
+    case 'dragon': each((m) => (m.id === 'bebe-champion' ? { ...m, name: 'Draby : Lance-Flammes', pokeType: 'feu', damage: (m.damage ?? 0) + 2 } : m)); break;
+    case 'lanterne': if (chosen.length) chosen.push({ id: 'feu-des-ames', name: 'Feu des Âmes', weight: 0, intent: 'attaque', pokeType: 'spectre', damage: 2, hits: chosen.length }); break;
+    case 'onirique': if (e.step % 3 === 0) each((m) => (atk(m) ? { ...m, playerStatus: { status: 'confusion', stacks: 1 } } : m)); break;
+    case 'glitch': each((m) => glitchMove(c, m)); break;
+    case 'galar': each((m) => ((m.block ?? 0) > 0 && !m.playerStatus ? { ...m, playerStatus: { status: 'gel', stacks: 1 } } : m)); break;
+    case 'nectar':
+      if (e.defId.includes('posipi')) chosen.push({ id: 'nectar', name: 'Nectar', weight: 0, intent: 'boost', heal: 3, ally: true });
+      else chosen.push({ id: 'venin', name: 'Venin', weight: 0, intent: 'handicap', playerStatus: { status: 'poison', stacks: 2 } });
+      break;
+    case 'noel': {
+      const r = c.rng.int(0, 2);
+      chosen.push(r === 0 ? { id: 'cadeau', name: 'Cadeau : soin', weight: 0, intent: 'boost', heal: 6 } : r === 1 ? { id: 'cadeau', name: 'Cadeau : Protection', weight: 0, intent: 'defense', block: 8 } : { id: 'cadeau', name: 'Cadeau piégé', weight: 0, intent: 'attaque', pokeType: 'glace', damage: 6 });
+      break;
+    }
+    case 'zhisui': if (e.hp < e.maxHp / 2) c.addStatus(e, e.uid, 'attaque', 1); break;
+    case 'flambeur': {
+      const have = Math.max(0, c.moneyStart + c.moneyGained);
+      const n = Math.min(5, have);
+      if (n > 0) { c.moneyGained -= n; chosen.push({ id: 'flambeur', name: `Mise : ${n} ₽ volés`, weight: 0, intent: 'defense', block: n }); }
+      break;
+    }
+    case 'tag': { const t = c.rng.pick(TYPES); each((m) => (atk(m) ? { ...m, pokeType: t } : m)); break; }
+  }
 }

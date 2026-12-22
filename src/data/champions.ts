@@ -63,4 +63,28 @@ export function championForm(c: CharacterId, round: number): { dex: number; name
 }
 
 /** Pokémon qui remplissent le reste du tableau (ils ne combattent pas le joueur). */
-export const BRACKET_FILLERS: number[] = [10,12,13,15,16,18,19,20,22,23,24,25,27,29,30,31,32,33,34,35,36,38,39,40,41,42,43,46,47,48,49,50,51,52,53,54,55,58,59,60,61,63,64,66,67,68,72,73,74,75,76,77,78,79,80,81,82,83,86,87,89,90,91,92,93,94,95,96,97,98,101,104,105,106,107,109,110,111,112,115,116,118,120,121,122,124,125,126,128,131,133,134,135,136,137,140,147,149,154,155,157,160,163,164,165,166,167,168,169,170,171,177,178,183,195,196,197,198,199,200,201,203,204,207,208,210,211,212,214,215,216,217,220,222,223,225,227,228,229,232,235,238,247,248,253,258,261,263,265,267,274,275,276,280,281,282,285,286,287,291,292,296,299,302,303,304,306,307,311,312,313,314,318,319,320,322,323,324,325,327,330,333,334,337,338,341,344,352,353,354,355,357,363,366,367,368,369,370,371,373,375,376,393,395,399,403,406,408,409,410,411,412,413,415,416,417,420,421,423,425,426,427,429,430,434,436,437,441,442,443,444,447,448,449,454,458,459,461,462,464,465,466,467,468,470,471,472,473,475,476,477,478,479,495,496,497,504,506,508,510,511,513,515,518,523,524,529,540,541,542,543,545,546,548,551,553,555,561,562,570,571,574,581,593,595,596,597,599,602,603,604,609,610,611,612,613,619,620,621,622,633,635,656,659,661,663,664,665,666,667,668,669,670,673,674,675,676,677,681,700,701,702,711,738,742,743,744,745,746,775,776,778,783,793,794,795,796,797,798,799,803,819,821,823,827,829,831,833,834,835,837,839,848,850,952,969,984,985,987,991,993,999];
+export const BRACKET_FILLERS: number[] = [25,39,52,54,63,66,74,79,92,94,104,131,147,155,183,212,214,215,228,258,280,287,302,304,333,355,371,393,403,408,425,427,443,459];
+
+/** Talent d'un champion selon son skin (inspiré du vrai talent du skin). */
+export const CHAMPION_SKIN_TALENT: Record<string, { name: string; text: string }> = {
+  shiny: { name: 'Éclat Chromatique', text: 'Tous les 3 tours, sa première carte est chromatique : valeurs doublées.' },
+  primordial: { name: 'Sang Primordial', text: 'Gagne le type Dragon et commence le combat avec 2 Attaque.' },
+  magma: { name: 'Justicier Cramoisi', text: 'Ses attaques t’infligent 1 Brûlure.' },
+  feerique: { name: 'Peau Féerique', text: 'Ses attaques Normal deviennent Fée.' },
+  alchimiste: { name: 'Alchimie', text: 'Ses Vampigraines deviennent du Poison (doublé).' },
+  tisserand: { name: 'Soie Astrale', text: 'Ses cartes sont enchantées : +2 dégâts et +2 Protection.' },
+  oceanique: { name: 'Gardien Océanique', text: 'Ses attaques Normal deviennent Eau, et son Bébé se protège.' },
+  dragon: { name: 'Couvée Draconique', text: 'Son Bébé est un Draby : il crache un Lance-Flammes (+2 dégâts, type Feu).' },
+  lanterne: { name: 'Feu des Âmes', text: 'Chaque carte qu’il joue lance aussi 2 dégâts Spectre.' },
+  hisui: { name: 'Tête de Roc', text: 'Commence le combat avec 2 Défense ; ses attaques deviennent Roche.' },
+  onirique: { name: 'Onirisme', text: 'Tous les 3 tours, ses attaques te plongent dans la Confusion.' },
+  glitch: { name: 'Corrompu', text: 'Toutes ses cartes sont Glitchées : type, puissance et effet au hasard.' },
+  nectar: { name: 'Nectar et Venin', text: 'Posipi soigne son partenaire de 3 PV à chaque tour, Négapi t’inflige 2 Poison.' },
+  galar: { name: 'Mur de Glace', text: 'Ses cartes de Protection t’infligent aussi 1 Gel.' },
+  ningale: { name: 'Turbo', text: 'Gagne 1 PA de plus tous les 2 tours.' },
+  noel: { name: 'Esprit de Noël', text: 'Ouvre un Cadeau à chaque tour : soin, Protection ou dégâts.' },
+  eclipse: { name: 'Cycle Astral', text: 'Sous la moitié de ses PV, évolue en Mentali Solaire ou en Noctali Lunaire.' },
+  zhisui: { name: 'Rancœur', text: 'Gagne 1 Attaque à chaque tour où il a moins de la moitié de ses PV.' },
+  flambeur: { name: 'Flambeur', text: 'Te vole 5 ₽ à chaque tour et les transforme en Protection.' },
+  tag: { name: 'Lunatique', text: 'Ses cartes changent de type à chaque tour.' },
+};

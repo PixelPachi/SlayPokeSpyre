@@ -60,6 +60,27 @@ describe('Tournoi des Champions', () => {
     const names = c.drainEvents().filter((x: { type: string }) => x.type === 'enemy-move').map((x) => (x as { name?: string }).name);
     expect(names.some((n: string | undefined) => n?.startsWith('Gribouille'))).toBe(true);
   });
+  it('chaque skin de champion joue sans erreur', () => {
+    const skins: Record<string, string[]> = { riolu: ['shiny', 'magma', 'primordial', 'feerique'], vipelierre: ['alchimiste', 'tisserand'], kangourex: ['oceanique', 'dragon'], caninos: ['lanterne', 'hisui'], mew: ['onirique', 'glitch'], duo: ['nectar'], mime: ['galar'], munja: ['ningale', 'noel'], evoli: ['eclipse'], zorua: ['zhisui'], quelorior: ['flambeur', 'tag'] };
+    for (const [ch, list] of Object.entries(skins)) for (const skin of list) {
+      const run = new Run('K', 'riolu');
+      const setup = championSetup('K', 5, { character: ch as never, skin }, run.deck);
+      const c = new Combat({ character: 'riolu', deck: run.deck, enemies: championEnemies(ch as never), seed: `K${skin}`, relics: [], hp: 999, maxHp: 999, money: 50, champion: setup } as never);
+      for (let t = 0; t < 7; t++) { c.endPlayerTurn(); for (const e of c.aliveEnemies()) c.enemyAct(e.uid); c.endEnemyTurn(); if (t === 3) for (const e of c.enemies) e.hp = Math.floor(e.maxHp / 3); }
+      expect(c.player.hp, `${ch} ${skin}`).toBeLessThan(999);
+    }
+  });
+  it('Gribouille du joueur sur un champion copie la vraie carte annoncée', () => {
+    const run = new Run('Q', 'quelorior');
+    const setup = championSetup('Q', 2, { character: 'riolu' }, run.deck);
+    const c = new Combat({ character: 'quelorior', deck: [{ uid: 1, defId: 'quel-gribouille', upgraded: false }], enemies: championEnemies('riolu'), seed: 'Q', relics: [], champion: setup } as never);
+    const e = c.enemies[0];
+    const want = e.intent.mirrorOf;
+    expect(want).toBeTruthy();
+    c.playCard(1, e.uid);
+    expect(c.copiedCards.at(-1)).toBe(`copie:carte:${want}`);
+    expect(cardDef(c.copiedCards.at(-1)!).name.replace('+', '')).toBe(cardDef(want!).name);
+  });
   it('4 cartes et un Ruban par Pokémon', () => {
     for (const ch of TOURNOI_ROSTER) {
       expect(championCards(ch)).toHaveLength(4);

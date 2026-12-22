@@ -376,6 +376,11 @@ export function cardDef(defId: string, upgraded = false): CardDef {
   if (defId.startsWith('tissage:')) { const w = weaveDef(defId, upgraded); if (w) return w; }
   if (defId.startsWith('destinee:')) { const w = destineeDef(defId, upgraded); if (w) return w; }
   if (defId.startsWith('trame:')) { const w = trameDef(defId, upgraded); if (w) return w; }
+  // Gribouille sur un champion (ou Arceus) : la copie d'une vraie carte de joueur
+  if (defId.startsWith('copie:carte:')) {
+    const inner = cardDef(defId.slice('copie:carte:'.length), upgraded);
+    return { ...inner, id: defId, artName: inner.artName ?? inner.name.replace(/\+$/, ''), copiedFrom: inner.copiedFrom ?? 'un champion' };
+  }
   if (isCopy(defId)) { const cp = copyDef(defId, upgraded); if (cp) return cp; }
   const base = CARD_DEFS[defId];
   if (!base) throw new Error(`Carte inconnue : ${defId}`);

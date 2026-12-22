@@ -1128,7 +1128,7 @@ function evolutionHtml(run: Run): string {
 }
 
 /** Évoli, acte 2 : il évolue selon les attaques Évo de son deck (ou reste Évoli avec la Pierre Stase). */
-function renderEeveeChoice(root: HTMLElement, run: Run, done: Done): void {
+export function renderEeveeChoice(root: HTMLElement, run: Run, done: Done): void {
   const opts = run.eeveeOptions();
   const stase = run.relics.includes('pierre-stase');
   if (!opts.length && !stase) {

@@ -3,11 +3,11 @@ import type { Run } from '../core/run';
 import type { CharacterId } from '../core/model';
 import { CHARACTERS } from '../data/characters';
 import { SKINS, skinSprite } from '../data/skins';
-import { BRACKET_FILLERS, CHAMPION_STYLE, TOURNOI_ROUNDS, championForm } from '../data/champions';
+import { BRACKET_FILLERS, CHAMPION_SKIN_TALENT, CHAMPION_STYLE, TOURNOI_ROUNDS, championForm } from '../data/champions';
 import { Rng } from '../core/rng';
 import { allRelics } from '../data/relics';
 import { topbar, openDeckOverlay, relicIcon } from './run-ui';
-import { bindDeck, renderShop } from './node-views';
+import { bindDeck, renderEeveeChoice, renderShop } from './node-views';
 import { asset, esc } from './util';
 import { sfx } from '../audio/audio';
 import { cardDef } from '../data/cards';
@@ -39,11 +39,11 @@ export function renderTournoiBracket(root: HTMLElement, run: Run, onFight: Done)
   const rng = new Rng(`${run.seed}:bracket`);
   const fillers = rng.shuffle([...BRACKET_FILLERS]);
   let fi = 0;
-  const filler = () => `sprites/pokemon/front/${fillers[fi++ % fillers.length]}.png`;
+  const filler = () => `ui/tetes/autres/${fillers[fi++ % fillers.length]}.png`;
   // Huitièmes : 8 matchs (4 à gauche, 4 à droite). Le joueur est en haut à gauche.
   // Ses adversaires : 1/8 = tour 2, vainqueur du match voisin = tour 3, autre quart = tour 4, finale = tour 5 (côté droit).
   type Slot = { sprite: string; foe?: number; me?: boolean; head?: boolean };
-  const eighth: Slot[] = Array.from({ length: 16 }, () => ({ sprite: filler() }));
+  const eighth: Slot[] = Array.from({ length: 16 }, () => ({ sprite: filler(), head: true }));
   const fh = (i: number): Slot => ({ sprite: foeLook(run, i).head, foe: i, head: true });
   eighth[0] = { sprite: headIcon(run.character, run.skin), me: true, head: true };
   eighth[1] = fh(2);
@@ -120,7 +120,7 @@ export function renderTournoiBracket(root: HTMLElement, run: Run, onFight: Done)
         <div class="tn-foe"><img src="${asset(look.sprite)}" alt="">${look.c === 'duo' && !foe.former ? `<img src="${asset('sprites/pokemon/front/312.png')}" alt="">` : ''}</div>
         <div class="tn-name">${esc(look.name)}${look.skin ? ` <em>· ${esc(look.skin)}</em>` : ''}</div>
         <div class="tn-stats"><span>❤ ${look.c === 'duo' ? `2 × ${Math.round(r.hp * 0.55)}` : r.hp} PV</span><span>⚡ ${r.pa} PA${cur === 5 ? ' (+1 / 3 tours)' : ''}</span></div>
-        <div class="tn-gimmick"><b>★ ${esc(st.gimmick)}</b><span>${esc(st.text)}</span></div>
+        <div class="tn-gimmick"><b>★ ${esc(st.gimmick)}</b><span>${esc(st.text)}</span>${foe.skin && CHAMPION_SKIN_TALENT[foe.skin] ? `<b>✦ ${esc(CHAMPION_SKIN_TALENT[foe.skin].name)}</b><span>${esc(CHAMPION_SKIN_TALENT[foe.skin].text)}</span>` : ''}</div>
         <button class="btn primary tn-go">Entrer dans l’arène</button>
       </div>
     </div>`;
@@ -145,6 +145,13 @@ export function renderVestiaire(root: HTMLElement, run: Run, done: Done): void {
   const heal = Math.round(run.maxHp * 0.4);
   const titre = next === 6;
   const relics = titre ? (run.tournoiRelics ??= rareRelics(run)) : [];
+  // Évolution : le Pokémon passe à son stade suivant (PV max en plus) ; sans évolution, des PV Plus
+  const nextEvo = run.evolutions.find((e) => e.act === run.act + 1);
+  const eevee = run.character === 'evoli' && !run.eeveeEvo && !run.eeveeStayed && run.act === 1;
+  const evoCard = () => nextEvo
+    ? card('evolve', `sprites/pokemon/front/${nextEvo.dex}.png`, `Évoluer en ${nextEvo.name}`, `+${nextEvo.hp} PV max`)
+    : eevee ? card('evolve', 'sprites/pokemon/front/133.png', 'Évoluer', 'Choisis l’évolution d’Évoli')
+    : card('pvplus', 'sprites/items/hp-up.png', 'PV Plus', '+6 PV max');
   const card = (cls: string, img: string, title: string, text: string, off = false) =>
     `<button class="choice centre-act ${cls}" ${off ? 'disabled' : ''}><img src="${asset(img)}" alt=""><b>${title}</b><span>${text}</span></button>`;
   root.innerHTML = `
@@ -159,6 +166,7 @@ export function renderVestiaire(root: HTMLElement, run: Run, done: Done): void {
             card('heal', 'ui/centre/soin.webp', 'Infirmerie', full ? 'Déjà en pleine forme' : `Récupère ${heal} PV`, full || run.hp >= run.maxHp),
             card('shop', 'sprites/pokemon/front/352.png', 'Boutique Kecleon', 'Achète des cartes et des objets'),
             card('train', 'ui/centre/entrainement.webp', 'Entraînement', 'Améliore 2 cartes, ou oublie 1 carte'),
+            evoCard(),
           ].join('')}
       </div>
     </div>`;
@@ -166,6 +174,18 @@ export function renderVestiaire(root: HTMLElement, run: Run, done: Done): void {
   root.querySelectorAll<HTMLElement>('.relic-pick').forEach((b) => b.addEventListener('click', () => { sfx('baie'); run.addRelic(b.dataset.id!); finish(); }));
   root.querySelector('.heal')?.addEventListener('click', () => { sfx('baie'); run.heal(heal); finish(); });
   root.querySelector('.shop')?.addEventListener('click', () => renderShop(root, run, finish));
+  root.querySelector('.evolve')?.addEventListener('click', () => {
+    sfx('baie');
+    run.act++;
+    if (eevee) { run.eeveeChoicePending = true; return renderEeveeChoice(root, run, finish); }
+    if (nextEvo) { if (run.duoHp) { run.duoGainMax('posipi', Math.ceil(nextEvo.hp / 2), true); run.duoGainMax('negapi', Math.floor(nextEvo.hp / 2), true); } else { run.maxHp += nextEvo.hp; run.hp += nextEvo.hp; } }
+    finish();
+  });
+  root.querySelector('.pvplus')?.addEventListener('click', () => {
+    sfx('baie');
+    if (run.duoHp) { run.duoGainMax('posipi', 3, true); run.duoGainMax('negapi', 3, true); } else { run.maxHp += 6; run.hp += 6; }
+    finish();
+  });
   root.querySelector('.train')?.addEventListener('click', () => {
     const layer = document.createElement('div');
     layer.className = 'weave-layer';
