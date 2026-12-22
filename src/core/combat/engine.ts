@@ -149,6 +149,8 @@ export class Combat {
   /** @internal */ lastPlayed: CardDef | null = null;
   /** Dernière carte jouée par le joueur (Gribouille du champion Quelorior). */
   lastPlayedCard: Card | null = null;
+  /** Tournoi : rang de la carte annoncée visée par Gribouille (sinon la première). */
+  gribouillePick: number | null = null;
   lastPlayedTurn = 0;
   /** Tournoi des Champions. */
   champion: import('./champion').ChampionSetup | null = null;

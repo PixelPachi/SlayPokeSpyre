@@ -2572,3 +2572,4 @@ html.mobile, html.mobile body { overscroll-behavior: none; -webkit-touch-callout
 .bk-node.filler img { width: 62px; height: 62px; margin-top: -8px; }
 .bk-node.titre { overflow: visible; }
 .bk-node.titre img { border-radius: 50%; }
+.mp-card.grib-hover { outline: 3px solid #fff; outline-offset: 2px; border-radius: 8px; box-shadow: 0 0 16px #fff; }

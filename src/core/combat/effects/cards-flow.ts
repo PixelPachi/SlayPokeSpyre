@@ -403,7 +403,9 @@ export const CARDS_FLOW_EFFECTS: EffectHandlers = {
     if (!def) return;
     // la capacité qu'il prépare, sinon une de ses capacités au hasard
     // Champion (ou Arceus) : il prépare une vraie carte → Gribouille copie cette carte
-    const real = [target.intent, ...(target.extraIntents ?? [])].find((m) => m?.mirrorOf);
+    const shown = [target.intent, ...(target.extraIntents ?? [])].filter((m) => m?.mirrorOf);
+    const real = shown[c.gribouillePick ?? 0] ?? shown[0];
+    c.gribouillePick = null;
     const move = real ?? def.moves.find((m) => m.id === target.intent?.id) ?? c.rng.pick(def.moves);
     let id = real ? `copie:carte:${real.mirrorOf}` : copyId(target.defId, move.id);
     if (eff.enchant) { const k = rollEnchant(cardDef(id), () => c.rng.next()); if (k) id = enchantId(k, id); }

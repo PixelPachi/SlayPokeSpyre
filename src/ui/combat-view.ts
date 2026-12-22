@@ -507,7 +507,7 @@ export class CombatView {
       const { def, text } = this.enemyMoveCard(m, dmg ?? 0);
       hover = `<div class="intent-card">${m.signature ? '<span class="sig">Capacité exclusive</span>' : ''}${renderCard(def, { classes: `no-cost ${m.signature ? 'signature' : ''}`, text })}</div>`;
     }
-    return `${mirrors.length || grib ? `<div class="mirror-preview n${mirrors.length} ${champ ? 'champ' : ''} ${champ && this.combat.enemies.length > 1 ? 'champ-top' : ''}" data-tip="${tip}"><small>${champ ? 'Va jouer ses cartes' : 'Va jouer tes cartes'}</small><div class="mp-row">${mirrors.map((d) => `<div class="mp-card">${renderCard({ ...d, enchants: undefined, enchant: undefined }, { classes: 'no-cost' })}</div>`).join('')}${grib ? '<div class="mp-card mp-grib"><b>?</b><span>Gribouille</span><small>ta dernière carte</small></div>' : ''}</div></div>` : ''}
+    return `${mirrors.length || grib ? `<div class="mirror-preview n${mirrors.length} ${champ ? 'champ' : ''} ${champ && this.combat.enemies.length > 1 ? 'champ-top' : ''}" data-tip="${tip}"><small>${champ ? 'Va jouer ses cartes' : 'Va jouer tes cartes'}</small><div class="mp-row">${mirrors.map((d, i) => `<div class="mp-card" data-i="${i}">${renderCard({ ...d, enchants: undefined, enchant: undefined }, { classes: 'no-cost' })}</div>`).join('')}${grib ? '<div class="mp-card mp-grib"><b>?</b><span>Gribouille</span><small>ta dernière carte</small></div>' : ''}</div></div>` : ''}
       <div class="intent intent-${m.intent} ${hover ? 'has-card' : ''} ${m.glitch ? 'intent-glitch' : ''}" ${hover ? '' : `data-tip="${tip}"`} style="--tc:${color}">
         ${iconImg(`intent-${m.intent}`, 'intent-ico') || INTENT_ICONS[m.intent]}<span>${label}</span>${m.randomType && m.pokeType ? `<em class="intent-type" style="background:${color}">${TYPE_LABELS[m.pokeType]}</em>` : ''}
         ${hover}
@@ -1357,6 +1357,15 @@ export class CombatView {
     return document.elementsFromPoint(ev.clientX, ev.clientY).map((x) => (x as HTMLElement).closest<HTMLElement>('.hand .card')).find((x) => x && Number(x.dataset.uid) !== uid) ?? null;
   }
 
+  /** Carte annoncée par un champion sous le pointeur (son rang), pour Gribouille. */
+  private mpCardAt(ev: PointerEvent): number | null {
+    for (const h of document.elementsFromPoint(ev.clientX, ev.clientY)) {
+      const m = (h as HTMLElement).closest?.('.mp-card[data-i]') as HTMLElement | null;
+      if (m) return Number(m.dataset.i);
+    }
+    return null;
+  }
+
   private enemyAt(ev: PointerEvent): HTMLElement | null {
     for (const h of document.elementsFromPoint(ev.clientX, ev.clientY)) {
       const f = (h as HTMLElement).closest?.('.enemy:not(.dead)') as HTMLElement | null;
@@ -1459,6 +1468,10 @@ export class CombatView {
         this.hoverEnemy = uid;
         this.updateHover();
       }
+      // Gribouille : la carte annoncée visée s'illumine
+      const grib = this.combat.def(this.combat.hand.find((x) => x.uid === d.uid) ?? { uid: -1, defId: 'charge', upgraded: false }).effects.some((e) => e.kind === 'gribouille');
+      const mi = grib && uid !== null ? this.mpCardAt(ev) : null;
+      this.el.querySelectorAll('.mp-card').forEach((x) => x.classList.toggle('grib-hover', mi !== null && (x as HTMLElement).dataset.i === String(mi) && x.closest('.enemy') === over));
     }
   };
 
@@ -1488,6 +1501,8 @@ export class CombatView {
       this.dropRect = { uid, x: (r.left - s.left) / k, y: (r.top - s.top) / k, w: r.width / k, h: r.height / k };
     }
     this.cancelDrag(false);
+    // Tournoi : Gribouille lâché sur une des cartes annoncées par le champion copie cette carte-là
+    this.combat.gribouillePick = d.mode === 'aim' && over ? this.mpCardAt(ev) : null;
     if (d.mode === 'aim' && over) return this.tryPlay(uid, Number(over.dataset.who));
     // Carte Imposteur sans cible : relâchée au-dessus de la ligne de jeu, elle est jouée normalement
     if (d.mode === 'aim' && d.imp && !d.enemyAim && y < PLAY_LINE) return this.tryPlay(uid);
