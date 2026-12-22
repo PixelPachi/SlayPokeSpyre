@@ -42,6 +42,9 @@ const FILE_TRACKS: Record<string, string> = {
   'tour-carillon': 'music/tour-carillon.mp3', // Tour Carillon (Or HeartGold / Argent SoulSilver)
   'sommet-tour-du-temps': 'music/sommet-tour-du-temps.mp3', // Tour du Temps (Explorateurs du Ciel)
   // Combats de gardiens des actes 1, 2 et 3 : Boss Battle (Explorateurs du Ciel)
+  // Tournoi des Champions : Épée et Bouclier, combat contre un champion d'arène, et combat contre le Maître
+  tournoi: 'music/tournoi.mp3',
+  'tournoi-champion': 'music/tournoi-champion.mp3',
   'gardien-1': 'music/gardien.mp3',
   'gardien-2': 'music/gardien.mp3',
   'gardien-3': 'music/gardien.mp3',

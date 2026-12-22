@@ -27,7 +27,7 @@ export const CHAMPION_STYLE: Record<CharacterId, { gimmick: string; text: string
   duo: { gimmick: 'Duo Électrique', text: 'Posipi et Négapi se battent ensemble, chacun avec ses PV.' },
   mime: { gimmick: 'Mime de Scène', text: 'Ses Murs lui donnent beaucoup de Protection.' },
   munja: { gimmick: 'Mue', text: 'Commence le combat avec 2 Mues (chaque Mue annule un coup).' },
-  zorua: { gimmick: 'Illusion', text: 'Il prend TON apparence et joue les cartes de TON deck.' },
+  zorua: { gimmick: 'Illusion', text: 'Il prend TON apparence et, en plus de ses propres cartes, joue 5 cartes copiées dans TON deck.' },
   evoli: { gimmick: 'Évolution', text: 'Sous la moitié de ses PV, il évolue en la forme la plus gênante pour toi.' },
 };
 

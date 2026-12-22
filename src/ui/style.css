@@ -2573,3 +2573,9 @@ html.mobile, html.mobile body { overscroll-behavior: none; -webkit-touch-callout
 .bk-node.titre { overflow: visible; }
 .bk-node.titre img { border-radius: 50%; }
 .mp-card.grib-hover { outline: 3px solid #fff; outline-offset: 2px; border-radius: 8px; box-shadow: 0 0 16px #fff; }
+/* Tournoi : cases carrées pour les icônes, traits plus visibles */
+.bk-node, .bk-node.titre, .bk-node.qual { border-radius: 12px; }
+.bk-node.head img, .bk-node.titre img { border-radius: 9px; }
+.bk-node.lost::after { border-radius: 9px; }
+.bracket path { stroke: #ffe39acc; stroke-width: 3.5; filter: drop-shadow(0 0 2px #000c); }
+.bracket path.on { stroke: #ffd24a; stroke-width: 5; filter: drop-shadow(0 0 5px #ff9d2a); }

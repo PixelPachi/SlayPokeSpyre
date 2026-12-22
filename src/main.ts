@@ -492,7 +492,7 @@ function showRush(run: Run): void {
 function showTournoi(run: Run): void {
   clear();
   persist(run, false);
-  playTheme('guilde-grodoudou');
+  playTheme('tournoi');
   if (!run.tournoiIntroDone) { run.tournoiIntroDone = true; return renderTournoiIntro(screen, () => showTournoi(run)); }
   if (run.tournoiVestiaire) return renderVestiaire(screen, run, () => showTournoi(run));
   renderTournoiBracket(screen, run, () => tournoiFight(run));
@@ -508,7 +508,7 @@ function tournoiFight(run: Run): void {
   clear();
   const enemies = championEnemies(foe.character);
   run.lastEnemies = enemies;
-  playTheme(round >= 6 ? 'dialga' : `gardien-${Math.min(3, 1 + Math.floor(round / 2))}`);
+  playTheme(round >= 6 ? 'tournoi-champion' : 'tournoi');
   const me = run.form ?? { dex: CHARACTERS[run.character].dex[0], name: CHARACTERS[run.character].name };
   const setup = championSetup(run.seed, round, foe, run.deck, { name: me.name, sprite: skinSprite(me.dex, run.skin) });
   view = new CombatView(

@@ -76,9 +76,10 @@ export function championSetup(seed: string, round: number, foe: TournoiFoe, play
   const zorua = foe.character === 'zorua' && !foe.deck;
   return {
     character: foe.character, round, pa: r.pa, hp: r.hp, dmg: r.dmg,
-    decks: zorua ? [playerDeck.filter((k) => PLAYABLE(k.defId)).map((k) => ({ ...k }))] : championDecks(seed, round, foe),
+    decks: zorua ? [[...championDecks(seed, round, foe)[0], ...new Rng(`${seed}:zorua:${round}`).shuffle(playerDeck.filter((k) => PLAYABLE(k.defId))).slice(0, 5).map((k) => ({ defId: k.defId, upgraded: k.upgraded }))]] : championDecks(seed, round, foe),
     form,
     spriteUrl: zorua && playerLook ? playerLook.sprite : skin ? skinSprite(form.dex, skin.id) : undefined,
+    spriteUrls: foe.character === 'duo' && skin ? [skinSprite(311, skin.id), skinSprite(312, skin.id)] : undefined,
     name: zorua && playerLook ? `${playerLook.name} ?` : foe.former ? `${form.name} 👑` : undefined,
     skinName: skin?.name,
     skin: foe.skin,

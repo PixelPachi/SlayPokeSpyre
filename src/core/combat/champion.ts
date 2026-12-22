@@ -21,6 +21,8 @@ export interface ChampionSetup {
   form?: { dex: number; name: string; types: PokeType[] };
   /** Sprite (skin) du champion, ou ton sprite pour Zorua. */
   spriteUrl?: string;
+  /** Duo : sprite de Posipi puis de Négapi (skin). */
+  spriteUrls?: string[];
   /** Nom affiché (Zorua prend le tien). */
   name?: string;
   skinName?: string;
@@ -45,6 +47,7 @@ export function initChampions(c: Combat, setup: ChampionSetup): void {
     if (setup.form && setup.character !== 'duo') { e.dex = setup.form.dex; e.types = [...setup.form.types]; e.name = setup.form.name; }
     if (setup.name) e.name = setup.name;
     if (setup.spriteUrl && setup.character !== 'duo') e.spriteUrl = setup.spriteUrl;
+    if (setup.spriteUrls?.[i]) e.spriteUrl = setup.spriteUrls[i];
     e.shiny = false;
     let n = 0;
     const cards = (setup.decks[i] ?? setup.decks[0] ?? []).map((k) => ({ uid: 900000 + i * 1000 + n++, defId: k.defId, upgraded: k.upgraded }));

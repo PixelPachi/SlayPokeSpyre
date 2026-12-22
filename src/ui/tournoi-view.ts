@@ -18,7 +18,7 @@ type Done = () => void;
 const bgVar = (f = 'arene-champions') => `--tournoi-bg:url('${new URL(asset(`backgrounds/${f}.webp`), location.href).href}')`;
 
 /** Icône « tête » d'un Pokémon jouable (et de son skin) pour le tableau. */
-const headIcon = (c: CharacterId, skin?: string) => `ui/tetes/${c}${skin && skin !== 'glitch-fige' ? `-${skin}` : ''}.png`;
+const headIcon = (c: CharacterId, skin?: string) => `ui/tetes/${c}${skin ? `-${skin}` : ''}.png?v=3`; // ?v : ne pas garder les anciennes icônes en cache
 
 function foeLook(run: Run, i: number): { name: string; sprite: string; head: string; skin?: string; c: CharacterId } {
   const f = run.tournoiFoes[i];
@@ -39,7 +39,7 @@ export function renderTournoiBracket(root: HTMLElement, run: Run, onFight: Done)
   const rng = new Rng(`${run.seed}:bracket`);
   const fillers = rng.shuffle([...BRACKET_FILLERS]);
   let fi = 0;
-  const filler = () => `ui/tetes/autres/${fillers[fi++ % fillers.length]}.png`;
+  const filler = () => `ui/tetes/autres/${fillers[fi++ % fillers.length]}.png?v=3`;
   // Huitièmes : 8 matchs (4 à gauche, 4 à droite). Le joueur est en haut à gauche.
   // Ses adversaires : 1/8 = tour 2, vainqueur du match voisin = tour 3, autre quart = tour 4, finale = tour 5 (côté droit).
   type Slot = { sprite: string; foe?: number; me?: boolean; head?: boolean };
