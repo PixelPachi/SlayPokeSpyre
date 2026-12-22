@@ -19,8 +19,9 @@ export function renderModeSelect(root: HTMLElement, onPick: (m: GameMode) => voi
   const modes = [
     { id: 'ascension', name: 'Ascension', text: 'Grimpe la Tour du Temps : trois actes, des cartes à explorer, et Dialga Primal au sommet.', img: 'ui/modes/ascension.webp' },
     { id: 'rush', name: 'Boss Rush', text: 'Une seule grande carte : 9 Pokémon dominants, 3 gardiens, et Palkia au bout des Colonnes Lances. Rapporte moins d’EXP.', img: 'ui/modes/boss-rush.webp' },
-    { id: 'soon', name: 'En construction', text: 'Un prochain mode de jeu…', img: 'ui/modes/en-construction.webp' },
   ];
+  // Troisième colonne : trois emplacements pour les prochains modes de jeu
+  const soon = [1, 2, 3].map(() => ({ name: 'En construction', text: 'Un prochain mode de jeu…', img: 'ui/modes/en-construction.webp' }));
   root.innerHTML = `
     <div class="mode-screen">
       <img class="mode-bg" src="${asset('title/ecran-titre.jpg')}" alt="">
@@ -32,6 +33,12 @@ export function renderModeSelect(root: HTMLElement, onPick: (m: GameMode) => voi
           <div class="mode-img"><img src="${asset(m.img)}" alt="" onerror="this.style.display='none'"></div>
           <b>${esc(m.name)}</b><span>${esc(m.text)}</span>
         </button>`).join('')}
+        <div class="mode-stack">
+          ${soon.map((m) => `<button class="mode-card mini soon" disabled>
+            <div class="mode-img"><img src="${asset(m.img)}" alt="" onerror="this.style.display='none'"></div>
+            <div class="mode-mini-txt"><b>${esc(m.name)}</b><span>${esc(m.text)}</span></div>
+          </button>`).join('')}
+        </div>
       </div>
     </div>`;
   root.querySelector('.back-title')!.addEventListener('click', onBack);

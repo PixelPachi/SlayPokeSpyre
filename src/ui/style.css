@@ -2478,3 +2478,11 @@ html.mobile, html.mobile body { overscroll-behavior: none; -webkit-touch-callout
 .starter-card { padding: 6px 20px; }
 .hand { pointer-events: none; }
 .hand .card { pointer-events: auto; }
+
+/* Choix du mode : 3e colonne découpée en trois emplacements */
+.mode-stack { width: 300px; display: flex; flex-direction: column; gap: 14px; }
+.mode-card.mini { width: auto; flex: 1; flex-direction: row; align-items: center; gap: 12px; padding: 10px; text-align: left; border-radius: 14px; }
+.mode-card.mini .mode-img { height: 100%; min-height: 0; width: 112px; flex: none; border-radius: 9px; }
+.mode-mini-txt { display: flex; flex-direction: column; gap: 4px; }
+.mode-card.mini b { font-size: 20px; }
+.mode-card.mini span { font-size: 13px; }
