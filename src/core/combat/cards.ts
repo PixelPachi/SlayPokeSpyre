@@ -86,8 +86,8 @@ function defBase(c: Combat, card: Card): CardDef {
     return a && a === b ? { ...d, duoSide: a } : d;
   }
   if (c.nectar && !d.duoSide && d.character !== 'duo' && (d.pokeType === 'fee' || d.pokeType === 'poison')) return { ...d, duoSide: d.pokeType === 'fee' ? 'posipi' : 'negapi' };
-  // Technicien (M. Mime) : +2 à toutes les valeurs des cartes à 0 PA
-  if (c.player.character === 'mime' && !c.iceWalls && d.cost === 0 && !d.xCost && d.category !== 'statut') return { ...d, effects: technicien(d.effects) };
+  // Technicien (M. Mime) : +2 à toutes les valeurs des cartes à 0 PA (y compris celles qui coûtent 0 PA pour le moment)
+  if (c.player.character === 'mime' && !c.iceWalls && !d.xCost && d.category !== 'statut' && (d.cost === 0 || (c.hand.includes(card) && costOf(c, card, d) === 0))) return { ...d, effects: technicien(d.effects) };
   return d;
 }
 
@@ -96,9 +96,9 @@ export function needsTarget(c: Combat, card: Card): boolean {
 }
 
 /** Coût réel d'une carte (0 pendant un tour de Lire-Esprit). */
-export function costOf(c: Combat, card: Card): number {
+export function costOf(c: Combat, card: Card, dIn?: CardDef): number {
   if (c.player.freeTurn) return 0;
-  const d = c.def(card);
+  const d = dIn ?? c.def(card);
   if (c.freeUids.has(card.uid) || c.freeCombat.has(card.uid)) return 0;
   // Coût X : tous les PA restants
   if (d.xCost) return c.player.energy;

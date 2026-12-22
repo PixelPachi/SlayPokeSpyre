@@ -61,13 +61,19 @@ function drawOne(c: Combat, p: Pile): Card | undefined {
 }
 
 /** Ajustements propres aux champions : effets que l'IA d'Arceus ignore. */
-function adjust(c: Combat, m: EnemyMove, card: Card, who: CharacterId): EnemyMove {
+function adjust(c: Combat, m: EnemyMove, card: Card, who: CharacterId, e?: EnemyState): EnemyMove {
   const d = c.mirrorDef(card.defId, card.upgraded);
   let block = m.block ?? 0, damage = m.damage ?? 0;
   let selfStatus = m.selfStatus;
   for (const eff of d.effects) {
-    if (eff.kind === 'mur') block += 10;
-    if (eff.kind === 'mur-manquant') block += 10;
+    // Murs : le champion pose un vrai mur (5 dégâts de moins par coup subi, 5 tours) ; un second mur sur la même carte devient de la Protection
+    if (eff.kind === 'mur' || eff.kind === 'mur-manquant') {
+      const has = (s: 'mur-protection' | 'mur-lumiere') => (e?.statuses[s] ?? 0) > 0;
+      const wall = eff.kind === 'mur' ? eff.mur : !has('mur-protection') ? 'mur-protection' : !has('mur-lumiere') ? 'mur-lumiere' : null;
+      if (wall && (!selfStatus || selfStatus.status === 'attaque')) selfStatus = { status: wall, stacks: 5 };
+      else block += 10;
+    }
+    if (eff.kind === 'prolonge-murs') block += 4 * eff.amount;
     if (eff.kind === 'bebe-attaque') damage += 3 * eff.times;
     if (eff.kind === 'aura' && who === 'riolu') selfStatus = { status: 'attaque', stacks: 1 };
     if (eff.kind === 'statut' && eff.on === 'soi' && eff.status === 'elan' && who === 'caninos') selfStatus = { status: 'attaque', stacks: 1 };
@@ -79,6 +85,7 @@ function adjust(c: Combat, m: EnemyMove, card: Card, who: CharacterId): EnemyMov
   if (damage > 0 && !m.damage) return { ...out, intent: 'attaque', damage, hits: 1 };
   if (damage > 0) out.damage = damage;
   if (out.intent === 'boost' && block && !selfStatus) out.intent = 'defense';
+  if (!damage && (selfStatus?.status === 'mur-protection' || selfStatus?.status === 'mur-lumiere')) out.intent = 'defense';
   return out;
 }
 
@@ -126,7 +133,7 @@ export function championMove(c: Combat, e: EnemyState): EnemyMove {
   let pa = s.pa + (s.round === 5 ? Math.floor(e.step / 3) : 0) - (who === 'duo' ? 1 : 0) + (s.skin === 'ningale' ? Math.floor(e.step / 2) : 0);
   const hand: Card[] = [];
   for (let i = 0; i < 5; i++) { const k = drawOne(c, pile); if (k) hand.push(k); }
-  const options = hand.map((k) => ({ k, m: adjust(c, c.cardAsMove(k, e, false), k, who), cost: c.mirrorDef(k.defId, k.upgraded).cost }))
+  const options = hand.map((k) => ({ k, m: adjust(c, c.cardAsMove(k, e, false), k, who, e), cost: c.mirrorDef(k.defId, k.upgraded).cost }))
     .filter((o) => useful(o.m));
   const order = c.rng.shuffle(options);
   // Une attaque d'abord si possible, puis le reste dans le désordre

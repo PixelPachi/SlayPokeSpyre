@@ -82,6 +82,16 @@ describe('Tournoi des Champions', () => {
     expect(c.copiedCards.at(-1)).toBe(`copie:carte:${want}`);
     expect(cardDef(c.copiedCards.at(-1)!).name.replace('+', '')).toBe(cardDef(want!).name);
   });
+  it('M. Mime champion pose de vrais murs', () => {
+    let walls = 0;
+    for (let s = 0; s < 6; s++) {
+      const run = new Run('W' + s, 'riolu');
+      const setup = championSetup('W' + s, 3, { character: 'mime' }, run.deck);
+      const c = new Combat({ character: 'riolu', deck: run.deck, enemies: championEnemies('mime'), seed: 'W' + s, relics: [], hp: 999, maxHp: 999, champion: setup } as never);
+      for (let t = 0; t < 5; t++) { c.endPlayerTurn(); for (const e of c.aliveEnemies()) c.enemyAct(e.uid); if ((c.enemies[0].statuses['mur-protection'] ?? 0) > 0 || (c.enemies[0].statuses['mur-lumiere'] ?? 0) > 0) walls++; c.endEnemyTurn(); }
+    }
+    expect(walls).toBeGreaterThan(0);
+  });
   it('4 cartes et un Ruban par Pokémon', () => {
     for (const ch of TOURNOI_ROSTER) {
       expect(championCards(ch)).toHaveLength(4);
