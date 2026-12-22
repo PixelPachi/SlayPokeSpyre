@@ -329,5 +329,6 @@ function milleVisages(self: Combat): void {
   const k = self.rng.pick(pool);
   const i = self.hand.indexOf(k);
   self.hand[i] = { uid: self.nextTempUid++, defId: best.defId, upgraded: best.upgraded };
+  self.copyUids.add(self.hand[i].uid); // Mille Visages : la copie est Usurpée
   self.events.push({ type: 'player-move', name: `Mille Visages : ${self.def(k).name} devient ${self.def(best).name}` });
 }

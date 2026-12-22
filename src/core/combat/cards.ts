@@ -841,13 +841,13 @@ export function imitate(c: Combat, srcUid: number, targetUid: number): void {
   if (sd.imposteur?.boost) c.addStatus(c.player, 'player', sd.imposteur.boost.status, sd.imposteur.boost.stacks);
   if (sd.imposteur?.inflict) { const foes = c.aliveEnemies(); if (foes.length) { const t = foes[c.rng.int(0, foes.length - 1)]; c.addStatus(t, t.uid, sd.imposteur.inflict.status, sd.imposteur.inflict.stacks); } }
   if (sd.imposteur?.discount) c.turnDiscount.set(copy.uid, sd.imposteur.discount); // Contrefaçon
-  if (c.plagiat > 0) { c.plagiat--; c.discardPile.push({ uid: c.nextTempUid++, defId: copy.defId, upgraded: copy.upgraded }); } // Plagiat
+  if (c.plagiat > 0) { c.plagiat--; const pl = { uid: c.nextTempUid++, defId: copy.defId, upgraded: copy.upgraded }; c.copyUids.add(pl.uid); c.discardPile.push(pl); } // Plagiat
   if (c.player.powers.faussaire) c.gainBlock(c.player, 'player', 3 * c.player.powers.faussaire); // Faussaire
   if (c.player.powers['grand-imposteur']) c.draw(c.player.powers['grand-imposteur']); // Grand Imposteur
   c.imitatedTurn++;
   c.events.push({ type: 'player-move', name: `${sd.name} devient ${c.def(copy).name} !` });
   // Multi-Masques : d'autres copies vont dans la pioche
-  for (let n = 0; n < (sd.imposteur?.extraToDraw ?? 0); n++) c.drawPile.splice(c.rng.int(0, c.drawPile.length), 0, { uid: c.nextTempUid++, defId: copy.defId, upgraded: copy.upgraded });
+  for (let n = 0; n < (sd.imposteur?.extraToDraw ?? 0); n++) { const mm = { uid: c.nextTempUid++, defId: copy.defId, upgraded: copy.upgraded }; c.copyUids.add(mm.uid); c.drawPile.splice(c.rng.int(0, c.drawPile.length), 0, mm); }
   // Illusion Parfaite : +1 PA et la copie est gratuite ce tour
   const ip = c.player.powers['illusion-parfaite'] ?? 0;
   if (ip) { c.changeEnergy(ip, 'Illusion Parfaite'); c.freeUids.add(copy.uid); }
@@ -856,6 +856,7 @@ export function imitate(c: Combat, srcUid: number, targetUid: number): void {
     c.used.add('masque-illusion');
     c.relicFired('masque-illusion', () => {
       const extra = { uid: c.nextTempUid++, defId: copy.defId, upgraded: copy.upgraded };
+      c.copyUids.add(extra.uid);
       if (c.hand.length < MAX_HAND) c.hand.push(extra); else c.discardPile.push(extra);
     });
   }

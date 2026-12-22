@@ -136,8 +136,9 @@ export const CARDS_FLOW_EFFECTS: EffectHandlers = {
   },
   'copie-imitee': (c) => {
     const l = c.lastImitated;
-    if (!l) { c.events.push({ type: 'player-move', name: 'Aucune carte imitée' }); return; }
+    if (!l) { c.events.push({ type: 'player-move', name: 'Aucune carte usurpée' }); return; }
     const k = { uid: c.nextTempUid++, defId: l.defId, upgraded: l.upgraded };
+    c.copyUids.add(k.uid); // Copie Conforme : copie d'une carte Usurpée
     if (c.hand.length < MAX_HAND) c.hand.push(k); else c.discardPile.push(k);
     c.events.push({ type: 'player-move', name: `Copie : ${cardDef(l.defId).name}` });
   },
