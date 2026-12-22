@@ -73,7 +73,7 @@ export function championSetup(seed: string, round: number, foe: TournoiFoe, play
     decks: zorua ? [playerDeck.filter((k) => PLAYABLE(k.defId)).map((k) => ({ ...k }))] : championDecks(seed, round, foe),
     form,
     spriteUrl: zorua && playerLook ? playerLook.sprite : skin ? skinSprite(form.dex, skin.id) : undefined,
-    name: zorua && playerLook ? `${playerLook.name} ?` : foe.former ? `${form.name} (champion en titre)` : undefined,
+    name: zorua && playerLook ? `${playerLook.name} ?` : foe.former ? `${form.name} 👑` : undefined,
     skinName: skin?.name,
   };
 }
