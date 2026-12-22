@@ -1,5 +1,6 @@
 // Ennemis : action du tour, intentions, Miroir Originel d'Arceus, gardiens (talents, phases, invocations).
 import { activateTalent, talentOnTurn } from './enemy-talents';
+import { championMove } from './champion';
 import type { Combat } from './engine';
 import { thawEnemy, enemyIncapacitated } from './statuses/skip-turn';
 import type { EnemyState } from './types';
@@ -281,6 +282,7 @@ export function cardAsMove(c: Combat, card: Card, e?: EnemyState, filler = true)
 export function rollIntent(c: Combat, e: EnemyState): void {
   const def = ENEMY_DEFS[e.defId];
   if (def.gimmick?.id === 'miroir-originel') { e.intent = c.mirrorMove(e); return; }
+  if (def.gimmick?.id === 'champion') { e.intent = championMove(c, e); return; }
   // Méga-Évolution (Taupiqueur) : forcée au premier tour
   if (def.opener && !e.flags.opened) { e.flags.opened = 1; e.intent = def.moves.find((m) => m.id === def.opener) ?? def.moves[0]; return; }
   const order = e.phase === 2 && def.phase2 ? def.phase2.pattern : def.pattern;

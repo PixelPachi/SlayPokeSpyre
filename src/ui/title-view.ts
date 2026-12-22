@@ -13,7 +13,9 @@ import { renderCard } from './card';
 import { termsHtml } from './glossary-terms';
 import { allCards, cardDef, CURSES, neutralPool } from '../data/cards';
 import { SKINS } from '../data/skins';
-import { characterLevel, playableCharacters } from '../core/save';
+import { characterLevel, playableCharacters, tournoiWon, championRelic } from '../core/save';
+import { championCards } from '../data/cards-tournoi';
+import { RELIC_DEFS } from '../data/relics';
 import { UNLOCKS } from '../data/unlocks';
 import { copyDef, copyId } from '../data/copies';
 import type { CardDef, CharacterId } from '../core/model';
@@ -194,11 +196,11 @@ export function renderGlossary(root: HTMLElement, save: SaveData, onBack: () => 
 function completionHtml(save: SaveData): string {
   const comp = save.completions ?? {};
   const owned = new Set(playableCharacters(save));
-  const entries = ROSTER.map((c) => ({ c, list: [{ key: c, skin: undefined as string | undefined, name: CHARACTERS[c].name, dex: CHARACTERS[c].dex[0], form: false, rush: false }, ...SKINS[c].map((k) => ({ key: `${c}:${k.id}`, skin: k.id as string | undefined, name: k.name, dex: k.dex?.[0] ?? CHARACTERS[c].dex[0], form: false, rush: false })), ...(c === 'evoli' ? EEVEE_EVOS.map((e) => ({ key: `evoli:forme:${e.id}`, skin: undefined, name: e.name, dex: e.dex, form: true, rush: false })) : []), { key: `${c}:boss-rush`, skin: undefined, name: 'Boss Rush terminé', dex: 484, form: false, rush: true }] }));
+  const entries = ROSTER.map((c) => ({ c, list: [{ key: c, skin: undefined as string | undefined, name: CHARACTERS[c].name, dex: CHARACTERS[c].dex[0], form: false, rush: false, tournoi: false }, ...SKINS[c].map((k) => ({ key: `${c}:${k.id}`, skin: k.id as string | undefined, name: k.name, dex: k.dex?.[0] ?? CHARACTERS[c].dex[0], form: false, rush: false, tournoi: false })), ...(c === 'evoli' ? EEVEE_EVOS.map((e) => ({ key: `evoli:forme:${e.id}`, skin: undefined, name: e.name, dex: e.dex, form: true, rush: false, tournoi: false })) : []), { key: `${c}:boss-rush`, skin: undefined, name: 'Boss Rush terminé', dex: 484, form: false, rush: true, tournoi: false }, { key: `${c}:tournoi`, skin: undefined, name: 'Tournoi gagné', dex: CHARACTERS[c].dex[0], form: false, rush: false, tournoi: true }] }));
   const total = entries.reduce((n, e) => n + e.list.length, 0);
   const got = entries.reduce((n, e) => n + e.list.filter((x) => x.key in comp).length, 0);
   const pct = Math.round((got / Math.max(1, total)) * 100);
-  return `<p class="gl-note">Complétion : <b>${got} / ${total}</b> (${pct} %) · gagne une run avec chaque Pokémon et avec chacun de ses skins, et le Boss Rush avec chaque Pokémon.</p>
+  return `<p class="gl-note">Complétion : <b>${got} / ${total}</b> (${pct} %) · gagne une run avec chaque Pokémon et avec chacun de ses skins, le Boss Rush et le Tournoi des Champions avec chaque Pokémon.</p>
     <div class="comp-bar"><i style="width:${pct}%"></i></div>
     ${entries.map(({ c, list }) => {
       const known = owned.has(c);
@@ -209,8 +211,8 @@ function completionHtml(save: SaveData): string {
         const date = comp[x.key] ? `Obtenu le ${new Date(comp[x.key]).toLocaleDateString('fr-FR')}` : 'Obtenu';
         const sprite = asset(skinSprite(x.dex, x.skin));
         return `<div class="ach-card comp-card ${done ? 'got' : 'locked'}">
-          <img class="comp-ico" src="${x.rush ? asset(`ui/rush/${c}.png`) : sprite}" alt="">
-          <div><b>${known ? esc(x.skin || x.form || x.rush ? x.name : 'Run gagnée') : '???'}</b><em>${x.rush ? `Remporter le Boss Rush avec ${known ? esc(CHARACTERS[c].name) : 'ce Pokémon'} (n’importe quel skin).` : x.form ? `Gagner une run en ayant évolué en ${known ? esc(x.name) : '???'}.` : x.skin ? `Gagner une run avec le skin ${known ? esc(x.name) : '???'}.` : `Gagner une run avec ${known ? esc(CHARACTERS[c].name) : 'ce Pokémon'}.`}</em>${done ? `<small>${date}</small>` : ''}</div>
+          <img class="comp-ico" src="${x.rush ? asset(`ui/rush/${c}.png`) : x.tournoi ? asset(`ui/tournoi/${c}.png`) : sprite}" onerror="this.src='${sprite}'" alt="">
+          <div><b>${known ? esc(x.skin || x.form || x.rush || x.tournoi ? x.name : 'Run gagnée') : '???'}</b><em>${x.tournoi ? `Remporter le Tournoi des Champions avec ${known ? esc(CHARACTERS[c].name) : 'ce Pokémon'} : débloque 4 cartes et un Ruban de Champion.` : x.rush ? `Remporter le Boss Rush avec ${known ? esc(CHARACTERS[c].name) : 'ce Pokémon'} (n’importe quel skin).` : x.form ? `Gagner une run en ayant évolué en ${known ? esc(x.name) : '???'}.` : x.skin ? `Gagner une run avec le skin ${known ? esc(x.name) : '???'}.` : `Gagner une run avec ${known ? esc(CHARACTERS[c].name) : 'ce Pokémon'}.`}</em>${done ? `<small>${date}</small>` : ''}</div>
         </div>`;
       }).join('')}</div>`;
     }).join('')}`;
@@ -279,10 +281,11 @@ function cardsHtml(save: SaveData, who: CharacterId | 'neutres' | 'ennemis', ski
   const levelOf = new Map<string, number>();
   for (const [l, ids] of Object.entries(UNLOCKS[c] ?? {})) for (const id of ids) levelOf.set(id, Number(l));
   const order = ['depart', 'commune', 'peu-commune', 'rare', 'legendaire'];
+  const champIds = new Set(championCards(c));
   // Les cartes propres à un skin sont rangées sous ce skin, pas avec le Pokémon de base
   const skinOnly = new Set((SKINS[c] ?? []).flatMap((k) => [...(k.cards ?? []), ...(k.deck ?? []), ...(k.firstCard ? [k.firstCard] : []), ...(k.extraCards ?? [])])
     .filter((id) => !CHARACTERS[c].starterDeck.includes(id) && !Object.values(UNLOCKS[c] ?? {}).flat().includes(id)));
-  const cards = allCards().filter((d) => d.character === c && d.id !== 'duo-decharge-synchro' && !skinOnly.has(d.id) && !d.skin && !PIJAKO_CARDS.includes(d.id))
+  const cards = allCards().filter((d) => d.character === c && d.id !== 'duo-decharge-synchro' && !skinOnly.has(d.id) && !d.skin && !PIJAKO_CARDS.includes(d.id) && !champIds.has(d.id))
     .sort((a, b) => Number(!!a.special) - Number(!!b.special) || (levelOf.get(a.id) ?? 0) - (levelOf.get(b.id) ?? 0) || order.indexOf(a.rarity) - order.indexOf(b.rarity));
   const unlocked = cards.filter((d) => (levelOf.get(d.id) ?? 0) <= lvl).length;
   const cell = (d: CardDef): string => {
@@ -296,15 +299,20 @@ function cardsHtml(save: SaveData, who: CharacterId | 'neutres' | 'ennemis', ski
       return `<div class="collect ${locked ? 'locked' : ''}">${fc(d)}${tag}</div>`;
   };
   const note = `<p class="gl-note">${unlocked} / ${cards.length} cartes débloquées (niveau ${lvl}). Gagne de l'EXP en fin de run pour en débloquer de nouvelles dans les récompenses.</p>`;
+  // Cartes de Champion : débloquées en gagnant le Tournoi des Champions avec ce Pokémon
+  const won = tournoiWon(save, c);
+  const ruban = RELIC_DEFS[championRelic(c) ?? ''];
+  const champ = `<h3 class="glc-enemy">🏆 Cartes de Champion <small>· ${won ? 'débloquées : elles apparaissent dans les récompenses de tous les modes' : 'gagne le Tournoi des Champions avec ce Pokémon pour les débloquer'}${ruban ? ` · Ruban : <b>${esc(ruban.name)}</b> — ${esc(ruban.text)}` : ''}</small></h3>
+    <div class="deck-grid gl-cards">${[...champIds].map((id) => `<div class="collect ${won ? '' : 'locked'}">${fc(cardDef(id))}${won ? '' : '<span class="lock">Tournoi</span>'}</div>`).join('')}</div>`;
   // Évoli : ses propres cartes, puis les cartes de chaque évolution
   if (c === 'evoli') {
     return `${chips}${skinChips}${note}
       <h3>Évoli</h3><div class="deck-grid gl-cards">${cards.filter((d) => !d.eeveeForm).map(cell).join('')}</div>
       ${EEVEE_EVOS.map((e) => `<h3 class="glc-enemy"><img src="${asset(`sprites/pokemon/front/${e.dex}.png`)}" alt="">${e.name} <small>· ${esc(e.talent.name)} : ${esc(e.talent.text)}</small></h3>
-        <div class="deck-grid gl-cards">${cards.filter((d) => d.eeveeForm === e.id).map(cell).join('')}</div>`).join('')}`;
+        <div class="deck-grid gl-cards">${cards.filter((d) => d.eeveeForm === e.id).map(cell).join('')}</div>`).join('')}${champ}`;
   }
   return `${chips}${skinChips}${note}
-    <div class="deck-grid gl-cards">${cards.map(cell).join('')}</div>`;
+    <div class="deck-grid gl-cards">${cards.map(cell).join('')}</div>${champ}`;
 }
 
 /** Écran Sauvegarde : sauvegarde automatique, export / import d'un fichier. */

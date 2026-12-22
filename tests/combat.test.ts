@@ -168,7 +168,8 @@ describe('carte de l’acte', async () => {
 });
 
 describe('cartes de Riolu et déblocages', async () => {
-  const { CARD_DEFS, rewardPool } = await import('../src/data/cards');
+  const { CARD_DEFS, rewardPool: rp } = await import('../src/data/cards');
+  const rewardPool = (c: string) => rp(c).filter((d) => !d.id.includes('-ch-')); // sans les cartes de Champion (Tournoi)
   const { UNLOCKS, levelFor, unlockedCards, LEVEL_EXP } = await import('../src/data/unlocks');
 
   it('chaque carte de récompense se débloque à exactement un niveau', () => {
@@ -262,7 +263,8 @@ describe('effets d’Aura', () => {
 
 describe('objets tenus', async () => {
   const { allRelics, RELIC_DEFS } = await import('../src/data/relics');
-  const { rewardPool } = await import('../src/data/cards');
+  const { rewardPool: rp } = await import('../src/data/cards');
+  const rewardPool = (c: string) => rp(c).filter((d) => !d.id.includes('-ch-'));
   const { Run } = await import('../src/core/run');
   const mk = (relics: string[]) => {
     const c = new Combat({ character: 'riolu', deck: makeDeck(CHARACTERS.riolu.starterDeck), enemies: ['rattata'], seed: 'REL', relics });
@@ -397,7 +399,8 @@ describe('cartes neutres', async () => {
 });
 
 describe('cartes de tous les personnages', async () => {
-  const { rewardPool, CARD_DEFS, cardDef } = await import('../src/data/cards');
+  const { rewardPool: rp, CARD_DEFS, cardDef } = await import('../src/data/cards');
+  const rewardPool = (c: string) => rp(c).filter((d) => !d.id.includes('-ch-'));
   const { UNLOCKS } = await import('../src/data/unlocks');
   const { Run } = await import('../src/core/run');
   const chars = ['riolu', 'vipelierre', 'kangourex', 'caninos', 'mew'] as const;

@@ -188,7 +188,7 @@ describe('Zorua : grande vague', () => {
   it('92 cartes de récompense, toutes débloquables, 31 au niveau 1', async () => {
     const { rewardPool } = await import('../src/data/cards');
     const { UNLOCKS } = await import('../src/data/unlocks');
-    const pool = rewardPool('zorua').filter((c) => !c.skin);
+    const pool = rewardPool('zorua').filter((c) => !c.skin && !c.id.includes('-ch-'));
     const ids = Object.values(UNLOCKS.zorua!).flat();
     expect(pool.length).toBe(92);
     expect(new Set(ids).size).toBe(ids.length);

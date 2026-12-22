@@ -1,0 +1,51 @@
+// Tournoi des Champions : tirage, decks des champions, IA qui joue ses cartes, déblocages.
+import { describe, expect, it } from 'vitest';
+import { Combat } from '../src/core/combat';
+import { Run } from '../src/core/run';
+import { championEnemies, TOURNOI_ROSTER, TOURNOI_ROUNDS } from '../src/data/champions';
+import { championDecks, championSetup, drawFoes } from '../src/core/tournoi';
+import { Rng } from '../src/core/rng';
+import { TOURNOI_CARDS, championCards } from '../src/data/cards-tournoi';
+import { cardDef } from '../src/data/cards';
+import { RELIC_DEFS } from '../src/data/relics';
+import { championRelic } from '../src/core/save';
+import { CHARACTERS } from '../src/data/characters';
+
+describe('Tournoi des Champions', () => {
+  it('7 adversaires différents, jamais soi-même, le Champion en titre a un skin', () => {
+    for (let i = 0; i < 30; i++) {
+      const foes = drawFoes(new Rng('t' + i), 'riolu');
+      expect(foes).toHaveLength(TOURNOI_ROUNDS.length);
+      expect(new Set(foes.map((f) => f.character)).size).toBe(foes.length);
+      expect(foes.some((f) => f.character === 'riolu')).toBe(false);
+      expect(foes[6].skin).toBeTruthy();
+    }
+  });
+  it('chaque champion a un deck jouable et joue ses cartes pendant plusieurs tours', () => {
+    for (const ch of TOURNOI_ROSTER) for (const round of [0, 3, 6]) {
+      const decks = championDecks('S', round, { character: ch });
+      for (const d of decks) expect(d.length).toBeGreaterThanOrEqual(6);
+      const run = new Run('S' + ch, 'riolu');
+      const setup = championSetup('S', round, { character: ch }, run.deck, { name: 'Riolu', sprite: 'x.png' });
+      const c = new Combat({ character: 'riolu', deck: run.deck, enemies: championEnemies(ch), seed: `T${ch}${round}`, relics: [], hp: 999, maxHp: 999, champion: setup } as never);
+      expect(c.enemies[0].maxHp).toBeGreaterThan(20);
+      let acted = 0;
+      for (let t = 0; t < 6 && c.player.hp > 0; t++) {
+        for (const e of c.enemies) if (e.intent.mirrorOf || e.intent.id === 'bebe-champion') acted++;
+        c.endPlayerTurn();
+        for (const e of c.enemies) c.enemyAct(e.uid);
+        c.endEnemyTurn();
+      }
+      expect(acted, `${ch} ${round}`).toBeGreaterThan(0);
+    }
+  });
+  it('4 cartes et un Ruban par Pokémon', () => {
+    for (const ch of TOURNOI_ROSTER) {
+      expect(championCards(ch)).toHaveLength(4);
+      for (const id of championCards(ch)) expect(cardDef(id).character).toBe(ch);
+      expect(RELIC_DEFS[championRelic(ch)!]?.owner).toBe(ch);
+    }
+    expect(TOURNOI_CARDS).toHaveLength(44);
+    expect(Object.keys(CHARACTERS)).toHaveLength(11);
+  });
+});

@@ -266,6 +266,14 @@ export const RUSH_ZONE: ZoneDef = {
   season: 'L’espace se déchire', weather: 'cristaux',
 };
 
+/** Tournoi des Champions : l'Arène des Champions. */
+export const TOURNOI_ZONE: ZoneDef = {
+  id: 'arene-champions', name: 'Arène des Champions', region: 'Tournoi', act: 0,
+  encounters: [['rattata']], elites: [], boss: 'champ-riolu',
+  background: 'backgrounds/arene-champions.webp', palette: ['#ffd76a', '#b5552a', '#2a0e08'], mood: 'combat',
+  season: 'Le public retient son souffle', weather: 'etincelles',
+};
+
 export function zonesOfAct(act: number): ZoneDef[] {
   return ZONES.filter((z) => z.act === act);
 }

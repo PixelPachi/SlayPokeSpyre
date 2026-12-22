@@ -18,7 +18,7 @@ const mk = (hand: string[], extra: Record<string, unknown> = {}, enemies = ['rat
 
 describe('Évoli', () => {
   it('45 cartes Évoli, 9 attaques Évo rares, 9 cartes par évolution', () => {
-    const own = allCards().filter((d) => d.character === 'evoli' && !d.eeveeForm && d.skin !== 'eclipse');
+    const own = allCards().filter((d) => d.character === 'evoli' && !d.eeveeForm && d.skin !== 'eclipse' && !d.id.includes('-ch-'));
     expect(own).toHaveLength(46);
     expect(own.filter((d) => d.name.startsWith('Évo-') && d.rarity === 'rare' && d.category === 'attaque')).toHaveLength(9);
     for (const e of EEVEE_EVOS) {

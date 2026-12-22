@@ -2486,3 +2486,44 @@ html.mobile, html.mobile body { overscroll-behavior: none; -webkit-touch-callout
 .mode-mini-txt { display: flex; flex-direction: column; gap: 4px; }
 .mode-card.mini b { font-size: 20px; }
 .mode-card.mini span { font-size: 13px; }
+
+/* ——— Tournoi des Champions ——— */
+.tournoi-screen { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; overflow: hidden; background: var(--tournoi-bg) center/cover, radial-gradient(ellipse at 50% 30%, #7a3a14, #2a0e08 70%); }
+.tournoi-screen::before { content: ''; position: absolute; inset: 0; background: linear-gradient(#1a0a0466, #1a0a04c8); }
+.tournoi-intro { background: var(--tournoi-bg) center/cover, radial-gradient(ellipse at 50% 30%, #7a3a14, #2a0e08 70%); }
+.tournoi-intro .rush-intro-text { text-shadow: 0 0 22px #ffb347, 0 4px 10px #000; font-size: 48px; text-align: center; }
+.tn-title { position: relative; margin: 54px 0 4px; color: #ffd76a; font-size: 34px; text-shadow: 0 3px 8px #000; }
+.tn-sub { position: relative; color: #f4e2c4; margin: 0 0 14px; text-shadow: 0 1px 4px #000; max-width: 820px; text-align: center; }
+.tn-ladder { position: relative; display: flex; align-items: center; width: 1100px; padding: 10px 18px; border-radius: 18px; background: #0008; border: 2px solid #ffd76a33; }
+.tn-link { flex: 1; height: 4px; margin: 0 2px 18px; border-radius: 2px; background: linear-gradient(90deg, #ffd76a55, #ff8a3d55); }
+.tn-slot { display: flex; flex-direction: column; align-items: center; gap: 3px; width: 92px; color: #e8d7bb; }
+.tn-slot small { font-size: 12px; font-weight: 800; text-shadow: 0 1px 3px #000; }
+.tn-ico { position: relative; width: 70px; height: 70px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(#5a2c14, #1f0c05); border: 3px solid #8a5a2a; }
+.tn-ico img { width: 84px; height: 84px; image-rendering: pixelated; margin-top: -10px; object-fit: contain; }
+.tn-slot.next .tn-ico { border-color: #ffd76a; box-shadow: 0 0 16px #ffd76a99; animation: tnPulse 1.6s ease-in-out infinite; }
+.tn-slot.done .tn-ico { filter: grayscale(.6) brightness(.8); }
+.tn-slot.hidden .tn-ico img { filter: brightness(0) drop-shadow(0 0 2px #ffd76a66); }
+.tn-slot.titre .tn-ico { width: 82px; height: 82px; border-color: #ffd76a; background: radial-gradient(#8a5a14, #2a1505); }
+.tn-check { position: absolute; right: -4px; bottom: -4px; width: 24px; height: 24px; border-radius: 50%; background: #3fae5a; color: #fff; font-style: normal; font-size: 14px; display: grid; place-items: center; border: 2px solid #fff; }
+@keyframes tnPulse { 50% { box-shadow: 0 0 26px #ffd76a; } }
+.tn-card { position: relative; margin-top: 18px; width: 520px; padding: 16px 22px 18px; border-radius: 20px; background: linear-gradient(#2a140ae8, #160904ee); border: 3px solid #ffd76a88; box-shadow: 0 10px 30px #000a; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
+.tn-round { color: #ffb347; font-weight: 900; letter-spacing: 1px; text-transform: uppercase; font-size: 14px; }
+.tn-foe { display: flex; justify-content: center; height: 150px; }
+.tn-foe img { height: 170px; margin-top: -14px; image-rendering: pixelated; filter: drop-shadow(0 6px 6px #0009); }
+.tn-foe img.duo { height: 140px; margin: 0 -18px; }
+.tn-name { font-size: 26px; color: #fff3d6; font-weight: 900; text-shadow: 0 2px 4px #000; }
+.tn-name em { color: #ffd76a; font-style: normal; font-size: 18px; }
+.tn-stats { display: flex; gap: 16px; color: #f4e2c4; font-weight: 800; }
+.tn-gimmick { display: flex; flex-direction: column; gap: 2px; padding: 8px 12px; border-radius: 12px; background: #0006; border: 1px solid #ffd76a44; color: #f4e2c4; font-size: 14px; }
+.tn-gimmick b { color: #ffd76a; }
+.tn-hint { margin: 2px 0 6px; font-size: 12px; color: #cdb898; }
+.tn-go { min-width: 60%; font-size: 18px; }
+.vestiaire .centre-row { position: relative; }
+.vestiaire .relic-pick .relic-icon { width: 64px; height: 64px; image-rendering: pixelated; }
+.mode-card.mini:not(.soon) { cursor: pointer; }
+.mode-card.mini:not(.soon):hover { transform: translateY(-2px); border-color: #ffd76a; }
+.mirror-preview.champ { filter: drop-shadow(0 0 10px #ffc861); }
+.mirror-preview.champ small { color: #ffe7b0; }
+.mirror-preview.champ-top { right: auto; left: 50%; top: auto; bottom: calc(100% + 34px); transform: translateX(-50%); }
+.mirror-preview.champ-top .mp-card { width: 60px; height: 84px; }
+.mirror-preview.champ-top .card { transform: scale(.4); }

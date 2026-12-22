@@ -1,0 +1,63 @@
+// Tournoi des Champions : tirage des adversaires et decks des champions.
+import type { CharacterId } from './model';
+import { Rng } from './rng';
+import { CHARACTERS } from '../data/characters';
+import { SKINS, skinSprite } from '../data/skins';
+import { cardDef, rewardPool } from '../data/cards';
+import { TOURNOI_ROSTER, TOURNOI_ROUNDS, championForm } from '../data/champions';
+import type { ChampionSetup } from './combat/champion';
+
+export interface TournoiFoe { character: CharacterId; skin?: string }
+
+/** 7 adversaires parmi les 10 autres Pokémon (jamais deux fois le même) ; le Champion en titre a toujours un skin. */
+export function drawFoes(rng: Rng, me: CharacterId): TournoiFoe[] {
+  const pool = rng.shuffle(TOURNOI_ROSTER.filter((c) => c !== me));
+  return TOURNOI_ROUNDS.map((_, i) => {
+    const c = pool[i];
+    const skins = (SKINS[c] ?? []).filter((k) => k.id !== 'glitch' && k.id !== 'primordial');
+    const withSkin = skins.length > 0 && (i === TOURNOI_ROUNDS.length - 1 || rng.next() < 0.3);
+    return { character: c, skin: withSkin ? rng.pick(skins).id : undefined };
+  });
+}
+
+/** Cartes qu'un champion ne peut pas jouer (choix dans une pile, effets réservés au joueur…). */
+const PLAYABLE = (id: string): boolean => {
+  const d = cardDef(id);
+  if (d.category === 'talent' || d.category === 'statut' || d.special || d.xCost) return false;
+  return d.effects.some((e) => ['degats', 'protection', 'statut', 'soin', 'mur', 'mur-manquant', 'bebe-attaque', 'aura', 'detonation', 'si-relais', 'degats-aura', 'lance-soleil', 'clone'].includes(e.kind));
+};
+
+/** Deck d'un champion pour un tour donné. Duo : un deck pour Posipi, un pour Négapi. */
+export function championDecks(seed: string, round: number, foe: TournoiFoe): { defId: string; upgraded: boolean }[][] {
+  const rng = new Rng(`${seed}:champion:${round}:${foe.character}`);
+  const r = TOURNOI_ROUNDS[round];
+  const skin = foe.skin ? SKINS[foe.character]?.find((k) => k.id === foe.skin) : undefined;
+  const starter = (skin?.deck ?? CHARACTERS[foe.character].starterDeck).filter(PLAYABLE);
+  const pool = rewardPool(foe.character).filter((d) => PLAYABLE(d.id) && (!d.skin || d.skin === foe.skin)).map((d) => d.id);
+  const build = (filter: (id: string) => boolean) => {
+    const own = pool.filter(filter);
+    const base = starter.filter(filter);
+    const extra = rng.shuffle(own).slice(0, r.extra);
+    const ids = [...base, ...extra];
+    while (ids.length < 8 && own.length) ids.push(rng.pick(own));
+    return ids.map((defId) => ({ defId, upgraded: rng.next() < r.upgrade }));
+  };
+  if (foe.character === 'duo') return [build((id) => cardDef(id).duoSide !== 'negapi'), build((id) => cardDef(id).duoSide !== 'posipi')];
+  return [build(() => true)];
+}
+
+/** Le combat contre le champion du tour. */
+export function championSetup(seed: string, round: number, foe: TournoiFoe, playerDeck: { defId: string; upgraded: boolean }[], playerLook?: { name: string; sprite: string }): ChampionSetup {
+  const r = TOURNOI_ROUNDS[round];
+  const form = championForm(foe.character, round);
+  const skin = foe.skin ? SKINS[foe.character]?.find((k) => k.id === foe.skin) : undefined;
+  const zorua = foe.character === 'zorua';
+  return {
+    character: foe.character, round, pa: r.pa, hp: r.hp, dmg: r.dmg,
+    decks: zorua ? [playerDeck.filter((k) => PLAYABLE(k.defId)).map((k) => ({ ...k }))] : championDecks(seed, round, foe),
+    form,
+    spriteUrl: zorua && playerLook ? playerLook.sprite : skin ? skinSprite(form.dex, skin.id) : undefined,
+    name: zorua && playerLook ? `${playerLook.name} ?` : undefined,
+    skinName: skin?.name,
+  };
+}

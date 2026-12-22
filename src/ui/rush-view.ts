@@ -12,7 +12,7 @@ import { bindDeck } from './node-views';
 import { asset, esc } from './util';
 import { sfx } from '../audio/audio';
 
-export type GameMode = 'ascension' | 'rush';
+export type GameMode = 'ascension' | 'rush' | 'tournoi';
 
 /** Écran « Nouvelle partie » : choisir le mode de jeu avant le Pokémon. */
 export function renderModeSelect(root: HTMLElement, onPick: (m: GameMode) => void, onBack: () => void): void {
@@ -21,7 +21,10 @@ export function renderModeSelect(root: HTMLElement, onPick: (m: GameMode) => voi
     { id: 'rush', name: 'Boss Rush', text: 'Une seule grande carte : 9 Pokémon dominants, 3 gardiens, et Palkia au bout des Colonnes Lances. Rapporte moins d’EXP.', img: 'ui/modes/boss-rush.webp' },
   ];
   // Troisième colonne : trois emplacements pour les prochains modes de jeu
-  const soon = [1, 2, 3].map(() => ({ name: 'En construction', text: 'Un prochain mode de jeu…', img: 'ui/modes/en-construction.webp' }));
+  const soon = [
+    { id: 'tournoi', name: 'Tournoi des Champions', text: '7 duels contre les autres Pokémon jouables, qui jouent leurs propres cartes.', img: 'ui/modes/tournoi.webp' },
+    ...[2, 3].map(() => ({ id: '', name: 'En construction', text: 'Un prochain mode de jeu…', img: 'ui/modes/en-construction.webp' })),
+  ];
   root.innerHTML = `
     <div class="mode-screen">
       <img class="mode-bg" src="${asset('title/ecran-titre.jpg')}" alt="">
@@ -34,8 +37,8 @@ export function renderModeSelect(root: HTMLElement, onPick: (m: GameMode) => voi
           <b>${esc(m.name)}</b><span>${esc(m.text)}</span>
         </button>`).join('')}
         <div class="mode-stack">
-          ${soon.map((m) => `<button class="mode-card mini soon" disabled>
-            <div class="mode-img"><img src="${asset(m.img)}" alt="" onerror="this.style.display='none'"></div>
+          ${soon.map((m) => `<button class="mode-card mini ${m.id ? '' : 'soon'}" ${m.id ? `data-mode="${m.id}"` : 'disabled'}>
+            <div class="mode-img"><img src="${asset(m.img)}" alt="" onerror="this.src='${asset('ui/modes/en-construction.webp')}'"></div>
             <div class="mode-mini-txt"><b>${esc(m.name)}</b><span>${esc(m.text)}</span></div>
           </button>`).join('')}
         </div>

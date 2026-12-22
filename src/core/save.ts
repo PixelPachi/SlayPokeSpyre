@@ -2,6 +2,7 @@
 import { EEVEE_EVOS } from '../data/evoli';
 import type { CharacterId } from './model';
 import { levelFor, unlockedCards, unlockedRelics } from '../data/unlocks';
+import { championCards } from '../data/cards-tournoi';
 import { SKINS, killKey, type SkinDef, type SkinStat } from '../data/skins';
 
 const KEY = 'slaypokespyre-save-v1';
@@ -34,6 +35,8 @@ export interface SaveData {
   toiles?: { defId: string; upgraded: boolean }[];
   /** Boss Rush remportés (Palkia vaincu), tous Pokémon confondus. */
   rushWins?: number;
+  /** Tournois des Champions gagnés (tous Pokémon confondus). */
+  tournoiWins?: number;
   /** Cartes Solaires ou Lunaires jouées, tous Pokémon confondus (skin Évoli Éclipse). */
   astralPlayed?: number;
 }
@@ -45,7 +48,7 @@ export interface RunRecord {
   skin?: string;
   victory: boolean;
   /** Mode de jeu (Boss Rush : ne compte pas comme une run gagnée de l'Ascension). */
-  mode?: 'ascension' | 'rush';
+  mode?: 'ascension' | 'rush' | 'tournoi';
   /** Dialga Primal apaisé (même si la run s'est terminée dans l'acte secret) : compte pour la complétion. */
   cleared?: boolean;
   floor: number;
@@ -278,15 +281,31 @@ export function characterLevel(s: SaveData, c: CharacterId): number {
   return levelFor(s.exp[c] ?? 0);
 }
 
+/** Le Tournoi des Champions a été gagné avec ce Pokémon (cartes et Ruban de Champion débloqués). */
+export function tournoiWon(s: SaveData, c: CharacterId): boolean {
+  return testMode() || s.completions?.[`${c}:tournoi`] !== undefined;
+}
+
+const RUBANS: Record<CharacterId, string> = {
+  riolu: 'ruban-aura', vipelierre: 'ruban-sylvestre', kangourex: 'ruban-maternel', caninos: 'ruban-flamboyant', mew: 'ruban-ancestral',
+  quelorior: 'ruban-artiste', duo: 'ruban-jumeaux', mime: 'ruban-scene', munja: 'ruban-spectral', zorua: 'ruban-illusion', evoli: 'ruban-evolution',
+} as Record<CharacterId, string>;
+export const championRelic = (c: CharacterId): string | undefined => RUBANS[c];
+
+function ownUnlocks(s: SaveData, c: CharacterId): string[] {
+  return [...unlockedCards(c, characterLevel(s, c)), ...(tournoiWon(s, c) ? championCards(c) : [])];
+}
+
 export function characterUnlocks(s: SaveData, c: CharacterId): string[] {
-  if (c !== 'mew') return unlockedCards(c, characterLevel(s, c));
+  if (c !== 'mew') return ownUnlocks(s, c);
   // Gène ancestral : Mew a ses cartes et celles que chaque personnage a débloquées
   const all: CharacterId[] = ['riolu', 'vipelierre', 'kangourex', 'caninos', 'mew', 'quelorior', 'duo', 'mime', 'munja', 'zorua', 'evoli'];
-  return all.flatMap((ch) => unlockedCards(ch, characterLevel(s, ch)));
+  return all.flatMap((ch) => ownUnlocks(s, ch));
 }
 
 export function characterRelics(s: SaveData, c: CharacterId): string[] {
-  return unlockedRelics(c, characterLevel(s, c));
+  const r = championRelic(c);
+  return [...unlockedRelics(c, characterLevel(s, c)), ...(r && tournoiWon(s, c) ? [r] : [])];
 }
 
 /** Ajoute l'EXP d'une run ; renvoie les niveaux gagnés, les cartes et les objets débloqués. */

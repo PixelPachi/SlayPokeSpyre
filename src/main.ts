@@ -14,6 +14,9 @@ import { randomSeed } from './core/rng';
 import { BOSS_ROW, LAST_ACT, Run, runHooks, SECRET_ACT, SUMMIT_STEPS, RUSH_STEPS } from './core/run';
 import { SIGNATURE_CARDS, SKIN_SIGNATURE_CARDS } from './data/events-celebi';
 import { renderModeSelect, renderRushMap, renderRushDraft, renderRushIntro, type GameMode } from './ui/rush-view';
+import { renderTournoiBracket, renderTournoiIntro, renderVestiaire } from './ui/tournoi-view';
+import { championSetup } from './core/tournoi';
+import { championEnemies, TOURNOI_ROUNDS } from './data/champions';
 import { CombatView } from './ui/combat-view';
 import { renderMap } from './ui/map-view';
 import { renderZoneChoice } from './ui/zone-choice';
@@ -313,23 +316,25 @@ function continueRun(): void {
   activeRun = run;
   syncSkinLabels(run);
   if (run.mode === 'rush') return run.inNode ? rushEnter(run) : showRush(run);
+  if (run.mode === 'tournoi') return run.inNode ? tournoiFight(run) : showTournoi(run);
   if (run.act === LAST_ACT) return run.inNode ? summitStep(run) : showSummit(run);
   if (run.inNode && run.pos) return enterNode(run, run.pos.row, run.pos.col);
   showMap(run);
 }
 
-function menu(mode: GameMode = new URLSearchParams(location.search).has('bossrush') ? 'rush' : 'ascension'): void {
+function menu(mode: GameMode = new URLSearchParams(location.search).has('bossrush') ? 'rush' : new URLSearchParams(location.search).has('tournoi') ? 'tournoi' : 'ascension'): void {
   clear();
   playTheme('titre');
-  renderSelect(screen, save, (id) => startRun(id, mode), title, mode === 'rush' ? 'Lancer le Boss Rush' : undefined);
+  renderSelect(screen, save, (id) => startRun(id, mode), title, mode === 'rush' ? 'Lancer le Boss Rush' : mode === 'tournoi' ? 'Entrer dans le tournoi' : undefined);
 }
 
-function startRun(character: CharacterId, mode: GameMode = new URLSearchParams(location.search).has('bossrush') ? 'rush' : 'ascension'): void {
+function startRun(character: CharacterId, mode: GameMode = new URLSearchParams(location.search).has('bossrush') ? 'rush' : new URLSearchParams(location.search).has('tournoi') ? 'tournoi' : 'ascension'): void {
   const params = new URLSearchParams(location.search);
   const run = new Run(params.get('seed') ?? randomSeed(), character, characterUnlocks(save, character), characterRelics(save, character));
   run.applySkin(equippedSkin(save, character), skinDef(character, equippedSkin(save, character)));
   activeRun = run;
   if (mode === 'rush') run.setupRush();
+  if (mode === 'tournoi') run.setupTournoi();
   // Rouages du Temps et de l'Espace : seulement après avoir apaisé Dialga Primal avec au moins 3 Pokémon différents
   const dialgaWins = (['riolu', 'vipelierre', 'kangourex', 'caninos', 'mew', 'quelorior', 'duo', 'mime', 'munja', 'zorua', 'evoli'] as CharacterId[]).filter((c) => beatenBosses(save, c).includes('dialga-primal')).length;
   run.cogsUnlocked = dialgaWins >= 3 || params.has('rouages') || params.has('tous');
@@ -376,6 +381,7 @@ function startRun(character: CharacterId, mode: GameMode = new URLSearchParams(l
   if (params.get('noeud') === 'ct') { clear(); return renderTmShop(screen, run, () => showMap(run)); }
   if (params.get('noeud') === 'centre') { clear(); return renderCentre(screen, run, () => showMap(run)); }
   if (params.get('evenement')) { clear(); return renderEvent(screen, run, () => showMap(run), params.get('evenement')!, (f) => duel(run, f)); }
+  if (run.mode === 'tournoi') { if (params.get('tour')) run.tournoiRound = Math.min(TOURNOI_ROUNDS.length - 1, Number(params.get('tour'))); return showTournoi(run); }
   if (run.mode === 'rush') { if (params.get('etape')) run.rushStep = Math.min(RUSH_STEPS.length - 1, Number(params.get('etape'))); return showRush(run); }
   if (run.act === LAST_ACT) return showSummit(run);
   showMap(run);
@@ -435,6 +441,7 @@ function showMap(run: Run): void {
   clear();
   announce(checkAchievements({ save, run })); // succès de run (₽, cartes chromatiques…)
   // Boss Rush : l'étape est terminée, on revient sur la grande carte (pas d'intro d'acte)
+  if (run.mode === 'tournoi') { run.inNode = false; return showTournoi(run); }
   if (run.mode === 'rush') {
     if (run.inNode) { run.rushStep++; run.inNode = false; }
     if (run.capsulePending && !capsuleOpen) promptCapsule(run);
@@ -479,6 +486,58 @@ function showRush(run: Run): void {
   }
   playTheme(run.zone.id);
   renderRushMap(screen, run, () => rushEnter(run));
+}
+
+/** Tournoi des Champions : le tableau, ou le vestiaire après une victoire. */
+function showTournoi(run: Run): void {
+  clear();
+  persist(run, false);
+  playTheme('guilde-grodoudou');
+  if (!run.tournoiIntroDone) { run.tournoiIntroDone = true; return renderTournoiIntro(screen, () => showTournoi(run)); }
+  if (run.tournoiVestiaire) return renderVestiaire(screen, run, () => showTournoi(run));
+  renderTournoiBracket(screen, run, () => tournoiFight(run));
+}
+
+/** Tournoi des Champions : combat contre le champion du tour. */
+function tournoiFight(run: Run): void {
+  const round = run.tournoiRound;
+  const foe = run.tournoiFoes[round];
+  if (!foe) return endRun(run, true);
+  run.inNode = true;
+  persist(run, true);
+  clear();
+  const enemies = championEnemies(foe.character);
+  run.lastEnemies = enemies;
+  playTheme(round >= 6 ? 'dialga' : `gardien-${Math.min(3, 1 + Math.floor(round / 2))}`);
+  const me = run.form ?? { dex: CHARACTERS[run.character].dex[0], name: CHARACTERS[run.character].name };
+  const setup = championSetup(run.seed, round, foe, run.deck, { name: me.name, sprite: skinSprite(me.dex, run.skin) });
+  view = new CombatView(
+    screen, run,
+    { seed: `${run.seed}-tournoi-${round}`, enemies, label: TOURNOI_ROUNDS[round].name, elite: true, champion: setup, oneHp: run.zenFights > 0 },
+    (r) => {
+      clear();
+      run.hp = r.hp;
+      run.inNode = false;
+      if (r.consumed?.length) run.relics = run.relics.filter((id) => !r.consumed!.includes(id));
+      if (!r.victory) return endRun(run, false);
+      if (run.zenFights > 0 && --run.zenFights === 0) run.relics = run.relics.filter((id) => id !== 'encens-zen');
+      const name = setup.name ?? setup.form?.name ?? CHARACTERS[foe.character].name;
+      run.bossesDefeated++;
+      run.bossIds.push(...enemies);
+      run.tournoiRound++;
+      if (run.tournoiRound >= TOURNOI_ROUNDS.length) return endRun(run, true);
+      run.tournoiVestiaire = true;
+      // Butin : des Pokédollars et une carte volée dans le deck du champion
+      const pool = [...new Set(setup.decks.flat().map((k) => k.defId))].filter((id) => cardDef(id).rarity !== 'depart');
+      const cards = run.rng.shuffle(pool.length >= 3 ? pool : [...new Set(setup.decks.flat().map((k) => k.defId))]).slice(0, 3);
+      persist(run, false);
+      renderReward(screen, run, {
+        money: run.relics.includes('relique-or') ? 0 : run.rng.int(60, 120) * (run.relics.includes('piece-rune') ? 1.5 : 1) | 0,
+        cards, label: 'Champion vaincu', title: `${name} est vaincu ! Vole-lui une carte`, berry: run.rollBerry(),
+      }, () => showTournoi(run));
+    },
+  );
+  (window as unknown as { __test: unknown }).__test = view;
 }
 
 /** Boss Rush : entre dans l'étape en cours (sauvegardée avant, pour la reprendre). */
@@ -761,8 +820,16 @@ function endRun(run: Run, victory: boolean): void {
   clearRun();
   activeRun = null;
   // Dialga Primal apaisé : la run compte comme terminée (succès, complétion, déblocages) même si on tombe dans l'acte secret
-  const cleared = run.mode === 'rush' ? false : victory || run.bossIds.includes('dialga-primal');
+  const cleared = run.mode === 'rush' || run.mode === 'tournoi' ? false : victory || run.bossIds.includes('dialga-primal');
   let { lines, total: exp } = expBreakdown(run, victory);
+  // Tournoi des Champions : 40 EXP par champion, 250 pour la victoire
+  if (run.mode === 'tournoi') {
+    const beaten = run.tournoiRound;
+    lines = [{ label: 'Champions vaincus', count: beaten, each: 40, amount: beaten * 40 }];
+    if (victory) lines.push({ label: 'Tournoi des Champions gagné !', amount: 250 });
+    exp = lines.reduce((s, l) => s + l.amount, 0);
+    if (run.relics.includes('oeuf-chance') && exp > 0) { const b = Math.floor(exp * 0.5); lines.push({ label: 'Œuf Chance (+50 %)', amount: b }); exp += b; }
+  }
   // Boss Rush : moins d'EXP que l'Ascension
   if (run.mode === 'rush') {
     lines = lines.map((l) => (l.label === 'Tour du Temps conquise !' ? { ...l, label: 'Boss Rush terminé : Palkia vaincu !' } : l));
@@ -782,6 +849,14 @@ function endRun(run: Run, victory: boolean): void {
     exp, seed: run.seed, maxHp: run.maxHp, mode: run.mode,
   });
   // Boss Rush remporté : compteur (succès) et case de complétion du Pokémon, quel que soit le skin
+  // Tournoi gagné : case de complétion, 4 cartes et le Ruban de Champion débloqués pour tous les modes
+  if (run.mode === 'tournoi' && victory) {
+    const first = save.completions?.[`${run.character}:tournoi`] === undefined;
+    save.tournoiWins = (save.tournoiWins ?? 0) + 1;
+    (save.completions ??= {})[`${run.character}:tournoi`] ??= Date.now();
+    writeSave(save);
+    if (first) showAchievement({ name: `Champion du Tournoi : ${CHARACTERS[run.character].name}`, icon: '🏆', text: '4 nouvelles cartes et un Ruban de Champion sont débloqués pour tous les modes de jeu !', hard: true }, 600);
+  }
   if (run.mode === 'rush' && victory) {
     save.rushWins = (save.rushWins ?? 0) + 1;
     (save.completions ??= {})[`${run.character}:boss-rush`] ??= Date.now();
@@ -826,5 +901,5 @@ function showSkinUnlocks(character: CharacterId, skins: { id: string; name: stri
 
 // Les paramètres de test (?tous, ?seed, ?acte, ?evenement, ?boutique) mènent directement au choix du Pokémon
 const dev = new URLSearchParams(location.search);
-if (['tous', 'seed', 'acte', 'evenement', 'boutique', 'combat', 'bossrush'].some((k) => dev.has(k))) menu();
+if (['tous', 'seed', 'acte', 'evenement', 'boutique', 'combat', 'bossrush', 'tournoi'].some((k) => dev.has(k))) menu();
 else title();

@@ -12,7 +12,8 @@ import { BERRIES, MAX_BERRIES } from '../data/berries';
 import { isCopy } from '../data/copies';
 import { allCards, cardDef, chromaId, ENCHANTS, enchantId, neutralPool, rewardPool, rollEnchant } from '../data/cards';
 import { CHARACTERS } from '../data/characters';
-import { type ZoneDef, ZONES, zonesOfAct, RUSH_ZONE } from '../data/zones';
+import { type ZoneDef, ZONES, zonesOfAct, RUSH_ZONE, TOURNOI_ZONE } from '../data/zones';
+import { drawFoes } from './tournoi';
 import { ULTRA_RULES, ultraRuleOf, type UltraRuleId } from '../data/zone-rules';
 import { allRelics, type RelicRarity } from '../data/relics';
 
@@ -156,7 +157,14 @@ export class Run {
   }
   duelsWon = 0;
   /** Mode de jeu : l'Ascension (la Tour du Temps) ou le Boss Rush. */
-  mode: 'ascension' | 'rush' = 'ascension';
+  mode: 'ascension' | 'rush' | 'tournoi' = 'ascension';
+  /** Tournoi des Champions : tour en cours (0 à 6), adversaires tirés au début, vestiaire en attente. */
+  tournoiRound = 0;
+  tournoiFoes: import('./tournoi').TournoiFoe[] = [];
+  tournoiVestiaire = false;
+  tournoiIntroDone = false;
+  tournoiHealed = false;
+  tournoiRelics: string[] | undefined = undefined;
   /** Boss Rush : étape en cours, dominants et gardiens tirés au début, combat de dominant qui donne un objet (un par section). */
   rushStep = 0;
   rushElites: string[][] = [];
@@ -390,7 +398,7 @@ export class Run {
     const { zoneId, rngState, version: _v, ...rest } = data as Record<string, unknown> & { zoneId: string; rngState: number; version: number };
     const run = new Run(String(rest.seed), rest.character as CharacterId, rest.unlocked as string[] | undefined, rest.unlockedRelics as string[]);
     Object.assign(run, rest);
-    run.zone = zoneId === RUSH_ZONE.id ? RUSH_ZONE : ZONES.find((z) => z.id === zoneId) ?? run.zone;
+    run.zone = zoneId === RUSH_ZONE.id ? RUSH_ZONE : zoneId === TOURNOI_ZONE.id ? TOURNOI_ZONE : ZONES.find((z) => z.id === zoneId) ?? run.zone;
     run.rng.snapshot = rngState;
     return run;
   }
@@ -423,6 +431,15 @@ export class Run {
     if (this.duoHp) { this.maxHp += 6; this.duoHp = { posipi: this.duoMaxOf('posipi'), negapi: this.duoMaxOf('negapi') }; }
     else if (this.duoFused) this.maxHp += 6;
     this.hp = this.maxHp;
+  }
+
+  /** Tournoi des Champions : 7 champions tirés d'avance, dans l'Arène des Champions. */
+  setupTournoi(): void {
+    this.mode = 'tournoi';
+    this.zone = TOURNOI_ZONE;
+    this.act = 1;
+    this.tournoiRound = 0;
+    this.tournoiFoes = drawFoes(this.rng, this.character);
   }
 
   /** Boss Rush : les Colonnes Lances, les 9 dominants et les 3 gardiens de la run sont tirés d'avance. */

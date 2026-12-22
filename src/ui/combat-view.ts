@@ -78,7 +78,7 @@ export class CombatView {
   constructor(
     private root: HTMLElement,
     private run: Run,
-    private opts: { seed: string; enemies: string[]; label: string; enemyPower?: number; boss?: boolean; elite?: boolean; oneHp?: boolean; echo?: boolean },
+    private opts: { seed: string; enemies: string[]; label: string; enemyPower?: number; boss?: boolean; elite?: boolean; oneHp?: boolean; echo?: boolean; champion?: import('../core/combat/champion').ChampionSetup },
     private onEnd: (r: CombatResult) => void,
   ) {
     run.syncDuo();
@@ -86,7 +86,7 @@ export class CombatView {
       duoHp: run.duoHp ?? undefined, duoMax: run.duoHp ? { posipi: run.duoMaxOf('posipi'), negapi: run.duoMaxOf('negapi') } : undefined, relicOwner: run.relicOwner, duoFused: run.duoFused,
       character: run.character, deck: run.deck, enemies: opts.enemies, seed: opts.seed,
       hp: run.hp, maxHp: run.maxHp, relics: run.relics,
-      form: run.form, disguise: run.disguise?.enemyId, disguiseCards: run.disguise?.cards, capsule: run.capsule, act: run.act, money: run.money, familiarBonus: (run.act - 1) * 3, dragonEgg: run.dragonEgg, eeveeEvo: run.eeveeEvo, eeveeTalent: run.eeveeTalent, eeveeStayed: run.eeveeStayed, eeveePlus: run.eeveePlus, enemyPower: opts.enemyPower, boss: opts.boss, elite: opts.elite, skin: run.skin, oneHp: opts.oneHp, echo: opts.echo,
+      form: run.form, disguise: run.disguise?.enemyId, disguiseCards: run.disguise?.cards, capsule: run.capsule, act: run.act, money: run.money, familiarBonus: (run.act - 1) * 3, dragonEgg: run.dragonEgg, eeveeEvo: run.eeveeEvo, eeveeTalent: run.eeveeTalent, eeveeStayed: run.eeveeStayed, eeveePlus: run.eeveePlus, enemyPower: opts.enemyPower, boss: opts.boss, elite: opts.elite, skin: run.skin, oneHp: opts.oneHp, echo: opts.echo, champion: opts.champion,
       zoneRule: run.zone.rule === 'meteo-sauvage' ? 'meteo-sauvage' : run.zone.rule === 'glitch' ? 'glitch' : run.zone.rule === 'ultra' ? run.ultraRule : undefined,
     });
     // Test : ?meteo=neige,champ-herbu installe une météo / un champ dès le début
@@ -452,7 +452,7 @@ export class CombatView {
     const d0 = ENEMY_DEFS[e.defId];
     const gm = e.phase === 2 && d0.phase2?.transform ? d0.phase2.transform.gimmick : d0.gimmick;
     const alt = e.altSprite ?? ENEMY_DEFS[e.defId].sprite; // formes de Zarbi, Necrozma transformé
-    const sprite = ENEMY_DEFS[e.defId].look === 'primal' ? 'sprites/pokemon/dialga-primal.png' : alt ? `sprites/pokemon/${e.shiny ? 'shiny' : 'front'}/${alt}.png` : e.form ? `sprites/pokemon/${e.shiny ? 'shiny' : 'front'}/arceus/${e.form}.png` : e.shiny ? `sprites/pokemon/shiny/${e.dex}.png` : `sprites/pokemon/front/${e.dex}.png`;
+    const sprite = e.spriteUrl ? e.spriteUrl : ENEMY_DEFS[e.defId].look === 'primal' ? 'sprites/pokemon/dialga-primal.png' : alt ? `sprites/pokemon/${e.shiny ? 'shiny' : 'front'}/${alt}.png` : e.form ? `sprites/pokemon/${e.shiny ? 'shiny' : 'front'}/arceus/${e.form}.png` : e.shiny ? `sprites/pokemon/shiny/${e.dex}.png` : `sprites/pokemon/front/${e.dex}.png`;
     return `
       <div class="fighter enemy ${e.block > 0 ? 'has-block' : ''} ${(e.statuses.sommeil ?? 0) > 0 ? 'asleep' : ''} ${targeting ? 'targetable' : ''} ${this.hoverEnemy === e.uid && targeting ? 'hovered' : ''}" data-who="${e.uid}">
         ${this.intentHtml(e)}
@@ -496,14 +496,15 @@ export class CombatView {
     const color = m.pokeType ? TYPE_COLORS[m.pokeType] : '#888';
     // Miroir Originel : on voit à l'avance quelle carte de ton deck Arceus va copier
     const mirrors = [m, ...(e.extraIntents ?? [])].filter((x) => x.mirrorOf).map((x) => this.combat.mirrorDef(x.mirrorOf!, !!x.mirrorUp));
-    if (mirrors.length) tip = `<b>Miroir Originel</b> : Arceus va jouer ${mirrors.map((d) => `<b>${esc(d.name)}</b>`).join(' puis ')}, avec les mêmes effets que tes cartes.`;
+    const champ = this.combat.gimmickOf(e) === 'champion';
+    if (mirrors.length) tip = champ ? `<b>${esc(e.name)}</b> va jouer ${mirrors.map((d) => `<b>${esc(d.name)}</b>`).join(' puis ')}.` : `<b>Miroir Originel</b> : Arceus va jouer ${mirrors.map((d) => `<b>${esc(d.name)}</b>`).join(' puis ')}, avec les mêmes effets que tes cartes.`;
     // Survol de l'intention : la carte qu'il va utiliser
     let hover = '';
     if (!mirrors.length && m.intent !== 'recharge' && !m.flee) {
       const { def, text } = this.enemyMoveCard(m, dmg ?? 0);
       hover = `<div class="intent-card">${m.signature ? '<span class="sig">Capacité exclusive</span>' : ''}${renderCard(def, { classes: `no-cost ${m.signature ? 'signature' : ''}`, text })}</div>`;
     }
-    return `${mirrors.length ? `<div class="mirror-preview n${mirrors.length}" data-tip="${tip}"><small>Va jouer tes cartes</small><div class="mp-row">${mirrors.map((d) => `<div class="mp-card">${renderCard({ ...d, enchants: undefined, enchant: undefined }, { classes: 'no-cost' })}</div>`).join('')}</div></div>` : ''}
+    return `${mirrors.length ? `<div class="mirror-preview n${mirrors.length} ${champ ? 'champ' : ''} ${champ && this.combat.enemies.length > 1 ? 'champ-top' : ''}" data-tip="${tip}"><small>${champ ? 'Va jouer ses cartes' : 'Va jouer tes cartes'}</small><div class="mp-row">${mirrors.map((d) => `<div class="mp-card">${renderCard({ ...d, enchants: undefined, enchant: undefined }, { classes: 'no-cost' })}</div>`).join('')}</div></div>` : ''}
       <div class="intent intent-${m.intent} ${hover ? 'has-card' : ''} ${m.glitch ? 'intent-glitch' : ''}" ${hover ? '' : `data-tip="${tip}"`} style="--tc:${color}">
         ${iconImg(`intent-${m.intent}`, 'intent-ico') || INTENT_ICONS[m.intent]}<span>${label}</span>${m.randomType && m.pokeType ? `<em class="intent-type" style="background:${color}">${TYPE_LABELS[m.pokeType]}</em>` : ''}
         ${hover}

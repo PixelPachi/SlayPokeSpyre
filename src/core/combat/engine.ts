@@ -1,5 +1,6 @@
 // Moteur de combat (section 4 du GDD). Aucune dépendance à l'affichage : l'interface lit l'état
 // et les événements produits, et appelle les actions (jouer une carte, finir le tour…).
+import { initChampions } from './champion';
 import { changePattern } from './enemy-ai';
 import type { Card, CardDef, DuoSide, EnemyMove, Effect, StatusId } from '../model';
 import { Rng } from '../rng';
@@ -146,6 +147,9 @@ export class Combat {
   copiedCards: string[] = [];
   /** @internal */ enemyPower?: number;
   /** @internal */ lastPlayed: CardDef | null = null;
+  /** Tournoi des Champions. */
+  champion: import('./champion').ChampionSetup | null = null;
+  /** @internal */ championPiles = new Map<number, { draw: Card[]; discard: Card[] }>();
   readonly relics: Set<string>;
   /** @internal */ used = new Set<string>(); // objets « une fois par combat » déjà déclenchés
   /** @internal */ attacksThisTurn = 0;
@@ -348,6 +352,7 @@ export class Combat {
     if (this.enemies.some((e) => this.gimmickOf(e) === 'moteur-hadron')) this.setField('champ-electrifie');
     if (this.enemies.some((e) => this.gimmickOf(e) === 'tempete-sable')) this.setField('tempete-sable');
     if (this.enemies.some((e) => this.gimmickOf(e) === 'glaciation')) this.setField('grele');
+    if (opts.champion) initChampions(this, opts.champion);
     for (const e of this.enemies) this.rollIntent(e);
     this.startPlayerTurn();
     if (this.has('veste-combat')) this.relicFired('veste-combat', () => this.gainBlock(this.player, 'player', 10));

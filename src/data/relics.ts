@@ -15,6 +15,8 @@ export interface RelicDef {
   /** Pokémon qui peut l'obtenir ; 'commun' = tous ; 'evenement' = seulement par un événement. */
   owner: CharacterId | 'commun' | 'evenement';
   text: string;
+  /** Ruban de Champion : débloqué par une victoire au Tournoi des Champions. */
+  champion?: boolean;
   /** Objet exclusif disponible tout de suite (sans déblocage par niveau). */
   free?: boolean;
 }
@@ -106,6 +108,29 @@ export const RELICS: RelicDef[] = [
   { id: 'charbon', name: 'Charbon', sprite: 'charcoal', rarity: 'depart', owner: 'caninos',
     text: 'La Brûlure que tu poses inflige 1 dégât de plus par tour.' },
 
+  // ——— Rubans de Champion : débloqués en gagnant le Tournoi des Champions avec ce Pokémon ———
+  { id: 'ruban-aura', name: 'Ruban Aura', sprite: 'ruban-aura', rarity: 'rare', owner: 'riolu', champion: true,
+    text: 'Au début de chaque combat, gagne 8 Aura.' },
+  { id: 'ruban-sylvestre', name: 'Ruban Sylvestre', sprite: 'ruban-sylvestre', rarity: 'rare', owner: 'vipelierre', champion: true,
+    text: 'Au début de ton tour, récupère 1 PV par ennemi Ligoté ou sous Vampigraine.' },
+  { id: 'ruban-maternel', name: 'Ruban Maternel', sprite: 'ruban-maternel', rarity: 'rare', owner: 'kangourex', champion: true,
+    text: 'Au début de chaque combat, le Bébé gagne 6 PV max et 1 Puissance.' },
+  { id: 'ruban-flamboyant', name: 'Ruban Flamboyant', sprite: 'ruban-flamboyant', rarity: 'rare', owner: 'caninos', champion: true,
+    text: 'Au début de ton tour, gagne 1 Élan.' },
+  { id: 'ruban-ancestral', name: 'Ruban Ancestral', sprite: 'ruban-ancestral', rarity: 'rare', owner: 'mew', champion: true,
+    text: 'Au début de chaque combat, ajoute 1 carte au hasard dans ta main, gratuite ce tour.' },
+  { id: 'ruban-artiste', name: 'Ruban Artiste', sprite: 'ruban-artiste', rarity: 'rare', owner: 'quelorior', champion: true,
+    text: 'Chaque combat gagné rapporte 10 ₽ de plus.' },
+  { id: 'ruban-jumeaux', name: 'Ruban Jumeaux', sprite: 'ruban-jumeaux', rarity: 'rare', owner: 'duo', champion: true,
+    text: 'Au début de ton tour, le Pokémon en retrait récupère 2 PV.' },
+  { id: 'ruban-scene', name: 'Ruban de Scène', sprite: 'ruban-scene', rarity: 'rare', owner: 'mime', champion: true,
+    text: 'Au début de chaque combat, pose le Mur Protection.' },
+  { id: 'ruban-spectral', name: 'Ruban Spectral', sprite: 'ruban-spectral', rarity: 'rare', owner: 'munja', champion: true,
+    text: 'Au début de chaque combat, gagne 1 Mue.' },
+  { id: 'ruban-illusion', name: 'Ruban Illusion', sprite: 'ruban-illusion', rarity: 'rare', owner: 'zorua', champion: true,
+    text: 'Au début de chaque combat, inflige 1 Tourmente à tous les ennemis.' },
+  { id: 'ruban-evolution', name: 'Ruban Évolution', sprite: 'ruban-evolution', rarity: 'rare', owner: 'evoli', champion: true,
+    text: 'Au premier tour de chaque combat, pioche 2 cartes de plus.' },
   // ——— Riolu (débloqués par niveau) ———
   { id: 'plaque-poing', name: 'Plaque Poing', sprite: 'fist-plate', rarity: 'commun', owner: 'riolu',
     text: 'Tes attaques de type Combat infligent 2 dégâts de plus.' },

@@ -53,6 +53,8 @@ export interface EnemyState extends Fighter {
   uid: number;
   /** Talents actifs (cartes Talent jouées par les Pokémon sauvages). */
   talents?: import('../../data/enemy-openers').EnemyTalentId[];
+  /** Sprite imposé (champion avec un skin, Zorua qui prend ton apparence). */
+  spriteUrl?: string;
   /** Zorua sauvage déguisé : se révèle au premier coup reçu. */
   zorua?: boolean;
   /** Dernier tour où cet ennemi t'a attaqué (Représailles). */
@@ -170,6 +172,8 @@ export interface CombatOptions {
   /** Duo fusionné en Multipi (Pointeau ADN). */
   duoFused?: boolean;
   relicOwner?: Record<string, DuoSide>;
+  /** Tournoi des Champions : le champion affronté et son deck. */
+  champion?: import('./champion').ChampionSetup;
   /** Règle de zone : météo des Terres Sauvages, règle de l'Ultra-Brèche. */
   zoneRule?: 'meteo-sauvage' | 'glitch' | import('../../data/zone-rules').UltraRuleId;
 }

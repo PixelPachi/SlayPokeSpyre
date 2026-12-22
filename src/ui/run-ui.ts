@@ -33,7 +33,7 @@ export function topbar(run: Run, label: string, hp = run.hp, duo?: { posipi: num
       ${duo ? `<span class="tb-hp" data-tip="Points de vie de Posipi et Négapi (0 = K.O. jusqu’au prochain Centre Pokémon, soin d’événement ou acte)">Posipi ${duo.posipi}/${duo.maxes.posipi} · Négapi ${duo.negapi}/${duo.maxes.negapi}</span>` : `<span class="tb-hp" data-tip="Points de vie">PV ${hp}/${run.maxHp}</span>`}
       <span class="tb-money" data-tip="Pokédollars : à dépenser au Marché Kecleon">${run.money} ₽</span>
       <span class="tb-zone">${esc(label)}</span>
-      <span class="tb-floor" data-tip="Étage de la Tour du Temps">Étage ${run.floor}</span>
+      ${run.mode === 'tournoi' ? '' : `<span class="tb-floor" data-tip="Étage de la Tour du Temps">Étage ${run.floor}</span>`}
       <button class="tb-deck" data-tip="Voir ton deck">Deck ${run.deck.length}</button>
       <span class="tb-berries">${berrySlots(run)}</span>
       <button class="tb-log" data-tip="Historique du combat">📜</button>

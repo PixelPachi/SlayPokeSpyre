@@ -13,6 +13,7 @@ import { decayElan } from './statuses/stats';
 import { tickEnemyWalls, tickWalls } from './statuses/walls';
 import { trameFx } from '../../data/tissage';
 import type { CardDef } from '../model';
+import { championRelicsTurn } from './champion-relics';
 
 export function startPlayerTurn(self: Combat): void {
   self.endingTurn = false;
@@ -162,6 +163,7 @@ export function startPlayerTurn(self: Combat): void {
   const photo = noMue && photoId ? 1 : 0;
   if (photo) self.relicFired(photoId);
   self.draw(scales ? 3 : HAND_SIZE - (self.has('orbe-platine') ? 1 : 0) + (self.turn === 1 && self.has('pierre-ovale') ? 1 : 0) + (pw['lumi-queue'] ?? 0) + photo + (pw['danse-lames'] ?? 0) + 2 * (pw['danse-lames-plus'] ?? 0) + (self.zoneRule === 'gravite-ultra' ? 1 : 0));
+  championRelicsTurn(self); // Rubans de Champion
   // Héritage Évolutif (Évoli) : l'effet Adaptable au début du tour
   for (let i = 0; i < (pw['heritage-evoli'] ?? 0); i++) triggerAdaptable(self);
   // Réveil de Mew Onirique : +2 PA et 2 cartes
