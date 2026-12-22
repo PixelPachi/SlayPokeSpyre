@@ -542,7 +542,7 @@ export class CombatView {
     }
     // Solaire / Lunaire : la carte déclencherait son bonus si on la jouait maintenant → contour lumineux + astre
     const fl = astralFlags(c, d);
-    const astral = `${fl.sol ? 'astral-sol' : ''} ${fl.lun ? 'astral-lun' : ''}`;
+    const astral = `${fl.sol ? 'astral-sol' : ''} ${fl.lun ? 'astral-lun' : ''} ${c.isCopy(card) ? 'usurpee' : ''}`;
     const html = renderCard(d, {
       uid: card.uid,
       classes: `${astral} ${playable ? 'playable' : 'unplayable'} ${this.selected === card.uid ? 'selected' : ''} ${eff} ${c.duo && d.duoSide && d.duoSide !== c.duo.front && playable ? `duo-relay ${c.nectar ? `relay-${d.duoSide}` : ''}` : ''} ${c.chromaCharm && ((c.player.statuses.etincelle ?? 0) >= 5 || c.isChromaCard(card.uid)) && playable ? 'chroma-next' : ''} ${c.dreamUids.has(card.uid) ? 'dream-card' : ''}`,

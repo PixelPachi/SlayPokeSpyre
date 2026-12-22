@@ -140,7 +140,7 @@ export const POWER_INFO: Record<PowerId, { label: string; text: (n: number) => s
   'echo-trompeur': { label: 'Écho Trompeur', text: (n) => `Au début de ton tour, ${n} Tourmente à un ennemi au hasard.` },
   malice: { label: 'Malice', text: (n) => `Chaque Tourmente que tu poses donne +${n} Attaque.` },
   labyrinthe: { label: 'Labyrinthe', text: () => 'La Tourmente des ennemis ne diminue plus.' },
-  'illusion-parfaite': { label: 'Illusion Parfaite', text: (n) => `Chaque fois qu’une carte Imposteur se transforme : +${n} PA, et la copie coûte 0 ce tour.` },
+  'illusion-parfaite': { label: 'Illusion Parfaite', text: (n) => `Chaque fois qu’une carte Imposteur se transforme : +${n} PA, et la carte Usurpée coûte 0 ce tour.` },
   'code-source': { label: 'Code Source', text: (n) => `Au début de ton tour, gagne ${n} Protection par carte glitchée dans ta main.` },
   'mille-visages': { label: 'Mille Visages', text: (n) => `Au début de ton tour, ${n > 1 ? `${n} cartes au hasard` : 'une carte au hasard'} de ta main ${n > 1 ? 'deviennent' : 'devient'} une copie de ta meilleure carte en main.` },
   'fausse-identite': { label: 'Fausse Identité', text: (n) => `Les attaques du déguisement coûtent ${n} PA de moins.` },
@@ -244,7 +244,7 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
         if (e.parCharbon) parts.push(`+${e.parCharbon} par Charbon dans ton deck.`);
         if (e.attaqueCible) parts.push(`Utilise l’<b>Attaque de la cible</b>${(e.attaqueCibleX ?? 1) > 1 ? ` ×${e.attaqueCibleX}` : ''} à la place de la tienne (si elle est négative, elle compte pour 0).`);
         if (e.doubleSiStatut) parts.push(`Doublés si la cible a ${STATUS_INFO[e.doubleSiStatut].label}.`);
-        if (e.siCopieEnMain) parts.push(`<b>${e.siCopieEnMain}</b> si tu as une carte copie en main.`);
+        if (e.siCopieEnMain) parts.push(`<b>${e.siCopieEnMain}</b> si tu as une carte Usurpée en main.`);
         if (e.bonusSiStatut) parts.push(`+${e.bonusSiStatut} si la cible a un statut.`);
         if (e.parAttaqueCible) parts.push(`+${e.parAttaqueCible} par point d’Attaque de la cible.`);
         if (e.doubleSiFrappe) parts.push('Doublés si la cible t’a attaqué au tour précédent.');
@@ -390,7 +390,7 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
       case 'ceinture-force': parts.push('Récupère la <b>Ceinture Force</b> pour ce combat.'); break;
       case 'epuise-malediction': parts.push(`Épuise ${e.count > 1 ? `${e.count} malédictions` : 'une malédiction'} de ta main.`); break;
       case 'rejoue-epuisees': parts.push(`Déclenche les effets de ${e.count} cartes épuisées au hasard.`); break;
-      case 'copie-imitee': parts.push('Ajoute en main une copie de la dernière carte imitée.'); break;
+      case 'copie-imitee': parts.push('Ajoute en main une copie de la dernière carte Usurpée.'); break;
       case 'pioche-si-imite': parts.push(`Si une carte s’est transformée ce tour, pioche ${e.count} cartes.`); break;
       case 'machination': parts.push('Si la cible a plus d’Attaque que toi, gagne la différence.'); break;
       case 'vol-bonus': parts.push('Vole les bonus d’Attaque et de Défense de la cible.'); break;
@@ -407,7 +407,7 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
       case 'glitch-copie': parts.push('Ajoute en main une copie de la carte glitchée la moins chère de ta main (mêmes valeurs).'); break;
       case 'glitch-hasard': parts.push(`Ajoute en main ${e.count} carte${e.count > 1 ? 's' : ''} au hasard de tout le jeu, glitchée${e.count > 1 ? 's' : ''}.`); break;
       case 'ajoute-main': parts.push(`Ajoute ${e.count} ${e.id === 'zor-possessif' ? 'Possessif' : e.id === 'zor-imitation' ? 'Imitation' : SOUL_NAMES[e.id] ?? e.id} dans ta main.`); break;
-      case 'kaleidoscope': parts.push('Toutes les cartes de ta main comptent comme des cartes copies ce tour.'); break;
+      case 'kaleidoscope': parts.push('Toutes les cartes de ta main comptent comme des cartes Usurpées ce tour.'); break;
       case 'plagiat': parts.push('Ta prochaine transformation met aussi une copie dans ta défausse.'); break;
       case 'prot-par-imposteur': parts.push(`Gagne ${e.per} Protection par carte <b>Imposteur</b> en main.`); break;
       case 'souvenir-vole': parts.push('Ajoute en main une copie d’une carte de ta défausse.'); break;
@@ -538,12 +538,12 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
   if (d.requires?.aura && !d.effects.some((e) => e.kind === 'consomme-aura')) parts.push(`<i>Demande ${d.requires.aura} Aura.</i>`);
   if (d.id === 'g-ecaille-poudreuse') parts.push('Tant qu’elle encombre ta main au début de ton tour, tu ne pioches que <b>3</b> cartes.');
   if (d.id === 'voeu-brise') parts.push('Malédiction. À la fin de ton tour, si elle est dans ta main : perds <b class="down">2</b> PV.');
-  if (d.imposteur?.upgraded) parts.push('La copie est <b>améliorée</b>.');
+  if (d.imposteur?.upgraded) parts.push('La carte Usurpée est <b>améliorée</b>.');
   if (d.imposteur?.extraToDraw) parts.push(`Une copie de plus va dans ta pioche.`);
   if (d.imposteur?.block) parts.push(`En se transformant : ${d.imposteur.block} Protection.`);
   if (d.imposteur?.boost) parts.push(`En se transformant : ${STATUS_INFO[d.imposteur.boost.status].label} +${d.imposteur.boost.stacks}.`);
   if (d.imposteur?.inflict) parts.push(`En se transformant : ${d.imposteur.inflict.stacks} ${STATUS_INFO[d.imposteur.inflict.status].label} à un ennemi au hasard.`);
-  if (d.imposteur?.discount) parts.push(`La copie coûte ${d.imposteur.discount} PA de moins ce tour.`);
+  if (d.imposteur?.discount) parts.push(`La carte Usurpée coûte ${d.imposteur.discount} PA de moins ce tour.`);
   if (d.freeIfEnemyStatus) parts.push(`<i>Coûte 0 si un ennemi a ${STATUS_INFO[d.freeIfEnemyStatus].label}.</i>`);
   if (d.onExhaust?.length) parts.push(`<b>Si cette carte est épuisée</b> : ${cardText({ ...d, effects: d.onExhaust, onExhaust: undefined, keywords: undefined }, null, null)}`);
   for (const k of d.keywords ?? []) parts.push(k === 'adaptable' ? `<b class="adaptable">Adaptable</b> : ${adaptableText()}.` : `<i>${KEYWORD_LABELS[k]}.</i>`);

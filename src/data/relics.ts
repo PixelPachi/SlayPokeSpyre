@@ -78,7 +78,7 @@ export const RELICS: RelicDef[] = [
   { id: 'pierre-stase', name: 'Pierre Stase', sprite: 'pierre-stase', rarity: 'peu-commun', owner: 'evoli',
     text: 'Au passage à l’acte 2, Évoli peut choisir de rester Évoli. S’il reste Évoli, ses cartes Adaptable déclenchent leur effet deux fois.' },
   { id: 'masque-illusion', name: 'Masque Illusion', sprite: 'masque-illusion', rarity: 'depart', owner: 'zorua',
-    text: 'Le premier effet Imposteur de chaque combat se déclenche deux fois : tu reçois en plus une copie de la carte imitée.' },
+    text: 'Le premier effet Imposteur de chaque combat se déclenche deux fois : tu reçois en plus une copie de la carte Usurpée.' },
   { id: 'joyau-tenebres', name: 'Joyau Ténèbres', sprite: 'joyau-tenebres', rarity: 'commun', owner: 'zorua',
     text: 'Tant que Zorua est déguisé, il a +1 Attaque.' },
   { id: 'herbe-illusion', name: 'Herbe Illusion', sprite: 'herbe-illusion', rarity: 'peu-commun', owner: 'zorua',

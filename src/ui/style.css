@@ -2428,6 +2428,8 @@ html.mobile, html.mobile body { overscroll-behavior: none; -webkit-touch-callout
 .sheet-skins .skin-list { gap: 4px !important; }
 .sheet-skins .skin-btn { width: calc((100% - 16px) / 5) !important; }
 
+/* Zorua : carte usurpée (copiée par Imposteur) — contour mauve pour tout le combat */
+.hand .card.usurpee .card-inner { box-shadow: 0 0 0 4px #c27bff, 0 0 18px 7px rgba(170, 90, 255, .95), 0 0 34px 10px rgba(140, 60, 230, .55); }
 /* Solaire / Lunaire : la carte déclenchera son bonus si elle est jouée maintenant */
 .hand .card.astral-sol .card-inner { box-shadow: 0 0 0 2px #ffc94a, 0 0 14px 4px rgba(255, 176, 40, .85), 0 0 30px 8px rgba(255, 140, 20, .45); }
 .hand .card.astral-lun .card-inner { box-shadow: 0 0 0 2px #5a6ee0, 0 0 14px 4px rgba(60, 80, 200, .85), 0 0 30px 8px rgba(30, 30, 120, .55); }
