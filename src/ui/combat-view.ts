@@ -545,6 +545,7 @@ export class CombatView {
     const astral = `${fl.sol ? 'astral-sol' : ''} ${fl.lun ? 'astral-lun' : ''} ${c.isCopy(card) ? 'usurpee' : ''}`;
     const html = renderCard(d, {
       uid: card.uid,
+      frame: c.isCopy(card) ? 'usurpee' : undefined,
       classes: `${astral} ${playable ? 'playable' : 'unplayable'} ${this.selected === card.uid ? 'selected' : ''} ${eff} ${c.duo && d.duoSide && d.duoSide !== c.duo.front && playable ? `duo-relay ${c.nectar ? `relay-${d.duoSide}` : ''}` : ''} ${c.chromaCharm && ((c.player.statuses.etincelle ?? 0) >= 5 || c.isChromaCard(card.uid)) && playable ? 'chroma-next' : ''} ${c.dreamUids.has(card.uid) ? 'dream-card' : ''}`,
       style: `--rot:${(i - mid) * 4}deg;--lift:${Math.abs(i - mid) * 6}px`,
       text: cardText(d, dmg, base && base.kind === 'degats' ? base.amount : null),

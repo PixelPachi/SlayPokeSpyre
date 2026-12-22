@@ -12,6 +12,8 @@ import { artNoPokemon, artUrl, orbUrl, frameUrl, fullArtUrl } from './card-asset
 
 export interface CardRenderOptions {
   uid?: number;
+  /** Cadre imposé (ex. « usurpee » pour une carte copiée par Imposteur). */
+  frame?: string;
   /** Texte d'effet déjà calculé (sinon le texte de base). */
   text?: string;
   classes?: string;
@@ -97,7 +99,7 @@ export function renderCard(d: CardDef, o: CardRenderOptions = {}): string {
   // Carte chromatique : le cadre classique en arc-en-ciel
   // Toile de Quelorior (copie d'une capacité ennemie) : cadre toile / éclaboussure / graffiti, pas le cadre ennemi
   const copied = artSource(d).copiedFrom ? artSource(d) : undefined;
-  const frame = d.chroma ? frameUrl('chroma') : copied ? frameUrl(frameKey(copied)) : enemy ? frameUrl('ennemi') : frameUrl(frameKey(d));
+  const frame = o.frame && frameUrl(o.frame) ? frameUrl(o.frame) : d.chroma ? frameUrl('chroma') : copied ? frameUrl(frameKey(copied)) : enemy ? frameUrl('ennemi') : frameUrl(frameKey(d));
   const art = cardArt(d);
   // Full art : l'illustration remplit toute la carte, nom en haut et texte en bas sur un dégradé
   const full = d.fullArt && !enemy ? fullArtUrl(d.id) : undefined;
