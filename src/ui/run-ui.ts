@@ -96,6 +96,8 @@ export function relicCard(id: string, extra = ''): string {
 }
 
 export interface DeckPickOptions {
+  /** Cartes Usurpées (Zorua) : affichées avec le cadre violet. */
+  usurped?: Set<number>;
   /** Garder l'ordre donné (Œil Spectral : la pioche dans l'ordre). */
   keepOrder?: boolean;
   title: string;
@@ -139,7 +141,7 @@ export function openDeckOverlay(host: HTMLElement, o: DeckPickOptions, run: Run)
   };
   apply();
   const gridHtml = () => cards.length
-    ? cards.map((c) => renderCard(cardDef(c.defId, up || c.upgraded), { uid: c.uid, classes: o.onPick ? 'pickable' : up && !c.upgraded ? 'preview-up' : '' })).join('')
+    ? cards.map((c) => renderCard(cardDef(c.defId, up || c.upgraded), { uid: c.uid, frame: o.usurped?.has(c.uid) ? 'usurpee' : undefined, classes: o.onPick ? 'pickable' : up && !c.upgraded ? 'preview-up' : '' })).join('')
     : '<p class="deck-empty">Aucune carte ne correspond à ces filtres.</p>';
   const chip = (k: string, label: string, on: boolean, attr: string) => `<button class="deck-chip ${on ? 'on' : ''}" data-${attr}="${k}">${label}</button>`;
   const tools = () => `

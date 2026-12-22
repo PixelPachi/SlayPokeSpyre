@@ -1535,9 +1535,9 @@ export class CombatView {
       // Piles : la pioche est montrée triée (pas dans l'ordre où elle sera piochée)
       const c = this.combat;
       // Œil Spectral : la pioche est montrée dans l'ordre (la prochaine carte en premier)
-      if (t.closest('.pile.draw')) return c.player.powers['pioche-visible'] ? openDeckOverlay(this.root, { title: `Pioche · ${c.drawPile.length} carte(s), dans l'ordre (la prochaine en premier)`, cards: [...c.drawPile].reverse(), keepOrder: true }, this.run) : openDeckOverlay(this.root, { title: `Pioche · ${c.drawPile.length} carte(s), dans le désordre`, cards: c.drawPile }, this.run);
-      if (t.closest('.pile.discard')) return openDeckOverlay(this.root, { title: `Défausse · ${c.discardPile.length} carte(s)`, cards: c.discardPile }, this.run);
-      if (t.closest('.pile.exhaust')) return openDeckOverlay(this.root, { title: `Cartes épuisées · ${c.exhaustPile.length}`, cards: c.exhaustPile }, this.run);
+      if (t.closest('.pile.draw')) return c.player.powers['pioche-visible'] ? openDeckOverlay(this.root, { title: `Pioche · ${c.drawPile.length} carte(s), dans l'ordre (la prochaine en premier)`, cards: [...c.drawPile].reverse(), keepOrder: true, usurped: new Set([...c.drawPile, ...c.discardPile, ...c.exhaustPile].filter((k) => c.copyUids.has(k.uid) || c.fleeting.has(k.uid)).map((k) => k.uid)) }, this.run) : openDeckOverlay(this.root, { title: `Pioche · ${c.drawPile.length} carte(s), dans le désordre`, cards: c.drawPile, usurped: new Set([...c.drawPile, ...c.discardPile, ...c.exhaustPile].filter((k) => c.copyUids.has(k.uid) || c.fleeting.has(k.uid)).map((k) => k.uid)) }, this.run);
+      if (t.closest('.pile.discard')) return openDeckOverlay(this.root, { title: `Défausse · ${c.discardPile.length} carte(s)`, cards: c.discardPile, usurped: new Set([...c.drawPile, ...c.discardPile, ...c.exhaustPile].filter((k) => c.copyUids.has(k.uid) || c.fleeting.has(k.uid)).map((k) => k.uid)) }, this.run);
+      if (t.closest('.pile.exhaust')) return openDeckOverlay(this.root, { title: `Cartes épuisées · ${c.exhaustPile.length}`, cards: c.exhaustPile, usurped: new Set([...c.drawPile, ...c.discardPile, ...c.exhaustPile].filter((k) => c.copyUids.has(k.uid) || c.fleeting.has(k.uid)).map((k) => k.uid)) }, this.run);
       // Zorua (Imposteur) : cliquer sur un ennemi propose de prendre sa forme
       const foe = t.closest<HTMLElement>('.enemy[data-who]:not(.dead)');
       if (foe && this.canDisguise()) return this.offerDisguise(Number(foe.dataset.who));
