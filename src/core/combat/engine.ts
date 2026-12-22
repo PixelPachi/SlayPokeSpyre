@@ -865,8 +865,8 @@ export class Combat {
   costume: { enemyId: string; dex: number; types: import('../types').PokeType[] } | null = null;
   /** Carte copie : créée par Imposteur, capacité imitée, ou toute la main sous Kaléidoscope. */
   isCopy(k: Card): boolean { return this.isUsurped(k) || this.kaleidoTurn === this.turn; }
-  /** Carte Usurpée (cadre violet) : copie de Zorua, ou toute carte créée pendant le combat quand on joue Zorua. */
-  isUsurped(k: Card): boolean { return this.copyUids.has(k.uid) || this.fleeting.has(k.uid) || (this.player.character === 'zorua' && k.uid >= 100000); }
+  /** Carte Usurpée (cadre violet) : copiée par Imposteur ou ajoutée par l'effet d'une carte / d'un talent de Zorua. */
+  isUsurped(k: Card): boolean { return this.copyUids.has(k.uid) || this.fleeting.has(k.uid); }
   /** Zorua : prend la forme d'un ennemi. */
   disguiseAs(uid: number): boolean { return disguiseAsFn(this, uid); }
   /** @internal */

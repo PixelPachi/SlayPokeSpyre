@@ -171,7 +171,7 @@ export function startPlayerTurn(self: Combat): void {
   self.mirrorTurn = false;
   self.turnDiscount.clear();
   self.doubleFleeting = false;
-  if (pw.carnaval) for (let i = 0; i < pw.carnaval; i++) if (self.hand.length < MAX_HAND) { const k = { uid: self.nextTempUid++, defId: 'zor-imitation', upgraded: false }; self.hand.push(k); } // Carnaval
+  if (pw.carnaval) for (let i = 0; i < pw.carnaval; i++) if (self.hand.length < MAX_HAND) { const k = { uid: self.nextTempUid++, defId: 'zor-imitation', upgraded: false }; self.copyUids.add(k.uid); self.hand.push(k); } // Carnaval
   if (pw['echo-trompeur']) for (let i = 0; i < pw['echo-trompeur']; i++) { const alive = self.aliveEnemies(); if (alive.length) { const e = self.rng.pick(alive); self.addStatus(e, e.uid, 'tourmente', 1); } } // Écho Trompeur
   if (pw['ere-glaciaire']) for (const e of self.aliveEnemies()) self.addStatus(e, e.uid, 'gel', pw['ere-glaciaire']); // Ère Glaciaire
   // Disque Étrange : une carte au hasard de la main devient Glitchée (tant qu'elle reste en main)

@@ -171,6 +171,16 @@ export function play(self: Combat, cardUid: number, targetUid?: number): boolean
 }
 
 export function playCard(self: Combat, cardUid: number, targetUid?: number): boolean {
+  // Cartes ajoutées par l'effet d'une carte de Zorua : elles sont Usurpées
+  const card0 = self.hand.find((c) => c.uid === cardUid);
+  const byZorua = !!card0 && self.def(card0).character === 'zorua';
+  const uid0 = self.nextTempUid;
+  const ok = playCardInner(self, cardUid, targetUid);
+  if (byZorua) for (let u = uid0; u < self.nextTempUid; u++) self.copyUids.add(u);
+  return ok;
+}
+
+function playCardInner(self: Combat, cardUid: number, targetUid?: number): boolean {
   const idx = self.hand.findIndex((c) => c.uid === cardUid);
   if (idx < 0) return false;
   const card = self.hand[idx];
