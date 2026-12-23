@@ -154,7 +154,9 @@ export function canPlay(c: Combat, card: Card): boolean {
   if (d.requires?.mur && !c.player.statuses['mur-protection'] && !c.player.statuses['mur-lumiere']) return false;
   if (d.requires?.aura && c.player.aura < d.requires.aura) return false;
   if (d.requires?.mue && !(c.player.statuses.mue ?? 0)) return false;
-  if (d.requires?.seule && c.hand.length > 1) return false; // Dernier Recours : seule carte de ta main
+  if (d.requires?.seule && c.hand.length > 1) return false;
+  if (d.requires?.premiere && c.cardsThisTurn > 0) return false; // Patience : première carte du tour
+  if (d.category === 'attaque' && c.noAttackTurn === c.turn) return false; // Patience : plus d'attaque ce tour // Dernier Recours : seule carte de ta main
   if (d.keywords?.includes('imposteur') && !d.effects.length) return false; // Possessif : elle ne se joue pas, on la glisse sur une carte de la main
   if (d.requires?.notBoss && c.boss) return false;
   // Endormi : seules les cartes qui le permettent (Ronflement, Blabla Dodo) sont jouables

@@ -141,6 +141,7 @@ export const BRINDIBOU_EFFECTS: EffectHandlers = {
         if (k && eff.fx) for (let i = 0; i < k; i++) for (const f of eff.fx) if (c.phase === 'joueur') c.resolve(f, d, target && target.hp > 0 ? target : c.aliveEnemies()[0]);
         break;
       }
+      case 'sans-attaque': c.noAttackTurn = c.turn; c.events.push({ type: 'player-move', name: 'Patience : plus d’attaque ce tour' }); break;
       case 'observer': observe(c, eff.n, (eff.fx ?? []).reduce((t, f) => t + (f.kind === 'pioche' ? f.amount : 0), 0)); break;
       case 'visee-mult': { const v = p.statuses.visee ?? 0; if (v) c.addStatus(p, 'player', 'visee', v * (eff.n - 1)); break; }
       case 'protection-visee': c.gainBlock(p, 'player', Math.floor((p.statuses.visee ?? 0) * eff.n) + (p.statuses.defense ?? 0)); break;
@@ -168,6 +169,7 @@ export function brindibouFxText(e: Extract<Effect, { kind: 'brindibou' }>, sub: 
     case 'plume': return `Ajoute ${e.n > 1 ? `${e.n} <b>Plumes Spectrales</b>` : 'une <b>Plume Spectrale</b>'} à ta main.`;
     case 'fleche': return `Gagne ${e.n > 1 ? `${e.n} Flèches-Plumes` : 'une Flèche-Plume'} pour ce combat.`;
     case 'arracher': return `<b>Rappel</b> : ${e.n ? 'les Flèches plantées dans la cible reviennent' : 'toutes tes Flèches plantées reviennent'}.${e.fx ? ` Par Flèche rappelée : ${sub(e.fx)}` : ''}`;
+    case 'sans-attaque': return 'Tu ne peux plus jouer d’attaque ce tour.';
     case 'observer': { const k = (e.fx ?? []).reduce((t, f) => t + (f.kind === 'pioche' ? f.amount : 0), 0); return `<b>Observer ${e.n}</b>${k ? `, puis pioche ${k} carte${k > 1 ? 's' : ''}` : ''}.`; }
     case 'visee-mult': return `${e.n === 2 ? 'Double' : `Multiplie par ${e.n}`} ta <b>Visée</b>.`;
     case 'protection-visee': return `Gagne ${e.n === 1 ? 'autant' : e.n === 0.5 ? 'la moitié' : `${e.n} ×`} de ta <b>Visée</b> en Protection.`;

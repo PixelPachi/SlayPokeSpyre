@@ -132,4 +132,13 @@ describe('Brindibou', () => {
     c.finishPick();
     expect(c.hand.length).toBe(before + 1);
   });
+  it('Patience : première carte du tour, plus d’attaque ensuite', () => {
+    const { c, e } = setup(['brin-picpic', 'brin-patience', 'brin-picpic']);
+    c.playCard(1, e.uid);
+    expect(c.canPlay(c.hand.find((k) => k.uid === 2)!)).toBe(false);
+    c.cardsThisTurn = 0;
+    c.playCard(2);
+    expect(c.player.statuses.visee).toBeGreaterThanOrEqual(10);
+    expect(c.canPlay(c.hand.find((k) => k.uid === 3)!)).toBe(false);
+  });
 });

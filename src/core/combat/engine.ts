@@ -173,6 +173,8 @@ export class Combat {
   /** @internal */ sprayUsed = false;
   /** @internal */ oddUsed = false;
   /** @internal */ cardsThisTurn = 0;
+  /** Patience (Brindibou) : tour pendant lequel les attaques sont interdites. */
+  noAttackTurn = -1;
   /** Fermeté copiée : déjà utilisée ce combat. */
   fermeteUsed = false;
   /** Cartes piochées pendant ton tour (hors main de départ) : cartes d'Évoli, Adaptabilité+. */

@@ -579,6 +579,7 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
   if (d.sleepOk) parts.push('<i>Jouable même endormi.</i>');
   if (d.requires?.mur) parts.push('<i>Jouable seulement sous un mur.</i>');
   if (d.requires?.mue) parts.push('<i>Jouable seulement avec au moins 1 Mue.</i>');
+  if (d.requires?.premiere) parts.push('<i>Jouable seulement en première carte du tour.</i>');
   if (d.requires?.seule) parts.push('<i>Jouable seulement si c’est la dernière carte de ta main.</i>');
   if (d.requires?.aura && !d.effects.some((e) => e.kind === 'consomme-aura')) parts.push(`<i>Demande ${d.requires.aura} Aura.</i>`);
   if (d.id === 'g-ecaille-poudreuse') parts.push('Tant qu’elle encombre ta main au début de ton tour, tu ne pioches que <b>3</b> cartes.');

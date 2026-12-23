@@ -77,7 +77,7 @@ export const BRINDIBOU_CARDS: CardDef[] = [
   c('retour-de-fleche', 'Retour de Flèche', 'vol', 'talent', 'peu-commune', 1, 'soi', [power('brin-retour', 1)], { effects: [power('brin-retour', 2)] }),
   c('carquois', 'Carquois', 'normal', 'technique', 'peu-commune', 1, 'soi', [b('fleche', 1)], { cost: 0 }, ['epuisee']),
   c('longue-portee', 'Tir Longue Portée', 'vol', 'attaque', 'peu-commune', 3, 'ennemi', [b('visee-mult', 2), tir(6)], { cost: 2 }),
-  c('patience', 'Patience', 'normal', 'technique', 'peu-commune', 2, 'soi', [vis(10)], { effects: [vis(12)] }, ['epuisee']),
+  { ...c('patience', 'Patience', 'normal', 'technique', 'peu-commune', 0, 'soi', [vis(10), b('sans-attaque')], { effects: [vis(12), b('sans-attaque')] }, ['epuisee']), requires: { premiere: true } },
   c('arc-tendu', 'Arc Tendu', 'normal', 'technique', 'peu-commune', 1, 'soi', [b('visee-mult', 2)], { cost: 0 }, ['epuisee']),
   c('plumes-coupantes', 'Plumes Coupantes', 'vol', 'attaque', 'peu-commune', 1, 'aleatoire', [multi(2, 4)], { effects: [multi(3, 4)] }),
   c('nuee-de-plumes', 'Nuée de Plumes', 'spectre', 'technique', 'peu-commune', 2, 'soi', [plume(4)], { cost: 1 }),
