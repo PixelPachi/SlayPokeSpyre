@@ -370,5 +370,14 @@ const grouped = new Map<string, typeof bugs>();
 for (const b of bugs) { const k = `${b.where.replace(/\d+/g, '#')} — ${b.err}`; grouped.set(k, [...(grouped.get(k) ?? []), b]); }
 for (const [k, v] of grouped) lines.push(`- ${k} (×${v.length}, ex. ${v[0].seed})`);
 writeFileSync('scripts/sim-report.md', lines.join('\n'));
+// Données brutes (tableur)
+writeFileSync('/tmp/sim-data.json', JSON.stringify({
+  n: N, results: results.map((r) => ({ ...r, name: CHARACTERS[r.ch as CharacterId].name, killerName: r.killer ? r.killer.split('+').map((id) => ENEMY_DEFS[id]?.name ?? id).join(' + ') : '' })),
+  fights: [...fights].map(([k, v]) => ({ k, ...v })),
+  foes: [...foeStats].map(([id, v]) => ({ id, name: ENEMY_DEFS[id]?.name ?? id, ...v })),
+  dmgCheck: [...dmgCheck].map(([k, v]) => ({ k, ...v })),
+  cardCheck: [...cardCheck].map(([k, v]) => ({ k, name: (() => { try { return cardDef(k).name; } catch { return k; } })(), ...v })),
+  relics: corr('relics'), cards: corr('deck').map((x) => ({ ...x, name: cardDef(x.id).name, owner: cardDef(x.id).character })),
+}));
 console.log(lines.slice(0, 18).join('\n'));
 console.log(`anomalies : ${bugs.length} (${grouped.size} types)`);
