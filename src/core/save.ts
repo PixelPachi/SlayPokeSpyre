@@ -40,6 +40,8 @@ export interface SaveData {
   toiles?: { defId: string; upgraded: boolean }[];
   /** Boss Rush remportés (Palkia vaincu), tous Pokémon confondus. */
   rushWins?: number;
+  /** Paralysie infligée aux ennemis, toutes runs confondues (déblocage de Zeraora à 30). */
+  paralysisInflicted?: number;
   /** Tournois des Champions gagnés (tous Pokémon confondus). */
   tournoiWins?: number;
   /** Dernier vainqueur du tournoi : il devient le Champion en titre jusqu'à la prochaine victoire. */

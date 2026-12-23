@@ -419,10 +419,11 @@ runHooks.fightEnded = (run) => {
   }
   // Munja : se débloque en remportant un combat avec 1 PV
   const f = run.lastFight;
-  // Zeraora : se débloque en jouant 8 cartes en un seul tour
-  if ((f?.maxCardsTurn ?? 0) >= 8 && !(save.characters ?? []).includes('zeraora')) {
+  // Zeraora : se débloque en infligeant 30 Paralysie, tous Pokémon et toutes runs confondus
+  save.paralysisInflicted = (save.paralysisInflicted ?? 0) + (c.paralysie ?? 0);
+  if ((save.paralysisInflicted ?? 0) >= 30 && !(save.characters ?? []).includes('zeraora')) {
     save.characters = [...(save.characters ?? []), 'zeraora'];
-    showAchievement({ name: 'Nouveau Pokémon : Zeraora', icon: '⚡', text: '8 cartes en un seul tour : Zeraora rejoint l’équipe !', hard: true }, 300);
+    showAchievement({ name: 'Nouveau Pokémon : Zeraora', icon: '⚡', text: '30 Paralysie infligées : Zeraora rejoint l’équipe !', hard: true }, 300);
   }
   if (f?.won && f.hpLeft === 1 && run.character !== 'munja' && !(save.characters ?? []).includes('munja')) {
     save.characters = [...(save.characters ?? []), 'munja'];

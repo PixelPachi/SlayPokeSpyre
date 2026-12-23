@@ -49,7 +49,7 @@ const UNLOCK_TEXT: Record<CharacterId, string> = {
   munja: 'Remporter un combat avec 1 PV',
   zorua: 'Battre un Zorua sauvage',
   evoli: 'Avoir 8 types de cartes différents dans un même deck',
-  zeraora: 'Jouer 8 cartes en un seul tour',
+  zeraora: 'Infliger 30 Paralysie (tous Pokémon et toutes runs confondus)',
 };
 
 export function renderSelect(root: HTMLElement, save: SaveData, onStart: (c: CharacterId) => void, onBack?: () => void, startLabel = 'Grimper la Tour du Temps'): void {
@@ -83,7 +83,7 @@ export function renderSelect(root: HTMLElement, save: SaveData, onStart: (c: Cha
           ${locked ? '' : `<button class="sheet-deck-btn" data-tip="Deck de départ (${starter.length} cartes)"><span class="deck-stack">${[0, 1, 2].map(() => `<img src="${BACKS[current] ?? BACKS.riolu}" alt="">`).join('')}</span><b>${starter.length}</b></button>`}
           <div class="sheet-name">${locked && (current === 'mew' || current === 'quelorior') ? '???' : esc(skin?.baseForm?.name ?? ch.name)}</div>
           <div class="sheet-types">${types.map((t) => `<span class="type-badge" style="background:${TYPE_COLORS[t]}">${TYPE_LABELS[t]}</span>`).join('')}</div>
-          ${locked ? `<p class="sheet-locked">Verrouillé<br><small>${esc(UNLOCK_TEXT[current])}</small></p>` : `<div class="sheet-cols"><div class="sheet-col">
+          ${locked ? `<p class="sheet-locked">Verrouillé<br><small>${esc(UNLOCK_TEXT[current])}${current === 'zeraora' ? ` : ${Math.min(30, save.paralysisInflicted ?? 0)} / 30` : ''}</small></p>` : `<div class="sheet-cols"><div class="sheet-col">
             <div class="sheet-row${changed(!!skin?.maxHp)}"><b>PV</b> ${skin?.maxHp ?? ch.maxHp}</div>
             <div class="sheet-row${changed(!!skin?.talent)}"><b>Talent — ${esc(talent.name)}</b><br>${esc(talent.text)}</div>
             ${relic ? `<div class="sheet-row sheet-relic${changed(!!skin?.relic)}">${relicIcon(relic)}<div><b>Objet — ${esc(relicDef(relic).name)}</b><br>${esc(relicDef(relic).text)}</div></div>` : ''}

@@ -69,6 +69,7 @@ export function addStatus(c: Combat, f: Fighter, who: Who, status: StatusId, sta
   STATUS_DEFS[x.status]?.afterStack?.(x, v);
   for (const rule of AFTER_APPLY) rule(x, v);
   zeraoraAfterStatus(c, f, who, x.status, x.stacks, v); // Marques, paliers du Courant
+  if (typeof who === 'number' && x.status === 'paralysie' && x.stacks > 0) c.achAdd('paralysie', x.stacks); // déblocage de Zeraora
   if (f === c.player && x.status === 'etincelle' && x.stacks > 0) c.achAdd('etincelles', x.stacks);
   if (f === c.player && c.noel && x.status === 'mue' && (f.statuses.mue ?? 0) >= 5) lightStar(c); // l'Étoile au sommet du sapin
   if (f === c.player && x.status === 'defense' && f.evoTalent === 'noctali') c.achPeak('lueurLunaire', f.statuses.defense ?? 0); // succès Noctali // succès des skins chromatiques
