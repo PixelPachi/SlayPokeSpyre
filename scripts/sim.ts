@@ -15,7 +15,7 @@ const N = Number(process.argv[2] ?? 40);
 const ONLY = (process.argv[3] ?? '').split(',').filter(Boolean) as CharacterId[];
 const CHARS = (ONLY.length ? ONLY : Object.keys(CHARACTERS)) as CharacterId[];
 
-type FightOut = { victory: boolean; turns: number; stalled: boolean; dmgTaken: number };
+export type FightOut = { victory: boolean; turns: number; stalled: boolean; dmgTaken: number };
 const bugs: { seed: string; ch: string; where: string; err: string }[] = [];
 const stalledFights = new Map<string, number>();
 const fights = new Map<string, { n: number; lost: number; dmg: number; turns: number; kind: string }>();
@@ -25,11 +25,11 @@ const logFight = (ids: string[], kind: string, r: FightOut, maxHp: number) => {
   v.n++; if (!r.victory) v.lost++; v.dmg += r.dmgTaken / maxHp; v.turns += r.turns; fights.set(k, v);
 };
 // Dégâts annoncés (intention affichée) contre dégâts vraiment subis, par capacité ennemie
-const dmgCheck = new Map<string, { n: number; bad: number; ex: string[]; maxHit: number; sum: number }>();
+export const dmgCheck = new Map<string, { n: number; bad: number; ex: string[]; maxHit: number; sum: number }>();
 // Statistiques par ennemi : combats, PV ôtés au joueur, plus gros coup
-const foeStats = new Map<string, { fights: number; dmg: number; maxHit: number; maxMove: string; kills: number }>();
+export const foeStats = new Map<string, { fights: number; dmg: number; maxHit: number; maxMove: string; kills: number }>();
 // Dégâts affichés sur les cartes du joueur contre dégâts vraiment infligés
-const cardCheck = new Map<string, { n: number; bad: number; ex: string[] }>();
+export const cardCheck = new Map<string, { n: number; bad: number; ex: string[] }>();
 const bug = (seed: string, ch: string, where: string, err: unknown) => {
   const msg = err instanceof Error ? `${err.message} @ ${(err.stack ?? '').split('\n')[1]?.trim()}` : String(err);
   if (bugs.length < 400) bugs.push({ seed, ch, where, err: msg });
@@ -48,12 +48,12 @@ function sane(c: Combat): string | null {
 }
 
 /** IA : joue d'abord ce qui coûte le plus et cible l'ennemi le plus fragile ; mange une baie de soin si besoin. */
-function playFight(run: Run, enemies: string[], seed: string, boss: boolean, elite = false, enemyPower?: number): FightOut & { stolenUid?: number; fled?: boolean } {
+export function playFight(run: Run, enemies: string[], seed: string, boss: boolean, elite = false, enemyPower?: number, champion?: import('../src/core/combat/champion').ChampionSetup): FightOut & { stolenUid?: number; fled?: boolean } {
   run.syncDuo();
   const c = new Combat({
     duoHp: run.duoHp ?? undefined, relicOwner: run.relicOwner, duoFused: run.duoFused,
     character: run.character, deck: run.deck, enemies, seed, hp: run.hp, maxHp: run.maxHp, relics: run.relics,
-    form: run.form, act: run.act, money: run.money, familiarBonus: (run.act - 1) * 3, boss, elite, enemyPower, skin: run.skin,
+    form: run.form, act: run.act, money: run.money, familiarBonus: (run.act - 1) * 3, boss, elite, enemyPower, skin: run.skin, champion,
     capsule: run.capsule, disguise: run.disguise?.enemyId, disguiseCards: run.disguise?.cards, dragonEgg: run.dragonEgg,
     eeveeEvo: run.eeveeEvo, eeveeTalent: run.eeveeTalent, eeveeStayed: run.eeveeStayed,
     zoneRule: run.zone.rule === 'meteo-sauvage' ? 'meteo-sauvage' : run.zone.rule === 'glitch' ? 'glitch' : run.zone.rule === 'ultra' ? run.ultraRule : undefined,
@@ -225,7 +225,7 @@ function playFight(run: Run, enemies: string[], seed: string, boss: boolean, eli
 }
 
 /** Valeur d'une carte hors combat (choix des récompenses, améliorations). */
-function cardValue(d: CardDef): number {
+export function cardValue(d: CardDef): number {
   let v = { commune: 1, 'peu-commune': 2.5, rare: 4, legendaire: 5 }[d.rarity as string] ?? 0.5;
   for (const e of d.effects) {
     if (e.kind === 'degats') v += (e.amount * (e.hits ?? 1) * (d.target === 'tous' ? 1.6 : 1)) / 3;
@@ -310,6 +310,8 @@ function simulate(ch: CharacterId, s: number, skin?: string): RunOut {
   return done(false, 'boucle');
 }
 
+if (!process.env.SIM_LIB) main();
+function main(): void {
 const results: RunOut[] = [];
 const t0 = Date.now();
 const WITH_SKINS = process.argv[4] === 'skins';
@@ -381,3 +383,5 @@ writeFileSync('/tmp/sim-data.json', JSON.stringify({
 }));
 console.log(lines.slice(0, 18).join('\n'));
 console.log(`anomalies : ${bugs.length} (${grouped.size} types)`);
+
+}
