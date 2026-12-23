@@ -85,7 +85,7 @@ export const RELICS: RelicDef[] = [
     text: '+1 PA par tour. Ajoute à ton deck la carte Méga-Évolution : Zeraora devient Méga-Zeraora pour le combat (Attaque +3, Défense +3, chaque gain de Courant donne 1 Courant de plus).' },
   { id: 'marque-chasseur', name: 'Marque du Chasseur', sprite: 'sharp-beak', rarity: 'peu-commun', owner: 'zeraora',
     text: 'Le premier ennemi mis K.O. de chaque combat te rend 1 PA et te fait piocher 2 cartes.' },
-  { id: 'arc-feuille', name: 'Arc-Feuille', sprite: 'miracle-seed', rarity: 'depart', owner: 'brindibou',
+  { id: 'arc-feuille', name: 'Arc-Feuille', sprite: 'arc-feuille', rarity: 'depart', owner: 'brindibou',
     text: 'Au début de ton tour, une Flèche-Plume plantée depuis 2 tours revient d’elle-même.' },
   { id: 'carquois', name: 'Carquois de Plumes', sprite: 'pretty-wing', rarity: 'peu-commun', owner: 'brindibou',
     text: 'Chaque combat commence avec une Flèche-Plume de plus.' },

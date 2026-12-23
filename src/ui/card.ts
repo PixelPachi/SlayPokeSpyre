@@ -217,6 +217,7 @@ const EXTRA_KW = [
   kw('Lunaire', '#b9c8ff', 'Si c’est la deuxième carte jouée du tour, toutes ses valeurs augmentent de 30 %.'),
   kw('Solaire', '#ffb347', 'Si c’est la première carte jouée du tour, toutes ses valeurs augmentent de 30 %.'),
   kw('Équinoxe', '#e8d28a', 'La prochaine carte jouée ce tour compte comme Solaire et Lunaire (les deux bonus, sans cumul).'),
+  kw('selon la météo', '#7cc6ff', 'Ball’Météo : Pluie ou Déluge, type Eau et dégâts doublés · Soleil, type Feu et 2 Brûlure · Grêle ou Neige, type Glace et 1 Gel · Tempête de Sable, type Roche et 6 Protection · Brouillard, type Spectre et 1 Confusion · Turbulence, type Vol et pioche 1. Sans météo : type Normal.'),
   kw('Tir', '#9be36b', 'Il faut une Flèche-Plume encochée pour jouer la carte. Le Tir ajoute toute ta Visée aux dégâts (elle retombe à 0), puis la Flèche reste plantée : la cible est Clouée.'),
   kw('Flèche-Plume', '#9be36b', 'Les Flèches de Brindibou, encochées sur son arc. Un Tir en utilise une ; elle revient après 3 coups sur la cible Clouée, si elle est mise K.O., ou avec Rappel.'),
   kw('Flèches-Plumes', '#9be36b', 'Les Flèches de Brindibou, encochées sur son arc. Un Tir en utilise une ; elle revient après 3 coups sur la cible Clouée, si elle est mise K.O., ou avec Rappel.'),

@@ -89,7 +89,7 @@ export function neutresPlusText(e: Extract<Effect, { kind: 'neutre' }>): string 
   switch (e.id) {
     case 'moi-d-abord': return `Utilise l’attaque que la cible s’apprête à faire, avec ${e.n - 100 >= 0 ? '+' : ''}${e.n - 100} % de dégâts (et ses effets).`;
     case 'explosion': return 'Tu perds la moitié de tes PV actuels.';
-    case 'ball-meteo': return `Inflige ${e.n} dégâts. Change de type selon la météo, avec un bonus : Pluie ×2, Soleil 2 Brûlure, Grêle ou Neige 1 Gel, Sable 6 Protection…`;
+    case 'ball-meteo': return `Inflige ${e.n} dégâts. Change de type et gagne un bonus selon la météo.`;
     case 'renversement': return `Inverse l’Attaque et la Défense de la cible.${e.n ? ' Retire sa Protection.' : ''}`;
     case 'partage-force': return e.n ? 'Ton Attaque et ta Défense deviennent la moyenne des tiennes et de celles de la cible (pour elle aussi).' : 'Ton Attaque et celle de la cible deviennent la moyenne des deux.';
     case 'memento': return `Épuise une carte de ta main : la cible perd ${e.n} Attaque par PA de cette carte (au moins ${e.n}).`;
