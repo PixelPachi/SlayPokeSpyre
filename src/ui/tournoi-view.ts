@@ -275,6 +275,7 @@ export function renderMatchIntro(root: HTMLElement, run: Run, done: Done): void 
       <div class="mi-side left"><img class="mi-mon" src="${asset(mine)}" alt=""><div class="mi-name">${esc(me.name)}</div></div>
       <div class="mi-vs">VS</div>
       <div class="mi-side right"><div class="mi-mons">${duo ? `<img class="mi-mon" src="${asset(foe.skin ? skinSprite(311, foe.skin) : 'sprites/pokemon/front/311.png')}" alt=""><img class="mi-mon" src="${asset(foe.skin ? skinSprite(312, foe.skin) : 'sprites/pokemon/front/312.png')}" alt="">` : `<img class="mi-mon" src="${asset(look.sprite)}" alt="">`}</div><div class="mi-name">${esc(look.name)}${look.skin ? `<small>${esc(look.skin)}</small>` : ''}</div></div>
+      <div class="mi-anim" style="background-image:url('${new URL(asset('backgrounds/tournoi-vs-anim.webp'), location.href).href}')"></div>
       <div class="mi-flash"></div>
     </div>`;
   setTimeout(() => sfx('cloche'), 350);
@@ -294,13 +295,12 @@ export function renderCeremony(root: HTMLElement, run: Run, first: boolean, done
     <div class="ceremony" style="--cer-bg:url('${new URL(asset('backgrounds/ceremonie.webp'), location.href).href}')">
       <div class="fws">${sparks}</div>
       <h1 class="cer-title">${esc(CHARACTERS[run.character].name)} remporte le Tournoi des Champions !</h1>
+      ${first ? `<div class="cer-unlock"><h2>Débloqué pour tous les modes</h2>
+        <div class="cer-cards">${cards.map((id) => `<div class="cer-card">${renderCard(cardDef(id))}</div>`).join('')}${ruban ? `<div class="cer-ruban">${relicIcon(ruban)}<b>${esc(allRelics().find((r) => r.id === ruban)?.name ?? '')}</b></div>` : ''}</div></div>` : ''}
       <div class="cer-stage">
         <img class="cer-cup" src="${asset('ui/tournoi/coupe.webp')}" onerror="this.style.display='none'" alt="">
         <img class="cer-mon" src="${asset(skinSprite(me.dex, run.skin))}" alt="">
-        <div class="cer-podium"><b>1</b></div>
       </div>
-      ${first ? `<div class="cer-unlock"><h2>Débloqué pour tous les modes</h2>
-        <div class="cer-cards">${cards.map((id) => `<div class="cer-card">${renderCard(cardDef(id))}</div>`).join('')}${ruban ? `<div class="cer-ruban">${relicIcon(ruban)}<b>${esc(allRelics().find((r) => r.id === ruban)?.name ?? '')}</b></div>` : ''}</div></div>` : ''}
       <p class="cer-note">👑 Ton champion défendra son titre au prochain tournoi !</p>
       <button class="btn primary cer-ok">Continuer</button>
     </div>`;
