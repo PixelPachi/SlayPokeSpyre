@@ -145,7 +145,7 @@ function renderCharity(root: HTMLElement, run: Run, done: Done): void {
         const relic = run.charityRelic(!!d.copiedSignature);
         run.removeCard(uid);
         if (relic) run.addRelic(relic);
-        sfx('soin');
+        sfx(relic ? 'tenu' : 'soin');
         refreshBar(root, run, label);
         const r = allRelics().find((x) => x.id === relic);
         root.querySelector('.node-body')!.innerHTML = `<h1 class="node-title">${esc(d.name)} rejoint la collection de la Pension !</h1>

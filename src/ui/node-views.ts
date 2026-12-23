@@ -117,8 +117,8 @@ export function renderReward(
     bindDeck(root, run);
     root.querySelectorAll<HTMLElement>('.loot-row').forEach((b) => b.addEventListener('click', () => {
       const l = loot[Number(b.dataset.i)];
-      if (l.kind === 'money') { run.money += o.money; l.taken = true; sfx('baie'); }
-      if (l.kind === 'relic') { run.addRelic(o.relic!); l.taken = true; sfx('soin'); }
+      if (l.kind === 'money') { run.money += o.money; l.taken = true; sfx('argent'); }
+      if (l.kind === 'relic') { run.addRelic(o.relic!); l.taken = true; sfx('tenu'); }
       if (l.kind === 'berry') {
         if (!run.addBerry(l.berry!)) { b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); return draw(); }
         l.taken = true; sfx('baie');
@@ -138,7 +138,7 @@ export function renderReward(
     box.addEventListener('click', (ev) => {
       const t = ev.target as HTMLElement;
       const r = t.closest<HTMLElement>('[data-relic]');
-      if (r) { run.addRelic(r.dataset.relic!); l.taken = true; sfx('soin'); box.remove(); return draw(); }
+      if (r) { run.addRelic(r.dataset.relic!); l.taken = true; sfx('tenu'); box.remove(); return draw(); }
       if (t.closest('.skip-cards')) box.remove();
     });
     (layer ?? root.querySelector('.node-screen')!).appendChild(box);
@@ -278,7 +278,7 @@ export function renderCentre(root: HTMLElement, run: Run, done: Done): void {
           run.money += price;
           gained += price;
           sold++;
-          sfx('baie');
+          sfx('argent');
           root.querySelector('.tb-money')!.textContent = `${run.money} ₽`;
           step();
         },
@@ -548,6 +548,7 @@ export function renderShop(root: HTMLElement, run: Run, done: Done, onAttack?: (
           if (run.money < o.price) return;
           run.money -= o.price;
           run.addRelic(o.id);
+          sfx('tenu');
           o.sold = true;
           pickedItem = null;
         } else {

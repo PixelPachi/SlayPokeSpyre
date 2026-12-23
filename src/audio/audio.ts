@@ -437,7 +437,7 @@ function sfxReady(): AudioContext | null {
 }
 
 // ——— Bruitages en fichiers (Pokémon Donjon Mystère) ———
-const SE_FILES = new Set(['clic', 'carte', 'baie', 'soin', 'statut', 'protection', 'coup', 'ko', 'victoire', 'defaite',
+const SE_FILES = new Set(['clic', 'carte', 'baie', 'argent', 'tenu', 'soin', 'statut', 'protection', 'coup', 'ko', 'victoire', 'defaite',
   't-normal', 't-feu', 't-eau', 't-plante', 't-electrik', 't-glace', 't-combat', 't-poison', 't-sol', 't-vol', 't-psy',
   't-insecte', 't-roche', 't-spectre', 't-dragon', 't-tenebres', 't-acier', 't-fee']);
 const seBuffers = new Map<string, AudioBuffer | null>();
@@ -557,7 +557,7 @@ export function sfxType(type: PokeType, power = 1): void {
 }
 
 /** Petits bruitages d'interface et de combat. */
-export function sfx(name: 'coup' | 'protection' | 'soin' | 'ko' | 'statut' | 'baie' | 'clic' | 'victoire' | 'defaite' | 'carte' | 'shiny' | 'cloche'): void {
+export function sfx(name: 'coup' | 'protection' | 'soin' | 'ko' | 'statut' | 'baie' | 'argent' | 'tenu' | 'clic' | 'victoire' | 'defaite' | 'carte' | 'shiny' | 'cloche'): void {
   const c = sfxReady();
   if (!c) return;
   const t = c.currentTime + 0.01;
