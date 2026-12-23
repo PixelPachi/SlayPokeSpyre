@@ -132,6 +132,8 @@ export function previewCardDamage(c: Combat, card: Card, targetUid?: number): nu
   if (base === null) return null;
   const target = targetUid !== undefined ? c.enemy(targetUid) : undefined;
   const hit = d.effects.find((e): e is Extract<Effect, { kind: 'degats' }> => e.kind === 'degats');
+  // Mauvais Rêve : ne frappe pas une cible qui n'est pas affaiblie
+  if (hit?.siAffaibli && target && !hasAnyStatus(target) && (target.statuses.attaque ?? 0) >= 0 && (target.statuses.defense ?? 0) >= 0) return 0;
   if (hit?.contreStatut && target && hasAnyStatus(target)) base += hit.amount;
   if (hit?.contre && target && (target.statuses[hit.contre] ?? 0) > 0) base += hit.amount;
   if (hit?.parStatut && target) base += (target.statuses[hit.parStatut] ?? 0) * (hit.parStatutX ?? 1);
@@ -172,7 +174,9 @@ export function previewOn(c: Combat, card: Card, targetUid: number): { perHit: n
   if (per === null || !t) return null;
   const d = c.def(card);
   const hit = d.effects.find((e): e is Extract<Effect, { kind: 'degats' }> => e.kind === 'degats');
-  const n = hit?.hits ?? 1;
+  // Nombre de coups comme à la résolution (Coup Fulgurant, Tempête Plasma, Danse Trompeuse…)
+  const n = !hit ? 1 : (hit.hitsParSoi ? Math.floor((c.player.statuses[hit.hitsParSoi] ?? 0) / (hit.hitsParSoiPer ?? 1)) : 0) + (hit.hitsParJouees ? c.cardsThisTurn : 0) + (hit.hitsParPioche ? c.drawnTurn : 0)
+    + (hit.parPosipi ? (c.duo?.posipiTurn ?? 0) : hit.hitsSiDeguise && c.disguise ? hit.hitsSiDeguise : (hit.hits ?? 1));
   const hits = hit?.hitsMax && hit.hitsMax !== n ? `${n}-${hit.hitsMax}` : String(n);
   const mult = typeMultiplier(d.pokeType, t.types);
   const eff = effectivenessOf(mult, hasImmunity(d.pokeType, t.types));
@@ -185,17 +189,38 @@ export function previewOn(c: Combat, card: Card, targetUid: number): { perHit: n
 export function previewMoveDamage(c: Combat, e: EnemyState, m: EnemyMove): number | null {
   if (m.damage === undefined) return null;
   if (c.chained(e)) return 0;
-  return Math.floor(computeDamage(m.damage + c.moveBonus(e, m), e, c.player, m.pokeType ?? 'normal').amount * c.fieldMult(m.pokeType ?? 'normal', c.has('lunettes-filtre')));
+  return enemyHitPreview(c, e, m, afterTickStatuses(c, e), c.player);
+}
+
+/** Statuts de l'ennemi au moment où il frappera : la Brûlure (et le Magma) baissent de 1 au début de son tour,
+ *  donc une Brûlure à 1 ne réduira plus ses dégâts. */
+function afterTickStatuses(c: Combat, e: EnemyState): EnemyState {
+  const st = { ...e.statuses };
+  for (const k of ['brulure', 'magma'] as const) {
+    if ((st[k] ?? 0) > 0 && !c.player.powers['brasier-eternel']) { st[k] = st[k]! - 1; if (!st[k]) delete st[k]; }
+  }
+  return { ...e, statuses: st } as EnemyState;
+}
+
+/** Dégâts d'un coup ennemi tels qu'ils seront vraiment infligés : terrain et météo, résistance (Ballon…),
+ *  gardien gelé (dégâts divisés par deux). */
+function enemyHitPreview(c: Combat, e: EnemyState, m: EnemyMove, atk: EnemyState, def: Fighter): number {
+  const type = m.pokeType ?? 'normal';
+  const frozenBoss = c.boss && (e.statuses.gel ?? 0) >= 3;
+  const base = frozenBoss ? Math.floor(m.damage! / 2) : m.damage!;
+  let a = Math.floor(computeDamage(base + c.moveBonus(e, m), atk, def, type).amount * c.fieldMult(type, c.has('lunettes-filtre')));
+  if (c.resists.has(type)) a = Math.floor(a / 2);
+  return a;
 }
 
 /** Champion : dégâts par coup de chacune de ses cartes, en tenant compte des effets des cartes jouées avant (Peur, Attaque…). */
 export function previewChampionDamages(c: Combat, e: EnemyState): (number | null)[] {
   const moves = [e.intent, ...(e.extraIntents ?? [])];
-  const atk = { ...e, statuses: { ...e.statuses } } as EnemyState;
+  const atk = afterTickStatuses(c, e);
   const def = { ...c.player, statuses: { ...c.player.statuses } } as typeof c.player;
   return moves.map((m) => {
     const out = m.damage === undefined || c.chained(e) ? (m.damage === undefined ? null : 0)
-      : Math.floor(computeDamage(m.damage + c.moveBonus(e, m), atk, def, m.pokeType ?? 'normal').amount * c.fieldMult(m.pokeType ?? 'normal', c.has('lunettes-filtre')));
+      : enemyHitPreview(c, e, m, atk, def);
     if (m.playerStatus) def.statuses[m.playerStatus.status] = (def.statuses[m.playerStatus.status] ?? 0) + m.playerStatus.stacks;
     if (m.selfStatus) atk.statuses[m.selfStatus.status] = (atk.statuses[m.selfStatus.status] ?? 0) + m.selfStatus.stacks;
     return out;
@@ -203,10 +228,7 @@ export function previewChampionDamages(c: Combat, e: EnemyState): (number | null
 }
 
 export function previewIntentDamage(c: Combat, e: EnemyState): number | null {
-  if (e.intent.damage === undefined) return null;
-  if (c.chained(e)) return 0; // retenu par les Chaînes Rouges
-  const extra = c.moveBonus(e, e.intent);
-  return computeDamage(e.intent.damage + extra, e, c.player, e.intent.pokeType ?? 'normal').amount;
+  return previewMoveDamage(c, e, e.intent);
 }
 
 /** Dégâts en plus d'une capacité ennemie : montée en puissance, Jackpot (par tranche de 10 ₽ du joueur). */
