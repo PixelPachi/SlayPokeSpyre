@@ -250,7 +250,7 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
         else if (e.parEnchantMain && !e.amount && dmg === null) parts.push(`Inflige <b>${e.parEnchantMain}</b> dégâts${who} par carte enchantée dans ta main.`);
         else if (e.parEnchant && !e.amount && dmg === null) parts.push(`Inflige <b>${e.parEnchant}</b> dégâts par enchantement présent sur cette carte${who}.`);
         else if (e.parProtection && dmg === null) parts.push(`Inflige ${e.amount ? `${e.amount} + ` : ''}ta Protection en dégâts${who}${times}.`);
-        else if (e.tir) parts.push(`<b>Tir</b> : inflige ${hl(v, base ?? e.amount)} dégâts${dmg === null ? ' + ta <b>Visée</b>' : ''}${times}.`);
+        else if (e.tir) parts.push(`<b>Tir</b> : inflige ${hl(v, base ?? e.amount)} dégâts${times}.`);
         else parts.push(`Inflige ${hl(v, base ?? e.amount)} dégâts${who}${times}.`);
         if (e.parEnchant && dmg !== null) parts.push(`<i>(${e.parEnchant} par enchantement sur cette carte)</i>`);
         if (e.parAdaptable) parts.push(`+${e.parAdaptable} par effet Adaptable déclenché ce combat.`);

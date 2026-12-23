@@ -1742,6 +1742,14 @@ img.sprite, .roster img { image-rendering: pixelated; }
 .glc-chip.locked { opacity: .5; }
 .gl-cards { justify-content: flex-start; }
 .gl-cards .card { position: relative; }
+.gle-grid { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+.gle-mon { width: 64px; height: 64px; padding: 0; border: 2px solid #2b3550; border-radius: 10px; background: rgba(20,26,44,.8); cursor: pointer; transition: transform .12s, border-color .12s; }
+.gle-mon img { width: 60px; height: 60px; image-rendering: pixelated; }
+.gle-mon:hover { transform: translateY(-2px); border-color: #ffd76a; }
+.gle-mon.on { border-color: #ffd76a; box-shadow: 0 0 10px rgba(255,215,106,.6); background: rgba(60,50,20,.8); }
+.gle-mon.unknown { cursor: default; }
+.gle-mon.unknown img { filter: brightness(0) opacity(.45); }
+.gle-mon.unknown:hover { transform: none; border-color: #2b3550; }
 .glc-enemy { display: flex; align-items: center; gap: 6px; }
 .glc-enemy img { width: 48px; height: 48px; image-rendering: pixelated; margin: -10px 0; }
 /* Sommet : fond illustré de la zone (comme les cartes des autres actes) */

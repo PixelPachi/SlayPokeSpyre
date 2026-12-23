@@ -6,6 +6,8 @@ import type { SaveData } from '../core/save';
 import { allRelics } from '../data/relics';
 import { BERRIES } from '../data/berries';
 import { ENEMY_DEFS } from '../data/enemies';
+import { DOMINANT_ENEMIES } from '../data/enemies-dominants';
+import { RUSH_ZONE, ZONES } from '../data/zones';
 import { berryCard, berryIcon, relicCard, relicIcon } from './run-ui';
 import { CHARACTERS } from '../data/characters';
 import { skinSprite } from '../data/skins';
@@ -13,12 +15,12 @@ import { renderCard } from './card';
 import { termsHtml } from './glossary-terms';
 import { allCards, cardDef, CURSES, neutralPool } from '../data/cards';
 import { SKINS } from '../data/skins';
-import { characterLevel, playableCharacters, tournoiWon, championRelic } from '../core/save';
+import { characterLevel, playableCharacters, tournoiWon, championRelic, testMode } from '../core/save';
 import { championCards } from '../data/cards-tournoi';
 import { RELIC_DEFS } from '../data/relics';
 import { UNLOCKS } from '../data/unlocks';
 import { copyDef, copyId } from '../data/copies';
-import type { CardDef, CharacterId } from '../core/model';
+import type { CardDef, CharacterId, EnemyDef } from '../core/model';
 import { TYPE_LABELS } from '../core/types';
 import { achIcon, asset, esc } from './util';
 import { ACHIEVEMENTS } from '../core/achievements';
@@ -104,10 +106,11 @@ export function renderGlossary(root: HTMLElement, save: SaveData, onBack: () => 
   let openDeck = -1;
   let termQuery = '';
   // Onglet Cartes : un Pokémon (ou « neutres » / « ennemis ») et un skin
-  let who: CharacterId | 'neutres' | 'ennemis' = 'riolu';
+  let who: CharacterId | 'neutres' | 'ennemis' | 'dominants' | 'gardiens' = 'riolu';
+  let enemySel = '';
   let skinSel = '';
   const upSet = new Set<string>();
-  const seen = new Set(save.seen ?? []);
+  const seen = new Set(testMode() ? Object.values(ENEMY_DEFS).map((e) => e.dex) : save.seen ?? []);
   const shiny = new Set(save.seenShiny ?? []);
   // Un Pokémon par n° (les variantes de duel partagent le même Pokémon)
   const mons = [...new Map(Object.values(ENEMY_DEFS).map((e) => [e.dex, e.name.replace(/ \(.*\)$/, '')])).entries()].sort((a, b) => a[0] - b[0]);
@@ -116,7 +119,7 @@ export function renderGlossary(root: HTMLElement, save: SaveData, onBack: () => 
   const label: Record<string, string> = { depart: 'Objets de départ', commun: 'Communs', 'peu-commun': 'Peu communs', rare: 'Rares', gardien: 'Reliques de gardien', quete: 'Objets spéciaux et de quête' };
 
   const body = (): string => {
-    if (tab === 'cartes') return cardsHtml(save, who, skinSel, seen, upSet);
+    if (tab === 'cartes') return cardsHtml(save, who, skinSel, seen, upSet, enemySel);
     if (tab === 'motscles') return `<input class="gl-search" type="search" placeholder="Rechercher un mot-clé…" value="${esc(termQuery)}"><div class="gl-terms-wrap">${termsHtml(termQuery)}</div>`;
     if (tab === 'objets') {
       return order.map((r) => {
@@ -183,7 +186,9 @@ export function renderGlossary(root: HTMLElement, save: SaveData, onBack: () => 
     const b = t.closest<HTMLElement>('.gl-tab');
     if (b) { tab = b.dataset.tab as Tab; return draw(); }
     const w = t.closest<HTMLElement>('[data-who]');
-    if (w) { who = w.dataset.who as typeof who; skinSel = ''; return draw(); }
+    if (w) { who = w.dataset.who as typeof who; skinSel = ''; enemySel = ''; return draw(); }
+    const en = t.closest<HTMLElement>('[data-enemy]');
+    if (en) { enemySel = enemySel === en.dataset.enemy ? '' : en.dataset.enemy!; const y = root.querySelector('.gl-body')?.scrollTop ?? 0; draw(); const b2 = root.querySelector('.gl-body'); if (b2) b2.scrollTop = y; return; }
     const fl = t.closest<HTMLElement>('[data-flip]');
     if (fl) { const id = fl.dataset.flip!; if (upSet.has(id)) upSet.delete(id); else upSet.add(id); const y = root.querySelector('.gl-body')?.scrollTop ?? 0; draw(); const b2 = root.querySelector('.gl-body'); if (b2) b2.scrollTop = y; return; }
     const sk = t.closest<HTMLElement>('[data-skinsel]');
@@ -224,10 +229,27 @@ function completionHtml(save: SaveData): string {
 const ROSTER: CharacterId[] = ['riolu', 'vipelierre', 'kangourex', 'caninos', 'mew', 'quelorior', 'duo', 'mime', 'munja', 'zorua', 'evoli', 'zeraora', 'brindibou'];
 
 /** Glossaire › Cartes : par Pokémon (et skin), les cartes neutres, et les capacités des ennemis croisés. */
+/** Gardiens et dominants, d'après les zones (le reste : Pokémon sauvages). */
+let ENEMY_CLASSES: { gardiens: Set<string>; dominants: Set<string> } | null = null;
+function enemyClasses(): { gardiens: Set<string>; dominants: Set<string> } {
+  if (ENEMY_CLASSES) return ENEMY_CLASSES;
+  const gardiens = new Set<string>();
+  const dominants = new Set<string>();
+  for (const z of [...ZONES, RUSH_ZONE]) {
+    for (const b of [z.boss, ...(z.altBosses ?? [])]) for (const id of b.split('+')) gardiens.add(id);
+    for (const g of z.elites) for (const id of g) dominants.add(id);
+  }
+  for (const d of DOMINANT_ENEMIES) dominants.add(d.id);
+  // talent propre sans être listé : gardien (Sommet, Boss Rush…)
+  for (const [id, e] of Object.entries(ENEMY_DEFS)) if (e.gimmick && !dominants.has(id)) gardiens.add(id);
+  for (const id of gardiens) dominants.delete(id);
+  return (ENEMY_CLASSES = { gardiens, dominants });
+}
+
 /** Capacités de Pijako (déguisement de Zorua) : rangées avec les ennemis. */
 const PIJAKO_CARDS = ['zor-babil', 'zor-chant-canon'];
 
-function cardsHtml(save: SaveData, who: CharacterId | 'neutres' | 'ennemis', skinSel: string, seen: Set<number>, up: Set<string>): string {
+function cardsHtml(save: SaveData, who: CharacterId | 'neutres' | 'ennemis' | 'dominants' | 'gardiens', skinSel: string, seen: Set<number>, up: Set<string>, enemySel = ''): string {
   // Clic sur une carte : elle se retourne sur sa version améliorée
   const fc = (d: CardDef): string => {
     const u = up.has(d.id) && !!Object.keys(d.upgrade ?? {}).length;
@@ -241,22 +263,38 @@ function cardsHtml(save: SaveData, who: CharacterId | 'neutres' | 'ennemis', ski
     }).join('')}
     <button class="glc-chip ${who === 'neutres' ? 'on' : ''}" data-who="neutres"><span>Neutres</span></button>
     <button class="glc-chip ${who === 'ennemis' ? 'on' : ''}" data-who="ennemis"><span>Ennemis</span></button>
+    <button class="glc-chip ${who === 'dominants' ? 'on' : ''}" data-who="dominants"><span>Dominants</span></button>
+    <button class="glc-chip ${who === 'gardiens' ? 'on' : ''}" data-who="gardiens"><span>Gardiens</span></button>
   </div>`;
   if (who === 'neutres') {
     return `${chips}<p class="gl-note">Tous les Pokémon peuvent les apprendre : elles apparaissent parfois en récompense et au Marché Kecleon.</p>
       <div class="deck-grid gl-cards">${neutralPool().filter((d) => !d.skin).map((d) => fc(d)).join('')}${allCards().filter((d) => d.character === 'normal' && d.special && d.id.startsWith('lac-')).map((d) => `<div class="collect">${fc(d)}<span class="tag celebi-tag">Pokémon des lacs</span></div>`).join('')}${allCards().filter((d) => d.id === 'n-deferlement-ames').map((d) => `<div class="collect">${fc(d)}<span class="tag celebi-tag">Spiritomb</span></div>`).join('')}</div>`;
   }
-  if (who === 'ennemis') {
-    const enemies = Object.entries(ENEMY_DEFS).filter(([, e]) => seen.has(e.dex));
-    const total = new Set(Object.values(ENEMY_DEFS).map((e) => e.dex)).size;
-    return `${chips}<p class="gl-note">Les capacités des Pokémon que tu as croisés (${new Set(enemies.map(([, e]) => e.dex)).size} / ${total}). Gribouille peut les copier.</p>
-      <h3>Malédictions et cartes de gardien</h3>
-      <div class="deck-grid gl-cards">${CURSES.map((id) => fc(cardDef(id))).join('')}${allCards().filter((d) => d.onDraw && !CURSES.includes(d.id)).map((d) => fc(d)).join('')}</div>
-      <h3 class="glc-enemy"><img src="${asset('sprites/pokemon/front/441.png')}" alt="">Pijako (Guilde de Grodoudou)</h3>
-      <div class="deck-grid gl-cards">${PIJAKO_CARDS.map((id) => fc(cardDef(id))).join('')}</div>
-      
-      ${enemies.map(([id, e]) => `<h3 class="glc-enemy"><img src="${asset(`sprites/pokemon/front/${e.dex}.png`)}" alt="">${esc(e.name)}</h3>
-        <div class="deck-grid gl-cards">${e.moves.map((m) => { const d = copyDef(copyId(id, m.id), false); return d ? renderCard(d) : ''; }).join('')}</div>`).join('')}`;
+  if (who === 'ennemis' || who === 'dominants' || who === 'gardiens') {
+    const cls = enemyClasses();
+    const rank = (id: string) => (cls.gardiens.has(id) ? 'gardiens' : cls.dominants.has(id) ? 'dominants' : 'ennemis');
+    const all = Object.entries(ENEMY_DEFS).filter(([id]) => rank(id) === who && !id.startsWith('champ-'));
+    // un seul sprite par Pokémon (les variantes du même n° sont regroupées)
+    const byDex = new Map<number, [string, EnemyDef][]>();
+    for (const [id, e] of all) byDex.set(e.dex, [...(byDex.get(e.dex) ?? []), [id, e]]);
+    const seenN = [...byDex.keys()].filter((d) => seen.has(d)).length;
+    const label = who === 'gardiens' ? 'gardiens' : who === 'dominants' ? 'Pokémon dominants' : 'Pokémon sauvages';
+    const grid = `<div class="gle-grid">${[...byDex.entries()].map(([dex, list]) => {
+      const [id, e] = list[0];
+      const known = seen.has(dex);
+      return `<button class="gle-mon ${known ? '' : 'unknown'} ${enemySel === id ? 'on' : ''}" ${known ? `data-enemy="${id}" data-tip="${esc(e.name)}"` : 'data-tip="Pas encore croisé"'}><img src="${asset(`sprites/pokemon/front/${dex}.png`)}" alt=""></button>`;
+    }).join('')}</div>`;
+    const sel = enemySel && byDex.get(ENEMY_DEFS[enemySel]?.dex ?? -1);
+    const detail = sel ? sel.map(([id, e]) => `<h3 class="glc-enemy"><img src="${asset(`sprites/pokemon/front/${e.dex}.png`)}" alt="">${esc(e.name)}${e.gimmick ? ` <small>· ${esc(e.gimmick.name)}</small>` : ''}</h3>
+        ${e.gimmick ? `<p class="gl-note">${esc(e.gimmick.text)}</p>` : ''}
+        <div class="deck-grid gl-cards">${e.moves.map((m) => { const d = copyDef(copyId(id, m.id), false); return d ? renderCard(d) : ''; }).join('')}</div>`).join('') : '<p class="gl-note">Clique sur un Pokémon pour voir ses capacités.</p>';
+    return `${chips}<p class="gl-note">Les capacités des ${label} que tu as croisés (${seenN} / ${byDex.size}). Gribouille peut les copier.</p>
+      ${grid}
+      <div class="gle-detail">${detail}</div>
+      ${who === 'gardiens' ? `<h3>Malédictions et cartes de gardien</h3>
+      <div class="deck-grid gl-cards">${CURSES.map((id) => fc(cardDef(id))).join('')}${allCards().filter((d) => d.onDraw && !CURSES.includes(d.id)).map((d) => fc(d)).join('')}</div>` : ''}
+      ${who === 'ennemis' ? `<h3 class="glc-enemy"><img src="${asset('sprites/pokemon/front/441.png')}" alt="">Pijako (Guilde de Grodoudou)</h3>
+      <div class="deck-grid gl-cards">${PIJAKO_CARDS.map((id) => fc(cardDef(id))).join('')}</div>` : ''}`;
   }
   const c = who;
   if (!playable.includes(c)) return `${chips}<p class="gl-note">Débloque ce Pokémon pour voir ses cartes.</p>`;
