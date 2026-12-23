@@ -68,6 +68,8 @@ function adjust(c: Combat, m: EnemyMove, card: Card, who: CharacterId, e?: Enemy
   const d = c.mirrorDef(card.defId, card.upgraded);
   let block = m.block ?? 0, damage = m.damage ?? 0;
   let selfStatus = m.selfStatus;
+  let meteo = m.meteo, pierce = m.pierce, drain = m.drain;
+  let extraStatus: EnemyMove['playerStatus'];
   for (const eff of d.effects) {
     // Murs : le champion pose un vrai mur (5 dégâts de moins par coup subi, 5 tours) ; un second mur sur la même carte devient de la Protection
     if (eff.kind === 'mur' || eff.kind === 'mur-manquant') {
@@ -77,6 +79,22 @@ function adjust(c: Combat, m: EnemyMove, card: Card, who: CharacterId, e?: Enemy
       else block += 10;
     }
     if (eff.kind === 'prolonge-murs') block += 4 * eff.amount;
+    // Effets que l'IA d'Arceus ignore, joués pour de vrai par les champions
+    if (eff.kind === 'meteo') meteo = eff.id;
+    if (eff.kind === 'casse-protection') pierce = true;
+    if (eff.kind === 'clone') block += eff.amount;
+    if (eff.kind === 'invocation') block += Math.ceil(eff.amount / 2);
+    if (eff.kind === 'epine-tour') block += eff.amount;
+    if (eff.kind === 'degats-differes') damage += eff.amount;
+    if (eff.kind === 'degats' && eff.drain) drain = true;
+    if (eff.kind === 'statut-mult' && !m.playerStatus && !extraStatus) extraStatus = { status: eff.status, stacks: Math.max(1, (c.player.statuses[eff.status] ?? 0) * (eff.mult - 1)) };
+    // Murs de M. Mime : selon les murs qu'il a posés
+    if (eff.kind === 'selon-mur' || eff.kind === 'brise' || eff.kind === 'brise-tout') {
+      const branches = [((e?.statuses['mur-protection'] ?? 0) > 0 ? eff.protection : null), ((e?.statuses['mur-lumiere'] ?? 0) > 0 ? eff.lumiere : null)].filter(Boolean) as typeof eff.protection[];
+      const use = eff.kind === 'brise' ? branches.slice(0, 1) : branches;
+      for (const fx of use) for (const x of fx) { if (x.kind === 'degats') damage += x.amount * (x.hits ?? 1); if (x.kind === 'protection') block += x.amount; }
+    }
+    if (eff.kind === 'degats-murs') damage += eff.per * ((e?.statuses['mur-protection'] ?? 0) + (e?.statuses['mur-lumiere'] ?? 0));
     if (eff.kind === 'bebe-attaque') damage += 3 * eff.times;
     if (eff.kind === 'aura' && who === 'riolu') selfStatus = { status: 'attaque', stacks: 1 };
     if (eff.kind === 'statut' && eff.on === 'soi' && eff.status === 'elan' && who === 'caninos') selfStatus = { status: 'attaque', stacks: 1 };
@@ -84,10 +102,11 @@ function adjust(c: Combat, m: EnemyMove, card: Card, who: CharacterId, e?: Enemy
     if (eff.kind === 'champion') { if (d.category === 'attaque') damage += Math.max(4, Math.round(eff.n)); else block += 6; }
     if (eff.kind === 'si-relais') for (const fx of eff.fx) if (fx.kind === 'degats') damage += fx.amount;
   }
-  const out: EnemyMove = { ...m, block: block || undefined, selfStatus };
+  const out: EnemyMove = { ...m, block: block || undefined, selfStatus, meteo, pierce, drain, playerStatus: m.playerStatus ?? extraStatus };
   if (damage > 0 && !m.damage) return { ...out, intent: 'attaque', damage, hits: 1 };
   if (damage > 0) out.damage = damage;
   if (out.intent === 'boost' && block && !selfStatus) out.intent = 'defense';
+  if (out.intent === 'boost' && out.playerStatus && !damage) out.intent = 'handicap';
   if (!damage && (selfStatus?.status === 'mur-protection' || selfStatus?.status === 'mur-lumiere')) out.intent = 'defense';
   return out;
 }
@@ -104,7 +123,7 @@ export function resolveGribouille(c: Combat, e: EnemyState): EnemyMove | null {
   return { ...m, name: `Gribouille : ${m.name}`, copied: true, damage: m.damage ? Math.max(1, Math.round(m.damage * mult)) : m.damage };
 }
 
-const useful = (m: EnemyMove) => (m.damage ?? 0) > 0 || !!m.playerStatus || (m.block ?? 0) > 0 || (m.heal ?? 0) > 0 || !!m.selfStatus;
+const useful = (m: EnemyMove) => (m.damage ?? 0) > 0 || !!m.playerStatus || (m.block ?? 0) > 0 || (m.heal ?? 0) > 0 || !!m.selfStatus || !!m.meteo;
 
 /** Tour d'un champion : pioche 5 cartes, en choisit jusqu'à 3 selon ses PA. */
 export function championMove(c: Combat, e: EnemyState): EnemyMove {

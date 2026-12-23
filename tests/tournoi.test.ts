@@ -92,6 +92,29 @@ describe('Tournoi des Champions', () => {
     }
     expect(walls).toBeGreaterThan(0);
   });
+  it('les champions posent leurs météos et terrains, et le Duo partage sa Protection', () => {
+    let field = 0, shared = 0;
+    for (let s = 0; s < 8; s++) for (const ch of ['vipelierre', 'duo', 'kangourex', 'caninos'] as const) {
+      const run = new Run('M' + s, 'riolu');
+      const setup = championSetup('M' + s, 4, { character: ch }, run.deck);
+      const c = new Combat({ character: 'riolu', deck: run.deck, enemies: championEnemies(ch), seed: `M${ch}${s}`, relics: [], hp: 999, maxHp: 999, champion: setup } as never);
+      for (let t = 0; t < 6; t++) {
+        c.endPlayerTurn();
+        for (const e of c.aliveEnemies()) {
+          const moves = [e.intent, ...(e.extraIntents ?? [])];
+          const blocks = ch === 'duo' && moves.some((m) => (m.block ?? 0) > 0);
+          const other = c.enemies.find((o) => o.uid !== e.uid);
+          const before = other?.block ?? 0;
+          c.enemyAct(e.uid);
+          if (blocks && other && other.hp > 0 && other.block > before) shared++;
+          if (moves.some((m) => m.meteo) && (c.weather || c.terrain)) field++;
+        }
+        c.endEnemyTurn();
+      }
+    }
+    expect(field).toBeGreaterThan(0);
+    expect(shared).toBeGreaterThan(0);
+  });
   it('4 cartes et un Ruban par Pokémon', () => {
     for (const ch of TOURNOI_ROSTER) {
       expect(championCards(ch)).toHaveLength(4);

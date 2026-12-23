@@ -91,6 +91,8 @@ export function runMove(c: Combat, e: EnemyState, uid: number, mv: EnemyMove, fr
   const sup = mate ?? e, supUid = mate ? mate.uid : uid;
   if (mate) c.events.push({ type: 'enemy-move', uid: mate.uid, name: `Soutenu par ${e.name} !` });
   if (m.block) c.gainBlock(sup, supUid, m.block);
+  // Duo de champions : la Protection de l'un protège aussi l'autre
+  if (m.block && c.champion?.character === 'duo') for (const o of c.aliveEnemies()) if (o.uid !== supUid) c.gainBlock(o, o.uid, m.block);
   if (m.heal) c.healEnemy(sup, m.heal);
   const extra = c.moveBonus(e, m);
   if (m.escalate) e.flags[m.id] = (e.flags[m.id] ?? 0) + 1;
