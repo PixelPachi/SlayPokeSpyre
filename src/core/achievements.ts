@@ -137,6 +137,12 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   { id: 'zor-imposteur', name: 'Maître du déguisement', icon: '🎭', char: 'zorua', text: 'Vaincre un gardien sous un déguisement avec Zorua.', check: (c) => as(c, 'zorua') && !!c.fight!.won && c.fight!.boss && n(c, 'zorua', 'deguise') >= 1 },
   { id: 'zor-tourmente', name: 'Tourmenteur', icon: '😈', char: 'zorua', hard: true, text: 'Infliger 10 Tourmente à un même ennemi avec Zorua.', check: (c) => n(c, 'zorua', 'tourmente') >= 10 },
   // ——— Évoli ———
+  { id: 'zer-courant', name: 'Haute Tension', icon: '⚡', char: 'zeraora', text: 'Atteindre 20 Courant en un seul tour avec Zeraora.', check: (c) => n(c, 'zeraora', 'courant') >= 20 },
+  { id: 'zer-enchainement', name: 'Éclair continu', icon: '🌩️', char: 'zeraora', text: 'Jouer 12 cartes en un seul tour avec Zeraora.', check: (c) => as(c, 'zeraora') && (c.fight?.maxCardsTurn ?? 0) >= 12 },
+  { id: 'zer-plasma', name: 'Poing légendaire', icon: '👊', char: 'zeraora', hard: true, text: 'Renforcer le Poing Plasma jusqu’à +3 dans une même run.', check: (c) => c.run?.character === 'zeraora' && c.run.deck.some((k) => k.defId.startsWith('plasma:') && (parseInt(k.defId.split(':')[1], 10) || 0) >= 3) },
+  { id: 'zer-marques', name: 'Chasse ouverte', icon: '🎯', char: 'zeraora', text: 'Faire perdre 60 PV avec les Marques dans un même combat.', check: (c) => n(c, 'zeraora', 'marquePv') >= 60 },
+  { id: 'zer-execution', name: 'Coup de grâce', icon: '☠️', char: 'zeraora', text: 'Exécuter un gardien ou un Pokémon dominant.', check: (c) => n(c, 'zeraora', 'execBoss') >= 1 },
+  { id: 'zer-mega', name: 'Foudre Méga', icon: '💎', char: 'zeraora', hard: true, text: 'Vaincre un gardien sous la forme de Méga-Zeraora.', check: (c) => !!c.fight?.won && !!c.fight.boss && n(c, 'zeraora', 'mega') >= 1 },
   { id: 'evo-adaptable', name: 'Touche-à-tout', icon: '🦊', char: 'evoli', text: 'Déclencher 8 effets Adaptable dans un même combat avec Évoli.', check: (c) => n(c, 'evoli', 'adaptable') >= 8 },
   { id: 'evo-pioche', name: 'Curiosité sans fin', icon: '🃏', char: 'evoli', text: 'Piocher 10 cartes pendant un même tour avec Évoli.', check: (c) => n(c, 'evoli', 'piocheTour') >= 10 },
   { id: 'evo-reste', name: 'Rester soi-même', icon: '🤎', char: 'evoli', hard: true, text: 'Apaiser Dialga Primal en restant Évoli (Pierre Stase).', check: (c) => won(c) && c.run!.character === 'evoli' && !!c.run!.eeveeStayed },

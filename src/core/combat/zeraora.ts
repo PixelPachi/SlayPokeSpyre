@@ -33,7 +33,7 @@ export function procMarks(c: Combat): void {
   let hit = false;
   for (const e of c.aliveEnemies()) {
     const m = e.statuses.marque ?? 0;
-    if (m > 0) { c.loseHp(e, e.uid, m, 'marque'); hit = true; }
+    if (m > 0) { const before = e.hp; c.loseHp(e, e.uid, m, 'marque'); c.achAdd('marquePv', before - e.hp); hit = true; }
   }
   if (hit) c.checkEnd();
 }
@@ -99,6 +99,7 @@ export function zeraoraAfterStatus(c: Combat, f: Fighter, who: Who, status: Stat
     return;
   }
   if (status !== 'courant' || f !== c.player || stacks <= 0) return;
+  c.achPeak('courant', total); // succès Haute Tension
   const prev = total - stacks;
   // Absorb-Volt : 5 Courant rendent 1 PA (une fois par tour)
   if (c.player.character === 'zeraora' && prev < 5 && total >= 5 && c.phase === 'joueur' && c.zer.voltTurn !== c.turn) {
@@ -151,6 +152,7 @@ export function plasmaCards(c: Combat): { uid: number; defId: string; upgraded: 
 function execute(c: Combat, t: EnemyState | undefined, threshold: number): void {
   if (!t || t.hp <= 0 || t.hp > threshold) return;
   c.events.push({ type: 'player-move', name: `Exécution : ${t.name} est mis K.O. !` });
+  if (c.gimmickOf(t)) c.achAdd('execBoss'); // succès Coup de grâce (gardien ou dominant)
   c.loseHp(t, t.uid, t.hp, 'carte');
   c.checkEnd();
 }
@@ -190,6 +192,7 @@ export const ZERAORA_EFFECTS: Partial<EffectHandlers> = {
       case 'mega':
         if (c.zer.mega) break;
         c.zer.mega = true;
+        c.achAdd('mega');
         if (p.character === 'zeraora') { p.dex = 10319; p.name = 'Méga-Zeraora'; p.isMega = true; }
         c.events.push({ type: 'player-move', name: `${p.character === 'zeraora' ? 'Zeraora' : p.name} méga-évolue !` });
         c.addStatus(p, 'player', 'attaque', 3);
