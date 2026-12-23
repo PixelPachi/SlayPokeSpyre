@@ -45,7 +45,7 @@ export const ZERAORA_CARDS: CardDef[] = [
   c('recharge', 'Recharge', 'electrik', 'technique', 'commune', 1, 'soi', [prot(5), cur(2)], { effects: [prot(8), cur(3)] }),
   c('plaie-croix', 'Griffes Croisées', 'insecte', 'attaque', 'commune', 1, 'ennemi', [dmg(3, { hits: 2, parCoup: { status: 'marque', stacks: 1 } })], { effects: [dmg(4, { hits: 2, parCoup: { status: 'marque', stacks: 1 } })] }),
   c('electrocution', 'Électrocution', 'electrik', 'attaque', 'commune', 1, 'ennemi', [dmg(4, { parStatut: 'marque' })], { effects: [dmg(6, { parStatut: 'marque', parStatutX: 2 })] }),
-  c('groz-yeux', "Groz'Yeux", 'normal', 'technique', 'commune', 0, 'ennemi', [mk(2)], { effects: [mk(3)] }, ['epuisee']),
+  c('groz-yeux', "Groz'Yeux", 'normal', 'technique', 'commune', 1, 'ennemi', [mk(8)], { cost: 0 }, ['epuisee']),
   c('regard-noir', 'Regard Noir', 'tenebres', 'technique', 'commune', 1, 'ennemi', [mk(3), st('attaque', -1)], { effects: [mk(4), st('attaque', -1)] }),
   c('coup-bas', 'Coup Sournois', 'tenebres', 'attaque', 'commune', 1, 'ennemi', [dmg(6, { siIntentAttaque: 10 }), mk(1)], { effects: [dmg(8, { siIntentAttaque: 13 }), mk(1)] }),
   c('pisto-poing', 'Pisto-Poing', 'acier', 'attaque', 'commune', 1, 'ennemi', [multi(2, 3)], { effects: [multi(3, 3)] }),

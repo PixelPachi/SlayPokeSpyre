@@ -71,11 +71,11 @@ describe('Zeraora', () => {
   it('Marques : à chaque Marque reçue, la cible perd sa Marque totale en PV', () => {
     const { c, e } = setup(['zer-groz-yeux', 'zer-groz-yeux'], []);
     c.player.energy = 3;
-    c.playCard(1, e.uid); // 2 Marque → −2
-    expect(e.hp).toBe(298);
-    c.playCard(2, e.uid); // 4 Marque → −4
-    expect(e.hp).toBe(294);
-    expect(e.statuses.marque).toBe(4);
+    c.playCard(1, e.uid); // 8 Marque → −8
+    expect(e.hp).toBe(292);
+    c.playCard(2, e.uid); // 16 Marque → −16
+    expect(e.hp).toBe(276);
+    expect(e.statuses.marque).toBe(16);
   });
 
   it('Marques de la Gardienne : poser une Marque déclenche celles de tous les ennemis', () => {
@@ -87,10 +87,10 @@ describe('Zeraora', () => {
     c.player.energy = 5;
     c.playCard(1, a.uid); // a : 3 Marque → −3
     expect([a.hp, b.hp]).toEqual([297, 300]);
-    c.playCard(2, b.uid); // b : 2 Marque → a −3, b −2
-    expect([a.hp, b.hp]).toEqual([294, 298]);
-    c.playCard(3, a.uid); // Toile Élek : +1 à tous, un seul déclenchement → a −4, b −3
-    expect([a.hp, b.hp]).toEqual([290, 295]);
+    c.playCard(2, b.uid); // b : 8 Marque → a −3, b −8
+    expect([a.hp, b.hp]).toEqual([294, 292]);
+    c.playCard(3, a.uid); // Toile Élek : +1 à tous, un seul déclenchement → a −4, b −9
+    expect([a.hp, b.hp]).toEqual([290, 283]);
   });
 
   it('Zeraoranite : +1 PA, Méga-Évolution (Attaque +3, Défense +3, +1 Courant par gain)', () => {
