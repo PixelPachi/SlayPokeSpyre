@@ -122,6 +122,6 @@ describe('Tournoi des Champions', () => {
       expect(RELIC_DEFS[championRelic(ch)!]?.owner).toBe(ch);
     }
     expect(TOURNOI_CARDS).toHaveLength(44);
-    expect(Object.keys(CHARACTERS)).toHaveLength(11);
+    expect(Object.keys(CHARACTERS)).toHaveLength(12); // Zeraora n'est pas (encore) au Tournoi
   });
 });

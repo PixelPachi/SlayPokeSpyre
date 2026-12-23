@@ -23,7 +23,8 @@ it('chaque carte coûte exactement le nombre de PA affiché', () => {
       if (!ok) continue;
       if (c.pendingPick?.imposteur !== undefined && !c.pendingPick.playNormal) continue; // Imposteur sans effet : gratuit
       if (c.pendingPick?.playNormal) c.finishPick(); // Imposteur : « Jouer normalement »
-      const gained = def.effects.some((e) => e.kind === 'pa' || (e as { kind: string }).kind.includes('pa'));
+      const gained = def.effects.some((e) => e.kind === 'pa' || (e as { kind: string }).kind.includes('pa'))
+        || c.events.some((ev) => ev.type === 'player-move' && String((ev as { name?: string }).name).startsWith('Absorb-Volt')); // Zeraora : 5 Courant rendent 1 PA
       const spent = before - c.player.energy;
       if (spent !== shown && !gained) bad.push(`${d.id}${up ? '+' : ''}: affiché ${shown}, dépensé ${spent}`);
     }

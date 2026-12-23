@@ -110,6 +110,8 @@ export function applyHpLoss(c: Combat, f: Fighter, who: Who, amount: number): vo
     if (typeof who === 'number') c.gainSpark(2);
     // Maxi Pépite : un K.O. rend 1 PA et fait piocher 1 carte
     if (typeof who === 'number' && c.has('maxi-pepite') && c.phase === 'joueur') c.relicFired('maxi-pepite', () => { c.changeEnergy(1, 'Maxi Pépite'); c.draw(1); });
+    // Marque du Chasseur (Zeraora) : le premier K.O. de chaque combat rend 1 PA et fait piocher 2 cartes
+    if (typeof who === 'number' && c.has('marque-chasseur') && !c.used.has('marque-chasseur') && c.phase === 'joueur') { c.used.add('marque-chasseur'); c.relicFired('marque-chasseur', () => { c.changeEnergy(1, 'Marque du Chasseur'); c.draw(2); }); }
     // Fiole Nectar-Venin : un ennemi empoisonné vaincu soigne le duo
     if (typeof who === 'number' && (f.statuses.poison ?? 0) > 0 && c.has('fiole-nectar') && c.player.hp > 0) c.relicFired('fiole-nectar', () => c.healPlayer(3));
     c.checkEnd();

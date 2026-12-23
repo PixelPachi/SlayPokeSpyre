@@ -1,7 +1,7 @@
 // Modèle de données du jeu (section 10 du GDD).
 import type { PokeType } from './types';
 
-export type CharacterId = 'riolu' | 'vipelierre' | 'kangourex' | 'caninos' | 'mew' | 'quelorior' | 'duo' | 'mime' | 'munja' | 'zorua' | 'evoli';
+export type CharacterId = 'riolu' | 'vipelierre' | 'kangourex' | 'caninos' | 'mew' | 'quelorior' | 'duo' | 'mime' | 'munja' | 'zorua' | 'evoli' | 'zeraora';
 /** Évolutions d'Évoli (choisies au passage à l'acte 2). */
 export type EeveeEvo = 'aquali' | 'voltali' | 'pyroli' | 'mentali' | 'noctali' | 'phyllali' | 'givrali' | 'nymphali';
 /** Duo Posipi & Négapi : côté d'une carte (aucun = carte Duo bicolore). */
@@ -42,6 +42,8 @@ export type StatusId =
   | 'maudit' // Caninos Lanterne : perd X PV à chaque carte que tu pioches pendant ton tour, -1 par tour
   | 'rancoeur' // Zorua d'Hisui : à la fin de son tour, la cible est exécutée si sa Rancœur dépasse ses PV restants
   | 'vitesse' // Ningale / Ninjask : à 4, la prochaine carte à 1 PA est gratuite (et pioche 1)
+  | 'courant' // Zeraora : +1 par carte jouée, retombe à 0 à la fin du tour ; à 10, forge le Poing Plasma
+  | 'marque' // Zeraora : à chaque Marque reçue, perd autant de PV que sa Marque totale ; ne disparaît pas
   | 'mue'; // Munja : empêche la prochaine perte de PV (un cumul par coup), ne disparaît que consommée
 
 export type Statuses = Partial<Record<StatusId, number>>;
@@ -51,6 +53,7 @@ export type Target = 'ennemi' | 'tous' | 'aleatoire' | 'soi';
 /** Talents (pouvoirs) : effets permanents pour tout le combat. */
 export type PowerId =
   | 'plenitude' | 'lire-esprit' // Riolu
+  | 'zer-reacteur' | 'zer-champ-magnetique' | 'zer-traqueur' | 'zer-danse-plasma' | 'zer-surtension' | 'zer-foudre-latente' // Zeraora
   | 'champ-herbu' | 'racines' | 'zenith-plante' | 'peau-dure' // Vipélierre
   | 'amour-filial' | 'eveil' | 'rancune' | 'croissance' | 'furie-maternelle' | 'garde-parentale' | 'duo-de-choc' | 'courant-marin' // Kangourex
   | 'reve-lucide' | 'monde-des-reves' // Mew Onirique
@@ -348,7 +351,8 @@ export type Effect =
   | { kind: 'recupere-defausse'; count: number; free?: boolean } // Recyclage (tag Kaki) : reprends des cartes de ta défausse en main // Fresque Murale : ajoute une couleur à une carte de ta main, pour toute la run
   | { kind: 'perte-argent'; amount: number } // malédiction Dette : tu perds des Pokédollars
   | { kind: 'defausse-hasard'; count: number }
-  | { kind: 'champion'; id: string; n: number }; // effets uniques des cartes de Champion (Tournoi) // malédiction Amnésie : défausse des cartes au hasard // Couleur Caméléon copiée : prend le type de ta dernière carte jusqu'à la fin du tour
+  | { kind: 'champion'; id: string; n: number }
+  | { kind: 'zeraora'; id: string; n: number; fx?: Effect[] }; // effets uniques des cartes de Champion (Tournoi) // malédiction Amnésie : défausse des cartes au hasard // Couleur Caméléon copiée : prend le type de ta dernière carte jusqu'à la fin du tour
 
 export type Keyword = 'epuisee' | 'conservee' | 'ephemere' | 'innee' | 'injouable' | 'echo' | 'eternelle' | 'imposteur' | 'glitchee' | 'adaptable' | 'lunaire' | 'solaire';
 
@@ -419,6 +423,8 @@ export interface CardDef {
   /** Version améliorée (Centre Pokémon). */
   /** Coûte 0 si un ennemi a ce statut (Illusion Ultime). */
   freeIfEnemyStatus?: StatusId;
+  /** Zeraora : coûte 0 avec au moins ce Courant. */
+  freeIfCourant?: number;
   /** Imposteur (Zorua) : la copie est améliorée, et/ou d'autres copies vont dans la pioche. */
   imposteur?: { upgraded?: boolean; extraToDraw?: number; block?: number; discount?: number; boost?: { status: StatusId; stacks: number }; inflict?: { status: StatusId; stacks: number } };
   /** Effets déclenchés quand cette carte est épuisée (Munja). */

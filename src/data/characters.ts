@@ -71,6 +71,12 @@ export const CHARACTERS: Record<CharacterId, CharacterDef> = {
     starterRelic: 'queue-evoli',
     starterDeck: ['evo-meteore', 'evo-meteore', 'evo-meteore', 'evo-meteore', 'evo-pelage-doux', 'evo-pelage-doux', 'evo-pelage-doux', 'evo-pelage-doux', 'evo-regard-touchant', 'evo-adaptation'],
   },
+  zeraora: {
+    id: 'zeraora', name: 'Zeraora', dex: [807], types: ['electrik'], maxHp: 72,
+    talent: { name: 'Absorb-Volt', text: 'Chaque carte jouée donne 1 Courant (il retombe à 0 à la fin du tour). Le tour où tu atteins 5 Courant, récupère 1 PA. La Paralysie et les attaques Électrik ennemies te donnent 2 Courant au lieu de te gêner. À 10 Courant, le Poing Plasma se forge (une fois par tour).' },
+    starterRelic: 'pile-plasma',
+    starterDeck: ['zer-etincelle', 'zer-etincelle', 'zer-etincelle', 'zer-etincelle', 'zer-detection', 'zer-detection', 'zer-detection', 'zer-detection', 'zer-vive-attaque', 'zer-chargeur'],
+  },
   duo: {
     id: 'duo', name: 'Posipi & Négapi', dex: [311, 312], types: ['electrik'], maxHp: 80,
     talent: { name: 'Plus & Moins', text: 'Deux combattants de 40 PV (+3 par acte) : celui devant encaisse les coups, jouer une carte de l’autre le fait passer devant (Relais). Posipi : +2 dégâts à la prochaine carte Négapi. Négapi : +2 Protection et −1 PA à la prochaine carte Posipi à 2 PA ou plus. Alterner 4 fois crée une Décharge Synchro (une fois par combat).' },

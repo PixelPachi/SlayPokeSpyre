@@ -18,6 +18,7 @@ import { CHROMA_CARDS } from './cards-chroma';
 import { MIME_CARDS } from './cards-mime';
 import { MUNJA_CARDS } from './cards-munja';
 import { ZORUA_CARDS } from './cards-zorua';
+import { PLASMA_ID, plasmaDef, ZERAORA_CARDS } from './cards-zeraora';
 import { EVOLI_CARDS, EVOLUTION_CARDS } from './cards-evoli';
 import { PRIMORDIAL_CARDS } from './cards-primordial';
 import { SPIRITOMB_CARDS } from './cards-spiritomb';
@@ -140,7 +141,7 @@ CARDS.push(
   bossCard('g-electrocution', 'Électrocution', 'electrik', [{ kind: 'perte-pv', amount: 4 }]),
   bossCard('g-felure-temporelle', 'Fêlure Temporelle', 'dragon', [{ kind: 'pa', amount: -1 }]),
 );
-CARDS.push(...RIOLU_CARDS, ...VIPELIERRE_CARDS, ...KANGOUREX_CARDS, ...CANINOS_CARDS, ...MEW_CARDS, ...NEUTRAL_CARDS, ...RONDOUDOU_CARDS, ...QUELORIOR_CARDS, ...DUO_CARDS, ...SKIN_CARDS, ...LAC_CARDS, ...CHROMA_CARDS, ...MIME_CARDS, ...MUNJA_CARDS, ...ZORUA_CARDS, ...EVOLI_CARDS, ...EVOLUTION_CARDS, ...PRIMORDIAL_CARDS, ...SPIRITOMB_CARDS, ...TOURNOI_CARDS);
+CARDS.push(...RIOLU_CARDS, ...VIPELIERRE_CARDS, ...KANGOUREX_CARDS, ...CANINOS_CARDS, ...MEW_CARDS, ...NEUTRAL_CARDS, ...RONDOUDOU_CARDS, ...QUELORIOR_CARDS, ...DUO_CARDS, ...SKIN_CARDS, ...LAC_CARDS, ...CHROMA_CARDS, ...MIME_CARDS, ...MUNJA_CARDS, ...ZORUA_CARDS, ...ZERAORA_CARDS, ...EVOLI_CARDS, ...EVOLUTION_CARDS, ...PRIMORDIAL_CARDS, ...SPIRITOMB_CARDS, ...TOURNOI_CARDS);
 // Ronflement et Blabla Dodo ne se jouent qu'endormi
 for (const d of CARDS) if (/-(ronflement|blabla-dodo)$/.test(d.id) || ['n-devoreve', 'n-cauchemar', 'n-baillement'].includes(d.id)) d.requires = { ...d.requires, asleep: true };
 
@@ -381,6 +382,7 @@ export function cardDef(defId: string, upgraded = false): CardDef {
     const inner = cardDef(defId.slice('copie:carte:'.length), upgraded);
     return { ...inner, id: defId, artName: inner.artName ?? inner.name.replace(/\+$/, ''), copiedFrom: inner.copiedFrom ?? 'un champion' };
   }
+  if (defId.startsWith('plasma:')) return plasmaDef(defId, upgraded, cardDef(PLASMA_ID, upgraded)); // Poing Plasma renforcé (Zeraora)
   if (isCopy(defId)) { const cp = copyDef(defId, upgraded); if (cp) return cp; }
   const base = CARD_DEFS[defId];
   if (!base) throw new Error(`Carte inconnue : ${defId}`);

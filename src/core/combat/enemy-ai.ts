@@ -167,6 +167,8 @@ export function runMove(c: Combat, e: EnemyState, uid: number, mv: EnemyMove, fr
       dealt += amount;
       prickAttacker(c, e, uid); // Épine : l'attaquant se pique à chaque coup
     }
+    // Absorb-Volt (Zeraora) : une attaque Électrik lui donne 2 Courant
+    if (m.pokeType === 'electrik' && c.player.character === 'zeraora' && c.player.hp > 0) { c.events.push({ type: 'player-move', name: 'Absorb-Volt : +2 Courant !' }); c.addStatus(c.player, 'player', 'courant', 2); }
     confusedEnemyAttack(c, e, uid); // Confusion : l'ennemi confus se blesse en attaquant
     // Drain : récupère la moitié des dégâts ; Contrecoup : se blesse
     if (m.drain && e.hp > 0 && dealt > 0) c.healEnemy(e, Math.floor(dealt / 2));

@@ -1,4 +1,5 @@
 // Cartes : coût, jouabilité, jouer une carte, pioche, choix, baies, PA.
+import { zeraoraCardPlayed } from './zeraora';
 import { zoneGuard } from './damage';
 import type { Combat } from './engine';
 import type { CardDef, Card, DuoSide, Effect, StatusId } from '../model';
@@ -102,6 +103,7 @@ export function costOf(c: Combat, card: Card, dIn?: CardDef): number {
   if (c.freeUids.has(card.uid) || c.freeCombat.has(card.uid)) return 0;
   // Coût X : tous les PA restants
   if (d.xCost) return c.player.energy;
+  if (d.freeIfCourant && (c.player.statuses.courant ?? 0) >= d.freeIfCourant) return 0; // Charge Foudre (Zeraora)
   if (d.freeIfEnemyStatus && c.aliveEnemies().some((e) => (e.statuses[d.freeIfEnemyStatus!] ?? 0) > 0)) return 0; // Illusion Ultime
   let cost = Math.max(0, d.cost - (c.turnDiscount.get(card.uid) ?? 0)); // Contrefaçon
   // Rêve Lucide (Mew Onirique) : les cartes Rêve coûtent moins
@@ -309,6 +311,7 @@ function playCardInner(self: Combat, cardUid: number, targetUid?: number): boole
       self.dealDamage(target, target.uid, b * 2, 'normal');
       self.checkEnd();
     }
+    if (self.chromaPlaying && self.shinySkin && self.player.character === 'zeraora') { self.events.push({ type: 'player-move', name: 'Survoltage Doré : +3 Courant !' }); self.addStatus(self.player, 'player', 'courant', 3); }
     if (self.chromaPlaying && self.shinySkin && self.player.character === 'munja') { self.addStatus(self.player, 'player', 'mue', 1); self.events.push({ type: 'player-move', name: 'Mue Dorée : +1 Mue !' }); }
     // Illusion Prismatique (Zorua chromatique) : la carte chromatique laisse une copie Fugace d'elle-même
     if (self.chromaPlaying && self.shinySkin && self.player.character === 'zorua' && !self.fleeting.has(card.uid) && self.hand.length < 10) {
@@ -360,6 +363,7 @@ function playCardInner(self: Combat, cardUid: number, targetUid?: number): boole
     if (fl.sol || fl.lun) self.achAdd('astralBonus');
   }
   self.cardsThisTurn++;
+  zeraoraCardPlayed(self, d, target); // +1 Courant, Champ Magnétique
   // Âme Tourmentée (Spiritomb) : tant qu'elle est en main, chaque carte jouée coûte 2 PV
   if (self.phase === 'joueur' && self.hand.some((k) => k.defId === 'ame-tourmentee')) { self.events.push({ type: 'player-move', name: 'Âme Tourmentée : −2 PV' }); self.loseHp(self.player, 'player', 2, 'carte'); }
   self.stats.maxCardsTurn = Math.max(self.stats.maxCardsTurn ?? 0, self.cardsThisTurn);

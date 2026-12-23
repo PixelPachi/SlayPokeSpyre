@@ -1,3 +1,4 @@
+import { newZerState, type ZerState } from './zeraora';
 // Moteur de combat (section 4 du GDD). Aucune dépendance à l'affichage : l'interface lit l'état
 // et les événements produits, et appelle les actions (jouer une carte, finir le tour…).
 import { initChampions } from './champion';
@@ -577,6 +578,8 @@ export class Combat {
   copiedUpgraded = new Set<string>();
   /** Skin chromatique : Étincelles et cartes chromatiques. */
   shinySkin = false;
+  /** Zeraora : Courant gardé, Absorb-Volt, Poing Plasma. */
+  zer: ZerState = newZerState();
   /** Skin du Pokémon (pour les cartes de skin). */
   skin?: string;
   /** @internal */ mentalTurn = -1;

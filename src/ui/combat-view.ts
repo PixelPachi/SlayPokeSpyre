@@ -1,4 +1,5 @@
 import { ENEMY_TALENTS } from '../data/enemy-openers';
+import { plasmaCards } from '../core/combat/zeraora';
 import { CHAMPION_SKIN_TALENT } from '../data/champions';
 import { zoneBgFrame } from '../data/zone-bg';
 import { attackShape, playBeam, playGrudgeBlast, playOrb, playTickFx, playShield, playSprouts, playStatusFx, playTalent, playVfx } from './vfx';
@@ -217,6 +218,11 @@ export class CombatView {
     this.ended = true;
     // Gribouille : les capacités copiées restent dans le deck jusqu'à la fin de la run
     for (const id of this.combat.copiedCards) this.run.addCard(id, this.combat.copiedUpgraded.has(id));
+    // Poing Plasma (Zeraora) : forgé pendant le combat → rejoint le deck ; amélioré / renforcé → reporté dans le deck
+    for (const k of plasmaCards(this.combat)) {
+      const own = this.run.deck.find((x) => x.uid === k.uid);
+      if (own) { own.defId = k.defId; own.upgraded = k.upgraded; } else if (k.forged) this.run.addCard(k.defId, k.upgraded);
+    }
     // Jackpot : les Pokédollars gagnés en combat
     if (this.combat.moneyGained) this.run.money += this.combat.moneyGained;
     // Permucœur : l'enchantement reste sur la carte pour la run

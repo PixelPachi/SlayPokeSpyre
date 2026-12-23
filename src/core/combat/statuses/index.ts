@@ -15,6 +15,7 @@ import { CONFUSION } from './confusion';
 import { LIGOTE, tickLigote } from './ligote';
 import { DAMAGE_MODIFIERS } from './modifiers';
 import { decrement } from './stacks';
+import { zeraoraAfterStatus, zeraoraBeforeStatus } from '../zeraora';
 
 
 /** Une pose de statut en cours : les règles peuvent modifier le cumul ou le statut, ou l'annuler. */
@@ -57,6 +58,7 @@ export function addStatus(c: Combat, f: Fighter, who: Who, status: StatusId, sta
   if (f === c.player && f.evoTalent === 'phyllali' && (status === 'attaque' || status === 'defense') && stacks < 0) { c.achAdd('feuilleGarde'); return; }
   // Ligoté infligé au joueur : jamais plus de 2 cumuls
   if (f === c.player && status === 'ligote' && stacks > 0) { stacks = Math.min(stacks, 2 - (f.statuses.ligote ?? 0)); if (stacks <= 0) return; }
+  if (zeraoraBeforeStatus(c, f, status, stacks)) return; // Absorb-Volt : la Paralysie devient du Courant
   const x: ApplyCtx = { c, f, who, status, stacks, requested: stacks };
   for (const rule of BEFORE_APPLY) if (rule(x)) return;
   STATUS_DEFS[x.status]?.beforeStack?.(x);
@@ -65,6 +67,7 @@ export function addStatus(c: Combat, f: Fighter, who: Who, status: StatusId, sta
   else f.statuses[x.status] = v;
   STATUS_DEFS[x.status]?.afterStack?.(x, v);
   for (const rule of AFTER_APPLY) rule(x, v);
+  zeraoraAfterStatus(c, f, who, x.status, x.stacks, v); // Marques, paliers du Courant
   if (f === c.player && x.status === 'etincelle' && x.stacks > 0) c.achAdd('etincelles', x.stacks);
   if (f === c.player && c.noel && x.status === 'mue' && (f.statuses.mue ?? 0) >= 5) lightStar(c); // l'Étoile au sommet du sapin
   if (f === c.player && x.status === 'defense' && f.evoTalent === 'noctali') c.achPeak('lueurLunaire', f.statuses.defense ?? 0); // succès Noctali // succès des skins chromatiques

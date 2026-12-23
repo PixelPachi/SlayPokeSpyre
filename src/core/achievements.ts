@@ -3,6 +3,8 @@ import type { CharacterId } from './model';
 import type { Run } from './run';
 import { cardDef } from '../data/cards';
 import { beatenBosses, writeSave, type SaveData } from './save';
+import { TOURNOI_ROSTER } from '../data/champions';
+import { SKINS } from '../data/skins';
 
 /** Ce que l'on sait du dernier combat terminé. */
 export interface FightSummary {
@@ -49,7 +51,7 @@ export interface AchievementDef {
   check: (c: AchievementCtx) => boolean;
 }
 
-const ALL_CHARS: CharacterId[] = ['riolu', 'vipelierre', 'kangourex', 'caninos', 'mew', 'quelorior', 'duo', 'mime', 'munja', 'zorua', 'evoli'];
+const ALL_CHARS: CharacterId[] = ['riolu', 'vipelierre', 'kangourex', 'caninos', 'mew', 'quelorior', 'duo', 'mime', 'munja', 'zorua', 'evoli', 'zeraora'];
 const won = (c: AchievementCtx) => !!c.runEnd?.victory && !!c.run;
 /** Compteur `k` du dernier combat, si on jouait `ch` (0 sinon). */
 const n = (c: AchievementCtx, ch: CharacterId, k: string) => (c.fight?.char === ch ? c.fight.c?.[k] ?? 0 : 0);
@@ -64,7 +66,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   // Tournoi des Champions
   { id: 'tournoi-1', name: 'Premier Titre', icon: '🏆', text: 'Remporter le Tournoi des Champions.', check: (c) => (c.save.tournoiWins ?? 0) >= 1 },
   { id: 'tournoi-3', name: 'Grand Champion', icon: '🏆', hard: true, text: 'Remporter 3 fois le Tournoi des Champions.', check: (c) => (c.save.tournoiWins ?? 0) >= 3 },
-  { id: 'tournoi-tous', name: 'Légende de l’Arène', icon: '👑', hard: true, text: 'Remporter le Tournoi des Champions avec les 11 Pokémon.', check: (c) => ALL_CHARS.every((ch) => c.save.completions?.[`${ch}:tournoi`] !== undefined) },
+  { id: 'tournoi-tous', name: 'Légende de l’Arène', icon: '👑', hard: true, text: 'Remporter le Tournoi des Champions avec les 11 Pokémon.', check: (c) => TOURNOI_ROSTER.every((ch) => c.save.completions?.[`${ch}:tournoi`] !== undefined) },
   { id: 'tournoi-skin', name: 'Star du Podium', icon: '✨', text: 'Remporter le Tournoi des Champions avec un skin.', check: (c) => tournoiWon(c) && !!c.run?.skin },
   { id: 'tournoi-detrone', name: 'Passation de Pouvoir', icon: '🔁', text: 'Battre ton propre Champion en titre au Tournoi des Champions.', check: (c) => tournoiWon(c) && !!c.run?.tournoiFoes[6]?.former },
   { id: 'tournoi-increvable', name: 'Increvable', icon: '🩹', hard: true, text: 'Remporter le Tournoi des Champions sans jamais passer par l’Infirmerie.', check: (c) => tournoiWon(c) && !c.run?.tournoiHealUsed },
@@ -153,15 +155,15 @@ export const ACHIEVEMENTS: AchievementDef[] = [
 
 /** Un succès par skin, tiré de la mécanique du skin. */
 function skinAchievements(): AchievementDef[] {
-  const NAMES: Record<string, string> = { riolu: 'Riolu', vipelierre: 'Vipélierre', kangourex: 'Kangourex', caninos: 'Caninos', mew: 'Mew', quelorior: 'Quelorior', duo: 'Posipi et Négapi', mime: 'M. Mime', munja: 'Munja', zorua: 'Zorua', evoli: 'Évoli' };
+  const NAMES: Record<string, string> = { riolu: 'Riolu', vipelierre: 'Vipélierre', kangourex: 'Kangourex', caninos: 'Caninos', mew: 'Mew', quelorior: 'Quelorior', duo: 'Posipi et Négapi', mime: 'M. Mime', munja: 'Munja', zorua: 'Zorua', zeraora: 'Zeraora', evoli: 'Évoli' };
   const sk = (c: AchievementCtx, ch: CharacterId, skin: string) => as(c, ch) && c.run?.skin === skin;
   const out: AchievementDef[] = [];
   // Chromatiques : leur passif donne des Étincelles
   const SHINY: [CharacterId, string, number][] = [['riolu', 'Aura dorée', 20], ['vipelierre', 'Sève scintillante', 20], ['kangourex', 'Bébé porte-bonheur', 15], ['caninos', 'Flamme dorée', 25], ['mew', 'Mirage étincelant', 15],
-    ['quelorior', 'Chef-d’œuvre chromatique', 20], ['duo', 'Pôles scintillants', 25], ['mime', 'Rideau scintillant', 20], ['munja', 'Garde dorée', 20], ['zorua', 'Imposteur prismatique', 20], ['evoli', 'Évolution prismatique', 20]];
+    ['quelorior', 'Chef-d’œuvre chromatique', 20], ['duo', 'Pôles scintillants', 25], ['mime', 'Rideau scintillant', 20], ['munja', 'Garde dorée', 20], ['zorua', 'Imposteur prismatique', 20], ['evoli', 'Évolution prismatique', 20], ['zeraora', 'Survoltage doré', 20]];
   for (const [ch, name, goal] of SHINY) out.push({ id: `skin-shiny-${ch}`, name, icon: '✨', char: ch, text: `Gagner ${goal} Étincelles dans un même combat avec ${NAMES[ch]} Chromatique.`, check: (c) => sk(c, ch, 'shiny') && (c.fight!.c?.etincelles ?? 0) >= goal });
   // Primordiaux : leur nom appelle un face-à-face avec Dialga Primal
-  for (const ch of Object.keys(NAMES) as CharacterId[]) out.push({ id: `skin-primordial-${ch}`, name: `${NAMES[ch]} des origines`, icon: '🐉', char: ch, hard: true, text: `Apaiser Dialga Primal avec ${NAMES[ch]} Primordial.`, check: (c) => won(c) && c.run!.character === ch && c.run!.skin === 'primordial' });
+  for (const ch of (Object.keys(NAMES) as CharacterId[]).filter((x) => SKINS[x]?.some((k) => k.id === 'primordial'))) out.push({ id: `skin-primordial-${ch}`, name: `${NAMES[ch]} des origines`, icon: '🐉', char: ch, hard: true, text: `Apaiser Dialga Primal avec ${NAMES[ch]} Primordial.`, check: (c) => won(c) && c.run!.character === ch && c.run!.skin === 'primordial' });
   const deckOf = (c: AchievementCtx) => c.run?.deck ?? [];
   const def = (id: string) => { try { return cardDef(id); } catch { return undefined; } };
   out.push(

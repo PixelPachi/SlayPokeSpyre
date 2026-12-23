@@ -1,5 +1,6 @@
 import { TRIGGERS, trameFx } from '../data/tissage';
 import { championFxText } from '../core/combat/effects/champion';
+import { zeraoraFxText } from '../core/combat/zeraora';
 import { adaptableText } from '../data/evoli';
 import { TERRAINS, WEATHER, isWeather } from '../core/weather';
 // Textes et couleurs affichés à l'écran.
@@ -19,7 +20,7 @@ export const TYPE_COLORS: Record<PokeType, string> = {
 
 /** Code couleur des cartes de chaque personnage (les cartes communes restent grises). */
 export const CHARACTER_COLORS: Record<string, string> = {
-  riolu: '#3a7bd5', vipelierre: '#3f9f45', kangourex: '#8b6343', caninos: '#d6402b', mew: '#e57bb8', evoli: '#c8874a', quelorior: '#d9c08a', duo: '#e8c33a', mime: '#f08fb8', munja: '#b8965a', zorua: '#b0344e', normal: '#8f8f8f',
+  riolu: '#3a7bd5', vipelierre: '#3f9f45', kangourex: '#8b6343', caninos: '#d6402b', mew: '#e57bb8', evoli: '#c8874a', quelorior: '#d9c08a', duo: '#e8c33a', mime: '#f08fb8', munja: '#b8965a', zorua: '#b0344e', zeraora: '#f2c230', normal: '#8f8f8f',
 };
 
 export const STATUS_INFO: Record<StatusId, { label: string; color: string; text: (n: number) => string }> = {
@@ -57,10 +58,18 @@ export const STATUS_INFO: Record<StatusId, { label: string; color: string; text:
   intangible: { label: 'Intangible', color: '#9b8cff', text: () => 'Les attaques et techniques ennemies passent à travers toi jusqu’à ton prochain tour.' },
   vitesse: { label: 'Vitesse', color: '#9fd6ff', text: (n) => `${n}/4 : à 4, elle est dépensée et ta prochaine carte à 1 PA est gratuite (et pioche 1 carte).` },
   mue: { label: 'Mue', color: '#d9c38c', text: (n) => `Annule la prochaine perte de PV (un cumul par coup qui passe la Protection). ${n} cumul${n > 1 ? 's' : ''}, ne disparaît que consommé.` },
+  courant: { label: 'Courant', color: '#ffe14a', text: (n) => `${n} Courant. Chaque carte jouée en donne 1 ; il retombe à 0 à la fin de ton tour. À 10 Courant, le Poing Plasma se forge (une fois par tour).` },
+  marque: { label: 'Marque', color: '#ffc61a', text: (n) => `${n} Marque. Chaque fois qu’il reçoit une Marque, il perd autant de PV que sa Marque totale (la Protection ne compte pas). Ne disparaît pas.` },
   elan: { label: 'Élan', color: '#ffb84d', text: (n) => `Au début de ton prochain tour, gagne ${n} Protection. L’Élan est ensuite divisé par deux à la fin de ton tour.` },
 };
 
 export const POWER_INFO: Record<PowerId, { label: string; text: (n: number) => string }> = {
+  'zer-reacteur': { label: 'Réacteur Plasma', text: (n) => `Au début de chaque tour, gagne ${n} Courant.` },
+  'zer-champ-magnetique': { label: 'Champ Magnétique', text: (n) => `Chaque attaque jouée applique ${n} Marque à sa cible.` },
+  'zer-traqueur': { label: 'Instinct Traqueur', text: (n) => `Au début de chaque tour, applique ${n} Marque à un ennemi au hasard.` },
+  'zer-danse-plasma': { label: 'Danse Plasma', text: (n) => `Chaque fois que ton Courant atteint un multiple de 5, inflige ${n} dégâts à tous les ennemis.` },
+  'zer-surtension': { label: 'Surtension', text: () => 'À la fin de ton tour, tu gardes la moitié de ton Courant.' },
+  'zer-foudre-latente': { label: 'Foudre Latente', text: (n) => `À la fin de ton tour, chaque ennemi marqué perd ${n > 1 ? `${n} × ` : ''}sa Marque en PV.` },
   plenitude: { label: 'Plénitude', text: (n) => `Au début de chaque tour, gagne ${n} Aura.` },
   'lire-esprit': { label: 'Lire-Esprit', text: () => 'Si ton tour commence avec 30 Aura ou plus, consomme 15 Aura : tes cartes coûtent 0 PA pendant ce tour.' },
   'champ-herbu': { label: 'Champ Herbu', text: (n) => `Au début de chaque tour, récupère ${n} PV.` },
@@ -469,6 +478,7 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
       case 'choix-type': parts.push(`Choisis un type : ${e.count > 1 ? `<b>${e.count}</b> cartes` : 'une carte'} de ce type au hasard, à 0 PA ce tour.`); break;
       case 'statut-par-soi': parts.push(`${STATUS_INFO[e.status].label} égale à ton ${STATUS_INFO[e.from].label}.`); break;
       case 'champion': parts.push(championFxText(e.id, e.n)); break;
+      case 'zeraora': parts.push(zeraoraFxText(e, (fx) => cardText({ ...d, effects: fx, keywords: undefined, freeIfCourant: undefined, freeIfEnemyStatus: undefined }, null, null))); break;
       case 'detonation': if (e.status === 'brulure' && e.per === 2) { parts.push(`Déclenche Détonation${d.target === 'tous' ? ' sur tous les ennemis' : ''}${e.garde ? ` : gagne <b>${e.garde}</b> Protection par Brûlure consommée` : ''}.`); if (e.paSi !== undefined) parts.push(`Si plus de <b>${e.paSi}</b> Brûlure sont consommées, gagne 1 PA.`); break; }
         parts.push(`Consomme la ${STATUS_INFO[e.status].label} ${d.target === 'tous' ? 'de tous les ennemis' : 'de la cible'} : <b>${e.per}</b> dégâts par point.`); break;
       case 'propage-statut': parts.push(`Copie la ${STATUS_INFO[e.status].label} de la cible sur tous les autres ennemis.`); break;
@@ -546,6 +556,7 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
   if (d.imposteur?.boost) parts.push(`En se transformant : ${STATUS_INFO[d.imposteur.boost.status].label} +${d.imposteur.boost.stacks}.`);
   if (d.imposteur?.inflict) parts.push(`En se transformant : ${d.imposteur.inflict.stacks} ${STATUS_INFO[d.imposteur.inflict.status].label} à un ennemi au hasard.`);
   if (d.imposteur?.discount) parts.push(`La carte Usurpée coûte ${d.imposteur.discount} PA de moins ce tour.`);
+  if (d.freeIfCourant) parts.push(`<i>Coûte 0 avec au moins ${d.freeIfCourant} Courant.</i>`);
   if (d.freeIfEnemyStatus) parts.push(`<i>Coûte 0 si un ennemi a ${STATUS_INFO[d.freeIfEnemyStatus].label}.</i>`);
   if (d.onExhaust?.length) parts.push(`<b>Si cette carte est épuisée</b> : ${cardText({ ...d, effects: d.onExhaust, onExhaust: undefined, keywords: undefined }, null, null)}`);
   for (const k of d.keywords ?? []) parts.push(k === 'adaptable' ? `<b class="adaptable">Adaptable</b> : ${adaptableText()}.` : `<i>${KEYWORD_LABELS[k]}.</i>`);

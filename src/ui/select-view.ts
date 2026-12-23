@@ -18,7 +18,7 @@ import { asset, esc } from './util';
 const BACK_FILES = import.meta.glob<string>('../assets/ui/dos-*.webp', { eager: true, query: '?url', import: 'default' });
 const BACKS: Partial<Record<string, string>> = Object.fromEntries(Object.entries(BACK_FILES).map(([p, u]) => [p.split('/').pop()!.replace('dos-', '').replace('.webp', ''), u]));
 
-const ORDER: CharacterId[] = ['riolu', 'vipelierre', 'kangourex', 'caninos', 'mew', 'quelorior', 'duo', 'mime', 'munja', 'zorua', 'evoli'];
+const ORDER: CharacterId[] = ['riolu', 'vipelierre', 'kangourex', 'caninos', 'mew', 'quelorior', 'duo', 'mime', 'munja', 'zorua', 'evoli', 'zeraora'];
 /** Carré de sélection sur deux lignes : la nouvelle ligne (Munja) au-dessus de la première. */
 const ILLUSTRATIONS: Partial<Record<CharacterId, string>> = {
   riolu: 'illustrations/riolu.webp',
@@ -32,6 +32,7 @@ const ILLUSTRATIONS: Partial<Record<CharacterId, string>> = {
   munja: 'illustrations/munja.webp',
   zorua: 'illustrations/zorua.webp',
   evoli: 'illustrations/evoli.webp',
+  zeraora: 'illustrations/zeraora.webp',
 };
 const UNLOCK_TEXT: Record<CharacterId, string> = {
   riolu: '',
@@ -45,6 +46,7 @@ const UNLOCK_TEXT: Record<CharacterId, string> = {
   munja: 'Remporter un combat avec 1 PV',
   zorua: 'Battre un Zorua sauvage',
   evoli: 'Avoir 8 types de cartes différents dans un même deck',
+  zeraora: 'Jouer 8 cartes en un seul tour',
 };
 
 export function renderSelect(root: HTMLElement, save: SaveData, onStart: (c: CharacterId) => void, onBack?: () => void, startLabel = 'Grimper la Tour du Temps'): void {

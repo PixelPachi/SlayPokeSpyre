@@ -182,6 +182,7 @@ export const SKINS: Record<CharacterId, SkinDef[]> = {
     perks: [],
     deck: ['noe-ball-glace', 'noe-ball-glace', 'noe-ball-glace', 'noe-guirlande', 'noe-guirlande', 'noe-guirlande', 'noe-faux-chage', 'noe-faux-chage', 'noe-depit-mere-noel', 'noe-depit-mere-noel'],
   }],
+  zeraora: [shinyPassive('Survoltage Doré : garde Absorb-Volt ; +1 Étincelle chaque fois que tu atteins 5 Courant ; une carte chromatique donne 3 Courant.')],
   evoli: [shinyPassive('Évolution Prismatique : garde Adaptabilité ; +1 Étincelle par effet Adaptable ; une carte chromatique déclenche aussi l’effet d’une autre évolution au hasard.'), primordial('Évoli', [133, 134, 135, 136, 196, 197, 470, 471, 700]), {
     id: 'eclipse', name: 'Évoli Éclipse', stat: 'astral', goal: 10, dex: [133, 196, 197],
     goalText: 'Jouer 10 cartes Solaires ou Lunaires, avec n’importe quel Pokémon (toutes runs confondues). Évoli Éclipse joue avec les bonus Solaire (1re carte du tour) et Lunaire (2e carte du tour), et évolue à l’acte 2 en Mentali Solaire ou en Noctali Lunaire.',

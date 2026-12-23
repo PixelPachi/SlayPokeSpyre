@@ -346,7 +346,7 @@ function startRun(character: CharacterId, mode: GameMode = new URLSearchParams(l
   if (mode === 'rush') run.setupRush();
   if (mode === 'tournoi') run.setupTournoi(save.tournoiChampion);
   // Rouages du Temps et de l'Espace : seulement après avoir apaisé Dialga Primal avec au moins 3 Pokémon différents
-  const dialgaWins = (['riolu', 'vipelierre', 'kangourex', 'caninos', 'mew', 'quelorior', 'duo', 'mime', 'munja', 'zorua', 'evoli'] as CharacterId[]).filter((c) => beatenBosses(save, c).includes('dialga-primal')).length;
+  const dialgaWins = (['riolu', 'vipelierre', 'kangourex', 'caninos', 'mew', 'quelorior', 'duo', 'mime', 'munja', 'zorua', 'evoli', 'zeraora'] as CharacterId[]).filter((c) => beatenBosses(save, c).includes('dialga-primal')).length;
   run.cogsUnlocked = dialgaWins >= 3 || params.has('rouages') || params.has('tous');
   // Pour tester : ?acte=2 commence directement à l'acte 2 (?acte=5 : la Salle Originelle)
   const startAct = Math.min(SECRET_ACT, Number(params.get('acte') ?? 1));
@@ -358,7 +358,7 @@ function startRun(character: CharacterId, mode: GameMode = new URLSearchParams(l
   // Objets de départ des skins débloqués : tous les Pokémon peuvent les trouver (sauf ceux liés à une mécanique, comme le Corail)
   run.sharedRelics = (Object.keys(SKINS) as CharacterId[]).flatMap((c) => SKINS[c].filter((k) => k.relic && RELIC_DEFS[k.relic]?.shared && skinUnlocked(save, c, k)).map((k) => k.relic!));
   // Skins qui ouvrent les cartes d'autres types : on connaît les cartes débloquées par chaque Pokémon
-  if (skinDef(character, run.skin)?.typeCardsUnlocked) run.extraUnlocked = (['riolu', 'vipelierre', 'kangourex', 'caninos', 'mew', 'quelorior', 'duo', 'mime', 'munja', 'zorua', 'evoli'] as CharacterId[]).flatMap((c) => characterUnlocks(save, c));
+  if (skinDef(character, run.skin)?.typeCardsUnlocked) run.extraUnlocked = (['riolu', 'vipelierre', 'kangourex', 'caninos', 'mew', 'quelorior', 'duo', 'mime', 'munja', 'zorua', 'evoli', 'zeraora'] as CharacterId[]).flatMap((c) => characterUnlocks(save, c));
   // Capsule Universelle : cartes débloquées de tous les Pokémon jouables et skins débloqués
   run.universalCards = playableCharacters(save).flatMap((c) => characterUnlocks(save, c));
   run.unlockedSkins = (Object.keys(SKINS) as CharacterId[]).flatMap((c) => SKINS[c].filter((k) => skinUnlocked(save, c, k)).map((k) => `${c}:${k.id}`));
@@ -419,6 +419,11 @@ runHooks.fightEnded = (run) => {
   }
   // Munja : se débloque en remportant un combat avec 1 PV
   const f = run.lastFight;
+  // Zeraora : se débloque en jouant 8 cartes en un seul tour
+  if ((f?.maxCardsTurn ?? 0) >= 8 && !(save.characters ?? []).includes('zeraora')) {
+    save.characters = [...(save.characters ?? []), 'zeraora'];
+    showAchievement({ name: 'Nouveau Pokémon : Zeraora', icon: '⚡', text: '8 cartes en un seul tour : Zeraora rejoint l’équipe !', hard: true }, 300);
+  }
   if (f?.won && f.hpLeft === 1 && run.character !== 'munja' && !(save.characters ?? []).includes('munja')) {
     save.characters = [...(save.characters ?? []), 'munja'];
     showAchievement({ name: 'Nouveau Pokémon : Munja', icon: '👻', text: 'Victoire à 1 PV : Munja rejoint l’équipe !', hard: true }, 300);

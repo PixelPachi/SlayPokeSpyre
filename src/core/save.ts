@@ -264,7 +264,7 @@ export const saveHooks: {
 /** Personnages jouables. `?tous` dans l'adresse les débloque tous (pour tester). */
 export function playableCharacters(s: SaveData): CharacterId[] {
   if (typeof location !== 'undefined' && new URLSearchParams(location.search).has('tous')) {
-    return ['riolu', 'vipelierre', 'kangourex', 'caninos', 'mew', 'quelorior', 'duo', 'mime', 'munja', 'zorua', 'evoli'];
+    return ['riolu', 'vipelierre', 'kangourex', 'caninos', 'mew', 'quelorior', 'duo', 'mime', 'munja', 'zorua', 'evoli', 'zeraora'];
   }
   // Munja : débloqué par une victoire à 1 PV (le succès « Sur le fil » obtenu avant compte aussi)
   const munja = s.achievements?.kamikaze && !(s.characters ?? []).includes('munja') ? ['munja' as CharacterId] : [];
@@ -333,7 +333,7 @@ function ownUnlocks(s: SaveData, c: CharacterId): string[] {
 export function characterUnlocks(s: SaveData, c: CharacterId): string[] {
   if (c !== 'mew') return ownUnlocks(s, c);
   // Gène ancestral : Mew a ses cartes et celles que chaque personnage a débloquées
-  const all: CharacterId[] = ['riolu', 'vipelierre', 'kangourex', 'caninos', 'mew', 'quelorior', 'duo', 'mime', 'munja', 'zorua', 'evoli'];
+  const all: CharacterId[] = ['riolu', 'vipelierre', 'kangourex', 'caninos', 'mew', 'quelorior', 'duo', 'mime', 'munja', 'zorua', 'evoli', 'zeraora'];
   return all.flatMap((ch) => ownUnlocks(s, ch));
 }
 
