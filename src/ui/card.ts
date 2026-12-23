@@ -217,6 +217,10 @@ const EXTRA_KW = [
   kw('Lunaire', '#b9c8ff', 'Si c’est la deuxième carte jouée du tour, toutes ses valeurs augmentent de 30 %.'),
   kw('Solaire', '#ffb347', 'Si c’est la première carte jouée du tour, toutes ses valeurs augmentent de 30 %.'),
   kw('Équinoxe', '#e8d28a', 'La prochaine carte jouée ce tour compte comme Solaire et Lunaire (les deux bonus, sans cumul).'),
+  kw('Tir', '#9be36b', 'Avec une Flèche-Plume, ajoute toute ta Visée aux dégâts (elle retombe à 0), puis la Flèche reste plantée : la cible est Clouée. Sans Flèche, seulement les dégâts de base.'),
+  kw('Flèche-Plume', '#9be36b', 'Les Flèches de Brindibou, encochées sur son arc. Un Tir en utilise une ; elle revient après 3 coups sur la cible Clouée, si elle est mise K.O., ou avec Rappel.'),
+  kw('Flèches-Plumes', '#9be36b', 'Les Flèches de Brindibou, encochées sur son arc. Un Tir en utilise une ; elle revient après 3 coups sur la cible Clouée, si elle est mise K.O., ou avec Rappel.'),
+  kw('Observer', '#b9c8ff', 'Regarde les cartes du dessus de ta pioche et défausse celles que tu veux.'),
   kw('Écho', '#ffd76a', 'La première fois que la carte est jouée dans un combat, elle se joue deux fois.'),
 ];
 const KW_INFOS = [...Object.values(STATUS_INFO), ...EXTRA_KW];

@@ -407,18 +407,33 @@ export class CombatView {
     </div>`;
   }
 
-  /** Brindibou : carquois (Flèches-Plumes prêtes / plantées) et Visée. */
+  /** Brindibou : arc bandé derrière lui, Flèches-Plumes encochées sur la corde, Visée en haut à droite. */
   private quiverGauge(): string {
     const c = this.combat;
     const ready = c.brin.arrows;
     const stuck = c.enemies.reduce((s, e) => s + (e.hp > 0 ? e.statuses.cloue ?? 0 : 0), 0);
     const v = c.player.statuses.visee ?? 0;
-    const feather = (on: boolean) => `<i class="qv-arrow ${on ? 'on' : 'off'}">🪶</i>`;
-    const tip = `<b>Flèches-Plumes : ${ready} prête${ready > 1 ? 's' : ''}${stuck ? `, ${stuck} plantée${stuck > 1 ? 's' : ''}` : ''}</b><br>Un Tir avec une Flèche ajoute ta Visée à ses dégâts, puis la Flèche reste plantée dans la cible (Clouée : +25 % de dégâts subis). 3 coups sur elle ou un K.O. la font revenir.<br><b>Visée : ${v}</b>`;
-    return `<div class="quiver-gauge" data-tip="${esc(tip)}">
-      <div class="qv-arrows">${Array.from({ length: ready }, () => feather(true)).join('')}${Array.from({ length: stuck }, () => feather(false)).join('')}</div>
-      <span class="qv-visee ${v > 0 ? 'has' : ''}">🎯 ${v}</span>
+    const tip = `<b>Flèches-Plumes : ${ready} prête${ready > 1 ? 's' : ''}${stuck ? `, ${stuck} plantée${stuck > 1 ? 's' : ''}` : ''}</b><br>Un Tir avec une Flèche ajoute ta Visée à ses dégâts, puis la Flèche reste plantée dans la cible (Clouée : +25 % de dégâts subis). 3 coups sur elle ou un K.O. la font revenir.<br><b>Visée : ${v}</b><br>${STATUS_INFO.visee.text(v)}`;
+    const shown = Math.min(ready, 5);
+    const arrows = Array.from({ length: shown }, (_, i) => {
+      const off = (i - (shown - 1) / 2) * 12;
+      return `<img class="bow-arrow" src="${asset('ui/brindibou/fleche.png')}" alt="" style="--dy:${off}px;--rot:${(i - (shown - 1) / 2) * -4}deg">`;
+    }).join('');
+    return `<div class="brin-bow ${ready ? '' : 'empty'}" data-tip="${esc(tip)}">
+      <img class="bow-img" src="${asset('ui/brindibou/arc.png')}" alt="">
+      ${arrows}
+      ${ready > 5 ? `<span class="bow-more">×${ready}</span>` : ''}
+      <span class="bow-visee ${v > 0 ? 'has' : ''}" data-tip="${esc(tip)}"><img src="${asset('ui/brindibou/visee.png')}" alt="">${v}</span>
     </div>`;
+  }
+
+  /** Flèches-Plumes plantées dans un ennemi Cloué, collées sur son sprite. */
+  private stuckArrows(e: EnemyState): string {
+    const n = Math.min(e.statuses.cloue ?? 0, 4);
+    if (!n) return '';
+    const spots = [[22, -112, -12], [44, -80, 8], [10, -66, 18], [50, -132, -20]];
+    return `<div class="stuck-arrows" data-tip="${esc(`<b>Clouée</b><br>${STATUS_INFO.cloue.text(e.statuses.cloue ?? 0)}`)}">${spots.slice(0, n).map(([x, y, r]) =>
+      `<img class="stuck-arrow" src="${asset('ui/brindibou/fleche.png')}" alt="" style="--x:${x}px;--y:${y}px;--r:${r}deg">`).join('')}</div>`;
   }
 
   private typeBadges(types: PokeType[]): string {
@@ -498,6 +513,7 @@ export class CombatView {
         ${gm ? `<div class="gimmick" data-tip="<b>${esc(gm.name)}</b><br>${esc(gm.text)}${skT ? `<br><b>${esc(skT.name)}</b><br>${esc(skT.text)}` : ''}">★ ${esc(gm.name)}${skT ? ` · ${esc(skT.name)}` : ''}</div>` : ''}
         <div class="platform"></div>
         <img class="sprite front ${ENEMY_DEFS[e.defId].look === 'dynamax' && e.flags.dynaDone ? '' : ENEMY_DEFS[e.defId].look ?? ''} ${e.flags.vanished ? 'vanished' : ''}" src="${asset(sprite)}" alt="${esc(e.name)}">
+        ${this.stuckArrows(e)}
         ${e.shiny ? '<span class="shiny-star" data-tip="Chromatique ! Rapportera le double de Pokédollars.">★</span>' : ''}
         ${this.hpBar(e)}
       </div>`;
