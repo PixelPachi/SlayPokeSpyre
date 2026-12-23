@@ -29,6 +29,7 @@ export const ZERAORA_CARDS: CardDef[] = [
   c('chargeur', 'Chargeur', 'electrik', 'technique', 'commune', 1, 'soi', [cur(3), draw(1)], { effects: [cur(4), draw(1)] }),
 
   // ——— Communes (28) ———
+  c('allumage', 'Allumage', 'electrik', 'technique', 'commune', 0, 'soi', [cur(2)], { effects: [cur(3)] }, ['conservee']),
   c('eclair', 'Arc Volt', 'electrik', 'attaque', 'commune', 1, 'ennemi', [dmg(5), cur(1)], { effects: [dmg(7), cur(2)] }),
   c('vif-eclair', 'Vif Éclair', 'electrik', 'attaque', 'commune', 0, 'ennemi', [dmg(3), siC(3, [draw(1)])], { effects: [dmg(5), siC(3, [draw(1)])] }),
   c('double-pied', 'Double Pied', 'combat', 'attaque', 'commune', 1, 'ennemi', [multi(3, 2), cur(1)], { effects: [multi(4, 2), cur(1)] }),

@@ -19,7 +19,7 @@ const setup = (ids: string[], relics: string[] = ['pile-plasma'], hp = 300) => {
 
 describe('Zeraora', () => {
   it('80 cartes, toutes débloquables sauf le départ et le Poing Plasma, avec un texte', () => {
-    expect(ZERAORA_CARDS.length).toBe(81); // 80 + Méga-Évolution
+    expect(ZERAORA_CARDS.length).toBe(82); // 80 + Méga-Évolution + Allumage
     const unlock = new Set(Object.values(UNLOCKS.zeraora ?? {}).flat());
     for (const d of rewardPool('zeraora').filter((x) => !x.id.startsWith('zer-ch-'))) expect(unlock.has(d.id), d.id).toBe(true);
     expect(rewardPool('zeraora').some((d) => d.id === 'zer-poing-plasma')).toBe(false);
