@@ -2075,6 +2075,7 @@ html.mobile, html.mobile body { overscroll-behavior: none; -webkit-touch-callout
 .eevee-opt small { font-size: 12px; line-height: 1.3; opacity: .9; text-align: center; }
 .eevee-solo { width: 140px; height: 140px; image-rendering: pixelated; }
 .card-text b.adaptable { color: #ffc98a; }
+.card-text .kw-courant, .kw-courant { color: #ffe14a; font-weight: 700; text-shadow: 0 0 4px rgba(255, 225, 74, 0.45); }
 
 /* ——— Marchés illustrés (Kecleon dessiné dans le décor) ——— */
 .shop-scene.scenic { background-size: cover; background-position: center; }

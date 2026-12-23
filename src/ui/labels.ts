@@ -577,5 +577,6 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
   if (d.destinee !== undefined) parts.push(`<i>Grandit à chaque K.O. (${d.destinee} K.O.)</i>`);
   if (d.xCost) parts.push('<i>Coût X : × les PA dépensés.</i>');
   if (d.typeHasard) parts.push('<i>Change de type au hasard à chaque pioche.</i>');
-  return parts.join(' ');
+  // Zeraora : le mot « Courant » en jaune (hors Courant Marin, Contre-Courant et texte déjà coloré)
+  return parts.join(' ').replace(/(?<![-\wÀ-ÿ"])Courant(?! Marin)(?![^<]*<\/span>)/g, '<span class="kw-courant">Courant</span>');
 }
