@@ -16,7 +16,7 @@ it('les dégâts annoncés par chaque champion sont exactement ceux qu’il infl
         c.player.block = 0; c.player.statuses = {};
         const moves = [e.intent, ...(e.extraIntents ?? [])];
         const pd = c.previewChampionDamages(e);
-        const exp = moves.reduce((sum, m, i) => sum + (pd[i] ?? 0) * (m.hits ?? 1), 0);
+        const exp = moves.reduce((sum, m, i) => sum + (pd[i] ?? 0) * (m.hits ?? 1), 0) + c.previewChampionMarkLoss(e).reduce((a, b) => a + b, 0);
         const hp = c.player.hp;
         c.enemyAct(e.uid);
         const got = hp - c.player.hp;

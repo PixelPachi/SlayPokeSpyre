@@ -7,6 +7,7 @@ import { TOURNOI_CARDS } from '../../../data/cards-tournoi';
 import { copyDef, copyId, isCopy } from '../../../data/copies';
 import { applyForm } from '../evoli';
 import { EEVEE_EVOS } from '../../../data/evoli';
+import { forgePlasma } from '../zeraora';
 
 const NEG: StatusId[] = ['brulure', 'poison', 'vampigraine', 'ligote', 'paralysie', 'peur', 'confusion', 'gel', 'tourmente'];
 
@@ -147,6 +148,15 @@ export const CHAMPION_EFFECTS: Partial<EffectHandlers> = {
         break;
       }
       // Évoli
+      // Zeraora
+      case 'poing-arene': hit(c, d, t, n); if ((p.statuses.courant ?? 0) >= 5) hit(c, d, t, n); break;
+      case 'marque-vainqueur': if (t && t.hp > 0) c.addStatus(t, t.uid, 'marque', Math.max(n, c.cardsThisTurn)); break;
+      case 'eclair-olympique': {
+        const times = Math.max(1, Math.floor((p.statuses.courant ?? 0) / 3));
+        for (let k = 0; k < times; k++) for (const e of c.aliveEnemies()) hit(c, d, e, n);
+        break;
+      }
+      case 'plasma-couronne': forgePlasma(c); break;
       case 'eveil': {
         const forms = c.rng.shuffle([...EEVEE_EVOS]).slice(0, n);
         for (const f of forms) applyForm(c, f.id, t);
@@ -182,6 +192,10 @@ export function championFxText(id: string, n: number): string {
     case 'chef': return `Inflige <b>${n}</b> dégâts par toile (carte copiée) dans ton deck.`;
     case 'etincelle': return `Inflige <b>${n}</b> dégâts, +1 par tranche de 2 PV qui manquent à Négapi.`;
     case 'tonnerre': return `Inflige 1 dégât par tranche de <b>${n}</b> PV de Posipi et Négapi réunis.`;
+    case 'poing-arene': return `Inflige <b>${n}</b> dégâts, une deuxième fois si tu as au moins 5 Courant.`;
+    case 'marque-vainqueur': return `Applique autant de Marques que de cartes déjà jouées ce tour (au moins <b>${n}</b>).`;
+    case 'eclair-olympique': return `Inflige <b>${n}</b> dégâts à tous les ennemis, une fois par tranche de 3 Courant (au moins une fois).`;
+    case 'plasma-couronne': return 'Forge le Poing Plasma tout de suite (ou l’améliore, ou le renforce de +1).';
     case 'eveil': return `Déclenche l’effet Adaptable de <b>${n}</b> évolutions au hasard.`;
     default: return '';
   }

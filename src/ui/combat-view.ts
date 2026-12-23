@@ -480,10 +480,11 @@ export class CombatView {
     let tip = esc(m.name);
     const allMoves = [m, ...(e.extraIntents ?? [])];
     const champDmg = this.combat.gimmickOf(e) === 'champion' ? this.combat.previewChampionDamages(e) : null;
-    const champTotal = champDmg ? allMoves.reduce((s, x, i) => s + (champDmg[i] ?? 0) * (x.hits ?? 1), 0) : 0;
+    const markLoss = champDmg ? this.combat.previewChampionMarkLoss(e).reduce((a, b) => a + b, 0) : 0;
+    const champTotal = champDmg ? allMoves.reduce((s, x, i) => s + (champDmg[i] ?? 0) * (x.hits ?? 1), 0) + markLoss : 0;
     if (champDmg && champTotal > 0) {
       label = `${champTotal}`;
-      tip += ` : ${champTotal} dégâts en tout (${allMoves.map((x, i) => (champDmg[i] !== null ? `${esc(x.name)} ${champDmg[i]}${(x.hits ?? 1) > 1 ? `×${x.hits}` : ''}` : '')).filter(Boolean).join(', ')})`;
+      tip += ` : ${champTotal} dégâts en tout${markLoss ? `, dont ${markLoss} PV perdus par les Marques` : ''} (${allMoves.map((x, i) => (champDmg[i] !== null ? `${esc(x.name)} ${champDmg[i]}${(x.hits ?? 1) > 1 ? `×${x.hits}` : ''}` : '')).filter(Boolean).join(', ')})`;
     } else if (m.intent === 'attaque') {
       label = `${dmg}${m.hits && m.hits > 1 ? `×${m.hits}` : ''}`;
       tip += ` : attaque ${m.pokeType ? TYPE_LABELS[m.pokeType] : ''} de ${label} dégâts`;

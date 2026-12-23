@@ -16,6 +16,7 @@ const mi = cardMaker('mime', 'mime-ch');
 const mu = cardMaker('munja', 'mun-ch');
 const zo = cardMaker('zorua', 'zor-ch');
 const ev = cardMaker('evoli', 'evo-ch');
+const ze = cardMaker('zeraora', 'zer-ch');
 
 export const TOURNOI_CARDS: CardDef[] = [
   // ——— Riolu ———
@@ -68,6 +69,11 @@ export const TOURNOI_CARDS: CardDef[] = [
   zo('masque', 'Masque du Champion', 'tenebres', 'technique', 'peu-commune', 1, 'ennemi', [{ kind: 'second-visage' }, prot(5)], { effects: [{ kind: 'second-visage' }, prot(9)] }),
   zo('illusion', 'Illusion Sournoise', 'tenebres', 'attaque', 'peu-commune', 1, 'ennemi', [dmg(4), st('leurre', 1)], { effects: [dmg(7), st('leurre', 1)] }),
   zo('trone', 'Trône Volé', 'tenebres', 'technique', 'rare', 1, 'ennemi', [{ kind: 'vol-bonus' }, draw(1)], { cost: 0 }, ['epuisee']),
+  // ——— Zeraora ———
+  ze('poing', 'Poing de l’Arène', 'electrik', 'attaque', 'commune', 1, 'ennemi', [ch('poing-arene', 6)], { effects: [ch('poing-arene', 9)] }),
+  ze('marque', 'Marque du Vainqueur', 'tenebres', 'technique', 'peu-commune', 1, 'ennemi', [ch('marque-vainqueur', 2)], { effects: [ch('marque-vainqueur', 3)] }),
+  ze('eclair', 'Éclair Olympique', 'electrik', 'attaque', 'peu-commune', 2, 'tous', [ch('eclair-olympique', 4)], { effects: [ch('eclair-olympique', 6)] }),
+  ze('plasma', 'Plasma Couronné', 'electrik', 'technique', 'rare', 1, 'soi', [ch('plasma-couronne', 1)], { cost: 0 }, ['epuisee']),
   // ——— Évoli ———
   ev('charge', 'Charge Prometteuse', 'normal', 'attaque', 'commune', 1, 'ennemi', [dmg(5, { parAdaptable: 1 })], { effects: [dmg(7, { parAdaptable: 2 })], keywords: ['adaptable'] }),
   ev('calin', 'Câlin Évolutif', 'normal', 'technique', 'commune', 1, 'soi', [{ kind: 'protection-par-pioche', per: 2, base: 4 }], { effects: [{ kind: 'protection-par-pioche', per: 3, base: 5 }] }),

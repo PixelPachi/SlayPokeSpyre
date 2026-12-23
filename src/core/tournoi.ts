@@ -21,6 +21,10 @@ export type TournoiChampion = { character: CharacterId; skin?: string; deck: { d
 /** 7 adversaires parmi les 10 autres Pokémon (jamais deux fois le même) ; le Champion en titre a toujours un skin. */
 export function drawFoes(rng: Rng, me: CharacterId, holder?: TournoiChampion): TournoiFoe[] {
   const pool = rng.shuffle(TOURNOI_ROSTER.filter((c) => c !== me && c !== holder?.character));
+  // Le dernier adversaire porte toujours un skin : il doit en avoir un (Zeraora n'a que le chromatique)
+  const hasSkin = (c: CharacterId) => (SKINS[c] ?? []).some((k) => k.id !== 'glitch' && k.id !== 'primordial' && k.id !== 'shiny');
+  const last = TOURNOI_ROUNDS.length - 1;
+  if (!holder && pool[last] && !hasSkin(pool[last])) { const j = pool.findIndex(hasSkin); if (j >= 0) [pool[j], pool[last]] = [pool[last], pool[j]]; }
   return TOURNOI_ROUNDS.map((_, i) => {
     if (holder && i === TOURNOI_ROUNDS.length - 1) return { character: holder.character, skin: holder.skin, former: true, deck: holder.deck.map((k) => ({ ...k })) };
     const c = pool[i];

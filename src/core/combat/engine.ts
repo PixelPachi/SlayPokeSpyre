@@ -31,6 +31,7 @@ import {
   previewIntentDamage as previewIntentDamageFn,
   previewMoveDamage as previewMoveDamageFn,
   previewChampionDamages as previewChampionDamagesFn,
+  previewChampionMarkLoss as previewChampionMarkLossFn,
   moveBonus as moveBonusFn,
   babyBonus as babyBonusFn,
   babyPlan as babyPlanFn,
@@ -671,6 +672,7 @@ export class Combat {
   previewIntentDamage(e: EnemyState): number | null { return previewIntentDamageFn(this, e); }
   previewMoveDamage(e: EnemyState, m: EnemyMove): number | null { return previewMoveDamageFn(this, e, m); }
   previewChampionDamages(e: EnemyState): (number | null)[] { return previewChampionDamagesFn(this, e); }
+  previewChampionMarkLoss(e: EnemyState): number[] { return previewChampionMarkLossFn(this, e); }
 
   // ——— Actions du joueur ———
 

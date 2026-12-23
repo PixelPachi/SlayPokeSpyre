@@ -178,6 +178,16 @@ export function championMove(c: Combat, e: EnemyState): EnemyMove {
   }
   // Quelorior : Gribouille copiera la dernière carte que tu joues pendant ton prochain tour (décidé au moment où il agit)
   if (who === 'quelorior') chosen.push({ id: GRIBOUILLE, name: 'Gribouille', weight: 0, intent: 'inconnu', copied: true });
+  // Zeraora : Survoltage — chaque carte lui donne 1 Courant ; à 5, son attaque suivante frappe une fois de plus
+  if (who === 'zeraora') {
+    let cur = e.statuses.courant ?? 0;
+    for (let i = 0; i < chosen.length; i++) {
+      cur++;
+      const m = chosen[i];
+      if (cur >= 5 && (m.damage ?? 0) > 0) { chosen[i] = { ...m, name: `${m.name} ⚡`, hits: (m.hits ?? 1) + 1 }; cur -= 5; }
+    }
+    c.addStatus(e, e.uid, 'courant', cur - (e.statuses.courant ?? 0));
+  }
   skinTalent(c, e, s, chosen);
   const mult = s.dmg ?? 1;
   if (mult !== 1) for (let i = 0; i < chosen.length; i++) if (chosen[i].damage) chosen[i] = { ...chosen[i], damage: Math.max(1, Math.round(chosen[i].damage! * mult)) };

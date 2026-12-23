@@ -227,6 +227,16 @@ export function previewChampionDamages(c: Combat, e: EnemyState): (number | null
   });
 }
 
+/** Champion Zeraora : PV que tu perdras par ses Marques, carte par carte (chaque Marque posée te fait perdre ta Marque totale). */
+export function previewChampionMarkLoss(c: Combat, e: EnemyState): number[] {
+  let m = c.player.statuses.marque ?? 0;
+  return [e.intent, ...(e.extraIntents ?? [])].map((x) => {
+    if (x.playerStatus?.status !== 'marque' || c.chained(e)) return 0;
+    m += x.playerStatus.stacks;
+    return m;
+  });
+}
+
 export function previewIntentDamage(c: Combat, e: EnemyState): number | null {
   return previewMoveDamage(c, e, e.intent);
 }

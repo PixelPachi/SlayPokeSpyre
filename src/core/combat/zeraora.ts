@@ -93,6 +93,8 @@ export function zeraoraStacks(c: Combat, f: Fighter, status: StatusId, stacks: n
 /** Après une pose de statut : Marques (perte de PV), paliers du Courant (Absorb-Volt, Danse Plasma, Poing Plasma). */
 export function zeraoraAfterStatus(c: Combat, f: Fighter, who: Who, status: StatusId, stacks: number, total: number): void {
   // Marques (comme les Marques de la Gardienne) : poser une Marque déclenche les Marques de tous les ennemis
+  // Marques posées sur toi (Zeraora champion) : tu perds autant de PV que ta Marque totale
+  if (status === 'marque' && who === 'player' && stacks > 0) { c.loseHp(f, 'player', total, 'marque'); return; }
   if (status === 'marque' && typeof who === 'number' && stacks > 0) {
     c.zer.markPending = true;
     if (c.zer.depth === 0) procMarks(c);

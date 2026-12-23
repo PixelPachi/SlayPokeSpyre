@@ -324,7 +324,7 @@ export function tournoiWon(s: SaveData, c: CharacterId): boolean {
 
 const RUBANS: Record<CharacterId, string> = {
   riolu: 'ruban-aura', vipelierre: 'ruban-sylvestre', kangourex: 'ruban-maternel', caninos: 'ruban-flamboyant', mew: 'ruban-ancestral',
-  quelorior: 'ruban-artiste', duo: 'ruban-jumeaux', mime: 'ruban-scene', munja: 'ruban-spectral', zorua: 'ruban-illusion', evoli: 'ruban-evolution',
+  quelorior: 'ruban-artiste', duo: 'ruban-jumeaux', mime: 'ruban-scene', munja: 'ruban-spectral', zorua: 'ruban-illusion', evoli: 'ruban-evolution', zeraora: 'ruban-plasma',
 } as Record<CharacterId, string>;
 export const championRelic = (c: CharacterId): string | undefined => RUBANS[c];
 

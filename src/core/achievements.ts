@@ -66,7 +66,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   // Tournoi des Champions
   { id: 'tournoi-1', name: 'Premier Titre', icon: '🏆', text: 'Remporter le Tournoi des Champions.', check: (c) => (c.save.tournoiWins ?? 0) >= 1 },
   { id: 'tournoi-3', name: 'Grand Champion', icon: '🏆', hard: true, text: 'Remporter 3 fois le Tournoi des Champions.', check: (c) => (c.save.tournoiWins ?? 0) >= 3 },
-  { id: 'tournoi-tous', name: 'Légende de l’Arène', icon: '👑', hard: true, text: 'Remporter le Tournoi des Champions avec les 11 Pokémon.', check: (c) => TOURNOI_ROSTER.every((ch) => c.save.completions?.[`${ch}:tournoi`] !== undefined) },
+  { id: 'tournoi-tous', name: 'Légende de l’Arène', icon: '👑', hard: true, text: 'Remporter le Tournoi des Champions avec les 12 Pokémon.', check: (c) => TOURNOI_ROSTER.every((ch) => c.save.completions?.[`${ch}:tournoi`] !== undefined) },
   { id: 'tournoi-skin', name: 'Star du Podium', icon: '✨', text: 'Remporter le Tournoi des Champions avec un skin.', check: (c) => tournoiWon(c) && !!c.run?.skin },
   { id: 'tournoi-detrone', name: 'Passation de Pouvoir', icon: '🔁', text: 'Battre ton propre Champion en titre au Tournoi des Champions.', check: (c) => tournoiWon(c) && !!c.run?.tournoiFoes[6]?.former },
   { id: 'tournoi-increvable', name: 'Increvable', icon: '🩹', hard: true, text: 'Remporter le Tournoi des Champions sans jamais passer par l’Infirmerie.', check: (c) => tournoiWon(c) && !c.run?.tournoiHealUsed },
