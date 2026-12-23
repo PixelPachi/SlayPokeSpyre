@@ -7,7 +7,7 @@ import type { Combat } from './engine';
 import { applyDamageModifiers } from './statuses';
 import type { CardDef, Effect, Card, EnemyMove } from '../model';
 import { PLATES, GEMS } from './constants';
-import { baseName, hasAnyStatus } from './utils';
+import { baseName, hasAnyStatus, stacksOf } from './utils';
 
 /** Dégâts d'un coup : base + Attaque → bonus de type → table des types → Paralysie/Brûlure/Peur → arrondi. */
 export function computeDamage(base: number, attacker: Fighter, defender: Fighter, type: PokeType) {
@@ -137,8 +137,8 @@ export function previewCardDamage(c: Combat, card: Card, targetUid?: number): nu
   // Mauvais Rêve : ne frappe pas une cible qui n'est pas affaiblie
   if (hit?.siAffaibli && target && !hasAnyStatus(target) && (target.statuses.attaque ?? 0) >= 0 && (target.statuses.defense ?? 0) >= 0) return 0;
   if (hit?.contreStatut && target && hasAnyStatus(target)) base += hit.amount;
-  if (hit?.contre && target && (target.statuses[hit.contre] ?? 0) > 0) base += hit.amount;
-  if (hit?.parStatut && target) base += (target.statuses[hit.parStatut] ?? 0) * (hit.parStatutX ?? 1);
+  if (hit?.contre && target && stacksOf(target, hit.contre) > 0) base += hit.amount;
+  if (hit?.parStatut && target) base += stacksOf(target, hit.parStatut) * (hit.parStatutX ?? 1);
   if (hit?.attaqueCible && target) base += Math.max(0, target.statuses.attaque ?? 0) * (hit.attaqueCibleX ?? 1) - (c.player.statuses.attaque ?? 0); // Tricherie
   if (hit?.siIntentAttaque && target && target.intent.damage !== undefined) base += hit.siIntentAttaque - hit.amount; // Coup Bas
   if (hit?.siCopieEnMain && c.hand.some((k) => c.isCopy(k))) base += hit.siCopieEnMain - hit.amount; // Double Jeu
@@ -178,7 +178,7 @@ export function previewOn(c: Combat, card: Card, targetUid: number): { perHit: n
   const hit = d.effects.find((e): e is Extract<Effect, { kind: 'degats' }> => e.kind === 'degats');
   // Nombre de coups comme à la résolution (Coup Fulgurant, Tempête Plasma, Danse Trompeuse…)
   const n = !hit ? 1 : (hit.hitsParSoi ? Math.floor((c.player.statuses[hit.hitsParSoi] ?? 0) / (hit.hitsParSoiPer ?? 1)) : 0) + (hit.hitsParJouees ? c.cardsThisTurn : 0) + (hit.hitsParPioche ? c.drawnTurn : 0)
-    + (hit.parPosipi ? (c.duo?.posipiTurn ?? 0) : hit.hitsSiDeguise && c.disguise ? hit.hitsSiDeguise : hit.hitsSiStatut && (t.statuses[hit.hitsSiStatut.status] ?? 0) > 0 ? hit.hitsSiStatut.hits : (hit.hits ?? 1));
+    + (hit.parPosipi ? (c.duo?.posipiTurn ?? 0) : hit.hitsSiDeguise && c.disguise ? hit.hitsSiDeguise : hit.hitsSiStatut && stacksOf(t, hit.hitsSiStatut.status) > 0 ? hit.hitsSiStatut.hits : (hit.hits ?? 1));
   const hits = hit?.hitsMax && hit.hitsMax !== n ? `${n}-${hit.hitsMax}` : String(n);
   const mult = typeMultiplier(d.pokeType, t.types);
   const eff = effectivenessOf(mult, hasImmunity(d.pokeType, t.types));

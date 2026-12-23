@@ -1,4 +1,5 @@
 // Effets uniques des cartes de Champion (débloquées par le Tournoi des Champions).
+import { stacksOf } from '../utils';
 import type { CardDef, Effect, StatusId } from '../../model';
 import type { Combat } from '../engine';
 import type { EnemyState } from '../types';
@@ -76,14 +77,14 @@ export const CHAMPION_EFFECTS: Partial<EffectHandlers> = {
         break;
       }
       // Caninos
-      case 'crocs': hit(c, d, t, n); if (t && (t.statuses.brulure ?? 0) > 0) c.addStatus(p, 'player', 'elan', t.statuses.brulure!); break;
+      case 'crocs': hit(c, d, t, n); if (t && stacksOf(t, 'brulure') > 0) c.addStatus(p, 'player', 'elan', stacksOf(t, 'brulure')); break;
       case 'course': c.addStatus(p, 'player', 'elan', n); c.elanKeepTurn = c.turn; break;
       case 'eruption':
         for (const e of c.aliveEnemies()) {
-          const b = e.statuses.brulure ?? 0;
+          const b = stacksOf(e, 'brulure'); // le Magma compte comme de la Brûlure
           if (b <= 0) continue;
           hit(c, d, e, b * n, { noAura: true });
-          if (e.hp > 0) e.statuses.brulure = Math.ceil(b / 2);
+          if (e.hp > 0) for (const k of ['brulure', 'magma'] as const) if (e.statuses[k]) e.statuses[k] = Math.ceil(e.statuses[k]! / 2);
         }
         break;
       case 'flamme': {

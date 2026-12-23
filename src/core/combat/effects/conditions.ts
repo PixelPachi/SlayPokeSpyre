@@ -3,12 +3,13 @@ import type { SiCond } from '../../model';
 import type { Combat } from '../engine';
 import type { EnemyState } from '../types';
 import type { EffectHandlers } from './types';
+import { stacksOf } from '../utils';
 
 /** La condition est-elle remplie (sans rien consommer) ? */
 export function condMet(c: Combat, cond: SiCond, target: EnemyState | null | undefined): boolean {
   const p = c.player;
   if ('aura' in cond) return Math.max(p.aura, c.auraAtPlay) >= cond.aura; // l'attaque a pu consommer l'Aura juste avant
-  if ('cible' in cond) return !!target && (target.statuses[cond.cible] ?? 0) > 0;
+  if ('cible' in cond) return !!target && stacksOf(target, cond.cible) > 0; // le Magma compte comme de la Brûlure
   if ('soi' in cond) return (p.statuses[cond.soi] ?? 0) >= (cond.min ?? 1);
   if ('mur' in cond) return !!(p.statuses['mur-protection'] || p.statuses['mur-lumiere']);
   if ('autrePoke' in cond) return c.otherPokeTurn === c.turn;

@@ -98,3 +98,22 @@ it('aucun identifiant de carte en double', async () => {
   for (const d of allCards()) seen.set(d.id, (seen.get(d.id) ?? 0) + 1);
   expect([...seen].filter(([, n]) => n > 1).map(([id]) => id)).toEqual([]);
 });
+
+it('Onde de Ferveur : frappe avec la moitié de l’Aura sans la consommer, puis la double', () => {
+  const a = mk('riolu', ['riolu-ch-onde']);
+  a.c.player.aura = 10;
+  const hp = a.e.hp;
+  a.c.play(a.take('riolu-ch-onde').uid);
+  expect(a.c.player.aura).toBe(20);
+  expect(hp - a.e.hp).toBeGreaterThan(0);
+});
+
+it('le Magma compte comme de la Brûlure pour les cartes', () => {
+  const a = mk('caninos', ['can-meteores']);
+  const sans = (() => { const hp = a.e.hp; a.c.play(a.take('can-meteores').uid); return hp - a.e.hp; })();
+  const b = mk('caninos', ['can-meteores']);
+  b.e.statuses.magma = 5;
+  const k = b.take('can-meteores');
+  const hp = b.e.hp; b.c.play(k.uid);
+  expect(hp - b.e.hp).toBeGreaterThan(sans);
+});

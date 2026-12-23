@@ -20,6 +20,11 @@ export function baseName(name: string): string {
   return name.replace(/\+$/, '');
 }
 
+/** Cumul d'un statut sur un combattant ; le Magma compte comme de la Brûlure. */
+export function stacksOf(f: Fighter, s: StatusId): number {
+  return (f.statuses[s] ?? 0) + (s === 'brulure' ? f.statuses.magma ?? 0 : 0);
+}
+
 /** A au moins un statut négatif « classique » (pour les cartes « contre un ennemi sous statut »). */
 export function hasAnyStatus(f: Fighter): boolean {
   const s = f.statuses;

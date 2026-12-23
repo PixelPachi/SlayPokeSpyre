@@ -33,7 +33,7 @@ export function applyForm(c: Combat, form: EeveeEvo | null, t?: EnemyState): voi
   switch (form) {
     case null: c.draw(1); break;
     case 'aquali': c.gainBlock(c.player, 'player', 3); break;
-    case 'pyroli': { const e = pickTarget(c, t); if (e && (e.statuses.brulure ?? 0) > 0) c.resolve({ kind: 'detonation', status: 'brulure', per: 2 }, source('feu'), e); break; }
+    case 'pyroli': { const e = pickTarget(c, t); if (e && ((e.statuses.brulure ?? 0) > 0 || (e.statuses.magma ?? 0) > 0)) c.resolve({ kind: 'detonation', status: 'brulure', per: 2 }, source('feu'), e); break; }
     case 'voltali': { const e = pickTarget(c, t); if (e) { c.strike(e, 4, source('electrik')); c.checkEnd(); } break; }
     case 'mentali': c.addStatus(c.player, 'player', 'attaque', 1); break;
     case 'noctali': c.addStatus(c.player, 'player', 'defense', 1); break;

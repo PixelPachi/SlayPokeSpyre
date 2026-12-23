@@ -44,14 +44,18 @@ export const STATUS_EFFECTS: EffectHandlers = {
   },
   'statut-mult': (c, eff, _d, target) => {
     for (const t of eff.on === 'tous' ? c.aliveEnemies() : target ? [target] : []) {
-      const v = t.statuses[eff.status] ?? 0;
-      if (v > 0) c.addStatus(t, t.uid, eff.status, v * (eff.mult - 1));
+      for (const s of eff.status === 'brulure' ? (['brulure', 'magma'] as const) : [eff.status]) { // le Magma compte comme de la Brûlure
+        const v = t.statuses[s] ?? 0;
+        if (v > 0) c.addStatus(t, t.uid, s, v * (eff.mult - 1));
+      }
     }
   },
   'multiplie-statut': (c, eff, _d, target) => {
     const t = target;
-    const n = t?.statuses[eff.status] ?? 0;
-    if (t && n > 0) c.addStatus(t, t.uid, eff.status, n * (eff.mult - 1));
+    for (const s of eff.status === 'brulure' ? (['brulure', 'magma'] as const) : [eff.status]) {
+      const n = t?.statuses[s] ?? 0;
+      if (t && n > 0) c.addStatus(t, t.uid, s, n * (eff.mult - 1));
+    }
   },
   affaiblit: (c, eff, d, target) => {
     // (sur une carte qui vise tous les ennemis : chacun est affaibli)

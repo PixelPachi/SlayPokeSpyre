@@ -307,9 +307,9 @@ function playCardInner(self: Combat, cardUid: number, targetUid?: number): boole
   if (so && d.cost === 0 && !d.xCost && self.phase === 'joueur') { const alive = self.aliveEnemies(); if (alive.length) { self.strike(self.rng.pick(alive), 3 * so, d); self.checkEnd(); } }
   if (self.chromaCharm && self.phase === 'joueur') {
     // Flamme Dorée (Caninos chromatique) : la carte chromatique fait exploser la Brûlure de sa cible
-    if (self.chromaPlaying && self.player.character === 'caninos' && target && target.hp > 0 && (target.statuses.brulure ?? 0) > 0) {
-      const b = target.statuses.brulure!;
-      delete target.statuses.brulure;
+    if (self.chromaPlaying && self.player.character === 'caninos' && target && target.hp > 0 && ((target.statuses.brulure ?? 0) > 0 || (target.statuses.magma ?? 0) > 0)) {
+      const b = (target.statuses.brulure ?? 0) + (target.statuses.magma ?? 0); // le Magma explose avec la Brûlure
+      delete target.statuses.brulure; delete target.statuses.magma;
       self.events.push({ type: 'player-move', name: `Flamme Dorée : la Brûlure explose (${b * 2}) !` });
       self.dealDamage(target, target.uid, b * 2, 'normal');
       self.checkEnd();
