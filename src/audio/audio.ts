@@ -432,7 +432,40 @@ export function playTheme(id: string): void {
 function sfxReady(): AudioContext | null {
   if (mode === 'muet') return null;
   const c = ensure();
-  return c && c.state === 'running' ? c : null;
+  if (c && c.state === 'running') { loadSe(c); return c; }
+  return null;
+}
+
+// ——— Bruitages en fichiers (Pokémon Donjon Mystère) ———
+const SE_FILES = new Set(['clic', 'carte', 'baie', 'soin', 'statut', 'protection', 'coup', 'ko', 'victoire', 'defaite',
+  't-normal', 't-feu', 't-eau', 't-plante', 't-electrik', 't-glace', 't-combat', 't-poison', 't-sol', 't-vol', 't-psy',
+  't-insecte', 't-roche', 't-spectre', 't-dragon', 't-tenebres', 't-acier', 't-fee']);
+const seBuffers = new Map<string, AudioBuffer | null>();
+let seLoading = false;
+function loadSe(c: AudioContext): void {
+  if (seLoading) return;
+  seLoading = true;
+  for (const n of SE_FILES) {
+    seBuffers.set(n, null);
+    fetch(`${import.meta.env.BASE_URL}audio/se/${n}.mp3`)
+      .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))))
+      .then((b) => c.decodeAudioData(b))
+      .then((buf) => seBuffers.set(n, buf))
+      .catch(() => SE_FILES.delete(n));
+  }
+}
+/** Joue un bruitage en fichier ; renvoie false si indisponible (repli sur le son synthétisé). */
+function playSe(c: AudioContext, name: string, gain = 1): boolean {
+  loadSe(c);
+  const buf = seBuffers.get(name);
+  if (!buf) return false;
+  const src = c.createBufferSource();
+  src.buffer = buf;
+  const g = c.createGain();
+  g.gain.value = 1.6 * gain;
+  src.connect(g); g.connect(sfxBus);
+  src.start();
+  return true;
 }
 
 /** Bruitage d'une attaque selon son type. */
@@ -442,6 +475,7 @@ export function sfxType(type: PokeType, power = 1): void {
   const t = c.currentTime + 0.01;
   const o = sfxBus;
   const v = Math.min(1.2, 0.7 + power * 0.3);
+  if (playSe(c, `t-${type}`, v * 0.8)) return;
   switch (type) {
     case 'normal':
       tone(o, t, 520, 0.08, 'square', 0.3 * v, { glide: 0.5 });
@@ -528,6 +562,7 @@ export function sfx(name: 'coup' | 'protection' | 'soin' | 'ko' | 'statut' | 'ba
   if (!c) return;
   const t = c.currentTime + 0.01;
   const o = sfxBus;
+  if (name !== 'shiny' && name !== 'cloche' && playSe(c, name)) return;
   switch (name) {
     case 'coup': tone(o, t, 180, 0.12, 'square', 0.25, { glide: 0.4 }); noise(o, t, 0.08, 0.35, 'lowpass', 1500); break;
     case 'protection': tone(o, t, 330, 0.15, 'triangle', 0.4, { glide: 1.3 }); tone(o, t, 990, 0.12, 'sine', 0.15); break;
@@ -581,3 +616,4 @@ export function playCry(file: string, gain = 1): void {
   a.volume = Math.max(0, Math.min(1, levels.effets * gain));
   void a.play().catch(() => undefined);
 }
+(window as unknown as { __sfx?: typeof sfx }).__sfx = sfx;
