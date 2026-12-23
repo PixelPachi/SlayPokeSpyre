@@ -33,7 +33,7 @@ export const BRINDIBOU_CARDS: CardDef[] = [
   c('tir-precis', 'Tir Précis', 'vol', 'attaque', 'commune', 1, 'ennemi', [tir(5), vis(1)], { effects: [tir(8), vis(1)] }),
   c('flechette', 'Fléchette', 'vol', 'attaque', 'commune', 0, 'ennemi', [tir(2)], { effects: [tir(4)] }),
   c('mise-en-joue', 'Mise en Joue', 'normal', 'technique', 'commune', 0, 'soi', [vis(5)], { effects: [vis(7)] }),
-  c('regard-fixe', 'Regard Fixe', 'normal', 'technique', 'commune', 1, 'soi', [vis(8), draw(1)], { effects: [vis(11), draw(1)] }),
+  c('regard-fixe', 'Regard Fixe', 'normal', 'technique', 'commune', 1, 'soi', [vis(8), draw(1)], { effects: [vis(11), draw(1)] }, ['epuisee']),
   c('observation', 'Observation', 'psy', 'technique', 'commune', 0, 'soi', [obs(3)], { effects: [obs(4)] }),
   c('clairvoyance', 'Clairvoyance', 'psy', 'technique', 'commune', 1, 'soi', [obs(3), vis(3)], { effects: [obs(4), vis(4)] }),
   c('vol-de-nuit', 'Vol de Nuit', 'vol', 'attaque', 'commune', 1, 'ennemi', [dmg(6), b('si-observe', 0, [dmg(4)])], { effects: [dmg(8), b('si-observe', 0, [dmg(5)])] }),
