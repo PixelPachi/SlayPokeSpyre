@@ -4,7 +4,7 @@ import type { PokeType } from '../core/types';
 import { CHARACTERS } from './characters';
 import { SKINS } from './skins';
 
-export const TOURNOI_ROSTER: CharacterId[] = ['riolu', 'vipelierre', 'kangourex', 'caninos', 'mew', 'quelorior', 'duo', 'mime', 'munja', 'zorua', 'evoli', 'zeraora'];
+export const TOURNOI_ROSTER: CharacterId[] = ['riolu', 'vipelierre', 'kangourex', 'caninos', 'mew', 'quelorior', 'duo', 'mime', 'munja', 'zorua', 'evoli', 'zeraora', 'brindibou'];
 
 /** Les 7 tours du tournoi : nom, PA du champion, PV, nombre de cartes d'archétype en plus du deck de départ. */
 export const TOURNOI_ROUNDS: { name: string; short: string; pa: number; hp: number; extra: number; upgrade: number; dmg: number }[] = [
@@ -30,7 +30,7 @@ export const CHAMPION_STYLE: Record<CharacterId, { gimmick: string; text: string
   munja: { gimmick: 'Mue', text: 'Commence le combat avec 2 Mues (chaque Mue annule un coup).' },
   zorua: { gimmick: 'Illusion', text: 'Il prend TON apparence et, en plus de ses propres cartes, joue 5 cartes copiées dans TON deck.' },
   zeraora: { gimmick: 'Survoltage', text: 'Chaque carte qu’il joue lui donne 1 Courant : à 5 Courant, son attaque suivante frappe une fois de plus. Ses Marques te font perdre autant de PV que ta Marque totale.' },
-  brindibou: { gimmick: 'Visée', text: 'Il vise patiemment : chaque tour sans attaquer, sa prochaine attaque gagne en puissance.' },
+  brindibou: { gimmick: 'Visée', text: 'Un tour sur trois, il vise au lieu d’attaquer et gagne de la Visée : sa prochaine attaque l’ajoute entièrement à ses dégâts.' },
   evoli: { gimmick: 'Évolution', text: 'Sous la moitié de ses PV, il évolue en la forme la plus gênante pour toi.' },
 };
 

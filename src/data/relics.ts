@@ -143,6 +143,8 @@ export const RELICS: RelicDef[] = [
     text: 'Au début de chaque combat, inflige 1 Tourmente à tous les ennemis.' },
   { id: 'ruban-plasma', name: 'Ruban Plasma', sprite: 'ruban-plasma', rarity: 'rare', owner: 'zeraora', champion: true,
     text: 'Au premier tour de chaque combat, gagne 5 Courant.' },
+  { id: 'ruban-plume', name: 'Ruban Plumé', sprite: 'ruban-plume', rarity: 'rare', owner: 'brindibou', champion: true,
+    text: 'Au premier tour de chaque combat, gagne une Flèche-Plume et 4 Visée.' },
   { id: 'ruban-evolution', name: 'Ruban Évolution', sprite: 'ruban-evolution', rarity: 'rare', owner: 'evoli', champion: true,
     text: 'Au premier tour de chaque combat, pioche 2 cartes de plus.' },
   // ——— Riolu (débloqués par niveau) ———

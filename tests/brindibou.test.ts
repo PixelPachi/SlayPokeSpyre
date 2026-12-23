@@ -23,7 +23,7 @@ describe('Brindibou', () => {
     const unlock = new Set(Object.values(UNLOCKS.brindibou ?? {}).flat());
     const pool = rewardPool('brindibou');
     expect(pool.length).toBeGreaterThanOrEqual(78);
-    for (const d of pool) expect(unlock.has(d.id), d.id).toBe(true);
+    for (const d of pool.filter((x) => !x.id.startsWith('brin-ch-'))) expect(unlock.has(d.id), d.id).toBe(true);
     expect(pool.some((d) => d.id === 'brin-plume-spectrale')).toBe(false);
     for (const d of BRINDIBOU_CARDS) for (const up of [false, true]) {
       const t = cardText(cardDef(d.id, up), null, null);

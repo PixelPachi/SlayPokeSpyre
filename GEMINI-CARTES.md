@@ -26,7 +26,7 @@ Puis préciser la couleur :
 
 Quand les cadres seront faits, envoie-les-moi : j'ajusterai la position du nom, du coût et de la description pour qu'ils tombent pile dans les zones du cadre.
 
-## 2. Les illustrations des capacités (1229 images)
+## 2. Les illustrations des capacités (1233 images)
 
 Dossier : `src/assets/cartes/illustrations/`, format paysage **800 × 600** (4:3). Où déposer l'image : `neutres/<slug>.webp` pour une version sans Pokémon utilisée par des cartes du joueur (elle sert à tous les Pokémon qui apprennent la capacité, par exemple Façade), `ennemis/<slug>.webp` pour une version sans Pokémon réservée aux ennemis, `<perso>/<slug>.webp` pour une version dessinée avec le Pokémon du personnage, et `<perso>/<skin>/<slug>.webp` pour une carte propre à un skin (id du skin dans `src/data/skins.ts`).
 
@@ -36,7 +36,7 @@ Prompt commun :
 
 Puis, selon la colonne « Pokémon dans l'image » :
 
-- **Capacité exclusive (951 images)** — un seul personnage l'apprend, il apparaît dans l'image : *« Le Pokémon <nom> lance la capacité <capacité> : <ambiance visuelle>. Le Pokémon est fidèle à son apparence officielle, en pleine action, l'effet de la capacité occupe une grande partie de l'image. »*
+- **Capacité exclusive (955 images)** — un seul personnage l'apprend, il apparaît dans l'image : *« Le Pokémon <nom> lance la capacité <capacité> : <ambiance visuelle>. Le Pokémon est fidèle à son apparence officielle, en pleine action, l'effet de la capacité occupe une grande partie de l'image. »*
 - **Capacité partagée (278 images)** — plusieurs Pokémon l'apprennent, l'image sert pour tous : *« Capacité <capacité> : <ambiance visuelle>. Aucun Pokémon ni personnage : on montre la capacité elle-même (énergie, élément, impact, geste). »*
 
 Mew utilise les cartes de tous les personnages : une capacité que seuls Riolu et Mew apprennent (comme Aurasphère) montre Riolu, et Mew n'apparaît que sur ses propres capacités (Morphing, Métronome…).
@@ -311,6 +311,7 @@ Mew utilise les cartes de tous les personnages : une capacité que seuls Riolu e
 | `coupe.png` | Coupe | Normal · Attaque | Vipélierre, Kangourex, Munja | Aucun (capacité seule) | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
 | `courant-continu.png` | Courant Continu | Électrik · Technique | Zeraora | **Zeraora** lance la capacité | éclairs jaunes, étincelles, arcs électriques | ☐ |
 | `courant-marin.png` | Courant Marin | Eau · Talent | Kangourex | **Kangourex** (avec son Bébé dans la poche) lance la capacité | jets et vagues d’eau bleue, éclaboussures | ☐ |
+| `couronne-de-plumes.png` | Couronne de Plumes | Plante · Technique | Brindibou | **Brindibou** lance la capacité | lianes, feuilles, graines et lumière verte | ☐ |
 | `couronne-solaire.png` | Couronne Solaire | Feu · Attaque | Évoli | **Évoli** lance la capacité | flammes orange et rouges, braises, chaleur | ☐ |
 | `course-ardente.png` | Course Ardente | Feu · Technique | Caninos | **Caninos** lance la capacité | flammes orange et rouges, braises, chaleur | ☐ |
 | `course-folle.png` | Course Folle | Normal · Attaque | Évoli | **Évoli** lance la capacité | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
@@ -555,6 +556,7 @@ Mew utilise les cartes de tous les personnages : une capacité que seuls Riolu e
 | `flammes-jumelles.png` | Flammes Jumelles | Feu · Attaque | Riolu | **Riolu** lance la capacité | flammes orange et rouges, braises, chaleur | ☐ |
 | `flatterie.png` | Flatterie | Ténèbres · Technique | Zorua | **Zorua** lance la capacité | ténèbres, griffes d’ombre, lueurs rouges | ☐ |
 | `fleau.png` | Fléau | Spectre · Attaque | Munja | **Munja** lance la capacité | ombres violettes, flammes fantomatiques | ☐ |
+| `fleche-de-l-arene.png` | Flèche de l’Arène | Vol · Attaque | Brindibou | **Brindibou** lance la capacité | bourrasques, plumes, courants d’air | ☐ |
 | `fleche-fatale.png` | Flèche Fatale | Vol · Attaque | Brindibou | **Brindibou** lance la capacité | bourrasques, plumes, courants d’air | ☐ |
 | `flechette.png` | Fléchette | Vol · Attaque | Brindibou | **Brindibou** lance la capacité | bourrasques, plumes, courants d’air | ☐ |
 | `floraison.png` | Floraison | Plante · Talent | Évoli | **Évoli** lance la capacité | lianes, feuilles, graines et lumière verte | ☐ |
@@ -913,6 +915,7 @@ Mew utilise les cartes de tous les personnages : une capacité que seuls Riolu e
 | `pluie-de-graines.png` | Pluie de Graines | Plante · Attaque | Brindibou, Évoli | Aucun (capacité seule) | lianes, feuilles, graines et lumière verte | ☐ |
 | `pluie-de-petales.png` | Pluie de Pétales | Fée · Attaque | Riolu | **Riolu** lance la capacité | lumière rose et blanche, étoiles, paillettes | ☐ |
 | `pluie-de-stalactites.png` | Pluie de Stalactites | Glace · Attaque | M. Mime | **M. Mime** lance la capacité | cristaux de glace, givre, brume froide bleutée | ☐ |
+| `pluie-olympique.png` | Pluie Olympique | Vol · Attaque | Brindibou | **Brindibou** lance la capacité | bourrasques, plumes, courants d’air | ☐ |
 | `plumage.png` | Plumage | Vol · Technique | Brindibou | **Brindibou** lance la capacité | bourrasques, plumes, courants d’air | ☐ |
 | `plumage-spectral.png` | Plumage Spectral | Spectre · Talent | Brindibou | **Brindibou** lance la capacité | ombres violettes, flammes fantomatiques | ☐ |
 | `plume-boomerang.png` | Plume Boomerang | Vol · Attaque | Brindibou | **Brindibou** lance la capacité | bourrasques, plumes, courants d’air | ☐ |
@@ -1020,6 +1023,7 @@ Mew utilise les cartes de tous les personnages : une capacité que seuls Riolu e
 | `regard-curieux.png` | Regard Curieux | Normal · Technique | Évoli | **Évoli** lance la capacité | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
 | `regard-d-eclipse.png` | Regard d’Éclipse | Normal · Technique | Évoli | **Évoli** lance la capacité | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
 | `regard-de-lune.png` | Regard de Lune | Ténèbres · Technique | Évoli | **Évoli** lance la capacité | ténèbres, griffes d’ombre, lueurs rouges | ☐ |
+| `regard-du-vainqueur.png` | Regard du Vainqueur | Psy · Technique | Brindibou | **Brindibou** lance la capacité | ondes psychiques roses et violettes, distorsion | ☐ |
 | `regard-fixe.png` | Regard Fixe | Normal · Technique | Brindibou | **Brindibou** lance la capacité | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
 | `regard-hypnotique.png` | Regard Hypnotique | Psy · Technique | Évoli | **Évoli** lance la capacité | ondes psychiques roses et violettes, distorsion | ☐ |
 | `regard-medusant.png` | Regard Médusant | Normal · Technique | Vipélierre, Zeraora | Aucun (capacité seule) | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |

@@ -17,6 +17,8 @@ const mu = cardMaker('munja', 'mun-ch');
 const zo = cardMaker('zorua', 'zor-ch');
 const ev = cardMaker('evoli', 'evo-ch');
 const ze = cardMaker('zeraora', 'zer-ch');
+const br = cardMaker('brindibou', 'brin-ch');
+const bri = (id: string, n: number): Effect => ({ kind: 'brindibou', id, n });
 
 export const TOURNOI_CARDS: CardDef[] = [
   // ——— Riolu ———
@@ -74,6 +76,11 @@ export const TOURNOI_CARDS: CardDef[] = [
   ze('marque', 'Marque du Vainqueur', 'tenebres', 'technique', 'peu-commune', 1, 'ennemi', [ch('marque-vainqueur', 2)], { effects: [ch('marque-vainqueur', 3)] }),
   ze('eclair', 'Éclair Olympique', 'electrik', 'attaque', 'peu-commune', 2, 'tous', [ch('eclair-olympique', 4)], { effects: [ch('eclair-olympique', 6)] }),
   ze('plasma', 'Plasma Couronné', 'electrik', 'technique', 'rare', 1, 'soi', [ch('plasma-couronne', 1)], { cost: 0 }, ['epuisee']),
+  // ——— Brindibou ———
+  br('fleche', 'Flèche de l’Arène', 'vol', 'attaque', 'commune', 1, 'ennemi', [dmg(7, { tir: true }), st('visee', 2, 'soi')], { effects: [dmg(10, { tir: true }), st('visee', 3, 'soi')] }),
+  br('regard', 'Regard du Vainqueur', 'psy', 'technique', 'peu-commune', 1, 'soi', [st('visee', 6, 'soi'), bri('observer', 2)], { effects: [st('visee', 9, 'soi'), bri('observer', 3)] }),
+  br('pluie', 'Pluie Olympique', 'vol', 'attaque', 'peu-commune', 2, 'tous', [dmg(5), bri('plume', 1)], { effects: [dmg(7), bri('plume', 2)] }),
+  br('couronne', 'Couronne de Plumes', 'plante', 'technique', 'rare', 1, 'soi', [bri('fleche', 1), bri('visee-mult', 2)], { cost: 0 }, ['epuisee']),
   // ——— Évoli ———
   ev('charge', 'Charge Prometteuse', 'normal', 'attaque', 'commune', 1, 'ennemi', [dmg(5, { parAdaptable: 1 })], { effects: [dmg(7, { parAdaptable: 2 })], keywords: ['adaptable'] }),
   ev('calin', 'Câlin Évolutif', 'normal', 'technique', 'commune', 1, 'soi', [{ kind: 'protection-par-pioche', per: 2, base: 4 }], { effects: [{ kind: 'protection-par-pioche', per: 3, base: 5 }] }),

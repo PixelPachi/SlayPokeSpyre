@@ -188,6 +188,17 @@ export function championMove(c: Combat, e: EnemyState): EnemyMove {
     }
     c.addStatus(e, e.uid, 'courant', cur - (e.statuses.courant ?? 0));
   }
+  // Brindibou : Visée — un tour sur trois, il vise au lieu d'attaquer ; sa prochaine attaque gagne toute sa Visée en dégâts
+  if (who === 'brindibou') {
+    if (e.step % 3 === 2) {
+      for (let i = chosen.length - 1; i >= 0; i--) if ((chosen[i].damage ?? 0) > 0) chosen.splice(i, 1);
+      chosen.push({ id: 'mise-en-joue', name: 'Mise en joue 🎯', weight: 0, intent: 'boost', selfStatus: { status: 'visee', stacks: 4 + 2 * s.round } });
+    } else {
+      const aim = e.statuses.visee ?? 0;
+      const i = chosen.findIndex((m) => (m.damage ?? 0) > 0);
+      if (aim > 0 && i >= 0) { chosen[i] = { ...chosen[i], name: `${chosen[i].name} 🎯`, damage: chosen[i].damage! + aim }; e.statuses.visee = 0; }
+    }
+  }
   skinTalent(c, e, s, chosen);
   const mult = s.dmg ?? 1;
   if (mult !== 1) for (let i = 0; i < chosen.length; i++) if (chosen[i].damage) chosen[i] = { ...chosen[i], damage: Math.max(1, Math.round(chosen[i].damage! * mult)) };
