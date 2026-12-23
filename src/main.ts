@@ -531,6 +531,7 @@ function tournoiFight(run: Run, skipIntro = false): void {
       const name = setup.name ?? setup.form?.name ?? CHARACTERS[foe.character].name;
       run.bossesDefeated++;
       run.bossIds.push(...enemies);
+      if (foe.skin === 'shiny') run.tournoiShinyBeaten = true;
       run.tournoiRound++;
       run.tournoiAnim = true;
       if (run.tournoiRound >= TOURNOI_ROUNDS.length) {
@@ -865,12 +866,10 @@ function endRun(run: Run, victory: boolean): void {
   // Boss Rush remporté : compteur (succès) et case de complétion du Pokémon, quel que soit le skin
   // Tournoi gagné : case de complétion, 4 cartes et le Ruban de Champion débloqués pour tous les modes
   if (run.mode === 'tournoi' && victory) {
-    const first = save.completions?.[`${run.character}:tournoi`] === undefined;
     save.tournoiWins = (save.tournoiWins ?? 0) + 1;
     save.tournoiChampion = { character: run.character, skin: run.skin, deck: run.deck.map((k) => ({ defId: k.defId, upgraded: k.upgraded })) };
     (save.completions ??= {})[`${run.character}:tournoi`] ??= Date.now();
     writeSave(save);
-    if (first) showAchievement({ name: `Champion du Tournoi : ${CHARACTERS[run.character].name}`, icon: '🏆', text: '4 nouvelles cartes et un Ruban de Champion sont débloqués pour tous les modes de jeu !', hard: true }, 600);
   }
   if (run.mode === 'rush' && victory) {
     save.rushWins = (save.rushWins ?? 0) + 1;

@@ -34,6 +34,9 @@ export interface AchievementCtx {
   runEnd?: { victory: boolean };
 }
 
+/** Fin d'un Tournoi des Champions gagné. */
+const tournoiWon = (c: AchievementCtx) => c.run?.mode === 'tournoi' && c.run.tournoiRound >= 7;
+
 export interface AchievementDef {
   id: string;
   name: string;
@@ -58,7 +61,14 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   { id: 'gardien', name: 'Gardien vaincu', icon: '🛡️', text: 'Vaincre le gardien d’une zone.', check: (c) => !!c.fight?.won && !!c.fight.boss },
   { id: 'maitre-du-temps', name: 'Maître du Temps', icon: '⏳', text: 'Apaiser Dialga Primal au sommet de la Tour du Temps.', check: (c) => won(c) },
   { id: 'boss-rush-5', name: 'Maître de l’espace', icon: '🌀', hard: true, text: 'Remporter 5 fois le Boss Rush (Palkia vaincu).', check: (c) => (c.save.rushWins ?? 0) >= 5 },
+  // Tournoi des Champions
+  { id: 'tournoi-1', name: 'Premier Titre', icon: '🏆', text: 'Remporter le Tournoi des Champions.', check: (c) => (c.save.tournoiWins ?? 0) >= 1 },
   { id: 'tournoi-3', name: 'Grand Champion', icon: '🏆', hard: true, text: 'Remporter 3 fois le Tournoi des Champions.', check: (c) => (c.save.tournoiWins ?? 0) >= 3 },
+  { id: 'tournoi-tous', name: 'Légende de l’Arène', icon: '👑', hard: true, text: 'Remporter le Tournoi des Champions avec les 11 Pokémon.', check: (c) => ALL_CHARS.every((ch) => c.save.completions?.[`${ch}:tournoi`] !== undefined) },
+  { id: 'tournoi-skin', name: 'Star du Podium', icon: '✨', text: 'Remporter le Tournoi des Champions avec un skin.', check: (c) => tournoiWon(c) && !!c.run?.skin },
+  { id: 'tournoi-detrone', name: 'Passation de Pouvoir', icon: '🔁', text: 'Battre ton propre Champion en titre au Tournoi des Champions.', check: (c) => tournoiWon(c) && !!c.run?.tournoiFoes[6]?.former },
+  { id: 'tournoi-increvable', name: 'Increvable', icon: '🩹', hard: true, text: 'Remporter le Tournoi des Champions sans jamais passer par l’Infirmerie.', check: (c) => tournoiWon(c) && !c.run?.tournoiHealUsed },
+  { id: 'tournoi-chroma', name: 'Éclat dans l’Arène', icon: '🌟', text: 'Vaincre un champion chromatique au Tournoi des Champions.', check: (c) => !!c.run?.tournoiShinyBeaten },
   { id: 'legende-originelle', name: 'Légende originelle', icon: '🌌', hard: true, text: 'Vaincre Arceus dans la Salle Originelle.', check: (c) => won(c) && c.run!.bossIds.includes('arceus') },
   { id: 'envers-du-monde', name: 'L’envers du monde', icon: '🌀', hard: true, text: 'Vaincre Giratina Originel dans le Monde Distorsion.', check: (c) => won(c) && c.run!.bossIds.includes('giratina-originel') },
   { id: 'equipe-complete', name: 'Équipe au complet', icon: '🎒', text: 'Débloquer tous les Pokémon jouables.', check: (c) => ALL_CHARS.every((ch) => c.save.characters?.includes(ch)) },

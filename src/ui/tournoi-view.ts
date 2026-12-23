@@ -183,7 +183,7 @@ export function renderVestiaire(root: HTMLElement, run: Run, done: Done): void {
     </div>`;
   const finish = () => { run.tournoiVestiaire = false; run.tournoiHealed = false; run.tournoiRelics = undefined; done(); };
   root.querySelectorAll<HTMLElement>('.relic-pick').forEach((b) => b.addEventListener('click', () => { sfx('baie'); run.addRelic(b.dataset.id!); finish(); }));
-  root.querySelector('.heal')?.addEventListener('click', () => { sfx('baie'); run.heal(heal); finish(); });
+  root.querySelector('.heal')?.addEventListener('click', () => { sfx('baie'); run.heal(heal); run.tournoiHealUsed = true; finish(); });
   root.querySelector('.shop')?.addEventListener('click', () => renderShop(root, run, finish));
   root.querySelector('.evolve')?.addEventListener('click', () => {
     sfx('baie');

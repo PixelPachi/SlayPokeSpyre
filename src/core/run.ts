@@ -166,6 +166,9 @@ export class Run {
   tournoiHealed = false;
   /** Le tableau anime la dernière victoire (puis repasse à false). */
   tournoiAnim = false;
+  /** Succès du tournoi : Infirmerie utilisée, champion chromatique battu. */
+  tournoiHealUsed = false;
+  tournoiShinyBeaten = false;
   tournoiRelics: string[] | undefined = undefined;
   /** Boss Rush : étape en cours, dominants et gardiens tirés au début, combat de dominant qui donne un objet (un par section). */
   rushStep = 0;
