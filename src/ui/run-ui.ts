@@ -3,6 +3,7 @@ import { soundIcon } from '../audio/audio';
 import { BERRY_DEFS, MAX_BERRIES } from '../data/berries';
 import type { Card } from '../core/model';
 import type { Run } from '../core/run';
+import { fmtChrono } from '../core/run';
 import { cardDef } from '../data/cards';
 import { relicDef } from '../data/relics';
 import { asset } from './util';
@@ -33,6 +34,7 @@ export function topbar(run: Run, label: string, hp = run.hp, duo?: { posipi: num
       ${duo ? `<span class="tb-hp" data-tip="Points de vie de Posipi et Négapi (0 = K.O. jusqu’au prochain Centre Pokémon, soin d’événement ou acte)">Posipi ${duo.posipi}/${duo.maxes.posipi} · Négapi ${duo.negapi}/${duo.maxes.negapi}</span>` : `<span class="tb-hp" data-tip="Points de vie">PV ${hp}/${run.maxHp}</span>`}
       <span class="tb-money" data-tip="Pokédollars : à dépenser au Marché Kecleon">${run.money} ₽</span>
       <span class="tb-zone">${esc(label)}</span>
+      ${run.mode === 'rush' ? `<span class="tb-chrono" data-tip="Chrono du Boss Rush (en pause quand le jeu est caché)">⏱ ${fmtChrono(run.rushTime ?? 0)}</span>` : ''}
       ${run.mode === 'tournoi' ? '' : `<span class="tb-floor" data-tip="Étage de la Tour du Temps">Étage ${run.floor}</span>`}
       <button class="tb-deck" data-tip="Voir ton deck">Deck ${run.deck.length}</button>
       <span class="tb-berries">${berrySlots(run)}</span>

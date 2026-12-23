@@ -2661,3 +2661,18 @@ html.mobile, html.mobile body { overscroll-behavior: none; -webkit-touch-callout
 .cer-unlock { margin-top: 8px; background: #000b; }
 .cer-note { position: absolute !important; bottom: 66px; left: 50%; transform: translateX(-50%); margin: 0; white-space: nowrap; padding: 6px 16px; border-radius: 10px; background: #000a; }
 .cer-ok { position: absolute !important; bottom: 18px; left: 50%; transform: translateX(-50%); min-width: 220px; }
+/* Boss Rush : chrono, score et records */
+.tb-chrono { font-variant-numeric: tabular-nums; color: #9fe3ff; font-weight: 700; }
+.run-stats .rush-stat b { color: #ffd24a; }
+.run-stats .rush-stat.record { box-shadow: 0 0 0 2px #ffd24a, 0 0 18px #ffd24a88; border-radius: 10px; }
+.run-stats .rush-stat i { color: #ffd24a; font-style: normal; font-weight: 700; }
+.hist-rush { display: flex; gap: 14px; margin: 2px 0; font-size: .95em; }
+.hist-rush b { color: #ffd24a; font-variant-numeric: tabular-nums; }
+.rush-records { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; margin-bottom: 8px; }
+.rush-rec { display: flex; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 12px; background: #ffffff10; border: 1px solid #ffffff22; }
+.rush-rec img { width: 84px; height: 84px; margin: -10px -6px; image-rendering: pixelated; }
+.rush-rec-main { display: flex; flex-direction: column; gap: 1px; }
+.rush-rec-main span { font-variant-numeric: tabular-nums; }
+.rush-rec-main span.top { color: #ffd24a; font-weight: 700; }
+.rush-rec-main small { opacity: .7; }
+.rush-formula { font-size: .85em; opacity: .8; }

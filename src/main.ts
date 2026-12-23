@@ -11,7 +11,7 @@ import '@fontsource/lilita-one/400.css';
 import './ui/style.css';
 import type { CharacterId } from './core/model';
 import { randomSeed } from './core/rng';
-import { BOSS_ROW, LAST_ACT, Run, runHooks, SECRET_ACT, SUMMIT_STEPS, RUSH_STEPS } from './core/run';
+import { BOSS_ROW, LAST_ACT, Run, runHooks, SECRET_ACT, SUMMIT_STEPS, RUSH_STEPS, fmtChrono, rushScore } from './core/run';
 import { SIGNATURE_CARDS, SKIN_SIGNATURE_CARDS } from './data/events-celebi';
 import { renderModeSelect, renderRushMap, renderRushDraft, renderRushIntro, type GameMode } from './ui/rush-view';
 import { renderCeremony, renderMatchIntro, renderSteal, renderTournoiBracket, renderTournoiIntro, renderVestiaire } from './ui/tournoi-view';
@@ -116,6 +116,16 @@ function syncSkinLabels(run: Run): void {
 let view: CombatView | null = null;
 /** Run en cours (pour le menu des baies). */
 let activeRun: Run | null = null;
+// Chrono du Boss Rush : avance chaque seconde tant que le jeu est visible
+let chronoLast = performance.now();
+setInterval(() => {
+  const now = performance.now();
+  const dt = Math.min(2000, now - chronoLast);
+  chronoLast = now;
+  if (!activeRun || activeRun.mode !== 'rush' || document.hidden) return;
+  activeRun.rushTime = (activeRun.rushTime ?? 0) + dt;
+  document.querySelectorAll('.tb-chrono').forEach((el) => { el.textContent = `⏱ ${fmtChrono(activeRun!.rushTime)}`; });
+}, 1000);
 
 // Baies : cliquer une baie de la barre du haut ouvre un petit menu (effet à venir, jeter)
 stage.addEventListener('click', (ev) => {
@@ -856,12 +866,16 @@ function endRun(run: Run, victory: boolean): void {
     save.characters = [...(save.characters ?? []), 'evoli'];
     showAchievement({ name: 'Nouveau Pokémon : Évoli', icon: '🌈', text: '8 types de cartes dans un même deck : Évoli, qui s’adapte à tout, rejoint l’équipe !', hard: true }, 300);
   }
+  // Boss Rush : score et chrono (records par Pokémon dans l'onglet Boss Rush de l'Historique)
+  const rs = run.mode === 'rush' ? rushScore(run, victory) : null;
+  const prevBest = save.rushBest?.[run.character];
   addHistory(save, {
     date: Date.now(), character: run.character, form: run.form?.name ?? CHARACTERS[run.character].name, skin: run.skin, victory, cleared,
     floor: run.floor, act: run.act, zone: run.zone.name,
     killedBy: run.lastEnemies.map((id) => ({ name: ENEMY_DEFS[id]?.name ?? id, dex: ENEMY_DEFS[id]?.dex ?? 0 })),
     deck: run.deck.map((c) => ({ id: c.defId, up: c.upgraded })), relics: [...run.relics], berries: [...run.berries],
     exp, seed: run.seed, maxHp: run.maxHp, mode: run.mode,
+    ...(rs ? { rushScore: rs.total, rushTime: Math.round(run.rushTime), rushStep: run.rushStep } : {}),
   });
   // Boss Rush remporté : compteur (succès) et case de complétion du Pokémon, quel que soit le skin
   // Tournoi gagné : case de complétion, 4 cartes et le Ruban de Champion débloqués pour tous les modes
@@ -890,7 +904,8 @@ function endRun(run: Run, victory: boolean): void {
   const fresh = unlockCharacters(save, run.bossesDefeated, cleared, run.bossIds.includes('arceus'));
   announce(checkAchievements({ save, run, runEnd: { victory: cleared } }));
   if (fresh.length) toast(`Nouveau Pokémon jouable : ${fresh.map((c) => CHARACTERS[c].name).join(', ')} !`);
-  renderRunEnd(screen, run, victory, { exp, lines, ...result, total: save.exp[run.character] ?? 0 }, title, () => startRun(run.character, run.mode));
+  renderRunEnd(screen, run, victory, { exp, lines, ...result, total: save.exp[run.character] ?? 0 }, title, () => startRun(run.character, run.mode),
+    rs ? { score: rs.total, time: run.rushTime, newScore: rs.total > 0 && rs.total > (prevBest?.score ?? 0), newTime: victory && (!prevBest?.time || run.rushTime < prevBest.time) } : undefined);
   // Skin débloqué : un grand cadre avec le visuel du skin, par-dessus l'écran de fin
   showSkinUnlocks(run.character, newSkins);
 }

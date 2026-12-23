@@ -17,7 +17,7 @@ import { babySprite, skinSprite } from '../data/skins';
 import { sfx } from '../audio/audio';
 // Écrans des nœuds hors combat : récompenses, Centre Pokémon, Marché Kecleon, événement, trésor, fin de run.
 import type { Run } from '../core/run';
-import { cardPrice } from '../core/run';
+import { cardPrice, fmtChrono } from '../core/run';
 import { cardDef, CURSES, namedId, canFuse, fusionId } from '../data/cards';
 import { LEVEL_EXP, MAX_LEVEL, levelFor, type ExpLine, RELIC_UNLOCKS, UNLOCKS } from '../data/unlocks';
 import type { CharacterId } from '../core/model';
@@ -951,6 +951,7 @@ export function renderRunEnd(
   root: HTMLElement, run: Run, victory: boolean,
   xp: { exp: number; lines: ExpLine[]; before: number; after: number; newCards: string[]; newRelics: string[]; total: number },
   onMenu: Done, onRetry: Done,
+  rush?: { score: number; time: number; newScore: boolean; newTime: boolean },
 ): void {
   const name = CHARACTERS[run.character].name;
   const startTotal = xp.total - xp.exp;
@@ -965,6 +966,8 @@ export function renderRunEnd(
         ? `${esc(name)} a atteint le sommet de la Tour du Temps et rendu au temps son cours. Les engrenages se remettent à tourner… Merci d'avoir joué !`
         : `${esc(name)} est tombé à l'étage ${run.floor} de la Tour du Temps.`}</p>
       <div class="run-stats">
+        ${rush ? `<div class="rush-stat ${rush.newScore ? 'record' : ''}"><b>${rush.score.toLocaleString('fr-FR')}</b><span>score${rush.newScore ? ' · <i>Nouveau record !</i>' : ''}</span></div>
+        <div class="rush-stat ${rush.newTime ? 'record' : ''}"><b>⏱ ${fmtChrono(rush.time)}</b><span>chrono${rush.newTime ? ' · <i>Nouveau record !</i>' : ''}</span></div>` : ''}
         <div><b>${run.mode === 'rush' ? run.floor : run.floor}</b><span>${run.mode === 'rush' ? 'étapes franchies' : 'étage atteint'}</span></div>
         <div><b>${run.elitesDefeated}</b><span>dominants vaincus</span></div>
         <div><b>${run.deck.length}</b><span>cartes dans le deck</span></div>

@@ -172,6 +172,8 @@ export class Run {
   tournoiRelics: string[] | undefined = undefined;
   /** Boss Rush : étape en cours, dominants et gardiens tirés au début, combat de dominant qui donne un objet (un par section). */
   rushStep = 0;
+  /** Boss Rush : temps de jeu en millisecondes (chrono, en pause quand l'onglet est caché). */
+  rushTime = 0;
   rushElites: string[][] = [];
   rushBosses: string[] = [];
   rushRelicAt: number[] = [];
@@ -973,4 +975,26 @@ export function playableAsleep(d: CardDef): boolean {
 /** Carte qui t'inflige le Sommeil (Repos, Paresse, Somnolence, Sommeil sur soi). */
 export function putsSelfToSleep(d: CardDef): boolean {
   return [...d.effects, ...(d.upgrade?.effects ?? [])].some((e) => e.kind === 'repos' || (e.kind === 'statut' && e.on === 'soi' && (e.status === 'sommeil' || e.status === 'somnolence')));
+}
+
+/** Chrono lisible : « 12:05 » ou « 1:02:05 ». */
+export function fmtChrono(ms: number): string {
+  const t = Math.floor(ms / 1000), h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), s = t % 60;
+  const p = (n: number) => String(n).padStart(2, '0');
+  return h ? `${h}:${p(m)}:${p(s)}` : `${m}:${p(s)}`;
+}
+
+/** Score du Boss Rush : dominants et gardiens vaincus ; en cas de victoire, bonus Palkia, PV restants et rapidité. */
+export function rushScore(r: { elitesDefeated: number; bossesDefeated: number; hp: number; rushTime: number }, victory: boolean): { total: number; lines: { label: string; amount: number }[] } {
+  const guards = Math.max(0, r.bossesDefeated - (victory ? 1 : 0));
+  const lines = [
+    { label: `Pokémon dominants vaincus (${r.elitesDefeated} × 150)`, amount: r.elitesDefeated * 150 },
+    { label: `Gardiens vaincus (${guards} × 400)`, amount: guards * 400 },
+  ];
+  if (victory) {
+    lines.push({ label: 'Palkia vaincu', amount: 1000 });
+    lines.push({ label: `PV restants (${Math.max(0, r.hp)} × 10)`, amount: Math.max(0, r.hp) * 10 });
+    lines.push({ label: 'Bonus de rapidité (40 min − chrono)', amount: Math.max(0, 2400 - Math.floor(r.rushTime / 1000)) });
+  }
+  return { total: lines.reduce((s, l) => s + l.amount, 0), lines: lines.filter((l) => l.amount > 0) };
 }

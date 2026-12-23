@@ -22,6 +22,7 @@ import type { CardDef, CharacterId } from '../core/model';
 import { TYPE_LABELS } from '../core/types';
 import { achIcon, asset, esc } from './util';
 import { ACHIEVEMENTS } from '../core/achievements';
+import { fmtChrono, RUSH_STEPS } from '../core/run';
 
 export interface TitleActions {
   /** Résumé de la run sauvegardée, ou null. */
@@ -88,13 +89,13 @@ export function confirmBox(root: HTMLElement, title: string, text: string, ok: s
   root.appendChild(box);
 }
 
-type Tab = 'cartes' | 'motscles' | 'objets' | 'baies' | 'pokemon' | 'succes' | 'completion' | 'historique' | 'champions';
-const TAB_LABELS: Record<Tab, string> = { cartes: 'Cartes', motscles: 'Mots-clés', objets: 'Objets tenus', baies: 'Baies', pokemon: 'Pokémon', succes: 'Succès', completion: 'Complétion', historique: 'Parties', champions: 'Galerie des champions' };
+type Tab = 'cartes' | 'motscles' | 'objets' | 'baies' | 'pokemon' | 'succes' | 'completion' | 'historique' | 'champions' | 'rush';
+const TAB_LABELS: Record<Tab, string> = { cartes: 'Cartes', motscles: 'Mots-clés', objets: 'Objets tenus', baies: 'Baies', pokemon: 'Pokémon', succes: 'Succès', completion: 'Complétion', historique: 'Parties', champions: 'Galerie des champions', rush: 'Boss Rush' };
 /** Écrans ouverts depuis l'écran titre : le Glossaire, les Succès (avec la Complétion) et l'Historique. */
 const SECTIONS = {
   glossaire: { title: 'Glossaire', tabs: ['cartes', 'motscles', 'objets', 'baies', 'pokemon'] as Tab[] },
   succes: { title: 'Succès', tabs: ['succes', 'completion'] as Tab[] },
-  historique: { title: 'Historique', tabs: ['historique', 'champions'] as Tab[] },
+  historique: { title: 'Historique', tabs: ['historique', 'rush', 'champions'] as Tab[] },
 };
 
 export function renderGlossary(root: HTMLElement, save: SaveData, onBack: () => void, section: keyof typeof SECTIONS = 'glossaire'): void {
@@ -125,6 +126,7 @@ export function renderGlossary(root: HTMLElement, save: SaveData, onBack: () => 
     }
     if (tab === 'historique') return historyHtml(save, openDeck);
     if (tab === 'champions') return historyHtml(save, openDeck, true);
+    if (tab === 'rush') return rushRecordsHtml(save) + historyHtml(save, openDeck, false, true);
     if (tab === 'completion') return completionHtml(save);
     if (tab === 'succes') {
       const got = save.achievements ?? {};
@@ -341,11 +343,12 @@ export function renderSaveScreen(root: HTMLElement, info: { hasRun: string | nul
 }
 
 /** Historique : les 5 dernières parties, avec le résultat, les Pokémon du dernier combat et le deck. */
-function historyHtml(save: SaveData, openDeck: number, gallery = false): string {
-  const list = gallery ? save.tournoiGallery ?? [] : save.history ?? [];
+function historyHtml(save: SaveData, openDeck: number, gallery = false, rush = false): string {
+  const list = gallery ? save.tournoiGallery ?? [] : rush ? save.rushHistory ?? [] : save.history ?? [];
+  if (rush && !list.length) return '<p class="gl-note">Aucune run de Boss Rush terminée pour l\'instant. Tes 10 dernières runs apparaîtront ici, avec leur score et leur chrono.</p>';
   if (gallery && !list.length) return '<p class="gl-note">Aucune victoire au Tournoi des Champions pour l\'instant. Chaque Pokémon qui remporte le tournoi entre dans cette galerie, avec son deck gagnant.</p>';
   if (!list.length) return '<p class="gl-note">Aucune partie terminée pour l\'instant. Tes 5 dernières parties apparaîtront ici.</p>';
-  return `<p class="gl-note">${gallery ? `Tes ${list.length} victoire${list.length > 1 ? 's' : ''} au Tournoi des Champions. Le plus récent est le Champion en titre qui t'attend au prochain tournoi.` : `${list.length > 1 ? `Tes ${list.length} dernières parties (la plus récente en haut).` : 'Ta dernière partie.'} L'historique garde les 5 dernières.`}</p>
+  return `<p class="gl-note">${rush ? `${list.length > 1 ? `Tes ${list.length} dernières runs de Boss Rush` : 'Ta dernière run de Boss Rush'} (la plus récente en haut). L'onglet garde les 10 dernières.` : gallery ? `Tes ${list.length} victoire${list.length > 1 ? 's' : ''} au Tournoi des Champions. Le plus récent est le Champion en titre qui t'attend au prochain tournoi.` : `${list.length > 1 ? `Tes ${list.length} dernières parties (la plus récente en haut).` : 'Ta dernière partie.'} L'historique garde les 5 dernières.`}</p>
     <div class="hist-list">${list.map((r, i) => {
       const dex = CHARACTERS[r.character].dex[Math.min(r.act, CHARACTERS[r.character].dex.length) - 1] ?? CHARACTERS[r.character].dex[0];
       const date = new Date(r.date).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
@@ -356,7 +359,8 @@ function historyHtml(save: SaveData, openDeck: number, gallery = false): string 
           <img class="hist-sprite" src="${asset(skinSprite(dex, r.skin))}" alt="">
           <div class="hist-main">
             <div class="hist-title">${gallery ? `${i === 0 ? '👑 Champion en titre' : '🏆 Champion'} · ${esc(r.form)}${r.skin ? ` <small>(${esc(SKINS[r.character]?.find((k) => k.id === r.skin)?.name ?? r.skin)})</small>` : ''}` : `${r.victory ? '🏆 Victoire' : '💀 Défaite'} · ${esc(r.form)}`}</div>
-            <div class="hist-sub">${date} · ${gallery ? 'Tournoi des Champions' : `étage ${r.floor} · ${esc(r.zone)}`} · ${r.deck.length} cartes · ${r.maxHp} PV max · +${r.exp} EXP</div>
+            ${rush ? `<div class="hist-rush"><span>Score <b>${r.rushScore !== undefined ? r.rushScore.toLocaleString('fr-FR') : '—'}</b></span><span>⏱ <b>${r.rushTime ? fmtChrono(r.rushTime) : '—'}</b></span><span>Étape <b>${r.victory ? RUSH_STEPS.length : Math.min(RUSH_STEPS.length, (r.rushStep ?? r.floor) + 1)} / ${RUSH_STEPS.length}</b></span></div>` : ''}
+            <div class="hist-sub">${date} · ${gallery ? 'Tournoi des Champions' : rush ? 'Boss Rush · Colonnes Lances' : `étage ${r.floor} · ${esc(r.zone)}`} · ${r.deck.length} cartes · ${r.maxHp} PV max · +${r.exp} EXP</div>
             <div class="hist-killer">${r.victory ? 'Dernier adversaire :' : 'Mis K.O. par :'} ${r.killedBy.map((k) => `<span><img src="${asset(`sprites/pokemon/front/${k.dex}.png`)}" alt="">${esc(k.name)}</span>`).join('') || '—'}</div>
           </div>
           <button class="btn small hist-deck-btn" data-i="${i}">${openDeck === i ? 'Masquer le deck' : 'Voir le deck'}</button>
@@ -365,4 +369,30 @@ function historyHtml(save: SaveData, openDeck: number, gallery = false): string 
         ${openDeck === i ? `<div class="hist-deck">${[...counts.values()].map((c) => `<div class="hist-card">${renderCard(cardDef(c.id, c.up))}${c.n > 1 ? `<b class="hist-n">×${c.n}</b>` : ''}</div>`).join('')}</div>` : ''}
       </div>`;
     }).join('')}</div>`;
+}
+
+/** Boss Rush : meilleur score et meilleur chrono (en victoire) de chaque Pokémon. */
+function rushRecordsHtml(save: SaveData): string {
+  const best = save.rushBest ?? {};
+  const chars = (Object.keys(CHARACTERS) as CharacterId[]).filter((c) => best[c]);
+  if (!chars.length) return '';
+  const topScore = Math.max(...chars.map((c) => best[c]!.score));
+  const times = chars.map((c) => best[c]!.time).filter((t): t is number => !!t);
+  const topTime = times.length ? Math.min(...times) : 0;
+  return `<h3>Records par Pokémon</h3>
+    <div class="rush-records">${chars.map((c) => {
+      const b = best[c]!;
+      const ch = CHARACTERS[c];
+      return `<div class="rush-rec">
+        <img src="${asset(skinSprite(ch.dex[0], b.scoreSkin))}" alt="">
+        <div class="rush-rec-main">
+          <b>${esc(ch.name)}</b>
+          <span class="${b.score === topScore ? 'top' : ''}">🏅 ${b.score.toLocaleString('fr-FR')} pts</span>
+          <span class="${b.time && b.time === topTime ? 'top' : ''}">⏱ ${b.time ? fmtChrono(b.time) : '<i>pas encore de victoire</i>'}</span>
+          <small>${b.wins} victoire${b.wins > 1 ? 's' : ''} / ${b.runs} run${b.runs > 1 ? 's' : ''}</small>
+        </div>
+      </div>`;
+    }).join('')}</div>
+    <p class="gl-note rush-formula">Score : 150 par dominant, 400 par gardien ; en cas de victoire, +1 000 pour Palkia, +10 par PV restant et un bonus de rapidité (1 point par seconde sous 40 minutes).</p>
+    <h3>Dernières runs</h3>`;
 }

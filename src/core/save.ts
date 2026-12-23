@@ -25,6 +25,9 @@ export interface SaveData {
   history?: RunRecord[];
   /** Galerie des champions : tes victoires au Tournoi des Champions (la plus récente = Champion en titre). */
   tournoiGallery?: RunRecord[];
+  /** Boss Rush : dernières runs et records par Pokémon (meilleur score, meilleur chrono en victoire). */
+  rushHistory?: RunRecord[];
+  rushBest?: Partial<Record<CharacterId, { score: number; scoreDate: number; scoreSkin?: string; time?: number; timeDate?: number; runs: number; wins: number }>>;
   /** Succès obtenus (date d'obtention). */
   achievements?: Record<string, number>;
   /** Déblocage de M. Mime : murs de 7 tours déjà posés. */
@@ -66,6 +69,10 @@ export interface RunRecord {
   exp: number;
   seed: string;
   maxHp: number;
+  /** Boss Rush : score, chrono (ms) et étape atteinte. */
+  rushScore?: number;
+  rushTime?: number;
+  rushStep?: number;
 }
 
 export function addHistory(s: SaveData, r: RunRecord): void {
@@ -75,8 +82,19 @@ export function addHistory(s: SaveData, r: RunRecord): void {
     writeSave(s);
     return;
   }
+  // Boss Rush : son propre onglet (10 dernières runs) et les records par Pokémon
+  if (r.mode === 'rush') {
+    s.rushHistory = [r, ...(s.rushHistory ?? [])].slice(0, 10);
+    const b = ((s.rushBest ??= {})[r.character] ??= { score: 0, scoreDate: 0, runs: 0, wins: 0 });
+    b.runs++;
+    if (r.victory) b.wins++;
+    if ((r.rushScore ?? 0) > b.score) { b.score = r.rushScore ?? 0; b.scoreDate = r.date; b.scoreSkin = r.skin; }
+    if (r.victory && r.rushTime && (!b.time || r.rushTime < b.time)) { b.time = r.rushTime; b.timeDate = r.date; }
+    writeSave(s);
+    return;
+  }
   s.history = [r, ...(s.history ?? [])].slice(0, 5);
-  if ((r.victory || r.cleared) && r.mode !== 'rush') markCompletion(s, r.character, r.skin, r.date, r.form);
+  if (r.victory || r.cleared) markCompletion(s, r.character, r.skin, r.date, r.form);
   writeSave(s);
 }
 
@@ -92,6 +110,12 @@ export function markCompletion(s: SaveData, c: CharacterId, skin: string | undef
 
 /** Anciennes sauvegardes : on retrouve les victoires déjà faites (historique, statistiques). */
 export function backfillCompletions(s: SaveData): void {
+  // Anciennes runs du Boss Rush : elles passent dans l'onglet Boss Rush
+  const oldRush = (s.history ?? []).filter((r) => r.mode === 'rush');
+  if (oldRush.length) {
+    s.history = (s.history ?? []).filter((r) => r.mode !== 'rush');
+    s.rushHistory = [...(s.rushHistory ?? []), ...oldRush].sort((a, b) => b.date - a.date).slice(0, 10);
+  }
   for (const r of s.history ?? []) if ((r.victory || r.cleared) && r.mode !== 'rush') markCompletion(s, r.character, r.skin, r.date, r.form);
   for (const [c, st] of Object.entries(s.stats ?? {})) if ((st?.wins ?? 0) > 0) (s.completions ??= {})[c] ??= 0;
 }
