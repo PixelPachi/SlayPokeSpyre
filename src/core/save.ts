@@ -23,6 +23,8 @@ export interface SaveData {
   beaten?: Partial<Record<CharacterId, string[]>>;
   /** Les 5 dernières parties (la plus récente en premier). */
   history?: RunRecord[];
+  /** Galerie des champions : tes victoires au Tournoi des Champions (la plus récente = Champion en titre). */
+  tournoiGallery?: RunRecord[];
   /** Succès obtenus (date d'obtention). */
   achievements?: Record<string, number>;
   /** Déblocage de M. Mime : murs de 7 tours déjà posés. */
@@ -67,6 +69,12 @@ export interface RunRecord {
 }
 
 export function addHistory(s: SaveData, r: RunRecord): void {
+  // Tournoi des Champions : seuls les vainqueurs vont dans la Galerie des champions (l'historique classique reste léger)
+  if (r.mode === 'tournoi') {
+    if (r.victory) s.tournoiGallery = [r, ...(s.tournoiGallery ?? [])].slice(0, 30);
+    writeSave(s);
+    return;
+  }
   s.history = [r, ...(s.history ?? [])].slice(0, 5);
   if ((r.victory || r.cleared) && r.mode !== 'rush') markCompletion(s, r.character, r.skin, r.date, r.form);
   writeSave(s);

@@ -164,6 +164,8 @@ export class Run {
   tournoiVestiaire = false;
   tournoiIntroDone = false;
   tournoiHealed = false;
+  /** Le tableau anime la dernière victoire (puis repasse à false). */
+  tournoiAnim = false;
   tournoiRelics: string[] | undefined = undefined;
   /** Boss Rush : étape en cours, dominants et gardiens tirés au début, combat de dominant qui donne un objet (un par section). */
   rushStep = 0;

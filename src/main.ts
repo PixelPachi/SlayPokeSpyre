@@ -14,7 +14,7 @@ import { randomSeed } from './core/rng';
 import { BOSS_ROW, LAST_ACT, Run, runHooks, SECRET_ACT, SUMMIT_STEPS, RUSH_STEPS } from './core/run';
 import { SIGNATURE_CARDS, SKIN_SIGNATURE_CARDS } from './data/events-celebi';
 import { renderModeSelect, renderRushMap, renderRushDraft, renderRushIntro, type GameMode } from './ui/rush-view';
-import { renderSteal, renderTournoiBracket, renderTournoiIntro, renderVestiaire } from './ui/tournoi-view';
+import { renderCeremony, renderMatchIntro, renderSteal, renderTournoiBracket, renderTournoiIntro, renderVestiaire } from './ui/tournoi-view';
 import { championSetup } from './core/tournoi';
 import { championEnemies, TOURNOI_ROUNDS } from './data/champions';
 import { CombatView } from './ui/combat-view';
@@ -498,8 +498,15 @@ function showTournoi(run: Run): void {
   renderTournoiBracket(screen, run, () => tournoiFight(run));
 }
 
-/** Tournoi des Champions : combat contre le champion du tour. */
-function tournoiFight(run: Run): void {
+/** Tournoi des Champions : présentation du match, puis le combat contre le champion du tour. */
+function tournoiFight(run: Run, skipIntro = false): void {
+  if (!skipIntro && run.tournoiFoes[run.tournoiRound]) {
+    run.inNode = true;
+    persist(run, true);
+    clear();
+    playTheme(run.tournoiRound >= 6 ? 'tournoi-champion' : 'tournoi');
+    return renderMatchIntro(screen, run, () => tournoiFight(run, true));
+  }
   const round = run.tournoiRound;
   const foe = run.tournoiFoes[round];
   if (!foe) return endRun(run, true);
@@ -525,7 +532,11 @@ function tournoiFight(run: Run): void {
       run.bossesDefeated++;
       run.bossIds.push(...enemies);
       run.tournoiRound++;
-      if (run.tournoiRound >= TOURNOI_ROUNDS.length) return endRun(run, true);
+      run.tournoiAnim = true;
+      if (run.tournoiRound >= TOURNOI_ROUNDS.length) {
+        persist(run, false);
+        return renderCeremony(screen, run, save.completions?.[`${run.character}:tournoi`] === undefined, () => endRun(run, true));
+      }
       run.tournoiVestiaire = true;
       persist(run, false);
       // Butin : 2 cartes volées parmi toutes celles du champion, puis ₽, baie et 1 carte de ton Pokémon parmi 3

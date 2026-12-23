@@ -88,13 +88,13 @@ export function confirmBox(root: HTMLElement, title: string, text: string, ok: s
   root.appendChild(box);
 }
 
-type Tab = 'cartes' | 'motscles' | 'objets' | 'baies' | 'pokemon' | 'succes' | 'completion' | 'historique';
-const TAB_LABELS: Record<Tab, string> = { cartes: 'Cartes', motscles: 'Mots-clés', objets: 'Objets tenus', baies: 'Baies', pokemon: 'Pokémon', succes: 'Succès', completion: 'Complétion', historique: 'Historique' };
+type Tab = 'cartes' | 'motscles' | 'objets' | 'baies' | 'pokemon' | 'succes' | 'completion' | 'historique' | 'champions';
+const TAB_LABELS: Record<Tab, string> = { cartes: 'Cartes', motscles: 'Mots-clés', objets: 'Objets tenus', baies: 'Baies', pokemon: 'Pokémon', succes: 'Succès', completion: 'Complétion', historique: 'Parties', champions: 'Galerie des champions' };
 /** Écrans ouverts depuis l'écran titre : le Glossaire, les Succès (avec la Complétion) et l'Historique. */
 const SECTIONS = {
   glossaire: { title: 'Glossaire', tabs: ['cartes', 'motscles', 'objets', 'baies', 'pokemon'] as Tab[] },
   succes: { title: 'Succès', tabs: ['succes', 'completion'] as Tab[] },
-  historique: { title: 'Historique', tabs: [] as Tab[] },
+  historique: { title: 'Historique', tabs: ['historique', 'champions'] as Tab[] },
 };
 
 export function renderGlossary(root: HTMLElement, save: SaveData, onBack: () => void, section: keyof typeof SECTIONS = 'glossaire'): void {
@@ -124,6 +124,7 @@ export function renderGlossary(root: HTMLElement, save: SaveData, onBack: () => 
       }).join('');
     }
     if (tab === 'historique') return historyHtml(save, openDeck);
+    if (tab === 'champions') return historyHtml(save, openDeck, true);
     if (tab === 'completion') return completionHtml(save);
     if (tab === 'succes') {
       const got = save.achievements ?? {};
@@ -340,21 +341,22 @@ export function renderSaveScreen(root: HTMLElement, info: { hasRun: string | nul
 }
 
 /** Historique : les 5 dernières parties, avec le résultat, les Pokémon du dernier combat et le deck. */
-function historyHtml(save: SaveData, openDeck: number): string {
-  const list = save.history ?? [];
+function historyHtml(save: SaveData, openDeck: number, gallery = false): string {
+  const list = gallery ? save.tournoiGallery ?? [] : save.history ?? [];
+  if (gallery && !list.length) return '<p class="gl-note">Aucune victoire au Tournoi des Champions pour l\'instant. Chaque Pokémon qui remporte le tournoi entre dans cette galerie, avec son deck gagnant.</p>';
   if (!list.length) return '<p class="gl-note">Aucune partie terminée pour l\'instant. Tes 5 dernières parties apparaîtront ici.</p>';
-  return `<p class="gl-note">${list.length > 1 ? `Tes ${list.length} dernières parties (la plus récente en haut).` : 'Ta dernière partie.'} L'historique garde les 5 dernières.</p>
+  return `<p class="gl-note">${gallery ? `Tes ${list.length} victoire${list.length > 1 ? 's' : ''} au Tournoi des Champions. Le plus récent est le Champion en titre qui t'attend au prochain tournoi.` : `${list.length > 1 ? `Tes ${list.length} dernières parties (la plus récente en haut).` : 'Ta dernière partie.'} L'historique garde les 5 dernières.`}</p>
     <div class="hist-list">${list.map((r, i) => {
       const dex = CHARACTERS[r.character].dex[Math.min(r.act, CHARACTERS[r.character].dex.length) - 1] ?? CHARACTERS[r.character].dex[0];
       const date = new Date(r.date).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
       const counts = new Map<string, { id: string; up: boolean; n: number }>();
       for (const c of r.deck) { const k = c.id + (c.up ? '+' : ''); const e = counts.get(k); if (e) e.n++; else counts.set(k, { ...c, n: 1 }); }
-      return `<div class="hist-run ${r.victory ? 'win' : 'lose'}">
+      return `<div class="hist-run ${r.victory ? 'win' : 'lose'} ${gallery && i === 0 ? 'holder' : ''}">
         <div class="hist-top">
           <img class="hist-sprite" src="${asset(skinSprite(dex, r.skin))}" alt="">
           <div class="hist-main">
-            <div class="hist-title">${r.victory ? '🏆 Victoire' : '💀 Défaite'} · ${esc(r.form)}</div>
-            <div class="hist-sub">${date} · étage ${r.floor} · ${esc(r.zone)} · ${r.deck.length} cartes · ${r.maxHp} PV max · +${r.exp} EXP</div>
+            <div class="hist-title">${gallery ? `${i === 0 ? '👑 Champion en titre' : '🏆 Champion'} · ${esc(r.form)}${r.skin ? ` <small>(${esc(SKINS[r.character]?.find((k) => k.id === r.skin)?.name ?? r.skin)})</small>` : ''}` : `${r.victory ? '🏆 Victoire' : '💀 Défaite'} · ${esc(r.form)}`}</div>
+            <div class="hist-sub">${date} · ${gallery ? 'Tournoi des Champions' : `étage ${r.floor} · ${esc(r.zone)}`} · ${r.deck.length} cartes · ${r.maxHp} PV max · +${r.exp} EXP</div>
             <div class="hist-killer">${r.victory ? 'Dernier adversaire :' : 'Mis K.O. par :'} ${r.killedBy.map((k) => `<span><img src="${asset(`sprites/pokemon/front/${k.dex}.png`)}" alt="">${esc(k.name)}</span>`).join('') || '—'}</div>
           </div>
           <button class="btn small hist-deck-btn" data-i="${i}">${openDeck === i ? 'Masquer le deck' : 'Voir le deck'}</button>

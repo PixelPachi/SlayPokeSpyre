@@ -12,6 +12,8 @@ import { asset, esc } from './util';
 import { sfx } from '../audio/audio';
 import { cardDef } from '../data/cards';
 import { renderCard } from './card';
+import { championRelic } from '../core/save';
+import { championCards } from '../data/cards-tournoi';
 
 type Done = () => void;
 
@@ -68,14 +70,21 @@ export function renderTournoiBracket(root: HTMLElement, run: Run, onFight: Done)
   const ys = (n: number, k: number) => top + (H / n) * (k + 0.5);
   let svg = '';
   let html = '';
-  const node = (x: number, y: number, s: Slot | null, cls = '') => {
+  // Animation après une victoire : ton Pokémon avance d'abord, puis les autres vainqueurs, un par un
+  const anim = run.tournoiAnim;
+  run.tournoiAnim = false;
+  const newCol = anim ? ({ 3: 1, 4: 2, 5: 3 } as Record<number, number>)[cur] : undefined;
+  let otherIdx = 0;
+  const delayOf = (s: Slot) => (s.me ? 0.7 : 1.5 + otherIdx++ * 0.16);
+  const node = (x: number, y: number, s: Slot | null, cls = '', delay?: number) => {
     if (!s) { html += `<div class="bk-node empty ${cls}" style="left:${x}px;top:${y}px"></div>`; return; }
     const lost = !s.me && s.foe !== undefined && s.foe < cur;
-    html += `<div class="bk-node ${s.me ? 'me' : ''} ${s.foe === cur ? 'next' : ''} ${hiddenFoe(s) ? 'hidden' : ''} ${lost ? 'lost' : ''} ${s.head ? 'head' : 'filler'} ${cls}" style="left:${x}px;top:${y}px"><img src="${asset(s.sprite)}" alt=""></div>`;
+    const justLost = anim && lost && s.foe === cur - 1;
+    html += `<div class="bk-node ${s.me ? 'me' : ''} ${s.foe === cur ? 'next' : ''} ${hiddenFoe(s) ? 'hidden' : ''} ${lost ? 'lost' : ''} ${justLost ? 'just-lost' : ''} ${delay !== undefined ? 'pop' : ''} ${s.head ? 'head' : 'filler'} ${cls}" style="left:${x}px;top:${y}px;${delay !== undefined ? `animation-delay:${delay}s` : ''}"><img src="${asset(s.sprite)}" alt=""></div>`;
   };
-  const line = (x1: number, y1: number, x2: number, y2: number, on: boolean) => {
+  const line = (x1: number, y1: number, x2: number, y2: number, on: boolean, draw = false) => {
     const mx = (x1 + x2) / 2;
-    svg += `<path d="M${x1} ${y1} H${mx} V${y2} H${x2}" class="${on ? 'on' : ''}"/>`;
+    svg += `<path d="M${x1} ${y1} H${mx} V${y2} H${x2}" class="${on ? 'on' : ''} ${draw ? 'draw' : ''}" pathLength="100"/>`;
   };
   const fx = W / 2, fy = top + H / 2 - 64;
   const cols: Slot[][] = [eighth, quarter, semi];
@@ -86,30 +95,31 @@ export function renderTournoiBracket(root: HTMLElement, run: Run, onFight: Done)
       const n = list.length;
       list.forEach((s, k) => {
         const shown = c === 0 || played(c - 1);
-        node(X(colX[c]), ys(n, k), shown ? s : null);
+        node(X(colX[c]), ys(n, k), shown ? s : null, '', shown && c === newCol ? delayOf(s) : undefined);
         // lien vers le match suivant
         const nx = c === 2 ? (side ? fx + 70 : fx - 70) : X(colX[c + 1]);
         const ny = c === 2 ? fy : ys(n / 2, Math.floor(k / 2));
-        line(X(colX[c]) + (side ? -26 : 26), ys(n, k), nx + (side ? 26 : -26), ny, side === 0 && k === 0 && played(c));
+        const lit = side === 0 && k === 0 && played(c);
+        line(X(colX[c]) + (side ? -26 : 26), ys(n, k), nx + (side ? 26 : -26), ny, lit, lit && anim && cur === roundOf[c] + 1);
       });
     }
   }
   // Finale (au centre) et Champion en titre au-dessus
-  node(fx - 70, fy, played(2) ? fin[0] : null, 'final');
-  node(fx + 70, fy, played(2) ? fin[1] : null, 'final');
+  node(fx - 70, fy, played(2) ? fin[0] : null, 'final', newCol === 3 ? delayOf(fin[0]) : undefined);
+  node(fx + 70, fy, played(2) ? fin[1] : null, 'final', newCol === 3 ? delayOf(fin[1]) : undefined);
   html += `<div class="bk-label" style="left:${fx}px;top:${fy - 46}px">Finale</div>`;
   const titre = foeLook(run, 6);
   html += `<div class="bk-node titre head ${cur === 6 ? 'next' : ''}" style="left:${fx}px;top:${top + 40}px"><img src="${asset(titre.head)}" alt=""><i class="bk-crown">👑</i></div>`;
   html += `<div class="bk-label" style="left:${fx}px;top:${top - 44}px">Champion en titre</div>`;
-  svg += `<path d="M${fx} ${fy - 30} V${top + 74}" class="${cur >= 6 ? 'on' : ''}"/>`;
+  svg += `<path d="M${fx} ${fy - 30} V${top + 74}" class="${cur >= 6 ? 'on' : ''} ${anim && cur === 6 ? 'draw' : ''}" pathLength="100"/>`;
   // Qualifications : deux petits combats avant les huitièmes
   const qx = 50;
   [0, 1].forEach((i) => {
     const l = foeLook(run, i);
-    html += `<div class="bk-node qual head ${i === cur ? 'next' : ''} ${i < cur ? 'lost' : ''}" style="left:${qx}px;top:${ys(8, 0) + (i ? 70 : 0) + 60}px"><img src="${asset(l.head)}" alt=""></div>`;
+    html += `<div class="bk-node qual head ${i === cur ? 'next' : ''} ${i < cur ? 'lost' : ''} ${anim && i === cur - 1 ? 'just-lost' : ''}" style="left:${qx}px;top:${ys(8, 0) + (i ? 70 : 0) + 60}px"><img src="${asset(l.head)}" alt=""></div>`;
   });
   html += `<div class="bk-label" style="left:${qx}px;top:${ys(8, 0) + 18}px">Qualif.</div>`;
-  svg += `<path d="M${qx + 26} ${ys(8, 0) + 95} H${colX[0] - 70} V${ys(8, 0)} H${colX[0] - 26}" class="${cur >= 2 ? 'on' : ''}"/>`;
+  svg += `<path d="M${qx + 26} ${ys(8, 0) + 95} H${colX[0] - 70} V${ys(8, 0)} H${colX[0] - 26}" class="${cur >= 2 ? 'on' : ''} ${anim && cur === 2 ? 'draw' : ''}" pathLength="100"/>`;
   ['1/8', '1/4', '1/2'].forEach((t, c) => { html += `<div class="bk-label" style="left:${colX[c]}px;top:${top - 18}px">${t}</div><div class="bk-label" style="left:${W - colX[c]}px;top:${top - 18}px">${t}</div>`; });
   root.innerHTML = `
     <div class="tournoi-screen" style="${bgVar()}">
@@ -149,23 +159,24 @@ export function renderVestiaire(root: HTMLElement, run: Run, done: Done): void {
   const nextEvo = run.evolutions.find((e) => e.act === run.act + 1);
   const eevee = run.character === 'evoli' && !run.eeveeEvo && !run.eeveeStayed && run.act === 1;
   const evoCard = () => nextEvo
-    ? card('evolve', `sprites/pokemon/front/${nextEvo.dex}.png`, `Évoluer en ${nextEvo.name}`, `+${nextEvo.hp} PV max`)
-    : eevee ? card('evolve', 'sprites/pokemon/front/133.png', 'Évoluer', 'Choisis l’évolution d’Évoli')
-    : card('pvplus', 'sprites/items/hp-up.png', 'PV Plus', '+6 PV max');
-  const card = (cls: string, img: string, title: string, text: string, off = false) =>
-    `<button class="choice centre-act ${cls}" ${off ? 'disabled' : ''}><img src="${asset(img)}" alt=""><b>${title}</b><span>${text}</span></button>`;
+    ? card('evolve', 'ui/tournoi/evolution.webp', `Évoluer en ${nextEvo.name}`, `+${nextEvo.hp} PV max`, false, `sprites/pokemon/front/${nextEvo.dex}.png`)
+    : eevee ? card('evolve', 'ui/tournoi/evolution.webp', 'Évoluer', 'Choisis l’évolution d’Évoli', false, 'sprites/pokemon/front/133.png')
+    : card('pvplus', 'ui/tournoi/pv-plus.webp', 'PV Plus', '+6 PV max', false, 'sprites/items/hp-up.png');
+  // Bouton carré : grande icône (Gemini), repli sur une image du jeu tant qu'elle n'existe pas
+  const card = (cls: string, img: string, title: string, text: string, off = false, fallback = 'ui/centre/soin.webp') =>
+    `<button class="ves-btn ${cls}" ${off ? 'disabled' : ''}><span class="ves-ico"><img src="${asset(img)}" onerror="this.onerror=null;this.src='${asset(fallback)}'" alt=""></span><b>${title}</b><span>${text}</span></button>`;
   root.innerHTML = `
     <div class="tournoi-screen vestiaire" style="${bgVar('vestiaire')}">
       ${topbar(run, 'Tournoi des Champions · Vestiaire')}
       <h1 class="tn-title">Vestiaire</h1>
       <p class="tn-sub">${full ? 'Tes Pokémon ont été entièrement soignés avant le prochain grand combat. ' : ''}${titre ? 'Avant d’affronter le Champion en titre, choisis un objet rare.' : `Prochain combat : ${esc(TOURNOI_ROUNDS[next].name)}. Une seule action !`}</p>
-      <div class="choice-row centre-row">
+      <div class="${titre ? 'choice-row centre-row' : 'ves-grid'}">
         ${titre
           ? relics.map((id) => { const d = allRelics().find((x) => x.id === id)!; return `<button class="choice centre-act relic-pick" data-id="${id}">${relicIcon(id)}<b>${esc(d.name)}</b><span>${esc(d.text)}</span></button>`; }).join('')
           : [
-            card('heal', 'ui/centre/soin.webp', 'Infirmerie', full ? 'Déjà en pleine forme' : `Récupère ${heal} PV`, full || run.hp >= run.maxHp),
-            card('shop', 'sprites/pokemon/front/352.png', 'Boutique Kecleon', 'Achète des cartes et des objets'),
-            card('train', 'ui/centre/entrainement.webp', 'Entraînement', 'Améliore 2 cartes, ou oublie 1 carte'),
+            card('heal', 'ui/tournoi/infirmerie.webp', 'Infirmerie', full ? 'Déjà en pleine forme' : `Récupère ${heal} PV`, full || run.hp >= run.maxHp, 'ui/centre/soin.webp'),
+            card('shop', 'ui/tournoi/kecleon.webp', 'Stand Kecleon', 'Achète des cartes et des objets', false, 'sprites/pokemon/front/352.png'),
+            card('train', 'ui/tournoi/entrainement.webp', 'Entraînement', 'Améliore 2 cartes, ou oublie 1 carte', false, 'ui/centre/entrainement.webp'),
             evoCard(),
           ].join('')}
       </div>
@@ -248,4 +259,51 @@ export function renderSteal(root: HTMLElement, run: Run, name: string, cards: { 
   ok.addEventListener('click', () => { for (const i of picked) run.addCard(list[i].defId, list[i].upgraded); sfx('baie'); done(); });
   root.querySelector('.steal-skip')!.addEventListener('click', done);
   bindDeck(root, run);
+}
+
+/** Avant chaque combat : présentation du match (ton Pokémon contre le champion) et cloche. */
+export function renderMatchIntro(root: HTMLElement, run: Run, done: Done): void {
+  const cur = run.tournoiRound;
+  const look = foeLook(run, cur);
+  const me = run.form ?? { dex: CHARACTERS[run.character].dex[0], name: CHARACTERS[run.character].name };
+  const mine = skinSprite(me.dex, run.skin);
+  const foe = run.tournoiFoes[cur];
+  const duo = look.c === 'duo' && !foe.former;
+  root.innerHTML = `
+    <div class="match-intro ${cur === TOURNOI_ROUNDS.length - 1 ? 'titre' : ''}" style="--vs-bg:url('${new URL(asset('backgrounds/tournoi-vs.webp'), location.href).href}')">
+      <div class="mi-round">${esc(TOURNOI_ROUNDS[cur].name)}</div>
+      <div class="mi-side left"><img class="mi-mon" src="${asset(mine)}" alt=""><div class="mi-name">${esc(me.name)}</div></div>
+      <div class="mi-vs">VS</div>
+      <div class="mi-side right"><div class="mi-mons">${duo ? `<img class="mi-mon" src="${asset(foe.skin ? skinSprite(311, foe.skin) : 'sprites/pokemon/front/311.png')}" alt=""><img class="mi-mon" src="${asset(foe.skin ? skinSprite(312, foe.skin) : 'sprites/pokemon/front/312.png')}" alt="">` : `<img class="mi-mon" src="${asset(look.sprite)}" alt="">`}</div><div class="mi-name">${esc(look.name)}${look.skin ? `<small>${esc(look.skin)}</small>` : ''}</div></div>
+      <div class="mi-flash"></div>
+    </div>`;
+  setTimeout(() => sfx('cloche'), 350);
+  let left = false;
+  const go = () => { if (left) return; left = true; root.querySelector('.match-intro')?.classList.add('out'); setTimeout(done, 450); };
+  root.querySelector('.match-intro')!.addEventListener('click', go);
+  setTimeout(go, 2800);
+}
+
+/** Victoire au tournoi : cérémonie (podium, coupe, feux d'artifice) et récompenses débloquées. */
+export function renderCeremony(root: HTMLElement, run: Run, first: boolean, done: Done): void {
+  const me = run.form ?? { dex: CHARACTERS[run.character].dex[0], name: CHARACTERS[run.character].name };
+  const ruban = championRelic(run.character);
+  const cards = championCards(run.character);
+  const sparks = Array.from({ length: 7 }, (_, i) => `<i class="fw" style="left:${8 + i * 13}%;animation-delay:${(i * 0.37) % 2}s;--h:${(i * 53) % 360}"></i>`).join('');
+  root.innerHTML = `
+    <div class="ceremony" style="--cer-bg:url('${new URL(asset('backgrounds/ceremonie.webp'), location.href).href}')">
+      <div class="fws">${sparks}</div>
+      <h1 class="cer-title">${esc(CHARACTERS[run.character].name)} remporte le Tournoi des Champions !</h1>
+      <div class="cer-stage">
+        <img class="cer-cup" src="${asset('ui/tournoi/coupe.webp')}" onerror="this.style.display='none'" alt="">
+        <img class="cer-mon" src="${asset(skinSprite(me.dex, run.skin))}" alt="">
+        <div class="cer-podium"><b>1</b></div>
+      </div>
+      ${first ? `<div class="cer-unlock"><h2>Débloqué pour tous les modes</h2>
+        <div class="cer-cards">${cards.map((id) => `<div class="cer-card">${renderCard(cardDef(id))}</div>`).join('')}${ruban ? `<div class="cer-ruban">${relicIcon(ruban)}<b>${esc(allRelics().find((r) => r.id === ruban)?.name ?? '')}</b></div>` : ''}</div></div>` : ''}
+      <p class="cer-note">👑 Ton champion défendra son titre au prochain tournoi !</p>
+      <button class="btn primary cer-ok">Continuer</button>
+    </div>`;
+  sfx('victoire');
+  root.querySelector('.cer-ok')!.addEventListener('click', () => { sfx('clic'); done(); });
 }

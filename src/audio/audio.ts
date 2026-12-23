@@ -523,7 +523,7 @@ export function sfxType(type: PokeType, power = 1): void {
 }
 
 /** Petits bruitages d'interface et de combat. */
-export function sfx(name: 'coup' | 'protection' | 'soin' | 'ko' | 'statut' | 'baie' | 'clic' | 'victoire' | 'defaite' | 'carte' | 'shiny'): void {
+export function sfx(name: 'coup' | 'protection' | 'soin' | 'ko' | 'statut' | 'baie' | 'clic' | 'victoire' | 'defaite' | 'carte' | 'shiny' | 'cloche'): void {
   const c = sfxReady();
   if (!c) return;
   const t = c.currentTime + 0.01;
@@ -537,6 +537,16 @@ export function sfx(name: 'coup' | 'protection' | 'soin' | 'ko' | 'statut' | 'ba
     case 'baie': tone(o, t, 600, 0.06, 'square', 0.2); tone(o, t + 0.07, 900, 0.1, 'square', 0.2); break;
     case 'clic': tone(o, t, 900, 0.03, 'square', 0.1); break;
     case 'carte': noise(o, t, 0.06, 0.15, 'bandpass', 3500, { q: 1.5 }); break;
+    // Cloche de début de match (Tournoi) : deux coups de cloche métallique
+    case 'cloche':
+      for (const d of [0, 0.42]) {
+        tone(o, t + d, 830, 1.4, 'sine', 0.32);
+        tone(o, t + d, 830 * 2.76, 0.9, 'sine', 0.14);
+        tone(o, t + d, 830 * 5.4, 0.45, 'sine', 0.07);
+        tone(o, t + d, 830 * 1.5, 1.1, 'triangle', 0.08);
+        noise(o, t + d, 0.03, 0.25, 'highpass', 5000);
+      }
+      break;
     // Scintillement d'un Pokémon chromatique : deux éclats aigus puis une pluie d'étincelles
     case 'shiny':
       // Son de Pokémon chromatique (fichier) ; repli sur le scintillement synthétisé
