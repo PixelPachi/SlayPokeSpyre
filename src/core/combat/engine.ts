@@ -1,4 +1,5 @@
 import { newZerState, type ZerState } from './zeraora';
+import { brindibouStart, newBrinState, type BrinState } from './brindibou';
 // Moteur de combat (section 4 du GDD). Aucune dépendance à l'affichage : l'interface lit l'état
 // et les événements produits, et appelle les actions (jouer une carte, finir le tour…).
 import { initChampions } from './champion';
@@ -309,6 +310,7 @@ export class Combat {
     this.ninja = ch.id === 'munja' && opts.skin === 'ningale';
     this.noel = ch.id === 'munja' && opts.skin === 'noel';
     if (this.ninja) this.player.mueAttaque = 1;
+    brindibouStart(this); // Longue Portée : 6 Visée (et Carquois)
     if (ch.id === 'caninos' && !this.soulDog && !this.rockHead && !this.shinySkin) for (const e of this.enemies) this.addStatus(e, e.uid, 'attaque', -1);
 
     // Reliques de gardien : +1 PA par tour chacune, avec leur contrepartie
@@ -585,6 +587,8 @@ export class Combat {
   shinySkin = false;
   /** Zeraora : Courant gardé, Absorb-Volt, Poing Plasma. */
   zer: ZerState = newZerState();
+  /** Brindibou : Flèches-Plumes disponibles, Observer. */
+  brin: BrinState = newBrinState();
   /** Tour où une carte d'un autre Pokémon a été jouée (Mew). */
   otherPokeTurn = -1;
   /** Skin du Pokémon (pour les cartes de skin). */
@@ -803,7 +807,9 @@ export class Combat {
 
   /** Munja : carte à choisir dans la main (pour l'épuiser) ou dans les cartes épuisées (pour la reprendre). */
   pendingPick: {
-    from: 'main' | 'epuisement' | 'defausse'; count: number; title: string;
+    from: 'main' | 'epuisement' | 'defausse' | 'pioche'; count: number; title: string;
+    /** Observer (Brindibou) : les cartes du dessus de la pioche proposées. */
+    scry?: number[];
     /** Tour de Magie : la carte choisie part, une carte épuisée au hasard la remplace. */
     swap?: boolean;
     /** Tour de Magie+ : nombre de cartes épuisées rendues contre la carte choisie. */

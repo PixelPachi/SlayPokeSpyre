@@ -1,4 +1,5 @@
 import { ENEMY_DEFS } from '../../data/enemies';
+import { brindibouKo } from './brindibou';
 // PV et Protection : dégâts reçus, pertes de PV, soins, Protection, Aura.
 import type { Combat } from './engine';
 import type { Fighter, Who, EnemyState, CombatEvent } from './types';
@@ -108,6 +109,7 @@ export function applyHpLoss(c: Combat, f: Fighter, who: Who, amount: number): vo
     f.hp = 0;
     c.events.push({ type: 'ko', target: who });
     if (typeof who === 'number') c.gainSpark(2);
+    if (typeof who === 'number') brindibouKo(c, f as EnemyState); // ses Flèches-Plumes reviennent
     // Maxi Pépite : un K.O. rend 1 PA et fait piocher 1 carte
     if (typeof who === 'number' && c.has('maxi-pepite') && c.phase === 'joueur') c.relicFired('maxi-pepite', () => { c.changeEnergy(1, 'Maxi Pépite'); c.draw(1); });
     // Marque du Chasseur (Zeraora) : le premier K.O. de chaque combat rend 1 PA et fait piocher 2 cartes

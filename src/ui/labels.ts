@@ -1,6 +1,7 @@
 import { TRIGGERS, trameFx } from '../data/tissage';
 import { championFxText } from '../core/combat/effects/champion';
 import { zeraoraFxText } from '../core/combat/zeraora';
+import { brindibouFxText } from '../core/combat/brindibou';
 import { adaptableText } from '../data/evoli';
 import { TERRAINS, WEATHER, isWeather } from '../core/weather';
 // Textes et couleurs affichés à l'écran.
@@ -58,6 +59,8 @@ export const STATUS_INFO: Record<StatusId, { label: string; color: string; text:
   intangible: { label: 'Intangible', color: '#9b8cff', text: () => 'Les attaques et techniques ennemies passent à travers toi jusqu’à ton prochain tour.' },
   vitesse: { label: 'Vitesse', color: '#9fd6ff', text: (n) => `${n}/4 : à 4, elle est dépensée et ta prochaine carte à 1 PA est gratuite (et pioche 1 carte).` },
   mue: { label: 'Mue', color: '#d9c38c', text: (n) => `Annule la prochaine perte de PV (un cumul par coup qui passe la Protection). ${n} cumul${n > 1 ? 's' : ''}, ne disparaît que consommé.` },
+  visee: { label: 'Visée', color: '#9be36b', text: (n) => `${n} Visée : ton prochain Tir avec une Flèche-Plume inflige ${n} dégâts de plus, puis la Visée retombe à 0.` },
+  cloue: { label: 'Clouée', color: '#c9a36b', text: (n) => `${n} Flèche${n > 1 ? 's' : ''}-Plume${n > 1 ? 's' : ''} plantée${n > 1 ? 's' : ''} : subit 25 % de dégâts en plus. 3 coups sur elle (ou un K.O.) font revenir une Flèche.` },
   courant: { label: 'Courant', color: '#ffe14a', text: (n) => `${n} Courant. Chaque carte jouée en donne 1 ; il retombe à 0 à la fin de ton tour. À 10 Courant, le Poing Plasma se forge (une fois par tour).` },
   marque: { label: 'Marque', color: '#ffc61a', text: (n) => `${n} Marque. Chaque fois que tu appliques des Marques (à n’importe quel ennemi), tous les ennemis marqués perdent autant de PV que leur Marque (la Protection ne compte pas). Ne disparaît pas.` },
   elan: { label: 'Élan', color: '#ffb84d', text: (n) => `Au début de ton prochain tour, gagne ${n} Protection. L’Élan est ensuite divisé par deux à la fin de ton tour.` },
@@ -65,6 +68,13 @@ export const STATUS_INFO: Record<StatusId, { label: string; color: string; text:
 
 export const POWER_INFO: Record<PowerId, { label: string; text: (n: number) => string }> = {
   'glitch-amplifie': { label: 'Erreur Fatale', text: (n) => `Tes cartes Glitchées tirent leurs valeurs entre 1 et ${2 + n} fois leur valeur normale (au lieu de 2 fois), et jusqu’à ${4 + n} coups.` },
+  'brin-plumage': { label: 'Plumage Spectral', text: (n) => `Au début de ton tour, ${n > 1 ? `${n} Plumes Spectrales arrivent` : 'une Plume Spectrale arrive'} en main.` },
+  'brin-concentration': { label: 'Œil de Lynx', text: (n) => `Au début de ton tour, gagne ${n} Visée.` },
+  'brin-vol-plane': { label: 'Vol Plané', text: (n) => `Au début de ton tour, Observe ${2 * n}.` },
+  'brin-tisse-ombre': { label: 'Tisse Ombre', text: (n) => `Chaque Tir avec une Flèche-Plume crée ${n > 1 ? `${n} Plumes Spectrales` : 'une Plume Spectrale'}.` },
+  'brin-retour': { label: 'Retour de Flèche', text: (n) => `Chaque Flèche-Plume qui revient donne ${3 * n} Visée.` },
+  'brin-vision-nocturne': { label: 'Vision Nocturne', text: (n) => `Chaque carte défaussée par Observer donne ${n} Visée.` },
+  'brin-plumes-aiguisees': { label: 'Plumes Aiguisées', text: () => 'Tes Plumes Spectrales arrivent améliorées.' },
   'peur-terrifiante': { label: 'Aura Terrifiante', text: (n) => `Les ennemis sous Peur subissent ${25 + 25 * n} % de dégâts en plus (au lieu de 25 %).` },
   'zer-reacteur': { label: 'Réacteur Plasma', text: (n) => `Au début de chaque tour, gagne ${n} Courant.` },
   'zer-champ-magnetique': { label: 'Champ Magnétique', text: (n) => `Chaque attaque jouée applique ${n} Marque à sa cible.` },
@@ -240,6 +250,7 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
         else if (e.parEnchantMain && !e.amount && dmg === null) parts.push(`Inflige <b>${e.parEnchantMain}</b> dégâts${who} par carte enchantée dans ta main.`);
         else if (e.parEnchant && !e.amount && dmg === null) parts.push(`Inflige <b>${e.parEnchant}</b> dégâts par enchantement présent sur cette carte${who}.`);
         else if (e.parProtection && dmg === null) parts.push(`Inflige ${e.amount ? `${e.amount} + ` : ''}ta Protection en dégâts${who}${times}.`);
+        else if (e.tir) parts.push(`<b>Tir</b> : inflige ${hl(v, base ?? e.amount)} dégâts${dmg === null ? ' + ta <b>Visée</b>' : ''}${times}.`);
         else parts.push(`Inflige ${hl(v, base ?? e.amount)} dégâts${who}${times}.`);
         if (e.parEnchant && dmg !== null) parts.push(`<i>(${e.parEnchant} par enchantement sur cette carte)</i>`);
         if (e.parAdaptable) parts.push(`+${e.parAdaptable} par effet Adaptable déclenché ce combat.`);
@@ -495,6 +506,7 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
       case 'choix-type': parts.push(`Choisis un type : ${e.count > 1 ? `<b>${e.count}</b> cartes` : 'une carte'} de ce type au hasard, à 0 PA ce tour.`); break;
       case 'statut-par-soi': parts.push(`${STATUS_INFO[e.status].label} égale à ton ${STATUS_INFO[e.from].label}.`); break;
       case 'champion': parts.push(championFxText(e.id, e.n)); break;
+      case 'brindibou': parts.push(brindibouFxText(e, (fx) => lcFirst(cardText({ ...d, effects: fx, keywords: undefined, onObserve: undefined }, null, null).replace(/<\/?p[^>]*>/g, ' ').trim()))); break;
       case 'zeraora': parts.push(zeraoraFxText(e, (fx) => cardText({ ...d, effects: fx, keywords: undefined, freeIfCourant: undefined, freeIfEnemyStatus: undefined }, null, null))); break;
       case 'detonation': if (e.status === 'brulure' && e.per === 2) { parts.push(`Déclenche Détonation${d.target === 'tous' ? ' sur tous les ennemis' : ''}${e.garde ? ` : gagne <b>${e.garde}</b> Protection par Brûlure consommée` : ''}.`); if (e.paSi !== undefined) parts.push(`Si plus de <b>${e.paSi}</b> Brûlure sont consommées, gagne 1 PA.`); break; }
         parts.push(`Consomme la ${STATUS_INFO[e.status].label} ${d.target === 'tous' ? 'de tous les ennemis' : 'de la cible'} : <b>${e.per}</b> dégâts par point.`); break;
@@ -575,6 +587,7 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
   if (d.imposteur?.discount) parts.push(`La carte Usurpée coûte ${d.imposteur.discount} PA de moins ce tour.`);
   if (d.freeIfCourant) parts.push(`<i>Coûte 0 avec au moins ${d.freeIfCourant} Courant.</i>`);
   if (d.freeIfEnemyStatus) parts.push(`<i>Coûte 0 si un ennemi a ${STATUS_INFO[d.freeIfEnemyStatus].label}.</i>`);
+  if (d.onObserve?.length) parts.push(`<b>Si Observée et défaussée</b> : ${lcFirst(cardText({ ...d, effects: d.onObserve, onObserve: undefined, keywords: undefined }, null, null))}`);
   if (d.onExhaust?.length) parts.push(`<b>Si cette carte est épuisée</b> : ${cardText({ ...d, effects: d.onExhaust, onExhaust: undefined, keywords: undefined }, null, null)}`);
   for (const k of d.keywords ?? []) parts.push(k === 'adaptable' ? `<b class="adaptable">Adaptable</b> : ${adaptableText()}.` : `<i>${KEYWORD_LABELS[k]}.</i>`);
   if (d.destinee !== undefined) parts.push(`<i>Grandit à chaque K.O. (${d.destinee} K.O.)</i>`);

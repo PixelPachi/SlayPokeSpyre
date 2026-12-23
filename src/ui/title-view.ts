@@ -221,7 +221,7 @@ function completionHtml(save: SaveData): string {
     }).join('')}`;
 }
 
-const ROSTER: CharacterId[] = ['riolu', 'vipelierre', 'kangourex', 'caninos', 'mew', 'quelorior', 'duo', 'mime', 'munja', 'zorua', 'evoli', 'zeraora'];
+const ROSTER: CharacterId[] = ['riolu', 'vipelierre', 'kangourex', 'caninos', 'mew', 'quelorior', 'duo', 'mime', 'munja', 'zorua', 'evoli', 'zeraora', 'brindibou'];
 
 /** Glossaire › Cartes : par Pokémon (et skin), les cartes neutres, et les capacités des ennemis croisés. */
 /** Capacités de Pijako (déguisement de Zorua) : rangées avec les ennemis. */

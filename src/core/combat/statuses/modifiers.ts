@@ -11,4 +11,5 @@ export const DAMAGE_MODIFIERS: DamageModifier[] = [
   (a) => burnMult(a),
   (a, d) => fearMult(d, a),
   (_a, d) => magmaMult(d),
+  (_a, d) => ((d.statuses.cloue ?? 0) > 0 ? 1.25 : 1), // Brindibou : cible Clouée par une Flèche-Plume
 ];

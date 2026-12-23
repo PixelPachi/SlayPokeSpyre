@@ -42,6 +42,8 @@ export interface SaveData {
   rushWins?: number;
   /** Paralysie infligée aux ennemis, toutes runs confondues (déblocage de Zeraora à 30). */
   paralysisInflicted?: number;
+  /** Pokémon de type Vol mis K.O. (toutes runs) : débloque Brindibou à 20. */
+  volKos?: number;
   /** Tournois des Champions gagnés (tous Pokémon confondus). */
   tournoiWins?: number;
   /** Dernier vainqueur du tournoi : il devient le Champion en titre jusqu'à la prochaine victoire. */
@@ -266,7 +268,7 @@ export const saveHooks: {
 /** Personnages jouables. `?tous` dans l'adresse les débloque tous (pour tester). */
 export function playableCharacters(s: SaveData): CharacterId[] {
   if (typeof location !== 'undefined' && new URLSearchParams(location.search).has('tous')) {
-    return ['riolu', 'vipelierre', 'kangourex', 'caninos', 'mew', 'quelorior', 'duo', 'mime', 'munja', 'zorua', 'evoli', 'zeraora'];
+    return ['riolu', 'vipelierre', 'kangourex', 'caninos', 'mew', 'quelorior', 'duo', 'mime', 'munja', 'zorua', 'evoli', 'zeraora', 'brindibou'];
   }
   // Munja : débloqué par une victoire à 1 PV (le succès « Sur le fil » obtenu avant compte aussi)
   const munja = s.achievements?.kamikaze && !(s.characters ?? []).includes('munja') ? ['munja' as CharacterId] : [];
@@ -335,7 +337,7 @@ function ownUnlocks(s: SaveData, c: CharacterId): string[] {
 export function characterUnlocks(s: SaveData, c: CharacterId): string[] {
   if (c !== 'mew') return ownUnlocks(s, c);
   // Gène ancestral : Mew a ses cartes et celles que chaque personnage a débloquées
-  const all: CharacterId[] = ['riolu', 'vipelierre', 'kangourex', 'caninos', 'mew', 'quelorior', 'duo', 'mime', 'munja', 'zorua', 'evoli', 'zeraora'];
+  const all: CharacterId[] = ['riolu', 'vipelierre', 'kangourex', 'caninos', 'mew', 'quelorior', 'duo', 'mime', 'munja', 'zorua', 'evoli', 'zeraora', 'brindibou'];
   return all.flatMap((ch) => ownUnlocks(s, ch));
 }
 

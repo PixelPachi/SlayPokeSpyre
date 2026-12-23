@@ -3,6 +3,7 @@ import type { EffectHandlers } from './types';
 import { baseName, hasAnyStatus, stacksOf } from '../utils';
 import { cardDef } from '../../../data/cards';
 import { typeMultiplier } from '../../types';
+import { afterShot, shotBonus } from '../brindibou';
 
 export const ATTACK_EFFECTS: EffectHandlers = {
   degats: (c, eff, d, target, p) => {
@@ -32,6 +33,9 @@ export const ATTACK_EFFECTS: EffectHandlers = {
     if (eff.parArgent) base += eff.parArgent * Math.floor((c.moneyStart + c.moneyGained) / 50); // Jackpot copié : selon tes ₽
     if (eff.parEnchantMain) base += eff.parEnchantMain * c.enchantedInHand(); // Tisserand
     if (d.category === 'attaque') base += (p.statuses.affutage ?? 0) + (c.has('gants-blancs') && p.statuses['mur-protection'] ? 2 : 0) + ((d.pokeType === 'dragon' || d.pokeType === 'acier') ? p.powers['cristal-adamant'] ?? 0 : 0); // Charge, Gants Blancs, Cristal Adamant
+    // Tir (Brindibou) : avec une Flèche-Plume, la Visée s'ajoute aux dégâts
+    const shot = eff.tir ? c.brin.arrows > 0 : false;
+    if (shot) base += shotBonus(c);
     let dealt = 0;
     let recoil = false;
     const hitUids = new Set<number>();
@@ -75,6 +79,8 @@ export const ATTACK_EFFECTS: EffectHandlers = {
         for (const pc of eff.parCoupFusion ?? []) if (t.hp > 0) c.resolve({ kind: 'statut', status: pc.status, stacks: pc.stacks, on: 'cible' }, d, t);
       }
     }
+    if (shot) c.achPeak('brinTirDmg', dealt);
+    if (eff.tir && c.phase !== 'defaite') afterShot(c, target, shot); // la Flèche se plante : cible Clouée
     if (eff.drainTotal) c.healPlayer(dealt); // Rayon Spectral copié
     else if (eff.drain) c.healPlayer(Math.floor(dealt / 2));
     if (recoil && (c.phase === 'joueur' || c.phase === 'victoire')) { // le recul s'applique même si la carte a fini le combat

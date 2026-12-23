@@ -99,6 +99,7 @@ export function baseDamage(c: Combat, d: CardDef): number | null {
         if (e.facade && c.hasBadStatus()) base *= 2;
         if (e.revanche && p.hpLostEnemyTurn > 0) base *= 2;
         if (e.parSoi) base += (p.statuses[e.parSoi] ?? 0) * (e.parSoiX ?? 1);
+        if (e.tir && c.brin.arrows > 0) base += p.statuses.visee ?? 0; // Tir : + Visée avec une Flèche-Plume
         if (e.siAutrePoke && c.otherPokeTurn === c.turn) base += e.siAutrePoke; // Mew
         if (e.siMur && (p.statuses['mur-protection'] || p.statuses['mur-lumiere'])) base += e.siMur; // M. Mime
         if (e.parEnchant) base += e.parEnchant * (d.enchants?.length ?? (d.enchant ? 1 : 0));

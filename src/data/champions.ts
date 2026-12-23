@@ -30,6 +30,7 @@ export const CHAMPION_STYLE: Record<CharacterId, { gimmick: string; text: string
   munja: { gimmick: 'Mue', text: 'Commence le combat avec 2 Mues (chaque Mue annule un coup).' },
   zorua: { gimmick: 'Illusion', text: 'Il prend TON apparence et, en plus de ses propres cartes, joue 5 cartes copiées dans TON deck.' },
   zeraora: { gimmick: 'Survoltage', text: 'Chaque carte qu’il joue lui donne 1 Courant : à 5 Courant, son attaque suivante frappe une fois de plus. Ses Marques te font perdre autant de PV que ta Marque totale.' },
+  brindibou: { gimmick: 'Visée', text: 'Il vise patiemment : chaque tour sans attaquer, sa prochaine attaque gagne en puissance.' },
   evoli: { gimmick: 'Évolution', text: 'Sous la moitié de ses PV, il évolue en la forme la plus gênante pour toi.' },
 };
 

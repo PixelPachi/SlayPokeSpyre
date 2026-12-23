@@ -182,6 +182,7 @@ export const SKINS: Record<CharacterId, SkinDef[]> = {
     perks: [],
     deck: ['noe-ball-glace', 'noe-ball-glace', 'noe-ball-glace', 'noe-guirlande', 'noe-guirlande', 'noe-guirlande', 'noe-faux-chage', 'noe-faux-chage', 'noe-depit-mere-noel', 'noe-depit-mere-noel'],
   }],
+  brindibou: [shinyPassive('Plumes Dorées : garde Longue Portée ; +1 Étincelle par Flèche-Plume qui revient ; une carte chromatique crée une Plume Spectrale.')],
   zeraora: [shinyPassive('Survoltage Doré : garde Absorb-Volt ; +1 Étincelle chaque fois que tu atteins 5 Courant ; une carte chromatique donne 3 Courant.')],
   evoli: [shinyPassive('Évolution Prismatique : garde Adaptabilité ; +1 Étincelle par effet Adaptable ; une carte chromatique déclenche aussi l’effet d’une autre évolution au hasard.'), primordial('Évoli', [133, 134, 135, 136, 196, 197, 470, 471, 700]), {
     id: 'eclipse', name: 'Évoli Éclipse', stat: 'astral', goal: 10, dex: [133, 196, 197],

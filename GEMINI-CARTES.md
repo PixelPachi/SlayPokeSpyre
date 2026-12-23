@@ -26,7 +26,7 @@ Puis préciser la couleur :
 
 Quand les cadres seront faits, envoie-les-moi : j'ajusterai la position du nom, du coût et de la description pour qu'ils tombent pile dans les zones du cadre.
 
-## 2. Les illustrations des capacités (1151 images)
+## 2. Les illustrations des capacités (1228 images)
 
 Dossier : `src/assets/cartes/illustrations/`, format paysage **800 × 600** (4:3). Où déposer l'image : `neutres/<slug>.webp` pour une version sans Pokémon utilisée par des cartes du joueur (elle sert à tous les Pokémon qui apprennent la capacité, par exemple Façade), `ennemis/<slug>.webp` pour une version sans Pokémon réservée aux ennemis, `<perso>/<slug>.webp` pour une version dessinée avec le Pokémon du personnage, et `<perso>/<skin>/<slug>.webp` pour une carte propre à un skin (id du skin dans `src/data/skins.ts`).
 
@@ -36,8 +36,8 @@ Prompt commun :
 
 Puis, selon la colonne « Pokémon dans l'image » :
 
-- **Capacité exclusive (881 images)** — un seul personnage l'apprend, il apparaît dans l'image : *« Le Pokémon <nom> lance la capacité <capacité> : <ambiance visuelle>. Le Pokémon est fidèle à son apparence officielle, en pleine action, l'effet de la capacité occupe une grande partie de l'image. »*
-- **Capacité partagée (270 images)** — plusieurs Pokémon l'apprennent, l'image sert pour tous : *« Capacité <capacité> : <ambiance visuelle>. Aucun Pokémon ni personnage : on montre la capacité elle-même (énergie, élément, impact, geste). »*
+- **Capacité exclusive (950 images)** — un seul personnage l'apprend, il apparaît dans l'image : *« Le Pokémon <nom> lance la capacité <capacité> : <ambiance visuelle>. Le Pokémon est fidèle à son apparence officielle, en pleine action, l'effet de la capacité occupe une grande partie de l'image. »*
+- **Capacité partagée (278 images)** — plusieurs Pokémon l'apprennent, l'image sert pour tous : *« Capacité <capacité> : <ambiance visuelle>. Aucun Pokémon ni personnage : on montre la capacité elle-même (énergie, élément, impact, geste). »*
 
 Mew utilise les cartes de tous les personnages : une capacité que seuls Riolu et Mew apprennent (comme Aurasphère) montre Riolu, et Mew n'apparaît que sur ses propres capacités (Morphing, Métronome…).
 
@@ -60,6 +60,7 @@ Mew utilise les cartes de tous les personnages : une capacité que seuls Riolu e
 | `aiguillon-volt.png` | Aiguillon Volt | Électrik · Attaque | Évoli | **Évoli** lance la capacité | éclairs jaunes, étincelles, arcs électriques | ☐ |
 | `aiguisage.png` | Aiguisage | Ténèbres · Talent | Neutre | Aucun (capacité seule) | ténèbres, griffes d’ombre, lueurs rouges | ☐ |
 | `aile-d-acier.png` | Aile d'Acier | Acier · Attaque | Neutre, Munja | Aucun (capacité seule) | métal brillant, reflets argentés, étincelles | ☐ |
+| `aile-d-ombre.png` | Aile d'Ombre | Spectre · Attaque | Brindibou | **Brindibou** lance la capacité | ombres violettes, flammes fantomatiques | ☐ |
 | `ailes-bourdonnantes.png` | Ailes Bourdonnantes | Insecte · Technique | Munja | **Munja** lance la capacité | élytres, fils de soie, nuée verte | ☐ |
 | `aire-d-herbe.png` | Aire d'Herbe | Plante · Attaque | Vipélierre | **Vipélierre** lance la capacité | lianes, feuilles, graines et lumière verte | ☐ |
 | `alambic.png` | Alambic | Poison · Talent | Vipélierre | **Vipélierre** lance la capacité | liquide et fumée violets, bulles toxiques | ☐ |
@@ -79,6 +80,7 @@ Mew utilise les cartes de tous les personnages : une capacité que seuls Riolu e
 | `aqua-jet.png` | Aqua-Jet | Eau · Attaque | Neutre | Aucun (capacité seule) | jets et vagues d’eau bleue, éclaboussures | ☐ |
 | `aqua-queue.png` | Aqua-Queue | Eau · Attaque | Kangourex | **Kangourex** (avec son Bébé dans la poche) lance la capacité | jets et vagues d’eau bleue, éclaboussures | ☐ |
 | `arc-electrique.png` | Arc Électrique | Électrik · Technique | Zeraora | **Zeraora** lance la capacité | éclairs jaunes, étincelles, arcs électriques | ☐ |
+| `arc-tendu.png` | Arc Tendu | Normal · Technique | Brindibou | **Brindibou** lance la capacité | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
 | `arc-volt.png` | Arc Volt | Électrik · Attaque | Zeraora | **Zeraora** lance la capacité | éclairs jaunes, étincelles, arcs électriques | ☐ |
 | `ardeur.png` | Ardeur | Feu · Technique | Évoli | **Évoli** lance la capacité | flammes orange et rouges, braises, chaleur | ☐ |
 | `ardeur-rocheuse.png` | Ardeur Rocheuse | Roche · Attaque | Caninos | **Caninos** lance la capacité | blocs de pierre, éclats de roche, poussière | ☐ |
@@ -93,6 +95,7 @@ Mew utilise les cartes de tous les personnages : une capacité que seuls Riolu e
 | `aromate-rigide.png` | Aromate Rigide | Feu · Attaque | Vipélierre | **Vipélierre** lance la capacité | flammes orange et rouges, braises, chaleur | ☐ |
 | `aromate-serieux.png` | Aromate Sérieux | Normal · Technique | Vipélierre | **Vipélierre** lance la capacité | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
 | `aromatherapie.png` | Aromathérapie | Plante · Technique | Vipélierre, Posipi & Négapi | Aucun (capacité seule) | lianes, feuilles, graines et lumière verte | ☐ |
+| `arrache-plume.png` | Arrache-Plume | Vol · Attaque | Brindibou | **Brindibou** lance la capacité | bourrasques, plumes, courants d’air | ☐ |
 | `arret-du-temps.png` | Arrêt du Temps | Acier · Technique | Neutre | Aucun (capacité seule) | métal brillant, reflets argentés, étincelles | ☐ |
 | `assaut-du-petit.png` | Assaut du Petit | Normal · Attaque | Kangourex | **Kangourex** (avec son Bébé dans la poche) lance la capacité | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
 | `atelier-des-lutins.png` | Atelier des Lutins | Normal · Talent | Munja | **Munja** lance la capacité | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
@@ -120,6 +123,7 @@ Mew utilise les cartes de tous les personnages : une capacité que seuls Riolu e
 | `banco.png` | Banco ! | Normal · Attaque | Quelorior | **Quelorior** lance la capacité | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
 | `banquet-d-ames.png` | Banquet d’Âmes | Spectre · Attaque | Munja | **Munja** lance la capacité | ombres violettes, flammes fantomatiques | ☐ |
 | `barricade.png` | Barricade | Normal · Technique | M. Mime | **M. Mime** lance la capacité | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
+| `bec-rapace.png` | Bec Rapace | Vol · Attaque | Brindibou | **Brindibou** lance la capacité | bourrasques, plumes, courants d’air | ☐ |
 | `belier.png` | Bélier | Normal · Attaque | Riolu, Vipélierre, Caninos | Aucun (capacité seule) | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
 | `berceuse.png` | Berceuse | Normal · Technique | Neutre | Aucun (capacité seule) | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
 | `berceuse-du-champion.png` | Berceuse du Champion | Normal · Technique | Kangourex | **Kangourex** (avec son Bébé dans la poche) lance la capacité | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
@@ -140,17 +144,20 @@ Mew utilise les cartes de tous les personnages : une capacité que seuls Riolu e
 | `bouclier-de-nacre.png` | Bouclier de Nacre | Eau · Technique | Kangourex | **Kangourex** (avec son Bébé dans la poche) lance la capacité | jets et vagues d’eau bleue, éclaboussures | ☐ |
 | `bouclier-negatif.png` | Bouclier Négatif | Électrik · Technique | Posipi & Négapi | **Posipi & Négapi** lance la capacité | éclairs jaunes, étincelles, arcs électriques | ☐ |
 | `bouclier-plasma.png` | Bouclier Plasma | Électrik · Technique | Zeraora | **Zeraora** lance la capacité | éclairs jaunes, étincelles, arcs électriques | ☐ |
+| `bouclier-plume.png` | Bouclier Plume | Vol · Technique | Brindibou | **Brindibou** lance la capacité | bourrasques, plumes, courants d’air | ☐ |
 | `bouclier-royal.png` | Bouclier Royal | Acier · Technique | Riolu | **Riolu** lance la capacité | métal brillant, reflets argentés, étincelles | ☐ |
 | `boul-armure.png` | Boul'Armure | Normal · Technique | Kangourex | **Kangourex** (avec son Bébé dans la poche) lance la capacité | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
 | `boule-de-poils.png` | Boule de Poils | Normal · Technique | Évoli | **Évoli** lance la capacité | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
 | `boule-elek.png` | Boule Élek | Électrik · Attaque | Mew | **Mew** lance la capacité | éclairs jaunes, étincelles, arcs électriques | ☐ |
 | `boule-scintillante.png` | Boule Scintillante | Glace · Technique | Munja | **Munja** lance la capacité | cristaux de glace, givre, brume froide bleutée | ☐ |
 | `bourdon.png` | Bourdon | Insecte · Attaque | Neutre | Aucun (capacité seule) | élytres, fils de soie, nuée verte | ☐ |
+| `bourrasque.png` | Bourrasque | Vol · Attaque | Brindibou | **Brindibou** lance la capacité | bourrasques, plumes, courants d’air | ☐ |
 | `boutefeu.png` | Boutefeu | Feu · Attaque | Caninos, Évoli | Aucun (capacité seule) | flammes orange et rouges, braises, chaleur | ☐ |
 | `braise-maudite.png` | Braise Maudite | Feu · Statut | Neutre | Aucun (capacité seule) | flammes orange et rouges, braises, chaleur | ☐ |
 | `braises-vives.png` | Braises Vives | Feu · Attaque | Caninos | **Caninos** lance la capacité | flammes orange et rouges, braises, chaleur | ☐ |
 | `brasier-eternel.png` | Brasier Éternel | Feu · Talent | Caninos | **Caninos** lance la capacité | flammes orange et rouges, braises, chaleur | ☐ |
 | `brasier-interieur.png` | Brasier Intérieur | Feu · Talent | Évoli | **Évoli** lance la capacité | flammes orange et rouges, braises, chaleur | ☐ |
+| `brindille.png` | Brindille | Plante · Attaque | Brindibou | **Brindibou** lance la capacité | lianes, feuilles, graines et lumière verte | ☐ |
 | `bris-de-glace.png` | Bris de Glace | Psy · Attaque | M. Mime | **M. Mime** lance la capacité | ondes psychiques roses et violettes, distorsion | ☐ |
 | `brise-ame.png` | Brise-Âme | Spectre · Attaque | Munja | **Munja** lance la capacité | ombres violettes, flammes fantomatiques | ☐ |
 | `brise-ecran.png` | Brise-Écran | Psy · Attaque | M. Mime | **M. Mime** lance la capacité | ondes psychiques roses et violettes, distorsion | ☐ |
@@ -187,6 +194,7 @@ Mew utilise les cartes de tous les personnages : une capacité que seuls Riolu e
 | `carapace-fantome.png` | Carapace Fantôme | Spectre · Technique | Munja | **Munja** lance la capacité | ombres violettes, flammes fantomatiques | ☐ |
 | `carapace-vide.png` | Carapace Vide | Insecte · Talent | Munja | **Munja** lance la capacité | élytres, fils de soie, nuée verte | ☐ |
 | `carnaval.png` | Carnaval | Ténèbres · Talent | Zorua | **Zorua** lance la capacité | ténèbres, griffes d’ombre, lueurs rouges | ☐ |
+| `carquois.png` | Carquois | Normal · Technique | Brindibou | **Brindibou** lance la capacité | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
 | `cascade.png` | Cascade | Eau · Attaque | Neutre | Aucun (capacité seule) | jets et vagues d’eau bleue, éclaboussures | ☐ |
 | `casse-brique.png` | Casse-Brique | Combat · Attaque | Riolu, Kangourex, Mew, M. Mime | Aucun (capacité seule) | poings et coups, aura bleue, impact martial | ☐ |
 | `catalyse.png` | Catalyse | Poison · Technique | Vipélierre | **Vipélierre** lance la capacité | liquide et fumée violets, bulles toxiques | ☐ |
@@ -223,6 +231,8 @@ Mew utilise les cartes de tous les personnages : une capacité que seuls Riolu e
 | `charme-calin.png` | Charme Câlin | Fée · Technique | Posipi & Négapi | **Posipi & Négapi** lance la capacité | lumière rose et blanche, étoiles, paillettes | ☐ |
 | `charme-celeste.png` | Charme Céleste | Fée · Talent | Riolu | **Riolu** lance la capacité | lumière rose et blanche, étoiles, paillettes | ☐ |
 | `charme-trompeur.png` | Charme Trompeur | Normal · Technique | Zorua | **Zorua** lance la capacité | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
+| `chasse-de-nuit.png` | Chasse de Nuit | Ténèbres · Attaque | Brindibou | **Brindibou** lance la capacité | ténèbres, griffes d’ombre, lueurs rouges | ☐ |
+| `chasse-royale.png` | Chasse Royale | Ténèbres · Attaque | Brindibou | **Brindibou** lance la capacité | ténèbres, griffes d’ombre, lueurs rouges | ☐ |
 | `chatiment.png` | Châtiment | Spectre · Attaque | Neutre | Aucun (capacité seule) | ombres violettes, flammes fantomatiques | ☐ |
 | `chatiment-spectral.png` | Châtiment Spectral | Spectre · Attaque | Munja | **Munja** lance la capacité | ombres violettes, flammes fantomatiques | ☐ |
 | `chef-d-oeuvre.png` | Chef-d’Œuvre | Normal · Attaque | Quelorior | **Quelorior** lance la capacité | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
@@ -235,10 +245,11 @@ Mew utilise les cartes de tous les personnages : une capacité que seuls Riolu e
 | `chute-de-grele.png` | Chute de Grêle | Glace · Technique | Évoli | **Évoli** lance la capacité | cristaux de glace, givre, brume froide bleutée | ☐ |
 | `chute-de-neige.png` | Chute de Neige | Glace · Attaque | Munja | **Munja** lance la capacité | cristaux de glace, givre, brume froide bleutée | ☐ |
 | `clair-de-lune.png` | Clair de Lune | Fée · Technique | Évoli | **Évoli** lance la capacité | lumière rose et blanche, étoiles, paillettes | ☐ |
-| `clairvoyance.png` | Clairvoyance | Normal · Technique | Kangourex, Évoli | Aucun (capacité seule) | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
+| `clairvoyance.png` | Clairvoyance | Normal · Technique | Kangourex, Brindibou, Évoli | Aucun (capacité seule) | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
 | `clairvoyance-doree.png` | Clairvoyance Dorée | Psy · Technique | Évoli | **Évoli** lance la capacité | ondes psychiques roses et violettes, distorsion | ☐ |
 | `clonage.png` | Clonage | Normal · Technique | Riolu, Vipélierre, Kangourex, Caninos, Mew, M. Mime | Aucun (capacité seule) | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
 | `close-combat.png` | Close Combat | Combat · Attaque | Riolu, Caninos, Zeraora | Aucun (capacité seule) | poings et coups, aura bleue, impact martial | ☐ |
+| `clouage.png` | Clouage | Vol · Attaque | Brindibou | **Brindibou** lance la capacité | bourrasques, plumes, courants d’air | ☐ |
 | `cocon-stellaire.png` | Cocon Stellaire | Psy · Technique | Vipélierre | **Vipélierre** lance la capacité | ondes psychiques roses et violettes, distorsion | ☐ |
 | `code-source.png` | Code Source | Psy · Talent | Mew | **Mew** lance la capacité | ondes psychiques roses et violettes, distorsion | ☐ |
 | `coeur-a-coeur.png` | Cœur à Cœur | Fée · Attaque | Riolu | **Riolu** lance la capacité | lumière rose et blanche, étoiles, paillettes | ☐ |
@@ -260,6 +271,7 @@ Mew utilise les cartes de tous les personnages : une capacité que seuls Riolu e
 | `contre.png` | Contre | Combat · Attaque | Riolu, Kangourex, Caninos | Aucun (capacité seule) | poings et coups, aura bleue, impact martial | ☐ |
 | `contre-courant.png` | Contre-Courant | Combat · Technique | Zeraora | **Zeraora** lance la capacité | poings et coups, aura bleue, impact martial | ☐ |
 | `contre-feinte.png` | Contre-Feinte | Ténèbres · Technique | Zorua | **Zorua** lance la capacité | ténèbres, griffes d’ombre, lueurs rouges | ☐ |
+| `contre-vent.png` | Contre-Vent | Vol · Technique | Brindibou | **Brindibou** lance la capacité | bourrasques, plumes, courants d’air | ☐ |
 | `contrefacon.png` | Contrefaçon | Ténèbres · Technique | Zorua | **Zorua** lance la capacité | ténèbres, griffes d’ombre, lueurs rouges | ☐ |
 | `copie.png` | Copie | Normal · Technique | M. Mime | **M. Mime** lance la capacité | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
 | `copie-conforme.png` | Copie Conforme | Normal · Technique | Zorua | **Zorua** lance la capacité | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
@@ -278,6 +290,7 @@ Mew utilise les cartes de tous les personnages : une capacité que seuls Riolu e
 | `coulee-de-lave.png` | Coulée de Lave | Feu · Attaque | Riolu | **Riolu** lance la capacité | flammes orange et rouges, braises, chaleur | ☐ |
 | `coup-bas.png` | Coup Bas | Ténèbres · Attaque | Neutre | Aucun (capacité seule) | ténèbres, griffes d’ombre, lueurs rouges | ☐ |
 | `coup-croix.png` | Coup Croix | Combat · Attaque | Riolu | **Riolu** lance la capacité | poings et coups, aura bleue, impact martial | ☐ |
+| `coup-d-aile.png` | Coup d'Aile | Vol · Attaque | Brindibou | **Brindibou** lance la capacité | bourrasques, plumes, courants d’air | ☐ |
 | `coup-d-boule.png` | Coup d'Boule | Normal · Attaque | Kangourex | **Kangourex** (avec son Bébé dans la poche) lance la capacité | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
 | `coup-d-epaule.png` | Coup d’Épaule | Combat · Attaque | M. Mime | **M. Mime** lance la capacité | poings et coups, aura bleue, impact martial | ☐ |
 | `coup-d-main.png` | Coup d'Main | Normal · Technique | Riolu, Vipélierre, Kangourex, Caninos, Mew, Posipi & Négapi | Aucun (capacité seule) | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
@@ -285,6 +298,7 @@ Mew utilise les cartes de tous les personnages : une capacité que seuls Riolu e
 | `coup-de-coude.png` | Coup de Coude | Combat · Attaque | M. Mime | **M. Mime** lance la capacité | poings et coups, aura bleue, impact martial | ☐ |
 | `coup-de-foudre.png` | Coup de Foudre | Fée · Attaque | Riolu | **Riolu** lance la capacité | lumière rose et blanche, étoiles, paillettes | ☐ |
 | `coup-de-grace.png` | Coup de Grâce | Spectre · Attaque | Zorua, Zeraora | Aucun (capacité seule) | ombres violettes, flammes fantomatiques | ☐ |
+| `coup-de-serre.png` | Coup de Serre | Vol · Attaque | Brindibou | **Brindibou** lance la capacité | bourrasques, plumes, courants d’air | ☐ |
 | `coup-double.png` | Coup Double | Normal · Attaque | Kangourex, Posipi & Négapi | Aucun (capacité seule) | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
 | `coup-double-maternel.png` | Coup Double Maternel | Normal · Attaque | Kangourex | **Kangourex** (avec son Bébé dans la poche) lance la capacité | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
 | `coup-du-sort.png` | Coup du Sort | Normal · Attaque | Évoli | **Évoli** lance la capacité | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
@@ -305,7 +319,7 @@ Mew utilise les cartes de tous les personnages : une capacité que seuls Riolu e
 | `crepuscule.png` | Crépuscule | Ténèbres · Attaque | Évoli | **Évoli** lance la capacité | ténèbres, griffes d’ombre, lueurs rouges | ☐ |
 | `cri-maudit.png` | Cri Maudit | Spectre · Attaque | Munja | **Munja** lance la capacité | ombres violettes, flammes fantomatiques | ☐ |
 | `cri-ruse.png` | Cri Rusé | Ténèbres · Technique | Zorua | **Zorua** lance la capacité | ténèbres, griffes d’ombre, lueurs rouges | ☐ |
-| `cri-spectral.png` | Cri Spectral | Spectre · Attaque | Zorua | **Zorua** lance la capacité | ombres violettes, flammes fantomatiques | ☐ |
+| `cri-spectral.png` | Cri Spectral | Spectre · Attaque | Zorua, Brindibou | Aucun (capacité seule) | ombres violettes, flammes fantomatiques | ☐ |
 | `cristal-adamant.png` | Cristal Adamant | Acier · Talent | Neutre | Aucun (capacité seule) | métal brillant, reflets argentés, étincelles | ☐ |
 | `croc-de-minuit.png` | Croc de Minuit | Ténèbres · Attaque | Évoli | **Évoli** lance la capacité | ténèbres, griffes d’ombre, lueurs rouges | ☐ |
 | `croc-lunaire.png` | Croc Lunaire | Ténèbres · Attaque | Évoli | **Évoli** lance la capacité | ténèbres, griffes d’ombre, lueurs rouges | ☐ |
@@ -393,6 +407,7 @@ Mew utilise les cartes de tous les personnages : une capacité que seuls Riolu e
 | `dracosouffle.png` | Dracosouffle | Dragon · Attaque | Neutre | Aucun (capacité seule) | énergie draconique bleue et violette, écailles | ☐ |
 | `duo-de-choc.png` | Duo de Choc | Combat · Talent | Kangourex | **Kangourex** (avec son Bébé dans la poche) lance la capacité | poings et coups, aura bleue, impact martial | ☐ |
 | `durcissement.png` | Durcissement | Normal · Technique | Munja | **Munja** lance la capacité | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
+| `duvet.png` | Duvet | Normal · Technique | Brindibou | **Brindibou** lance la capacité | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
 | `dynamo-poing.png` | Dynamo-Poing | Combat · Attaque | Kangourex, Zeraora | Aucun (capacité seule) | poings et coups, aura bleue, impact martial | ☐ |
 | `eboulement.png` | Éboulement | Roche · Attaque | Riolu, Kangourex, Caninos, Mew | Aucun (capacité seule) | blocs de pierre, éclats de roche, poussière | ☐ |
 | `eboulis.png` | Éboulis | Roche · Attaque | Caninos | **Caninos** lance la capacité | blocs de pierre, éclats de roche, poussière | ☐ |
@@ -449,13 +464,15 @@ Mew utilise les cartes de tous les personnages : une capacité que seuls Riolu e
 | `elixir-de-garde.png` | Élixir de Garde | Poison · Technique | Vipélierre | **Vipélierre** lance la capacité | liquide et fumée violets, bulles toxiques | ☐ |
 | `emballage.png` | Emballage | Normal · Technique | Munja | **Munja** lance la capacité | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
 | `embrasement-familial.png` | Embrasement Familial | Feu · Attaque | Kangourex | **Kangourex** (avec son Bébé dans la poche) lance la capacité | flammes orange et rouges, braises, chaleur | ☐ |
+| `embuscade.png` | Embuscade | Ténèbres · Attaque | Brindibou | **Brindibou** lance la capacité | ténèbres, griffes d’ombre, lueurs rouges | ☐ |
 | `emotion-de-crefollet.png` | Émotion de Créfollet | Psy · Technique | Neutre | Aucun (capacité seule) | ondes psychiques roses et violettes, distorsion | ☐ |
 | `encore.png` | Encore | Normal · Technique | Mew, M. Mime | **M. Mime** lance la capacité | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
 | `enroulement.png` | Enroulement | Poison · Technique | Vipélierre | **Vipélierre** lance la capacité | liquide et fumée violets, bulles toxiques | ☐ |
 | `entaille-croisee.png` | Entaille Croisée | Insecte · Attaque | Munja | **Munja** lance la capacité | élytres, fils de soie, nuée verte | ☐ |
 | `entrainement-intensif.png` | Entraînement Intensif | Combat · Technique | Kangourex | **Kangourex** (avec son Bébé dans la poche) lance la capacité | poings et coups, aura bleue, impact martial | ☐ |
 | `entrave.png` | Entrave | Normal · Statut | Neutre, Kangourex, Posipi & Négapi | Aucun (capacité seule) | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
-| `envol.png` | Envol | Vol · Technique | Munja | **Munja** lance la capacité | bourrasques, plumes, courants d’air | ☐ |
+| `envol.png` | Envol | Vol · Technique | Munja, Brindibou | Aucun (capacité seule) | bourrasques, plumes, courants d’air | ☐ |
+| `envol-spectral.png` | Envol Spectral | Spectre · Technique | Brindibou | **Brindibou** lance la capacité | ombres violettes, flammes fantomatiques | ☐ |
 | `equinoxe.png` | Équinoxe | Normal · Technique | Évoli | **Évoli** lance la capacité | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
 | `ere-glaciaire.png` | Ère Glaciaire | Glace · Talent | M. Mime | **M. Mime** lance la capacité | cristaux de glace, givre, brume froide bleutée | ☐ |
 | `erreur-404.png` | Erreur 404 | Normal · Attaque | Mew | **Mew** lance la capacité | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
@@ -469,6 +486,7 @@ Mew utilise les cartes de tous les personnages : une capacité que seuls Riolu e
 | `esprit-frappeur.png` | Esprit Frappeur | Spectre · Talent | Munja | **Munja** lance la capacité | ombres violettes, flammes fantomatiques | ☐ |
 | `esprit-vengeur.png` | Esprit Vengeur | Spectre · Attaque | Zorua | **Zorua** lance la capacité | ombres violettes, flammes fantomatiques | ☐ |
 | `esquive.png` | Esquive | Normal · Technique | Zorua | **Zorua** lance la capacité | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
+| `esquive-ailee.png` | Esquive Ailée | Vol · Technique | Brindibou | **Brindibou** lance la capacité | bourrasques, plumes, courants d’air | ☐ |
 | `essorage.png` | Essorage | Normal · Technique | Vipélierre | **Vipélierre** lance la capacité | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
 | `etincelle.png` | Étincelle | Électrik · Attaque | Posipi & Négapi, Zeraora | Aucun (capacité seule) | éclairs jaunes, étincelles, arcs électriques | ☐ |
 | `etincelle-ardente.png` | Étincelle Ardente | Feu · Technique | Riolu | **Riolu** lance la capacité | flammes orange et rouges, braises, chaleur | ☐ |
@@ -506,6 +524,7 @@ Mew utilise les cartes de tous les personnages : une capacité que seuls Riolu e
 | `faux-chage-de-noel.png` | Faux-Chage de Noël | Glace · Attaque | Munja | **Munja** lance la capacité | cristaux de glace, givre, brume froide bleutée | ☐ |
 | `faux-semblant.png` | Faux-Semblant | Ténèbres · Technique | Zorua | **Zorua** lance la capacité | ténèbres, griffes d’ombre, lueurs rouges | ☐ |
 | `feinte.png` | Feinte | Normal · Attaque | Posipi & Négapi, Munja, Zorua, Zeraora | Aucun (capacité seule) | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
+| `feinte-ailee.png` | Feinte Ailée | Vol · Attaque | Brindibou | **Brindibou** lance la capacité | bourrasques, plumes, courants d’air | ☐ |
 | `feinte-royale.png` | Feinte Royale | Ténèbres · Attaque | Zorua | **Zorua** lance la capacité | ténèbres, griffes d’ombre, lueurs rouges | ☐ |
 | `felure-temporelle.png` | Fêlure Temporelle | Dragon · Statut | Neutre | Aucun (capacité seule) | énergie draconique bleue et violette, écailles | ☐ |
 | `feu-d-enfer.png` | Feu d’Enfer | Feu · Talent | Caninos | **Caninos** lance la capacité | flammes orange et rouges, braises, chaleur | ☐ |
@@ -514,8 +533,12 @@ Mew utilise les cartes de tous les personnages : une capacité que seuls Riolu e
 | `feu-follet.png` | Feu Follet | Feu · Technique | Caninos, Mew, Munja | Aucun (capacité seule) | flammes orange et rouges, braises, chaleur | ☐ |
 | `feu-follet-ardent.png` | Feu Follet Ardent | Spectre · Attaque | Caninos | **Caninos** lance la capacité | ombres violettes, flammes fantomatiques | ☐ |
 | `feu-sacre.png` | Feu Sacré | Feu · Attaque | Caninos | **Caninos** lance la capacité | flammes orange et rouges, braises, chaleur | ☐ |
-| `feuillage.png` | Feuillage | Plante · Technique | Évoli | **Évoli** lance la capacité | lianes, feuilles, graines et lumière verte | ☐ |
+| `feuillage.png` | Feuillage | Plante · Attaque | Brindibou, Évoli | Aucun (capacité seule) | lianes, feuilles, graines et lumière verte | ☐ |
+| `feuille-cachee.png` | Feuille Cachée | Plante · Technique | Brindibou | **Brindibou** lance la capacité | lianes, feuilles, graines et lumière verte | ☐ |
 | `feuille-magik.png` | Feuille Magik | Plante · Attaque | Vipélierre, M. Mime, Évoli | Aucun (capacité seule) | lianes, feuilles, graines et lumière verte | ☐ |
+| `feuille-tranchante.png` | Feuille Tranchante | Plante · Attaque | Brindibou | **Brindibou** lance la capacité | lianes, feuilles, graines et lumière verte | ☐ |
+| `feuilles-abri.png` | Feuilles Abri | Plante · Technique | Brindibou | **Brindibou** lance la capacité | lianes, feuilles, graines et lumière verte | ☐ |
+| `feuilles-soignantes.png` | Feuilles Soignantes | Plante · Technique | Brindibou | **Brindibou** lance la capacité | lianes, feuilles, graines et lumière verte | ☐ |
 | `fil-astral.png` | Fil Astral | Psy · Technique | Vipélierre | **Vipélierre** lance la capacité | ondes psychiques roses et violettes, distorsion | ☐ |
 | `fil-d-argent.png` | Fil d’Argent | Psy · Attaque | Vipélierre | **Vipélierre** lance la capacité | ondes psychiques roses et violettes, distorsion | ☐ |
 | `fiole-explosive.png` | Fiole Explosive | Poison · Attaque | Vipélierre | **Vipélierre** lance la capacité | liquide et fumée violets, bulles toxiques | ☐ |
@@ -531,6 +554,8 @@ Mew utilise les cartes de tous les personnages : une capacité que seuls Riolu e
 | `flammes-jumelles.png` | Flammes Jumelles | Feu · Attaque | Riolu | **Riolu** lance la capacité | flammes orange et rouges, braises, chaleur | ☐ |
 | `flatterie.png` | Flatterie | Ténèbres · Technique | Zorua | **Zorua** lance la capacité | ténèbres, griffes d’ombre, lueurs rouges | ☐ |
 | `fleau.png` | Fléau | Spectre · Attaque | Munja | **Munja** lance la capacité | ombres violettes, flammes fantomatiques | ☐ |
+| `fleche-fatale.png` | Flèche Fatale | Vol · Attaque | Brindibou | **Brindibou** lance la capacité | bourrasques, plumes, courants d’air | ☐ |
+| `flechette.png` | Fléchette | Vol · Attaque | Brindibou | **Brindibou** lance la capacité | bourrasques, plumes, courants d’air | ☐ |
 | `floraison.png` | Floraison | Plante · Talent | Évoli | **Évoli** lance la capacité | lianes, feuilles, graines et lumière verte | ☐ |
 | `floraison-royale.png` | Floraison Royale | Plante · Technique | Vipélierre | **Vipélierre** lance la capacité | lianes, feuilles, graines et lumière verte | ☐ |
 | `force.png` | Force | Normal · Attaque | Riolu, Vipélierre | Aucun (capacité seule) | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
@@ -587,6 +612,7 @@ Mew utilise les cartes de tous les personnages : une capacité que seuls Riolu e
 | `goutte-acide.png` | Goutte Acide | Poison · Technique | Vipélierre | **Vipélierre** lance la capacité | liquide et fumée violets, bulles toxiques | ☐ |
 | `grand-courroux.png` | Grand Courroux | Feu · Attaque | Caninos | **Caninos** lance la capacité | flammes orange et rouges, braises, chaleur | ☐ |
 | `grand-elixir.png` | Grand Élixir | Poison · Technique | Vipélierre | **Vipélierre** lance la capacité | liquide et fumée violets, bulles toxiques | ☐ |
+| `grand-envol.png` | Grand Envol | Vol · Technique | Brindibou | **Brindibou** lance la capacité | bourrasques, plumes, courants d’air | ☐ |
 | `grand-final.png` | Grand Final | Ténèbres · Technique | Zorua | **Zorua** lance la capacité | ténèbres, griffes d’ombre, lueurs rouges | ☐ |
 | `grand-gala-de-glace.png` | Grand Gala de Glace | Glace · Technique | M. Mime | **M. Mime** lance la capacité | cristaux de glace, givre, brume froide bleutée | ☐ |
 | `grand-imposteur.png` | Grand Imposteur | Ténèbres · Talent | Zorua | **Zorua** lance la capacité | ténèbres, griffes d’ombre, lueurs rouges | ☐ |
@@ -629,6 +655,7 @@ Mew utilise les cartes de tous les personnages : une capacité que seuls Riolu e
 | `hate-eclair.png` | Hâte Éclair | Électrik · Technique | Évoli | **Évoli** lance la capacité | éclairs jaunes, étincelles, arcs électriques | ☐ |
 | `heritage-evolutif.png` | Héritage Évolutif | Normal · Talent | Évoli | **Évoli** lance la capacité | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
 | `hiver-eternel.png` | Hiver Éternel | Glace · Talent | Évoli | **Évoli** lance la capacité | cristaux de glace, givre, brume froide bleutée | ☐ |
+| `hululement.png` | Hululement | Normal · Technique | Brindibou | **Brindibou** lance la capacité | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
 | `hurle-temps.png` | Hurle-Temps | Dragon · Attaque | Neutre | Aucun (capacité seule) | énergie draconique bleue et violette, écailles | ☐ |
 | `hurlement.png` | Hurlement | Normal · Technique | Riolu, Kangourex, Caninos | Aucun (capacité seule) | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
 | `hurlement-d-outre-tombe.png` | Hurlement d’Outre-Tombe | Spectre · Technique | Munja | **Munja** lance la capacité | ombres violettes, flammes fantomatiques | ☐ |
@@ -746,6 +773,7 @@ Mew utilise les cartes de tous les personnages : une capacité que seuls Riolu e
 | `miroir-brise.png` | Miroir Brisé | Psy · Attaque | M. Mime | **M. Mime** lance la capacité | ondes psychiques roses et violettes, distorsion | ☐ |
 | `miroir-de-glace.png` | Miroir de Glace | Psy · Technique | M. Mime | **M. Mime** lance la capacité | ondes psychiques roses et violettes, distorsion | ☐ |
 | `miroir-spectral.png` | Miroir Spectral | Psy · Talent | Munja | **Munja** lance la capacité | ondes psychiques roses et violettes, distorsion | ☐ |
+| `mise-en-joue.png` | Mise en Joue | Normal · Technique | Brindibou | **Brindibou** lance la capacité | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
 | `missing-number.png` | Missing Number | Normal · Attaque | Mew | **Mew** lance la capacité | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
 | `missingno-sauvage.png` | MissingNo. Sauvage | Normal · Technique | Mew | **Mew** lance la capacité | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
 | `mitra-poing.png` | Mitra-Poing | Combat · Attaque | Riolu, Kangourex | Aucun (capacité seule) | poings et coups, aura bleue, impact martial | ☐ |
@@ -781,23 +809,31 @@ Mew utilise les cartes de tous les personnages : une capacité que seuls Riolu e
 | `noeud-herbe.png` | Nœud Herbe | Plante · Attaque | Vipélierre | **Vipélierre** lance la capacité | lianes, feuilles, graines et lumière verte | ☐ |
 | `nuage-duveteux.png` | Nuage Duveteux | Fée · Technique | Mew | **Mew** lance la capacité | lumière rose et blanche, étoiles, paillettes | ☐ |
 | `nuee-d-esprits.png` | Nuée d’Esprits | Spectre · Technique | Munja | **Munja** lance la capacité | ombres violettes, flammes fantomatiques | ☐ |
+| `nuee-de-plumes.png` | Nuée de Plumes | Spectre · Technique | Brindibou | **Brindibou** lance la capacité | ombres violettes, flammes fantomatiques | ☐ |
 | `nuit-de-noel.png` | Nuit de Noël | Glace · Technique | Munja | **Munja** lance la capacité | cristaux de glace, givre, brume froide bleutée | ☐ |
 | `nuit-lunaire.png` | Nuit Lunaire | Ténèbres · Attaque | Évoli | **Évoli** lance la capacité | ténèbres, griffes d’ombre, lueurs rouges | ☐ |
 | `nuit-noire.png` | Nuit Noire | Ténèbres · Technique | Zorua | **Zorua** lance la capacité | ténèbres, griffes d’ombre, lueurs rouges | ☐ |
+| `observation.png` | Observation | Psy · Technique | Brindibou | **Brindibou** lance la capacité | ondes psychiques roses et violettes, distorsion | ☐ |
 | `octet-corrompu.png` | Octet Corrompu | Normal · Attaque | Mew | **Mew** lance la capacité | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
+| `oeil-de-nuit.png` | Œil de Nuit | Ténèbres · Technique | Brindibou | **Brindibou** lance la capacité | ténèbres, griffes d’ombre, lueurs rouges | ☐ |
+| `oeil-du-rapace.png` | Œil du Rapace | Normal · Technique | Brindibou | **Brindibou** lance la capacité | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
+| `oeil-percant.png` | Œil Perçant | Normal · Technique | Brindibou | **Brindibou** lance la capacité | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
 | `oeil-spectral.png` | Œil Spectral | Spectre · Talent | Caninos | **Caninos** lance la capacité | ombres violettes, flammes fantomatiques | ☐ |
 | `oeil-trouble.png` | Œil Trouble | Ténèbres · Technique | Zorua | **Zorua** lance la capacité | ténèbres, griffes d’ombre, lueurs rouges | ☐ |
 | `oeillade.png` | Œillade | Fée · Technique | Riolu, Évoli | Aucun (capacité seule) | lumière rose et blanche, étoiles, paillettes | ☐ |
 | `oeuf-draconique.png` | Œuf Draconique | Dragon · Technique | Kangourex | **Kangourex** (avec son Bébé dans la poche) lance la capacité | énergie draconique bleue et violette, écailles | ☐ |
+| `ombre-chasseuse.png` | Ombre Chasseuse | Spectre · Attaque | Brindibou | **Brindibou** lance la capacité | ombres violettes, flammes fantomatiques | ☐ |
 | `ombre-errante.png` | Ombre Errante | Spectre · Attaque | Caninos | **Caninos** lance la capacité | ombres violettes, flammes fantomatiques | ☐ |
 | `ombre-eternelle.png` | Ombre Éternelle | Spectre · Talent | Munja | **Munja** lance la capacité | ombres violettes, flammes fantomatiques | ☐ |
 | `ombre-fulgurante.png` | Ombre Fulgurante | Spectre · Attaque | Zeraora | **Zeraora** lance la capacité | ombres violettes, flammes fantomatiques | ☐ |
-| `ombre-furtive.png` | Ombre Furtive | Spectre · Attaque | Munja | **Munja** lance la capacité | ombres violettes, flammes fantomatiques | ☐ |
+| `ombre-furtive.png` | Ombre Furtive | Spectre · Attaque | Munja, Brindibou | Aucun (capacité seule) | ombres violettes, flammes fantomatiques | ☐ |
 | `ombre-lunaire.png` | Ombre Lunaire | Ténèbres · Technique | Évoli | **Évoli** lance la capacité | ténèbres, griffes d’ombre, lueurs rouges | ☐ |
 | `ombre-nocturne.png` | Ombre Nocturne | Spectre · Attaque | Munja | **Munja** lance la capacité | ombres violettes, flammes fantomatiques | ☐ |
+| `ombre-percante.png` | Ombre Perçante | Spectre · Attaque | Brindibou | **Brindibou** lance la capacité | ombres violettes, flammes fantomatiques | ☐ |
 | `ombre-portee.png` | Ombre Portée | Spectre · Attaque | Neutre | Aucun (capacité seule) | ombres violettes, flammes fantomatiques | ☐ |
 | `ombre-rampante.png` | Ombre Rampante | Spectre · Attaque | Munja | **Munja** lance la capacité | ombres violettes, flammes fantomatiques | ☐ |
 | `ombre-rancuniere.png` | Ombre Rancunière | Spectre · Attaque | Zorua | **Zorua** lance la capacité | ombres violettes, flammes fantomatiques | ☐ |
+| `ombre-tisseuse.png` | Ombre Tisseuse | Spectre · Talent | Brindibou | **Brindibou** lance la capacité | ombres violettes, flammes fantomatiques | ☐ |
 | `ombre-traquante.png` | Ombre Traquante | Spectre · Statut | Neutre, Zeraora | Aucun (capacité seule) | ombres violettes, flammes fantomatiques | ☐ |
 | `ombre-trompeuse.png` | Ombre Trompeuse | Ténèbres · Technique | Zorua | **Zorua** lance la capacité | ténèbres, griffes d’ombre, lueurs rouges | ☐ |
 | `onde-de-choc.png` | Onde de Choc | Électrik · Attaque | Zeraora | **Zeraora** lance la capacité | éclairs jaunes, étincelles, arcs électriques | ☐ |
@@ -830,11 +866,13 @@ Mew utilise les cartes de tous les personnages : une capacité que seuls Riolu e
 | `pas-fantome.png` | Pas Fantôme | Spectre · Technique | Munja | **Munja** lance la capacité | ombres violettes, flammes fantomatiques | ☐ |
 | `pas-furtif.png` | Pas Furtif | Ténèbres · Technique | Zorua | **Zorua** lance la capacité | ténèbres, griffes d’ombre, lueurs rouges | ☐ |
 | `pas-lunaire.png` | Pas Lunaire | Normal · Technique | Évoli | **Évoli** lance la capacité | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
+| `patience.png` | Patience | Normal · Technique | Brindibou | **Brindibou** lance la capacité | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
 | `patte-agile.png` | Patte Agile | Normal · Attaque | Évoli | **Évoli** lance la capacité | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
 | `peau-dure.png` | Peau Dure | Plante · Talent | Vipélierre | **Vipélierre** lance la capacité | lianes, feuilles, graines et lumière verte | ☐ |
 | `peau-neuve.png` | Peau Neuve | Insecte · Talent | Munja | **Munja** lance la capacité | élytres, fils de soie, nuée verte | ☐ |
 | `pelage-ardent.png` | Pelage Ardent | Feu · Technique | Caninos | **Caninos** lance la capacité | flammes orange et rouges, braises, chaleur | ☐ |
 | `pelage-doux.png` | Pelage Doux | Normal · Technique | Évoli | **Évoli** lance la capacité | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
+| `perchoir.png` | Perchoir | Normal · Technique | Brindibou | **Brindibou** lance la capacité | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
 | `permucoeur.png` | Permucœur | Psy · Technique | Vipélierre | **Vipélierre** lance la capacité | ondes psychiques roses et violettes, distorsion | ☐ |
 | `permuforce.png` | Permuforce | Psy · Technique | M. Mime | **M. Mime** lance la capacité | ondes psychiques roses et violettes, distorsion | ☐ |
 | `permugarde.png` | Permugarde | Psy · Technique | M. Mime | **M. Mime** lance la capacité | ondes psychiques roses et violettes, distorsion | ☐ |
@@ -845,7 +883,8 @@ Mew utilise les cartes de tous les personnages : une capacité que seuls Riolu e
 | `photocopie.png` | Photocopie | Normal · Technique | Riolu | **Riolu** lance la capacité | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
 | `phytomixeur.png` | Phytomixeur | Plante · Attaque | Vipélierre | **Vipélierre** lance la capacité | lianes, feuilles, graines et lumière verte | ☐ |
 | `pico-defense.png` | Pico-Défense | Plante · Technique | Vipélierre | **Vipélierre** lance la capacité | lianes, feuilles, graines et lumière verte | ☐ |
-| `picpic.png` | Picpic | Vol · Attaque | Munja | **Munja** lance la capacité | bourrasques, plumes, courants d’air | ☐ |
+| `picore.png` | Picore | Vol · Attaque | Brindibou | **Brindibou** lance la capacité | bourrasques, plumes, courants d’air | ☐ |
+| `picpic.png` | Picpic | Vol · Attaque | Munja, Brindibou | Aucun (capacité seule) | bourrasques, plumes, courants d’air | ☐ |
 | `pics-toxik.png` | Pics Toxik | Poison · Talent | Neutre | Aucun (capacité seule) | liquide et fumée violets, bulles toxiques | ☐ |
 | `pied-bruleur.png` | Pied Brûleur | Feu · Attaque | Riolu | **Riolu** lance la capacité | flammes orange et rouges, braises, chaleur | ☐ |
 | `pied-voltige.png` | Pied Voltige | Combat · Attaque | Riolu, Zeraora | Aucun (capacité seule) | poings et coups, aura bleue, impact martial | ☐ |
@@ -868,9 +907,20 @@ Mew utilise les cartes de tous les personnages : une capacité que seuls Riolu e
 | `pleine-lune.png` | Pleine Lune | Fée · Attaque | Évoli | **Évoli** lance la capacité | lumière rose et blanche, étoiles, paillettes | ☐ |
 | `plenitude.png` | Plénitude | Psy · Talent | Riolu, Vipélierre, Mew, M. Mime | Aucun (capacité seule) | ondes psychiques roses et violettes, distorsion | ☐ |
 | `plongee.png` | Plongée | Eau · Technique | Kangourex | **Kangourex** (avec son Bébé dans la poche) lance la capacité | jets et vagues d’eau bleue, éclaboussures | ☐ |
-| `pluie-de-graines.png` | Pluie de Graines | Plante · Technique | Évoli | **Évoli** lance la capacité | lianes, feuilles, graines et lumière verte | ☐ |
+| `plongeon.png` | Plongeon | Vol · Attaque | Brindibou | **Brindibou** lance la capacité | bourrasques, plumes, courants d’air | ☐ |
+| `pluie-de-fleches.png` | Pluie de Flèches | Vol · Attaque | Brindibou | **Brindibou** lance la capacité | bourrasques, plumes, courants d’air | ☐ |
+| `pluie-de-graines.png` | Pluie de Graines | Plante · Attaque | Brindibou, Évoli | Aucun (capacité seule) | lianes, feuilles, graines et lumière verte | ☐ |
 | `pluie-de-petales.png` | Pluie de Pétales | Fée · Attaque | Riolu | **Riolu** lance la capacité | lumière rose et blanche, étoiles, paillettes | ☐ |
 | `pluie-de-stalactites.png` | Pluie de Stalactites | Glace · Attaque | M. Mime | **M. Mime** lance la capacité | cristaux de glace, givre, brume froide bleutée | ☐ |
+| `plumage.png` | Plumage | Vol · Technique | Brindibou | **Brindibou** lance la capacité | bourrasques, plumes, courants d’air | ☐ |
+| `plumage-spectral.png` | Plumage Spectral | Spectre · Talent | Brindibou | **Brindibou** lance la capacité | ombres violettes, flammes fantomatiques | ☐ |
+| `plume-boomerang.png` | Plume Boomerang | Vol · Attaque | Brindibou | **Brindibou** lance la capacité | bourrasques, plumes, courants d’air | ☐ |
+| `plume-cachee.png` | Plume Cachée | Vol · Attaque | Brindibou | **Brindibou** lance la capacité | bourrasques, plumes, courants d’air | ☐ |
+| `plume-fantome.png` | Plume Fantôme | Spectre · Technique | Brindibou | **Brindibou** lance la capacité | ombres violettes, flammes fantomatiques | ☐ |
+| `plume-spectrale.png` | Plume Spectrale | Spectre · Attaque | Brindibou | **Brindibou** lance la capacité | ombres violettes, flammes fantomatiques | ☐ |
+| `plumes-aiguisees.png` | Plumes Aiguisées | Spectre · Talent | Brindibou | **Brindibou** lance la capacité | ombres violettes, flammes fantomatiques | ☐ |
+| `plumes-coupantes.png` | Plumes Coupantes | Vol · Attaque | Brindibou | **Brindibou** lance la capacité | bourrasques, plumes, courants d’air | ☐ |
+| `plumes-douces.png` | Plumes Douces | Fée · Technique | Brindibou | **Brindibou** lance la capacité | lumière rose et blanche, étoiles, paillettes | ☐ |
 | `plus-synchro.png` | Plus Synchro | Électrik · Talent | Posipi & Négapi | **Posipi & Négapi** lance la capacité | éclairs jaunes, étincelles, arcs électriques | ☐ |
 | `poing-boost.png` | Poing Boost | Combat · Attaque | Riolu, Kangourex | Aucun (capacité seule) | poings et coups, aura bleue, impact martial | ☐ |
 | `poing-braise.png` | Poing Braise | Feu · Attaque | Riolu | **Riolu** lance la capacité | flammes orange et rouges, braises, chaleur | ☐ |
@@ -931,13 +981,15 @@ Mew utilise les cartes de tous les personnages : une capacité que seuls Riolu e
 | `racines-du-podium.png` | Racines du Podium | Plante · Technique | Vipélierre | **Vipélierre** lance la capacité | lianes, feuilles, graines et lumière verte | ☐ |
 | `racket.png` | Racket | Ténèbres · Technique | Zorua | **Zorua** lance la capacité | ténèbres, griffes d’ombre, lueurs rouges | ☐ |
 | `rafale-argentee.png` | Rafale Argentée | Insecte · Attaque | Munja | **Munja** lance la capacité | élytres, fils de soie, nuée verte | ☐ |
+| `rafale-de-plumes.png` | Rafale de Plumes | Vol · Attaque | Brindibou | **Brindibou** lance la capacité | bourrasques, plumes, courants d’air | ☐ |
 | `rafale-ecailles.png` | Rafale Écailles | Dragon · Attaque | Vipélierre | **Vipélierre** lance la capacité | énergie draconique bleue et violette, écailles | ☐ |
 | `rafale-psy.png` | Rafale Psy | Psy · Attaque | M. Mime | **M. Mime** lance la capacité | ondes psychiques roses et violettes, distorsion | ☐ |
 | `rancune.png` | Rancune | Spectre · Talent | Kangourex, Munja | Aucun (capacité seule) | ombres violettes, flammes fantomatiques | ☐ |
 | `rancune-contagieuse.png` | Rancune Contagieuse | Spectre · Technique | Zorua | **Zorua** lance la capacité | ombres violettes, flammes fantomatiques | ☐ |
 | `rancune-eternelle.png` | Rancune Éternelle | Spectre · Talent | Zorua | **Zorua** lance la capacité | ombres violettes, flammes fantomatiques | ☐ |
 | `rapace.png` | Rapace | Vol · Attaque | Neutre | Aucun (capacité seule) | bourrasques, plumes, courants d’air | ☐ |
-| `rappel.png` | Rappel | Psy · Technique | M. Mime | **M. Mime** lance la capacité | ondes psychiques roses et violettes, distorsion | ☐ |
+| `rapace-plongeant.png` | Rapace Plongeant | Vol · Attaque | Brindibou | **Brindibou** lance la capacité | bourrasques, plumes, courants d’air | ☐ |
+| `rappel.png` | Rappel | Psy · Technique | M. Mime, Brindibou | Aucun (capacité seule) | ondes psychiques roses et violettes, distorsion | ☐ |
 | `rappel-en-scene.png` | Rappel en Scène | Psy · Technique | M. Mime | **M. Mime** lance la capacité | ondes psychiques roses et violettes, distorsion | ☐ |
 | `rayon-charge.png` | Rayon Chargé | Électrik · Attaque | Mew, M. Mime | **M. Mime** lance la capacité | éclairs jaunes, étincelles, arcs électriques | ☐ |
 | `rayon-d-aurore.png` | Rayon d’Aurore | Feu · Attaque | Évoli | **Évoli** lance la capacité | flammes orange et rouges, braises, chaleur | ☐ |
@@ -967,6 +1019,7 @@ Mew utilise les cartes de tous les personnages : une capacité que seuls Riolu e
 | `regard-curieux.png` | Regard Curieux | Normal · Technique | Évoli | **Évoli** lance la capacité | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
 | `regard-d-eclipse.png` | Regard d’Éclipse | Normal · Technique | Évoli | **Évoli** lance la capacité | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
 | `regard-de-lune.png` | Regard de Lune | Ténèbres · Technique | Évoli | **Évoli** lance la capacité | ténèbres, griffes d’ombre, lueurs rouges | ☐ |
+| `regard-fixe.png` | Regard Fixe | Normal · Technique | Brindibou | **Brindibou** lance la capacité | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
 | `regard-hypnotique.png` | Regard Hypnotique | Psy · Technique | Évoli | **Évoli** lance la capacité | ondes psychiques roses et violettes, distorsion | ☐ |
 | `regard-medusant.png` | Regard Médusant | Normal · Technique | Vipélierre, Zeraora | Aucun (capacité seule) | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
 | `regard-noir.png` | Regard Noir | Spectre · Statut | Neutre, Vipélierre, Zeraora, Évoli | Aucun (capacité seule) | ombres violettes, flammes fantomatiques | ☐ |
@@ -991,6 +1044,8 @@ Mew utilise les cartes de tous les personnages : une capacité que seuls Riolu e
 | `retour.png` | Retour | Normal · Attaque | Vipélierre, Kangourex, Caninos | Aucun (capacité seule) | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
 | `retour-affectueux.png` | Retour Affectueux | Normal · Attaque | Évoli | **Évoli** lance la capacité | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
 | `retour-de-baton.png` | Retour de Bâton | Ténèbres · Attaque | Zorua | **Zorua** lance la capacité | ténèbres, griffes d’ombre, lueurs rouges | ☐ |
+| `retour-de-fleche.png` | Retour de Flèche | Vol · Talent | Brindibou | **Brindibou** lance la capacité | bourrasques, plumes, courants d’air | ☐ |
+| `retour-des-fleches.png` | Retour des Flèches | Normal · Technique | Brindibou | **Brindibou** lance la capacité | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
 | `retournement.png` | Retournement | Ténèbres · Technique | Zorua | **Zorua** lance la capacité | ténèbres, griffes d’ombre, lueurs rouges | ☐ |
 | `reve-eveille.png` | Rêve Éveillé | Fée · Technique | Mew | **Mew** lance la capacité | lumière rose et blanche, étoiles, paillettes | ☐ |
 | `reve-lourd.png` | Rêve Lourd | Fée · Statut | Neutre | Aucun (capacité seule) | lumière rose et blanche, étoiles, paillettes | ☐ |
@@ -1027,6 +1082,7 @@ Mew utilise les cartes de tous les personnages : une capacité que seuls Riolu e
 | `sabotage.png` | Sabotage | Ténèbres · Attaque | Neutre | Aucun (capacité seule) | ténèbres, griffes d’ombre, lueurs rouges | ☐ |
 | `sacrifice.png` | Sacrifice | Combat · Attaque | Kangourex | **Kangourex** (avec son Bébé dans la poche) lance la capacité | poings et coups, aura bleue, impact martial | ☐ |
 | `sage.png` | Sage | Fée · Technique | Munja | **Munja** lance la capacité | lumière rose et blanche, étoiles, paillettes | ☐ |
+| `salve.png` | Salve | Vol · Attaque | Brindibou | **Brindibou** lance la capacité | bourrasques, plumes, courants d’air | ☐ |
 | `sapin-illumine.png` | Sapin Illuminé | Plante · Talent | Munja | **Munja** lance la capacité | lianes, feuilles, graines et lumière verte | ☐ |
 | `sauvegarde-corrompue.png` | Sauvegarde Corrompue | Psy · Technique | Mew | **Mew** lance la capacité | ondes psychiques roses et violettes, distorsion | ☐ |
 | `savoir-de-crehelf.png` | Savoir de Créhelf | Psy · Talent | Neutre | Aucun (capacité seule) | ondes psychiques roses et violettes, distorsion | ☐ |
@@ -1038,7 +1094,9 @@ Mew utilise les cartes de tous les personnages : une capacité que seuls Riolu e
 | `seduction.png` | Séduction | Normal · Technique | Vipélierre | **Vipélierre** lance la capacité | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
 | `seisme.png` | Séisme | Sol · Attaque | Riolu, Kangourex, Mew | Aucun (capacité seule) | terre, sable, roches qui jaillissent du sol | ☐ |
 | `sentence.png` | Sentence | Ténèbres · Technique | Zeraora | **Zeraora** lance la capacité | ténèbres, griffes d’ombre, lueurs rouges | ☐ |
+| `sentinelle.png` | Sentinelle | Normal · Technique | Brindibou | **Brindibou** lance la capacité | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
 | `serres-d-acier.png` | Serres d’Acier | Acier · Attaque | Munja | **Munja** lance la capacité | métal brillant, reflets argentés, étincelles | ☐ |
+| `serres-d-ombre.png` | Serres d'Ombre | Spectre · Attaque | Brindibou | **Brindibou** lance la capacité | ombres violettes, flammes fantomatiques | ☐ |
 | `seve-vorace.png` | Sève Vorace | Plante · Attaque | Évoli | **Évoli** lance la capacité | lianes, feuilles, graines et lumière verte | ☐ |
 | `siffl-herbe.png` | Siffl'Herbe | Plante · Technique | Vipélierre | **Vipélierre** lance la capacité | lianes, feuilles, graines et lumière verte | ☐ |
 | `siphon.png` | Siphon | Eau · Attaque | Évoli | **Évoli** lance la capacité | jets et vagues d’eau bleue, éclaboussures | ☐ |
@@ -1087,6 +1145,7 @@ Mew utilise les cartes de tous les personnages : une capacité que seuls Riolu e
 | `telluriforce.png` | Telluriforce | Sol · Attaque | Neutre | Aucun (capacité seule) | terre, sable, roches qui jaillissent du sol | ☐ |
 | `tempete-de-neige.png` | Tempête de Neige | Glace · Attaque | M. Mime | **M. Mime** lance la capacité | cristaux de glace, givre, brume froide bleutée | ☐ |
 | `tempete-de-noel.png` | Tempête de Noël | Glace · Attaque | Munja | **Munja** lance la capacité | cristaux de glace, givre, brume froide bleutée | ☐ |
+| `tempete-de-plumes.png` | Tempête de Plumes | Vol · Attaque | Brindibou | **Brindibou** lance la capacité | bourrasques, plumes, courants d’air | ☐ |
 | `tempete-de-sable.png` | Tempête de Sable | Roche · Technique | Neutre | Aucun (capacité seule) | blocs de pierre, éclats de roche, poussière | ☐ |
 | `tempete-de-soie.png` | Tempête de Soie | Psy · Attaque | Vipélierre | **Vipélierre** lance la capacité | ondes psychiques roses et violettes, distorsion | ☐ |
 | `tempete-florale.png` | Tempête Florale | Plante · Attaque | Vipélierre, Évoli | Aucun (capacité seule) | lianes, feuilles, graines et lumière verte | ☐ |
@@ -1098,6 +1157,14 @@ Mew utilise les cartes de tous les personnages : une capacité que seuls Riolu e
 | `tera-explosion.png` | Téra Explosion | Normal · Attaque | Caninos, Mew | **Caninos** lance la capacité | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
 | `tete-de-fer.png` | Tête de Fer | Acier · Attaque | Neutre | Aucun (capacité seule) | métal brillant, reflets argentés, étincelles | ☐ |
 | `tete-de-pierre.png` | Tête de Pierre | Roche · Talent | Caninos | **Caninos** lance la capacité | blocs de pierre, éclats de roche, poussière | ☐ |
+| `tir-courbe.png` | Tir Courbe | Vol · Attaque | Brindibou | **Brindibou** lance la capacité | bourrasques, plumes, courants d’air | ☐ |
+| `tir-de-l-aube.png` | Tir de l'Aube | Plante · Attaque | Brindibou | **Brindibou** lance la capacité | lianes, feuilles, graines et lumière verte | ☐ |
+| `tir-feuille.png` | Tir Feuille | Plante · Attaque | Brindibou | **Brindibou** lance la capacité | lianes, feuilles, graines et lumière verte | ☐ |
+| `tir-longue-portee.png` | Tir Longue Portée | Vol · Attaque | Brindibou | **Brindibou** lance la capacité | bourrasques, plumes, courants d’air | ☐ |
+| `tir-percant.png` | Tir Perçant | Vol · Attaque | Brindibou | **Brindibou** lance la capacité | bourrasques, plumes, courants d’air | ☐ |
+| `tir-plume.png` | Tir Plume | Vol · Attaque | Brindibou | **Brindibou** lance la capacité | bourrasques, plumes, courants d’air | ☐ |
+| `tir-precis.png` | Tir Précis | Vol · Attaque | Brindibou | **Brindibou** lance la capacité | bourrasques, plumes, courants d’air | ☐ |
+| `tisse-ombre.png` | Tisse Ombre | Spectre · Attaque | Brindibou | **Brindibou** lance la capacité | ombres violettes, flammes fantomatiques | ☐ |
 | `toile-elek.png` | Toile Élek | Électrik · Attaque | Posipi & Négapi, Zeraora | Aucun (capacité seule) | éclairs jaunes, étincelles, arcs électriques | ☐ |
 | `toile-onirique.png` | Toile Onirique | Psy · Technique | Vipélierre | **Vipélierre** lance la capacité | ondes psychiques roses et violettes, distorsion | ☐ |
 | `tombee-du-rideau.png` | Tombée du Rideau | Psy · Attaque | M. Mime | **M. Mime** lance la capacité | ondes psychiques roses et violettes, distorsion | ☐ |
@@ -1118,6 +1185,7 @@ Mew utilise les cartes de tous les personnages : une capacité que seuls Riolu e
 | `toxine.png` | Toxine | Poison · Technique | Posipi & Négapi | **Posipi & Négapi** lance la capacité | liquide et fumée violets, bulles toxiques | ☐ |
 | `toxine-instable.png` | Toxine Instable | Poison · Attaque | Vipélierre | **Vipélierre** lance la capacité | liquide et fumée violets, bulles toxiques | ☐ |
 | `trame-du-destin.png` | Trame du Destin | Psy · Talent | Vipélierre | **Vipélierre** lance la capacité | ondes psychiques roses et violettes, distorsion | ☐ |
+| `tranch-herbe.png` | Tranch'Herbe | Plante · Attaque | Brindibou | **Brindibou** lance la capacité | lianes, feuilles, graines et lumière verte | ☐ |
 | `tranche.png` | Tranche | Normal · Attaque | Munja | **Munja** lance la capacité | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
 | `tranche-nuit.png` | Tranche-Nuit | Ténèbres · Attaque | Neutre | Aucun (capacité seule) | ténèbres, griffes d’ombre, lueurs rouges | ☐ |
 | `tranche-ombre.png` | Tranche-Ombre | Ténèbres · Attaque | Zeraora | **Zeraora** lance la capacité | ténèbres, griffes d’ombre, lueurs rouges | ☐ |
@@ -1128,6 +1196,7 @@ Mew utilise les cartes de tous les personnages : une capacité que seuls Riolu e
 | `tricherie.png` | Tricherie | Ténèbres · Attaque | Zorua | **Zorua** lance la capacité | ténèbres, griffes d’ombre, lueurs rouges | ☐ |
 | `tricherie-totale.png` | Tricherie Totale | Ténèbres · Attaque | Zorua | **Zorua** lance la capacité | ténèbres, griffes d’ombre, lueurs rouges | ☐ |
 | `triple-axel-givre.png` | Triple Axel Givré | Glace · Attaque | M. Mime | **M. Mime** lance la capacité | cristaux de glace, givre, brume froide bleutée | ☐ |
+| `triple-feuille.png` | Triple Feuille | Plante · Attaque | Brindibou | **Brindibou** lance la capacité | lianes, feuilles, graines et lumière verte | ☐ |
 | `troisieme-oeil.png` | Troisième Œil | Psy · Talent | Évoli | **Évoli** lance la capacité | ondes psychiques roses et violettes, distorsion | ☐ |
 | `trone-vole.png` | Trône Volé | Ténèbres · Technique | Zorua | **Zorua** lance la capacité | ténèbres, griffes d’ombre, lueurs rouges | ☐ |
 | `tunnel.png` | Tunnel | Sol · Attaque | Kangourex, Caninos, Mew, Munja | Aucun (capacité seule) | terre, sable, roches qui jaillissent du sol | ☐ |
@@ -1163,6 +1232,9 @@ Mew utilise les cartes de tous les personnages : une capacité que seuls Riolu e
 | `vibrecaille.png` | Vibrécaille | Dragon · Technique | Neutre | Aucun (capacité seule) | énergie draconique bleue et violette, écailles | ☐ |
 | `vibrobscur.png` | Vibrobscur | Ténèbres · Attaque | Riolu, Mew, Zorua | Aucun (capacité seule) | ténèbres, griffes d’ombre, lueurs rouges | ☐ |
 | `vif-eclair.png` | Vif Éclair | Électrik · Attaque | Zeraora | **Zeraora** lance la capacité | éclairs jaunes, étincelles, arcs électriques | ☐ |
+| `vigilance.png` | Vigilance | Normal · Technique | Brindibou | **Brindibou** lance la capacité | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
+| `visee-nocturne.png` | Visée Nocturne | Ténèbres · Technique | Brindibou | **Brindibou** lance la capacité | ténèbres, griffes d’ombre, lueurs rouges | ☐ |
+| `vision-nocturne.png` | Vision Nocturne | Ténèbres · Talent | Brindibou | **Brindibou** lance la capacité | ténèbres, griffes d’ombre, lueurs rouges | ☐ |
 | `vitesse-eternelle.png` | Vitesse Éternelle | Normal · Talent | Caninos | **Caninos** lance la capacité | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
 | `vitesse-extreme.png` | Vitesse Extrême | Normal · Attaque | Riolu, Caninos, Zeraora | Aucun (capacité seule) | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
 | `vitrail.png` | Vitrail | Psy · Talent | M. Mime | **M. Mime** lance la capacité | ondes psychiques roses et violettes, distorsion | ☐ |
@@ -1175,6 +1247,7 @@ Mew utilise les cartes de tous les personnages : une capacité que seuls Riolu e
 | `voile-coeur.png` | Voile Cœur | Fée · Technique | Riolu | **Riolu** lance la capacité | lumière rose et blanche, étoiles, paillettes | ☐ |
 | `voile-d-ectoplasme.png` | Voile d’Ectoplasme | Spectre · Technique | Caninos | **Caninos** lance la capacité | ombres violettes, flammes fantomatiques | ☐ |
 | `voile-d-etoiles.png` | Voile d’Étoiles | Fée · Technique | Évoli | **Évoli** lance la capacité | lumière rose et blanche, étoiles, paillettes | ☐ |
+| `voile-d-ombre.png` | Voile d'Ombre | Spectre · Technique | Brindibou | **Brindibou** lance la capacité | ombres violettes, flammes fantomatiques | ☐ |
 | `voile-de-crepuscule.png` | Voile de Crépuscule | Normal · Technique | Évoli | **Évoli** lance la capacité | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
 | `voile-etoile.png` | Voile Étoilé | Psy · Technique | Vipélierre | **Vipélierre** lance la capacité | ondes psychiques roses et violettes, distorsion | ☐ |
 | `voile-givre.png` | Voile Givré | Glace · Technique | Évoli | **Évoli** lance la capacité | cristaux de glace, givre, brume froide bleutée | ☐ |
@@ -1186,11 +1259,15 @@ Mew utilise les cartes de tous les personnages : une capacité que seuls Riolu e
 | `voix-enjoleuse.png` | Voix Enjôleuse | Fée · Attaque | Neutre | Aucun (capacité seule) | lumière rose et blanche, étoiles, paillettes | ☐ |
 | `voix-feerique.png` | Voix Féerique | Fée · Attaque | Évoli | **Évoli** lance la capacité | lumière rose et blanche, étoiles, paillettes | ☐ |
 | `vol.png` | Vol | Vol · Attaque | Mew | **Mew** lance la capacité | bourrasques, plumes, courants d’air | ☐ |
+| `vol-de-nuit.png` | Vol de Nuit | Vol · Attaque | Brindibou | **Brindibou** lance la capacité | bourrasques, plumes, courants d’air | ☐ |
 | `vol-furtif.png` | Vol Furtif | Ténèbres · Attaque | Zorua | **Zorua** lance la capacité | ténèbres, griffes d’ombre, lueurs rouges | ☐ |
-| `vol-plane.png` | Vol Plané | Vol · Technique | Kangourex | **Kangourex** (avec son Bébé dans la poche) lance la capacité | bourrasques, plumes, courants d’air | ☐ |
+| `vol-plane.png` | Vol Plané | Vol · Technique | Kangourex, Brindibou | Aucun (capacité seule) | bourrasques, plumes, courants d’air | ☐ |
+| `vol-silencieux.png` | Vol Silencieux | Ténèbres · Technique | Brindibou | **Brindibou** lance la capacité | ténèbres, griffes d’ombre, lueurs rouges | ☐ |
+| `vol-spectral.png` | Vol Spectral | Spectre · Attaque | Brindibou | **Brindibou** lance la capacité | ombres violettes, flammes fantomatiques | ☐ |
 | `vole-vie.png` | Vole-Vie | Insecte · Attaque | Munja | **Munja** lance la capacité | élytres, fils de soie, nuée verte | ☐ |
 | `volonte-de-crefadet.png` | Volonté de Créfadet | Psy · Talent | Neutre | Aucun (capacité seule) | ondes psychiques roses et violettes, distorsion | ☐ |
 | `volte-face.png` | Volte-Face | Insecte · Attaque | Zeraora | **Zeraora** lance la capacité | élytres, fils de soie, nuée verte | ☐ |
 | `vrombissement.png` | Vrombissement | Insecte · Attaque | Munja | **Munja** lance la capacité | élytres, fils de soie, nuée verte | ☐ |
+| `vue-percante.png` | Vue Perçante | Normal · Talent | Brindibou | **Brindibou** lance la capacité | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
 | `zenith.png` | Zénith | Feu · Talent | Vipélierre, Caninos | Aucun (capacité seule) | flammes orange et rouges, braises, chaleur | ☐ |
 | `zone-magique.png` | Zone Magique | Psy · Talent | M. Mime | **M. Mime** lance la capacité | ondes psychiques roses et violettes, distorsion | ☐ |

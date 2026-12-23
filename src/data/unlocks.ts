@@ -118,6 +118,18 @@ export const UNLOCKS: Partial<Record<CharacterId, Record<number, string[]>>> = {
     8: ['duo-plus-synchro', 'duo-moins-synchro'],
     10: ['duo-ouragan'],
   },
+  brindibou: {
+    1: ['brin-feuillage', 'brin-tranch-herbe', 'brin-tir-precis', 'brin-flechette', 'brin-mise-en-joue', 'brin-regard-fixe', 'brin-observation', 'brin-clairvoyance', 'brin-vol-de-nuit', 'brin-coup-de-serre', 'brin-rappel', 'brin-arrache-plume', 'brin-plume-fantome', 'brin-vol-spectral', 'brin-duvet', 'brin-feuilles-abri', 'brin-picore', 'brin-triple-feuille', 'brin-bec-rapace', 'brin-esquive', 'brin-hululement', 'brin-pluie-de-graines', 'brin-visee-nocturne', 'brin-bouclier-plume', 'brin-chasse-de-nuit', 'brin-envol', 'brin-rafale-de-plumes', 'brin-brindille', 'brin-plumes-douces', 'brin-contre-vent', 'brin-tir-courbe', 'brin-tir-feuille', 'brin-plongeon', 'brin-aile-d-ombre', 'brin-coup-d-aile', 'brin-plume-cachee', 'brin-feuille-cachee', 'brin-tir-plume', 'brin-oeil-percant'],
+    2: ['brin-tir-percant', 'brin-salve', 'brin-clouage', 'brin-feuille-tranchante', 'brin-vue-percante', 'brin-plumes-coupantes'],
+    3: ['brin-vision-nocturne', 'brin-carquois', 'brin-patience', 'brin-feinte-ailee', 'brin-oeil-de-nuit', 'brin-embuscade'],
+    4: ['brin-longue-portee', 'brin-arc-tendu', 'brin-nuee-de-plumes', 'brin-vol-silencieux', 'brin-serres-d-ombre', 'brin-ombre-furtive'],
+    5: ['brin-vol-plane', 'brin-retour-de-fleche', 'brin-bourrasque', 'brin-rapace-plongeant', 'brin-voile-d-ombre', 'brin-plume-boomerang'],
+    6: ['brin-feuilles-soignantes', 'brin-ombre-chasseuse', 'brin-vigilance', 'brin-envol-spectral', 'brin-sentinelle', 'brin-tisse-ombre'],
+    7: ['brin-tempete-de-plumes', 'brin-cri-spectral', 'brin-perchoir', 'brin-ombre-tisseuse', 'brin-fleche-fatale'],
+    8: ['brin-plumage-spectral', 'brin-plumes-aiguisees', 'brin-pluie-de-fleches', 'brin-oeil-du-rapace'],
+    9: ['brin-grand-envol', 'brin-ombre-percante', 'brin-retour-des-fleches'],
+    10: ['brin-tir-de-l-aube', 'brin-chasse-royale'],
+  },
   zeraora: {
     1: ['zer-eclair', 'zer-vif-eclair', 'zer-double-pied', 'zer-pied-voltige', 'zer-crocs-eclair', 'zer-toile-elek', 'zer-garde-large', 'zer-hate', 'zer-rayon-signal', 'zer-ombre-portee', 'zer-feinte', 'zer-griffe', 'zer-mach-punch', 'zer-recharge', 'zer-plaie-croix', 'zer-electrocution', 'zer-groz-yeux', 'zer-regard-noir', 'zer-coup-bas', 'zer-pisto-poing', 'zer-dynamo-poing', 'zer-poing-eclair', 'zer-cage-eclair', 'zer-demi-tour', 'zer-aiguisage', 'zer-garde-statique', 'zer-rideau-electrik', 'zer-sprint-statique', 'zer-vive-attaque', 'zer-chargeur', 'zer-machoire-electrique', 'zer-eclair-fou', 'zer-decharge', 'zer-courant-continu', 'zer-foudroiement', 'zer-reperage', 'zer-charge-foudre', 'zer-vitesse-extreme'],
     2: ['zer-electacle', 'zer-lame-de-minuit', 'zer-ombre-traquante', 'zer-influx', 'zer-reflexe-volt', 'zer-reacteur-plasma'],
@@ -158,6 +170,7 @@ export const RELIC_UNLOCKS: Partial<Record<CharacterId, Record<number, string[]>
   zorua: { 2: ['joyau-tenebres'], 5: ['herbe-illusion'], 8: ['masque-rechange'] },
   munja: { 2: ['tissu-fauche'], 4: ['rune-purifiante'], 6: ['poudre-argentee'], 8: ['pierre-nuit'] },
   zeraora: { 2: ['marque-chasseur'] },
+  brindibou: { 3: ['carquois'], 6: ['lentille-visee'] },
 };
 
 export function unlockedRelics(character: CharacterId, level: number): string[] {

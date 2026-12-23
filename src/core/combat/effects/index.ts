@@ -14,6 +14,7 @@ import { NOEL_EFFECTS } from './noel';
 import { CHAMPION_EFFECTS } from './champion';
 import { ZERAORA_EFFECTS, zeraoraEffectDone } from '../zeraora';
 import { CONDITION_EFFECTS } from './conditions';
+import { BRINDIBOU_EFFECTS } from '../brindibou';
 import { checkGrudge } from '../cards';
 import { allAdaptables, cureOneStatus, triggerAdaptable } from '../evoli';
 
@@ -28,6 +29,7 @@ const HANDLERS: EffectHandlers = {
   ...CHAMPION_EFFECTS,
   ...ZERAORA_EFFECTS,
   ...CONDITION_EFFECTS,
+  ...BRINDIBOU_EFFECTS,
   // Évoli
   adaptable: (c, _eff, _d, target) => triggerAdaptable(c, target),
   'adaptable-main': (c) => { for (const k of c.hand) c.adaptableUids.add(k.uid); c.events.push({ type: 'player-move', name: 'Cœur Adaptable : ta main devient Adaptable !' }); },

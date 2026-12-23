@@ -1,5 +1,6 @@
 // Cartes : coût, jouabilité, jouer une carte, pioche, choix, baies, PA.
 import { zeraoraCardPlayed } from './zeraora';
+import { addPlumes, brindibouHit, observedDiscard, PLUME_ID } from './brindibou';
 import { zoneGuard } from './damage';
 import type { Combat } from './engine';
 import type { CardDef, Card, DuoSide, Effect, StatusId } from '../model';
@@ -315,6 +316,7 @@ function playCardInner(self: Combat, cardUid: number, targetUid?: number): boole
       self.checkEnd();
     }
     if (self.chromaPlaying && self.shinySkin && self.player.character === 'zeraora') { self.events.push({ type: 'player-move', name: 'Survoltage Doré : +3 Courant !' }); self.addStatus(self.player, 'player', 'courant', 3); }
+    if (self.chromaPlaying && self.shinySkin && self.player.character === 'brindibou') addPlumes(self, 1, 'Plumes Dorées');
     if (self.chromaPlaying && self.shinySkin && self.player.character === 'munja') { self.addStatus(self.player, 'player', 'mue', 1); self.events.push({ type: 'player-move', name: 'Mue Dorée : +1 Mue !' }); }
     // Illusion Prismatique (Zorua chromatique) : la carte chromatique laisse une copie Fugace d'elle-même
     if (self.chromaPlaying && self.shinySkin && self.player.character === 'zorua' && !self.fleeting.has(card.uid) && self.hand.length < 10) {
@@ -367,6 +369,7 @@ function playCardInner(self: Combat, cardUid: number, targetUid?: number): boole
   }
   self.cardsThisTurn++;
   zeraoraCardPlayed(self, d, target); // +1 Courant, Champ Magnétique
+  if (card.defId === PLUME_ID) self.achAdd('brinPlume');
   if (d.character !== self.player.character && d.character !== 'normal') self.otherPokeTurn = self.turn; // Mew : carte d'un autre Pokémon
   // Âme Tourmentée (Spiritomb) : tant qu'elle est en main, chaque carte jouée coûte 2 PV
   if (self.phase === 'joueur' && self.hand.some((k) => k.defId === 'ame-tourmentee')) { self.events.push({ type: 'player-move', name: 'Âme Tourmentée : −2 PV' }); self.loseHp(self.player, 'player', 2, 'carte'); }
@@ -535,6 +538,7 @@ export function strike(c: Combat, t: EnemyState, base: number, d: CardDef): numb
   if (g === 'torche' && d.pokeType === 'feu') { amount = Math.floor(amount / 2); c.addStatus(t, t.uid, 'attaque', 1); }
   amount = zoneGuard(c, t, amount, true);
   c.dealDamage(t, t.uid, amount, effectiveness);
+  brindibouHit(c, t); // 3 coups sur une cible Clouée : la Flèche-Plume revient
   return before - t.hp;
 }
 
@@ -687,6 +691,7 @@ export function pickPool(c: Combat): Card[] {
   if (p.tagHand) return c.hand.filter((k) => taggable(c, k));
   if (p.recover) return c.discardPile.filter((k) => k.uid !== p.recoverSelf); // Recyclage : pas la carte qui recycle
   if (p.copyToHand) return c.discardPile;
+  if (p.scry) return c.drawPile.filter((k) => p.scry!.includes(k.uid)).reverse(); // Observer : le dessus de la pioche d'abord
   return p.from === 'main' ? c.hand : p.from === 'defausse' ? c.discardPile : c.exhaustPile.filter((k) => retrievable(c, k));
 }
 
@@ -701,6 +706,17 @@ export function pickCard(c: Combat, uid: number): void {
     c.pendingPick = null;
     const have = c.def(k).tags ?? [];
     c.pendingTag = { inner: k.defId, options: Object.keys(TAG_COLORS).filter((fx) => WEAVE_FX[fx] && !TRAME_EXCLUDE.includes(fx) && !have.includes(fx)), upgraded: k.upgraded, uid: k.uid };
+    return;
+  }
+  if (p.scry) { // Observer : la carte choisie est défaussée
+    const i = c.drawPile.findIndex((x) => x.uid === uid && p.scry!.includes(x.uid));
+    if (i < 0) return;
+    const [k] = c.drawPile.splice(i, 1);
+    c.discardPile.push(k);
+    c.events.push({ type: 'player-move', name: `${c.def(k).name} est défaussée` });
+    observedDiscard(c, c.def(k));
+    p.count--;
+    if (p.count <= 0 || !pickPool(c).length || c.phase !== 'joueur') finishPick(c);
     return;
   }
   if (p.recover) { // Recyclage : la carte de la défausse revient en main

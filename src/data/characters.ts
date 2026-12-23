@@ -77,6 +77,13 @@ export const CHARACTERS: Record<CharacterId, CharacterDef> = {
     starterRelic: 'pile-plasma',
     starterDeck: ['zer-etincelle', 'zer-etincelle', 'zer-etincelle', 'zer-etincelle', 'zer-detection', 'zer-detection', 'zer-detection', 'zer-detection', 'zer-vive-attaque', 'zer-chargeur'],
   },
+  brindibou: {
+    id: 'brindibou', name: 'Brindibou', dex: [722, 723, 724], types: ['plante', 'vol'], maxHp: 72,
+    evolutions: [{ act: 2, dex: 723, name: 'Efflèche', types: ['plante', 'vol'], hp: 6 }, { act: 3, dex: 724, name: 'Archéduc', types: ['plante', 'spectre'], hp: 8 }],
+    talent: { name: 'Longue Portée', text: 'Chaque combat commence avec 1 Flèche-Plume et 6 Visée. Un Tir avec une Flèche ajoute ta Visée à ses dégâts (elle retombe à 0), puis la Flèche reste plantée : la cible est Clouée (+25 % de dégâts subis). 3 coups sur elle ou un K.O. font revenir la Flèche. Archéduc : chaque tour commence avec une Plume Spectrale en main.' },
+    starterRelic: 'arc-feuille',
+    starterDeck: ['brin-picpic', 'brin-picpic', 'brin-picpic', 'brin-picpic', 'brin-plumage', 'brin-plumage', 'brin-plumage', 'brin-plumage', 'brin-tir-plume', 'brin-oeil-percant'],
+  },
   duo: {
     id: 'duo', name: 'Posipi & Négapi', dex: [311, 312], types: ['electrik'], maxHp: 80,
     talent: { name: 'Plus & Moins', text: 'Deux combattants de 40 PV (+3 par acte) : celui devant encaisse les coups, jouer une carte de l’autre le fait passer devant (Relais). Posipi : +2 dégâts à la prochaine carte Négapi. Négapi : +2 Protection et −1 PA à la prochaine carte Posipi à 2 PA ou plus. Alterner 4 fois crée une Décharge Synchro (une fois par combat).' },

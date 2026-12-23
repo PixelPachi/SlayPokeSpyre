@@ -297,6 +297,7 @@ export class CombatView {
           <img class="sprite player-sprite ${c.duo && Date.now() - this.duoSlideAt < 700 ? 'duo-in' : ''}" src="${asset(this.playerSpriteUrl())}" alt="${esc(p.name)}" style="top:${footOffset(asset(this.playerSpriteUrl()), 340, () => this.render())}px">
           ${this.hpBar(p)}
           ${p.character === 'zeraora' ? this.courantGauge() : ''}
+          ${p.character === 'brindibou' || c.brin.arrows !== 1 || (p.statuses.visee ?? 0) > 0 ? this.quiverGauge() : ''}
           ${c.duo ? this.duoBackHtml() : ''}
         </div>
         ${p.familiar ? this.babyHtml(p.familiar) : ''}
@@ -406,6 +407,20 @@ export class CombatView {
     </div>`;
   }
 
+  /** Brindibou : carquois (Flèches-Plumes prêtes / plantées) et Visée. */
+  private quiverGauge(): string {
+    const c = this.combat;
+    const ready = c.brin.arrows;
+    const stuck = c.enemies.reduce((s, e) => s + (e.hp > 0 ? e.statuses.cloue ?? 0 : 0), 0);
+    const v = c.player.statuses.visee ?? 0;
+    const feather = (on: boolean) => `<i class="qv-arrow ${on ? 'on' : 'off'}">🪶</i>`;
+    const tip = `<b>Flèches-Plumes : ${ready} prête${ready > 1 ? 's' : ''}${stuck ? `, ${stuck} plantée${stuck > 1 ? 's' : ''}` : ''}</b><br>Un Tir avec une Flèche ajoute ta Visée à ses dégâts, puis la Flèche reste plantée dans la cible (Clouée : +25 % de dégâts subis). 3 coups sur elle ou un K.O. la font revenir.<br><b>Visée : ${v}</b>`;
+    return `<div class="quiver-gauge" data-tip="${esc(tip)}">
+      <div class="qv-arrows">${Array.from({ length: ready }, () => feather(true)).join('')}${Array.from({ length: stuck }, () => feather(false)).join('')}</div>
+      <span class="qv-visee ${v > 0 ? 'has' : ''}">🎯 ${v}</span>
+    </div>`;
+  }
+
   private typeBadges(types: PokeType[]): string {
     return types.map((t) => `<span class="type-badge" style="background:${TYPE_COLORS[t]}">${TYPE_LABELS[t]}</span>`).join('');
   }
@@ -431,6 +446,7 @@ export class CombatView {
       if (!v || (k === 'etincelle' && isPlayer && this.combat.chromaCharm)) continue;
       if (k === 'mue' && isPlayer) continue; // la Mue s'affiche à côté des PV
       if (k === 'courant' && isPlayer && this.combat.player.character === 'zeraora') continue; // le Courant a sa jauge sous les PV
+      if (k === 'visee' && isPlayer) continue; // la Visée s'affiche dans le carquois, sous les PV
       const info = STATUS_INFO[k];
       const n = k === 'attaque' || k === 'defense' ? (v > 0 ? `+${v}` : `−${-v}`) : `${v}`;
       items.push(`<span class="status" style="--c:${info.color}" data-tip="${esc(info.label)} : ${esc(info.text(v))}">${iconImg(k)}${info.label} ${n}</span>`);

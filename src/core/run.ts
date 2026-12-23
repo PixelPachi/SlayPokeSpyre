@@ -207,6 +207,8 @@ export class Run {
   /** Pokémon mis K.O. par type pendant la run (objectifs de skins). */
   /** K.O. par type (« psy+tenebres » : K.O. d'un Pokémon de l'un de ces types, compté une fois). */
   typeKills: Record<string, number> = {};
+  /** K.O. de type Vol déjà comptés pour débloquer Brindibou. */
+  volCounted = 0;
   eventsSeen = 0;
   shiniesMet = 0;
   /** Statistiques cumulées des combats (écran de fin de run). */

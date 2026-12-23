@@ -18,7 +18,7 @@ import { asset, esc } from './util';
 const BACK_FILES = import.meta.glob<string>('../assets/ui/dos-*.webp', { eager: true, query: '?url', import: 'default' });
 const BACKS: Partial<Record<string, string>> = Object.fromEntries(Object.entries(BACK_FILES).map(([p, u]) => [p.split('/').pop()!.replace('dos-', '').replace('.webp', ''), u]));
 
-const ORDER: CharacterId[] = ['riolu', 'vipelierre', 'kangourex', 'caninos', 'mew', 'quelorior', 'duo', 'mime', 'munja', 'zorua', 'evoli', 'zeraora'];
+const ORDER: CharacterId[] = ['riolu', 'vipelierre', 'kangourex', 'caninos', 'mew', 'quelorior', 'duo', 'mime', 'munja', 'zorua', 'evoli', 'zeraora', 'brindibou'];
 /** Bandeau de portraits en pages de 11 : la flèche à droite passe aux Pokémon suivants (Zeraora prend la place de Riolu). */
 const PAGE_SIZE = 11;
 const PAGES: CharacterId[][] = Array.from({ length: Math.ceil(ORDER.length / PAGE_SIZE) }, (_, i) => ORDER.slice(i * PAGE_SIZE, (i + 1) * PAGE_SIZE));
@@ -36,6 +36,7 @@ const ILLUSTRATIONS: Partial<Record<CharacterId, string>> = {
   zorua: 'illustrations/zorua.webp',
   evoli: 'illustrations/evoli.webp',
   zeraora: 'illustrations/zeraora.webp',
+  brindibou: 'illustrations/brindibou.webp',
 };
 const UNLOCK_TEXT: Record<CharacterId, string> = {
   riolu: '',
@@ -50,6 +51,7 @@ const UNLOCK_TEXT: Record<CharacterId, string> = {
   zorua: 'Battre un Zorua sauvage',
   evoli: 'Avoir 8 types de cartes différents dans un même deck',
   zeraora: 'Infliger 30 Paralysie (tous Pokémon et toutes runs confondus)',
+  brindibou: 'Mettre K.O. 20 Pokémon de type Vol (tous Pokémon et toutes runs confondus)',
 };
 
 export function renderSelect(root: HTMLElement, save: SaveData, onStart: (c: CharacterId) => void, onBack?: () => void, startLabel = 'Grimper la Tour du Temps'): void {
@@ -83,7 +85,7 @@ export function renderSelect(root: HTMLElement, save: SaveData, onStart: (c: Cha
           ${locked ? '' : `<button class="sheet-deck-btn" data-tip="Deck de départ (${starter.length} cartes)"><span class="deck-stack">${[0, 1, 2].map(() => `<img src="${BACKS[current] ?? BACKS.riolu}" alt="">`).join('')}</span><b>${starter.length}</b></button>`}
           <div class="sheet-name">${locked && (current === 'mew' || current === 'quelorior') ? '???' : esc(skin?.baseForm?.name ?? ch.name)}</div>
           <div class="sheet-types">${types.map((t) => `<span class="type-badge" style="background:${TYPE_COLORS[t]}">${TYPE_LABELS[t]}</span>`).join('')}</div>
-          ${locked ? `<p class="sheet-locked">Verrouillé<br><small>${esc(UNLOCK_TEXT[current])}${current === 'zeraora' ? ` : ${Math.min(30, save.paralysisInflicted ?? 0)} / 30` : ''}</small></p>` : `<div class="sheet-cols"><div class="sheet-col">
+          ${locked ? `<p class="sheet-locked">Verrouillé<br><small>${esc(UNLOCK_TEXT[current])}${current === 'brindibou' ? ` : ${Math.min(20, save.volKos ?? 0)} / 20` : ''}${current === 'zeraora' ? ` : ${Math.min(30, save.paralysisInflicted ?? 0)} / 30` : ''}</small></p>` : `<div class="sheet-cols"><div class="sheet-col">
             <div class="sheet-row${changed(!!skin?.maxHp)}"><b>PV</b> ${skin?.maxHp ?? ch.maxHp}</div>
             <div class="sheet-row${changed(!!skin?.talent)}"><b>Talent — ${esc(talent.name)}</b><br>${esc(talent.text)}</div>
             ${relic ? `<div class="sheet-row sheet-relic${changed(!!skin?.relic)}">${relicIcon(relic)}<div><b>Objet — ${esc(relicDef(relic).name)}</b><br>${esc(relicDef(relic).text)}</div></div>` : ''}

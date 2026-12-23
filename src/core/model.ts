@@ -1,7 +1,7 @@
 // Modèle de données du jeu (section 10 du GDD).
 import type { PokeType } from './types';
 
-export type CharacterId = 'riolu' | 'vipelierre' | 'kangourex' | 'caninos' | 'mew' | 'quelorior' | 'duo' | 'mime' | 'munja' | 'zorua' | 'evoli' | 'zeraora';
+export type CharacterId = 'riolu' | 'vipelierre' | 'kangourex' | 'caninos' | 'mew' | 'quelorior' | 'duo' | 'mime' | 'munja' | 'zorua' | 'evoli' | 'zeraora' | 'brindibou';
 /** Évolutions d'Évoli (choisies au passage à l'acte 2). */
 export type EeveeEvo = 'aquali' | 'voltali' | 'pyroli' | 'mentali' | 'noctali' | 'phyllali' | 'givrali' | 'nymphali';
 /** Duo Posipi & Négapi : côté d'une carte (aucun = carte Duo bicolore). */
@@ -43,6 +43,8 @@ export type StatusId =
   | 'rancoeur' // Zorua d'Hisui : à la fin de son tour, la cible est exécutée si sa Rancœur dépasse ses PV restants
   | 'vitesse' // Ningale / Ninjask : à 4, la prochaine carte à 1 PA est gratuite (et pioche 1)
   | 'courant' // Zeraora : +1 par carte jouée, retombe à 0 à la fin du tour ; à 10, forge le Poing Plasma
+  | 'visee' // Brindibou : s'ajoute aux dégâts du prochain Tir (avec une Flèche-Plume), puis retombe à 0
+  | 'cloue' // Brindibou : Flèches-Plumes plantées ; +25 % de dégâts subis
   | 'marque' // Zeraora : à chaque Marque reçue, perd autant de PV que sa Marque totale ; ne disparaît pas
   | 'mue'; // Munja : empêche la prochaine perte de PV (un cumul par coup), ne disparaît que consommée
 
@@ -55,6 +57,7 @@ export type PowerId =
   | 'plenitude' | 'lire-esprit' | 'peur-terrifiante' // Riolu
   | 'glitch-amplifie' // Mew Glitch : Erreur Fatale
   | 'zer-reacteur' | 'zer-champ-magnetique' | 'zer-traqueur' | 'zer-danse-plasma' | 'zer-surtension' | 'zer-foudre-latente' // Zeraora
+  | 'brin-plumage' | 'brin-concentration' | 'brin-vol-plane' | 'brin-tisse-ombre' | 'brin-retour' | 'brin-vision-nocturne' | 'brin-plumes-aiguisees' // Brindibou
   | 'champ-herbu' | 'racines' | 'zenith-plante' | 'peau-dure' // Vipélierre
   | 'amour-filial' | 'eveil' | 'rancune' | 'croissance' | 'furie-maternelle' | 'garde-parentale' | 'duo-de-choc' | 'courant-marin' // Kangourex
   | 'reve-lucide' | 'monde-des-reves' // Mew Onirique
@@ -87,6 +90,7 @@ export type Effect =
       kind: 'degats'; amount: number;
       siAutrePoke?: number; // Mew : + X dégâts si tu as joué une carte d'un autre Pokémon ce tour
       siMur?: number; // M. Mime : + X dégâts si tu as un mur actif
+      tir?: boolean; // Brindibou : Tir (avec une Flèche-Plume : + Visée, puis la cible est Clouée)
       hitsSiStatut?: { status: StatusId; hits: number }; // nombre de coups si la cible a ce statut (Mâchouille de Riolu)
       parEpuisee?: number; // Munja : + X dégâts par carte épuisée
       attaqueCible?: boolean; // Tricherie : l'Attaque de la cible remplace la tienne
@@ -361,7 +365,8 @@ export type Effect =
   | { kind: 'perte-argent'; amount: number } // malédiction Dette : tu perds des Pokédollars
   | { kind: 'defausse-hasard'; count: number }
   | { kind: 'champion'; id: string; n: number }
-  | { kind: 'zeraora'; id: string; n: number; fx?: Effect[] }; // effets uniques des cartes de Champion (Tournoi) // malédiction Amnésie : défausse des cartes au hasard // Couleur Caméléon copiée : prend le type de ta dernière carte jusqu'à la fin du tour
+  | { kind: 'zeraora'; id: string; n: number; fx?: Effect[] }
+  | { kind: 'brindibou'; id: string; n: number; fx?: Effect[] }; // effets uniques des cartes de Champion (Tournoi) // malédiction Amnésie : défausse des cartes au hasard // Couleur Caméléon copiée : prend le type de ta dernière carte jusqu'à la fin du tour
 
 export type Keyword = 'epuisee' | 'conservee' | 'ephemere' | 'innee' | 'injouable' | 'echo' | 'eternelle' | 'imposteur' | 'glitchee' | 'adaptable' | 'lunaire' | 'solaire';
 
@@ -434,6 +439,8 @@ export interface CardDef {
   freeIfEnemyStatus?: StatusId;
   /** Zeraora : coûte 0 avec au moins ce Courant. */
   freeIfCourant?: number;
+  /** Brindibou : effets quand la carte est défaussée par Observer. */
+  onObserve?: Effect[];
   /** Imposteur (Zorua) : la copie est améliorée, et/ou d'autres copies vont dans la pioche. */
   imposteur?: { upgraded?: boolean; extraToDraw?: number; block?: number; discount?: number; boost?: { status: StatusId; stacks: number }; inflict?: { status: StatusId; stacks: number } };
   /** Effets déclenchés quand cette carte est épuisée (Munja). */
