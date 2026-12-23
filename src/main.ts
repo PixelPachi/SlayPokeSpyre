@@ -172,7 +172,7 @@ stage.addEventListener('click', (ev) => {
     if (inCombat) {
       if (!view!.eatBerry(b.name, b.fx)) return;
     } else {
-      sfx('baie');
+      sfx('croque');
       if (side) {
         if (b.fx.maxHp) run.duoGainMax(side, b.fx.maxHp);
         if (b.fx.heal) run.duoHealSide(side, b.fx.heal);

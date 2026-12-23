@@ -1242,7 +1242,7 @@ export class CombatView {
 
   eatBerry(name: string, fx: BerryFx, targetUid?: number): boolean {
     if (this.busy || !this.combat.useBerry(name, fx, targetUid)) return false;
-    sfx('baie');
+    sfx('croque');
     if (fx.maxHp) { if (this.combat.duo && this.run.duoHp) this.run.duoGainMax(this.combat.duo.front, fx.maxHp, false); else this.run.maxHp += fx.maxHp; }
     this.refresh();
     return true;
