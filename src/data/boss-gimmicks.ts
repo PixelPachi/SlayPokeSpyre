@@ -16,7 +16,7 @@ const SPECS: Record<string, Spec> = {
   },
   scarhino: {
     gimmick: { id: 'cuirasse', name: 'Cuirasse', text: 'Le premier coup qu\'il reçoit à chacun de tes tours ne lui inflige que la moitié des dégâts.' },
-    moves: [{ id: 'corne-titanesque', name: 'Corne Titanesque', weight: 25, intent: 'attaque', pokeType: 'insecte', damage: 18, pierce: true, signature: true }],
+    moves: [{ id: 'corne-titanesque', name: 'Corne Titanesque', weight: 25, intent: 'attaque', pokeType: 'insecte', damage: 15, pierce: true, signature: true }],
   },
   charmillon: {
     gimmick: { id: 'ailes', name: 'Ailes Envoûtantes', text: 'Si tu joues 4 cartes ou plus dans un tour, tu subis 2 Confusion.' },
@@ -28,8 +28,8 @@ const SPECS: Record<string, Spec> = {
     moves: [{ id: 'appel-ouvrieres', name: 'Appel Ouvrières', weight: 35, intent: 'boost', block: 8, signature: true, summon: { id: 'apitrini', max: 2 } }],
   },
   brutapode: {
-    gimmick: { id: 'boule-de-neige', name: 'Boule de Neige', text: 'Chaque Roulade Folle frappe plus fort que la précédente (+4 dégâts par coup).' },
-    moves: [{ id: 'roulade-folle', name: 'Roulade Folle', weight: 35, intent: 'attaque', pokeType: 'roche', damage: 4, hits: 3, escalate: 4, signature: true }],
+    gimmick: { id: 'boule-de-neige', name: 'Boule de Neige', text: 'Chaque Roulade Folle frappe plus fort que la précédente (+3 dégâts par coup).' },
+    moves: [{ id: 'roulade-folle', name: 'Roulade Folle', weight: 35, intent: 'attaque', pokeType: 'roche', damage: 4, hits: 3, escalate: 3, signature: true }],
   },
   melodelfe: {
     gimmick: { id: 'clair-de-lune', name: 'Clair de Lune', text: 'Au début de chacun de ses tours, elle récupère 4 PV.' },

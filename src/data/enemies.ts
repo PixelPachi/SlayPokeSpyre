@@ -154,8 +154,8 @@ const ENEMIES: EnemyDef[] = [
   {
     id: 'scarhino', name: 'Scarhino', dex: 214, types: ['insecte', 'combat'], hp: [92, 92],
     moves: [
-      { id: 'megacorne', name: 'Mégacorne', weight: 25, intent: 'attaque', pokeType: 'insecte', damage: 18 },
-      { id: 'casse-brique', name: 'Casse-Brique', weight: 30, intent: 'attaque', pokeType: 'combat', damage: 11 },
+      { id: 'megacorne', name: 'Mégacorne', weight: 25, intent: 'attaque', pokeType: 'insecte', damage: 15 },
+      { id: 'casse-brique', name: 'Casse-Brique', weight: 30, intent: 'attaque', pokeType: 'combat', damage: 10 },
       { id: 'furie', name: 'Furie', weight: 25, intent: 'attaque', pokeType: 'normal', damage: 3, hits: 4 },
       { id: 'gonflette', name: 'Gonflette', weight: 20, intent: 'boost', selfStatus: { status: 'attaque', stacks: 2 }, block: 10 },
     ],
@@ -303,8 +303,8 @@ const ENEMIES: EnemyDef[] = [
   {
     id: 'brutapode', name: 'Brutapode', dex: 545, types: ['insecte', 'poison'], hp: [94, 94],
     moves: [
-      { id: 'megacorne', name: 'Mégacorne', weight: 25, intent: 'attaque', pokeType: 'insecte', damage: 18 },
-      { id: 'direct-toxik', name: 'Direct Toxik', weight: 30, intent: 'attaque', pokeType: 'poison', damage: 9, playerStatus: { status: 'poison', stacks: 3 } },
+      { id: 'megacorne', name: 'Mégacorne', weight: 25, intent: 'attaque', pokeType: 'insecte', damage: 15 },
+      { id: 'direct-toxik', name: 'Direct Toxik', weight: 30, intent: 'attaque', pokeType: 'poison', damage: 8, playerStatus: { status: 'poison', stacks: 3 } },
       { id: 'roulade', name: 'Roulade', weight: 25, intent: 'attaque', pokeType: 'roche', damage: 4, hits: 3 },
       { id: 'hate', name: 'Hâte', weight: 20, intent: 'boost', selfStatus: { status: 'attaque', stacks: 2 }, block: 10 },
     ],
