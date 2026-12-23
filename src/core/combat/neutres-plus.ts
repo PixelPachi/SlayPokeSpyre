@@ -41,7 +41,7 @@ export const NEUTRES_PLUS_EFFECTS: EffectHandlers = {
         const w = c.weatherActive();
         const b = w ? BALL_METEO[w] : undefined;
         if (!t) break;
-        c.resolve({ kind: 'degats', amount: eff.n * (b?.mult ?? 1) }, { ...d, pokeType: b?.type ?? 'vol' }, t);
+        c.resolve({ kind: 'degats', amount: eff.n * (b?.mult ?? 1) }, { ...d, pokeType: b?.type ?? 'normal' }, t);
         for (const f of b?.fx ?? []) if (c.phase === 'joueur') c.resolve(f, d, t.hp > 0 ? t : c.aliveEnemies()[0]);
         break;
       }

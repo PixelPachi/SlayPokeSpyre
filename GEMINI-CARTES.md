@@ -75,7 +75,7 @@ Mew utilise les cartes de tous les personnages : une capacité que seuls Riolu e
 | `anneau-hydro.png` | Anneau Hydro | Eau · Talent | Neutre | Aucun (capacité seule) | jets et vagues d’eau bleue, éclaboussures | ☐ |
 | `anneaux-d-argent.png` | Anneaux d’Argent | Ténèbres · Talent | Évoli | **Évoli** lance la capacité | ténèbres, griffes d’ombre, lueurs rouges | ☐ |
 | `anneaux-lunaires.png` | Anneaux Lunaires | Fée · Technique | Évoli | **Évoli** lance la capacité | lumière rose et blanche, étoiles, paillettes | ☐ |
-| `anti-soin.png` | Anti-Soin | Poison · Technique | Neutre | Aucun (capacité seule) | liquide et fumée violets, bulles toxiques | ☐ |
+| `anti-soin.png` | Anti-Soin | Psy · Technique | Neutre | Aucun (capacité seule) | ondes psychiques roses et violettes, distorsion | ☐ |
 | `apocalypsis-luminis.png` | Apocalypsis Luminis | Psy · Attaque | Vipélierre | **Vipélierre** lance la capacité | ondes psychiques roses et violettes, distorsion | ☐ |
 | `appel-des-ames.png` | Appel des Âmes | Spectre · Technique | Caninos | **Caninos** lance la capacité | ombres violettes, flammes fantomatiques | ☐ |
 | `aqua-garde.png` | Aqua-Garde | Eau · Technique | Kangourex | **Kangourex** (avec son Bébé dans la poche) lance la capacité | jets et vagues d’eau bleue, éclaboussures | ☐ |
@@ -120,7 +120,7 @@ Mew utilise les cartes de tous les personnages : une capacité que seuls Riolu e
 | `balayage.png` | Balayage | Combat · Attaque | Riolu, Kangourex | Aucun (capacité seule) | poings et coups, aura bleue, impact martial | ☐ |
 | `balayette.png` | Balayette | Combat · Attaque | Riolu, M. Mime | Aucun (capacité seule) | poings et coups, aura bleue, impact martial | ☐ |
 | `ball-glace.png` | Ball’Glace | Glace · Attaque | Munja | **Munja** lance la capacité | cristaux de glace, givre, brume froide bleutée | ☐ |
-| `ball-meteo.png` | Ball’Météo | Vol · Attaque | Neutre | Aucun (capacité seule) | bourrasques, plumes, courants d’air | ☐ |
+| `ball-meteo.png` | Ball’Météo | Normal · Attaque | Neutre | Aucun (capacité seule) | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
 | `ball-ombre.png` | Ball'Ombre | Spectre · Attaque | Riolu, Kangourex, Mew, M. Mime, Munja | Aucun (capacité seule) | ombres violettes, flammes fantomatiques | ☐ |
 | `balle-graine.png` | Balle Graine | Plante · Attaque | Vipélierre | **Vipélierre** lance la capacité | lianes, feuilles, graines et lumière verte | ☐ |
 | `banco.png` | Banco ! | Normal · Attaque | Quelorior | **Quelorior** lance la capacité | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
@@ -514,7 +514,7 @@ Mew utilise les cartes de tous les personnages : une capacité que seuls Riolu e
 | `exil.png` | Exil | Psy · Technique | Munja | **Munja** lance la capacité | ondes psychiques roses et violettes, distorsion | ☐ |
 | `exorcisme.png` | Exorcisme | Spectre · Attaque | Munja | **Munja** lance la capacité | ombres violettes, flammes fantomatiques | ☐ |
 | `exploforce.png` | Exploforce | Combat · Attaque | Riolu, Kangourex, Mew, M. Mime | Aucun (capacité seule) | poings et coups, aura bleue, impact martial | ☐ |
-| `explosion.png` | Explosion | Roche · Attaque | Neutre | Aucun (capacité seule) | blocs de pierre, éclats de roche, poussière | ☐ |
+| `explosion.png` | Explosion | Normal · Attaque | Neutre | Aucun (capacité seule) | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
 | `exuviation.png` | Exuviation | Insecte · Technique | Munja | **Munja** lance la capacité | élytres, fils de soie, nuée verte | ☐ |
 | `exuvie-doree.png` | Exuvie Dorée | Insecte · Technique | Munja | **Munja** lance la capacité | élytres, fils de soie, nuée verte | ☐ |
 | `facade.png` | Façade | Normal · Attaque | Riolu, Vipélierre, Kangourex, Caninos, Mew | Aucun (capacité seule) | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
@@ -868,7 +868,7 @@ Mew utilise les cartes de tous les personnages : une capacité que seuls Riolu e
 | `pare-feu.png` | Pare-Feu | Psy · Technique | Mew | **Mew** lance la capacité | ondes psychiques roses et violettes, distorsion | ☐ |
 | `paresse.png` | Paresse | Normal · Technique | Neutre | Aucun (capacité seule) | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
 | `paroi-psy.png` | Paroi Psy | Psy · Technique | M. Mime | **M. Mime** lance la capacité | ondes psychiques roses et violettes, distorsion | ☐ |
-| `partage-force.png` | Partage Force | Fée · Technique | Neutre | Aucun (capacité seule) | lumière rose et blanche, étoiles, paillettes | ☐ |
+| `partage-force.png` | Partage Force | Psy · Technique | Neutre | Aucun (capacité seule) | ondes psychiques roses et violettes, distorsion | ☐ |
 | `pas-de-cote.png` | Pas de Côté | Fée · Technique | M. Mime, Évoli | Aucun (capacité seule) | lumière rose et blanche, étoiles, paillettes | ☐ |
 | `pas-eclair.png` | Pas Éclair | Électrik · Technique | Zeraora | **Zeraora** lance la capacité | éclairs jaunes, étincelles, arcs électriques | ☐ |
 | `pas-fantome.png` | Pas Fantôme | Spectre · Technique | Munja | **Munja** lance la capacité | ombres violettes, flammes fantomatiques | ☐ |
@@ -1007,7 +1007,7 @@ Mew utilise les cartes de tous les personnages : une capacité que seuls Riolu e
 | `rayon-matinal.png` | Rayon Matinal | Électrik · Attaque | Neutre | Aucun (capacité seule) | éclairs jaunes, étincelles, arcs électriques | ☐ |
 | `rayon-prismatique.png` | Rayon Prismatique | Normal · Attaque | Neutre | Aucun (capacité seule) | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
 | `rayon-signal.png` | Rayon Signal | Insecte · Attaque | Posipi & Négapi, Munja, Zeraora | Aucun (capacité seule) | élytres, fils de soie, nuée verte | ☐ |
-| `rayon-simple.png` | Rayon Simple | Acier · Technique | Neutre | Aucun (capacité seule) | métal brillant, reflets argentés, étincelles | ☐ |
+| `rayon-simple.png` | Rayon Simple | Normal · Technique | Neutre | Aucun (capacité seule) | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
 | `rayon-spectre.png` | Rayon Spectre | Spectre · Attaque | Munja | **Munja** lance la capacité | ombres violettes, flammes fantomatiques | ☐ |
 | `raz-de-maree.png` | Raz-de-Marée | Eau · Attaque | Évoli | **Évoli** lance la capacité | jets et vagues d’eau bleue, éclaboussures | ☐ |
 | `raz-de-maree-maternel.png` | Raz-de-Marée Maternel | Eau · Attaque | Kangourex | **Kangourex** (avec son Bébé dans la poche) lance la capacité | jets et vagues d’eau bleue, éclaboussures | ☐ |
