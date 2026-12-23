@@ -259,6 +259,7 @@ function playCardInner(self: Combat, cardUid: number, targetUid?: number): boole
   const aliveBefore = self.enemies.filter((e) => e.hp > 0);
   for (let r = 0; r < reps; r++) {
     self.cardAuraUsed = false;
+    self.auraAtPlay = self.player.aura; // conditions « Avec X Aura » : l'Aura avant que l'attaque ne la consomme
     const t = target && target.hp > 0 ? target : d.target === 'ennemi' ? self.aliveEnemies()[0] : undefined;
     for (const eff of xd.effects) {
       // La carte a fini le combat : ses effets sur toi qui durent après (perte de PV, soins, Pokédollars) s'appliquent quand même
@@ -364,6 +365,7 @@ function playCardInner(self: Combat, cardUid: number, targetUid?: number): boole
   }
   self.cardsThisTurn++;
   zeraoraCardPlayed(self, d, target); // +1 Courant, Champ Magnétique
+  if (d.character !== self.player.character && d.character !== 'normal') self.otherPokeTurn = self.turn; // Mew : carte d'un autre Pokémon
   // Âme Tourmentée (Spiritomb) : tant qu'elle est en main, chaque carte jouée coûte 2 PV
   if (self.phase === 'joueur' && self.hand.some((k) => k.defId === 'ame-tourmentee')) { self.events.push({ type: 'player-move', name: 'Âme Tourmentée : −2 PV' }); self.loseHp(self.player, 'player', 2, 'carte'); }
   self.stats.maxCardsTurn = Math.max(self.stats.maxCardsTurn ?? 0, self.cardsThisTurn);

@@ -52,7 +52,7 @@ export type Target = 'ennemi' | 'tous' | 'aleatoire' | 'soi';
 
 /** Talents (pouvoirs) : effets permanents pour tout le combat. */
 export type PowerId =
-  | 'plenitude' | 'lire-esprit' // Riolu
+  | 'plenitude' | 'lire-esprit' | 'peur-terrifiante' // Riolu
   | 'zer-reacteur' | 'zer-champ-magnetique' | 'zer-traqueur' | 'zer-danse-plasma' | 'zer-surtension' | 'zer-foudre-latente' // Zeraora
   | 'champ-herbu' | 'racines' | 'zenith-plante' | 'peau-dure' // Vipélierre
   | 'amour-filial' | 'eveil' | 'rancune' | 'croissance' | 'furie-maternelle' | 'garde-parentale' | 'duo-de-choc' | 'courant-marin' // Kangourex
@@ -78,9 +78,15 @@ export type PowerId =
   | 'polyvalence' | 'heritage-evoli' | 'evolution-ultime' | 'coeur-ocean' | 'electrisation' | 'corps-lunaire' | 'floraison' | 'hiver-eternel' | 'rubans-feeriques' // Évoli
   | 'rancune-eternelle' | 'grief-absolu'; // Zorua d'Hisui
 
+/** Condition des effets « si » : Aura (avant l'attaque), statut de la cible ou du lanceur, mur actif, carte d'un autre Pokémon jouée ce tour. */
+export type SiCond = { aura: number } | { cible: StatusId } | { soi: StatusId; min?: number } | { mur: true } | { autrePoke: true };
+
 export type Effect =
   | {
       kind: 'degats'; amount: number;
+      siAutrePoke?: number; // Mew : + X dégâts si tu as joué une carte d'un autre Pokémon ce tour
+      siMur?: number; // M. Mime : + X dégâts si tu as un mur actif
+      hitsSiStatut?: { status: StatusId; hits: number }; // nombre de coups si la cible a ce statut (Mâchouille de Riolu)
       parEpuisee?: number; // Munja : + X dégâts par carte épuisée
       attaqueCible?: boolean; // Tricherie : l'Attaque de la cible remplace la tienne
       attaqueCibleX?: number; // Tricherie Totale : … multipliée
@@ -342,6 +348,7 @@ export type Effect =
   | { kind: 'concentration'; amount: number } // Mitra-Poing
   | { kind: 'auto-degats'; amount: number } // le lanceur subit ces dégâts (la Protection compte)
   | { kind: 'consomme-aura'; amount: number }
+  | { kind: 'si'; cond: SiCond; fx: Effect[] } // effets bonus sous condition
   | { kind: 'pioche-gratuite'; amount: number } // pioche ; les cartes piochées coûtent 0 ce tour
   | { kind: 'temps-arrete' } // Hurle-Temps copié : les ennemis passent leur prochain tour (une fois par combat)
   | { kind: 'statut-hasard'; status: StatusId; stacks: number } // applique un statut à un autre ennemi au hasard

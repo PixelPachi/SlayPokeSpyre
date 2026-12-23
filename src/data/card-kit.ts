@@ -31,3 +31,5 @@ export function cardMaker(character: CharacterId, prefix: string): CardMaker {
   return (id, name, pokeType, category, rarity, cost, target, effects, upgrade, keywords) =>
     ({ id: `${prefix}-${id}`, name, character, pokeType, category, rarity, cost, target, effects, upgrade, keywords });
 }
+/** Effets bonus sous condition (Aura, statut de la cible, mur actif, carte d'un autre Pokémon…). */
+export const si = (cond: import('../core/model').SiCond, fx: Effect[]): Effect => ({ kind: 'si', cond, fx });

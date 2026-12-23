@@ -144,6 +144,8 @@ export class Combat {
   /** @internal */ statCard = '';
   /** @internal */ nextEnemyUid = 1;
   /** @internal */ cardAuraUsed = false;
+  /** Aura au moment où la carte en cours a été jouée. */
+  auraAtPlay = 0;
   /** @internal */ nextTempUid = 100000;
   /** Objets tenus consommés pendant ce combat (à retirer de la run). */
   consumedRelics: string[] = [];
@@ -581,6 +583,8 @@ export class Combat {
   shinySkin = false;
   /** Zeraora : Courant gardé, Absorb-Volt, Poing Plasma. */
   zer: ZerState = newZerState();
+  /** Tour où une carte d'un autre Pokémon a été jouée (Mew). */
+  otherPokeTurn = -1;
   /** Skin du Pokémon (pour les cartes de skin). */
   skin?: string;
   /** @internal */ mentalTurn = -1;

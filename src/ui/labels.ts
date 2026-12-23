@@ -64,6 +64,7 @@ export const STATUS_INFO: Record<StatusId, { label: string; color: string; text:
 };
 
 export const POWER_INFO: Record<PowerId, { label: string; text: (n: number) => string }> = {
+  'peur-terrifiante': { label: 'Aura Terrifiante', text: (n) => `Les ennemis sous Peur subissent ${50 + 25 * n} % de dégâts en plus (au lieu de 50 %).` },
   'zer-reacteur': { label: 'Réacteur Plasma', text: (n) => `Au début de chaque tour, gagne ${n} Courant.` },
   'zer-champ-magnetique': { label: 'Champ Magnétique', text: (n) => `Chaque attaque jouée applique ${n} Marque à sa cible.` },
   'zer-traqueur': { label: 'Instinct Traqueur', text: (n) => `Au début de chaque tour, applique ${n} Marque à un ennemi au hasard.` },
@@ -289,6 +290,9 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
         // En combat, le nombre affiché compte déjà le bonus du Bébé
         if (e.siBebe && dmg === null) parts.push(`+${e.siBebe} si le Bébé est debout.`);
         if (e.parSoi) parts.push(`+${e.parSoiX ?? 1} par ${STATUS_INFO[e.parSoi].label}.`);
+        if (e.siAutrePoke) parts.push(`+${e.siAutrePoke} si tu as joué une carte d’un autre Pokémon ce tour.`);
+        if (e.siMur) parts.push(`+${e.siMur} si tu as un mur actif.`);
+        if (e.hitsSiStatut) parts.push(`Frappe ${e.hitsSiStatut.hits} fois si la cible a ${STATUS_INFO[e.hitsSiStatut.status].label}.`);
         if (e.parPosipi) parts.push('Frappe une fois par carte <b>Posipi</b> jouée ce tour.');
         if (e.parBebePvMax && dmg === null) parts.push('+ les PV max du Bébé.');
         if (e.parBebe && dmg === null) parts.push(`+${e.parBebe === 1 ? '' : `${e.parBebe} × `}la Puissance du Bébé.`);
@@ -349,6 +353,7 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
       case 'brise': {
         const sub = (l: Effect[]) => cardText({ ...d, effects: l, keywords: undefined, requires: undefined }, null, null).replace(/<\/?p[^>]*>/g, ' ').trim();
         if (e.mur) parts.push(`<b>Brisé</b> : brise ton ${e.mur === 'mur-protection' ? 'Mur Protection' : 'Mur Lumière'} → ${sub(e.mur === 'mur-protection' ? e.protection : e.lumiere)}`);
+        else if (JSON.stringify(e.protection) === JSON.stringify(e.lumiere)) parts.push(`<b>Brisé</b> : brise ton mur le plus usé → ${sub(e.protection)}`);
         else parts.push(`<b>Brisé</b> : brise ton mur le plus usé. Mur Protection → ${sub(e.protection)} Mur Lumière → ${sub(e.lumiere)}`);
         break;
       }
@@ -435,6 +440,13 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
       case 'perte-pv-pct': parts.push(`Perds <b class="down">${e.pct} %</b> de tes PV max (Munja : rien).`); break;
       case 'recupere-epuisee': parts.push(`${e.count > 1 ? `${e.count} cartes épuisées` : '1 carte épuisée'} au hasard ${e.count > 1 ? 'reviennent' : 'revient'} en main.`); break;
       case 'lien-destin': parts.push(`Si tu as au moins ${e.min} cartes épuisées, la cible tombe à 1 PV.`); break;
+      case 'si': {
+        const inner = cardText({ ...d, effects: e.fx, keywords: undefined, requires: undefined }, null, null).replace(/<\/?p[^>]*>/g, ' ').replace(/<br>/g, ' ').trim();
+        const k = e.cond;
+        const head = 'aura' in k ? `Avec ${k.aura} Aura ou plus` : 'cible' in k ? `Si la cible a ${STATUS_INFO[k.cible].label}` : 'soi' in k ? `Si tu as ${(k.min ?? 1) > 1 ? `${k.min} ` : ''}${STATUS_INFO[k.soi].label}` : 'mur' in k ? 'Si tu as un mur actif' : 'Si tu as joué une carte d’un autre Pokémon ce tour';
+        parts.push(`${head} : ${inner}`);
+        break;
+      }
       case 'si-relais': {
         const inner = cardText({ ...d, effects: e.fx }, null, null);
         parts.push(`<b>Relais</b> : ${inner.replace(/<br>/g, ' ')}`);

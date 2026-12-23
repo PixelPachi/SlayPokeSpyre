@@ -99,6 +99,8 @@ export function baseDamage(c: Combat, d: CardDef): number | null {
         if (e.facade && c.hasBadStatus()) base *= 2;
         if (e.revanche && p.hpLostEnemyTurn > 0) base *= 2;
         if (e.parSoi) base += (p.statuses[e.parSoi] ?? 0) * (e.parSoiX ?? 1);
+        if (e.siAutrePoke && c.otherPokeTurn === c.turn) base += e.siAutrePoke; // Mew
+        if (e.siMur && (p.statuses['mur-protection'] || p.statuses['mur-lumiere'])) base += e.siMur; // M. Mime
         if (e.parEnchant) base += e.parEnchant * (d.enchants?.length ?? (d.enchant ? 1 : 0));
         if (e.parTailleDeck) base += e.parTailleDeck * c.deckSize;
         if (e.parPioche) base += e.parPioche * c.drawnTurn;
@@ -176,7 +178,7 @@ export function previewOn(c: Combat, card: Card, targetUid: number): { perHit: n
   const hit = d.effects.find((e): e is Extract<Effect, { kind: 'degats' }> => e.kind === 'degats');
   // Nombre de coups comme à la résolution (Coup Fulgurant, Tempête Plasma, Danse Trompeuse…)
   const n = !hit ? 1 : (hit.hitsParSoi ? Math.floor((c.player.statuses[hit.hitsParSoi] ?? 0) / (hit.hitsParSoiPer ?? 1)) : 0) + (hit.hitsParJouees ? c.cardsThisTurn : 0) + (hit.hitsParPioche ? c.drawnTurn : 0)
-    + (hit.parPosipi ? (c.duo?.posipiTurn ?? 0) : hit.hitsSiDeguise && c.disguise ? hit.hitsSiDeguise : (hit.hits ?? 1));
+    + (hit.parPosipi ? (c.duo?.posipiTurn ?? 0) : hit.hitsSiDeguise && c.disguise ? hit.hitsSiDeguise : hit.hitsSiStatut && (t.statuses[hit.hitsSiStatut.status] ?? 0) > 0 ? hit.hitsSiStatut.hits : (hit.hits ?? 1));
   const hits = hit?.hitsMax && hit.hitsMax !== n ? `${n}-${hit.hitsMax}` : String(n);
   const mult = typeMultiplier(d.pokeType, t.types);
   const eff = effectivenessOf(mult, hasImmunity(d.pokeType, t.types));

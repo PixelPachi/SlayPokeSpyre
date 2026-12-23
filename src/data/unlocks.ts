@@ -13,7 +13,7 @@ export const UNLOCKS: Partial<Record<CharacterId, Record<number, string[]>>> = {
     1: ['rio-poing-braise', 'rio-aura-ardente', 'rio-nitrocharge', 'rio-roue-de-feu', 'rio-coeur-de-magma', 'rio-coulee-de-lave', 'rio-poing-volcan', 'rio-bouclier-de-lave', 'rio-etincelle-ardente', 'rio-eruption', 'rio-flammes-jumelles', 'rio-coeur-ardent', 'rio-roche-fondue', 'rio-magma-primordial', 'rio-super-volcan', 'rio-vent-feerique', 'rio-bisou', 'rio-doux-baiser', 'rio-voile-rose', 'rio-charme-celeste', 'rio-baiser-volant', 'rio-calin-repete', 'rio-oeillade', 'rio-garde-caline', 'rio-coup-de-foudre', 'rio-pluie-de-petales', 'rio-coeur-brise', 'rio-amour-fou', 'rio-pouvoir-lunaire', 'rio-danse-charmante', 'poing-karate', 'aurasphere', 'garde-aura', 'garde-large', 'protection', 'bouclier-royal', 'mach-punch', 'vive-attaque', 'riposte', 'balayette', 'tenacite', 'forte-paume', 'pisto-poing', 'onde-vide',
       'eclate-roc', 'prevention', 'vibrobscur', 'coup-croix', 'gonflette', 'vitesse-extreme'],
     2: ['griffe-acier', 'riolu-morsure', 'grincement', 'coup-main', 'casse-brique', 'balayage', 'contre', 'close-combat', 'plenitude'],
-    3: ['tomberoche', 'pietisol', 'meteores', 'facade', 'affilage', 'poing-boost', 'vampi-poing', 'lire-esprit'],
+    3: ['tomberoche', 'pietisol', 'meteores', 'facade', 'affilage', 'poing-boost', 'vampi-poing', 'lire-esprit', 'aura-terrifiante'],
     4: ['grimace', 'poing-eclair', 'poing-glace', 'represailles', 'rengorgement', 'charge-os', 'hate', 'machination'],
     5: ['vibraqua', 'aeropique', 'griffe-ombre', 'force', 'mur-de-fer', 'clonage', 'machouille', 'hurlement'],
     6: ['direct-toxik', 'poing-meteore', 'draco-choc', 'projection', 'pied-bruleur', 'vibra-soin', 'strido-son', 'megapoing'],

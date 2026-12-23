@@ -34,7 +34,7 @@ it('cartes jouables seulement sous un mur', () => {
   expect(c.canPlay(k)).toBe(true);
 });
 
-it('Brisé : brise le mur le plus usé, effet selon le mur', () => {
+it('Brisé : brise le mur le plus usé', () => {
   const { c, take } = mk(['mime-brise-mur', 'mime-brise-mur', 'abri', 'abri', 'abri', 'abri', 'abri', 'abri']);
   const e = c.enemies[0]; e.hp = e.maxHp = 500;
   c.player.statuses['mur-protection'] = 2; c.player.statuses['mur-lumiere'] = 4;
@@ -45,8 +45,8 @@ it('Brisé : brise le mur le plus usé, effet selon le mur', () => {
   const hand = c.hand.length;
   hp = e.hp; c.play(take('mime-brise-mur').uid, e.uid);
   expect(c.player.statuses['mur-lumiere'] ?? 0).toBe(0);
-  expect(withBreak).toBeGreaterThan(hp - e.hp); // Protection brisée : +8 dégâts
-  expect(c.hand.length).toBeGreaterThanOrEqual(hand - 1 + 2 - 1); // Mur Lumière brisé : pioche 2
+  expect(withBreak).toBe(hp - e.hp); // même bonus (+8 dégâts) quel que soit le mur
+  expect(c.hand.length).toBe(hand - 1);
 });
 
 it('Gants Blancs : +2 dégâts par coup sous Mur Protection, +2 Protection des Techniques sous Mur Lumière', () => {

@@ -9,6 +9,6 @@ export type DamageModifier = (attacker: Fighter, defender: Fighter) => number;
 export const DAMAGE_MODIFIERS: DamageModifier[] = [
   (a) => paralysisMult(a),
   (a) => burnMult(a),
-  (_a, d) => fearMult(d),
+  (a, d) => fearMult(d, a),
   (_a, d) => magmaMult(d),
 ];

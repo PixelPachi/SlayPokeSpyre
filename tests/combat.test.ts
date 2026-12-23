@@ -53,8 +53,8 @@ describe('combat', () => {
     const rat = c.enemies[0];
     rat.hp = rat.maxHp = 99;
     c.play(100, rat.uid);
-    // (8 + 3 Aura) ×1,25 ×1,5 = 20,6
-    expect(rat.hp).toBe(99 - 20);
+    // (7 + 3 Aura) ×1,25 ×1,5 = 18,75
+    expect(rat.hp).toBe(99 - 18);
     expect(c.player.aura).toBe(0);
   });
 
@@ -272,8 +272,8 @@ describe('objets tenus', async () => {
     return c;
   };
 
-  it('Riolu a 111 cartes (dont 30 de skin) possibles en récompense', () => {
-    expect(rewardPool('riolu')).toHaveLength(111);
+  it('Riolu a 112 cartes (dont 30 de skin) possibles en récompense', () => {
+    expect(rewardPool('riolu')).toHaveLength(112);
   });
 
   it('chaque objet a un sprite et un texte', () => {
@@ -308,8 +308,8 @@ describe('objets tenus', async () => {
     c.player.aura = 0;
     c.hand = makeDeck(['poing-karate']).map((x) => ({ ...x, uid: 701 }));
     c.play(701, c.enemies[0].uid);
-    // (8 + 2 plaque + 1 attaque) ×1,25 ×1,5 = 20,6
-    expect(c.enemies[0].hp).toBe(500 - 20);
+    // (7 + 2 plaque + 1 attaque) ×1,25 ×1,5 = 18,75
+    expect(c.enemies[0].hp).toBe(500 - 18);
   });
 
   it('Bandeau Choix : une seule attaque par tour', () => {
@@ -406,7 +406,7 @@ describe('cartes de tous les personnages', async () => {
   const chars = ['riolu', 'vipelierre', 'kangourex', 'caninos', 'mew'] as const;
 
   it('toutes les cartes de récompense sont débloquables, sans doublon de nom (75 + cartes de Protection ajoutées)', () => {
-    const extra: Record<string, number> = { riolu: 36, vipelierre: 36, kangourex: 37, caninos: 41, mew: 24 }; // + les 2 cartes non basiques du deck de départ
+    const extra: Record<string, number> = { riolu: 37, vipelierre: 36, kangourex: 37, caninos: 41, mew: 24 }; // + les 2 cartes non basiques du deck de départ
     for (const ch of chars) {
       const n = 75 + extra[ch];
       const pool = rewardPool(ch);

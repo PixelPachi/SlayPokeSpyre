@@ -2,7 +2,7 @@
 // Identité : Vampigraine et statuts, soins et drain, et Contestation (ses baisses de stats deviennent des hausses :
 // les cartes « Attaque −2 (soi) » lui donnent donc Attaque +2).
 import type { CardDef } from '../core/model';
-import { wall, cardMaker, dmg, draw, heal, hpLoss, multi, pa, power, prot, smult, st } from './card-kit';
+import { si, wall, cardMaker, dmg, draw, heal, hpLoss, multi, pa, power, prot, smult, st } from './card-kit';
 
 const c = cardMaker('vipelierre', 'vip');
 
@@ -13,19 +13,19 @@ export const VIPELIERRE_CARDS: CardDef[] = [
   c('garde-florale', 'Garde Florale', 'fee', 'technique', 'commune', 1, 'soi', [prot(6), heal(2)], { effects: [prot(8), heal(3)] }),
   c('cotogarde', 'Cotogarde', 'plante', 'technique', 'peu-commune', 1, 'soi', [prot(8), st('defense', -1, 'soi')], { effects: [prot(11), st('defense', -1, 'soi')] }),
   c('pico-defense', 'Pico-Défense', 'plante', 'technique', 'peu-commune', 2, 'soi', [prot(10), st('epine', 3, 'soi')], { effects: [prot(14), st('epine', 5, 'soi')] }),
-  c('fouet-lianes', 'Fouet Lianes', 'plante', 'attaque', 'commune', 1, 'ennemi', [dmg(7)], { effects: [dmg(10)] }),
+  c('fouet-lianes', 'Fouet Lianes', 'plante', 'attaque', 'commune', 1, 'ennemi', [dmg(6), st('ligote', 1)], { effects: [dmg(9), st('ligote', 1)] }),
   c('ligotage', 'Ligotage', 'normal', 'technique', 'commune', 1, 'ennemi', [st('ligote', 1)], { cost: 0 }),
   c('groz-yeux', "Groz'Yeux", 'normal', 'technique', 'commune', 0, 'ennemi', [st('defense', -1), draw(1)], { effects: [st('defense', -2), draw(1)], keywords: [] }, ['epuisee']),
   c('croissance', 'Croissance', 'normal', 'technique', 'commune', 1, 'soi', [st('attaque', -1, 'soi'), prot(3)], { effects: [st('attaque', -1, 'soi'), prot(6)] }),
-  c('feuille-magik', 'Feuille Magik', 'plante', 'attaque', 'commune', 1, 'ennemi', [dmg(6)], { effects: [dmg(9)] }, ['conservee']),
-  c('mega-sangsue', 'Méga-Sangsue', 'plante', 'attaque', 'commune', 1, 'ennemi', [dmg(6, { drain: true })], { effects: [dmg(9, { drain: true })] }),
-  c('souplesse', 'Souplesse', 'normal', 'attaque', 'commune', 2, 'ennemi', [dmg(13)], { effects: [dmg(17)] }),
-  c('balle-graine', 'Balle Graine', 'plante', 'attaque', 'commune', 1, 'ennemi', [dmg(2, { hits: 2, hitsMax: 5 })], { effects: [dmg(3, { hits: 2, hitsMax: 5 })] }),
-  c('aeropique', 'Aéropique', 'vol', 'attaque', 'commune', 1, 'ennemi', [dmg(6)], { effects: [dmg(9)] }, ['conservee']),
-  c('plaquage', 'Plaquage', 'normal', 'attaque', 'commune', 1, 'ennemi', [dmg(6), st('paralysie', 1)], { effects: [dmg(8), st('paralysie', 2)] }),
-  c('meteores', 'Météores', 'normal', 'attaque', 'commune', 1, 'tous', [dmg(4)], { effects: [dmg(6)] }),
+  c('feuille-magik', 'Feuille Magik', 'plante', 'attaque', 'commune', 1, 'ennemi', [si({ cible: 'vampigraine' }, [draw(1)]), dmg(6)], { effects: [si({ cible: 'vampigraine' }, [draw(1)]), dmg(9)] }, ['conservee']),
+  c('mega-sangsue', 'Méga-Sangsue', 'plante', 'attaque', 'commune', 1, 'ennemi', [dmg(5, { drain: true, parStatut: 'vampigraine', parStatutX: 1 })], { effects: [dmg(7, { drain: true, parStatut: 'vampigraine', parStatutX: 1 })] }),
+  c('souplesse', 'Souplesse', 'normal', 'attaque', 'commune', 2, 'ennemi', [dmg(12), st('attaque', -1, 'soi')], { effects: [dmg(16), st('attaque', -1, 'soi')] }),
+  c('balle-graine', 'Balle Graine', 'plante', 'attaque', 'commune', 1, 'ennemi', [dmg(2, { hits: 2, hitsMax: 5 }), st('vampigraine', 1)], { effects: [dmg(3, { hits: 2, hitsMax: 5 }), st('vampigraine', 1)] }),
+  c('aeropique', 'Aéropique', 'vol', 'attaque', 'commune', 1, 'ennemi', [dmg(6), si({ cible: 'ligote' }, [draw(1)])], { effects: [dmg(9), si({ cible: 'ligote' }, [draw(1)])] }, ['conservee']),
+  c('plaquage', 'Plaquage', 'normal', 'attaque', 'commune', 1, 'ennemi', [dmg(5, { contre: 'ligote' }), st('paralysie', 1)], { effects: [dmg(7, { contre: 'ligote' }), st('paralysie', 2)] }),
+  c('meteores', 'Météores', 'normal', 'attaque', 'commune', 1, 'tous', [dmg(3, { parStatut: 'vampigraine', parStatutX: 1 })], { effects: [dmg(5, { parStatut: 'vampigraine', parStatutX: 1 })] }),
   c('grimace', 'Grimace', 'normal', 'technique', 'commune', 1, 'ennemi', [st('paralysie', 2)], { effects: [st('paralysie', 3)] }),
-  c('facade', 'Façade', 'normal', 'attaque', 'commune', 1, 'ennemi', [dmg(7, { facade: true })], { effects: [dmg(10, { facade: true })] }),
+  c('facade', 'Façade', 'normal', 'attaque', 'commune', 1, 'ennemi', [dmg(7, { facade: true }), si({ cible: 'vampigraine' }, [heal(2)])], { effects: [dmg(10, { facade: true }), si({ cible: 'vampigraine' }, [heal(3)])] }),
   c('coup-main', "Coup d'Main", 'normal', 'technique', 'commune', 0, 'soi', [draw(2)], { effects: [draw(2), prot(3)] }, ['epuisee']),
   c('gliss-herbe', "Gliss'Herbe", 'plante', 'attaque', 'commune', 0, 'ennemi', [dmg(4, { champ: 'champ-herbu' })], { effects: [dmg(6, { champ: 'champ-herbu' })] }),
   c('abattage', 'Abattage', 'plante', 'attaque', 'commune', 1, 'ennemi', [dmg(6), { kind: 'affaiblit', amount: 1 }], { effects: [dmg(8), { kind: 'affaiblit', amount: 1 }] }),
@@ -33,17 +33,17 @@ export const VIPELIERRE_CARDS: CardDef[] = [
   c('siffl-herbe', "Siffl'Herbe", 'plante', 'technique', 'commune', 1, 'ennemi', [st('sommeil', 1)], { cost: 0 }),
   c('poursuite', 'Poursuite', 'tenebres', 'attaque', 'commune', 1, 'ennemi', [dmg(5, { contreStatut: true })], { effects: [dmg(7, { contreStatut: true })] }),
   c('ouragan', 'Ouragan', 'dragon', 'attaque', 'commune', 1, 'tous', [dmg(4), st('peur', 1, 'tous')], { effects: [dmg(6), st('peur', 1, 'tous')] }),
-  c('coupe', 'Coupe', 'normal', 'attaque', 'commune', 1, 'ennemi', [dmg(8)], { effects: [dmg(11)] }),
+  c('coupe', 'Coupe', 'normal', 'attaque', 'commune', 1, 'ennemi', [dmg(7), st('defense', -1, 'soi')], { effects: [dmg(10), st('defense', -1, 'soi')] }),
   c('retour', 'Retour', 'normal', 'attaque', 'commune', 1, 'ennemi', [dmg(5), heal(2)], { effects: [dmg(7), heal(3)] }),
   c('frustration', 'Frustration', 'normal', 'attaque', 'commune', 1, 'ennemi', [dmg(6, { revanche: true })], { effects: [dmg(9, { revanche: true })] }),
   c('vengeance', 'Vengeance', 'normal', 'attaque', 'commune', 1, 'ennemi', [dmg(5, { revanche: true }), prot(3)], { effects: [dmg(7, { revanche: true }), prot(4)] }),
-  c('chant-canon', 'Chant Canon', 'normal', 'attaque', 'commune', 1, 'tous', [dmg(3), draw(1)], { effects: [dmg(5), draw(1)] }),
-  c('ronflement', 'Ronflement', 'normal', 'attaque', 'commune', 1, 'tous', [dmg(8), st('peur', 1, 'tous')], { effects: [dmg(12), st('peur', 1, 'tous')] }),
+  c('chant-canon', 'Chant Canon', 'normal', 'attaque', 'commune', 1, 'tous', [dmg(3), st('vampigraine', 1, 'tous')], { effects: [dmg(5), st('vampigraine', 2, 'tous')] }),
+  c('ronflement', 'Ronflement', 'normal', 'attaque', 'commune', 1, 'tous', [dmg(6, { parStatut: 'vampigraine', parStatutX: 1 }), st('peur', 1, 'tous')], { effects: [dmg(9, { parStatut: 'vampigraine', parStatutX: 1 }), st('peur', 1, 'tous')] }),
   c('rune-protect', 'Rune Protect', 'normal', 'technique', 'commune', 1, 'soi', [prot(7)], { effects: [prot(10)] }),
   c('reflet', 'Reflet', 'normal', 'technique', 'commune', 1, 'soi', [prot(4), draw(1)], { effects: [prot(6), draw(1)] }),
 
   // ——— Peu communes (34) ———
-  c('lame-feuille', 'Lame Feuille', 'plante', 'attaque', 'peu-commune', 2, 'tous', [dmg(11)], { effects: [dmg(15)] }),
+  c('lame-feuille', 'Lame Feuille', 'plante', 'attaque', 'peu-commune', 2, 'tous', [dmg(10, { contre: 'ligote' })], { effects: [dmg(14, { contre: 'ligote' })] }),
   c('enroulement', 'Enroulement', 'poison', 'technique', 'peu-commune', 1, 'soi', [st('attaque', -1, 'soi'), st('defense', -1, 'soi')], { cost: 0 }, ['epuisee']),
   c('giga-sangsue', 'Giga-Sangsue', 'plante', 'attaque', 'peu-commune', 2, 'ennemi', [dmg(12, { drain: true })], { effects: [dmg(16, { drain: true })] }),
   c('suc-digestif', 'Suc Digestif', 'poison', 'technique', 'legendaire', 1, 'ennemi', [smult('vampigraine', 2)], { cost: 0, keywords: [] }, ['epuisee']),
@@ -58,7 +58,7 @@ export const VIPELIERRE_CARDS: CardDef[] = [
   c('tenacite', 'Ténacité', 'normal', 'technique', 'peu-commune', 1, 'soi', [prot(8), st('defense', -1, 'soi'), st('tenace', 1, 'soi')], { effects: [prot(11), st('defense', -1, 'soi'), st('tenace', 1, 'soi')] }, ['epuisee']),
   c('provoc', 'Provoc', 'tenebres', 'technique', 'peu-commune', 1, 'ennemi', [st('attaque', -1), draw(1)], { effects: [st('attaque', -2), draw(1)], keywords: [] }, ['epuisee']),
   c('canon-graine', 'Canon Graine', 'plante', 'attaque', 'peu-commune', 1, 'ennemi', [multi(3, 2, 5)], { effects: [multi(4, 2, 5)] }),
-  c('draco-choc', 'Draco-Choc', 'dragon', 'attaque', 'peu-commune', 2, 'ennemi', [dmg(15)], { effects: [dmg(20)] }),
+  c('draco-choc', 'Draco-Choc', 'dragon', 'attaque', 'peu-commune', 2, 'ennemi', [dmg(14), st('attaque', -1, 'soi')], { effects: [dmg(19), st('attaque', -1, 'soi')] }),
   c('eco-sphere', 'Éco-Sphère', 'plante', 'attaque', 'peu-commune', 2, 'ennemi', [dmg(11), st('defense', -1)], { effects: [dmg(15), st('defense', -1)] }),
   c('noeud-herbe', 'Nœud Herbe', 'plante', 'attaque', 'peu-commune', 1, 'ennemi', [dmg(5, { parStatut: 'vampigraine', parStatutX: 2 })], { effects: [dmg(7, { parStatut: 'vampigraine', parStatutX: 2 })] }),
   c('aire-d-herbe', "Aire d'Herbe", 'plante', 'attaque', 'peu-commune', 2, 'tous', [dmg(6), st('vampigraine', 1, 'tous')], { effects: [dmg(8), st('vampigraine', 2, 'tous')] }),
@@ -74,15 +74,15 @@ export const VIPELIERRE_CARDS: CardDef[] = [
   c('seduction', 'Séduction', 'normal', 'technique', 'peu-commune', 1, 'tous', [st('attaque', -1, 'tous')], { effects: [st('attaque', -2, 'tous')] }, ['epuisee']),
   c('vantardise', 'Vantardise', 'normal', 'technique', 'peu-commune', 0, 'ennemi', [st('confusion', 3), st('attaque', 1)], { effects: [st('confusion', 4), st('attaque', 1)] }),
   c('don-naturel', 'Don Naturel', 'normal', 'technique', 'peu-commune', 1, 'soi', [{ kind: 'baie-aleatoire', count: 1 }], { cost: 0 }, ['epuisee']),
-  c('hydroqueue', 'Hydroqueue', 'eau', 'attaque', 'peu-commune', 2, 'ennemi', [dmg(14)], { effects: [dmg(19)] }),
-  c('queue-de-fer', 'Queue de Fer', 'acier', 'attaque', 'peu-commune', 2, 'ennemi', [dmg(12), st('defense', -1)], { effects: [dmg(16), st('defense', -2)] }),
+  c('hydroqueue', 'Hydroqueue', 'eau', 'attaque', 'peu-commune', 2, 'ennemi', [dmg(10, { hitsSiStatut: { status: 'ligote', hits: 2 } })], { effects: [dmg(14, { hitsSiStatut: { status: 'ligote', hits: 2 } })] }),
+  c('queue-de-fer', 'Queue de Fer', 'acier', 'attaque', 'peu-commune', 2, 'ennemi', [dmg(10, { parSoi: 'defense', parSoiX: 2 }), st('defense', -1)], { effects: [dmg(14, { parSoi: 'defense', parSoiX: 2 }), st('defense', -2)] }),
   c('soucigraine', 'Soucigraine', 'plante', 'technique', 'peu-commune', 1, 'ennemi', [st('vampigraine', 3), st('confusion', 1)], { effects: [st('vampigraine', 4), st('confusion', 2)] }),
 
   // ——— Rares (13) ———
   c('vege-attaque', 'Végé-Attaque', 'plante', 'attaque', 'rare', 3, 'ennemi', [dmg(28), st('attaque', -2, 'soi')], { effects: [dmg(36), st('attaque', -2, 'soi')] }),
   c('lance-soleil', 'Lance-Soleil', 'plante', 'attaque', 'rare', 2, 'tous', [{ kind: 'lance-soleil', amount: 23 }], { effects: [{ kind: 'lance-soleil', amount: 30 }] }),
   c('giga-impact', 'Giga Impact', 'normal', 'attaque', 'rare', 3, 'ennemi', [dmg(30), { kind: 'recharge', amount: 2 }], { effects: [dmg(38), { kind: 'recharge', amount: 2 }] }),
-  c('ultralaser', 'Ultralaser', 'normal', 'attaque', 'rare', 3, 'ennemi', [dmg(34)], { effects: [dmg(44)] }, ['ephemere']),
+  c('ultralaser', 'Ultralaser', 'normal', 'attaque', 'rare', 3, 'ennemi', [dmg(28, { parStatut: 'vampigraine', parStatutX: 2 })], { effects: [dmg(36, { parStatut: 'vampigraine', parStatutX: 2 })] }, ['ephemere']),
   c('champ-herbu', 'Champ Herbu', 'plante', 'technique', 'rare', 1, 'soi', [{ kind: 'meteo', id: 'champ-herbu', turns: 5 }], { effects: [{ kind: 'meteo', id: 'champ-herbu', turns: 5 }, { kind: 'protection', amount: 6 }] }),
   c('zenith', 'Zénith', 'feu', 'talent', 'rare', 2, 'soi', [{ kind: 'meteo', id: 'zenith', turns: 5 }, power('zenith-plante', 2)], { effects: [{ kind: 'meteo', id: 'zenith', turns: 5 }, power('zenith-plante', 3)] }),
   c('tempete-florale', 'Tempête Florale', 'plante', 'attaque', 'rare', 2, 'tous', [dmg(10), st('defense', -1, 'soi')], { effects: [dmg(14), st('defense', -1, 'soi')] }),

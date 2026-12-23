@@ -9,7 +9,8 @@ export const DURATION_ORDER: StatusId[] = ['paralysie', 'peur', 'attraction', 't
 /** Paralysie d'un ennemi : 25 % de dégâts en moins (le joueur, lui, perd 1 PA). */
 export const paralysisMult = (attacker: Fighter) => (((attacker.statuses.paralysie ?? 0) > 0 || (attacker.statuses.tourmente ?? 0) > 0) && !('character' in attacker) ? 0.75 : 1);
 /** Peur : le porteur subit 50 % de dégâts en plus. */
-export const fearMult = (defender: Fighter) => ((defender.statuses.peur ?? 0) > 0 ? 1.5 : 1);
+/** Peur : +50 % de dégâts subis ; Aura Terrifiante (Riolu) ajoute +25 % par cumul du talent. */
+export const fearMult = (defender: Fighter, attacker?: Fighter) => ((defender.statuses.peur ?? 0) > 0 ? 1.5 + 0.25 * ((attacker as { powers?: Partial<Record<string, number>> } | undefined)?.powers?.['peur-terrifiante'] ?? 0) : 1);
 
 /** Paralysie du joueur : 1 PA de moins au début du tour. */
 export function paralysisEnergy(c: Combat): void {
