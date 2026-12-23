@@ -76,6 +76,7 @@ it('Hydroqueue frappe deux fois une cible Ligotée ; Fouet Lianes ligote', () =>
 it('Grande Éclipse : la prochaine carte jouée est gratuite', () => {
   const a = mk('evoli', ['ecl-grande-eclipse', 'ruse']);
   a.c.play(a.take('ecl-grande-eclipse').uid);
+  expect(a.c.equinox).not.toBeNull();
   const pa0 = a.c.player.energy;
   const k = a.take('ruse');
   expect(a.c.costOf(k)).toBe(0);
