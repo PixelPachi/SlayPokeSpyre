@@ -28,7 +28,7 @@ export const STATUS_INFO: Record<StatusId, { label: string; color: string; text:
   poison: { label: 'Poison', color: '#b45cd6', text: (n) => `Perd ${n} PV au début du tour. Baisse de 1 chaque tour.` },
   vampigraine: { label: 'Vampigraine', color: '#5fbf4a', text: (n) => `Perd ${n} PV au début du tour ; celui qui l'a posée récupère la moitié. Baisse de 1 chaque tour.` },
   paralysie: { label: 'Paralysie', color: '#f2cf2c', text: (n) => `Toi : 1 PA de moins au début de ton tour. Ennemi : inflige 25 % de dégâts en moins. Encore ${n} tour${n > 1 ? 's' : ''}.` },
-  peur: { label: 'Peur', color: '#d94b4b', text: (n) => `Subit 50 % de dégâts en plus pendant ${n} tour${n > 1 ? 's' : ''}.` },
+  peur: { label: 'Peur', color: '#d94b4b', text: (n) => `Subit 25 % de dégâts en plus pendant ${n} tour${n > 1 ? 's' : ''}.` },
   confusion: { label: 'Confusion', color: '#c78bd9', text: (n) => `Lancer une attaque en étant confus inflige ${n} PV à soi-même. Disparaît deux tours après avoir été infligée.` },
   sommeil: { label: 'Sommeil', color: '#8fa7d9', text: (n) => `Endormi (encore ${n} tour${n > 1 ? 's' : ''} au plus) : un ennemi passe son tour et se réveille dès qu'il subit des dégâts ; toi, tu ne peux jouer que les cartes de sommeil (Ronflement, Blabla Dodo, Dévorêve, Cauchemar, Bâillement). Gardiens et dominants : ils agissent quand même, à −25 % de dégâts (pas cumulé avec la Brûlure ou la Paralysie).` },
   attaque: { label: 'Attaque', color: '#ff9b4a', text: (n) => `${n > 0 ? '+' : ''}${n} dégâts par coup.` },
@@ -64,7 +64,7 @@ export const STATUS_INFO: Record<StatusId, { label: string; color: string; text:
 };
 
 export const POWER_INFO: Record<PowerId, { label: string; text: (n: number) => string }> = {
-  'peur-terrifiante': { label: 'Aura Terrifiante', text: (n) => `Les ennemis sous Peur subissent ${50 + 25 * n} % de dégâts en plus (au lieu de 50 %).` },
+  'peur-terrifiante': { label: 'Aura Terrifiante', text: (n) => `Les ennemis sous Peur subissent ${25 + 25 * n} % de dégâts en plus (au lieu de 25 %).` },
   'zer-reacteur': { label: 'Réacteur Plasma', text: (n) => `Au début de chaque tour, gagne ${n} Courant.` },
   'zer-champ-magnetique': { label: 'Champ Magnétique', text: (n) => `Chaque attaque jouée applique ${n} Marque à sa cible.` },
   'zer-traqueur': { label: 'Instinct Traqueur', text: (n) => `Au début de chaque tour, applique ${n} Marque à un ennemi au hasard.` },

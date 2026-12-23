@@ -28,8 +28,8 @@ describe('calcul des dégâts', () => {
   });
   it('Paralysie de l’attaquant et Peur du défenseur', () => {
     const r = computeDamage(10, fighter(['normal'], { paralysie: 1 }), fighter(['eau'], { peur: 1 }), 'feu');
-    // 10 ×0,5 ×0,75 ×1,5 = 5,625
-    expect(r.amount).toBe(5);
+    // 10 ×0,5 ×0,75 ×1,25 = 4,69
+    expect(r.amount).toBe(4);
     expect(r.effectiveness).toBe('faible');
   });
 });

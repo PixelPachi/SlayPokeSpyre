@@ -16,7 +16,7 @@ export type StatusId =
   | 'poison' // perd X PV en début de tour, -1 par tour
   | 'vampigraine' // perd X PV en début de tour, le poseur récupère la moitié, -1 par tour
   | 'paralysie' // inflige 25 % de dégâts en moins, X tours
-  | 'peur' // subit 50 % de dégâts en plus, X tours
+  | 'peur' // subit 25 % de dégâts en plus, X tours
   | 'confusion' // gagne 25 % de Protection en moins, X tours
   | 'sommeil' // saute son prochain tour
   | 'attaque' // +X dégâts par coup (peut être négatif)
