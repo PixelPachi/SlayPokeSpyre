@@ -136,6 +136,11 @@ export function costOf(c: Combat, card: Card, dIn?: CardDef): number {
   return Math.max(0, cost);
 }
 
+/** Carte de Tir (Brindibou) : elle a besoin d'une Flèche-Plume pour être jouée. */
+export function isTirCard(d: CardDef): boolean {
+  return d.effects.some((e) => e.kind === 'degats' && !!e.tir);
+}
+
 export function canPlay(c: Combat, card: Card): boolean {
   if (c.phase !== 'joueur') return false;
   const d = c.def(card);
@@ -156,6 +161,7 @@ export function canPlay(c: Combat, card: Card): boolean {
   if (d.requires?.asleep && !asleep) return false;
   if (asleep && !d.requires?.asleep && !d.sleepOk && !c.sleepBypass && !c.dreamUids.has(card.uid)) return false; // les Rêves se jouent endormi
   if (c.has('bandeau-choix') && d.category === 'attaque' && c.attacksThisTurn >= 1) return false;
+  if (c.brin.arrows <= 0 && isTirCard(d)) return false; // Tir : il faut une Flèche-Plume encochée
   return c.costOf(card) <= c.player.energy;
 }
 

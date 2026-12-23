@@ -111,7 +111,25 @@ describe('Brindibou', () => {
     c.playCard(1, e.uid);
     e.hp = 20;
     c.player.statuses.visee = 0;
+    c.brin.arrows = 1; // il faut une Flèche-Plume pour tirer
     c.playCard(2, e.uid); // 8 × 1,25 = 10 → 10 PV restants ≤ 12
     expect(e.hp).toBe(0);
+  });
+  it('Tir : injouable sans Flèche-Plume en réserve', () => {
+    const { c } = setup(['brin-tir-plume']);
+    c.brin.arrows = 0;
+    expect(c.canPlay(c.hand.find((k) => k.defId === 'brin-tir-plume')!)).toBe(false);
+    c.brin.arrows = 1;
+    expect(c.canPlay(c.hand.find((k) => k.defId === 'brin-tir-plume')!)).toBe(true);
+  });
+  it('Grand Envol : la pioche arrive après avoir défaussé', () => {
+    const { c } = setup(['brin-grand-envol']);
+    c.drawPile = Array.from({ length: 10 }, (_, i) => ({ uid: 500 + i, defId: 'brin-picpic', upgraded: false }));
+    const before = c.hand.length;
+    c.playCard(c.hand.find((k) => k.defId === 'brin-grand-envol')!.uid);
+    expect(c.pendingPick?.scry?.length).toBeGreaterThan(0);
+    expect(c.hand.length).toBe(before - 1); // rien pioché pendant le choix
+    c.finishPick();
+    expect(c.hand.length).toBe(before + 1);
   });
 });

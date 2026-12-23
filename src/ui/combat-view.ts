@@ -13,6 +13,7 @@ import { saveHooks } from '../core/save';
 import { astralFlags } from '../core/combat';
 import { backUrl, iconImg, iconUrl, orbUrl, playerOrbKey } from './card-assets';
 import { ENEMY_DEFS } from '../data/enemies';
+import { isTirCard } from '../core/combat/cards';
 import { Combat, type CombatEvent, type EnemyState, type Fighter, type Who } from '../core/combat';
 import type { Card, CardDef, Effect, EnemyMove, PowerId, StatusId } from '../core/model';
 import { hasImmunity, POKE_TYPES, TYPE_LABELS, typeMultiplier, type PokeType } from '../core/types';
@@ -413,7 +414,7 @@ export class CombatView {
     const ready = c.brin.arrows;
     const stuck = c.enemies.reduce((s, e) => s + (e.hp > 0 ? e.statuses.cloue ?? 0 : 0), 0);
     const v = c.player.statuses.visee ?? 0;
-    const tip = `<b>Flèches-Plumes : ${ready} prête${ready > 1 ? 's' : ''}${stuck ? `, ${stuck} plantée${stuck > 1 ? 's' : ''}` : ''}</b><br>Un Tir avec une Flèche ajoute ta Visée à ses dégâts, puis la Flèche reste plantée dans la cible (Clouée : +25 % de dégâts subis). 3 coups sur elle ou un K.O. la font revenir.<br><b>Visée : ${v}</b><br>${STATUS_INFO.visee.text(v)}`;
+    const tip = `<b>Flèches-Plumes : ${ready} prête${ready > 1 ? 's' : ''}${stuck ? `, ${stuck} plantée${stuck > 1 ? 's' : ''}` : ''}</b><br>Il faut une Flèche pour jouer un Tir : il ajoute ta Visée à ses dégâts, puis la Flèche reste plantée dans la cible (Clouée : +25 % de dégâts subis). 3 coups sur elle ou un K.O. la font revenir.<br><b>Visée : ${v}</b><br>${STATUS_INFO.visee.text(v)}`;
     const shown = Math.min(ready, 5);
     const arrows = Array.from({ length: shown }, (_, i) => {
       const off = (i - (shown - 1) / 2) * 12;
@@ -425,6 +426,13 @@ export class CombatView {
       ${ready > 5 ? `<span class="bow-more">×${ready}</span>` : ''}
       <span class="bow-visee ${v > 0 ? 'has' : ''}" data-tip="${esc(tip)}"><img src="${asset('ui/brindibou/visee.png')}" alt="">${v}</span>
     </div>`;
+  }
+
+  /** Pas de Flèche-Plume : l'arc tremble. */
+  private flashBow(): void {
+    const b = this.el.querySelector('.brin-bow');
+    if (!b) return;
+    b.classList.remove('no-arrow'); void (b as HTMLElement).offsetWidth; b.classList.add('no-arrow');
   }
 
   /** Flèches-Plumes plantées dans un ennemi Cloué, collées sur son sprite. */
@@ -1325,7 +1333,8 @@ export class CombatView {
     if (this.busy) return;
     const card = this.combat.hand.find((x) => x.uid === uid);
     if (!card || !this.combat.canPlay(card)) {
-      this.flashEnergy();
+      if (card && this.combat.brin.arrows <= 0 && isTirCard(this.combat.def(card)) && this.combat.costOf(card) <= this.combat.player.energy) this.flashBow();
+      else this.flashEnergy();
       return;
     }
     this.selected = null;

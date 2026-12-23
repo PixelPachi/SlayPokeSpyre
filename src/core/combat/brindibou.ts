@@ -40,11 +40,16 @@ export function brindibouTurnStart(c: Combat): void {
   if (isDecidueye(c)) addPlumes(c, 1, 'Archéduc');
   if (pw['brin-plumage']) addPlumes(c, pw['brin-plumage'], 'Plumage Spectral');
   if (pw['brin-concentration']) c.addStatus(c.player, 'player', 'visee', pw['brin-concentration']);
-  if (pw['brin-vol-plane']) observe(c, 2 * pw['brin-vol-plane']);
   // Arc-Feuille : une Flèche plantée depuis 2 tours revient d'elle-même
   if (c.has('arc-feuille')) for (const e of c.enemies) {
     if ((e.statuses.cloue ?? 0) > 0 && e.flags.cloueTurn !== undefined && c.turn - e.flags.cloueTurn >= 2) c.relicFired('arc-feuille', () => recover(c, e, 1, 'Arc-Feuille'));
   }
+}
+
+/** Après la pioche du tour : Vol Plané observe le dessus de la pioche (une fois la main piochée). */
+export function brindibouAfterDraw(c: Combat): void {
+  const n = c.player.powers['brin-vol-plane'];
+  if (n) observe(c, 2 * n);
 }
 
 /** Plumes Spectrales : cartes à 0 PA, Éphémères, qui disparaissent une fois jouées. */
@@ -103,11 +108,12 @@ export function brindibouKo(c: Combat, t: EnemyState): void {
 }
 
 /** Observer X : regarde les X cartes du dessus de ta pioche et défausse celles que tu veux. */
-export function observe(c: Combat, n: number): void {
-  if (!c.drawPile.length || c.pendingPick) return;
+export function observe(c: Combat, n: number, drawAfter = 0): void {
+  if (!c.drawPile.length || c.pendingPick) { if (drawAfter) c.draw(drawAfter); return; }
   const top = c.drawPile.slice(-n).map((k) => k.uid);
   c.brin.observeTurn = c.turn;
-  c.pendingPick = { from: 'pioche', count: top.length, optional: true, scry: top, title: `Observer ${top.length} : défausse les cartes que tu veux` };
+  // la pioche promise par la carte n'arrive qu'une fois les cartes défaussées
+  c.pendingPick = { from: 'pioche', count: top.length, optional: true, scry: top, title: `Observer ${top.length} : défausse les cartes que tu veux`, ...(drawAfter ? { draw: drawAfter } : {}) };
 }
 
 /** Une carte défaussée par Observer : Vision Nocturne, effets « si observée ». */
@@ -135,7 +141,7 @@ export const BRINDIBOU_EFFECTS: EffectHandlers = {
         if (k && eff.fx) for (let i = 0; i < k; i++) for (const f of eff.fx) if (c.phase === 'joueur') c.resolve(f, d, target && target.hp > 0 ? target : c.aliveEnemies()[0]);
         break;
       }
-      case 'observer': observe(c, eff.n); break;
+      case 'observer': observe(c, eff.n, (eff.fx ?? []).reduce((t, f) => t + (f.kind === 'pioche' ? f.amount : 0), 0)); break;
       case 'visee-mult': { const v = p.statuses.visee ?? 0; if (v) c.addStatus(p, 'player', 'visee', v * (eff.n - 1)); break; }
       case 'protection-visee': c.gainBlock(p, 'player', Math.floor((p.statuses.visee ?? 0) * eff.n) + (p.statuses.defense ?? 0)); break;
       case 'execution-cloue': // Exécution : une cible Clouée sous le seuil est mise K.O.
@@ -162,7 +168,7 @@ export function brindibouFxText(e: Extract<Effect, { kind: 'brindibou' }>, sub: 
     case 'plume': return `Ajoute ${e.n > 1 ? `${e.n} <b>Plumes Spectrales</b>` : 'une <b>Plume Spectrale</b>'} à ta main.`;
     case 'fleche': return `Gagne ${e.n > 1 ? `${e.n} Flèches-Plumes` : 'une Flèche-Plume'} pour ce combat.`;
     case 'arracher': return `<b>Rappel</b> : ${e.n ? 'les Flèches plantées dans la cible reviennent' : 'toutes tes Flèches plantées reviennent'}.${e.fx ? ` Par Flèche rappelée : ${sub(e.fx)}` : ''}`;
-    case 'observer': return `<b>Observer ${e.n}</b>.`;
+    case 'observer': { const k = (e.fx ?? []).reduce((t, f) => t + (f.kind === 'pioche' ? f.amount : 0), 0); return `<b>Observer ${e.n}</b>${k ? `, puis pioche ${k} carte${k > 1 ? 's' : ''}` : ''}.`; }
     case 'visee-mult': return `${e.n === 2 ? 'Double' : `Multiplie par ${e.n}`} ta <b>Visée</b>.`;
     case 'protection-visee': return `Gagne ${e.n === 1 ? 'autant' : e.n === 0.5 ? 'la moitié' : `${e.n} ×`} de ta <b>Visée</b> en Protection.`;
     case 'execution-cloue': return `<b>Exécution</b> : si la cible est <b>Clouée</b> et a ${e.n} PV ou moins (+1 par Visée), elle est mise K.O.`;
