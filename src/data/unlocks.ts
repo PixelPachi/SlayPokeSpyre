@@ -67,7 +67,7 @@ export const UNLOCKS: Partial<Record<CharacterId, Record<number, string[]>>> = {
     5: ['mime-grand-mur', 'mime-eco-sphere', 'mime-machination', 'mime-plenitude', 'mime-miroir-brise', 'mime-poussee-murale', 'mime-garde-large', 'mime-prevention', 'mime-prisme-eclate'],
     6: ['mime-pantomime', 'mime-clonage', 'mime-exploforce', 'mime-briseur-garde', 'mime-onde-vitree', 'mime-eclat-magique', 'mime-permuforce', 'mime-maconnerie'],
     7: ['mime-zone-magique', 'mime-force-ajoutee', 'mime-champ-psychique', 'mime-permugarde', 'mime-recyclage', 'mime-vitrail', 'mime-scene-ouverte'],
-    8: ['mime-reconstruction', 'mime-effondrement', 'mime-forteresse', 'mime-grand-numero'],
+    8: ['mime-reconstruction', 'mime-effondrement', 'mime-forteresse', 'mime-rappel'],
     9: ['mime-double-vitrage', 'mime-mur-invisible'],
     10: ['mime-rideau-final'],
   },

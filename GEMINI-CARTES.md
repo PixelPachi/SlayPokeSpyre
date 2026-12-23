@@ -26,7 +26,7 @@ Puis préciser la couleur :
 
 Quand les cadres seront faits, envoie-les-moi : j'ajusterai la position du nom, du coût et de la description pour qu'ils tombent pile dans les zones du cadre.
 
-## 2. Les illustrations des capacités (1147 images)
+## 2. Les illustrations des capacités (1151 images)
 
 Dossier : `src/assets/cartes/illustrations/`, format paysage **800 × 600** (4:3). Où déposer l'image : `neutres/<slug>.webp` pour une version sans Pokémon utilisée par des cartes du joueur (elle sert à tous les Pokémon qui apprennent la capacité, par exemple Façade), `ennemis/<slug>.webp` pour une version sans Pokémon réservée aux ennemis, `<perso>/<slug>.webp` pour une version dessinée avec le Pokémon du personnage, et `<perso>/<skin>/<slug>.webp` pour une carte propre à un skin (id du skin dans `src/data/skins.ts`).
 
@@ -36,7 +36,7 @@ Prompt commun :
 
 Puis, selon la colonne « Pokémon dans l'image » :
 
-- **Capacité exclusive (877 images)** — un seul personnage l'apprend, il apparaît dans l'image : *« Le Pokémon <nom> lance la capacité <capacité> : <ambiance visuelle>. Le Pokémon est fidèle à son apparence officielle, en pleine action, l'effet de la capacité occupe une grande partie de l'image. »*
+- **Capacité exclusive (881 images)** — un seul personnage l'apprend, il apparaît dans l'image : *« Le Pokémon <nom> lance la capacité <capacité> : <ambiance visuelle>. Le Pokémon est fidèle à son apparence officielle, en pleine action, l'effet de la capacité occupe une grande partie de l'image. »*
 - **Capacité partagée (270 images)** — plusieurs Pokémon l'apprennent, l'image sert pour tous : *« Capacité <capacité> : <ambiance visuelle>. Aucun Pokémon ni personnage : on montre la capacité elle-même (énergie, élément, impact, geste). »*
 
 Mew utilise les cartes de tous les personnages : une capacité que seuls Riolu et Mew apprennent (comme Aurasphère) montre Riolu, et Mew n'apparaît que sur ses propres capacités (Morphing, Métronome…).
@@ -459,6 +459,7 @@ Mew utilise les cartes de tous les personnages : une capacité que seuls Riolu e
 | `equinoxe.png` | Équinoxe | Normal · Technique | Évoli | **Évoli** lance la capacité | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
 | `ere-glaciaire.png` | Ère Glaciaire | Glace · Talent | M. Mime | **M. Mime** lance la capacité | cristaux de glace, givre, brume froide bleutée | ☐ |
 | `erreur-404.png` | Erreur 404 | Normal · Attaque | Mew | **Mew** lance la capacité | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
+| `erreur-fatale.png` | Erreur Fatale | Normal · Talent | Mew | **Mew** lance la capacité | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
 | `eruption.png` | Éruption | Feu · Attaque | Riolu | **Riolu** lance la capacité | flammes orange et rouges, braises, chaleur | ☐ |
 | `eruption-solaire.png` | Éruption Solaire | Feu · Attaque | Évoli | **Évoli** lance la capacité | flammes orange et rouges, braises, chaleur | ☐ |
 | `eruption-triomphale.png` | Éruption Triomphale | Feu · Attaque | Caninos | **Caninos** lance la capacité | flammes orange et rouges, braises, chaleur | ☐ |
@@ -592,6 +593,7 @@ Mew utilise les cartes de tous les personnages : une capacité que seuls Riolu e
 | `grand-mur.png` | Grand Mur | Psy · Technique | M. Mime | **M. Mime** lance la capacité | ondes psychiques roses et violettes, distorsion | ☐ |
 | `grand-numero.png` | Grand Numéro | Psy · Attaque | M. Mime | **M. Mime** lance la capacité | ondes psychiques roses et violettes, distorsion | ☐ |
 | `grand-oeuvre.png` | Grand Œuvre | Poison · Technique | Vipélierre | **Vipélierre** lance la capacité | liquide et fumée violets, bulles toxiques | ☐ |
+| `grande-eclipse.png` | Grande Éclipse | Psy · Technique | Évoli | **Évoli** lance la capacité | ondes psychiques roses et violettes, distorsion | ☐ |
 | `grande-vague.png` | Grande Vague | Eau · Attaque | Kangourex | **Kangourex** (avec son Bébé dans la poche) lance la capacité | jets et vagues d’eau bleue, éclaboussures | ☐ |
 | `grele.png` | Grêle | Glace · Technique | Neutre | Aucun (capacité seule) | cristaux de glace, givre, brume froide bleutée | ☐ |
 | `gribouille.png` | Gribouille | Normal · Technique | Quelorior | **Quelorior** lance la capacité | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
@@ -862,6 +864,7 @@ Mew utilise les cartes de tous les personnages : une capacité que seuls Riolu e
 | `plaie-croix.png` | Plaie-Croix | Insecte · Attaque | Neutre | Aucun (capacité seule) | élytres, fils de soie, nuée verte | ☐ |
 | `plaquage.png` | Plaquage | Normal · Attaque | Riolu, Vipélierre, Kangourex, Caninos, Mew | Aucun (capacité seule) | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
 | `plasma-couronne.png` | Plasma Couronné | Électrik · Technique | Zeraora | **Zeraora** lance la capacité | éclairs jaunes, étincelles, arcs électriques | ☐ |
+| `plasma-primordial.png` | Plasma Primordial | Électrik · Attaque | Zeraora | **Zeraora** lance la capacité | éclairs jaunes, étincelles, arcs électriques | ☐ |
 | `pleine-lune.png` | Pleine Lune | Fée · Attaque | Évoli | **Évoli** lance la capacité | lumière rose et blanche, étoiles, paillettes | ☐ |
 | `plenitude.png` | Plénitude | Psy · Talent | Riolu, Vipélierre, Mew, M. Mime | Aucun (capacité seule) | ondes psychiques roses et violettes, distorsion | ☐ |
 | `plongee.png` | Plongée | Eau · Technique | Kangourex | **Kangourex** (avec son Bébé dans la poche) lance la capacité | jets et vagues d’eau bleue, éclaboussures | ☐ |
@@ -934,6 +937,7 @@ Mew utilise les cartes de tous les personnages : une capacité que seuls Riolu e
 | `rancune-contagieuse.png` | Rancune Contagieuse | Spectre · Technique | Zorua | **Zorua** lance la capacité | ombres violettes, flammes fantomatiques | ☐ |
 | `rancune-eternelle.png` | Rancune Éternelle | Spectre · Talent | Zorua | **Zorua** lance la capacité | ombres violettes, flammes fantomatiques | ☐ |
 | `rapace.png` | Rapace | Vol · Attaque | Neutre | Aucun (capacité seule) | bourrasques, plumes, courants d’air | ☐ |
+| `rappel.png` | Rappel | Psy · Technique | M. Mime | **M. Mime** lance la capacité | ondes psychiques roses et violettes, distorsion | ☐ |
 | `rappel-en-scene.png` | Rappel en Scène | Psy · Technique | M. Mime | **M. Mime** lance la capacité | ondes psychiques roses et violettes, distorsion | ☐ |
 | `rayon-charge.png` | Rayon Chargé | Électrik · Attaque | Mew, M. Mime | **M. Mime** lance la capacité | éclairs jaunes, étincelles, arcs électriques | ☐ |
 | `rayon-d-aurore.png` | Rayon d’Aurore | Feu · Attaque | Évoli | **Évoli** lance la capacité | flammes orange et rouges, braises, chaleur | ☐ |

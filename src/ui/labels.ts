@@ -64,6 +64,7 @@ export const STATUS_INFO: Record<StatusId, { label: string; color: string; text:
 };
 
 export const POWER_INFO: Record<PowerId, { label: string; text: (n: number) => string }> = {
+  'glitch-amplifie': { label: 'Erreur Fatale', text: (n) => `Tes cartes Glitchées tirent leurs valeurs entre 1 et ${2 + n} fois leur valeur normale (au lieu de 2 fois), et jusqu’à ${4 + n} coups.` },
   'peur-terrifiante': { label: 'Aura Terrifiante', text: (n) => `Les ennemis sous Peur subissent ${25 + 25 * n} % de dégâts en plus (au lieu de 25 %).` },
   'zer-reacteur': { label: 'Réacteur Plasma', text: (n) => `Au début de chaque tour, gagne ${n} Courant.` },
   'zer-champ-magnetique': { label: 'Champ Magnétique', text: (n) => `Chaque attaque jouée applique ${n} Marque à sa cible.` },
@@ -440,6 +441,7 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
       case 'perte-pv-pct': parts.push(`Perds <b class="down">${e.pct} %</b> de tes PV max (Munja : rien).`); break;
       case 'recupere-epuisee': parts.push(`${e.count > 1 ? `${e.count} cartes épuisées` : '1 carte épuisée'} au hasard ${e.count > 1 ? 'reviennent' : 'revient'} en main.`); break;
       case 'lien-destin': parts.push(`Si tu as au moins ${e.min} cartes épuisées, la cible tombe à 1 PV.`); break;
+      case 'prochaine-gratuite': parts.push('Ta prochaine carte jouée est gratuite.'); break;
       case 'si': {
         const inner = cardText({ ...d, effects: e.fx, keywords: undefined, requires: undefined }, null, null).replace(/<\/?p[^>]*>/g, ' ').replace(/<br>/g, ' ').trim();
         const k = e.cond;

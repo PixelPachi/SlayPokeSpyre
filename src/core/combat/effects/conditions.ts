@@ -16,6 +16,7 @@ export function condMet(c: Combat, cond: SiCond, target: EnemyState | null | und
 }
 
 export const CONDITION_EFFECTS: EffectHandlers = {
+  'prochaine-gratuite': (c) => { c.nextFree++; c.events.push({ type: 'player-move', name: 'Grande Éclipse : ta prochaine carte sera gratuite !' }); },
   si: (c, eff, d, target) => {
     if (!condMet(c, eff.cond, target)) return;
     for (const f of eff.fx) { if (c.phase !== 'joueur') return; c.resolve(f, d, target && target.hp > 0 ? target : c.aliveEnemies()[0]); }

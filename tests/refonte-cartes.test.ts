@@ -72,3 +72,28 @@ it('Hydroqueue frappe deux fois une cible Ligotée ; Fouet Lianes ligote', () =>
   const two = hit(a.c, a.e, a.take('vip-hydroqueue').uid);
   expect(two).toBe(one * 2);
 });
+
+it('Grande Éclipse : la prochaine carte jouée est gratuite', () => {
+  const a = mk('evoli', ['ecl-grande-eclipse', 'ruse']);
+  a.c.play(a.take('ecl-grande-eclipse').uid);
+  const pa0 = a.c.player.energy;
+  const k = a.take('ruse');
+  expect(a.c.costOf(k)).toBe(0);
+  a.c.play(k.uid, a.e.uid);
+  expect(a.c.player.energy).toBe(pa0);
+  expect(a.c.nextFree).toBe(0);
+});
+
+it('Plasma Primordial : +10 Courant puis 2 dégâts par Courant', () => {
+  const a = mk('zeraora', ['zer-plasma-primordial']);
+  const hp = a.e.hp;
+  a.c.play(a.take('zer-plasma-primordial').uid, a.e.uid);
+  expect(hp - a.e.hp).toBeGreaterThanOrEqual(20);
+});
+
+it('aucun identifiant de carte en double', async () => {
+  const { allCards } = await import('../src/data/cards');
+  const seen = new Map<string, number>();
+  for (const d of allCards()) seen.set(d.id, (seen.get(d.id) ?? 0) + 1);
+  expect([...seen].filter(([, n]) => n > 1).map(([id]) => id)).toEqual([]);
+});

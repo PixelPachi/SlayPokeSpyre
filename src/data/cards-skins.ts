@@ -32,6 +32,7 @@ const mur = (m: 'mur-protection' | 'mur-lumiere'): Effect => ({ kind: 'mur', mur
 const quel = cardMaker('quelorior', 'quel');
 const zor = cardMaker('zorua', 'zor');
 const nin = cardMaker('munja', 'nin');
+const zer = cardMaker('zeraora', 'zer');
 const noe = cardMaker('munja', 'noe');
 const grief = (n: number, on: 'cible' | 'soi' | 'tous' = 'cible'): Effect => st('rancoeur', n, on);
 /** Carte signature full art d'un skin (bénédiction de Célébi) : jamais proposée en récompense. */
@@ -47,6 +48,9 @@ export const SKIN_CARDS: CardDef[] = [
   sig(kan('embrasement-familial', 'Embrasement Familial', 'feu', 'attaque', 'rare', 2, 'tous', [dmg(10), st('brulure', 2, 'tous'), bebeAtk(1)], { cost: 1 }), 'dragon'),
   sig(can('roc-ancestral', 'Roc Ancestral', 'roche', 'talent', 'rare', 2, 'soi', [power('roc-ancestral', 1)], { keywords: ['innee'] }), 'hisui'),
   sig(mime('grand-gala-de-glace', 'Grand Gala de Glace', 'glace', 'technique', 'rare', 2, 'tous', [{ kind: 'mur', mur: 'mur-protection' }, { kind: 'mur', mur: 'mur-lumiere' }, prot(10), st('gel', 2, 'tous')], { cost: 1 }), 'galar'),
+  sig(mew('erreur-fatale', 'Erreur Fatale', 'normal', 'talent', 'rare', 1, 'soi', [power('glitch-amplifie', 1)], { cost: 0 }), 'glitch'),
+  sig(ecl('grande-eclipse', 'Grande Éclipse', 'psy', 'technique', 'rare', 1, 'soi', [{ kind: 'prochaine-gratuite' }, draw(1)], { cost: 0 }), 'eclipse'),
+  { ...zer('plasma-primordial', 'Plasma Primordial', 'electrik', 'attaque', 'rare', 2, 'ennemi', [st('courant', 10, 'soi'), dmg(0, { parSoi: 'courant', parSoiX: 2 })], { cost: 1 }, ['epuisee']), fullArt: true, special: true },
   sig(mew('songe-infini', 'Songe Infini', 'fee', 'technique', 'rare', 2, 'soi', [reve(3), draw(1)], { cost: 1 }), 'onirique'),
   sig(duo('nectar-venimeux', 'Nectar Venimeux', 'poison', 'technique', 'rare', 2, 'tous', [st('poison', 4, 'tous'), heal(6)], { effects: [st('poison', 6, 'tous'), heal(8)] }), 'nectar'),
   sig(quel('fresque-murale', 'Fresque Murale', 'normal', 'technique', 'rare', 2, 'soi', [{ kind: 'tag-main' }], { cost: 1 }, ['epuisee']), 'tag'),

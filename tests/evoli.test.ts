@@ -158,7 +158,7 @@ describe('Fin de combat', () => {
 
 describe('Évoli Éclipse', () => {
   it('24 cartes de skin (20 + 4 de départ), 6 Mentali Solaires et 6 Noctali Lunaires', () => {
-    const ecl = allCards().filter((d) => d.skin === 'eclipse');
+    const ecl = allCards().filter((d) => d.skin === 'eclipse' && !d.fullArt);
     expect(ecl.filter((d) => !d.eeveeForm).length).toBe(24);
     expect(ecl.filter((d) => d.eeveeForm === 'mentali').length).toBe(6);
     expect(ecl.filter((d) => d.eeveeForm === 'noctali').length).toBe(6);

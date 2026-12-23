@@ -53,6 +53,7 @@ export type Target = 'ennemi' | 'tous' | 'aleatoire' | 'soi';
 /** Talents (pouvoirs) : effets permanents pour tout le combat. */
 export type PowerId =
   | 'plenitude' | 'lire-esprit' | 'peur-terrifiante' // Riolu
+  | 'glitch-amplifie' // Mew Glitch : Erreur Fatale
   | 'zer-reacteur' | 'zer-champ-magnetique' | 'zer-traqueur' | 'zer-danse-plasma' | 'zer-surtension' | 'zer-foudre-latente' // Zeraora
   | 'champ-herbu' | 'racines' | 'zenith-plante' | 'peau-dure' // Vipélierre
   | 'amour-filial' | 'eveil' | 'rancune' | 'croissance' | 'furie-maternelle' | 'garde-parentale' | 'duo-de-choc' | 'courant-marin' // Kangourex
@@ -348,6 +349,7 @@ export type Effect =
   | { kind: 'concentration'; amount: number } // Mitra-Poing
   | { kind: 'auto-degats'; amount: number } // le lanceur subit ces dégâts (la Protection compte)
   | { kind: 'consomme-aura'; amount: number }
+  | { kind: 'prochaine-gratuite' } // Grande Éclipse : la prochaine carte jouée est gratuite
   | { kind: 'si'; cond: SiCond; fx: Effect[] } // effets bonus sous condition
   | { kind: 'pioche-gratuite'; amount: number } // pioche ; les cartes piochées coûtent 0 ce tour
   | { kind: 'temps-arrete' } // Hurle-Temps copié : les ennemis passent leur prochain tour (une fois par combat)

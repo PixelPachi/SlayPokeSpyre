@@ -102,7 +102,7 @@ export const MIME_CARDS: CardDef[] = [
   c('reconstruction', 'Reconstruction', 'psy', 'talent', 'rare', 2, 'soi', [power('reconstruction', 1)], { cost: 1 }),
   c('effondrement', 'Effondrement', 'combat', 'attaque', 'rare', 2, 'tous', [briseTout([dmg(12)], [dmg(12)])], { effects: [briseTout([dmg(16)], [dmg(16)])] }),
   c('forteresse', 'Forteresse', 'psy', 'technique', 'rare', 2, 'soi', [murManquant, murManquant, prolonge(2)], { cost: 1 }, ['epuisee']),
-  { ...c('grand-numero', 'Grand Numéro', 'psy', 'technique', 'rare', 0, 'soi', [selonMur([pa(1)], [draw(2)]), prolonge(1)], { effects: [selonMur([pa(2)], [draw(3)]), prolonge(1)] }, ['epuisee']), ...sousMur },
+  { ...c('rappel', 'Rappel', 'psy', 'technique', 'rare', 0, 'soi', [selonMur([pa(1)], [draw(2)]), prolonge(1)], { effects: [selonMur([pa(2)], [draw(3)]), prolonge(1)] }, ['epuisee']), ...sousMur },
   c('double-vitrage', 'Double Vitrage', 'psy', 'talent', 'rare', 2, 'soi', [power('double-vitrage', 1)], { cost: 1 }),
   c('mur-invisible', 'Mur Invisible', 'normal', 'talent', 'rare', 2, 'soi', [power('mur-invisible', 1)], { cost: 1 }),
   c('rideau-final', 'Rideau Final', 'fee', 'attaque', 'rare', 3, 'ennemi', [degatsMurs(4), briseTout([pa(1)], [draw(2)])], { effects: [degatsMurs(5), briseTout([pa(1)], [draw(2)])] }),

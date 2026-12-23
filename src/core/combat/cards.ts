@@ -103,6 +103,7 @@ export function costOf(c: Combat, card: Card, dIn?: CardDef): number {
   if (c.freeUids.has(card.uid) || c.freeCombat.has(card.uid)) return 0;
   // Coût X : tous les PA restants
   if (d.xCost) return c.player.energy;
+  if (c.nextFree > 0) return 0; // Grande Éclipse
   if (d.freeIfCourant && (c.player.statuses.courant ?? 0) >= d.freeIfCourant) return 0; // Charge Foudre (Zeraora)
   if (d.freeIfEnemyStatus && c.aliveEnemies().some((e) => (e.statuses[d.freeIfEnemyStatus!] ?? 0) > 0)) return 0; // Illusion Ultime
   let cost = Math.max(0, d.cost - (c.turnDiscount.get(card.uid) ?? 0)); // Contrefaçon
@@ -205,6 +206,7 @@ function playCardInner(self: Combat, cardUid: number, targetUid?: number): boole
   let turboUse = false;
   if (self.ninjaFree > 0) { self.ninjaFree--; turboUse = self.costOf(card) === 1; self.ninjaFree++; }
   const paid = self.costOf(card);
+  if (self.nextFree > 0 && !d.xCost) { self.nextFree--; self.events.push({ type: 'player-move', name: `Grande Éclipse : ${d.name} est gratuite !` }); }
   if (turboUse) { self.achAdd('turbo'); self.ninjaFree--; self.events.push({ type: 'player-move', name: `Turbo : ${d.name} est gratuite !` }); self.draw(1); }
   // Coût X : les valeurs de la carte sont multipliées par les PA dépensés
   let xd = d.xCost ? scaleX(d, paid + (self.player.powers['surtension'] ?? 0)) : d; // Surtension (Multipi) : X + 1
@@ -930,11 +932,13 @@ const GLITCH_FOE: StatusId[] = ['brulure', 'poison', 'peur', 'gel', 'paralysie',
 const GLITCH_SELF: StatusId[] = ['attaque', 'defense'];
 /** MissingNo. : coût de 0 à 3, chaque valeur et chaque statut tirés au hasard (le type d'effet reste le même). */
 export function glitchRoll(c: Combat, d: CardDef): CardDef {
-  const r = (v: number) => (v > 0 ? c.rng.int(1, Math.max(3, Math.round(v * 2))) : v);
+  // Erreur Fatale : chaque cumul élargit encore la plage (jusqu'à ×3, ×4…)
+  const amp = c.player.powers['glitch-amplifie'] ?? 0;
+  const r = (v: number) => (v > 0 ? c.rng.int(1, Math.max(3 + amp, Math.round(v * (2 + amp)))) : v);
   const fx = (e: Effect): Effect => {
     const o: Record<string, unknown> = { ...e };
     for (const k of ['amount', 'stacks', 'per', 'count']) if (typeof o[k] === 'number') o[k] = r(o[k] as number);
-    if (typeof o.hits === 'number') o.hits = c.rng.int(1, 4);
+    if (typeof o.hits === 'number') o.hits = c.rng.int(1, 4 + amp);
     if (e.kind === 'statut') o.status = c.rng.pick(e.on === 'soi' ? GLITCH_SELF : GLITCH_FOE);
     for (const k of ['protection', 'lumiere', 'effects', 'then']) if (Array.isArray(o[k])) o[k] = (o[k] as Effect[]).map(fx);
     return o as Effect;

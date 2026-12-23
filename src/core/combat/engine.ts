@@ -538,6 +538,8 @@ export class Combat {
   grudge = false;
   /** Munja · Ningale / Ninjask : Mues = Attaque, Turbo (Vitesse). */
   ninja = false;
+  /** Grande Éclipse : cartes gratuites en attente (la prochaine jouée). */
+  nextFree = 0;
   /** Turbo : cartes à 1 PA gratuites en attente. @internal */
   ninjaFree = 0;
   /** Peau Neuve : cartes épuisées comptées. @internal */
