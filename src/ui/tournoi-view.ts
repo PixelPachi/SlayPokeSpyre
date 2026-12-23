@@ -24,7 +24,7 @@ const headIcon = (c: CharacterId, skin?: string) => `ui/tetes/${c}${skin ? `-${s
 
 function foeLook(run: Run, i: number): { name: string; sprite: string; head: string; skin?: string; c: CharacterId } {
   const f = run.tournoiFoes[i];
-  const form = championForm(f.character, i);
+  const form = championForm(f.character, i, f.skin);
   const skin = f.skin ? SKINS[f.character]?.find((k) => k.id === f.skin) : undefined;
   const sprite = f.character === 'duo' ? 'sprites/pokemon/front/311.png' : skin ? skinSprite(form.dex, skin.id) : `sprites/pokemon/front/${form.dex}.png`;
   return { name: f.former ? `${form.name} (ton champion)` : f.character === 'duo' ? CHARACTERS.duo.name : form.name, sprite, head: headIcon(f.character, f.skin), skin: skin?.name, c: f.character };

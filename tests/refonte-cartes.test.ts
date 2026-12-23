@@ -117,3 +117,11 @@ it('le Magma compte comme de la Brûlure pour les cartes', () => {
   const hp = b.e.hp; b.c.play(k.uid);
   expect(hp - b.e.hp).toBeGreaterThan(sans);
 });
+
+it('tournoi : un champion en skin prend les types et la lignée du skin (Ningale)', async () => {
+  const { championForm } = await import('../src/data/champions');
+  expect(championForm('munja', 0, 'ningale').types).toEqual(['insecte', 'sol']);
+  expect(championForm('munja', 5, 'ningale')).toMatchObject({ name: 'Ninjask', types: ['insecte', 'vol'] });
+  expect(championForm('caninos', 5, 'lanterne').name).toBe('Arcanâme');
+  expect(championForm('munja', 0).types).toEqual(['insecte', 'spectre']);
+});

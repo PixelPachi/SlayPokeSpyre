@@ -2,6 +2,7 @@
 import type { CharacterId, EnemyDef } from '../core/model';
 import type { PokeType } from '../core/types';
 import { CHARACTERS } from './characters';
+import { SKINS } from './skins';
 
 export const TOURNOI_ROSTER: CharacterId[] = ['riolu', 'vipelierre', 'kangourex', 'caninos', 'mew', 'quelorior', 'duo', 'mime', 'munja', 'zorua', 'evoli', 'zeraora'];
 
@@ -53,14 +54,17 @@ export function championEnemies(c: CharacterId): string[] {
 }
 
 /** Forme du champion selon le tour : évolué à partir du quart de finale. */
-export function championForm(c: CharacterId, round: number): { dex: number; name: string; types: PokeType[] } {
+export function championForm(c: CharacterId, round: number, skinId?: string): { dex: number; name: string; types: PokeType[] } {
   const ch = CHARACTERS[c];
-  const evos = ch.evolutions ?? [];
+  // Un skin peut remplacer la lignée (Ningale → Ninjask, Arcanâme…), la forme de départ et les types
+  const sk = skinId ? SKINS[c]?.find((k) => k.id === skinId) : undefined;
+  const evos = sk?.evolutions ?? ch.evolutions ?? [];
+  let f: { dex: number; name: string; types: PokeType[] } = { dex: ch.dex[0], name: sk?.baseForm?.name ?? ch.name, types: [...(sk?.baseForm?.types ?? ch.types)] };
   if (round >= 3 && evos.length) {
     const e = round >= 5 ? evos[evos.length - 1] : evos[0];
-    return { dex: e.dex, name: e.name, types: [...e.types] };
+    f = { dex: e.dex, name: e.name, types: [...e.types] };
   }
-  return { dex: ch.dex[0], name: ch.name, types: [...ch.types] };
+  return sk?.types ? { ...f, types: [...sk.types] } : f;
 }
 
 /** Pokémon qui remplissent le reste du tableau (ils ne combattent pas le joueur). */

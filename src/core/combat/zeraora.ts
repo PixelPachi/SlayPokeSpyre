@@ -125,6 +125,11 @@ export function zeraoraAfterStatus(c: Combat, f: Fighter, who: Who, status: Stat
 }
 
 /** Le Poing Plasma : un seul exemplaire. Absent → forgé en main ; normal → amélioré ; amélioré → +1 à ses valeurs. */
+/** Où se trouve une carte (pour l'animation qui la montre puis la renvoie à sa place). */
+function pileOf(c: Combat, k: { uid: number }): 'main' | 'pioche' | 'defausse' {
+  return c.hand.some((x) => x.uid === k.uid) ? 'main' : c.drawPile.some((x) => x.uid === k.uid) ? 'pioche' : 'defausse';
+}
+
 export function forgePlasma(c: Combat): void {
   const all = [...c.hand, ...c.drawPile, ...c.discardPile, ...c.exhaustPile];
   const k = all.find((x) => isPlasma(x.defId));
@@ -133,16 +138,19 @@ export function forgePlasma(c: Combat): void {
     if (c.hand.length < MAX_HAND) c.hand.push(card); else c.discardPile.push(card);
     c.zer.forged.push(card.uid);
     c.events.push({ type: 'player-move', name: 'Le Poing Plasma se forge !' });
+    c.events.push({ type: 'card-added', def: c.def(card), to: c.hand.includes(card) ? 'main' : 'defausse', label: 'Poing Plasma forgé : il rejoint ton deck !', big: true });
     return;
   }
   if (!k.upgraded) {
     k.upgraded = true;
     c.events.push({ type: 'player-move', name: 'Le Poing Plasma s’améliore !' });
+    c.events.push({ type: 'card-added', def: c.def(k), to: pileOf(c, k), label: 'Poing Plasma amélioré (gardé dans ton deck) !', big: true });
     return;
   }
   const n = (parseInt(k.defId.split(':')[1] ?? '0', 10) || 0) + 1;
   k.defId = `plasma:${n}`;
   c.events.push({ type: 'player-move', name: `Poing Plasma : +${n} à toutes ses valeurs !` });
+  c.events.push({ type: 'card-added', def: c.def(k), to: pileOf(c, k), label: `Poing Plasma renforcé : +${n} à toutes ses valeurs (gardé dans ton deck) !`, big: true });
 }
 
 /** Les cartes Poing Plasma du combat (pour reporter leur état dans le deck de la run). */

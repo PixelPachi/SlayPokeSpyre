@@ -73,9 +73,7 @@ export function championDecks(seed: string, round: number, foe: TournoiFoe): { d
 /** Le combat contre le champion du tour. */
 export function championSetup(seed: string, round: number, foe: TournoiFoe, playerDeck: { defId: string; upgraded: boolean }[], playerLook?: { name: string; sprite: string }): ChampionSetup {
   const r = TOURNOI_ROUNDS[round];
-  const form0 = championForm(foe.character, round);
-  const skinT = foe.skin ? SKINS[foe.character]?.find((k) => k.id === foe.skin)?.types : undefined;
-  const form = skinT ? { ...form0, types: [...skinT] } : form0;
+  const form = championForm(foe.character, round, foe.skin); // types, forme et lignée du skin (Ningale : Insecte/Sol…)
   const skin = foe.skin ? SKINS[foe.character]?.find((k) => k.id === foe.skin) : undefined;
   const zorua = foe.character === 'zorua' && !foe.deck;
   return {

@@ -296,6 +296,7 @@ export class CombatView {
           <div class="platform"></div>
           <img class="sprite player-sprite ${c.duo && Date.now() - this.duoSlideAt < 700 ? 'duo-in' : ''}" src="${asset(this.playerSpriteUrl())}" alt="${esc(p.name)}" style="top:${footOffset(asset(this.playerSpriteUrl()), 340, () => this.render())}px">
           ${this.hpBar(p)}
+          ${p.character === 'zeraora' ? this.courantGauge() : ''}
           ${c.duo ? this.duoBackHtml() : ''}
         </div>
         ${p.familiar ? this.babyHtml(p.familiar) : ''}
@@ -393,6 +394,18 @@ export class CombatView {
       </div>`;
   }
 
+  /** Zeraora : jauge de Courant en forme de pile, du rouge au vert, qui clignote en bleu à 10 (forge du Poing Plasma). */
+  private courantGauge(): string {
+    const n = this.combat.player.statuses.courant ?? 0;
+    const f = Math.min(1, n / 10);
+    const full = n >= 10;
+    const color = full ? '#4fc3ff' : `hsl(${Math.round(f * 120)} 85% 50%)`;
+    const cells = Array.from({ length: 10 }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('');
+    return `<div class="courant-gauge ${full ? 'full' : ''}" style="--cg:${color}" data-tip="${esc(`<b>Courant : ${n}</b><br>${STATUS_INFO.courant.text(n)}`)}">
+      <div class="cg-body">${cells}</div><div class="cg-cap"></div><span class="cg-num">${n}</span>
+    </div>`;
+  }
+
   private typeBadges(types: PokeType[]): string {
     return types.map((t) => `<span class="type-badge" style="background:${TYPE_COLORS[t]}">${TYPE_LABELS[t]}</span>`).join('');
   }
@@ -417,6 +430,7 @@ export class CombatView {
     for (const [k, v] of Object.entries(f.statuses) as [StatusId, number][]) {
       if (!v || (k === 'etincelle' && isPlayer && this.combat.chromaCharm)) continue;
       if (k === 'mue' && isPlayer) continue; // la Mue s'affiche à côté des PV
+      if (k === 'courant' && isPlayer && this.combat.player.character === 'zeraora') continue; // le Courant a sa jauge sous les PV
       const info = STATUS_INFO[k];
       const n = k === 'attaque' || k === 'defense' ? (v > 0 ? `+${v}` : `−${-v}`) : `${v}`;
       items.push(`<span class="status" style="--c:${info.color}" data-tip="${esc(info.label)} : ${esc(info.text(v))}">${iconImg(k)}${info.label} ${n}</span>`);
@@ -767,7 +781,7 @@ export class CombatView {
           this.showExhaustedCards(ev.defs, ev.by);
           break;
         case 'card-added':
-          this.showAddedCard(ev.def, ev.to, ev.count);
+          this.showAddedCard(ev.def, ev.to, ev.count, ev.label, ev.big);
           break;
         case 'chroma':
           sfx('shiny');
@@ -882,13 +896,15 @@ export class CombatView {
 
   /** Une carte rejoint ton deck ou une pile : elle apparaît au centre puis glisse vers sa place. */
   private addedQueue = 0;
-  private showAddedCard(def: CardDef, to: 'pioche' | 'defausse' | 'main' | 'deck', count = 1): void {
+  private showAddedCard(def: CardDef, to: 'pioche' | 'defausse' | 'main' | 'deck', count = 1, label?: string, big = false): void {
     const delay = this.addedQueue++ * 650;
+    const hold = big ? 1800 : 0; // Poing Plasma : la carte reste affichée plus longtemps
     setTimeout(() => {
       this.addedQueue = Math.max(0, this.addedQueue - 1);
       const box = document.createElement('div');
-      box.className = 'added-card';
-      box.innerHTML = `<div class="added-label">${to === 'deck' ? 'Rejoint ton deck' : to === 'defausse' ? 'Dans ta défausse' : to === 'main' ? 'Dans ta main' : 'Dans ta pioche'}${count > 1 ? ` ×${count}` : ''}</div>${renderCard(def)}`;
+      box.className = `added-card ${big ? 'big' : ''}`;
+      if (big) sfx('shiny');
+      box.innerHTML = `<div class="added-label">${label ? esc(label) : to === 'deck' ? 'Rejoint ton deck' : to === 'defausse' ? 'Dans ta défausse' : to === 'main' ? 'Dans ta main' : 'Dans ta pioche'}${count > 1 ? ` ×${count}` : ''}</div>${renderCard(def)}`;
       this.fx.appendChild(box);
       const sel = to === 'defausse' ? '.pile.discard' : to === 'pioche' ? '.pile.draw' : to === 'main' ? '.hand' : '.tb-deck';
       const dest = this.root.querySelector(sel) ?? this.root.querySelector('.pile.discard');
@@ -899,8 +915,8 @@ export class CombatView {
           box.style.setProperty('--ty', `${(r.top + r.height / 2 - (b.top + b.height / 2)) / k}px`);
         }
         box.classList.add('go');
-      }, 750);
-      setTimeout(() => box.remove(), 1350);
+      }, 750 + hold);
+      setTimeout(() => box.remove(), 1350 + hold);
     }, delay);
   }
 
