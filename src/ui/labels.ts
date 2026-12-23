@@ -214,6 +214,9 @@ const KEYWORD_LABELS: Record<NonNullable<CardDef['keywords']>[number], string> =
 const signed = (n: number) => (n > 0 ? `+${n}` : `−${-n}`);
 
 /** Texte d'effet d'une carte. `dmg` = dégâts réels à afficher à la place de la valeur de base. */
+/** Après « : », la phrase continue en minuscule (« Si la cible a Peur : pioche 1 carte »). */
+const lcFirst = (t: string) => t.replace(/^((?:<[^>]+>|\s)*)(\p{Lu})(?!\p{Lu})/u, (_m, a: string, c: string) => a + c.toLowerCase());
+
 export function cardText(d: CardDef, dmgIn: number | null, base: number | null): string {
   const parts: string[] = [];
   const hl = (v: number, b: number) => `<b class="${v > b ? 'up' : v < b ? 'down' : ''}">${v}</b>`;
@@ -254,7 +257,7 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
         if (e.parEpuisee) parts.push(`+${e.parEpuisee} par carte épuisée.`);
         if (e.parCadeaux) parts.push(`+${e.parCadeaux} par Cadeau ouvert ce combat.`);
         if (e.parCharbon) parts.push(`+${e.parCharbon} par Charbon dans ton deck.`);
-        if (e.attaqueCible) parts.push(`Utilise l’<b>Attaque de la cible</b>${(e.attaqueCibleX ?? 1) > 1 ? ` ×${e.attaqueCibleX}` : ''} à la place de la tienne (si elle est négative, elle compte pour 0).`);
+        if (e.attaqueCible) parts.push(`Utilise l’<b>Attaque de la cible</b>${(e.attaqueCibleX ?? 1) > 1 ? ` ×${e.attaqueCibleX}` : ''} à la place de la tienne.`);
         if (e.doubleSiStatut) parts.push(`Doublés si la cible a ${STATUS_INFO[e.doubleSiStatut].label}.`);
         if (e.siCopieEnMain) parts.push(`<b>${e.siCopieEnMain}</b> si tu as une carte Usurpée en main.`);
         if (e.bonusSiStatut) parts.push(`+${e.bonusSiStatut} si la cible a un statut.`);
@@ -271,7 +274,7 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
         if (e.parCoup) parts.push(`Chaque coup applique ${e.parCoup.stacks} ${STATUS_INFO[e.parCoup.status].label} à l’ennemi touché.`);
         if (e.parCoupFusion?.length) parts.push(`Chaque coup applique ${e.parCoupFusion.map((x) => `${x.stacks} ${STATUS_INFO[x.status].label}`).join(' et ')} à l’ennemi touché.`);
         if (e.recul) parts.push(`Perd <b class="down">${e.recul}</b> PV si la cible avait de la Protection.`);
-        if (e.facade) parts.push('Double si tu as un statut néfaste ou une baisse d’Attaque ou de Défense.');
+        if (e.facade) parts.push('Double si tu es affaibli (statut ou stat en baisse).');
         if (e.revanche) parts.push('Double si tu as perdu des PV au dernier tour ennemi.');
         if (e.champ) parts.push(`Double si le <b>${TERRAINS[e.champ as keyof typeof TERRAINS]?.name ?? e.champ}</b> est actif.`);
         if (e.drainTotal) parts.push('Récupère tous les dégâts infligés.');
@@ -291,7 +294,7 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
         // En combat, le nombre affiché compte déjà le bonus du Bébé
         if (e.siBebe && dmg === null) parts.push(`+${e.siBebe} si le Bébé est debout.`);
         if (e.parSoi) parts.push(`+${e.parSoiX ?? 1} par ${STATUS_INFO[e.parSoi].label}.`);
-        if (e.siAutrePoke) parts.push(`+${e.siAutrePoke} si tu as joué une carte d’un autre Pokémon ce tour.`);
+        if (e.siAutrePoke) parts.push(`+${e.siAutrePoke} après une carte d’un autre Pokémon ce tour.`);
         if (e.siMur) parts.push(`+${e.siMur} si tu as un mur actif.`);
         if (e.hitsSiStatut) parts.push(`Frappe ${e.hitsSiStatut.hits} fois si la cible a ${STATUS_INFO[e.hitsSiStatut.status].label}.`);
         if (e.parPosipi) parts.push('Frappe une fois par carte <b>Posipi</b> jouée ce tour.');
@@ -332,7 +335,7 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
       case 'execute-rancoeur': parts.push('Exécute tout de suite les ennemis dont la <b>Rancœur</b> dépasse les PV restants.'); break;
       case 'atout-evolutif': parts.push('Déclenche l’effet <b>Adaptable</b> des 8 évolutions d’Évoli.'); break;
       case 'protection-cible': parts.push('Gagne autant de Protection que la cible en a.'); break;
-      case 'copie-protection': parts.push('Gagne autant de Protection que la moitié des dégâts que la cible prépare (rien si elle n’attaque pas).'); break;
+      case 'copie-protection': parts.push('Gagne en Protection la moitié des dégâts que prépare la cible.'); break;
       case 'soin-cible': parts.push(`La cible récupère aussi <b>${e.amount}</b> PV.`); break;
       case 'double-jeu': parts.push(e.amount > 1 ? `Tes <b>${e.amount}</b> prochaines cartes sont jouées 2 fois.` : 'Ta prochaine carte est jouée 2 fois.'); break;
       case 'fuite': parts.push('Les ennemis fuient : fin du combat <b class="down">sans récompense</b>. Pas contre un gardien.'); break;
@@ -348,19 +351,19 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
         // deux murs sur la même carte : une seule phrase courte
         const both = d.effects.filter((x) => x.kind === 'mur').length > 1;
         if (both) { if (d.effects.find((x) => x.kind === 'mur') === e) parts.push('Pose tes deux murs : Mur Protection et Mur Lumière.'); }
-        else parts.push(`Pose un ${e.mur === 'mur-lumiere' ? 'Mur Lumière' : 'Mur Protection'} pendant 5 tours : chaque coup subi fait 5 dégâts de moins.`);
+        else parts.push(`Pose un ${e.mur === 'mur-lumiere' ? 'Mur Lumière' : 'Mur Protection'} (5 tours : −5 dégâts par coup subi).`);
         break;
       }
       case 'brise': {
         const sub = (l: Effect[]) => cardText({ ...d, effects: l, keywords: undefined, requires: undefined }, null, null).replace(/<\/?p[^>]*>/g, ' ').trim();
-        if (e.mur) parts.push(`<b>Brisé</b> : brise ton ${e.mur === 'mur-protection' ? 'Mur Protection' : 'Mur Lumière'} → ${sub(e.mur === 'mur-protection' ? e.protection : e.lumiere)}`);
-        else if (JSON.stringify(e.protection) === JSON.stringify(e.lumiere)) parts.push(`<b>Brisé</b> : brise ton mur le plus usé → ${sub(e.protection)}`);
-        else parts.push(`<b>Brisé</b> : brise ton mur le plus usé. Mur Protection → ${sub(e.protection)} Mur Lumière → ${sub(e.lumiere)}`);
+        if (e.mur) parts.push(`<b>Brisé</b> : brise ton ${e.mur === 'mur-protection' ? 'Mur Protection' : 'Mur Lumière'} → ${lcFirst(sub(e.mur === 'mur-protection' ? e.protection : e.lumiere))}`);
+        else if (JSON.stringify(e.protection) === JSON.stringify(e.lumiere)) parts.push(`<b>Brisé</b> : brise ton mur le plus usé → ${lcFirst(sub(e.protection))}`);
+        else parts.push(`<b>Brisé</b> : brise ton mur le plus usé. Mur Protection → ${lcFirst(sub(e.protection))} Mur Lumière → ${lcFirst(sub(e.lumiere))}`);
         break;
       }
       case 'brise-tout': {
         const sub = (l: Effect[]) => cardText({ ...d, effects: l, keywords: undefined, requires: undefined }, null, null).replace(/<\/?p[^>]*>/g, ' ').trim();
-        parts.push(!e.protection.length && !e.lumiere.length ? `<b>Brisé</b> : brise <b>tous</b> tes murs.` : `<b>Brisé</b> : brise <b>tous</b> tes murs. Mur Protection → ${sub(e.protection)} Mur Lumière → ${sub(e.lumiere)}`);
+        parts.push(!e.protection.length && !e.lumiere.length ? `<b>Brisé</b> : brise <b>tous</b> tes murs.` : JSON.stringify(e.protection) === JSON.stringify(e.lumiere) ? `<b>Brisé</b> : brise <b>tous</b> tes murs. Par mur brisé : ${lcFirst(sub(e.protection))}` : `<b>Brisé</b> : brise <b>tous</b> tes murs. Mur Protection → ${lcFirst(sub(e.protection))} Mur Lumière → ${lcFirst(sub(e.lumiere))}`);
         break;
       }
       case 'selon-mur': {
@@ -372,7 +375,7 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
       }
       case 'prolonge-murs': parts.push(`Tes murs durent <b>${e.amount}</b> tour${e.amount > 1 ? 's' : ''} de plus.`); break;
       case 'degats-murs': parts.push(`Inflige <b>${e.per}</b> dégâts par tour restant de tes murs${d.target === 'tous' ? ' à tous les ennemis' : ''}.`); break;
-      case 'mur-manquant': parts.push('Pose le mur qui te manque (Mur Protection si tu n’en as aucun) pendant 5 tours.'); break;
+      case 'mur-manquant': parts.push('Pose le mur qui te manque (5 tours ; Mur Protection si tu n’en as aucun).'); break;
       case 'ameliore-main': parts.push('Améliore les cartes de ta main pour ce combat.'); break;
       case 'etincelle': parts.push(`Gagne <b>${e.amount}</b> Étincelle${e.amount > 1 ? 's' : ''}.`); break;
       case 'chroma-main': parts.push(`${e.siChroma ? 'Si cette carte est chromatique, ' : ''}${e.count > 1 ? `${e.count} cartes au hasard de ta main deviennent` : `${e.siChroma ? 'une' : 'Une'} carte au hasard de ta main devient`} <b>chromatique${e.count > 1 ? 's' : ''}</b>.`); break;
@@ -446,7 +449,7 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
         const inner = cardText({ ...d, effects: e.fx, keywords: undefined, requires: undefined }, null, null).replace(/<\/?p[^>]*>/g, ' ').replace(/<br>/g, ' ').trim();
         const k = e.cond;
         const head = 'aura' in k ? `Avec ${k.aura} Aura ou plus` : 'cible' in k ? `Si la cible a ${STATUS_INFO[k.cible].label}` : 'soi' in k ? `Si tu as ${(k.min ?? 1) > 1 ? `${k.min} ` : ''}${STATUS_INFO[k.soi].label}` : 'mur' in k ? 'Si tu as un mur actif' : 'Si tu as joué une carte d’un autre Pokémon ce tour';
-        parts.push(`${head} : ${inner}`);
+        parts.push(`${head} : ${lcFirst(inner)}`);
         break;
       }
       case 'si-relais': {
@@ -465,7 +468,7 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
         break;
       }
       case 'statut-mult': parts.push(`${e.mult === 2 ? 'Double' : `Multiplie par ${e.mult}`} la ${STATUS_INFO[e.status].label} ${e.on === 'tous' ? 'de tous les ennemis' : 'de la cible'}.`); break;
-      case 'ajoute-carte': parts.push(`Ajoute ${e.count} carte${e.count > 1 ? 's' : ''} ${e.from === 'neutre' ? 'neutre' : 'de n’importe quel Pokémon'}${e.count > 1 ? 's' : ''} au hasard dans ta main${e.free ? ' (elles coûtent 0 PA ce tour)' : ''}.`); break;
+      case 'ajoute-carte': parts.push(`Ajoute ${e.count} carte${e.count > 1 ? 's' : ''} ${e.from === 'neutre' ? 'neutre' : 'de n’importe quel Pokémon'} au hasard dans ta main${e.free ? ' (elles coûtent 0 PA ce tour)' : ''}.`); break;
       case 'bebe-attaque': parts.push(`${e.times > 1 ? `Le Bébé attaque ${e.times} fois` : 'Le Bébé attaque'}${e.status ? ` et inflige ${e.stacks} ${STATUS_INFO[e.status].label}` : ''}.`); break;
       case 'protection-aura': parts.push(`+1 Protection par ${e.per} Aura <i>(sans la consommer)</i>.`); break;
       case 'protection-par-soi': parts.push(`Gagne ${e.mult > 1 ? `${e.mult} × ` : ''}ta ${STATUS_INFO[e.status].label} en Protection.`); break;
@@ -501,7 +504,7 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
       case 'bebe-garde': parts.push('Ce tour-ci, le Bébé attire toutes les attaques ennemies.'); break;
       case 'degats-prot-bebe': parts.push(`<b>Ressac</b> : inflige ${e.mult === 1 ? '' : e.mult === 0.5 ? 'la moitié de ' : `${e.mult} × `}la Protection du Bébé en dégâts${d.target === 'tous' ? ' à tous les ennemis' : ''}${e.consume ? ' ; le Bébé perd sa Protection' : ' (il la garde)'}.`); break;
       case 'double-prot-bebe': parts.push('Double la Protection du Bébé.'); break;
-      case 'reve': parts.push(`Ajoute ${e.count > 1 ? `${e.count} cartes <b>Rêve</b>` : 'une carte <b>Rêve</b>'} à ta main : la copie d’une carte de ta pioche, valeurs doublées. Elle s’évapore en fin de tour.`); break;
+      case 'reve': parts.push(`Ajoute ${e.count > 1 ? `${e.count} cartes <b>Rêve</b>` : 'une carte <b>Rêve</b>'} en main : copie d’une carte de ta pioche, valeurs ×2, qui s’évapore en fin de tour.`); break;
       case 'foulard-coup': parts.push('Compte comme deux attaques sur la cible pour le <b>Foulard Rose</b>.'); break;
       case 'bebe-perd-pv': parts.push(`Le Bébé perd <b class="down">${e.amount}</b> PV (sans tomber K.O.) : Kangourex gagne de la Rage.`); break;
       case 'bebe-vers-joueur': parts.push('Gagne autant de Protection que le Bébé.'); break;
@@ -528,7 +531,7 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
       case 'statut': {
         const s = STATUS_INFO[STATUS_ALIAS[e.status] ?? e.status].label;
         if (e.status === 'tenace') parts.push('<b>Tenace</b> : pas de K.O. avant ton prochain tour.');
-        else if (e.status === 'etourdi') parts.push(e.on === 'soi' ? '<b>Étourdi</b> : tu passes ton prochain tour.' : `<b>Étourdi</b> : ${e.on === 'tous' ? 'les ennemis passent' : 'la cible passe'} son prochain tour (pas les gardiens).`);
+        else if (e.status === 'etourdi') parts.push(e.on === 'soi' ? '<b>Étourdi</b> : tu passes ton prochain tour.' : `<b>Étourdi</b> : ${e.on === 'tous' ? 'les ennemis passent leur' : 'la cible passe son'} prochain tour (pas les gardiens).`);
         else if (e.status === 'affutage') parts.push(`Ta prochaine attaque inflige <b>+${e.stacks}</b> dégâts à chaque coup.`);
         else if (e.on === 'soi' && (e.status === 'attaque' || e.status === 'defense')) {
           // Valeur brute affichée (Contestation inverse l'effet en combat pour Vipélierre)
@@ -578,5 +581,9 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
   if (d.xCost) parts.push('<i>Coût X : × les PA dépensés.</i>');
   if (d.typeHasard) parts.push('<i>Change de type au hasard à chaque pioche.</i>');
   // Zeraora : le mot « Courant » en jaune (hors Courant Marin, Contre-Courant et texte déjà coloré)
+  // Deux effets identiques à la suite : une seule phrase « (×2) »
+  const times = new Map<number, number>();
+  for (let i = parts.length - 1; i > 0; i--) if (parts[i] === parts[i - 1]) { times.set(i - 1, (times.get(i) ?? 1) + 1); times.delete(i); parts.splice(i, 1); }
+  for (const [i, n] of times) parts[i] = parts[i].startsWith('Pose le mur qui te manque') ? 'Pose les murs qui te manquent (5 tours).' : parts[i].replace(/\.?$/, ` (×${n}).`);
   return parts.join(' ').replace(/(?<![-\wÀ-ÿ"])Courant(?! Marin)(?![^<]*<\/span>)/g, '<span class="kw-courant">Courant</span>');
 }

@@ -2695,3 +2695,14 @@ html.mobile, html.mobile body { overscroll-behavior: none; -webkit-touch-callout
 
 .added-card.big .added-label { font-size: 22px; color: #ffe14a; text-shadow: 0 0 10px #4fc3ff, 0 2px 3px #000; }
 .added-card.big { filter: drop-shadow(0 0 18px #4fc3ff); }
+
+/* Marque (Zeraora) : éclair bleu + explosion */
+.vfx-mark { position: absolute; width: 0; height: 0; pointer-events: none; z-index: 31; }
+.vfx-mark .mk-bolt { position: absolute; left: -40px; width: 80px; overflow: visible; animation: mk-bolt 0.45s ease-out forwards; }
+.vfx-mark .mk-glow { fill: none; stroke: #4fc3ff; stroke-width: 12; stroke-linejoin: round; opacity: 0.55; filter: blur(3px); }
+.vfx-mark .mk-core { fill: none; stroke: #e8f8ff; stroke-width: 4; stroke-linejoin: round; }
+.vfx-mark .mk-boom { position: absolute; left: -45px; top: -45px; width: 90px; height: 90px; border-radius: 50%; background: radial-gradient(circle, #fff 0, #8fdcff 30%, #2f9bff 55%, rgba(47, 155, 255, 0) 72%); transform: scale(0.2); opacity: 0; animation: mk-boom 0.55s 0.12s ease-out forwards; }
+.vfx-mark .mk-ring { position: absolute; left: -40px; top: -40px; width: 80px; height: 80px; border-radius: 50%; border: 4px solid #6fd0ff; box-shadow: 0 0 12px #4fc3ff; transform: scale(0.3); opacity: 0; animation: mk-ring 0.6s 0.15s ease-out forwards; }
+@keyframes mk-bolt { 0% { opacity: 0; clip-path: inset(0 0 100% 0); } 30% { opacity: 1; clip-path: inset(0 0 0 0); } 70% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes mk-boom { 0% { transform: scale(0.2); opacity: 1; } 100% { transform: scale(1.6); opacity: 0; } }
+@keyframes mk-ring { 0% { transform: scale(0.3); opacity: 1; } 100% { transform: scale(2.2); opacity: 0; } }

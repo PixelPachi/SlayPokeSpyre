@@ -33,7 +33,7 @@ export function procMarks(c: Combat): void {
   let hit = false;
   for (const e of c.aliveEnemies()) {
     const m = e.statuses.marque ?? 0;
-    if (m > 0) { const before = e.hp; c.loseHp(e, e.uid, m, 'marque'); c.achAdd('marquePv', before - e.hp); hit = true; }
+    if (m > 0) { const before = e.hp; c.events.push({ type: 'marque', target: e.uid }); c.loseHp(e, e.uid, m, 'marque'); c.achAdd('marquePv', before - e.hp); hit = true; }
   }
   if (hit) c.checkEnd();
 }
@@ -94,7 +94,7 @@ export function zeraoraStacks(c: Combat, f: Fighter, status: StatusId, stacks: n
 export function zeraoraAfterStatus(c: Combat, f: Fighter, who: Who, status: StatusId, stacks: number, total: number): void {
   // Marques (comme les Marques de la Gardienne) : poser une Marque déclenche les Marques de tous les ennemis
   // Marques posées sur toi (Zeraora champion) : tu perds autant de PV que ta Marque totale
-  if (status === 'marque' && who === 'player' && stacks > 0) { c.loseHp(f, 'player', total, 'marque'); return; }
+  if (status === 'marque' && who === 'player' && stacks > 0) { c.events.push({ type: 'marque', target: 'player' }); c.loseHp(f, 'player', total, 'marque'); return; }
   if (status === 'marque' && typeof who === 'number' && stacks > 0) {
     c.zer.markPending = true;
     if (c.zer.depth === 0) procMarks(c);

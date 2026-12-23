@@ -2,7 +2,7 @@ import { ENEMY_TALENTS } from '../data/enemy-openers';
 import { plasmaCards } from '../core/combat/zeraora';
 import { CHAMPION_SKIN_TALENT } from '../data/champions';
 import { zoneBgFrame } from '../data/zone-bg';
-import { attackShape, playBeam, playGrudgeBlast, playOrb, playTickFx, playShield, playSprouts, playStatusFx, playTalent, playVfx } from './vfx';
+import { attackShape, playBeam, playMarkStrike, playGrudgeBlast, playOrb, playTickFx, playShield, playSprouts, playStatusFx, playTalent, playVfx } from './vfx';
 import { babySprite, killCombos, killKey, skinSprite } from '../data/skins';
 import { BERRY_DEFS } from '../data/berries';
 import { FIELD_TYPE, TERRAINS, WEATHER } from '../core/weather';
@@ -690,6 +690,17 @@ export class CombatView {
     playVfx(this.fx, (r.left - s.left + r.width / 2) / k, (r.top - s.top + r.height * 0.55) / k, type, strength);
   }
 
+  /** Marque déclenchée : éclair bleu + explosion sur la cible. */
+  private markStrike(who: Who): void {
+    const el = this.whoEl(who)?.querySelector('.sprite') ?? this.whoEl(who);
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    const s = this.root.getBoundingClientRect();
+    const k = s.width / this.root.offsetWidth || 1;
+    playMarkStrike(this.fx, (r.left - s.left + r.width / 2) / k, (r.top - s.top + r.height * 0.55) / k);
+    sfxType('electrik', 0.6);
+  }
+
   private whoEl(who: Who): HTMLElement | null {
     return this.el.querySelector(`.fighter[data-who="${who}"]`);
   }
@@ -779,6 +790,9 @@ export class CombatView {
           break;
         case 'card-exhausted':
           this.showExhaustedCards(ev.defs, ev.by);
+          break;
+        case 'marque':
+          this.markStrike(ev.target);
           break;
         case 'card-added':
           this.showAddedCard(ev.def, ev.to, ev.count, ev.label, ev.big);

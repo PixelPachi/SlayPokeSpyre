@@ -277,3 +277,18 @@ export function attackShape(name: string): 'beam' | 'orb' | null {
   if (/sphère|ball|bulle|boule|graine|bombe|pisto|aéropique|éclat|ombre portée|balle|flammèche|écume|projectile/.test(n)) return 'orb';
   return null;
 }
+
+/** Marque (Zeraora) : un éclair bleu tombe du ciel sur la cible et explose en bleu. */
+export function playMarkStrike(layer: HTMLElement, x: number, y: number): void {
+  const box = document.createElement('div');
+  box.className = 'vfx-mark';
+  box.style.cssText = `left:${x}px;top:${y}px`;
+  // Éclair en zigzag tracé jusqu'au point d'impact
+  const pts: string[] = [];
+  const H = Math.max(160, y + 40);
+  for (let i = 0; i <= 8; i++) pts.push(`${(i === 0 || i === 8 ? 0 : (i % 2 ? 1 : -1) * (10 + Math.random() * 16)).toFixed(0)},${(-H + (H * i) / 8).toFixed(0)}`);
+  const pl = pts.join(' ');
+  box.innerHTML = `<svg class="mk-bolt" viewBox="-40 ${-H} 80 ${H}" style="height:${H}px;top:${-H}px"><polyline points="${pl}" class="mk-glow"/><polyline points="${pl}" class="mk-core"/></svg><i class="mk-boom"></i><i class="mk-ring"></i>`;
+  layer.appendChild(box);
+  setTimeout(() => box.remove(), 700);
+}

@@ -580,7 +580,15 @@ function rushEnter(run: Run): void {
   const back = () => showMap(run);
   clear();
   switch (s.type) {
-    case 'elite': case 'boss': case 'final': return rushFight(run, s.type);
+    case 'elite': case 'boss': case 'final':
+      // Avant le premier gardien : deux Baies Oran pour souffler un peu
+      if (s.type === 'boss' && s.act === 1 && !run.rushOranDone) {
+        run.rushOranDone = true;
+        run.giveBerry('oran'); run.giveBerry('oran');
+        persist(run, true);
+        return mysteryIntro(run, 'Un peu de répit…', 'Un Leveinard de passage te tend deux Baies Oran avant d’affronter le gardien !', () => rushFight(run, s.type as 'boss'));
+      }
+      return rushFight(run, s.type);
     case 'boutique': return renderShop(screen, run, back, (onWin) => kecleonFight(run, onWin));
     case 'centre': return renderCentre(screen, run, back);
     case 'evenement': run.eventsSeen++; return renderEvent(screen, run, back, undefined, (f) => duel(run, f));

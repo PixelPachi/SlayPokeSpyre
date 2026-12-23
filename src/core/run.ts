@@ -181,6 +181,8 @@ export class Run {
   rushUpgrades = 0;
   rushDraftDone = false;
   rushIntroDone = false;
+  /** Boss Rush : deux Baies Oran offertes avant le premier gardien. */
+  rushOranDone = false;
   bossNames: string[] = [];
   bossIds: string[] = [];
   /** Chances qu'un « ? » cache autre chose qu'un événement (augmentent à chaque fois que ça n'arrive pas). */

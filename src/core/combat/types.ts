@@ -95,6 +95,7 @@ export type CombatEvent =
   | { type: 'duo-swap'; front: DuoSide; ko?: boolean }
   /** Une carte rejoint une pile (Gribouille, cartes de gardien comme la Fêlure Temporelle…) : elle glisse vers sa place. */
   | { type: 'card-exhausted'; defs: CardDef[]; by: string }
+  | { type: 'marque'; target: Who } // Zeraora : une Marque se déclenche (éclair bleu + explosion)
   | { type: 'card-added'; def: CardDef; to: 'pioche' | 'defausse' | 'main' | 'deck'; count?: number; label?: string; big?: boolean }
   | { type: 'meteo'; id: string; name: string; ended?: boolean }
   | { type: 'energy'; delta: number; reason: string }
