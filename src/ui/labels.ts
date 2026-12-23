@@ -59,7 +59,7 @@ export const STATUS_INFO: Record<StatusId, { label: string; color: string; text:
   vitesse: { label: 'Vitesse', color: '#9fd6ff', text: (n) => `${n}/4 : à 4, elle est dépensée et ta prochaine carte à 1 PA est gratuite (et pioche 1 carte).` },
   mue: { label: 'Mue', color: '#d9c38c', text: (n) => `Annule la prochaine perte de PV (un cumul par coup qui passe la Protection). ${n} cumul${n > 1 ? 's' : ''}, ne disparaît que consommé.` },
   courant: { label: 'Courant', color: '#ffe14a', text: (n) => `${n} Courant. Chaque carte jouée en donne 1 ; il retombe à 0 à la fin de ton tour. À 10 Courant, le Poing Plasma se forge (une fois par tour).` },
-  marque: { label: 'Marque', color: '#ffc61a', text: (n) => `${n} Marque. Chaque fois qu’il reçoit une Marque, il perd autant de PV que sa Marque totale (la Protection ne compte pas). Ne disparaît pas.` },
+  marque: { label: 'Marque', color: '#ffc61a', text: (n) => `${n} Marque. Chaque fois que tu appliques des Marques (à n’importe quel ennemi), tous les ennemis marqués perdent autant de PV que leur Marque (la Protection ne compte pas). Ne disparaît pas.` },
   elan: { label: 'Élan', color: '#ffb84d', text: (n) => `Au début de ton prochain tour, gagne ${n} Protection. L’Élan est ensuite divisé par deux à la fin de ton tour.` },
 };
 

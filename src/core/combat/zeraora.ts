@@ -18,8 +18,29 @@ export interface ZerState {
   plasmaTurn: number;
   /** Poing Plasma créé pendant ce combat (à ajouter au deck de la run). */
   forged: number[];
+  /** Méga-Zeraora (carte Méga-Évolution) : chaque gain de Courant donne 1 de plus. */
+  mega: boolean;
+  /** Marques posées pendant l'effet en cours : toutes les Marques se déclenchent une fois l'effet fini. */
+  markPending: boolean;
+  /** Profondeur des effets en cours de résolution. */
+  depth: number;
 }
-export const newZerState = (): ZerState => ({ keepTurn: -1, voltTurn: -1, plasmaTurn: -1, forged: [] });
+export const newZerState = (): ZerState => ({ keepTurn: -1, voltTurn: -1, plasmaTurn: -1, forged: [], mega: false, markPending: false, depth: 0 });
+
+/** Les Marques se déclenchent : chaque ennemi marqué perd autant de PV que sa Marque (Protection ignorée). */
+export function procMarks(c: Combat): void {
+  c.zer.markPending = false;
+  let hit = false;
+  for (const e of c.aliveEnemies()) {
+    const m = e.statuses.marque ?? 0;
+    if (m > 0) { c.loseHp(e, e.uid, m, 'marque'); hit = true; }
+  }
+  if (hit) c.checkEnd();
+}
+/** Fin d'un effet de carte : les Marques posées pendant l'effet se déclenchent. */
+export function zeraoraEffectDone(c: Combat): void {
+  if (c.zer.depth === 0 && c.zer.markPending) procMarks(c);
+}
 
 const isPlasma = (defId: string) => defId === PLASMA_ID || defId.startsWith('plasma:');
 /** Le Poing Plasma se forge pour Zeraora (ou avec la Pile Plasma). */
@@ -58,18 +79,23 @@ export function zeraoraCardPlayed(c: Combat, d: CardDef, target: EnemyState | un
   if (c.player.character === 'zeraora') c.addStatus(c.player, 'player', 'courant', 1);
 }
 
-/** Avant une pose de statut : Absorb-Volt transforme la Paralysie en Courant. Renvoie true pour annuler la pose. */
-export function zeraoraBeforeStatus(c: Combat, f: Fighter, status: StatusId, stacks: number): boolean {
-  if (f !== c.player || c.player.character !== 'zeraora' || status !== 'paralysie' || stacks <= 0) return false;
+/** Avant une pose de statut : Absorb-Volt transforme la Paralysie en Courant, Méga-Zeraora gagne 1 Courant de plus.
+ *  Renvoie le cumul à poser (0 : pose annulée). */
+export function zeraoraStacks(c: Combat, f: Fighter, status: StatusId, stacks: number): number {
+  if (f !== c.player || stacks <= 0) return stacks;
+  if (status === 'courant' && c.zer.mega) return stacks + 1;
+  if (c.player.character !== 'zeraora' || status !== 'paralysie') return stacks;
   c.events.push({ type: 'player-move', name: 'Absorb-Volt : la Paralysie devient du Courant !' });
   c.addStatus(c.player, 'player', 'courant', 2 * stacks);
-  return true;
+  return 0;
 }
 
 /** Après une pose de statut : Marques (perte de PV), paliers du Courant (Absorb-Volt, Danse Plasma, Poing Plasma). */
 export function zeraoraAfterStatus(c: Combat, f: Fighter, who: Who, status: StatusId, stacks: number, total: number): void {
-  if (status === 'marque' && typeof who === 'number' && stacks > 0 && f.hp > 0 && total > 0) {
-    c.loseHp(f, who, total, 'marque');
+  // Marques (comme les Marques de la Gardienne) : poser une Marque déclenche les Marques de tous les ennemis
+  if (status === 'marque' && typeof who === 'number' && stacks > 0) {
+    c.zer.markPending = true;
+    if (c.zer.depth === 0) procMarks(c);
     return;
   }
   if (status !== 'courant' || f !== c.player || stacks <= 0) return;
@@ -161,6 +187,14 @@ export const ZERAORA_EFFECTS: Partial<EffectHandlers> = {
         if (t && m > 0) for (const e of c.aliveEnemies()) if (e !== t) c.addStatus(e, e.uid, 'marque', m);
         break;
       }
+      case 'mega':
+        if (c.zer.mega) break;
+        c.zer.mega = true;
+        if (p.character === 'zeraora') { p.dex = 10319; p.name = 'Méga-Zeraora'; p.isMega = true; }
+        c.events.push({ type: 'player-move', name: `${p.character === 'zeraora' ? 'Zeraora' : p.name} méga-évolue !` });
+        c.addStatus(p, 'player', 'attaque', 3);
+        c.addStatus(p, 'player', 'defense', 3);
+        break;
       case 'execution': execute(c, t, n); break;
       case 'execution-courant': execute(c, t, n + cur); break;
       case 'execution-marque': execute(c, t, (t?.statuses.marque ?? 0) * n); break;
@@ -180,9 +214,10 @@ export function zeraoraFxText(e: Extract<Effect, { kind: 'zeraora' }>, sub: (fx:
     case 'decharge-tous': return `Inflige <b>${n}</b> dégât${n > 1 ? 's' : ''} par Courant à tous les ennemis. Ton Courant retombe à 0.`;
     case 'marque-courant': return n === 1 ? 'Applique autant de Marque que ton Courant.' : `Applique 1 Marque par tranche de ${n} Courant.`;
     case 'marque-courant-tous': return n === 1 ? 'Applique à tous les ennemis autant de Marque que ton Courant.' : `Applique à tous les ennemis 1 Marque par tranche de ${n} Courant.`;
-    case 'declenche-marques': return n === 1 ? 'Chaque ennemi marqué perd autant de PV que sa Marque.' : `Chaque ennemi marqué perd ${n} × sa Marque en PV.`;
+    case 'declenche-marques': return n === 1 ? 'Déclenche les Marques : chaque ennemi marqué perd autant de PV que sa Marque.' : `Chaque ennemi marqué perd ${n} × sa Marque en PV.`;
     case 'declenche-cible': return `La cible perd <b>${n}</b> × sa Marque en PV.`;
     case 'propage-marque': return 'Chaque autre ennemi reçoit autant de Marque que la cible.';
+    case 'mega': return 'Zeraora méga-évolue pour le combat : Attaque +3, Défense +3, et chaque gain de Courant donne 1 Courant de plus.';
     case 'execution': return `<b>Exécution</b> : si la cible a ${n} PV ou moins, elle est mise K.O.`;
     case 'execution-courant': return `<b>Exécution</b> : si la cible a ${n} PV ou moins (+1 par Courant), elle est mise K.O.`;
     case 'execution-marque': return `<b>Exécution</b> : si la cible a ${n === 1 ? 'autant de' : `${n} × sa Marque en`} PV ${n === 1 ? 'que sa Marque ' : ''}ou moins, elle est mise K.O.`;

@@ -19,7 +19,7 @@ const setup = (ids: string[], relics: string[] = ['pile-plasma'], hp = 300) => {
 
 describe('Zeraora', () => {
   it('80 cartes, toutes débloquables sauf le départ et le Poing Plasma, avec un texte', () => {
-    expect(ZERAORA_CARDS.length).toBe(80);
+    expect(ZERAORA_CARDS.length).toBe(81); // 80 + Méga-Évolution
     const unlock = new Set(Object.values(UNLOCKS.zeraora ?? {}).flat());
     for (const d of rewardPool('zeraora')) expect(unlock.has(d.id), d.id).toBe(true);
     expect(rewardPool('zeraora').some((d) => d.id === 'zer-poing-plasma')).toBe(false);
@@ -76,6 +76,33 @@ describe('Zeraora', () => {
     c.playCard(2, e.uid); // 4 Marque → −4
     expect(e.hp).toBe(294);
     expect(e.statuses.marque).toBe(4);
+  });
+
+  it('Marques de la Gardienne : poser une Marque déclenche celles de tous les ennemis', () => {
+    const deck = [{ uid: 1, defId: 'zer-regard-noir', upgraded: false }, { uid: 2, defId: 'zer-groz-yeux', upgraded: false }, { uid: 3, defId: 'zer-toile-elek', upgraded: false }];
+    const c = new Combat({ character: 'zeraora', deck, enemies: ['rattata', 'rattata'], seed: 'Z', relics: [] } as never);
+    c.hand = [...c.hand, ...c.drawPile]; c.drawPile = [];
+    const [a, b] = c.enemies;
+    for (const e of [a, b]) { e.hp = e.maxHp = 300; e.statuses = {}; }
+    c.player.energy = 5;
+    c.playCard(1, a.uid); // a : 3 Marque → −3
+    expect([a.hp, b.hp]).toEqual([297, 300]);
+    c.playCard(2, b.uid); // b : 2 Marque → a −3, b −2
+    expect([a.hp, b.hp]).toEqual([294, 298]);
+    c.playCard(3, a.uid); // Toile Élek : +1 à tous, un seul déclenchement → a −4, b −3
+    expect([a.hp, b.hp]).toEqual([290, 295]);
+  });
+
+  it('Zeraoranite : +1 PA, Méga-Évolution (Attaque +3, Défense +3, +1 Courant par gain)', () => {
+    const { c, e } = setup(['zer-mega-evolution', 'zer-vive-attaque'], ['zeraoranite']);
+    expect(c.player.maxEnergy).toBe(4);
+    c.playCard(1, e.uid);
+    expect(c.player.dex).toBe(10319);
+    expect(c.player.statuses.attaque).toBe(3);
+    expect(c.player.statuses.defense).toBe(3);
+    const before = c.player.statuses.courant ?? 0;
+    c.playCard(2, e.uid); // Vive-Attaque : +1 (carte) +1 (jouée), chacun +1 en Méga
+    expect(c.player.statuses.courant).toBe(before + 4);
   });
 
   it('Exécution sous le seuil', () => {

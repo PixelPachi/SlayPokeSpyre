@@ -15,7 +15,7 @@ import { CONFUSION } from './confusion';
 import { LIGOTE, tickLigote } from './ligote';
 import { DAMAGE_MODIFIERS } from './modifiers';
 import { decrement } from './stacks';
-import { zeraoraAfterStatus, zeraoraBeforeStatus } from '../zeraora';
+import { zeraoraAfterStatus, zeraoraStacks } from '../zeraora';
 
 
 /** Une pose de statut en cours : les règles peuvent modifier le cumul ou le statut, ou l'annuler. */
@@ -58,7 +58,8 @@ export function addStatus(c: Combat, f: Fighter, who: Who, status: StatusId, sta
   if (f === c.player && f.evoTalent === 'phyllali' && (status === 'attaque' || status === 'defense') && stacks < 0) { c.achAdd('feuilleGarde'); return; }
   // Ligoté infligé au joueur : jamais plus de 2 cumuls
   if (f === c.player && status === 'ligote' && stacks > 0) { stacks = Math.min(stacks, 2 - (f.statuses.ligote ?? 0)); if (stacks <= 0) return; }
-  if (zeraoraBeforeStatus(c, f, status, stacks)) return; // Absorb-Volt : la Paralysie devient du Courant
+  stacks = zeraoraStacks(c, f, status, stacks); // Absorb-Volt (Paralysie → Courant), Méga-Zeraora (+1 Courant)
+  if (!stacks) return;
   const x: ApplyCtx = { c, f, who, status, stacks, requested: stacks };
   for (const rule of BEFORE_APPLY) if (rule(x)) return;
   STATUS_DEFS[x.status]?.beforeStack?.(x);

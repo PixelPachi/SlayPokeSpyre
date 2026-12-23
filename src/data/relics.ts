@@ -81,6 +81,8 @@ export const RELICS: RelicDef[] = [
     text: 'Au passage à l’acte 2, Évoli peut choisir de rester Évoli. S’il reste Évoli, ses cartes Adaptable déclenchent leur effet deux fois.' },
   { id: 'pile-plasma', name: 'Pile Plasma', sprite: 'electirizer', rarity: 'depart', owner: 'zeraora',
     text: 'Chaque tour commence avec 2 Courant. À 10 Courant, le Poing Plasma se forge (une fois par tour) : la première fois il rejoint ton deck, la deuxième il s’améliore, puis il gagne +1 à toutes ses valeurs à chaque fois.' },
+  { id: 'zeraoranite', name: 'Zeraoranite', sprite: 'zeraoranite', rarity: 'rare', owner: 'zeraora', free: true,
+    text: '+1 PA par tour. Ajoute à ton deck la carte Méga-Évolution : Zeraora devient Méga-Zeraora pour le combat (Attaque +3, Défense +3, chaque gain de Courant donne 1 Courant de plus).' },
   { id: 'marque-chasseur', name: 'Marque du Chasseur', sprite: 'sharp-beak', rarity: 'peu-commun', owner: 'zeraora',
     text: 'Le premier ennemi mis K.O. de chaque combat te rend 1 PA et te fait piocher 2 cartes.' },
   { id: 'masque-illusion', name: 'Masque Illusion', sprite: 'masque-illusion', rarity: 'depart', owner: 'zorua',

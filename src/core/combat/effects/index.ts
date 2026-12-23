@@ -12,7 +12,7 @@ import { RESOURCES_EFFECTS } from './resources';
 import { DUO_BABY_EFFECTS } from './duo-baby';
 import { NOEL_EFFECTS } from './noel';
 import { CHAMPION_EFFECTS } from './champion';
-import { ZERAORA_EFFECTS } from '../zeraora';
+import { ZERAORA_EFFECTS, zeraoraEffectDone } from '../zeraora';
 import { checkGrudge } from '../cards';
 import { allAdaptables, cureOneStatus, triggerAdaptable } from '../evoli';
 
@@ -38,5 +38,8 @@ const HANDLERS: EffectHandlers = {
 /** Applique un effet de carte. */
 export function resolveEffect(c: Combat, eff: Effect, d: CardDef, target: EnemyState | undefined): void {
   const handler = HANDLERS[eff.kind] as EffectHandler<Effect['kind']> | undefined;
-  handler?.(c, eff as never, d, target, c.player);
+  c.zer.depth++;
+  try { handler?.(c, eff as never, d, target, c.player); } finally { c.zer.depth--; }
+  zeraoraEffectDone(c); // Marques posées pendant l'effet : elles se déclenchent toutes
+
 }

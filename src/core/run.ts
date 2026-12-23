@@ -940,6 +940,7 @@ export class Run {
   addRelic(id: string): void {
     if (this.relics.includes(id)) return;
     this.relics.push(id);
+    if (id === 'zeraoranite' && !this.deck.some((k) => k.defId === 'zer-mega-evolution')) this.addCard('zer-mega-evolution'); // Méga-Évolution de Zeraora
     if (id === 'capsule-memoire' && !this.capsule) { this.capsulePending = true; runHooks.capsule?.(this); } // la carte à enfermer se choisit tout de suite
     // PV Plus : +14 PV max (7 pour chacun du Duo)
     if (id === 'pv-plus') {

@@ -19,6 +19,9 @@ export const ZERAORA_CARDS: CardDef[] = [
   // ——— Carte unique, forgée à 10 Courant (jamais en récompense) ———
   { ...c('poing-plasma', 'Poing Plasma', 'electrik', 'attaque', 'rare', 2, 'ennemi', [dC(16), mk(3)], { effects: [dC(20, 2), mk(4)] }), special: true },
 
+  // ——— Méga-Évolution (Zeraoranite) ———
+  { ...c('mega-evolution', 'Méga-Évolution', 'electrik', 'talent', 'rare', 1, 'soi', [z('mega', 1)], { cost: 0 }), special: true },
+
   // ——— Départ ———
   c('etincelle', 'Étincelle', 'electrik', 'attaque', 'depart', 1, 'ennemi', [dmg(6)], { effects: [dmg(9)] }),
   c('detection', 'Détection', 'combat', 'technique', 'depart', 1, 'soi', [prot(5)], { effects: [prot(8)] }),
