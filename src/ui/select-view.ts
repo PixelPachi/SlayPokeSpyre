@@ -19,6 +19,9 @@ const BACK_FILES = import.meta.glob<string>('../assets/ui/dos-*.webp', { eager: 
 const BACKS: Partial<Record<string, string>> = Object.fromEntries(Object.entries(BACK_FILES).map(([p, u]) => [p.split('/').pop()!.replace('dos-', '').replace('.webp', ''), u]));
 
 const ORDER: CharacterId[] = ['riolu', 'vipelierre', 'kangourex', 'caninos', 'mew', 'quelorior', 'duo', 'mime', 'munja', 'zorua', 'evoli', 'zeraora'];
+/** Bandeau de portraits en pages de 11 : la flèche à droite passe aux Pokémon suivants (Zeraora prend la place de Riolu). */
+const PAGE_SIZE = 11;
+const PAGES: CharacterId[][] = Array.from({ length: Math.ceil(ORDER.length / PAGE_SIZE) }, (_, i) => ORDER.slice(i * PAGE_SIZE, (i + 1) * PAGE_SIZE));
 /** Carré de sélection sur deux lignes : la nouvelle ligne (Munja) au-dessus de la première. */
 const ILLUSTRATIONS: Partial<Record<CharacterId, string>> = {
   riolu: 'illustrations/riolu.webp',
@@ -51,6 +54,7 @@ const UNLOCK_TEXT: Record<CharacterId, string> = {
 
 export function renderSelect(root: HTMLElement, save: SaveData, onStart: (c: CharacterId) => void, onBack?: () => void, startLabel = 'Grimper la Tour du Temps'): void {
   let current: CharacterId = 'riolu';
+  let page = 0; // page du bandeau de portraits (11 par page)
   let lastStarter: string[] = [];
   const UNLOCKED = playableCharacters(save);
 
@@ -93,12 +97,14 @@ export function renderSelect(root: HTMLElement, save: SaveData, onStart: (c: Cha
             </div>`}
         </div>
         <div class="select-roster roster-cards">
-          ${ORDER.map((id) => {
+          ${PAGES[page].map((id) => {
             const lockedId = !UNLOCKED.includes(id);
             return `<button class="roster roster-card ${id === current ? 'on' : ''} ${lockedId ? 'locked' : ''}" data-id="${id}" data-tip="${lockedId ? 'Verrouillé' : esc(CHARACTERS[id].name)}">
               <img src="${asset(`ui/roster/${id}.webp`)}" alt="">
             </button>`;
           }).join('')}
+          ${Array.from({ length: PAGE_SIZE - PAGES[page].length }, () => '<span class="roster-card roster-ghost"></span>').join('')}
+          ${PAGES.length > 1 ? `<button class="roster-page" data-tip="${page < PAGES.length - 1 ? 'Pokémon suivants' : 'Retour aux premiers Pokémon'}">${page < PAGES.length - 1 ? '▼' : '▲'}</button>` : ''}
         </div>
       </div>`;
     fitSheet();
@@ -121,6 +127,7 @@ export function renderSelect(root: HTMLElement, save: SaveData, onStart: (c: Cha
 
   root.onclick = (ev) => {
     const t = ev.target as HTMLElement;
+    if (t.closest('.roster-page')) { page = (page + 1) % PAGES.length; return draw(); }
     const r = t.closest<HTMLElement>('.roster');
     if (r) {
       current = r.dataset.id as CharacterId;

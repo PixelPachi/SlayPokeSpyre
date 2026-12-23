@@ -2676,3 +2676,7 @@ html.mobile, html.mobile body { overscroll-behavior: none; -webkit-touch-callout
 .rush-rec-main span.top { color: #ffd24a; font-weight: 700; }
 .rush-rec-main small { opacity: .7; }
 .rush-formula { font-size: .85em; opacity: .8; }
+/* Sélection : pages de portraits */
+.roster-ghost { visibility: hidden; display: block; flex: none; width: 88px; height: 131px; }
+.roster-page { align-self: center; width: 46px; height: 46px; border-radius: 50%; border: 2px solid var(--gold); background: #0b1020cc; color: var(--gold); font-size: 20px; cursor: pointer; margin-left: 6px; box-shadow: 0 0 12px rgba(245, 200, 76, .45); transition: transform .15s; }
+.roster-page:hover { transform: scale(1.1); background: #1a2340; }
