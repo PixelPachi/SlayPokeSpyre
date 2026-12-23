@@ -20,7 +20,7 @@ export const VIPELIERRE_CARDS: CardDef[] = [
   c('feuille-magik', 'Feuille Magik', 'plante', 'attaque', 'commune', 1, 'ennemi', [si({ cible: 'vampigraine' }, [draw(1)]), dmg(6)], { effects: [si({ cible: 'vampigraine' }, [draw(1)]), dmg(9)] }, ['conservee']),
   c('mega-sangsue', 'Méga-Sangsue', 'plante', 'attaque', 'commune', 1, 'ennemi', [dmg(5, { drain: true, parStatut: 'vampigraine', parStatutX: 1 })], { effects: [dmg(7, { drain: true, parStatut: 'vampigraine', parStatutX: 1 })] }),
   c('souplesse', 'Souplesse', 'normal', 'attaque', 'commune', 2, 'ennemi', [dmg(12), st('attaque', -1, 'soi')], { effects: [dmg(16), st('attaque', -1, 'soi')] }),
-  c('balle-graine', 'Balle Graine', 'plante', 'attaque', 'commune', 1, 'ennemi', [dmg(2, { hits: 2, hitsMax: 5 }), st('vampigraine', 1)], { effects: [dmg(3, { hits: 2, hitsMax: 5 }), st('vampigraine', 1)] }),
+  c('balle-graine', 'Balle Graine', 'plante', 'attaque', 'commune', 1, 'ennemi', [dmg(2, { hits: 3, parCoup: { status: 'vampigraine', stacks: 1 } })], { effects: [dmg(3, { hits: 3, parCoup: { status: 'vampigraine', stacks: 1 } })] }),
   c('aeropique', 'Aéropique', 'vol', 'attaque', 'commune', 1, 'ennemi', [dmg(6), si({ cible: 'ligote' }, [draw(1)])], { effects: [dmg(9), si({ cible: 'ligote' }, [draw(1)])] }, ['conservee']),
   c('plaquage', 'Plaquage', 'normal', 'attaque', 'commune', 1, 'ennemi', [dmg(5, { contre: 'ligote' }), st('paralysie', 1)], { effects: [dmg(7, { contre: 'ligote' }), st('paralysie', 2)] }),
   c('meteores', 'Météores', 'normal', 'attaque', 'commune', 1, 'tous', [dmg(3, { parStatut: 'vampigraine', parStatutX: 1 })], { effects: [dmg(5, { parStatut: 'vampigraine', parStatutX: 1 })] }),
