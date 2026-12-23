@@ -471,7 +471,7 @@ export class CombatView {
       if (k === 'courant' && isPlayer && this.combat.player.character === 'zeraora') continue; // le Courant a sa jauge sous les PV
       if (k === 'visee' && isPlayer) continue; // la Visée s'affiche dans le carquois, sous les PV
       const info = STATUS_INFO[k];
-      const n = k === 'attaque' || k === 'defense' ? (v > 0 ? `+${v}` : `−${-v}`) : `${v}`;
+      const n = k === 'attaque' || k === 'defense' ? (v > 0 ? `+${v}` : `−${-v}`) : k === 'simple' && v > 50 ? '∞' : `${v}`;
       items.push(`<span class="status" style="--c:${info.color}" data-tip="${esc(info.label)} : ${esc(info.text(v))}">${iconImg(k)}${info.label} ${n}</span>`);
     }
     return `

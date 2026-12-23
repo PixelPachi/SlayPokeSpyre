@@ -3,6 +3,7 @@ import { zeraoraCardPlayed } from './zeraora';
 import { addPlumes, brindibouHit, observedDiscard, PLUME_ID } from './brindibou';
 import { zoneGuard } from './damage';
 import type { Combat } from './engine';
+import { mementoPicked } from './neutres-plus';
 import type { CardDef, Card, DuoSide, Effect, StatusId } from '../model';
 import { cardDef, scaleX, scaleValues, CARD_DEFS, CURSES, enchantId, withEnchantBonus } from '../../data/cards';
 import { MAX_TAGS, TAG_COLORS, TRAME_EXCLUDE, WEAVE_FX } from '../../data/tissage';
@@ -778,6 +779,7 @@ export function pickCard(c: Combat, uid: number): void {
     const backs = p.swap ? c.rng.shuffle(pool).slice(0, Math.max(1, p.swapBack ?? 1)) : [];
     c.events.push({ type: 'player-move', name: `${c.def(k).name} est épuisée` });
     c.exhaustCard(k);
+    if (p.memento) mementoPicked(c, c.def(k), p.memento);
     for (const back of backs) {
       c.exhaustPile.splice(c.exhaustPile.indexOf(back), 1);
       if (c.hand.length < MAX_HAND) c.hand.push(back); else c.discardPile.push(back);

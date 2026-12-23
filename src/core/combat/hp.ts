@@ -131,6 +131,7 @@ export function healPlayer(c: Combat, n: number): void {
 }
 
 export function healEnemy(c: Combat, e: EnemyState, n: number): void {
+  if ((e.statuses['anti-soin'] ?? 0) > 0) return; // Anti-Soin
   const h = Math.min(n, e.maxHp - e.hp);
   if (h <= 0) return;
   e.hp += h;
@@ -139,6 +140,7 @@ export function healEnemy(c: Combat, e: EnemyState, n: number): void {
 
 export function gainBlock(c: Combat, f: Fighter, who: Who, amount: number): void {
   let n = amount;
+  if (who !== 'player' && (f.statuses['anti-soin'] ?? 0) > 0) return; // Anti-Soin : pas de Protection
   n = Math.max(0, Math.floor(n));
   f.block += n;
   if (who === 'player') c.stats.peakBlock = Math.max(c.stats.peakBlock ?? 0, f.block);

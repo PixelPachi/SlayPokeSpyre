@@ -46,6 +46,8 @@ export type StatusId =
   | 'visee' // Brindibou : s'ajoute aux dégâts du prochain Tir (avec une Flèche-Plume), puis retombe à 0
   | 'cloue' // Brindibou : Flèches-Plumes plantées ; +25 % de dégâts subis
   | 'marque' // Zeraora : à chaque Marque reçue, perd autant de PV que sa Marque totale ; ne disparaît pas
+  | 'anti-soin' // Anti-Soin : ne peut plus se soigner ni gagner de Protection (1 tour par cumul)
+  | 'simple' // Rayon Simple : talent annulé (1 tour par cumul)
   | 'mue'; // Munja : empêche la prochaine perte de PV (un cumul par coup), ne disparaît que consommée
 
 export type Statuses = Partial<Record<StatusId, number>>;
@@ -366,7 +368,8 @@ export type Effect =
   | { kind: 'defausse-hasard'; count: number }
   | { kind: 'champion'; id: string; n: number }
   | { kind: 'zeraora'; id: string; n: number; fx?: Effect[] }
-  | { kind: 'brindibou'; id: string; n: number; fx?: Effect[] }; // effets uniques des cartes de Champion (Tournoi) // malédiction Amnésie : défausse des cartes au hasard // Couleur Caméléon copiée : prend le type de ta dernière carte jusqu'à la fin du tour
+  | { kind: 'brindibou'; id: string; n: number; fx?: Effect[] }
+  | { kind: 'neutre'; id: string; n: number }; // effets uniques des cartes de Champion (Tournoi) // malédiction Amnésie : défausse des cartes au hasard // Couleur Caméléon copiée : prend le type de ta dernière carte jusqu'à la fin du tour
 
 export type Keyword = 'epuisee' | 'conservee' | 'ephemere' | 'innee' | 'injouable' | 'echo' | 'eternelle' | 'imposteur' | 'glitchee' | 'adaptable' | 'lunaire' | 'solaire';
 

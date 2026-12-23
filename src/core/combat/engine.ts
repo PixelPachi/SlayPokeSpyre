@@ -818,6 +818,8 @@ export class Combat {
     block?: number;
     /** Cartes piochées une fois le choix fini (Vantardise). */
     draw?: number;
+    /** Mémento : la cible perd de l'Attaque selon le coût de la carte épuisée. */
+    memento?: { uid: number; per: number };
     /** On peut s'arrêter avant (« jusqu'à X cartes »). */
     optional?: boolean;
     /** Imposteur (Zorua) : la carte qui va imiter celle qu'on choisit. */

@@ -345,6 +345,8 @@ export function checkPhase(c: Combat, e: EnemyState): void {
 
 export function gimmickOf(_c: Combat, e: EnemyState): string | undefined {
   const def = ENEMY_DEFS[e.defId];
+  // Rayon Simple : talent annulé (jamais celui d'un champion du Tournoi)
+  if ((e.statuses.simple ?? 0) > 0 && def?.gimmick?.id !== 'champion') return undefined;
   if (e.phase === 2 && def?.phase2?.transform) return def.phase2.transform.gimmick.id;
   return def?.gimmick?.id;
 }

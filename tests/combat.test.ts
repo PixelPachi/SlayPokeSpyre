@@ -362,16 +362,16 @@ describe('cartes neutres', async () => {
   const { CHARACTERS } = await import('../src/data/characters');
   const { Run } = await import('../src/core/run');
 
-  it('78 cartes neutres, avec des types qu’aucun personnage n’a (hors Duo Électrik) et sans doublon de nom', () => {
+  it('86 cartes neutres, avec des types qu’aucun personnage n’a (hors Duo Électrik) et sans doublon de nom', () => {
     const neutral = neutralPool();
-    expect(neutral).toHaveLength(78);
+    expect(neutral).toHaveLength(86);
     const charTypes = new Set(Object.values(CHARACTERS).filter((c) => c.id !== 'duo' && c.id !== 'zeraora' && c.id !== 'brindibou' && c.id !== 'mime' && c.id !== 'munja' && c.id !== 'zorua' && c.id !== 'evoli').flatMap((c) => c.types));
     const otherNames = new Set(Object.values(CARD_DEFS).filter((c) => c.character !== 'normal').map((c) => c.name));
     for (const c of neutral) {
       if (c.id !== 'n-paresse' && !c.requires?.asleep) expect(charTypes.has(c.pokeType), c.name).toBe(false); // les cartes de sommeil gardent leur vrai type
       expect(otherNames.has(c.name), c.name).toBe(false);
     }
-    expect(new Set(neutral.map((c) => c.name)).size).toBe(78);
+    expect(new Set(neutral.map((c) => c.name)).size).toBe(86);
   });
 
   it('des cartes neutres apparaissent parfois dans les récompenses', () => {

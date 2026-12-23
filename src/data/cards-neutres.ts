@@ -20,8 +20,18 @@ function n(
 
 // Skin chromatique : talent légendaire commun à tous les Pokémon chromatiques
 const ECLAT: CardDef = { ...n('eclat-absolu', 'Éclat Absolu', 'fee', 'talent', 'legendaire', 3, 'soi', [{ kind: 'pouvoir', power: 'eclat-absolu', amount: 1 }], { cost: 2 }), skin: 'shiny' };
+const nx = (id: string, n: number): Effect => ({ kind: 'neutre', id, n });
 export const NEUTRAL_CARDS: CardDef[] = [
   ECLAT,
+  // ——— Cartes uniques : elles jouent avec les intentions, la météo, les boosts et les talents ———
+  n('moi-d-abord', 'Moi d’Abord', 'tenebres', 'technique', 'rare', 1, 'ennemi', [nx('moi-d-abord', 130)], { effects: [nx('moi-d-abord', 160)] }),
+  n('explosion', 'Explosion', 'roche', 'attaque', 'rare', 2, 'tous', [nx('explosion', 0), dmg(40)], { effects: [nx('explosion', 0), dmg(55)] }, ['epuisee']),
+  n('ball-meteo', 'Ball’Météo', 'vol', 'attaque', 'commune', 1, 'ennemi', [nx('ball-meteo', 6)], { effects: [nx('ball-meteo', 9)] }),
+  n('renversement', 'Renversement', 'tenebres', 'technique', 'peu-commune', 1, 'ennemi', [nx('renversement', 0)], { effects: [nx('renversement', 1)] }),
+  n('partage-force', 'Partage Force', 'fee', 'technique', 'peu-commune', 1, 'ennemi', [nx('partage-force', 0)], { effects: [nx('partage-force', 1)] }),
+  n('anti-soin', 'Anti-Soin', 'poison', 'technique', 'peu-commune', 1, 'ennemi', [st('anti-soin', 2)], { effects: [st('anti-soin', 3)] }),
+  n('memento', 'Mémento', 'tenebres', 'technique', 'peu-commune', 0, 'ennemi', [nx('memento', 2)], { effects: [nx('memento', 3)] }),
+  n('rayon-simple', 'Rayon Simple', 'acier', 'technique', 'rare', 1, 'ennemi', [nx('rayon-simple', 0)], { cost: 0 }, ['epuisee']),
   // ——— Skins primordiaux : le cri de Dialga Primal remplace une carte de départ ———
   n('hurle-temps', 'Hurle-Temps', 'dragon', 'attaque', 'depart', 2, 'ennemi', [dmg(30), { kind: 'recharge', amount: 2 }], { effects: [dmg(40), { kind: 'recharge', amount: 2 }] }),
 
