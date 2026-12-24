@@ -1,4 +1,5 @@
 import { cardDef } from './data/cards';
+import { installTranslator } from './core/i18n';
 import { openDeckOverlay } from './ui/run-ui';
 import { setShownCreme } from './data/cremy';
 import { setAdaptableOwner, setEeveeForm } from './data/evoli';
@@ -67,6 +68,7 @@ fitStage(stage);
 installTooltips(stage);
 installMobile(stage);
 installAudioUnlock();
+installTranslator(); // anglais : traduit le texte affiché (le français n'est pas touché)
 
 // Bouton son (barre du haut, écran titre) : musique + effets → effets seuls → muet
 // Réglages du son : un petit panneau avec le volume de la musique et des effets

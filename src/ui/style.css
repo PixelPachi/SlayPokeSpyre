@@ -2790,3 +2790,9 @@ html.mobile, html.mobile body { overscroll-behavior: none; -webkit-touch-callout
 .patch-list h3 small { color: #9fb0dd; font-size: 13px; }
 .patch-list li { margin: 4px 0; line-height: 1.4; }
 @media (max-width: 900px) { .title-patch { top: auto; bottom: 70px; right: 16px; padding: 8px 12px; } .title-patch span { font-size: 16px; } }
+
+/* Écran titre : choix de la langue */
+.title-lang { position: absolute; right: 34px; top: 124px; display: flex; gap: 0; padding: 0; border-radius: 10px; overflow: hidden; border: 2px solid rgba(255, 211, 77, .6); background: rgba(10, 12, 30, .8); cursor: pointer; animation: item-in .6s .6s ease-out backwards; }
+.title-lang span { padding: 6px 14px; font-family: var(--font-num); font-size: 18px; color: #9fb0dd; }
+.title-lang span.on { background: linear-gradient(180deg, #ffd76a, #e9a826); color: #1a1430; }
+@media (max-width: 900px) { .title-lang { top: auto; bottom: 130px; right: 16px; } }

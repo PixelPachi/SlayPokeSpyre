@@ -1,3 +1,4 @@
+import { lang, setLang, type Lang } from '../core/i18n';
 import { PATCH_NOTES } from '../data/patch-notes';
 import { SIGNATURE_CARDS } from '../data/events-celebi';
 import { EEVEE_EVOS } from '../data/evoli';
@@ -65,6 +66,7 @@ export function renderTitle(root: HTMLElement, a: TitleActions): void {
         ${items.map((it, i) => `<button class="t-item ${it.cls}" style="animation-delay:${0.25 + i * 0.09}s"><span>${esc(it.label)}</span>${it.sub ? `<small>${esc(it.sub)}</small>` : ''}</button>`).join('')}
       </nav>
       <div class="title-foot">Fan-game Pokémon non officiel</div>
+      <button class="title-lang" data-tip="Langue / Language (English: bêta, traduction en cours)"><span class="${lang() === 'fr' ? 'on' : ''}" data-lang="fr">FR</span><span class="${lang() === 'en' ? 'on' : ''}" data-lang="en">EN</span></button>
       <button class="title-patch"><b>📜</b><span>Notes de mise à jour</span><small>${esc(PATCH_NOTES[0].date)}</small></button>
       <button class="tb-sound title-sound" data-tip="Régler le son">${soundIcon()}</button>
     </div>`;
@@ -80,6 +82,8 @@ export function renderTitle(root: HTMLElement, a: TitleActions): void {
     if (t.closest('.t-history')) return a.onHistory();
     if (t.closest('.t-save')) return a.onSave();
     if (t.closest('.title-patch')) return patchNotes(root);
+    const lg = t.closest<HTMLElement>('[data-lang]');
+    if (lg && lg.dataset.lang !== lang()) return setLang(lg.dataset.lang as Lang);
   };
 }
 
