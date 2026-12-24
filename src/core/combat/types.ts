@@ -89,6 +89,8 @@ export type CombatEvent =
   | { type: 'aura'; amount: number }
   | { type: 'enemy-move'; uid: number; name: string; move?: EnemyMove; damage?: number }
   | { type: 'player-move'; name: string }
+  /** Crèmy : une sucrerie agit (posée en fin de tour) ou est dégustée, vers une cible. */
+  | { type: 'sweet'; o: import('../../data/cremy').OrnId; eaten: boolean; target: number | 'player' }
   /** Une carte en active une autre (Atout, Photocopie, Métronome) : on montre la carte jouée. */
   | { type: 'show-card'; def: CardDef; label: string; failed?: boolean }
   /** Duo : Posipi et Négapi échangent leur place (Relais ou Court-Circuit). */

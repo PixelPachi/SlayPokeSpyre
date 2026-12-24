@@ -2753,3 +2753,14 @@ html.mobile, html.mobile body { overscroll-behavior: none; -webkit-touch-callout
 .creme-options .eevee-opt { width: 190px; }
 .creme-options .eevee-opt small.creme-recette { opacity: .8; font-style: italic; }
 .orn-ico { width: 24px; height: 24px; vertical-align: middle; image-rendering: pixelated; }
+
+/* Crèmy : sucreries qui filent vers leur cible */
+.vfx-sweet { position: absolute; width: 40px; height: 40px; margin: -20px 0 0 -20px; display: grid; place-items: center; border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,.95), color-mix(in srgb, var(--c) 45%, transparent)); box-shadow: 0 0 14px var(--c); animation: vfx-sweet-fly .46s cubic-bezier(.45,-.2,.7,1) forwards; pointer-events: none; z-index: 30; }
+.vfx-sweet img { width: 34px; height: 34px; image-rendering: pixelated; }
+.vfx-sweet.eaten { animation: vfx-sweet-eat .6s cubic-bezier(.5,-.3,.7,1) forwards; }
+@keyframes vfx-sweet-fly { 0% { transform: translate(0,0) scale(.7); opacity: 0; } 15% { opacity: 1; } 55% { transform: translate(calc(var(--dx) * .55), calc(var(--dy) * .55 - 50px)) scale(1) rotate(180deg); } 100% { transform: translate(var(--dx), var(--dy)) scale(.8) rotate(360deg); opacity: .9; } }
+@keyframes vfx-sweet-eat { 0% { transform: scale(1); } 20% { transform: scale(1.6); filter: brightness(1.5); } 30% { transform: scale(1.3) rotate(-12deg); } 65% { transform: translate(calc(var(--dx) * .6), calc(var(--dy) * .6 - 60px)) scale(1.2) rotate(200deg); } 100% { transform: translate(var(--dx), var(--dy)) scale(1) rotate(360deg); } }
+.vfx-sugar { position: absolute; width: 7px; height: 7px; margin: -3px 0 0 -3px; border-radius: 50%; background: var(--c); box-shadow: 0 0 6px var(--c); animation: vfx-sugar .6s ease-out forwards; pointer-events: none; z-index: 30; }
+@keyframes vfx-sugar { to { transform: translate(var(--px), var(--py)) scale(.2); opacity: 0; } }
+.vfx-sugar-ring { position: absolute; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%; border: 3px solid var(--c); animation: vfx-sugar-ring .52s ease-out forwards; pointer-events: none; z-index: 30; }
+@keyframes vfx-sugar-ring { to { transform: scale(5); opacity: 0; } }

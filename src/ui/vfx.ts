@@ -292,3 +292,28 @@ export function playMarkStrike(layer: HTMLElement, x: number, y: number): void {
   layer.appendChild(box);
   setTimeout(() => box.remove(), 700);
 }
+
+/** Crèmy : une sucrerie file de l'arc au-dessus de sa tête vers sa cible, puis éclate en paillettes sucrées.
+ *  Dégustée : elle grossit d'abord (croquée), le trajet et l'éclat sont plus grands. */
+export function playSweet(layer: HTMLElement, x1: number, y1: number, x2: number, y2: number, img: string, color: string, eaten: boolean): void {
+  const self = Math.hypot(x2 - x1, y2 - y1) < 200; // effet sur soi (Fraise, Baie…) : elle descend sur Crèmy
+  const el = document.createElement('div');
+  el.className = `vfx-sweet${eaten ? ' eaten' : ''}`;
+  el.style.cssText = `left:${x1}px;top:${y1}px;--dx:${x2 - x1}px;--dy:${y2 - y1}px;--c:${color}`;
+  el.innerHTML = `<img src="${img}" alt="">`;
+  layer.appendChild(el);
+  const dur = eaten ? 600 : 460;
+  setTimeout(() => {
+    el.remove();
+    const n = eaten ? 14 : 8;
+    for (let i = 0; i < n; i++) {
+      const p = document.createElement('div');
+      p.className = 'vfx-sugar';
+      const a = (i / n) * Math.PI * 2 + Math.random() * 0.4, r = (eaten ? 46 : 28) * (0.6 + Math.random() * 0.6);
+      p.style.cssText = `left:${x2}px;top:${y2}px;--px:${Math.cos(a) * r}px;--py:${Math.sin(a) * r}px;--c:${i % 3 ? color : '#fff'}`;
+      layer.appendChild(p);
+      setTimeout(() => p.remove(), 600);
+    }
+    if (eaten) { const ring = document.createElement('div'); ring.className = 'vfx-sugar-ring'; ring.style.cssText = `left:${x2}px;top:${y2}px;--c:${color}`; layer.appendChild(ring); setTimeout(() => ring.remove(), 520); }
+  }, self ? dur * 0.8 : dur);
+}

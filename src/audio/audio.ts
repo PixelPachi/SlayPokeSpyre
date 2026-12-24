@@ -557,12 +557,12 @@ export function sfxType(type: PokeType, power = 1): void {
 }
 
 /** Petits bruitages d'interface et de combat. */
-export function sfx(name: 'coup' | 'protection' | 'soin' | 'ko' | 'statut' | 'baie' | 'argent' | 'tenu' | 'croque' | 'clic' | 'victoire' | 'defaite' | 'carte' | 'shiny' | 'cloche'): void {
+export function sfx(name: 'coup' | 'protection' | 'soin' | 'ko' | 'statut' | 'baie' | 'argent' | 'tenu' | 'croque' | 'clic' | 'victoire' | 'defaite' | 'carte' | 'shiny' | 'cloche' | 'deguste' | 'sucrerie'): void {
   const c = sfxReady();
   if (!c) return;
   const t = c.currentTime + 0.01;
   const o = sfxBus;
-  if (name !== 'shiny' && name !== 'cloche' && playSe(c, name)) return;
+  if (name !== 'shiny' && name !== 'cloche' && name !== 'deguste' && name !== 'sucrerie' && playSe(c, name)) return;
   switch (name) {
     case 'coup': tone(o, t, 180, 0.12, 'square', 0.25, { glide: 0.4 }); noise(o, t, 0.08, 0.35, 'lowpass', 1500); break;
     case 'protection': tone(o, t, 330, 0.15, 'triangle', 0.4, { glide: 1.3 }); tone(o, t, 990, 0.12, 'sine', 0.15); break;
@@ -570,6 +570,14 @@ export function sfx(name: 'coup' | 'protection' | 'soin' | 'ko' | 'statut' | 'ba
     case 'ko': tone(o, t, 400, 0.6, 'square', 0.25, { glide: 0.15 }); break;
     case 'statut': tone(o, t, 700, 0.1, 'triangle', 0.2, { glide: 0.6 }); break;
     case 'baie': tone(o, t, 600, 0.06, 'square', 0.2); tone(o, t + 0.07, 900, 0.1, 'square', 0.2); break;
+    // Crèmy déguste une sucrerie : croquant sucré puis petit carillon qui monte
+    case 'deguste':
+      noise(o, t, 0.05, 0.3, 'bandpass', 2400, { q: 2 });
+      noise(o, t + 0.07, 0.04, 0.22, 'bandpass', 3200, { q: 2 });
+      [1319, 1661, 1976, 2637].forEach((f, i) => tone(o, t + 0.12 + i * 0.055, f, 0.16, 'sine', 0.18));
+      break;
+    // Effet posé d'une sucrerie (fin de tour) : un petit « ting » léger
+    case 'sucrerie': tone(o, t, 1760, 0.12, 'sine', 0.12); tone(o, t + 0.05, 2349, 0.1, 'sine', 0.08); break;
     case 'clic': tone(o, t, 900, 0.03, 'square', 0.1); break;
     case 'carte': noise(o, t, 0.06, 0.15, 'bandpass', 3500, { q: 1.5 }); break;
     // Cloche de début de match (Tournoi) : deux coups de cloche métallique

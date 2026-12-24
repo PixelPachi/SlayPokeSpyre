@@ -114,10 +114,11 @@ export function eatEffect(c: Combat, o: OrnId): void {
   if (c.shinySkin && isCremy(c)) c.gainSpark(1); // Crème Scintillante
   c.events.push({ type: 'player-move', name: `${ORNS[o].icon} ${ORNS[o].name} dégustée !` });
   switch (o) {
-    case 'fraise': c.healPlayer(v); break;
-    case 'baie': c.gainBlock(p, 'player', v); break;
+    case 'fraise': fx(c, o, true, 'player'); c.healPlayer(v); break;
+    case 'baie': fx(c, o, true, 'player'); c.gainBlock(p, 'player', v); break;
     case 'coeur': {
       const t = mostCharmed(c);
+      if (t) fx(c, o, true, t.uid);
       if (t) {
         const dmg = v * (t.statuses.attraction ?? 0);
         if (dmg > 0) c.dealDamage(t, t.uid, dmg, 'normal');
@@ -126,13 +127,13 @@ export function eatEffect(c: Combat, o: OrnId): void {
       break;
     }
     case 'etoile': {
-      if (p.powers['crem-constellation']) for (const e of c.aliveEnemies()) c.dealDamage(e, e.uid, v, 'normal'); // Constellation : toutes les cibles
-      else { const t = randomFoe(c); if (t) c.dealDamage(t, t.uid, v, 'normal'); }
+      if (p.powers['crem-constellation']) for (const e of c.aliveEnemies()) { fx(c, o, true, e.uid); c.dealDamage(e, e.uid, v, 'normal'); } // Constellation : toutes les cibles
+      else { const t = randomFoe(c); if (t) { fx(c, o, true, t.uid); c.dealDamage(t, t.uid, v, 'normal'); } }
       break;
     }
-    case 'trefle': p.energy += 1 + (c.crem.fav === 'trefle' ? 1 : 0); c.draw(2 + (c.crem.fav === 'trefle' ? 1 : 0)); break;
-    case 'fleur': for (const e of c.aliveEnemies()) c.addStatus(e, e.uid, 'vampigraine', v); break;
-    case 'ruban': c.doubleNext += 1; if (c.crem.fav === 'ruban') c.addStatus(p, 'player', 'attaque', 1); break;
+    case 'trefle': fx(c, o, true, 'player'); p.energy += 1 + (c.crem.fav === 'trefle' ? 1 : 0); c.draw(2 + (c.crem.fav === 'trefle' ? 1 : 0)); break;
+    case 'fleur': for (const e of c.aliveEnemies()) { fx(c, o, true, e.uid); c.addStatus(e, e.uid, 'vampigraine', v); } break;
+    case 'ruban': fx(c, o, true, 'player'); c.doubleNext += 1; if (c.crem.fav === 'ruban') c.addStatus(p, 'player', 'attaque', 1); break;
   }
   if (p.powers['crem-voile-aroma']) c.gainBlock(p, 'player', 3 * p.powers['crem-voile-aroma']);
   if (p.powers['crem-recette'] && c.crem.creme === 'menthe') c.gainBlock(p, 'player', 4);
@@ -145,16 +146,16 @@ function passive(c: Combat, o: OrnId): void {
   const p = c.player;
   const v = ornValue(c, o, 'pose');
   switch (o) {
-    case 'fraise': c.healPlayer(v); break;
-    case 'baie': c.gainBlock(p, 'player', v); break;
-    case 'coeur': { const t = randomFoe(c); if (t) c.addStatus(t, t.uid, 'attraction', v); break; }
+    case 'fraise': fx(c, o, false, 'player'); c.healPlayer(v); break;
+    case 'baie': fx(c, o, false, 'player'); c.gainBlock(p, 'player', v); break;
+    case 'coeur': { const t = randomFoe(c); if (t) fx(c, o, false, t.uid); if (t) c.addStatus(t, t.uid, 'attraction', v); break; }
     case 'etoile': {
-      if (p.powers['crem-constellation']) for (const e of c.aliveEnemies()) c.dealDamage(e, e.uid, v, 'normal');
-      else { const t = randomFoe(c); if (t) c.dealDamage(t, t.uid, v, 'normal'); }
+      if (p.powers['crem-constellation']) for (const e of c.aliveEnemies()) { fx(c, o, false, e.uid); c.dealDamage(e, e.uid, v, 'normal'); }
+      else { const t = randomFoe(c); if (t) { fx(c, o, false, t.uid); c.dealDamage(t, t.uid, v, 'normal'); } }
       break;
     }
-    case 'fleur': { const t = randomFoe(c); if (t) c.addStatus(t, t.uid, 'vampigraine', v); break; }
-    case 'ruban': c.addStatus(p, 'player', 'attaque', v); break;
+    case 'fleur': { const t = randomFoe(c); if (t) fx(c, o, false, t.uid); if (t) c.addStatus(t, t.uid, 'vampigraine', v); break; }
+    case 'ruban': fx(c, o, false, 'player'); c.addStatus(p, 'player', 'attaque', v); break;
     case 'trefle': break;
   }
 }
@@ -194,6 +195,9 @@ export function cremyTurnStart(c: Combat): void {
     if (loss > 0) { c.crem.tempArome -= loss; c.addStatus(p, 'player', 'arome', -loss); }
   }
 }
+
+/** Animation : la sucrerie file vers sa cible. */
+const fx = (c: Combat, o: OrnId, eaten: boolean, target: number | 'player') => c.events.push({ type: 'sweet', o, eaten, target });
 
 function randomFoe(c: Combat): EnemyState | undefined {
   const a = c.aliveEnemies();

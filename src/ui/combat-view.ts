@@ -4,6 +4,7 @@ import { ENEMY_TALENTS } from '../data/enemy-openers';
 import { plasmaCards } from '../core/combat/zeraora';
 import { CHAMPION_SKIN_TALENT } from '../data/champions';
 import { zoneBgFrame } from '../data/zone-bg';
+import { playSweet } from './vfx';
 import { attackShape, playBeam, playMarkStrike, playGrudgeBlast, playOrb, playTickFx, playShield, playSprouts, playStatusFx, playTalent, playVfx } from './vfx';
 import { babySprite, killCombos, killKey, skinSprite } from '../data/skins';
 import { BERRY_DEFS } from '../data/berries';
@@ -778,7 +779,7 @@ export class CombatView {
       offsets.set(k, o + 1);
       return o;
     };
-    for (const ev of events) {
+    for (const [i, ev] of events.entries()) {
       switch (ev.type) {
         case 'damage': {
           const o = at(ev.target);
@@ -846,6 +847,19 @@ export class CombatView {
           this.whoEl(ev.target)?.classList.add('fainting');
           sfx('ko');
           break;
+        case 'sweet': { // Crèmy : la sucrerie quitte l'arc au-dessus de sa tête et file vers sa cible
+          const d = ORNS[ev.o];
+          const img = asset(`sprites/items/${ORN_SPRITE[ev.o]}.png`);
+          this.fxAt('player', (px, py) => this.fxAt(ev.target, (tx, ty) => {
+            const sx = px, sy = py - 150;
+            playSweet(this.fx, sx, sy, ev.target === 'player' ? px : tx, ev.target === 'player' ? py : ty, img, d.color, ev.eaten);
+          }));
+          sfx(ev.eaten ? 'deguste' : 'sucrerie');
+          // la suite (dégâts, soin…) s'affiche quand la sucrerie arrive sur sa cible
+          const rest = events.slice(i + 1);
+          if (rest.length) { setTimeout(() => this.showEvents(rest), ev.target === 'player' ? 380 : ev.eaten ? 560 : 440); return; }
+          break;
+        }
         case 'player-move':
           this.float('player', ev.name, 'move', 0);
           break;
