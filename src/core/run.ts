@@ -481,6 +481,7 @@ export class Run {
     const act = RUSH_STEPS[this.rushStep]?.act ?? this.act;
     if (act === this.act) return;
     this.act = act;
+    if (this.character === 'cremy' && act >= 2 && !this.cremyCreme) { this.cremyFav = this.favouriteOrn(); this.cremyChoicePending = true; } // Boss Rush : Crèmy évolue aussi
     if (this.duoHp) { this.maxHp += 6; this.duoHp = { posipi: this.duoMaxOf('posipi'), negapi: this.duoMaxOf('negapi') }; }
     else if (this.duoFused) this.maxHp += 6;
   }

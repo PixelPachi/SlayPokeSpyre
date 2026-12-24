@@ -115,4 +115,20 @@ describe('Crèmy', () => {
     expect(c.crem.orbs).toEqual(['etoile']);
     expect(e.hp).toBe(294); // la première Étoile, poussée dehors, est dégustée
   });
+  it('Boss Rush : Crèmy doit choisir sa crème en passant à la section 2', () => {
+    const run = new Run('R', 'cremy');
+    run.mode = 'rush' as never;
+    run.rushStep = 99;
+    run.act = 1;
+    (run as unknown as { rushNextSection: () => void }).rushNextSection.call(Object.assign(run, { rushStep: 0 }));
+    run.act = 1;
+    run.cremyUses = { baie: 4 };
+    // simule l'arrivée en section 2
+    run.act = 1; (run as unknown as { act: number }).act = 1;
+    const steps = (run as unknown as { rushStep: number });
+    for (let i = 0; i < 40 && run.act < 2; i++) { steps.rushStep = i; run.rushNextSection(); }
+    expect(run.act).toBe(2);
+    expect(run.cremyChoicePending).toBe(true);
+    expect(run.cremyFav).toBe('baie');
+  });
 });

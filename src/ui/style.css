@@ -2767,3 +2767,9 @@ html.mobile, html.mobile body { overscroll-behavior: none; -webkit-touch-callout
 
 /* Crèmy : noms des sucreries de leur couleur sur les cartes */
 .sweet-name { text-shadow: 0 0 2px #000, 0 1px 1px #000; }
+
+/* Modes de jeu verrouillés */
+.mode-card.mode-locked { filter: grayscale(.85) brightness(.75); cursor: not-allowed; }
+.mode-card .mode-img { position: relative; }
+.mode-lock { position: absolute; inset: 0; display: grid; place-items: center; font-size: 42px; text-shadow: 0 2px 6px #000; }
+.mode-card.mini .mode-lock { font-size: 26px; }

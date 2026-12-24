@@ -15,7 +15,9 @@ import { sfx } from '../audio/audio';
 export type GameMode = 'ascension' | 'rush' | 'tournoi';
 
 /** Écran « Nouvelle partie » : choisir le mode de jeu avant le Pokémon. */
-export function renderModeSelect(root: HTMLElement, onPick: (m: GameMode) => void, onBack: () => void): void {
+/** Modes verrouillés : texte de la condition à remplir. */
+export type ModeLocks = Partial<Record<GameMode, string>>;
+export function renderModeSelect(root: HTMLElement, onPick: (m: GameMode) => void, onBack: () => void, locks: ModeLocks = {}): void {
   const modes = [
     { id: 'ascension', name: 'Ascension', text: 'Grimpe la Tour du Temps : trois actes, des cartes à explorer, et Dialga Primal au sommet.', img: 'ui/modes/ascension.webp' },
     { id: 'rush', name: 'Boss Rush', text: 'Une seule grande carte : 9 Pokémon dominants, 3 gardiens, et Palkia au bout des Colonnes Lances. Rapporte moins d’EXP.', img: 'ui/modes/boss-rush.webp' },
@@ -32,15 +34,15 @@ export function renderModeSelect(root: HTMLElement, onPick: (m: GameMode) => voi
       <button class="btn back-title">← Écran titre</button>
       <h1 class="mode-title">Choisis ton mode de jeu</h1>
       <div class="mode-row">
-        ${modes.map((m) => `<button class="mode-card ${m.id === 'soon' ? 'soon' : ''}" data-mode="${m.id}" ${m.id === 'soon' ? 'disabled' : ''}>
-          <div class="mode-img"><img src="${asset(m.img)}" alt="" onerror="this.style.display='none'"></div>
-          <b>${esc(m.name)}</b><span>${esc(m.text)}</span>
-        </button>`).join('')}
+        ${modes.map((m) => { const lk = locks[m.id as GameMode]; return `<button class="mode-card ${lk ? 'soon mode-locked' : ''}" data-mode="${m.id}" ${lk ? 'disabled' : ''}>
+          <div class="mode-img"><img src="${asset(m.img)}" alt="" onerror="this.style.display='none'">${lk ? '<span class="mode-lock">🔒</span>' : ''}</div>
+          <b>${esc(m.name)}</b><span>${esc(lk ? `Verrouillé : ${lk}` : m.text)}</span>
+        </button>`; }).join('')}
         <div class="mode-stack">
-          ${soon.map((m) => `<button class="mode-card mini ${m.id ? '' : 'soon'}" ${m.id ? `data-mode="${m.id}"` : 'disabled'}>
-            <div class="mode-img"><img src="${asset(m.img)}" alt="" onerror="this.src='${asset('ui/modes/en-construction.webp')}'"></div>
-            <div class="mode-mini-txt"><b>${esc(m.name)}</b><span>${esc(m.text)}</span></div>
-          </button>`).join('')}
+          ${soon.map((m) => { const lk = m.id ? locks[m.id as GameMode] : undefined; return `<button class="mode-card mini ${m.id && !lk ? '' : 'soon'} ${lk ? 'mode-locked' : ''}" ${m.id && !lk ? `data-mode="${m.id}"` : 'disabled'}>
+            <div class="mode-img"><img src="${asset(m.img)}" alt="" onerror="this.src='${asset('ui/modes/en-construction.webp')}'">${lk ? '<span class="mode-lock">🔒</span>' : ''}</div>
+            <div class="mode-mini-txt"><b>${esc(m.name)}</b><span>${esc(lk ? `Verrouillé : ${lk}` : m.text)}</span></div>
+          </button>`; }).join('')}
         </div>
       </div>
     </div>`;

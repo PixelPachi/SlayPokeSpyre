@@ -7,7 +7,7 @@ import { BRACKET_FILLERS, CHAMPION_CREME_TALENT, championCreme, CHAMPION_SKIN_TA
 import { Rng } from '../core/rng';
 import { allRelics } from '../data/relics';
 import { topbar, openDeckOverlay, relicIcon } from './run-ui';
-import { bindDeck, renderEeveeChoice, renderShop } from './node-views';
+import { bindDeck, renderCremeChoice, renderEeveeChoice, renderShop } from './node-views';
 import { asset, esc } from './util';
 import { sfx } from '../audio/audio';
 import { cardDef } from '../data/cards';
@@ -189,6 +189,8 @@ export function renderVestiaire(root: HTMLElement, run: Run, done: Done): void {
     sfx('baie');
     run.act++;
     if (eevee) { run.eeveeChoicePending = true; return renderEeveeChoice(root, run, finish); }
+    // Crèmy : il choisit la crème de Charmilly (son ornement favori vient des sucreries posées jusque-là)
+    if (run.character === 'cremy' && !run.cremyCreme && nextEvo) { run.maxHp += nextEvo.hp; run.hp += nextEvo.hp; run.cremyFav = run.favouriteOrn(); run.cremyChoicePending = true; return renderCremeChoice(root, run, finish); }
     if (nextEvo) { if (run.duoHp) { run.duoGainMax('posipi', Math.ceil(nextEvo.hp / 2), true); run.duoGainMax('negapi', Math.floor(nextEvo.hp / 2), true); } else { run.maxHp += nextEvo.hp; run.hp += nextEvo.hp; } }
     finish();
   });

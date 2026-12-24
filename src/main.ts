@@ -21,6 +21,7 @@ import { championEnemies, TOURNOI_ROUNDS } from './data/champions';
 import { CombatView } from './ui/combat-view';
 import { renderMap } from './ui/map-view';
 import { renderZoneChoice } from './ui/zone-choice';
+import { renderCremeChoice } from './ui/node-views';
 import { renderActIntro, renderSummit, renderCentre, renderEvent, renderReward, renderRunEnd, renderShop, renderTreasure } from './ui/node-views';
 import { renderSelect } from './ui/select-view';
 import { asset, fitStage, installTooltips, showAchievement, toast } from './ui/util';
@@ -276,7 +277,15 @@ function title(): void {
     onPlay: () => {
       clearRun();
       clear();
-      renderModeSelect(screen, (m) => menu(m), title);
+      // Boss Rush : après avoir apaisé Dialga Primal une première fois ; Tournoi : avec au moins 7 Pokémon débloqués
+      const all = ['riolu', 'vipelierre', 'kangourex', 'caninos', 'mew', 'quelorior', 'duo', 'mime', 'munja', 'zorua', 'evoli', 'zeraora', 'brindibou', 'cremy'] as CharacterId[];
+      const dev = new URLSearchParams(location.search).has('tous');
+      const dialga = dev || all.some((c) => beatenBosses(save, c).includes('dialga-primal'));
+      const nChars = playableCharacters(save).length;
+      renderModeSelect(screen, (m) => menu(m), title, {
+        rush: dialga ? undefined : 'apaise Dialga Primal une première fois',
+        tournoi: nChars >= 7 ? undefined : `débloque au moins 7 Pokémon (${nChars} / 7)`,
+      });
     },
     onGlossary: () => {
       clear();
@@ -601,6 +610,7 @@ function rushEnter(run: Run): void {
   if (!s) return endRun(run, true);
   run.rushNextSection();
   persist(run, true);
+  if (run.cremyChoicePending) { clear(); return renderCremeChoice(screen, run, () => { persist(run, true); rushEnter(run); }); }
   const back = () => showMap(run);
   clear();
   switch (s.type) {
