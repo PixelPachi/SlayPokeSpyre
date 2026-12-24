@@ -11,7 +11,7 @@ export function lang(): Lang {
   try { return localStorage.getItem(KEY) === 'en' ? 'en' : 'fr'; } catch { return 'fr'; }
 }
 export function setLang(l: Lang): void {
-  try { localStorage.setItem(KEY, l); } catch { /* stockage indisponible */ }
+  try { localStorage.setItem(KEY, l); sessionStorage.setItem('slaypokespyre-lang-switch', '1'); } catch { /* stockage indisponible */ }
   location.reload();
 }
 

@@ -980,5 +980,9 @@ function showSkinUnlocks(character: CharacterId, skins: { id: string; name: stri
 
 // Les paramètres de test (?tous, ?seed, ?acte, ?evenement, ?boutique) mènent directement au choix du Pokémon
 const dev = new URLSearchParams(location.search);
-if (['tous', 'seed', 'acte', 'evenement', 'boutique', 'combat', 'bossrush', 'tournoi'].some((k) => dev.has(k))) menu();
+// Changement de langue : on revient toujours sur l'écran titre
+let langSwitch = false;
+try { langSwitch = sessionStorage.getItem('slaypokespyre-lang-switch') === '1'; sessionStorage.removeItem('slaypokespyre-lang-switch'); } catch { /* stockage indisponible */ }
+if (langSwitch) title();
+else if (['tous', 'seed', 'acte', 'evenement', 'boutique', 'combat', 'bossrush', 'tournoi'].some((k) => dev.has(k))) menu();
 else title();
