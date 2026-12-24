@@ -109,7 +109,7 @@ export const UNLOCKS: Partial<Record<CharacterId, Record<number, string[]>>> = {
 
   duo: {
     1: ['duo-etincelle-plus', 'duo-polarite-plus', 'duo-vague-positive', 'duo-coup-polarise', 'duo-etincelle-moins', 'duo-polarite-moins', 'duo-bouclier-ionique', 'duo-vague-negative', 'duo-decharge-x', 'duo-rempart-x', 'duo-orage-x', 'duo-surtension-x', 'duo-champ-magnetique-x', 'duo-pole-x', 'duo-coup-main', 'duo-etincelle', 'duo-etincelle-relais', 'duo-vive-attaque', 'duo-cage-magnetique', 'duo-ecran-lumiere', 'duo-inversion-poles', 'duo-relais', 'duo-feinte', 'duo-entrave'],
-    2: ['duo-court-circuit', 'duo-contre-courant', 'duo-arc-electrique', 'duo-rayon-signal', 'duo-torgnoles', 'duo-chargeur', 'duo-machoire-electrique', 'duo-tonnerre', 'duo-mur-lumiere'],
+    2: ['duo-court-circuit', 'duo-contre-courant', 'duo-arc-voltaique', 'duo-rayon-signal', 'duo-torgnoles', 'duo-chargeur', 'duo-machoire-electrique', 'duo-tonnerre', 'duo-mur-lumiere'],
     3: ['duo-ionisation', 'duo-mise-a-la-terre', 'duo-toile-elek', 'duo-charme', 'duo-onde-folie', 'duo-armure', 'duo-charge-foudre', 'duo-coup-double'],
     4: ['duo-decharge-positive', 'duo-pole-negatif', 'duo-cage-eclair', 'duo-eclat-magique', 'duo-gyroballe', 'duo-recharge', 'duo-synchrobruit'],
     5: ['duo-machination', 'duo-electrocution', 'duo-electacle', 'duo-soin'],

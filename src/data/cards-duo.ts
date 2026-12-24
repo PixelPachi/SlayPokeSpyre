@@ -74,7 +74,7 @@ export const DUO_CARDS: CardDef[] = [
   P('polarite-plus', 'Polarité Plus', 'electrik', 'technique', 'commune', 0, 'ennemi', [chg('plus', 2)], { effects: [chg('plus', 3)] }),
   P('vague-positive', 'Vague Positive', 'electrik', 'attaque', 'commune', 1, 'tous', [dmg(3), chg('plus', 1, 'tous')], { effects: [dmg(5), chg('plus', 1, 'tous')] }),
   P('coup-polarise', 'Coup Polarisé', 'electrik', 'attaque', 'commune', 1, 'ennemi', [dmg(6), pole('si', 'moins', 0, [dmg(4)])], { effects: [dmg(9), pole('si', 'moins', 0, [dmg(5)])] }),
-  P('arc-electrique', 'Arc Électrique', 'electrik', 'attaque', 'peu-commune', 2, 'ennemi', [multi(3, 3), chg('plus', 3)], { effects: [multi(4, 3), chg('plus', 3)] }),
+  P('arc-voltaique', 'Arc Voltaïque', 'electrik', 'attaque', 'peu-commune', 2, 'ennemi', [multi(3, 3), chg('plus', 3)], { effects: [multi(4, 3), chg('plus', 3)] }),
   P('ionisation', 'Ionisation', 'electrik', 'technique', 'peu-commune', 1, 'ennemi', [pole('x2', 'plus', 0)], { cost: 0 }),
   P('decharge-positive', 'Décharge Positive', 'electrik', 'attaque', 'peu-commune', 2, 'ennemi', [pole('decharge', 'plus', 4)], { effects: [pole('decharge', 'plus', 6)] }),
   P('foudre-bipolaire', 'Foudre Bipolaire', 'electrik', 'attaque', 'rare', 2, 'ennemi', [dmg(10), chg('plus', 2), chg('moins', 2)], { effects: [dmg(14), chg('plus', 2), chg('moins', 2)] }),
