@@ -102,4 +102,17 @@ describe('Crèmy', () => {
     const e = c.enemies[0];
     expect([e.intent, ...(e.extraIntents ?? [])].some((m) => m.id === 'voile-sucre')).toBe(true);
   });
+  it('Un autre Pokémon avec une carte de sucrerie : un seul emplacement', () => {
+    const deck = [{ uid: 1, defId: 'crem-etoile-sucre', upgraded: false }, { uid: 2, defId: 'crem-etoile-sucre', upgraded: false }];
+    const c = new Combat({ character: 'riolu', deck, enemies: ['rattata'], seed: 'R', relics: [] } as never);
+    expect(c.crem.slots).toBe(1);
+    expect(c.crem.orbs).toHaveLength(0);
+    const none = new Combat({ character: 'riolu', deck: [{ uid: 1, defId: 'crem-charge', upgraded: false }], enemies: ['rattata'], seed: 'R', relics: [] } as never);
+    expect(none.crem.slots).toBe(0);
+    c.hand = [...deck]; c.drawPile = []; c.player.energy = 5;
+    const e = c.enemies[0]; e.hp = e.maxHp = 300;
+    c.playCard(1); c.playCard(2);
+    expect(c.crem.orbs).toEqual(['etoile']);
+    expect(e.hp).toBe(294); // la première Étoile, poussée dehors, est dégustée
+  });
 });

@@ -26,6 +26,8 @@ export const newCremState = (): CremState => ({ orbs: [], slots: 3, eaten: 0, cr
 export const MAX_SLOTS = 8;
 
 const isCremy = (c: Combat) => c.player.character === 'cremy';
+/** La carte pose ou déguste des sucreries. */
+const usesSweets = (c: Combat, id: string, up: boolean) => { try { return JSON.stringify(c.def({ uid: -1, defId: id, upgraded: up }).effects).includes('"kind":"cremy"'); } catch { return false; } };
 
 /** Valeur d'une sucrerie : base + Arôme (sauf Trèfle et Ruban) + 1 si c'est le favori. */
 export function ornValue(c: Combat, o: OrnId, kind: 'pose' | 'deguste'): number {
@@ -65,7 +67,9 @@ export function sweetText(c: Combat, o: OrnId, kind: 'pose' | 'deguste'): string
 export function cremyStart(c: Combat, creme: CremeId | null | undefined, fav: OrnId | null | undefined): void {
   c.crem.creme = creme ?? null;
   c.crem.fav = fav ?? null;
-  if (c.has('vitrine-sucree')) c.crem.slots += 1;
+  // Les autres Pokémon : un seul emplacement, et seulement s'ils ont une carte de sucreries
+  if (!isCremy(c)) c.crem.slots = c.drawPile.some((k) => usesSweets(c, k.defId, k.upgraded)) ? 1 : 0;
+  if (c.has('vitrine-sucree') && (isCremy(c) || c.crem.slots > 0)) c.crem.slots += 1;
   if (!isCremy(c)) return;
   const start: OrnId[] = [];
   switch (creme) {
@@ -87,6 +91,7 @@ export function cremyStart(c: Combat, creme: CremeId | null | undefined, fav: Or
 /** Pose une sucrerie (si c'est plein, la plus ancienne est dégustée d'abord). */
 export function poser(c: Combat, o: OrnId | 'hasard', counts = true): void {
   const id: OrnId = o === 'hasard' ? c.rng.pick(ORN_IDS) : o;
+  if (c.crem.slots <= 0 && !isCremy(c)) c.crem.slots = 1; // carte de sucrerie obtenue en combat : un emplacement
   if (c.crem.slots <= 0) return;
   if (c.crem.orbs.length >= c.crem.slots) deguster(c, 1);
   c.crem.orbs.push(id);

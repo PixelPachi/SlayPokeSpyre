@@ -303,7 +303,7 @@ export class CombatView {
           ${this.hpBar(p)}
           ${p.character === 'zeraora' ? this.courantGauge() : ''}
           ${p.character === 'brindibou' || c.brin.arrows !== 1 || (p.statuses.visee ?? 0) > 0 ? this.quiverGauge() : ''}
-          ${p.character === 'cremy' || c.crem.orbs.length ? this.sweetsGauge() : ''}
+          ${p.character === 'cremy' || c.crem.slots > 0 ? this.sweetsGauge() : ''}
           ${c.duo ? this.duoBackHtml() : ''}
         </div>
         ${p.familiar ? this.babyHtml(p.familiar) : ''}
