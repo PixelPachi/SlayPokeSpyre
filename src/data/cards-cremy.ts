@@ -69,7 +69,7 @@ export const CREMY_CARDS: CardDef[] = [
   c('constellation', 'Constellation', 'fee', 'talent', 'rare', 2, 'soi', [power('crem-constellation', 1)], { cost: 1 }),
   c('creme-montee', 'Crème Montée', 'fee', 'talent', 'rare', 2, 'soi', [power('crem-montee', 1)], { cost: 1 }),
   c('arc-en-ciel', 'Arc-en-Ciel Sucré', 'fee', 'technique', 'rare', 2, 'soi', [pose('etoile'), pose('baie'), pose('fraise')], { effects: [pose('etoile'), pose('baie'), pose('fraise')], cost: 1 }, ['epuisee']),
-  c('aura-sucree', 'Aura Sucrée', 'fee', 'talent', 'rare', 3, 'soi', [power('crem-aura-sucree', 1)], { cost: 2 }),
+  c('aura-sucree', 'Aura Sucrée', 'fee', 'talent', 'rare', 4, 'soi', [power('crem-aura-sucree', 1)], { cost: 3 }, ['ephemere']),
   c('double-creme', 'Double Crème', 'fee', 'talent', 'rare', 3, 'soi', [power('crem-double', 1)], { cost: 2 }),
   c('explosion-saveurs', 'Explosion de Saveurs', 'fee', 'attaque', 'rare', 3, 'aleatoire', [cr('par-deguste', 3)], { effects: [cr('par-deguste', 4)] }),
   c('piece-montee', 'Pièce Montée', 'fee', 'technique', 'rare', 1, 'soi', [arome(4), power('crem-piece-montee', 1)], { effects: [arome(5), power('crem-piece-montee', 1)] }),
