@@ -61,7 +61,7 @@ export type PowerId =
   | 'glitch-amplifie' // Mew Glitch : Erreur Fatale
   | 'zer-reacteur' | 'zer-champ-magnetique' | 'zer-traqueur' | 'zer-danse-plasma' | 'zer-surtension' | 'zer-foudre-latente' // Zeraora
   | 'brin-plumage' | 'brin-concentration' | 'brin-vol-plane' | 'brin-tisse-ombre' | 'brin-retour' | 'brin-vision-nocturne' | 'brin-plumes-aiguisees' // Brindibou
-  | 'crem-recette' | 'crem-voile-aroma' | 'crem-boucle' | 'crem-montee' | 'crem-double' | 'crem-constellation' | 'crem-piece-montee' // Crèmy
+  | 'crem-recette' | 'crem-voile-aroma' | 'crem-boucle' | 'crem-montee' | 'crem-double' | 'crem-constellation' | 'crem-piece-montee' | 'crem-aura-sucree' // Crèmy
   | 'champ-herbu' | 'racines' | 'zenith-plante' | 'peau-dure' // Vipélierre
   | 'amour-filial' | 'eveil' | 'rancune' | 'croissance' | 'furie-maternelle' | 'garde-parentale' | 'duo-de-choc' | 'courant-marin' // Kangourex
   | 'reve-lucide' | 'monde-des-reves' // Mew Onirique

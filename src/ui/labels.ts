@@ -81,6 +81,7 @@ export const POWER_INFO: Record<PowerId, { label: string; text: (n: number) => s
   'crem-montee': { label: 'Crème Montée', text: (n) => `Au début de ton tour, pose ${n > 1 ? `${n} sucreries` : 'une sucrerie'} au hasard.` },
   'crem-double': { label: 'Double Crème', text: (n) => `La première carte de chaque tour est jouée deux fois${n > 1 ? ` (×${n})` : ''}.` },
   'crem-constellation': { label: 'Constellation', text: () => 'Tes Étoiles frappent tous les ennemis.' },
+  'crem-aura-sucree': { label: 'Aura Sucrée', text: (n) => `Au début de ton tour, gagne ${n} Arôme.` },
   'crem-piece-montee': { label: 'Pièce Montée', text: (n) => `Perd ${n} Arôme au début de ton tour.` },
   'brin-concentration': { label: 'Œil de Lynx', text: (n) => `Au début de ton tour, gagne ${n} Visée.` },
   'brin-vol-plane': { label: 'Vol Plané', text: (n) => `Au début de ton tour, Observe ${2 * n}.` },

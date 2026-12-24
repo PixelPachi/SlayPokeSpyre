@@ -73,4 +73,10 @@ describe('Crèmy', () => {
     const unlock = new Set(Object.values(UNLOCKS.cremy ?? {}).flat());
     for (const d of CREMY_CARDS.filter((x) => x.rarity !== 'depart')) expect(unlock.has(d.id), d.id).toBe(true);
   });
+  it('Aura Sucrée : +1 Arôme à chaque tour', () => {
+    const { c } = setup(['crem-aura-sucree']);
+    c.playCard(1);
+    c.endPlayerTurn(); for (const x of c.aliveEnemies()) { x.intent = { id: 'x', name: 'Rien', weight: 1 } as never; c.enemyAct(x.uid); } c.endEnemyTurn();
+    expect(c.player.statuses.arome).toBe(1);
+  });
 });

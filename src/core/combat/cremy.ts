@@ -185,6 +185,7 @@ export function cremyTurnStart(c: Combat): void {
       default: break;
     }
   }
+  if (pw['crem-aura-sucree']) c.addStatus(p, 'player', 'arome', pw['crem-aura-sucree']); // Aura Sucrée : +1 Arôme par tour
   if (pw['crem-montee']) for (let i = 0; i < pw['crem-montee']; i++) poser(c, 'hasard');
   if (pw['crem-double']) c.doubleNext += pw['crem-double'];
   if (pw['crem-piece-montee']) { c.addStatus(p, 'player', 'arome', -pw['crem-piece-montee']); }
