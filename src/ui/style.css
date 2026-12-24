@@ -2773,3 +2773,20 @@ html.mobile, html.mobile body { overscroll-behavior: none; -webkit-touch-callout
 .mode-card .mode-img { position: relative; }
 .mode-lock { position: absolute; inset: 0; display: grid; place-items: center; font-size: 42px; text-shadow: 0 2px 6px #000; }
 .mode-card.mini .mode-lock { font-size: 26px; }
+
+/* Écran titre : notes de mise à jour */
+.title-patch { position: absolute; right: 34px; top: 46px; display: grid; grid-template-columns: auto 1fr; column-gap: 12px; align-items: center; text-align: left;
+  padding: 12px 18px; border-radius: 14px; border: 2px solid rgba(255, 211, 77, .7); background: linear-gradient(180deg, rgba(20, 24, 52, .85), rgba(10, 12, 30, .85));
+  color: #fff; cursor: pointer; box-shadow: 0 6px 20px rgba(0, 0, 0, .5), 0 0 18px rgba(255, 190, 60, .25); animation: item-in .6s .5s ease-out backwards; transition: transform .18s, box-shadow .18s; }
+.title-patch b { grid-row: span 2; font-size: 30px; }
+.title-patch span { font-family: var(--font-num); font-size: 22px; color: #ffd76a; }
+.title-patch small { font-size: 12px; font-weight: 800; color: #b9c6ee; }
+.title-patch:hover { transform: translateY(-2px) scale(1.03); box-shadow: 0 8px 24px rgba(0, 0, 0, .55), 0 0 26px rgba(255, 190, 60, .45); }
+.patch-panel { position: relative; width: min(760px, 92vw); max-height: 84vh; display: flex; flex-direction: column; }
+.patch-close { position: absolute; right: 12px; top: 10px; padding: 4px 10px; }
+.patch-list { overflow-y: auto; padding-right: 8px; text-align: left; }
+.patch-list section { margin-bottom: 16px; }
+.patch-list h3 { margin: 6px 0; color: #ffd76a; display: flex; align-items: baseline; gap: 10px; }
+.patch-list h3 small { color: #9fb0dd; font-size: 13px; }
+.patch-list li { margin: 4px 0; line-height: 1.4; }
+@media (max-width: 900px) { .title-patch { top: auto; bottom: 70px; right: 16px; padding: 8px 12px; } .title-patch span { font-size: 16px; } }

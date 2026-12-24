@@ -1,0 +1,44 @@
+// Notes de mise à jour affichées depuis l'écran titre (la plus récente en premier).
+export interface PatchNote { date: string; title: string; items: string[] }
+
+export const PATCH_NOTES: PatchNote[] = [
+  {
+    date: '24 décembre 2026',
+    title: 'Crèmy et le Court-circuit',
+    items: [
+      'Nouveau Pokémon jouable : Crèmy, qui évolue en Charmilly. Il pose des sucreries au-dessus de sa tête (Fraise, Baie, Cœur, Étoile, Trèfle, Fleur, Ruban) qui agissent à chaque tour, et les déguste pour un effet plus fort. Se débloque en mangeant 15 baies.',
+      'Charmilly : 9 crèmes au choix, chacune avec son passif ; la sucrerie la plus posée à l’acte 1 devient son ornement favori (+1 à ses valeurs).',
+      '58 cartes pour Crèmy, dont Parfum Gourmand et Aura Sucrée qui donnent de l’Arôme (+1 aux sucreries).',
+      'Animations et sons des sucreries, noms des sucreries en couleur et avec une infobulle sur les cartes.',
+      'Crèmy rejoint le Tournoi des Champions : Voile Sucré, et un passif par crème pour Charmilly.',
+      'Posipi & Négapi : nouvel archétype Court-circuit (20 cartes). Posipi pose des Charges +, Négapi des Charges −, et un ennemi qui porte les deux explose.',
+      'Tous les Pokémon qui possèdent une carte de Crèmy ont un emplacement de sucrerie.',
+      'Le Boss Rush se débloque après avoir apaisé Dialga Primal une première fois, le Tournoi des Champions avec 7 Pokémon débloqués.',
+      'Nouvelles icônes : Cuillère en Argent, Lentille Visée, Carquois de Plumes, 13 icônes de succès.',
+      'Caninos : toutes ses cartes redessinées avec Caninos (et Arcanin pour les attaques puissantes).',
+      'Corrections : Gourmandise améliorée, Pièce Montée, Double Crème, défausses de cartes jouées deux fois.',
+    ],
+  },
+  {
+    date: '23 décembre 2026',
+    title: 'Brindibou et Zeraora',
+    items: [
+      'Nouveau Pokémon jouable : Brindibou (→ Efflèche → Archéduc). Arc bandé, Flèches-Plumes, Visée, ennemis Cloués et Observer. 84 cartes.',
+      'Nouveau Pokémon jouable : Zeraora. Courant, Absorb-Volt, Poing Plasma forgé, Marques et Méga-Évolution. Se débloque en infligeant 30 Paralysie.',
+      '8 nouvelles cartes neutres : Moi d’Abord, Explosion, Ball’Météo, Renversement, Partage Force, Anti-Soin, Mémento, Rayon Simple.',
+      'Glossaire : Ennemis, Dominants et Gardiens séparés, avec une grille de sprites à cliquer.',
+      'Refonte des cartes de Vipélierre, Riolu, Mew et M. Mime.',
+      'Boss Rush : chrono, score et records par Pokémon dans l’Historique.',
+      'Bruitages de combat, de menus et d’attaques par type.',
+    ],
+  },
+  {
+    date: '22 décembre 2026',
+    title: 'Le Tournoi des Champions',
+    items: [
+      'Nouveau mode : le Tournoi des Champions. 7 duels contre les autres Pokémon jouables, qui jouent leurs propres cartes.',
+      'Vestiaire, cartes de Champion, Rubans à débloquer, et le dernier vainqueur devient Champion en titre.',
+      'Zorua : les cartes copiées par Imposteur deviennent Usurpées, avec un cadre violet.',
+    ],
+  },
+];
