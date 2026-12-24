@@ -253,7 +253,9 @@ const MASC = new Set(['coeur', 'trefle', 'ruban']);
 const ornName = (o?: string) => (o && o !== 'hasard' ? ORNS[o as OrnId].name.replace(' en Sucre', '') : 'sucrerie au hasard');
 /** Nom d'une sucrerie écrit de sa couleur (sur les cartes). */
 export const sweetTip = (o: OrnId) => `<b>${ORNS[o].icon} ${ORNS[o].name}</b><br>Posée : ${ORNS[o].pose}.<br>Dégustée : ${ORNS[o].deguste}.`;
-export const sweetName = (o: OrnId, plural = false) => `<b class="sweet-name kw" style="color:${ORNS[o].color};--c:${ORNS[o].color}" data-tip="${sweetTip(o)}">${ornName(o)}${plural && !ornName(o).endsWith('s') ? 's' : ''}</b>`;
+/** Infobulle d'une sucrerie, prête à mettre dans un attribut data-tip (balises échappées). */
+export const sweetTipAttr = (o: OrnId) => sweetTip(o).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+export const sweetName = (o: OrnId, plural = false) => `<b class="sweet-name kw" style="color:${ORNS[o].color};--c:${ORNS[o].color}" data-tip="${sweetTipAttr(o)}">${ornName(o)}${plural && !ornName(o).endsWith('s') ? 's' : ''}</b>`;
 
 /** Texte des effets de Crèmy. */
 export function cremyFxText(e: Extract<Effect, { kind: 'cremy' }>, sub: (fx: Effect[]) => string): string {
