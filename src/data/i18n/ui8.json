@@ -133,5 +133,6 @@
 "Tes # frappent tous les ennemis.": "Your # hit all enemies.",
 "# : tu passes ton prochain tour.": "#: you skip your next turn.",
 "# # : tu passes ton prochain tour.": "# #: you skip your next turn.",
-"Inflige # dégâts. × (# + Tourmente de la cible).": "Deal # damage. × (# + the target's Torment)."
+"Inflige # dégâts. × (# + Tourmente de la cible).": "Deal # damage. × (# + the target's Torment).",
+"* #": "* #"
 }
