@@ -86,7 +86,7 @@ export const CHARACTERS: Record<CharacterId, CharacterDef> = {
   },
   cremy: {
     id: 'cremy', name: 'Crèmy', dex: [868, 869], types: ['fee'], maxHp: 66,
-    evolutions: [{ act: 2, dex: 869, name: 'Charmilly', types: ['fee'], hp: 8 }],
+    evolutions: [{ act: 2, dex: 869, name: 'Charmilly', types: ['fee'], hp: 4 }],
     talent: { name: 'Voile Sucré', text: 'Pose des sucreries (3 emplacements) : chacune a un effet à la fin de ton tour, et un effet plus fort quand tu la dégustes. Poser quand c’est plein déguste la plus ancienne. Chaque combat commence avec une Étoile. À l’acte 2, Crèmy évolue en Charmilly : tu choisis sa crème (un passif qui remplace l’Étoile de départ) et ta sucrerie la plus posée à l’acte 1 devient son ornement (+1 à ses valeurs).' },
     starterRelic: 'cuillere-argent',
     starterDeck: ['crem-charge', 'crem-charge', 'crem-charge', 'crem-charge', 'crem-garde-sucree', 'crem-garde-sucree', 'crem-garde-sucree', 'crem-garde-sucree', 'crem-etoile-sucre', 'crem-degustation'],
