@@ -26,7 +26,7 @@ Puis préciser la couleur :
 
 Quand les cadres seront faits, envoie-les-moi : j'ajusterai la position du nom, du coût et de la description pour qu'ils tombent pile dans les zones du cadre.
 
-## 2. Les illustrations des capacités (1294 images)
+## 2. Les illustrations des capacités (1311 images)
 
 Dossier : `src/assets/cartes/illustrations/`, format paysage **800 × 600** (4:3). Où déposer l'image : `neutres/<slug>.webp` pour une version sans Pokémon utilisée par des cartes du joueur (elle sert à tous les Pokémon qui apprennent la capacité, par exemple Façade), `ennemis/<slug>.webp` pour une version sans Pokémon réservée aux ennemis, `<perso>/<slug>.webp` pour une version dessinée avec le Pokémon du personnage, et `<perso>/<skin>/<slug>.webp` pour une carte propre à un skin (id du skin dans `src/data/skins.ts`).
 
@@ -36,8 +36,8 @@ Prompt commun :
 
 Puis, selon la colonne « Pokémon dans l'image » :
 
-- **Capacité exclusive (1005 images)** — un seul personnage l'apprend, il apparaît dans l'image : *« Le Pokémon <nom> lance la capacité <capacité> : <ambiance visuelle>. Le Pokémon est fidèle à son apparence officielle, en pleine action, l'effet de la capacité occupe une grande partie de l'image. »*
-- **Capacité partagée (289 images)** — plusieurs Pokémon l'apprennent, l'image sert pour tous : *« Capacité <capacité> : <ambiance visuelle>. Aucun Pokémon ni personnage : on montre la capacité elle-même (énergie, élément, impact, geste). »*
+- **Capacité exclusive (1019 images)** — un seul personnage l'apprend, il apparaît dans l'image : *« Le Pokémon <nom> lance la capacité <capacité> : <ambiance visuelle>. Le Pokémon est fidèle à son apparence officielle, en pleine action, l'effet de la capacité occupe une grande partie de l'image. »*
+- **Capacité partagée (292 images)** — plusieurs Pokémon l'apprennent, l'image sert pour tous : *« Capacité <capacité> : <ambiance visuelle>. Aucun Pokémon ni personnage : on montre la capacité elle-même (énergie, élément, impact, geste). »*
 
 Mew utilise les cartes de tous les personnages : une capacité que seuls Riolu et Mew apprennent (comme Aurasphère) montre Riolu, et Mew n'apparaît que sur ses propres capacités (Morphing, Métronome…).
 
@@ -81,7 +81,7 @@ Mew utilise les cartes de tous les personnages : une capacité que seuls Riolu e
 | `aqua-garde.png` | Aqua-Garde | Eau · Technique | Kangourex | **Kangourex** (avec son Bébé dans la poche) lance la capacité | jets et vagues d’eau bleue, éclaboussures | ☐ |
 | `aqua-jet.png` | Aqua-Jet | Eau · Attaque | Neutre | Aucun (capacité seule) | jets et vagues d’eau bleue, éclaboussures | ☐ |
 | `aqua-queue.png` | Aqua-Queue | Eau · Attaque | Kangourex | **Kangourex** (avec son Bébé dans la poche) lance la capacité | jets et vagues d’eau bleue, éclaboussures | ☐ |
-| `arc-electrique.png` | Arc Électrique | Électrik · Technique | Zeraora | **Zeraora** lance la capacité | éclairs jaunes, étincelles, arcs électriques | ☐ |
+| `arc-electrique.png` | Arc Électrique | Électrik · Attaque | Posipi & Négapi, Zeraora | Aucun (capacité seule) | éclairs jaunes, étincelles, arcs électriques | ☐ |
 | `arc-tendu.png` | Arc Tendu | Normal · Technique | Brindibou | **Brindibou** lance la capacité | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
 | `arc-volt.png` | Arc Volt | Électrik · Attaque | Zeraora | **Zeraora** lance la capacité | éclairs jaunes, étincelles, arcs électriques | ☐ |
 | `arc-en-ciel-sucre.png` | Arc-en-Ciel Sucré | Fée · Technique | Crèmy | **Crèmy** lance la capacité | lumière rose et blanche, étoiles, paillettes | ☐ |
@@ -150,6 +150,7 @@ Mew utilise les cartes de tous les personnages : une capacité que seuls Riolu e
 | `bouclier-d-ames.png` | Bouclier d’Âmes | Spectre · Technique | Munja | **Munja** lance la capacité | ombres violettes, flammes fantomatiques | ☐ |
 | `bouclier-de-lave.png` | Bouclier de Lave | Feu · Technique | Riolu | **Riolu** lance la capacité | flammes orange et rouges, braises, chaleur | ☐ |
 | `bouclier-de-nacre.png` | Bouclier de Nacre | Eau · Technique | Kangourex | **Kangourex** (avec son Bébé dans la poche) lance la capacité | jets et vagues d’eau bleue, éclaboussures | ☐ |
+| `bouclier-ionique.png` | Bouclier Ionique | Électrik · Technique | Posipi & Négapi | **Posipi & Négapi** lance la capacité | éclairs jaunes, étincelles, arcs électriques | ☐ |
 | `bouclier-negatif.png` | Bouclier Négatif | Électrik · Technique | Posipi & Négapi | **Posipi & Négapi** lance la capacité | éclairs jaunes, étincelles, arcs électriques | ☐ |
 | `bouclier-patissier.png` | Bouclier Pâtissier | Fée · Technique | Crèmy | **Crèmy** lance la capacité | lumière rose et blanche, étoiles, paillettes | ☐ |
 | `bouclier-plasma.png` | Bouclier Plasma | Électrik · Technique | Zeraora | **Zeraora** lance la capacité | éclairs jaunes, étincelles, arcs électriques | ☐ |
@@ -218,6 +219,7 @@ Mew utilise les cartes de tous les personnages : une capacité que seuls Riolu e
 | `champ-herbu.png` | Champ Herbu | Plante · Technique | Vipélierre | **Vipélierre** lance la capacité | lianes, feuilles, graines et lumière verte | ☐ |
 | `champ-magnetique.png` | Champ Magnétique | Électrik · Talent | Zeraora | **Zeraora** lance la capacité | éclairs jaunes, étincelles, arcs électriques | ☐ |
 | `champ-magnetique-x.png` | Champ Magnétique X | Électrik · Technique | Posipi & Négapi | **Posipi & Négapi** lance la capacité | éclairs jaunes, étincelles, arcs électriques | ☐ |
+| `champ-plus.png` | Champ Plus | Électrik · Talent | Posipi & Négapi | **Posipi & Négapi** lance la capacité | éclairs jaunes, étincelles, arcs électriques | ☐ |
 | `champ-psychique.png` | Champ Psychique | Psy · Talent | Mew, M. Mime | **M. Mime** lance la capacité | ondes psychiques roses et violettes, distorsion | ☐ |
 | `champ-synchro.png` | Champ Synchro | Électrik · Technique | Posipi & Négapi | **Posipi & Négapi** lance la capacité | éclairs jaunes, étincelles, arcs électriques | ☐ |
 | `chance-chromatique.png` | Chance Chromatique | Normal · Technique | Neutre | Aucun (capacité seule) | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
@@ -283,7 +285,7 @@ Mew utilise les cartes de tous les personnages : une capacité que seuls Riolu e
 | `constellation.png` | Constellation | Fée · Talent | Crèmy | **Crèmy** lance la capacité | lumière rose et blanche, étoiles, paillettes | ☐ |
 | `constellation-tissee.png` | Constellation Tissée | Psy · Attaque | Vipélierre | **Vipélierre** lance la capacité | ondes psychiques roses et violettes, distorsion | ☐ |
 | `contre.png` | Contre | Combat · Attaque | Riolu, Kangourex, Caninos | Aucun (capacité seule) | poings et coups, aura bleue, impact martial | ☐ |
-| `contre-courant.png` | Contre-Courant | Combat · Technique | Zeraora | **Zeraora** lance la capacité | poings et coups, aura bleue, impact martial | ☐ |
+| `contre-courant.png` | Contre-Courant | Électrik · Technique | Posipi & Négapi, Zeraora | Aucun (capacité seule) | éclairs jaunes, étincelles, arcs électriques | ☐ |
 | `contre-feinte.png` | Contre-Feinte | Ténèbres · Technique | Zorua | **Zorua** lance la capacité | ténèbres, griffes d’ombre, lueurs rouges | ☐ |
 | `contre-vent.png` | Contre-Vent | Vol · Technique | Brindibou | **Brindibou** lance la capacité | bourrasques, plumes, courants d’air | ☐ |
 | `contrefacon.png` | Contrefaçon | Ténèbres · Technique | Zorua | **Zorua** lance la capacité | ténèbres, griffes d’ombre, lueurs rouges | ☐ |
@@ -319,6 +321,7 @@ Mew utilise les cartes de tous les personnages : une capacité que seuls Riolu e
 | `coup-emprunte.png` | Coup Emprunté | Ténèbres · Attaque | Zorua | **Zorua** lance la capacité | ténèbres, griffes d’ombre, lueurs rouges | ☐ |
 | `coup-fourbe.png` | Coup Fourbe | Ténèbres · Attaque | Zorua | **Zorua** lance la capacité | ténèbres, griffes d’ombre, lueurs rouges | ☐ |
 | `coup-fulgurant.png` | Coup Fulgurant | Combat · Attaque | Zeraora | **Zeraora** lance la capacité | poings et coups, aura bleue, impact martial | ☐ |
+| `coup-polarise.png` | Coup Polarisé | Électrik · Attaque | Posipi & Négapi | **Posipi & Négapi** lance la capacité | éclairs jaunes, étincelles, arcs électriques | ☐ |
 | `coup-sournois.png` | Coup Sournois | Ténèbres · Attaque | Zeraora | **Zeraora** lance la capacité | ténèbres, griffes d’ombre, lueurs rouges | ☐ |
 | `coup-victoire.png` | Coup Victoire | Feu · Attaque | Caninos | **Caninos** lance la capacité | flammes orange et rouges, braises, chaleur | ☐ |
 | `coupe.png` | Coupe | Normal · Attaque | Vipélierre, Kangourex, Munja | Aucun (capacité seule) | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
@@ -328,6 +331,7 @@ Mew utilise les cartes de tous les personnages : une capacité que seuls Riolu e
 | `couronne-solaire.png` | Couronne Solaire | Feu · Attaque | Évoli | **Évoli** lance la capacité | flammes orange et rouges, braises, chaleur | ☐ |
 | `course-ardente.png` | Course Ardente | Feu · Technique | Caninos | **Caninos** lance la capacité | flammes orange et rouges, braises, chaleur | ☐ |
 | `course-folle.png` | Course Folle | Normal · Attaque | Évoli | **Évoli** lance la capacité | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
+| `court-circuit.png` | Court-Circuit | Électrik · Technique | Posipi & Négapi | **Posipi & Négapi** lance la capacité | éclairs jaunes, étincelles, arcs électriques | ☐ |
 | `couture-tenebreuse.png` | Couture Ténébreuse | Ténèbres · Attaque | Vipélierre | **Vipélierre** lance la capacité | ténèbres, griffes d’ombre, lueurs rouges | ☐ |
 | `couvaison.png` | Couvaison | Dragon · Technique | Kangourex | **Kangourex** (avec son Bébé dans la poche) lance la capacité | énergie draconique bleue et violette, écailles | ☐ |
 | `creativite.png` | Créativité | Psy · Talent | Mew | **Mew** lance la capacité | ondes psychiques roses et violettes, distorsion | ☐ |
@@ -378,6 +382,7 @@ Mew utilise les cartes de tous les personnages : une capacité que seuls Riolu e
 | `dard-nuee.png` | Dard-Nuée | Insecte · Attaque | Neutre | Aucun (capacité seule) | élytres, fils de soie, nuée verte | ☐ |
 | `debordement-de-pile.png` | Débordement de Pile | Normal · Attaque | Mew | **Mew** lance la capacité | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
 | `decharge.png` | Décharge | Électrik · Attaque | Zeraora | **Zeraora** lance la capacité | éclairs jaunes, étincelles, arcs électriques | ☐ |
+| `decharge-positive.png` | Décharge Positive | Électrik · Attaque | Posipi & Négapi | **Posipi & Négapi** lance la capacité | éclairs jaunes, étincelles, arcs électriques | ☐ |
 | `decharge-relais.png` | Décharge Relais | Poison · Attaque | Posipi & Négapi | **Posipi & Négapi** lance la capacité | liquide et fumée violets, bulles toxiques | ☐ |
 | `decharge-synchro.png` | Décharge Synchro | Électrik · Attaque | Posipi & Négapi | **Posipi & Négapi** lance la capacité | éclairs jaunes, étincelles, arcs électriques | ☐ |
 | `decharge-x.png` | Décharge X | Électrik · Attaque | Posipi & Négapi | **Posipi & Négapi** lance la capacité | éclairs jaunes, étincelles, arcs électriques | ☐ |
@@ -516,6 +521,8 @@ Mew utilise les cartes de tous les personnages : une capacité que seuls Riolu e
 | `etincelle.png` | Étincelle | Électrik · Attaque | Posipi & Négapi, Zeraora | Aucun (capacité seule) | éclairs jaunes, étincelles, arcs électriques | ☐ |
 | `etincelle-ardente.png` | Étincelle Ardente | Feu · Technique | Riolu | **Riolu** lance la capacité | flammes orange et rouges, braises, chaleur | ☐ |
 | `etincelle-champion.png` | Étincelle Champion | Électrik · Attaque | Posipi & Négapi | **Posipi & Négapi** lance la capacité | éclairs jaunes, étincelles, arcs électriques | ☐ |
+| `etincelle-moins.png` | Étincelle Moins | Électrik · Technique | Posipi & Négapi | **Posipi & Négapi** lance la capacité | éclairs jaunes, étincelles, arcs électriques | ☐ |
+| `etincelle-plus.png` | Étincelle Plus | Électrik · Attaque | Posipi & Négapi | **Posipi & Négapi** lance la capacité | éclairs jaunes, étincelles, arcs électriques | ☐ |
 | `etincelle-relais.png` | Étincelle Relais | Électrik · Attaque | Posipi & Négapi | **Posipi & Négapi** lance la capacité | éclairs jaunes, étincelles, arcs électriques | ☐ |
 | `etincelle-vive.png` | Étincelle Vive | Électrik · Attaque | Évoli | **Évoli** lance la capacité | éclairs jaunes, étincelles, arcs électriques | ☐ |
 | `etoile-du-berger.png` | Étoile du Berger | Fée · Technique | Munja | **Munja** lance la capacité | lumière rose et blanche, étoiles, paillettes | ☐ |
@@ -596,6 +603,7 @@ Mew utilise les cartes de tous les personnages : une capacité que seuls Riolu e
 | `force-cachee.png` | Force Cachée | Normal · Attaque | Caninos | **Caninos** lance la capacité | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
 | `forte-paume.png` | Forte-Paume | Combat · Attaque | Riolu | **Riolu** lance la capacité | poings et coups, aura bleue, impact martial | ☐ |
 | `forteresse.png` | Forteresse | Acier · Technique | Posipi & Négapi, M. Mime | Aucun (capacité seule) | métal brillant, reflets argentés, étincelles | ☐ |
+| `foudre-bipolaire.png` | Foudre Bipolaire | Électrik · Attaque | Posipi & Négapi | **Posipi & Négapi** lance la capacité | éclairs jaunes, étincelles, arcs électriques | ☐ |
 | `foudre-celeste.png` | Foudre Céleste | Électrik · Attaque | Zeraora | **Zeraora** lance la capacité | éclairs jaunes, étincelles, arcs électriques | ☐ |
 | `foudre-fatale.png` | Foudre Fatale | Électrik · Attaque | Zeraora, Évoli | Aucun (capacité seule) | éclairs jaunes, étincelles, arcs électriques | ☐ |
 | `foudre-latente.png` | Foudre Latente | Électrik · Talent | Zeraora | **Zeraora** lance la capacité | éclairs jaunes, étincelles, arcs électriques | ☐ |
@@ -717,6 +725,7 @@ Mew utilise les cartes de tous les personnages : une capacité que seuls Riolu e
 | `instinct-traqueur.png` | Instinct Traqueur | Ténèbres · Talent | Zeraora | **Zeraora** lance la capacité | ténèbres, griffes d’ombre, lueurs rouges | ☐ |
 | `interversion.png` | Interversion | Psy · Technique | Mew | **Mew** lance la capacité | ondes psychiques roses et violettes, distorsion | ☐ |
 | `inversion-de-poles.png` | Inversion de Pôles | Électrik · Technique | Posipi & Négapi | **Posipi & Négapi** lance la capacité | éclairs jaunes, étincelles, arcs électriques | ☐ |
+| `ionisation.png` | Ionisation | Électrik · Technique | Posipi & Négapi | **Posipi & Négapi** lance la capacité | éclairs jaunes, étincelles, arcs électriques | ☐ |
 | `jackpot.png` | Jackpot | Normal · Attaque | Quelorior | **Quelorior** lance la capacité | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
 | `jet-de-sable.png` | Jet de Sable | Sol · Talent | Munja | **Munja** lance la capacité | terre, sable, roches qui jaillissent du sol | ☐ |
 | `jet-du-gardien.png` | Jet du Gardien | Eau · Attaque | Kangourex | **Kangourex** (avec son Bébé dans la poche) lance la capacité | jets et vagues d’eau bleue, éclaboussures | ☐ |
@@ -816,11 +825,13 @@ Mew utilise les cartes de tous les personnages : une capacité que seuls Riolu e
 | `miroir-brise.png` | Miroir Brisé | Psy · Attaque | M. Mime | **M. Mime** lance la capacité | ondes psychiques roses et violettes, distorsion | ☐ |
 | `miroir-de-glace.png` | Miroir de Glace | Psy · Technique | M. Mime | **M. Mime** lance la capacité | ondes psychiques roses et violettes, distorsion | ☐ |
 | `miroir-spectral.png` | Miroir Spectral | Psy · Talent | Munja | **Munja** lance la capacité | ondes psychiques roses et violettes, distorsion | ☐ |
+| `mise-a-la-terre.png` | Mise à la Terre | Sol · Technique | Posipi & Négapi | **Posipi & Négapi** lance la capacité | terre, sable, roches qui jaillissent du sol | ☐ |
 | `mise-en-joue.png` | Mise en Joue | Normal · Technique | Brindibou | **Brindibou** lance la capacité | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
 | `missing-number.png` | Missing Number | Normal · Attaque | Mew | **Mew** lance la capacité | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
 | `missingno-sauvage.png` | MissingNo. Sauvage | Normal · Technique | Mew | **Mew** lance la capacité | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
 | `mitra-poing.png` | Mitra-Poing | Combat · Attaque | Riolu, Kangourex | Aucun (capacité seule) | poings et coups, aura bleue, impact martial | ☐ |
 | `moi-d-abord.png` | Moi d'Abord | Normal · Attaque | Mew, Neutre | Aucun (capacité seule) | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
+| `moins-absolu.png` | Moins Absolu | Électrik · Talent | Posipi & Négapi | **Posipi & Négapi** lance la capacité | éclairs jaunes, étincelles, arcs électriques | ☐ |
 | `moins-synchro.png` | Moins Synchro | Électrik · Talent | Posipi & Négapi | **Posipi & Négapi** lance la capacité | éclairs jaunes, étincelles, arcs électriques | ☐ |
 | `monde-des-reves.png` | Monde des Rêves | Fée · Talent | Mew | **Mew** lance la capacité | lumière rose et blanche, étoiles, paillettes | ☐ |
 | `morphing.png` | Morphing | Normal · Technique | Mew | **Mew** lance la capacité | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
@@ -987,6 +998,9 @@ Mew utilise les cartes de tous les personnages : une capacité que seuls Riolu e
 | `poing-volcan.png` | Poing Volcan | Feu · Attaque | Riolu | **Riolu** lance la capacité | flammes orange et rouges, braises, chaleur | ☐ |
 | `poing-karate.png` | Poing-Karaté | Combat · Attaque | Riolu | **Riolu** lance la capacité | poings et coups, aura bleue, impact martial | ☐ |
 | `poisse.png` | Poisse | Ténèbres · Statut | Neutre | Aucun (capacité seule) | ténèbres, griffes d’ombre, lueurs rouges | ☐ |
+| `polarite-moins.png` | Polarité Moins | Électrik · Technique | Posipi & Négapi | **Posipi & Négapi** lance la capacité | éclairs jaunes, étincelles, arcs électriques | ☐ |
+| `polarite-plus.png` | Polarité Plus | Électrik · Technique | Posipi & Négapi | **Posipi & Négapi** lance la capacité | éclairs jaunes, étincelles, arcs électriques | ☐ |
+| `pole-negatif.png` | Pôle Négatif | Électrik · Technique | Posipi & Négapi | **Posipi & Négapi** lance la capacité | éclairs jaunes, étincelles, arcs électriques | ☐ |
 | `pole-x.png` | Pôle X | Électrik · Attaque | Posipi & Négapi | **Posipi & Négapi** lance la capacité | éclairs jaunes, étincelles, arcs électriques | ☐ |
 | `polyvalence.png` | Polyvalence | Normal · Talent | Évoli | **Évoli** lance la capacité | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
 | `ponction.png` | Ponction | Insecte · Attaque | Munja | **Munja** lance la capacité | élytres, fils de soie, nuée verte | ☐ |
@@ -1054,7 +1068,7 @@ Mew utilise les cartes de tous les personnages : une capacité que seuls Riolu e
 | `raz-de-maree.png` | Raz-de-Marée | Eau · Attaque | Évoli | **Évoli** lance la capacité | jets et vagues d’eau bleue, éclaboussures | ☐ |
 | `raz-de-maree-maternel.png` | Raz-de-Marée Maternel | Eau · Attaque | Kangourex | **Kangourex** (avec son Bébé dans la poche) lance la capacité | jets et vagues d’eau bleue, éclaboussures | ☐ |
 | `reacteur-plasma.png` | Réacteur Plasma | Électrik · Talent | Zeraora | **Zeraora** lance la capacité | éclairs jaunes, étincelles, arcs électriques | ☐ |
-| `reaction-en-chaine.png` | Réaction en Chaîne | Poison · Technique | Vipélierre | **Vipélierre** lance la capacité | liquide et fumée violets, bulles toxiques | ☐ |
+| `reaction-en-chaine.png` | Réaction en Chaîne | Électrik · Attaque | Posipi & Négapi, Vipélierre | Aucun (capacité seule) | éclairs jaunes, étincelles, arcs électriques | ☐ |
 | `recette-de-la-maison.png` | Recette de la Maison | Fée · Talent | Crèmy | **Crèmy** lance la capacité | lumière rose et blanche, étoiles, paillettes | ☐ |
 | `recharge.png` | Recharge | Électrik · Technique | Posipi & Négapi, Zeraora | Aucun (capacité seule) | éclairs jaunes, étincelles, arcs électriques | ☐ |
 | `recherche-de-masque.png` | Recherche de Masque | Ténèbres · Technique | Zorua | **Zorua** lance la capacité | ténèbres, griffes d’ombre, lueurs rouges | ☐ |
@@ -1186,6 +1200,7 @@ Mew utilise les cartes de tous les personnages : une capacité que seuls Riolu e
 | `super-volcan.png` | Super-Volcan | Feu · Attaque | Riolu | **Riolu** lance la capacité | flammes orange et rouges, braises, chaleur | ☐ |
 | `supercherie.png` | Supercherie | Ténèbres · Attaque | Zorua | **Zorua** lance la capacité | ténèbres, griffes d’ombre, lueurs rouges | ☐ |
 | `surcharge.png` | Surcharge | Électrik · Technique | Zeraora | **Zeraora** lance la capacité | éclairs jaunes, étincelles, arcs électriques | ☐ |
+| `surcharge-polaire.png` | Surcharge Polaire | Électrik · Talent | Posipi & Négapi | **Posipi & Négapi** lance la capacité | éclairs jaunes, étincelles, arcs électriques | ☐ |
 | `surchauffe.png` | Surchauffe | Feu · Attaque | Caninos | **Caninos** lance la capacité | flammes orange et rouges, braises, chaleur | ☐ |
 | `surf.png` | Surf | Eau · Attaque | Neutre | Aucun (capacité seule) | jets et vagues d’eau bleue, éclaboussures | ☐ |
 | `surprise.png` | Surprise ! | Normal · Attaque | Munja | **Munja** lance la capacité | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
@@ -1275,6 +1290,8 @@ Mew utilise les cartes de tous les personnages : une capacité que seuls Riolu e
 | `usurpation.png` | Usurpation | Ténèbres · Technique | Zorua | **Zorua** lance la capacité | ténèbres, griffes d’ombre, lueurs rouges | ☐ |
 | `va-et-vient.png` | Va-et-Vient | Insecte · Attaque | Munja | **Munja** lance la capacité | élytres, fils de soie, nuée verte | ☐ |
 | `vague-de-fond.png` | Vague de Fond | Eau · Technique | Kangourex, Évoli | Aucun (capacité seule) | jets et vagues d’eau bleue, éclaboussures | ☐ |
+| `vague-negative.png` | Vague Négative | Électrik · Technique | Posipi & Négapi | **Posipi & Négapi** lance la capacité | éclairs jaunes, étincelles, arcs électriques | ☐ |
+| `vague-positive.png` | Vague Positive | Électrik · Attaque | Posipi & Négapi | **Posipi & Négapi** lance la capacité | éclairs jaunes, étincelles, arcs électriques | ☐ |
 | `vague-protectrice.png` | Vague Protectrice | Eau · Technique | Kangourex | **Kangourex** (avec son Bébé dans la poche) lance la capacité | jets et vagues d’eau bleue, éclaboussures | ☐ |
 | `vague-psy.png` | Vague Psy | Psy · Attaque | M. Mime | **M. Mime** lance la capacité | ondes psychiques roses et violettes, distorsion | ☐ |
 | `vampi-poing.png` | Vampi-Poing | Combat · Attaque | Riolu, Kangourex, Mew | Aucun (capacité seule) | poings et coups, aura bleue, impact martial | ☐ |

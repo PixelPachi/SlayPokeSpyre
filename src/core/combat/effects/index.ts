@@ -10,6 +10,7 @@ import { STATUS_EFFECTS } from './status';
 import { CARDS_FLOW_EFFECTS } from './cards-flow';
 import { RESOURCES_EFFECTS } from './resources';
 import { DUO_BABY_EFFECTS } from './duo-baby';
+import { DUO_POLES_EFFECTS } from './duo-poles';
 import { NOEL_EFFECTS } from './noel';
 import { CHAMPION_EFFECTS } from './champion';
 import { ZERAORA_EFFECTS, zeraoraEffectDone } from '../zeraora';
@@ -27,6 +28,7 @@ const HANDLERS: EffectHandlers = {
   ...CARDS_FLOW_EFFECTS,
   ...RESOURCES_EFFECTS,
   ...DUO_BABY_EFFECTS,
+  ...DUO_POLES_EFFECTS,
   ...NOEL_EFFECTS,
   ...CHAMPION_EFFECTS,
   ...ZERAORA_EFFECTS,

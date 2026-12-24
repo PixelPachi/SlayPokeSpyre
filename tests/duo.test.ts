@@ -63,3 +63,19 @@ it('Ligoté infligé au joueur : 2 cumuls au maximum', () => {
   c.addStatus(c.player, 'player', 'ligote', 3);
   expect(c.player.statuses.ligote).toBe(2);
 });
+
+it('Court-circuit : Charge + puis Charge − font exploser l’ennemi (3 dégâts par charge)', () => {
+  const deck = ['duo-polarite-plus', 'duo-polarite-moins', 'duo-reaction-en-chaine', 'duo-polarite-plus'].map((id, i) => ({ uid: i + 1, defId: id, upgraded: false }));
+  const c = new Combat({ character: 'duo', deck, enemies: ['rattata'], seed: 'CC', relics: [] } as never);
+  c.hand = [...deck]; c.drawPile = []; c.player.energy = 9;
+  const e = c.enemies[0]; e.hp = e.maxHp = 300; e.statuses = {}; e.block = 0;
+  c.playCard(1, e.uid);
+  expect(e.statuses['charge-plus']).toBe(2);
+  c.playCard(2, e.uid);
+  expect(300 - e.hp).toBe(12);
+  expect(e.statuses['charge-plus'] ?? 0).toBe(0);
+  c.playCard(4, e.uid);
+  c.playCard(3);
+  expect(300 - e.hp).toBe(20); // entrée en scène de Posipi (2) + Réaction en Chaîne : explosion forcée (2 charges, 6)
+});
+

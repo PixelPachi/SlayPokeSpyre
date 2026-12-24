@@ -65,6 +65,8 @@ export const STATUS_INFO: Record<StatusId, { label: string; color: string; text:
   visee: { label: 'Visée', color: '#9be36b', text: (n) => `${n} Visée : ton prochain Tir avec une Flèche-Plume inflige ${n} dégâts de plus, puis la Visée retombe à 0.` },
   'anti-soin': { label: 'Anti-Soin', color: '#ff6a9a', text: (n) => `Ne peut plus se soigner ni gagner de Protection (${n} tour${n > 1 ? 's' : ''}).` },
   simple: { label: 'Rayon Simple', color: '#d8d8d8', text: (n) => n > 50 ? 'Son talent est annulé pour tout le combat.' : `Son talent est annulé (${n} tour${n > 1 ? 's' : ''}).` },
+  'charge-plus': { label: 'Charge +', color: '#ff5a5a', text: (n) => `${n} charge(s) positive(s). Si l’ennemi reçoit aussi une Charge −, Court-circuit : 3 dégâts par charge.` },
+  'charge-moins': { label: 'Charge −', color: '#4fa8ff', text: (n) => `${n} charge(s) négative(s). Si l’ennemi reçoit aussi une Charge +, Court-circuit : 3 dégâts par charge.` },
   arome: { label: 'Arôme', color: '#ffb3d9', text: (n) => `Les effets de tes sucreries gagnent ${n > 0 ? '+' : ''}${n} (sauf Trèfle et Ruban).` },
   cloue: { label: 'Clouée', color: '#c9a36b', text: (n) => `${n} Flèche${n > 1 ? 's' : ''}-Plume${n > 1 ? 's' : ''} plantée${n > 1 ? 's' : ''} : subit 25 % de dégâts en plus. 3 coups sur elle (ou un K.O.) font revenir une Flèche.` },
   courant: { label: 'Courant', color: '#ffe14a', text: (n) => `${n} Courant. Chaque carte jouée en donne 1 ; il retombe à 0 à la fin de ton tour. À 10 Courant, le Poing Plasma se forge (une fois par tour).` },
@@ -81,6 +83,9 @@ export const POWER_INFO: Record<PowerId, { label: string; text: (n: number) => s
   'crem-montee': { label: 'Crème Montée', text: (n) => `Au début de ton tour, pose ${n > 1 ? `${n} sucreries` : 'une sucrerie'} au hasard.` },
   'crem-double': { label: 'Double Crème', text: (n) => `La première carte de chaque tour est jouée deux fois${n > 1 ? ` (×${n})` : ''}.` },
   'crem-constellation': { label: 'Constellation', text: () => 'Tes Étoiles frappent tous les ennemis.' },
+  'duo-surcharge-polaire': { label: 'Surcharge Polaire', text: (n) => `Tes Courts-circuits infligent ${3 + 2 * n} dégâts par charge.` },
+  'duo-champ-plus': { label: 'Champ Plus', text: (n) => `Au début de ton tour, ${n} Charge + à tous les ennemis.` },
+  'duo-moins-absolu': { label: 'Moins Absolu', text: (n) => `Chaque Court-circuit te donne ${3 * n} Protection.` },
   'crem-aura-sucree': { label: 'Aura Sucrée', text: (n) => `Au début de ton tour, gagne ${n} Arôme.` },
   'crem-piece-montee': { label: 'Pièce Montée', text: (n) => `Perd ${n} Arôme au début de ton tour.` },
   'brin-concentration': { label: 'Œil de Lynx', text: (n) => `Au début de ton tour, gagne ${n} Visée.` },
@@ -483,6 +488,17 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
         break;
       }
       case 'duo-inversion': parts.push('Échange les PV de Posipi et Négapi.'); break;
+      case 'pole': {
+        const pl = e.p === 'moins' ? '<b>Charge −</b>' : '<b>Charge +</b>';
+        const all = e.on === 'tous' ? ' à tous les ennemis' : '';
+        if (e.id === 'charge') parts.push(`Applique ${e.n} ${pl}${all}.`);
+        if (e.id === 'si') parts.push(`Si la cible a une ${pl} : ${lcFirst(cardText({ ...d, effects: e.fx ?? [], keywords: undefined }, null, null).replace(/<\/?p[^>]*>/g, ' ').trim())}`);
+        if (e.id === 'x2') parts.push(`Double les ${pl} de la cible.`);
+        if (e.id === 'decharge') parts.push(`Retire les ${pl} de la cible : ${e.n} dégâts par charge.`);
+        if (e.id === 'prot') parts.push(`Gagne ${e.n} Protection par charge sur les ennemis.`);
+        if (e.id === 'court') parts.push('Déclenche un <b>Court-circuit</b> sur chaque ennemi chargé.');
+        break;
+      }
       case 'duo-relais': parts.push('Ton partenaire passe en première ligne et cette carte compte comme une des siennes (entrée, Plus et Moins, Pile Synchro).'); break;
       case 'duo-soin': parts.push(`Soigne ${e.amount} PV à ton partenaire en retrait.`); break;
       case 'epine-tour': parts.push(`${e.amount} Épine jusqu’à ton prochain tour.`); break;

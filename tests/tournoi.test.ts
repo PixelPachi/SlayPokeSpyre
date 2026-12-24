@@ -94,7 +94,7 @@ describe('Tournoi des Champions', () => {
   });
   it('les champions posent leurs météos et terrains, et le Duo partage sa Protection', () => {
     let field = 0, shared = 0;
-    for (let s = 0; s < 8; s++) for (const ch of ['vipelierre', 'duo', 'kangourex', 'caninos'] as const) {
+    for (let s = 0; s < 24; s++) for (const ch of ['vipelierre', 'duo', 'kangourex', 'caninos'] as const) {
       const run = new Run('M' + s, 'riolu');
       const setup = championSetup('M' + s, 4, { character: ch }, run.deck);
       const c = new Combat({ character: 'riolu', deck: run.deck, enemies: championEnemies(ch), seed: `M${ch}${s}`, relics: [], hp: 999, maxHp: 999, champion: setup } as never);

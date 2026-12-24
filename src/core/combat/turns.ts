@@ -17,6 +17,7 @@ import { championRelicsTurn } from './champion-relics';
 import { zeraoraTurnEnd, zeraoraTurnStart } from './zeraora';
 import { brindibouAfterDraw, brindibouTurnStart } from './brindibou';
 import { cremyTurnEnd, cremyTurnStart } from './cremy';
+import { polesTurnStart } from './effects/duo-poles';
 
 export function startPlayerTurn(self: Combat): void {
   self.endingTurn = false;
@@ -104,6 +105,7 @@ export function startPlayerTurn(self: Combat): void {
   if (pw.turbo) self.addStatus(self.player, 'player', 'elan', pw.turbo);
   zeraoraTurnStart(self); // Pile Plasma, Réacteur Plasma, Instinct Traqueur
   brindibouTurnStart(self); // Plume Spectrale d'Archéduc, Arc-Feuille, talents
+  polesTurnStart(self); // Duo : Champ Plus
   cremyTurnStart(self); // Trèfles, Recette de la Maison, Crème Montée
   if (pw['courant-marin'] && self.player.familiar && self.player.familiar.hp > 0) { const g = 4 * pw['courant-marin']; self.player.familiar.block += g; self.events.push({ type: 'block', target: 'bebe', amount: g }); } // Courant Marin
   // Garde Parentale (Kangourex) : le Bébé gagne 3 Protection + 1 par Rage

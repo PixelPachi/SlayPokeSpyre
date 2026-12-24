@@ -44,6 +44,7 @@ export type StatusId =
   | 'vitesse' // Ningale / Ninjask : à 4, la prochaine carte à 1 PA est gratuite (et pioche 1)
   | 'courant' // Zeraora : +1 par carte jouée, retombe à 0 à la fin du tour ; à 10, forge le Poing Plasma
   | 'visee' // Brindibou : s'ajoute aux dégâts du prochain Tir (avec une Flèche-Plume), puis retombe à 0
+  | 'charge-plus' | 'charge-moins' // Duo : charges posées sur un ennemi (les deux ensemble = Court-circuit)
   | 'arome' // Crèmy : +1 aux valeurs de ses sucreries par stack
   | 'cloue' // Brindibou : Flèches-Plumes plantées ; +25 % de dégâts subis
   | 'marque' // Zeraora : à chaque Marque reçue, perd autant de PV que sa Marque totale ; ne disparaît pas
@@ -62,6 +63,7 @@ export type PowerId =
   | 'zer-reacteur' | 'zer-champ-magnetique' | 'zer-traqueur' | 'zer-danse-plasma' | 'zer-surtension' | 'zer-foudre-latente' // Zeraora
   | 'brin-plumage' | 'brin-concentration' | 'brin-vol-plane' | 'brin-tisse-ombre' | 'brin-retour' | 'brin-vision-nocturne' | 'brin-plumes-aiguisees' // Brindibou
   | 'crem-recette' | 'crem-voile-aroma' | 'crem-boucle' | 'crem-montee' | 'crem-double' | 'crem-constellation' | 'crem-piece-montee' | 'crem-aura-sucree' // Crèmy
+  | 'duo-surcharge-polaire' | 'duo-champ-plus' | 'duo-moins-absolu' // Duo : Court-circuit
   | 'champ-herbu' | 'racines' | 'zenith-plante' | 'peau-dure' // Vipélierre
   | 'amour-filial' | 'eveil' | 'rancune' | 'croissance' | 'furie-maternelle' | 'garde-parentale' | 'duo-de-choc' | 'courant-marin' // Kangourex
   | 'reve-lucide' | 'monde-des-reves' // Mew Onirique
@@ -330,6 +332,7 @@ export type Effect =
   | { kind: 'copie-epuisement'; count: number } // ajoute des copies de cette carte aux cartes épuisées
   | { kind: 'epuise-statuts'; burn: number; dmg?: number } // Feu Follet : épuise les Statuts et Malédictions de la main, Brûlure par carte
   | { kind: 'lien-destin'; min: number } // Lien du Destin : la cible tombe à 1 PV s'il y a assez de cartes épuisées
+  | { kind: 'pole'; id: 'charge' | 'si' | 'x2' | 'decharge' | 'prot' | 'court'; p?: 'plus' | 'moins'; n: number; on?: 'tous'; fx?: Effect[] } // Duo : charges + et − (Court-circuit)
   | { kind: 'si-relais'; fx: Effect[] } // Duo : effets bonus si la carte a déclenché un Relais
   | { kind: 'duo-inversion' } // Duo : échange les PV de Posipi et Négapi
   | { kind: 'duo-relais' } // Duo : fait passer le partenaire en première ligne

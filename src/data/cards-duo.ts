@@ -11,6 +11,9 @@ const c = cardMaker('duo', 'duo');
 const side = (s: DuoSide): CardMaker => (...a) => ({ ...c(...a), duoSide: s });
 const P = side('posipi');
 const N = side('negapi');
+// Court-circuit : charges + et − sur les ennemis
+const pole = (id: 'charge' | 'si' | 'x2' | 'decharge' | 'prot' | 'court', p: 'plus' | 'moins', n: number, fx?: import('../core/model').Effect[]): import('../core/model').Effect => ({ kind: 'pole', id, p, n, fx });
+const chg = (p: 'plus' | 'moins', n: number, on?: 'tous'): import('../core/model').Effect => ({ kind: 'pole', id: 'charge', p, n, on });
 
 export const DUO_CARDS: CardDef[] = [
   // ——— Carte signature full art (bénédiction de Célébi) ———
@@ -65,6 +68,28 @@ export const DUO_CARDS: CardDef[] = [
   // ——— Négapi : légendaire ———
   // Ouragan : frappe tous les ennemis une fois par carte Posipi jouée ce tour
   N('ouragan', 'Ouragan', 'electrik', 'attaque', 'legendaire', 2, 'tous', [dmg(6, { parPosipi: true })], { effects: [dmg(9, { parPosipi: true })] }),
+
+  // ——— Archétype Court-circuit : Posipi pose des Charges +, Négapi des Charges − ; les deux ensemble font exploser l'ennemi ———
+  P('etincelle-plus', 'Étincelle Plus', 'electrik', 'attaque', 'commune', 1, 'ennemi', [dmg(5), chg('plus', 1)], { effects: [dmg(7), chg('plus', 2)] }),
+  P('polarite-plus', 'Polarité Plus', 'electrik', 'technique', 'commune', 0, 'ennemi', [chg('plus', 2)], { effects: [chg('plus', 3)] }),
+  P('vague-positive', 'Vague Positive', 'electrik', 'attaque', 'commune', 1, 'tous', [dmg(3), chg('plus', 1, 'tous')], { effects: [dmg(5), chg('plus', 1, 'tous')] }),
+  P('coup-polarise', 'Coup Polarisé', 'electrik', 'attaque', 'commune', 1, 'ennemi', [dmg(6), pole('si', 'moins', 0, [dmg(4)])], { effects: [dmg(9), pole('si', 'moins', 0, [dmg(5)])] }),
+  P('arc-electrique', 'Arc Électrique', 'electrik', 'attaque', 'peu-commune', 2, 'ennemi', [multi(3, 3), chg('plus', 3)], { effects: [multi(4, 3), chg('plus', 3)] }),
+  P('ionisation', 'Ionisation', 'electrik', 'technique', 'peu-commune', 1, 'ennemi', [pole('x2', 'plus', 0)], { cost: 0 }),
+  P('decharge-positive', 'Décharge Positive', 'electrik', 'attaque', 'peu-commune', 2, 'ennemi', [pole('decharge', 'plus', 4)], { effects: [pole('decharge', 'plus', 6)] }),
+  P('foudre-bipolaire', 'Foudre Bipolaire', 'electrik', 'attaque', 'rare', 2, 'ennemi', [dmg(10), chg('plus', 2), chg('moins', 2)], { effects: [dmg(14), chg('plus', 2), chg('moins', 2)] }),
+  P('surcharge-polaire', 'Surcharge Polaire', 'electrik', 'talent', 'rare', 2, 'soi', [power('duo-surcharge-polaire', 1)], { cost: 1 }),
+  P('champ-plus', 'Champ Plus', 'electrik', 'talent', 'rare', 2, 'soi', [power('duo-champ-plus', 1)], { cost: 1 }),
+  N('etincelle-moins', 'Étincelle Moins', 'electrik', 'technique', 'commune', 1, 'ennemi', [prot(4), chg('moins', 1)], { effects: [prot(7), chg('moins', 2)] }),
+  N('polarite-moins', 'Polarité Moins', 'electrik', 'technique', 'commune', 0, 'ennemi', [chg('moins', 2)], { effects: [chg('moins', 3)] }),
+  N('bouclier-ionique', 'Bouclier Ionique', 'electrik', 'technique', 'commune', 1, 'soi', [prot(5), pole('prot', 'plus', 1)], { effects: [prot(8), pole('prot', 'plus', 1)] }),
+  N('vague-negative', 'Vague Négative', 'electrik', 'technique', 'commune', 1, 'tous', [prot(3), chg('moins', 1, 'tous')], { effects: [prot(5), chg('moins', 1, 'tous')] }),
+  N('contre-courant', 'Contre-Courant', 'electrik', 'technique', 'peu-commune', 1, 'ennemi', [prot(5), chg('moins', 2)], { effects: [prot(7), chg('moins', 3)] }),
+  N('mise-a-la-terre', 'Mise à la Terre', 'sol', 'technique', 'peu-commune', 1, 'soi', [pole('prot', 'plus', 2)], { effects: [pole('prot', 'plus', 3)] }),
+  N('pole-negatif', 'Pôle Négatif', 'electrik', 'technique', 'peu-commune', 2, 'tous', [prot(6), chg('moins', 2, 'tous')], { effects: [prot(9), chg('moins', 3, 'tous')] }),
+  N('moins-absolu', 'Moins Absolu', 'electrik', 'talent', 'rare', 1, 'soi', [power('duo-moins-absolu', 2)], { effects: [power('duo-moins-absolu', 3)] }),
+  c('court-circuit', 'Court-Circuit', 'electrik', 'technique', 'peu-commune', 1, 'ennemi', [chg('plus', 1), chg('moins', 1)], { cost: 0 }),
+  c('reaction-en-chaine', 'Réaction en Chaîne', 'electrik', 'attaque', 'rare', 2, 'tous', [pole('court', 'plus', 0)], { cost: 1 }, ['epuisee']),
 
   // ——— Multipi (fusion par le Pointeau ADN) : cartes violettes ———
   // Les attaques et défenses de départ fusionnent
