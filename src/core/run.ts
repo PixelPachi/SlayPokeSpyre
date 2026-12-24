@@ -4,6 +4,7 @@ import { primordialTypes, skinDef } from '../data/skins';
 // État d'une run : carte de l'acte, deck, PV, Pokédollars (sections 3 et 6 du GDD).
 import type { Form, Card, CardDef, CharacterId, DuoSide, EeveeEvo } from './model';
 import { EEVEE_EVOS, eeveeEvo } from '../data/evoli';
+import { charmillyDex, ORN_IDS, type CremeId, type OrnId } from '../data/cremy';
 
 /** Rappels vers l'interface (Duo : choisir qui tient un nouvel objet). */
 export const runHooks: { relicPicked?: (run: Run, id: string) => void; fightEnded?: (run: Run) => void; capsule?: (run: Run) => void } = {};
@@ -300,6 +301,7 @@ export class Run {
     if (this.character === 'zorua' && this.disguise) return { dex: this.disguise.dex, name: 'Zorua', types: [...this.disguise.types] };
     const ev = this.character === 'evoli' ? eeveeEvo(this.eeveeEvo) : undefined;
     if (ev) return { dex: ev.dex, name: ev.name, types: [ev.type] };
+    if (this.character === 'cremy' && this.cremyCreme && this.act >= 2) return { dex: charmillyDex(this.cremyCreme, this.cremyFav ?? 'etoile'), name: 'Charmilly', types: ['fee'] };
     const ch = CHARACTERS[this.character];
     const evo = this.evolutions.filter((e) => e.act <= this.act).pop();
     const sk = skinDef(this.character, this.skin);
@@ -429,6 +431,7 @@ export class Run {
     this.act++;
     this.disguise = null; // Zorua reprend sa vraie forme
     if (this.character === 'evoli' && this.act === 2 && !this.eeveeEvo && !this.eeveeStayed) this.eeveeChoicePending = true;
+    if (this.character === 'cremy' && this.act === 2 && !this.cremyCreme) { this.cremyFav = this.favouriteOrn(); this.cremyChoicePending = true; }
     const evo = this.evolutions.find((e) => e.act === this.act);
     if (evo) this.maxHp += evo.hp;
     // Acte secret : le Monde Distorsion remplace la Salle Originelle si on porte les Chaînes Rouges
@@ -787,6 +790,28 @@ export class Run {
       if (pick) out.push(pick.id);
     }
     return out.map((id) => this.maybeChroma(id));
+  }
+
+  /** Crèmy : sucreries posées à l'acte 1 (la plus posée devient l'ornement de Charmilly). */
+  cremyUses: Partial<Record<OrnId, number>> = {};
+  /** Charmilly : crème choisie à l'acte 2 et ornement favori (+1 à ses valeurs). */
+  cremyCreme: CremeId | null = null;
+  cremyFav: OrnId | null = null;
+  cremyChoicePending = false;
+
+  /** Sucrerie la plus posée à l'acte 1 (l'Étoile de départ ne compte pas). */
+  favouriteOrn(): OrnId {
+    let best: OrnId = 'etoile';
+    let n = 0;
+    for (const o of ORN_IDS) if ((this.cremyUses[o] ?? 0) > n) { n = this.cremyUses[o] ?? 0; best = o; }
+    return best;
+  }
+
+  /** Crèmy évolue en Charmilly avec la crème choisie. */
+  chooseCreme(k: CremeId): void {
+    this.cremyChoicePending = false;
+    this.cremyCreme = k;
+    if (!this.cremyFav) this.cremyFav = this.favouriteOrn();
   }
 
   /** Évoli : évolution choisie à l'acte 2 (null tant qu'il est Évoli). */

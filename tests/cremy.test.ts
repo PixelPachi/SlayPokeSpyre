@@ -1,0 +1,76 @@
+// Crèmy (→ Charmilly) : sucreries posées (orbes), dégustation, Arôme, crèmes et ornement favori.
+import { describe, expect, it } from 'vitest';
+import { Combat } from '../src/core/combat';
+import { Run } from '../src/core/run';
+import { CREMY_CARDS } from '../src/data/cards-cremy';
+import { UNLOCKS } from '../src/data/unlocks';
+
+type Card = { uid: number; defId: string; upgraded: boolean };
+const setup = (ids: string[], opts: Record<string, unknown> = {}) => {
+  const deck: Card[] = ids.map((id, i) => ({ uid: i + 1, defId: id, upgraded: false }));
+  const c = new Combat({ character: 'cremy', deck, enemies: ['rattata'], seed: 'C', relics: [], ...opts } as never);
+  c.hand = deck.map((k) => [...c.hand, ...c.drawPile].find((x) => x.uid === k.uid)!);
+  c.drawPile = [];
+  for (const e of c.enemies) { e.hp = e.maxHp = 300; e.statuses = {}; }
+  c.player.energy = 9;
+  return { c, e: c.enemies[0] };
+};
+
+describe('Crèmy', () => {
+  it('commence avec une Étoile, qui frappe à la fin du tour', () => {
+    const { c, e } = setup([]);
+    expect(c.crem.orbs).toEqual(['etoile']);
+    c.endPlayerTurn();
+    expect(e.hp).toBe(297);
+  });
+  it('poser quand c’est plein déguste la plus ancienne', () => {
+    const { c, e } = setup(['crem-poussiere-etoile', 'crem-poussiere-etoile']);
+    c.playCard(1); c.playCard(2);
+    expect(c.crem.orbs).toHaveLength(3);
+    expect(e.hp).toBe(288); // 1 + 4 Étoiles pour 3 places : 2 dégustées (6 dégâts chacune)
+  });
+  it('Dégustation : 2 fois la première sucrerie', () => {
+    const { c, e } = setup(['crem-degustation']);
+    c.playCard(1);
+    expect(e.hp).toBe(288);
+    expect(c.crem.orbs).toHaveLength(0);
+  });
+  it('Arôme et favori ajoutent à la valeur', () => {
+    const { c, e } = setup(['crem-degustation'], { cremyCreme: 'rubis', cremyFav: 'etoile' });
+    expect(c.crem.orbs).toEqual(['etoile', 'etoile']);
+    c.player.statuses.arome = 2;
+    c.playCard(1);
+    expect(e.hp).toBe(300 - 2 * (6 + 2 + 1));
+  });
+  it('Baie, Fraise, Trèfle, Fleur, Cœur', () => {
+    const { c, e } = setup([]);
+    c.crem.orbs = ['baie', 'fleur', 'coeur'];
+    c.endPlayerTurn();
+    expect(e.statuses.vampigraine).toBe(2);
+    expect(e.statuses.attraction).toBeGreaterThanOrEqual(1);
+  });
+  it('les crèmes changent le départ', () => {
+    expect(setup([], { cremyCreme: 'menthe' }).c.crem.orbs).toEqual(['baie', 'baie']);
+    expect(setup([], { cremyCreme: 'salee' }).c.crem.slots).toBe(4);
+    expect(setup([], { cremyCreme: 'tricolore' }).c.crem.orbs).toHaveLength(3);
+  });
+  it('Cuillère en Argent : la première dégustation compte double', () => {
+    const { c, e } = setup(['crem-croc-sucre'], { relics: ['cuillere-argent'] });
+    c.playCard(1, e.uid);
+    expect(e.hp).toBe(300 - 5 - 12);
+  });
+  it('l’ornement favori est la sucrerie la plus posée', () => {
+    const r = new Run('s', 'cremy');
+    r.cremyUses = { baie: 4, etoile: 2, fleur: 5 };
+    expect(r.favouriteOrn()).toBe('fleur');
+    r.chooseCreme('matcha');
+    expect(r.form.name).toBe('Crèmy');
+    r.act = 2;
+    expect(r.form.name).toBe('Charmilly');
+    expect(r.form.dex).toBe(86900 + 20 + 5);
+  });
+  it('toutes les cartes sont débloquables', () => {
+    const unlock = new Set(Object.values(UNLOCKS.cremy ?? {}).flat());
+    for (const d of CREMY_CARDS.filter((x) => x.rarity !== 'depart')) expect(unlock.has(d.id), d.id).toBe(true);
+  });
+});

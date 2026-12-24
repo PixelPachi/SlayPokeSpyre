@@ -130,6 +130,18 @@ export const UNLOCKS: Partial<Record<CharacterId, Record<number, string[]>>> = {
     9: ['brin-grand-envol', 'brin-ombre-percante', 'brin-retour-des-fleches'],
     10: ['brin-tir-de-l-aube', 'brin-chasse-royale'],
   },
+  cremy: {
+    1: ['crem-etoile-filante', 'crem-glacage', 'crem-mur-de-creme', 'crem-doux-baiser', 'crem-charme-sucre', 'crem-graine-sucree', 'crem-fleur-de-sucre', 'crem-voeu', 'crem-eclat-sucre', 'crem-tempete-sucree', 'crem-repasse-en-cuisine', 'crem-bisou', 'crem-croc-sucre', 'crem-cuilleree', 'crem-pirouette', 'crem-gaufrette', 'crem-chantilly', 'crem-vive-attaque', 'crem-poussiere-etoile', 'crem-sorbet', 'crem-etoile-sucre', 'crem-degustation'],
+    2: ['crem-creme-fouettee', 'crem-calinerie', 'crem-noeud-ruban', 'crem-creme-glacee', 'crem-coeur-fondant'],
+    3: ['crem-arome-doux', 'crem-bouclier-patissier', 'crem-aromatherapie', 'crem-regard-doux', 'crem-fraise-glacee'],
+    4: ['crem-trefle-porte-bonheur', 'crem-danse-fleurs', 'crem-voile-aroma', 'crem-gourmand', 'crem-vampibaiser'],
+    5: ['crem-vitrine', 'crem-boucle-sucree', 'crem-ruban-feerique', 'crem-tourbillon-creme', 'crem-meteores'],
+    6: ['crem-recette-maison', 'crem-gateau-etage', 'crem-fondant'],
+    7: ['crem-gourmandise', 'crem-constellation', 'crem-arc-en-ciel'],
+    8: ['crem-creme-montee', 'crem-piece-montee'],
+    9: ['crem-double-creme', 'crem-explosion-saveurs'],
+    10: ['crem-final-gourmand', 'crem-trefle-quatre-feuilles'],
+  },
   zeraora: {
     1: ['zer-allumage', 'zer-eclair', 'zer-vif-eclair', 'zer-double-pied', 'zer-pied-voltige', 'zer-crocs-eclair', 'zer-toile-elek', 'zer-garde-large', 'zer-hate', 'zer-rayon-signal', 'zer-ombre-portee', 'zer-feinte', 'zer-griffe', 'zer-mach-punch', 'zer-recharge', 'zer-plaie-croix', 'zer-electrocution', 'zer-groz-yeux', 'zer-regard-noir', 'zer-coup-bas', 'zer-pisto-poing', 'zer-dynamo-poing', 'zer-poing-eclair', 'zer-cage-eclair', 'zer-demi-tour', 'zer-aiguisage', 'zer-garde-statique', 'zer-rideau-electrik', 'zer-sprint-statique', 'zer-vive-attaque', 'zer-chargeur', 'zer-machoire-electrique', 'zer-eclair-fou', 'zer-decharge', 'zer-courant-continu', 'zer-foudroiement', 'zer-reperage', 'zer-charge-foudre', 'zer-vitesse-extreme'],
     2: ['zer-electacle', 'zer-lame-de-minuit', 'zer-ombre-traquante', 'zer-influx', 'zer-reflexe-volt', 'zer-reacteur-plasma'],
@@ -171,6 +183,7 @@ export const RELIC_UNLOCKS: Partial<Record<CharacterId, Record<number, string[]>
   munja: { 2: ['tissu-fauche'], 4: ['rune-purifiante'], 6: ['poudre-argentee'], 8: ['pierre-nuit'] },
   zeraora: { 2: ['marque-chasseur'] },
   brindibou: { 3: ['carquois'], 6: ['lentille-visee'] },
+  cremy: { 3: ['vitrine-sucree'], 6: ['fouet-patissier'] },
 };
 
 export function unlockedRelics(character: CharacterId, level: number): string[] {

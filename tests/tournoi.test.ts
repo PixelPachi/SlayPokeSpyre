@@ -121,7 +121,7 @@ describe('Tournoi des Champions', () => {
       for (const id of championCards(ch)) expect(cardDef(id).character).toBe(ch);
       expect(RELIC_DEFS[championRelic(ch)!]?.owner).toBe(ch);
     }
-    expect(TOURNOI_CARDS).toHaveLength(52);
+    expect(TOURNOI_CARDS).toHaveLength(56);
     expect(TOURNOI_ROSTER).toHaveLength(Object.keys(CHARACTERS).length); // tous les personnages jouables
   });
 });

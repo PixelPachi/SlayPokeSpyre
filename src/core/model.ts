@@ -1,7 +1,7 @@
 // Modèle de données du jeu (section 10 du GDD).
 import type { PokeType } from './types';
 
-export type CharacterId = 'riolu' | 'vipelierre' | 'kangourex' | 'caninos' | 'mew' | 'quelorior' | 'duo' | 'mime' | 'munja' | 'zorua' | 'evoli' | 'zeraora' | 'brindibou';
+export type CharacterId = 'riolu' | 'vipelierre' | 'kangourex' | 'caninos' | 'mew' | 'quelorior' | 'duo' | 'mime' | 'munja' | 'zorua' | 'evoli' | 'zeraora' | 'brindibou' | 'cremy';
 /** Évolutions d'Évoli (choisies au passage à l'acte 2). */
 export type EeveeEvo = 'aquali' | 'voltali' | 'pyroli' | 'mentali' | 'noctali' | 'phyllali' | 'givrali' | 'nymphali';
 /** Duo Posipi & Négapi : côté d'une carte (aucun = carte Duo bicolore). */
@@ -44,6 +44,7 @@ export type StatusId =
   | 'vitesse' // Ningale / Ninjask : à 4, la prochaine carte à 1 PA est gratuite (et pioche 1)
   | 'courant' // Zeraora : +1 par carte jouée, retombe à 0 à la fin du tour ; à 10, forge le Poing Plasma
   | 'visee' // Brindibou : s'ajoute aux dégâts du prochain Tir (avec une Flèche-Plume), puis retombe à 0
+  | 'arome' // Crèmy : +1 aux valeurs de ses sucreries par stack
   | 'cloue' // Brindibou : Flèches-Plumes plantées ; +25 % de dégâts subis
   | 'marque' // Zeraora : à chaque Marque reçue, perd autant de PV que sa Marque totale ; ne disparaît pas
   | 'anti-soin' // Anti-Soin : ne peut plus se soigner ni gagner de Protection (1 tour par cumul)
@@ -60,6 +61,7 @@ export type PowerId =
   | 'glitch-amplifie' // Mew Glitch : Erreur Fatale
   | 'zer-reacteur' | 'zer-champ-magnetique' | 'zer-traqueur' | 'zer-danse-plasma' | 'zer-surtension' | 'zer-foudre-latente' // Zeraora
   | 'brin-plumage' | 'brin-concentration' | 'brin-vol-plane' | 'brin-tisse-ombre' | 'brin-retour' | 'brin-vision-nocturne' | 'brin-plumes-aiguisees' // Brindibou
+  | 'crem-recette' | 'crem-voile-aroma' | 'crem-boucle' | 'crem-montee' | 'crem-double' | 'crem-constellation' | 'crem-piece-montee' // Crèmy
   | 'champ-herbu' | 'racines' | 'zenith-plante' | 'peau-dure' // Vipélierre
   | 'amour-filial' | 'eveil' | 'rancune' | 'croissance' | 'furie-maternelle' | 'garde-parentale' | 'duo-de-choc' | 'courant-marin' // Kangourex
   | 'reve-lucide' | 'monde-des-reves' // Mew Onirique
@@ -369,7 +371,8 @@ export type Effect =
   | { kind: 'champion'; id: string; n: number }
   | { kind: 'zeraora'; id: string; n: number; fx?: Effect[] }
   | { kind: 'brindibou'; id: string; n: number; fx?: Effect[] }
-  | { kind: 'neutre'; id: string; n: number }; // effets uniques des cartes de Champion (Tournoi) // malédiction Amnésie : défausse des cartes au hasard // Couleur Caméléon copiée : prend le type de ta dernière carte jusqu'à la fin du tour
+  | { kind: 'neutre'; id: string; n: number }
+  | { kind: 'cremy'; id: string; n: number; o?: string; fx?: Effect[] }; // effets uniques des cartes de Champion (Tournoi) // malédiction Amnésie : défausse des cartes au hasard // Couleur Caméléon copiée : prend le type de ta dernière carte jusqu'à la fin du tour
 
 export type Keyword = 'epuisee' | 'conservee' | 'ephemere' | 'innee' | 'injouable' | 'echo' | 'eternelle' | 'imposteur' | 'glitchee' | 'adaptable' | 'lunaire' | 'solaire';
 

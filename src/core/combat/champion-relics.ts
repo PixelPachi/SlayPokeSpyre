@@ -1,4 +1,5 @@
 // Rubans de Champion (récompenses du Tournoi des Champions) : effets de début de tour.
+import { poser } from './cremy';
 import type { CardDef, Effect } from '../model';
 import type { Combat } from './engine';
 import { resolveEffect } from './effects';
@@ -16,6 +17,7 @@ export function championRelicsTurn(c: Combat): void {
     if (c.has('ruban-spectral')) c.relicFired('ruban-spectral', () => c.addStatus(c.player, 'player', 'mue', 1));
     if (c.has('ruban-illusion')) c.relicFired('ruban-illusion', () => { for (const e of c.aliveEnemies()) c.addStatus(e, e.uid, 'tourmente', 1); });
     if (c.has('ruban-evolution')) c.relicFired('ruban-evolution', () => c.draw(2));
+    if (c.has('ruban-sucre')) c.relicFired('ruban-sucre', () => { poser(c, 'hasard', false); poser(c, 'hasard', false); });
     if (c.has('ruban-plume')) c.relicFired('ruban-plume', () => { run(c, { kind: 'brindibou', id: 'fleche', n: 1 }); c.addStatus(c.player, 'player', 'visee', 4); });
     if (c.has('ruban-plasma')) c.relicFired('ruban-plasma', () => c.addStatus(c.player, 'player', 'courant', 5));
   }

@@ -1,3 +1,4 @@
+import { charmillyDex, CREMES, cremeDef, ORN_SPRITE, ORNS, setShownCreme, type CremeId } from '../data/cremy';
 import { ENEMY_DEFS } from '../data/enemies';
 import { wildCopies, rollSigs } from '../data/signatures';
 import { saveHooks } from '../core/save';
@@ -1115,6 +1116,11 @@ function evolutionHtml(run: Run): string {
     return `<div class="act-evo"><img class="evo-from" src="${asset('sprites/pokemon/front/133.png')}" alt=""><span class="evo-arrow">➜</span><img class="evo-to" src="${asset(`sprites/pokemon/front/${e.dex}.png`)}" alt="">
       <p><b>Évoli évolue en ${e.name} !</b><br>PV max +10 · type ${TYPE_LABELS[e.type]} · ses cartes Adaptable : ${e.adaptable}.</p></div>`;
   }
+  if (run.character === 'cremy' && run.act === 2 && run.cremyCreme) {
+    const k = cremeDef(run.cremyCreme)!;
+    return `<div class="act-evo"><img class="evo-from" src="${asset(skinSprite(868, run.skin))}" alt=""><span class="evo-arrow">➜</span><img class="evo-to" src="${asset(skinSprite(run.form.dex, run.skin))}" alt="">
+      <p><b>Crèmy évolue en Charmilly ${esc(k.name)} !</b><br>PV max +8 · ${esc(k.passive)}</p></div>`;
+  }
   if (run.character === 'kangourex' && run.act <= 4) {
     return run.skin === 'dragon'
       ? `<div class="act-evo"><img src="${asset(babySprite(run.skin, run.act))}" alt=""><p>Le Bébé évolue en <b>${run.act >= 3 ? 'Drattak' : 'Drackhaus'}</b> ! ${run.act >= 3 ? 'Son attaque de fin de tour devient un <b>Lance-Flammes</b> sur tous les ennemis.' : 'Sa carapace lui donne <b>3 Protection</b> chaque tour.'}</p></div>`
@@ -1129,6 +1135,27 @@ function evolutionHtml(run: Run): string {
       <img class="evo-to" src="${asset(skinSprite(evo.to.dex, run.skin))}" alt="">
       <p><b>${esc(evo.from.name)} évolue en ${esc(evo.to.name)} !</b><br>PV max +${gain}${evo.to.types.length > evo.from.types.length ? ` · nouveau type : ${evo.to.types.slice(evo.from.types.length).map((t) => TYPE_LABELS[t]).join(', ')}` : ''}</p>
     </div>`;
+}
+
+/** Crèmy, acte 2 : il évolue en Charmilly ; on choisit sa crème, sa sucrerie favorite décide de son ornement. */
+export function renderCremeChoice(root: HTMLElement, run: Run, done: Done): void {
+  const fav = run.cremyFav ?? run.favouriteOrn();
+  const o = ORNS[fav];
+  root.innerHTML = `<div class="act-intro eevee-choice creme-choice">
+    <p class="act-num">Acte 2</p>
+    <h1>Crèmy va évoluer en Charmilly !</h1>
+    <p>Ta sucrerie la plus posée à l’acte 1 devient son ornement : <b><img class="orn-ico" src="${asset(`sprites/items/${ORN_SPRITE[fav]}.png`)}" alt=""> ${esc(o.name)}</b> (+1 à toutes ses valeurs). Choisis maintenant sa crème : elle remplace l’Étoile de départ par un autre passif.</p>
+    <div class="eevee-options creme-options">
+      ${CREMES.map((k) => `<button class="eevee-opt" data-creme="${k.id}" style="--evo:${k.color}">
+        <img src="${asset(`sprites/pokemon/front/${charmillyDex(k.id, fav)}.png`)}" alt=""><b>${esc(k.name)}</b>
+        <small>${esc(k.passive)}</small><small class="creme-recette">Recette de la Maison : ${esc(k.recette)}</small></button>`).join('')}
+    </div></div>`;
+  root.querySelectorAll<HTMLElement>('.eevee-opt').forEach((b) => b.addEventListener('click', () => {
+    run.chooseCreme(b.dataset.creme as CremeId);
+    setShownCreme(run.cremyCreme);
+    sfx('shiny');
+    done();
+  }));
 }
 
 /** Évoli, acte 2 : il évolue selon les attaques Évo de son deck (ou reste Évoli avec la Pierre Stase). */
@@ -1170,6 +1197,7 @@ const ACT_TITLES: Record<number, string> = { 1: 'La base de la tour', 2: 'Le cœ
 export function renderActIntro(root: HTMLElement, run: Run, done: Done): void {
   const z = run.zone;
   if (run.eeveeChoicePending) return renderEeveeChoice(root, run, () => renderActIntro(root, run, done));
+  if (run.cremyChoicePending) return renderCremeChoice(root, run, () => renderActIntro(root, run, done));
   root.innerHTML = `
     <div class="act-intro" style="--sky:${z.palette[0]};--ground:${z.palette[1]};--shade:${z.palette[2]}">
       <p class="act-num">${run.act > 4 ? 'Acte secret' : run.act >= 4 ? 'Dernière étape' : `Acte ${run.act}`}</p>

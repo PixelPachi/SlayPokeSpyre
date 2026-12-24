@@ -84,6 +84,13 @@ export const CHARACTERS: Record<CharacterId, CharacterDef> = {
     starterRelic: 'arc-feuille',
     starterDeck: ['brin-picpic', 'brin-picpic', 'brin-picpic', 'brin-picpic', 'brin-plumage', 'brin-plumage', 'brin-plumage', 'brin-plumage', 'brin-tir-plume', 'brin-oeil-percant'],
   },
+  cremy: {
+    id: 'cremy', name: 'Crèmy', dex: [868, 869], types: ['fee'], maxHp: 66,
+    evolutions: [{ act: 2, dex: 869, name: 'Charmilly', types: ['fee'], hp: 8 }],
+    talent: { name: 'Voile Sucré', text: 'Pose des sucreries (3 emplacements) : chacune a un effet à la fin de ton tour, et un effet plus fort quand tu la dégustes. Poser quand c’est plein déguste la plus ancienne. Chaque combat commence avec une Étoile. À l’acte 2, Crèmy évolue en Charmilly : tu choisis sa crème (un passif qui remplace l’Étoile de départ) et ta sucrerie la plus posée à l’acte 1 devient son ornement (+1 à ses valeurs).' },
+    starterRelic: 'cuillere-argent',
+    starterDeck: ['crem-charge', 'crem-charge', 'crem-charge', 'crem-charge', 'crem-garde-sucree', 'crem-garde-sucree', 'crem-garde-sucree', 'crem-garde-sucree', 'crem-etoile-sucre', 'crem-degustation'],
+  },
   duo: {
     id: 'duo', name: 'Posipi & Négapi', dex: [311, 312], types: ['electrik'], maxHp: 80,
     talent: { name: 'Plus & Moins', text: 'Deux combattants de 40 PV (+3 par acte) : celui devant encaisse les coups, jouer une carte de l’autre le fait passer devant (Relais). Posipi : +2 dégâts à la prochaine carte Négapi. Négapi : +2 Protection et −1 PA à la prochaine carte Posipi à 2 PA ou plus. Alterner 4 fois crée une Décharge Synchro (une fois par combat).' },

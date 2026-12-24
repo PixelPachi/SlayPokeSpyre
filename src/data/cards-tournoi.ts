@@ -18,6 +18,8 @@ const zo = cardMaker('zorua', 'zor-ch');
 const ev = cardMaker('evoli', 'evo-ch');
 const ze = cardMaker('zeraora', 'zer-ch');
 const br = cardMaker('brindibou', 'brin-ch');
+const cm = cardMaker('cremy', 'crem-ch');
+const cmo = (id: string, n: number, o?: string): Effect => ({ kind: 'cremy', id, n, ...(o ? { o } : {}) });
 const bri = (id: string, n: number): Effect => ({ kind: 'brindibou', id, n });
 
 export const TOURNOI_CARDS: CardDef[] = [
@@ -76,6 +78,11 @@ export const TOURNOI_CARDS: CardDef[] = [
   ze('marque', 'Marque du Vainqueur', 'tenebres', 'technique', 'peu-commune', 1, 'ennemi', [ch('marque-vainqueur', 2)], { effects: [ch('marque-vainqueur', 3)] }),
   ze('eclair', 'Éclair Olympique', 'electrik', 'attaque', 'peu-commune', 2, 'tous', [ch('eclair-olympique', 4)], { effects: [ch('eclair-olympique', 6)] }),
   ze('plasma', 'Plasma Couronné', 'electrik', 'technique', 'rare', 1, 'soi', [ch('plasma-couronne', 1)], { cost: 0 }, ['epuisee']),
+  // ——— Crèmy ———
+  cm('gateau-podium', 'Gâteau du Podium', 'fee', 'technique', 'peu-commune', 1, 'soi', [cmo('poser', 1, 'etoile'), cmo('poser', 1, 'baie')], { cost: 0 }),
+  cm('creme-victoire', 'Crème de la Victoire', 'fee', 'attaque', 'commune', 1, 'ennemi', [dmg(7), cmo('deguster', 1)], { effects: [dmg(10), cmo('deguster', 1)] }),
+  cm('buffet-champion', 'Buffet du Champion', 'fee', 'technique', 'rare', 2, 'soi', [cmo('poser', 3, 'hasard')], { cost: 1 }, ['epuisee']),
+  cm('arome-tournoi', 'Arôme du Tournoi', 'fee', 'talent', 'peu-commune', 1, 'soi', [st('arome', 1, 'soi'), cmo('slot', 1)], { cost: 0 }),
   // ——— Brindibou ———
   br('fleche', 'Flèche de l’Arène', 'vol', 'attaque', 'commune', 1, 'ennemi', [dmg(7, { tir: true }), st('visee', 2, 'soi')], { effects: [dmg(10, { tir: true }), st('visee', 3, 'soi')] }),
   br('regard', 'Regard du Vainqueur', 'psy', 'technique', 'peu-commune', 1, 'soi', [st('visee', 6, 'soi'), bri('observer', 2)], { effects: [st('visee', 9, 'soi'), bri('observer', 3)] }),

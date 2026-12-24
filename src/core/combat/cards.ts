@@ -1,6 +1,7 @@
 // Cartes : coût, jouabilité, jouer une carte, pioche, choix, baies, PA.
 import { zeraoraCardPlayed } from './zeraora';
 import { addPlumes, brindibouHit, observedDiscard, PLUME_ID } from './brindibou';
+import { poser } from './cremy';
 import { zoneGuard } from './damage';
 import type { Combat } from './engine';
 import { mementoPicked } from './neutres-plus';
@@ -326,6 +327,7 @@ function playCardInner(self: Combat, cardUid: number, targetUid?: number): boole
     }
     if (self.chromaPlaying && self.shinySkin && self.player.character === 'zeraora') { self.events.push({ type: 'player-move', name: 'Survoltage Doré : +3 Courant !' }); self.addStatus(self.player, 'player', 'courant', 3); }
     if (self.chromaPlaying && self.shinySkin && self.player.character === 'brindibou') addPlumes(self, 1, 'Plumes Dorées');
+    if (self.chromaPlaying && self.shinySkin && self.player.character === 'cremy') poser(self, 'hasard');
     if (self.chromaPlaying && self.shinySkin && self.player.character === 'munja') { self.addStatus(self.player, 'player', 'mue', 1); self.events.push({ type: 'player-move', name: 'Mue Dorée : +1 Mue !' }); }
     // Illusion Prismatique (Zorua chromatique) : la carte chromatique laisse une copie Fugace d'elle-même
     if (self.chromaPlaying && self.shinySkin && self.player.character === 'zorua' && !self.fleeting.has(card.uid) && self.hand.length < 10) {

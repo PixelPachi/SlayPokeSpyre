@@ -1,5 +1,6 @@
 import { cardDef } from './data/cards';
 import { openDeckOverlay } from './ui/run-ui';
+import { setShownCreme } from './data/cremy';
 import { setAdaptableOwner, setEeveeForm } from './data/evoli';
 import { UNREMOVABLE } from './data/cards-spiritomb';
 import { SKINS, skinDef, skinSprite } from './data/skins';
@@ -110,6 +111,7 @@ function syncSkinLabels(run: Run): void {
   setStatusAlias(run.character === 'vipelierre' && run.skin === 'alchimiste' ? { vampigraine: 'poison' } : {});
   setCardSkin(run.skin);
   setEeveeForm(run.character === 'evoli' ? run.eeveeEvo : null);
+  setShownCreme(run.character === 'cremy' ? run.cremyCreme : null);
   setAdaptableOwner(run.character);
 }
 
@@ -162,6 +164,7 @@ stage.addEventListener('click', (ev) => {
     e.stopPropagation();
     const side = btn.dataset.side as 'posipi' | 'negapi' | undefined;
     const eaten = () => {
+      berryEaten();
       run.berries.splice(i, 1);
       menu.remove();
       document.querySelectorAll('.tb-berries').forEach((el) => (el.innerHTML = berrySlots(run)));
@@ -183,6 +186,7 @@ stage.addEventListener('click', (ev) => {
         document.querySelectorAll('.tb-hp').forEach((el) => (el.textContent = `PV ${run.hp}/${run.maxHp}`));
       }
     }
+    berryEaten();
     run.berries.splice(i, 1);
     menu.remove();
     document.querySelectorAll('.tb-berries').forEach((el) => (el.innerHTML = berrySlots(run)));
@@ -346,7 +350,7 @@ function startRun(character: CharacterId, mode: GameMode = new URLSearchParams(l
   if (mode === 'rush') run.setupRush();
   if (mode === 'tournoi') run.setupTournoi(save.tournoiChampion);
   // Rouages du Temps et de l'Espace : seulement après avoir apaisé Dialga Primal avec au moins 3 Pokémon différents
-  const dialgaWins = (['riolu', 'vipelierre', 'kangourex', 'caninos', 'mew', 'quelorior', 'duo', 'mime', 'munja', 'zorua', 'evoli', 'zeraora', 'brindibou'] as CharacterId[]).filter((c) => beatenBosses(save, c).includes('dialga-primal')).length;
+  const dialgaWins = (['riolu', 'vipelierre', 'kangourex', 'caninos', 'mew', 'quelorior', 'duo', 'mime', 'munja', 'zorua', 'evoli', 'zeraora', 'brindibou', 'cremy'] as CharacterId[]).filter((c) => beatenBosses(save, c).includes('dialga-primal')).length;
   run.cogsUnlocked = dialgaWins >= 3 || params.has('rouages') || params.has('tous');
   // Pour tester : ?acte=2 commence directement à l'acte 2 (?acte=5 : la Salle Originelle)
   const startAct = Math.min(SECRET_ACT, Number(params.get('acte') ?? 1));
@@ -358,7 +362,7 @@ function startRun(character: CharacterId, mode: GameMode = new URLSearchParams(l
   // Objets de départ des skins débloqués : tous les Pokémon peuvent les trouver (sauf ceux liés à une mécanique, comme le Corail)
   run.sharedRelics = (Object.keys(SKINS) as CharacterId[]).flatMap((c) => SKINS[c].filter((k) => k.relic && RELIC_DEFS[k.relic]?.shared && skinUnlocked(save, c, k)).map((k) => k.relic!));
   // Skins qui ouvrent les cartes d'autres types : on connaît les cartes débloquées par chaque Pokémon
-  if (skinDef(character, run.skin)?.typeCardsUnlocked) run.extraUnlocked = (['riolu', 'vipelierre', 'kangourex', 'caninos', 'mew', 'quelorior', 'duo', 'mime', 'munja', 'zorua', 'evoli', 'zeraora', 'brindibou'] as CharacterId[]).flatMap((c) => characterUnlocks(save, c));
+  if (skinDef(character, run.skin)?.typeCardsUnlocked) run.extraUnlocked = (['riolu', 'vipelierre', 'kangourex', 'caninos', 'mew', 'quelorior', 'duo', 'mime', 'munja', 'zorua', 'evoli', 'zeraora', 'brindibou', 'cremy'] as CharacterId[]).flatMap((c) => characterUnlocks(save, c));
   // Capsule Universelle : cartes débloquées de tous les Pokémon jouables et skins débloqués
   run.universalCards = playableCharacters(save).flatMap((c) => characterUnlocks(save, c));
   run.unlockedSkins = (Object.keys(SKINS) as CharacterId[]).flatMap((c) => SKINS[c].filter((k) => skinUnlocked(save, c, k)).map((k) => `${c}:${k.id}`));
@@ -403,6 +407,16 @@ function announce(list: AchievementDef[]): void {
   if (list.length) setTimeout(() => sfx('victoire'), 600);
 }
 setSkinCounter((s) => Object.entries(SKINS).reduce((n, [ch, list]) => n + list.filter((k) => skinUnlocked(s, ch as CharacterId, k)).length, 0));
+/** Crèmy : se débloque après 15 baies mangées (toutes runs confondues). */
+function berryEaten(): void {
+  save.berriesEaten = (save.berriesEaten ?? 0) + 1;
+  if ((save.berriesEaten ?? 0) >= 15 && !(save.characters ?? []).includes('cremy')) {
+    save.characters = [...(save.characters ?? []), 'cremy'];
+    showAchievement({ name: 'Nouveau Pokémon : Crèmy', icon: '🍰', text: '15 baies mangées : Crèmy rejoint l’équipe !', hard: true }, 300);
+  }
+  writeSave(save);
+}
+
 runHooks.fightEnded = (run) => {
   // M. Mime : se débloque après avoir posé 5 murs (Mur Protection ou Mur Lumière), toutes runs confondues
   const c = run.lastFight?.c ?? {};
@@ -425,6 +439,8 @@ runHooks.fightEnded = (run) => {
     save.characters = [...(save.characters ?? []), 'zeraora'];
     showAchievement({ name: 'Nouveau Pokémon : Zeraora', icon: '⚡', text: '30 Paralysie infligées : Zeraora rejoint l’équipe !', hard: true }, 300);
   }
+  // Crèmy : les sucreries posées à l'acte 1 décident de l'ornement de Charmilly
+  if (run.character === 'cremy' && run.act === 1) for (const o of ['fraise', 'baie', 'coeur', 'etoile', 'trefle', 'fleur', 'ruban'] as const) run.cremyUses[o] = (run.cremyUses[o] ?? 0) + (c[`crem-${o}`] ?? 0);
   // Brindibou : se débloque en mettant K.O. 20 Pokémon de type Vol, tous Pokémon et toutes runs confondus
   const vol = run.typeKills.vol ?? 0;
   save.volKos = (save.volKos ?? 0) + Math.max(0, vol - (run.volCounted ?? 0));

@@ -1,0 +1,262 @@
+// Crèmy (→ Charmilly) : les sucreries posées comme les orbes du Défectueux (Slay the Spire).
+// Chaque sucrerie a un effet posé (à la fin de ton tour ; le Trèfle au début) et un effet plus fort
+// quand on la déguste (elle part). Poser une sucrerie quand les emplacements sont pleins déguste la plus ancienne.
+// Aucun import d'exécution vers engine.ts : pas de dépendance circulaire.
+import type { Effect } from '../model';
+import type { Combat } from './engine';
+import type { EnemyState } from './types';
+import type { EffectHandlers } from './effects/types';
+import { CREMES, ORN_IDS, ORNS, type CremeId, type OrnId } from '../../data/cremy';
+
+export interface CremState {
+  /** Sucreries posées, la plus ancienne en premier (c'est elle qu'on déguste). */
+  orbs: OrnId[];
+  slots: number;
+  /** Sucreries dégustées ce combat. */
+  eaten: number;
+  /** Crème de Charmilly et ornement favori (+1 à ses valeurs). */
+  creme: CremeId | null;
+  fav: OrnId | null;
+  /** Cuillère en Argent : la première dégustation du combat est faite. */
+  spoon: boolean;
+}
+export const newCremState = (): CremState => ({ orbs: [], slots: 3, eaten: 0, creme: null, fav: null, spoon: false });
+export const MAX_SLOTS = 8;
+
+const isCremy = (c: Combat) => c.player.character === 'cremy';
+
+/** Valeur d'une sucrerie : base + Arôme (sauf Trèfle et Ruban) + 1 si c'est le favori. */
+export function ornValue(c: Combat, o: OrnId, kind: 'pose' | 'deguste'): number {
+  const base: Record<OrnId, [number, number]> = { fraise: [2, 5], baie: [3, 8], coeur: [1, 3], etoile: [3, 6], trefle: [1, 1], fleur: [2, 4], ruban: [1, 1] };
+  let v = base[o][kind === 'pose' ? 0 : 1];
+  if (o !== 'trefle' && o !== 'ruban') v += c.player.statuses.arome ?? 0;
+  if (c.crem.fav === o) v += 1;
+  if (o === 'etoile' && c.crem.creme === 'rubis' && c.player.powers['crem-recette']) v += 3;
+  return Math.max(0, v);
+}
+
+/** Texte d'une sucrerie avec ses valeurs actuelles (Arôme, favori). */
+export function sweetText(c: Combat, o: OrnId, kind: 'pose' | 'deguste'): string {
+  const v = ornValue(c, o, kind);
+  const fav = c.crem.fav === o ? 1 : 0;
+  if (kind === 'pose') switch (o) {
+    case 'fraise': return `soigne ${v} PV à la fin de ton tour`;
+    case 'baie': return `${v} Protection à la fin de ton tour`;
+    case 'coeur': return `${v} Attraction à un ennemi au hasard à la fin de ton tour`;
+    case 'etoile': return `${v} dégâts à ${c.player.powers['crem-constellation'] ? 'tous les ennemis' : 'un ennemi au hasard'} à la fin de ton tour`;
+    case 'trefle': return `+${v} PA au début de ton tour${fav ? ' et pioche 1' : ''}`;
+    case 'fleur': return `${v} Vampigraine à un ennemi au hasard à la fin de ton tour`;
+    case 'ruban': return `+${v} Attaque à la fin de ton tour`;
+  }
+  switch (o) {
+    case 'fraise': return `soigne ${v} PV`;
+    case 'baie': return `${v} Protection`;
+    case 'coeur': return `${v} dégâts par Attraction de l’ennemi le plus charmé`;
+    case 'etoile': return `${v} dégâts à ${c.player.powers['crem-constellation'] ? 'tous les ennemis' : 'un ennemi au hasard'}`;
+    case 'trefle': return `+${1 + fav} PA et pioche ${2 + fav} cartes`;
+    case 'fleur': return `${v} Vampigraine à tous les ennemis`;
+    case 'ruban': return `ta prochaine carte est jouée deux fois${fav ? ' et +1 Attaque' : ''}`;
+  }
+}
+
+/** Début du combat : Crèmy commence avec une Étoile (qui ne compte pas pour l'évolution), Charmilly selon sa crème. */
+export function cremyStart(c: Combat, creme: CremeId | null | undefined, fav: OrnId | null | undefined): void {
+  c.crem.creme = creme ?? null;
+  c.crem.fav = fav ?? null;
+  if (c.has('vitrine-sucree')) c.crem.slots += 1;
+  if (!isCremy(c)) return;
+  const start: OrnId[] = [];
+  switch (creme) {
+    case undefined: case null: start.push('etoile'); break;
+    case 'vanille': start.push('etoile', fav ?? 'etoile'); break;
+    case 'rubis': start.push('etoile', 'etoile'); break;
+    case 'matcha': start.push('fleur', 'fraise'); break;
+    case 'menthe': start.push('baie', 'baie'); break;
+    case 'citron': start.push('trefle'); break;
+    case 'salee': c.crem.slots += 1; start.push('baie'); break;
+    case 'melange-rubis': start.push('coeur', 'coeur'); break;
+    case 'melange-caramel': start.push('ruban'); break;
+    case 'tricolore': for (let i = 0; i < 3; i++) start.push(c.rng.pick(ORN_IDS)); break;
+  }
+  for (const o of start) poser(c, o, false);
+  if (c.has('fouet-patissier')) poser(c, 'fraise', false);
+}
+
+/** Pose une sucrerie (si c'est plein, la plus ancienne est dégustée d'abord). */
+export function poser(c: Combat, o: OrnId | 'hasard', counts = true): void {
+  const id: OrnId = o === 'hasard' ? c.rng.pick(ORN_IDS) : o;
+  if (c.crem.slots <= 0) return;
+  if (c.crem.orbs.length >= c.crem.slots) deguster(c, 1);
+  c.crem.orbs.push(id);
+  if (counts) c.achAdd(`crem-${id}`); // l'ornement le plus posé à l'acte 1 devient le favori de Charmilly
+  if (counts) c.achAdd('crem-pose');
+  c.achPeak('crem-orbs', c.crem.orbs.length);
+  c.events.push({ type: 'player-move', name: `${ORNS[id].icon} ${ORNS[id].name} posée` });
+}
+
+/** Déguste la première sucrerie, n fois (elle part après la dernière fois). */
+export function deguster(c: Combat, n = 1, keep = false, index = 0): void {
+  const o = c.crem.orbs[index];
+  if (!o) { c.events.push({ type: 'player-move', name: 'Aucune sucrerie à déguster' }); return; }
+  if (c.has('cuillere-argent') && !c.crem.spoon) { c.crem.spoon = true; c.relicFired('cuillere-argent'); n += 1; }
+  for (let i = 0; i < n && c.phase === 'joueur'; i++) eatEffect(c, o);
+  if (!keep) c.crem.orbs.splice(index, 1);
+}
+
+/** Effet dégusté d'une sucrerie. */
+export function eatEffect(c: Combat, o: OrnId): void {
+  const p = c.player;
+  const v = ornValue(c, o, 'deguste');
+  c.crem.eaten++;
+  c.achAdd('crem-deguste');
+  if (c.shinySkin && isCremy(c)) c.gainSpark(1); // Crème Scintillante
+  c.events.push({ type: 'player-move', name: `${ORNS[o].icon} ${ORNS[o].name} dégustée !` });
+  switch (o) {
+    case 'fraise': c.healPlayer(v); break;
+    case 'baie': c.gainBlock(p, 'player', v); break;
+    case 'coeur': {
+      const t = mostCharmed(c);
+      if (t) {
+        const dmg = v * (t.statuses.attraction ?? 0);
+        if (dmg > 0) c.dealDamage(t, t.uid, dmg, 'normal');
+        if (c.crem.creme === 'melange-rubis' && p.powers['crem-recette'] && t.hp > 0) c.addStatus(t, t.uid, 'attraction', 2);
+      }
+      break;
+    }
+    case 'etoile': {
+      if (p.powers['crem-constellation']) for (const e of c.aliveEnemies()) c.dealDamage(e, e.uid, v, 'normal'); // Constellation : toutes les cibles
+      else { const t = randomFoe(c); if (t) c.dealDamage(t, t.uid, v, 'normal'); }
+      break;
+    }
+    case 'trefle': p.energy += 1 + (c.crem.fav === 'trefle' ? 1 : 0); c.draw(2 + (c.crem.fav === 'trefle' ? 1 : 0)); break;
+    case 'fleur': for (const e of c.aliveEnemies()) c.addStatus(e, e.uid, 'vampigraine', v); break;
+    case 'ruban': c.doubleNext += 1; if (c.crem.fav === 'ruban') c.addStatus(p, 'player', 'attaque', 1); break;
+  }
+  if (p.powers['crem-voile-aroma']) c.gainBlock(p, 'player', 3 * p.powers['crem-voile-aroma']);
+  if (p.powers['crem-recette'] && c.crem.creme === 'menthe') c.gainBlock(p, 'player', 4);
+  if (p.powers['crem-recette'] && c.crem.creme === 'melange-caramel') c.addStatus(p, 'player', 'attaque', 1);
+  c.checkEnd();
+}
+
+/** Effet posé d'une sucrerie (fin de ton tour ; le Trèfle au début). */
+function passive(c: Combat, o: OrnId): void {
+  const p = c.player;
+  const v = ornValue(c, o, 'pose');
+  switch (o) {
+    case 'fraise': c.healPlayer(v); break;
+    case 'baie': c.gainBlock(p, 'player', v); break;
+    case 'coeur': { const t = randomFoe(c); if (t) c.addStatus(t, t.uid, 'attraction', v); break; }
+    case 'etoile': {
+      if (p.powers['crem-constellation']) for (const e of c.aliveEnemies()) c.dealDamage(e, e.uid, v, 'normal');
+      else { const t = randomFoe(c); if (t) c.dealDamage(t, t.uid, v, 'normal'); }
+      break;
+    }
+    case 'fleur': { const t = randomFoe(c); if (t) c.addStatus(t, t.uid, 'vampigraine', v); break; }
+    case 'ruban': c.addStatus(p, 'player', 'attaque', v); break;
+    case 'trefle': break;
+  }
+}
+
+/** Fin de ton tour : chaque sucrerie posée (sauf le Trèfle) déclenche son effet. */
+export function cremyTurnEnd(c: Combat): void {
+  if (!c.crem.orbs.length) return;
+  const pw = c.player.powers;
+  c.crem.orbs.forEach((o, i) => {
+    if (c.phase !== 'joueur' || o === 'trefle') return;
+    const times = 1 + (i === 0 && pw['crem-recette'] && c.crem.creme === 'salee' ? 1 : 0) + (i === 0 ? pw['crem-boucle'] ?? 0 : 0);
+    for (let k = 0; k < times && c.phase === 'joueur'; k++) passive(c, o);
+  });
+  if (pw['crem-recette'] && c.crem.creme === 'matcha' && c.phase === 'joueur') c.healPlayer(c.crem.orbs.length);
+  c.checkEnd();
+}
+
+/** Début de ton tour : Trèfles (+1 PA), Recette de la Maison, Crème Montée, Double Crème, Pièce Montée. */
+export function cremyTurnStart(c: Combat): void {
+  const p = c.player;
+  const pw = p.powers;
+  const trefles = c.crem.orbs.filter((o) => o === 'trefle').length;
+  if (trefles) { p.energy += trefles * ornValue(c, 'trefle', 'pose'); c.events.push({ type: 'player-move', name: `🍀 Trèfle : +${trefles} PA` }); if (c.crem.fav === 'trefle') c.draw(trefles); }
+  if (pw['crem-recette']) {
+    switch (c.crem.creme) {
+      case null: poser(c, 'etoile'); break;
+      case 'vanille': poser(c, c.crem.fav ?? 'etoile'); break;
+      case 'tricolore': poser(c, 'hasard'); break;
+      case 'citron': c.draw(1); break;
+      default: break;
+    }
+  }
+  if (pw['crem-montee']) for (let i = 0; i < pw['crem-montee']; i++) poser(c, 'hasard');
+  if (pw['crem-double']) c.doubleNext += pw['crem-double'];
+  if (pw['crem-piece-montee']) { c.addStatus(p, 'player', 'arome', -pw['crem-piece-montee']); }
+}
+
+function randomFoe(c: Combat): EnemyState | undefined {
+  const a = c.aliveEnemies();
+  return a.length ? c.rng.pick(a) : undefined;
+}
+function mostCharmed(c: Combat): EnemyState | undefined {
+  const a = c.aliveEnemies();
+  if (!a.length) return undefined;
+  return [...a].sort((x, y) => (y.statuses.attraction ?? 0) - (x.statuses.attraction ?? 0))[0];
+}
+
+export const CREMY_EFFECTS: EffectHandlers = {
+  cremy: (c, eff, d, target, p) => {
+    const o = eff.o as OrnId | 'hasard' | undefined;
+    switch (eff.id) {
+      case 'poser': for (let i = 0; i < eff.n; i++) poser(c, o ?? 'hasard'); break;
+      case 'deguster': case 'deguster-fixe': if (eff.n > 0) deguster(c, eff.n); break;
+      case 'deguster-tout': { let k = 0; while (c.crem.orbs.length && c.phase === 'joueur' && k++ < 20) deguster(c, 1); break; }
+      case 'deguster-repose': { const first = c.crem.orbs[0]; if (!first) { c.events.push({ type: 'player-move', name: 'Aucune sucrerie à déguster' }); break; } deguster(c, 1); poser(c, first); break; }
+      case 'fondant': { // Fondant : retire toutes les sucreries, +1 PA et pioche 1 par sucrerie
+        const k = c.crem.orbs.length;
+        c.crem.orbs = [];
+        if (k) { p.energy += k; c.draw(k); c.events.push({ type: 'player-move', name: `Fondant : +${k} PA, pioche ${k}` }); }
+        break;
+      }
+      case 'slot': c.crem.slots = Math.min(MAX_SLOTS, c.crem.slots + eff.n); c.events.push({ type: 'player-move', name: `+${eff.n} emplacement de sucrerie` }); break;
+      case 'par-orn': { // n dégâts par sucrerie posée (un coup par sucrerie)
+        const k = c.crem.orbs.length;
+        for (let i = 0; i < k && target && target.hp > 0; i++) c.strike(target, eff.n, d);
+        c.checkEnd();
+        break;
+      }
+      case 'par-attraction': if (target && target.hp > 0) { const k = target.statuses.attraction ?? 0; if (k) { c.strike(target, eff.n * k, d); c.checkEnd(); } } break;
+      case 'par-deguste': { const k = c.crem.eaten; for (let i = 0; i < k && c.aliveEnemies().length; i++) { const t = randomFoe(c); if (t) c.strike(t, eff.n, d); } c.checkEnd(); break; }
+      case 'si-orn': if (c.crem.orbs.length >= eff.n) for (const f of eff.fx ?? []) if (c.phase === 'joueur') c.resolve(f, d, target && target.hp > 0 ? target : c.aliveEnemies()[0]); break;
+      case 'par-type': { // pioche / Protection selon le nombre de sucreries d'un type
+        const k = c.crem.orbs.filter((x) => x === o).length;
+        for (let i = 0; i < k; i++) for (const f of eff.fx ?? []) if (c.phase === 'joueur') c.resolve(f, d, target && target.hp > 0 ? target : c.aliveEnemies()[0]);
+        break;
+      }
+    }
+  },
+};
+
+const ornName = (o?: string) => (o && o !== 'hasard' ? ORNS[o as OrnId].name.replace(' en Sucre', '') : 'sucrerie au hasard');
+
+/** Texte des effets de Crèmy. */
+export function cremyFxText(e: Extract<Effect, { kind: 'cremy' }>, sub: (fx: Effect[]) => string): string {
+  const o = e.o;
+  switch (e.id) {
+    case 'poser': return o === 'hasard' || !o ? `<b>Pose</b> ${e.n > 1 ? `${e.n} sucreries au hasard` : 'une sucrerie au hasard'}.` : `<b>Pose</b> ${e.n > 1 ? `${e.n} ` : 'une '}<b>${ornName(o)}${e.n > 1 && !ornName(o).endsWith('s') ? 's' : ''}</b>.`;
+    case 'deguster': return `<b>Déguste</b> ta première sucrerie${e.n > 1 ? ` ${e.n} fois` : ''}.`;
+    case 'deguster-fixe': return 'Déguste-la une fois de plus.';
+    case 'deguster-tout': return '<b>Déguste</b> toutes tes sucreries.';
+    case 'deguster-repose': return '<b>Déguste</b> ta première sucrerie, puis repose-la.';
+    case 'fondant': return 'Retire toutes tes sucreries : +1 PA et pioche 1 carte par sucrerie.';
+    case 'slot': return `+${e.n} emplacement${e.n > 1 ? 's' : ''} de sucrerie.`;
+    case 'par-orn': return `Inflige ${e.n} dégâts par sucrerie posée.`;
+    case 'par-attraction': return `Inflige ${e.n} dégâts par Attraction de la cible.`;
+    case 'par-deguste': return `Inflige ${e.n} dégâts à un ennemi au hasard par sucrerie dégustée ce combat.`;
+    case 'si-orn': return `Si tu as ${e.n} sucreries posées ou plus : ${sub(e.fx ?? [])}`;
+    case 'par-type': return `Par ${ornName(o)} posée : ${sub(e.fx ?? [])}`;
+    default: return '';
+  }
+}
+
+/** Texte de Recette de la Maison selon la crème. */
+export function recetteText(creme: CremeId | null | undefined): string {
+  const k = CREMES.find((x) => x.id === creme);
+  return k ? `${k.name} : ${k.recette}` : 'Au début de ton tour, pose une Étoile. Charmilly : selon sa crème.';
+}

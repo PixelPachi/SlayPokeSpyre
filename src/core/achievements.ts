@@ -51,7 +51,7 @@ export interface AchievementDef {
   check: (c: AchievementCtx) => boolean;
 }
 
-const ALL_CHARS: CharacterId[] = ['riolu', 'vipelierre', 'kangourex', 'caninos', 'mew', 'quelorior', 'duo', 'mime', 'munja', 'zorua', 'evoli', 'zeraora', 'brindibou'];
+const ALL_CHARS: CharacterId[] = ['riolu', 'vipelierre', 'kangourex', 'caninos', 'mew', 'quelorior', 'duo', 'mime', 'munja', 'zorua', 'evoli', 'zeraora', 'brindibou', 'cremy'];
 const won = (c: AchievementCtx) => !!c.runEnd?.victory && !!c.run;
 /** Compteur `k` du dernier combat, si on jouait `ch` (0 sinon). */
 const n = (c: AchievementCtx, ch: CharacterId, k: string) => (c.fight?.char === ch ? c.fight.c?.[k] ?? 0 : 0);
@@ -148,6 +148,10 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   { id: 'brin-observe', name: 'Œil de la nuit', icon: '🦉', char: 'brindibou', text: 'Défausser 6 cartes avec Observer en un seul tour avec Brindibou.', check: (c) => n(c, 'brindibou', 'brinObserve') >= 6 },
   { id: 'brin-plumes', name: 'Nuée spectrale', icon: '🪶', char: 'brindibou', text: 'Jouer 10 Plumes Spectrales dans un même combat avec Brindibou.', check: (c) => n(c, 'brindibou', 'brinPlume') >= 10 },
   { id: 'brin-execution', name: 'Flèche du destin', icon: '☠️', char: 'brindibou', text: 'Exécuter un gardien ou un Pokémon dominant Cloué.', check: (c) => n(c, 'brindibou', 'brinExecBoss') >= 1 },
+  { id: 'crem-gourmet', name: 'Fin gourmet', icon: '🍰', char: 'cremy', text: 'Déguster 10 sucreries dans un même combat avec Crèmy.', check: (c) => n(c, 'cremy', 'crem-deguste') >= 10 },
+  { id: 'crem-vitrine', name: 'Vitrine complète', icon: '🍬', char: 'cremy', text: 'Avoir 5 sucreries posées en même temps avec Crèmy.', check: (c) => n(c, 'cremy', 'crem-orbs') >= 5 },
+  { id: 'crem-charmilly', name: 'Chef pâtissier', icon: '🎂', char: 'cremy', hard: true, text: 'Apaiser Dialga Primal avec Charmilly.', check: (c) => won(c) && c.run!.character === 'cremy' },
+  { id: 'crem-tricolore', name: 'Mélange parfait', icon: '🌈', char: 'cremy', hard: true, text: 'Apaiser Dialga Primal avec Charmilly Mélange Tricolore.', check: (c) => won(c) && c.run!.character === 'cremy' && c.run!.cremyCreme === 'tricolore' },
   { id: 'brin-archeduc', name: 'Archer des ombres', icon: '👑', char: 'brindibou', hard: true, text: 'Apaiser Dialga Primal avec Brindibou.', check: (c) => won(c) && c.run!.character === 'brindibou' },
   { id: 'evo-adaptable', name: 'Touche-à-tout', icon: '🦊', char: 'evoli', text: 'Déclencher 8 effets Adaptable dans un même combat avec Évoli.', check: (c) => n(c, 'evoli', 'adaptable') >= 8 },
   { id: 'evo-pioche', name: 'Curiosité sans fin', icon: '🃏', char: 'evoli', text: 'Piocher 10 cartes pendant un même tour avec Évoli.', check: (c) => n(c, 'evoli', 'piocheTour') >= 10 },
@@ -167,12 +171,12 @@ export const ACHIEVEMENTS: AchievementDef[] = [
 
 /** Un succès par skin, tiré de la mécanique du skin. */
 function skinAchievements(): AchievementDef[] {
-  const NAMES: Record<string, string> = { riolu: 'Riolu', vipelierre: 'Vipélierre', kangourex: 'Kangourex', caninos: 'Caninos', mew: 'Mew', quelorior: 'Quelorior', duo: 'Posipi et Négapi', mime: 'M. Mime', munja: 'Munja', zorua: 'Zorua', zeraora: 'Zeraora', brindibou: 'Brindibou', evoli: 'Évoli' };
+  const NAMES: Record<string, string> = { riolu: 'Riolu', vipelierre: 'Vipélierre', kangourex: 'Kangourex', caninos: 'Caninos', mew: 'Mew', quelorior: 'Quelorior', duo: 'Posipi et Négapi', mime: 'M. Mime', munja: 'Munja', zorua: 'Zorua', zeraora: 'Zeraora', brindibou: 'Brindibou', cremy: 'Crèmy', evoli: 'Évoli' };
   const sk = (c: AchievementCtx, ch: CharacterId, skin: string) => as(c, ch) && c.run?.skin === skin;
   const out: AchievementDef[] = [];
   // Chromatiques : leur passif donne des Étincelles
   const SHINY: [CharacterId, string, number][] = [['riolu', 'Aura dorée', 20], ['vipelierre', 'Sève scintillante', 20], ['kangourex', 'Bébé porte-bonheur', 15], ['caninos', 'Flamme dorée', 25], ['mew', 'Mirage étincelant', 15],
-    ['quelorior', 'Chef-d’œuvre chromatique', 20], ['duo', 'Pôles scintillants', 25], ['mime', 'Rideau scintillant', 20], ['munja', 'Garde dorée', 20], ['zorua', 'Imposteur prismatique', 20], ['evoli', 'Évolution prismatique', 20], ['zeraora', 'Survoltage doré', 20], ['brindibou', 'Plumes dorées', 20]];
+    ['quelorior', 'Chef-d’œuvre chromatique', 20], ['duo', 'Pôles scintillants', 25], ['mime', 'Rideau scintillant', 20], ['munja', 'Garde dorée', 20], ['zorua', 'Imposteur prismatique', 20], ['evoli', 'Évolution prismatique', 20], ['zeraora', 'Survoltage doré', 20], ['brindibou', 'Plumes dorées', 20], ['cremy', 'Crème scintillante', 20]];
   for (const [ch, name, goal] of SHINY) out.push({ id: `skin-shiny-${ch}`, name, icon: '✨', char: ch, text: `Gagner ${goal} Étincelles dans un même combat avec ${NAMES[ch]} Chromatique.`, check: (c) => sk(c, ch, 'shiny') && (c.fight!.c?.etincelles ?? 0) >= goal });
   // Primordiaux : leur nom appelle un face-à-face avec Dialga Primal
   for (const ch of (Object.keys(NAMES) as CharacterId[]).filter((x) => SKINS[x]?.some((k) => k.id === 'primordial'))) out.push({ id: `skin-primordial-${ch}`, name: `${NAMES[ch]} des origines`, icon: '🐉', char: ch, hard: true, text: `Apaiser Dialga Primal avec ${NAMES[ch]} Primordial.`, check: (c) => won(c) && c.run!.character === ch && c.run!.skin === 'primordial' });

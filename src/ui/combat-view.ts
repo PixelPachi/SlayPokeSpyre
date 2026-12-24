@@ -1,3 +1,5 @@
+import { ORN_SPRITE, ORNS } from '../data/cremy';
+import { sweetText } from '../core/combat/cremy';
 import { ENEMY_TALENTS } from '../data/enemy-openers';
 import { plasmaCards } from '../core/combat/zeraora';
 import { CHAMPION_SKIN_TALENT } from '../data/champions';
@@ -87,6 +89,7 @@ export class CombatView {
     run.syncDuo();
     this.combat = new Combat({
       duoHp: run.duoHp ?? undefined, duoMax: run.duoHp ? { posipi: run.duoMaxOf('posipi'), negapi: run.duoMaxOf('negapi') } : undefined, relicOwner: run.relicOwner, duoFused: run.duoFused,
+      cremyCreme: run.cremyCreme, cremyFav: run.cremyFav,
       character: run.character, deck: run.deck, enemies: opts.enemies, seed: opts.seed,
       hp: run.hp, maxHp: run.maxHp, relics: run.relics,
       form: run.form, disguise: run.disguise?.enemyId, disguiseCards: run.disguise?.cards, capsule: run.capsule, act: run.act, money: run.money, familiarBonus: (run.act - 1) * 3, dragonEgg: run.dragonEgg, eeveeEvo: run.eeveeEvo, eeveeTalent: run.eeveeTalent, eeveeStayed: run.eeveeStayed, eeveePlus: run.eeveePlus, enemyPower: opts.enemyPower, boss: opts.boss, elite: opts.elite, skin: run.skin, oneHp: opts.oneHp, echo: opts.echo, champion: opts.champion,
@@ -299,6 +302,7 @@ export class CombatView {
           ${this.hpBar(p)}
           ${p.character === 'zeraora' ? this.courantGauge() : ''}
           ${p.character === 'brindibou' || c.brin.arrows !== 1 || (p.statuses.visee ?? 0) > 0 ? this.quiverGauge() : ''}
+          ${p.character === 'cremy' || c.crem.orbs.length ? this.sweetsGauge() : ''}
           ${c.duo ? this.duoBackHtml() : ''}
         </div>
         ${p.familiar ? this.babyHtml(p.familiar) : ''}
@@ -428,6 +432,21 @@ export class CombatView {
     </div>`;
   }
 
+  /** Crèmy : sucreries posées au-dessus de sa tête (la première est la prochaine dégustée). */
+  private sweetsGauge(): string {
+    const c = this.combat;
+    const slots = Array.from({ length: c.crem.slots }, (_, i) => {
+      const o = c.crem.orbs[i];
+      if (!o) return '<span class="sweet empty" data-tip="Emplacement de sucrerie libre"></span>';
+      const d = ORNS[o];
+      const fav = c.crem.fav === o;
+      const tip = `<b>${esc(d.name)}${fav ? ' ★ favori' : ''}</b><br>Posée : ${esc(sweetText(c, o, 'pose'))}<br>Dégustée : ${esc(sweetText(c, o, 'deguste'))}${i === 0 ? '<br><i>Prochaine à être dégustée.</i>' : ''}`;
+      return `<span class="sweet ${i === 0 ? 'next' : ''} ${fav ? 'fav' : ''}" style="--c:${d.color};--i:${i}" data-tip="${esc(tip)}"><img src="${asset(`sprites/items/${ORN_SPRITE[o]}.png`)}" alt=""></span>`;
+    }).join('');
+    const ar = c.player.statuses.arome ?? 0;
+    return `<div class="sweets-gauge">${slots}${ar ? `<span class="sweet-arome" data-tip="<b>Arôme ${ar}</b><br>Les effets de tes sucreries gagnent ${ar > 0 ? '+' : ''}${ar} (sauf Trèfle et Ruban).">✿ ${ar}</span>` : ''}</div>`;
+  }
+
   /** Pas de Flèche-Plume : l'arc tremble. */
   private flashBow(): void {
     const b = this.el.querySelector('.brin-bow');
@@ -470,6 +489,7 @@ export class CombatView {
       if (k === 'mue' && isPlayer) continue; // la Mue s'affiche à côté des PV
       if (k === 'courant' && isPlayer && this.combat.player.character === 'zeraora') continue; // le Courant a sa jauge sous les PV
       if (k === 'visee' && isPlayer) continue; // la Visée s'affiche dans le carquois, sous les PV
+      if (k === 'arome' && isPlayer) continue; // l'Arôme s'affiche à côté des sucreries
       const info = STATUS_INFO[k];
       const n = k === 'attaque' || k === 'defense' ? (v > 0 ? `+${v}` : `−${-v}`) : k === 'simple' && v > 50 ? '∞' : `${v}`;
       items.push(`<span class="status" style="--c:${info.color}" data-tip="${esc(info.label)} : ${esc(info.text(v))}">${iconImg(k)}${info.label} ${n}</span>`);

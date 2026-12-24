@@ -199,6 +199,12 @@ export function championMove(c: Combat, e: EnemyState): EnemyMove {
       if (aim > 0 && i >= 0) { chosen[i] = { ...chosen[i], name: `${chosen[i].name} 🎯`, damage: chosen[i].damage! + aim }; e.statuses.visee = 0; }
     }
   }
+  // Crèmy : Sucreries — il pose une sucrerie (Baie : Protection) puis la déguste au tour suivant (Fraise : soin, Étoile : dégâts)
+  if (who === 'cremy') {
+    const r = s.round;
+    if (e.step % 2 === 0) chosen.push({ id: 'pose-baie', name: 'Baie en Sucre 🫐', weight: 0, intent: 'defense', block: 6 + 3 * r });
+    else chosen.push({ id: 'deguste-etoile', name: 'Étoile dégustée ⭐', weight: 0, intent: 'attaque', pokeType: 'fee', damage: 5 + 2 * r, heal: 4 + 2 * r });
+  }
   skinTalent(c, e, s, chosen);
   const mult = s.dmg ?? 1;
   if (mult !== 1) for (let i = 0; i < chosen.length; i++) if (chosen[i].damage) chosen[i] = { ...chosen[i], damage: Math.max(1, Math.round(chosen[i].damage! * mult)) };

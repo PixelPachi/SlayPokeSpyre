@@ -3,6 +3,8 @@ import { championFxText } from '../core/combat/effects/champion';
 import { zeraoraFxText } from '../core/combat/zeraora';
 import { brindibouFxText } from '../core/combat/brindibou';
 import { neutresPlusText } from '../core/combat/neutres-plus';
+import { cremyFxText, recetteText } from '../core/combat/cremy';
+import { currentCreme } from '../data/cremy';
 import { adaptableText } from '../data/evoli';
 import { TERRAINS, WEATHER, isWeather } from '../core/weather';
 // Textes et couleurs affichés à l'écran.
@@ -63,6 +65,7 @@ export const STATUS_INFO: Record<StatusId, { label: string; color: string; text:
   visee: { label: 'Visée', color: '#9be36b', text: (n) => `${n} Visée : ton prochain Tir avec une Flèche-Plume inflige ${n} dégâts de plus, puis la Visée retombe à 0.` },
   'anti-soin': { label: 'Anti-Soin', color: '#ff6a9a', text: (n) => `Ne peut plus se soigner ni gagner de Protection (${n} tour${n > 1 ? 's' : ''}).` },
   simple: { label: 'Rayon Simple', color: '#d8d8d8', text: (n) => n > 50 ? 'Son talent est annulé pour tout le combat.' : `Son talent est annulé (${n} tour${n > 1 ? 's' : ''}).` },
+  arome: { label: 'Arôme', color: '#ffb3d9', text: (n) => `Les effets de tes sucreries gagnent ${n > 0 ? '+' : ''}${n} (sauf Trèfle et Ruban).` },
   cloue: { label: 'Clouée', color: '#c9a36b', text: (n) => `${n} Flèche${n > 1 ? 's' : ''}-Plume${n > 1 ? 's' : ''} plantée${n > 1 ? 's' : ''} : subit 25 % de dégâts en plus. 3 coups sur elle (ou un K.O.) font revenir une Flèche.` },
   courant: { label: 'Courant', color: '#ffe14a', text: (n) => `${n} Courant. Chaque carte jouée en donne 1 ; il retombe à 0 à la fin de ton tour. À 10 Courant, le Poing Plasma se forge (une fois par tour).` },
   marque: { label: 'Marque', color: '#ffc61a', text: (n) => `${n} Marque. Chaque fois que tu appliques des Marques (à n’importe quel ennemi), tous les ennemis marqués perdent autant de PV que leur Marque (la Protection ne compte pas). Ne disparaît pas.` },
@@ -72,6 +75,13 @@ export const STATUS_INFO: Record<StatusId, { label: string; color: string; text:
 export const POWER_INFO: Record<PowerId, { label: string; text: (n: number) => string }> = {
   'glitch-amplifie': { label: 'Erreur Fatale', text: (n) => `Tes cartes Glitchées tirent leurs valeurs entre 1 et ${2 + n} fois leur valeur normale (au lieu de 2 fois), et jusqu’à ${4 + n} coups.` },
   'brin-plumage': { label: 'Plumage Spectral', text: (n) => `Au début de ton tour, ${n > 1 ? `${n} Plumes Spectrales arrivent` : 'une Plume Spectrale arrive'} en main.` },
+  'crem-recette': { label: 'Recette de la Maison', text: () => recetteText(currentCreme()) },
+  'crem-voile-aroma': { label: 'Voile Aroma', text: (n) => `Chaque sucrerie dégustée donne ${3 * n} Protection.` },
+  'crem-boucle': { label: 'Boucle Sucrée', text: (n) => `À la fin de ton tour, l’effet posé de ta première sucrerie se déclenche ${n} fois de plus.` },
+  'crem-montee': { label: 'Crème Montée', text: (n) => `Au début de ton tour, pose ${n > 1 ? `${n} sucreries` : 'une sucrerie'} au hasard.` },
+  'crem-double': { label: 'Double Crème', text: (n) => `La première carte de chaque tour est jouée deux fois${n > 1 ? ` (×${n})` : ''}.` },
+  'crem-constellation': { label: 'Constellation', text: () => 'Tes Étoiles frappent tous les ennemis.' },
+  'crem-piece-montee': { label: 'Pièce Montée', text: (n) => `Perd ${n} Arôme au début de ton tour.` },
   'brin-concentration': { label: 'Œil de Lynx', text: (n) => `Au début de ton tour, gagne ${n} Visée.` },
   'brin-vol-plane': { label: 'Vol Plané', text: (n) => `Au début de ton tour, Observe ${2 * n}.` },
   'brin-tisse-ombre': { label: 'Tisse Ombre', text: (n) => `Chaque Tir avec une Flèche-Plume crée ${n > 1 ? `${n} Plumes Spectrales` : 'une Plume Spectrale'}.` },
@@ -510,6 +520,7 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
       case 'statut-par-soi': parts.push(`${STATUS_INFO[e.status].label} égale à ton ${STATUS_INFO[e.from].label}.`); break;
       case 'champion': parts.push(championFxText(e.id, e.n)); break;
       case 'neutre': parts.push(neutresPlusText(e)); break;
+      case 'cremy': parts.push(cremyFxText(e, (fx) => lcFirst(cardText({ ...d, effects: fx, keywords: undefined }, null, null).replace(/<\/?p[^>]*>/g, ' ').trim()))); break;
       case 'brindibou': parts.push(brindibouFxText(e, (fx) => lcFirst(cardText({ ...d, effects: fx, keywords: undefined, onObserve: undefined }, null, null).replace(/<\/?p[^>]*>/g, ' ').trim()))); break;
       case 'zeraora': parts.push(zeraoraFxText(e, (fx) => cardText({ ...d, effects: fx, keywords: undefined, freeIfCourant: undefined, freeIfEnemyStatus: undefined }, null, null))); break;
       case 'detonation': if (e.status === 'brulure' && e.per === 2) { parts.push(`Déclenche Détonation${d.target === 'tous' ? ' sur tous les ennemis' : ''}${e.garde ? ` : gagne <b>${e.garde}</b> Protection par Brûlure consommée` : ''}.`); if (e.paSi !== undefined) parts.push(`Si plus de <b>${e.paSi}</b> Brûlure sont consommées, gagne 1 PA.`); break; }

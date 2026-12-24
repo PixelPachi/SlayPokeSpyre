@@ -122,6 +122,9 @@ export type Phase = 'joueur' | 'ennemi' | 'victoire' | 'defaite';
 
 export interface CombatOptions {
   character: CharacterId;
+  /** Charmilly : crème choisie et ornement favori. */
+  cremyCreme?: import('../../data/cremy').CremeId | null;
+  cremyFav?: import('../../data/cremy').OrnId | null;
   /** Évoli : évolution choisie, talent accepté (Célébi), resté Évoli. */
   eeveeEvo?: import('../model').EeveeEvo | null;
   eeveeTalent?: boolean;
