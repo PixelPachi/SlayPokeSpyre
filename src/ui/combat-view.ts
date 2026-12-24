@@ -2,7 +2,7 @@ import { ORN_SPRITE, ORNS } from '../data/cremy';
 import { sweetText } from '../core/combat/cremy';
 import { ENEMY_TALENTS } from '../data/enemy-openers';
 import { plasmaCards } from '../core/combat/zeraora';
-import { CHAMPION_SKIN_TALENT } from '../data/champions';
+import { CHAMPION_CREME_TALENT, CHAMPION_SKIN_TALENT } from '../data/champions';
 import { zoneBgFrame } from '../data/zone-bg';
 import { playSweet } from './vfx';
 import { attackShape, playBeam, playMarkStrike, playGrudgeBlast, playOrb, playTickFx, playShield, playSprouts, playStatusFx, playTalent, playVfx } from './vfx';
@@ -536,7 +536,7 @@ export class CombatView {
     if (e.hp <= 0) return `<div class="fighter enemy dead" data-who="${e.uid}"></div>`;
     const d0 = ENEMY_DEFS[e.defId];
     const gm = e.phase === 2 && d0.phase2?.transform ? d0.phase2.transform.gimmick : d0.gimmick;
-    const skT = gm?.id === 'champion' && this.combat.champion?.skin ? CHAMPION_SKIN_TALENT[this.combat.champion.skin] : undefined;
+    const skT = gm?.id === 'champion' && this.combat.champion?.creme ? CHAMPION_CREME_TALENT[this.combat.champion.creme] : gm?.id === 'champion' && this.combat.champion?.skin ? CHAMPION_SKIN_TALENT[this.combat.champion.skin] : undefined;
     const alt = e.altSprite ?? ENEMY_DEFS[e.defId].sprite; // formes de Zarbi, Necrozma transformé
     const sprite = e.spriteUrl ? e.spriteUrl : ENEMY_DEFS[e.defId].look === 'primal' ? 'sprites/pokemon/dialga-primal.png' : alt ? `sprites/pokemon/${e.shiny ? 'shiny' : 'front'}/${alt}.png` : e.form ? `sprites/pokemon/${e.shiny ? 'shiny' : 'front'}/arceus/${e.form}.png` : e.shiny ? `sprites/pokemon/shiny/${e.dex}.png` : `sprites/pokemon/front/${e.dex}.png`;
     return `

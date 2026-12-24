@@ -3,7 +3,7 @@ import type { Run } from '../core/run';
 import type { CharacterId } from '../core/model';
 import { CHARACTERS } from '../data/characters';
 import { SKINS, skinSprite } from '../data/skins';
-import { BRACKET_FILLERS, CHAMPION_SKIN_TALENT, CHAMPION_STYLE, TOURNOI_ROUNDS, championForm } from '../data/champions';
+import { BRACKET_FILLERS, CHAMPION_CREME_TALENT, championCreme, CHAMPION_SKIN_TALENT, CHAMPION_STYLE, TOURNOI_ROUNDS, championForm } from '../data/champions';
 import { Rng } from '../core/rng';
 import { allRelics } from '../data/relics';
 import { topbar, openDeckOverlay, relicIcon } from './run-ui';
@@ -24,7 +24,7 @@ const headIcon = (c: CharacterId, skin?: string) => `ui/tetes/${c}${skin ? `-${s
 
 function foeLook(run: Run, i: number): { name: string; sprite: string; head: string; skin?: string; c: CharacterId } {
   const f = run.tournoiFoes[i];
-  const form = championForm(f.character, i, f.skin);
+  const form = championForm(f.character, i, f.skin, run.seed);
   const skin = f.skin ? SKINS[f.character]?.find((k) => k.id === f.skin) : undefined;
   const sprite = f.character === 'duo' ? 'sprites/pokemon/front/311.png' : skin ? skinSprite(form.dex, skin.id) : `sprites/pokemon/front/${form.dex}.png`;
   return { name: f.former ? `${form.name} (ton champion)` : f.character === 'duo' ? CHARACTERS.duo.name : form.name, sprite, head: headIcon(f.character, f.skin), skin: skin?.name, c: f.character };
@@ -130,7 +130,7 @@ export function renderTournoiBracket(root: HTMLElement, run: Run, onFight: Done)
         <div class="tn-foe"><img src="${asset(look.sprite)}" alt="">${look.c === 'duo' && !foe.former ? `<img src="${asset('sprites/pokemon/front/312.png')}" alt="">` : ''}</div>
         <div class="tn-name">${esc(look.name)}${look.skin ? ` <em>· ${esc(look.skin)}</em>` : ''}</div>
         <div class="tn-stats"><span>❤ ${look.c === 'duo' ? `2 × ${Math.round(r.hp * 0.55)}` : r.hp} PV</span><span>⚡ ${r.pa} PA${cur === 5 ? ' (+1 / 3 tours)' : ''}</span></div>
-        <div class="tn-gimmick"><b>★ ${esc(st.gimmick)}</b><span>${esc(st.text)}</span>${foe.skin && CHAMPION_SKIN_TALENT[foe.skin] ? `<b>✦ ${esc(CHAMPION_SKIN_TALENT[foe.skin].name)}</b><span>${esc(CHAMPION_SKIN_TALENT[foe.skin].text)}</span>` : ''}</div>
+        <div class="tn-gimmick"><b>★ ${esc(st.gimmick)}</b><span>${esc(st.text)}</span>${foe.character === 'cremy' && cur >= 3 && !foe.former ? `<b>🍦 ${esc(CHAMPION_CREME_TALENT[championCreme(run.seed)].name)}</b><span>${esc(CHAMPION_CREME_TALENT[championCreme(run.seed)].text)}</span>` : ''}${foe.skin && CHAMPION_SKIN_TALENT[foe.skin] ? `<b>✦ ${esc(CHAMPION_SKIN_TALENT[foe.skin].name)}</b><span>${esc(CHAMPION_SKIN_TALENT[foe.skin].text)}</span>` : ''}</div>
         <button class="btn primary tn-go">Entrer dans l’arène</button>
       </div>
     </div>`;

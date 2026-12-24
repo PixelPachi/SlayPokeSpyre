@@ -5,7 +5,7 @@ import { SHINY_CHANCE } from './combat/constants';
 import { CHARACTERS } from '../data/characters';
 import { SKINS, skinSprite } from '../data/skins';
 import { cardDef, rewardPool } from '../data/cards';
-import { TOURNOI_ROSTER, TOURNOI_ROUNDS, championForm } from '../data/champions';
+import { TOURNOI_ROSTER, TOURNOI_ROUNDS, championCreme, championForm } from '../data/champions';
 import type { ChampionSetup } from './combat/champion';
 
 export interface TournoiFoe {
@@ -41,7 +41,7 @@ export function drawFoes(rng: Rng, me: CharacterId, holder?: TournoiChampion): T
 const PLAYABLE = (id: string): boolean => {
   const d = cardDef(id);
   if (d.category === 'talent' || d.category === 'statut' || d.special || d.xCost) return false;
-  return d.effects.some((e) => ['degats', 'protection', 'statut', 'soin', 'mur', 'mur-manquant', 'bebe-attaque', 'aura', 'detonation', 'si-relais', 'degats-aura', 'lance-soleil', 'clone', 'champion', 'meteo', 'casse-protection', 'selon-mur', 'brise', 'brise-tout', 'degats-murs', 'degats-differes', 'invocation', 'epine-tour', 'statut-mult', 'prolonge-murs'].includes(e.kind));
+  return d.effects.some((e) => ['degats', 'protection', 'statut', 'soin', 'mur', 'mur-manquant', 'bebe-attaque', 'aura', 'detonation', 'si-relais', 'degats-aura', 'lance-soleil', 'clone', 'champion', 'meteo', 'casse-protection', 'selon-mur', 'brise', 'brise-tout', 'degats-murs', 'degats-differes', 'invocation', 'epine-tour', 'statut-mult', 'prolonge-murs'].includes(e.kind) || (e.kind === 'cremy' && ['poser', 'deguster', 'deguster-repose', 'deguster-tout', 'par-orn', 'par-attraction', 'par-deguste'].includes(e.id)));
 };
 
 /** Deck d'un champion pour un tour donné. Duo : un deck pour Posipi, un pour Négapi. */
@@ -73,7 +73,7 @@ export function championDecks(seed: string, round: number, foe: TournoiFoe): { d
 /** Le combat contre le champion du tour. */
 export function championSetup(seed: string, round: number, foe: TournoiFoe, playerDeck: { defId: string; upgraded: boolean }[], playerLook?: { name: string; sprite: string }): ChampionSetup {
   const r = TOURNOI_ROUNDS[round];
-  const form = championForm(foe.character, round, foe.skin); // types, forme et lignée du skin (Ningale : Insecte/Sol…)
+  const form = championForm(foe.character, round, foe.skin, seed); // types, forme et lignée du skin (Ningale : Insecte/Sol…)
   const skin = foe.skin ? SKINS[foe.character]?.find((k) => k.id === foe.skin) : undefined;
   const zorua = foe.character === 'zorua' && !foe.deck;
   return {
@@ -85,5 +85,6 @@ export function championSetup(seed: string, round: number, foe: TournoiFoe, play
     name: zorua && playerLook ? `${playerLook.name} ?` : foe.former ? `${form.name} 👑` : undefined,
     skinName: skin?.name,
     skin: foe.skin,
+    creme: foe.character === 'cremy' && round >= 3 ? championCreme(seed) : undefined,
   };
 }

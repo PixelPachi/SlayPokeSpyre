@@ -91,4 +91,15 @@ describe('Crèmy', () => {
     for (let i = 0; i < 7; i++) { c.endPlayerTurn(); for (const x of c.aliveEnemies()) { x.intent = { id: 'x', name: 'Rien', weight: 1 } as never; c.enemyAct(x.uid); } c.endEnemyTurn(); }
     expect(c.player.statuses.arome).toBe(1);
   });
+  it('Champion Crèmy : Voile Sucré, Charmilly avec Fraise et une crème au tour 3+', async () => {
+    const { championSetup } = await import('../src/core/tournoi');
+    const a = championSetup('T', 1, { character: 'cremy' }, []);
+    expect(a.creme).toBeUndefined();
+    const b = championSetup('T', 4, { character: 'cremy' }, []);
+    expect(b.creme).toBeDefined();
+    expect(b.form!.dex % 10).toBe(0); // ornement Fraise
+    const c = new Combat({ character: 'riolu', deck: [{ uid: 1, defId: 'crem-charge', upgraded: false }], enemies: ['champ-cremy'], seed: 'T', relics: [], champion: b } as never);
+    const e = c.enemies[0];
+    expect([e.intent, ...(e.extraIntents ?? [])].some((m) => m.id === 'voile-sucre')).toBe(true);
+  });
 });

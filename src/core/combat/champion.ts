@@ -7,6 +7,26 @@ import type { EnemyState } from './types';
 import { typeMultiplier } from '../types';
 import { championDecks } from '../tournoi';
 import { glitchMove } from './enemy-ai';
+import { ORN_IDS, ORNS, type OrnId } from '../../data/cremy';
+
+/** Crèmy adverse : une sucrerie agit tout de suite (pas d'emplacements). */
+function sweetFx(c: Combat, o: OrnId): { damage?: number; block?: number; heal?: number; player?: { status: 'vampigraine' | 'attaque'; stacks: number }; self?: number; pa?: number } {
+  const k = c.champion?.creme;
+  const r = Math.ceil((c.champion?.round ?? 0) / 2);
+  const out: ReturnType<typeof sweetFx> = {};
+  switch (o) {
+    case 'fraise': out.heal = 5 + r; break;
+    case 'baie': out.block = 8 + r; break;
+    case 'coeur': out.player = { status: 'attaque', stacks: -1 }; break;
+    case 'etoile': out.damage = 6 + r + (k === 'rubis' ? 3 : 0); break;
+    case 'trefle': out.pa = 1; break;
+    case 'fleur': out.player = { status: 'vampigraine', stacks: 4 }; break;
+    case 'ruban': out.self = 1; break;
+  }
+  if (k === 'menthe') out.block = (out.block ?? 0) + 4;
+  if (k === 'melange-caramel') out.self = (out.self ?? 0) + 1;
+  return out;
+}
 
 export interface ChampionSetup {
   character: CharacterId;
@@ -28,6 +48,8 @@ export interface ChampionSetup {
   skinName?: string;
   /** Skin du champion (son talent d'adversaire). */
   skin?: string;
+  /** Charmilly : sa crème (son passif). */
+  creme?: import('../../data/cremy').CremeId;
 }
 
 interface Pile { draw: Card[]; discard: Card[] }
@@ -70,6 +92,9 @@ function adjust(c: Combat, m: EnemyMove, card: Card, who: CharacterId, e?: Enemy
   let selfStatus = m.selfStatus;
   let meteo = m.meteo, pierce = m.pierce, drain = m.drain;
   let extraStatus: EnemyMove['playerStatus'];
+  let heal = m.heal ?? 0, selfAtk = 0;
+  sweetPa = 0;
+  const names: string[] = [];
   for (const eff of d.effects) {
     // Murs : le champion pose un vrai mur (5 dégâts de moins par coup subi, 5 tours) ; un second mur sur la même carte devient de la Protection
     if (eff.kind === 'mur' || eff.kind === 'mur-manquant') {
@@ -101,8 +126,29 @@ function adjust(c: Combat, m: EnemyMove, card: Card, who: CharacterId, e?: Enemy
     if (eff.kind === 'detonation') damage += 10;
     if (eff.kind === 'champion') { if (d.category === 'attaque') damage += Math.max(4, Math.round(eff.n)); else block += 6; }
     if (eff.kind === 'si-relais') for (const fx of eff.fx) if (fx.kind === 'degats') damage += fx.amount;
+    // Crèmy : ses sucreries font leur effet tout de suite ; « Déguster » refait l'effet de sa dernière sucrerie
+    if (eff.kind === 'cremy' && e) {
+      const apply = (o: OrnId) => {
+        const fx = sweetFx(c, o);
+        damage += fx.damage ?? 0; block += fx.block ?? 0; heal += fx.heal ?? 0; selfAtk += fx.self ?? 0; sweetPa += fx.pa ?? 0;
+        if (fx.player && !extraStatus && !m.playerStatus) extraStatus = fx.player;
+        names.push(ORNS[o].icon);
+      };
+      const last = (): OrnId => ORN_IDS[(e.flags.lastSweet ?? 4) - 1] ?? 'etoile';
+      if (eff.id === 'poser') for (let i = 0; i < eff.n; i++) { const o = eff.o && eff.o !== 'hasard' ? eff.o as OrnId : c.rng.pick(ORN_IDS); apply(o); e.flags.lastSweet = ORN_IDS.indexOf(o) + 1; }
+      if (eff.id === 'deguster') for (let i = 0; i < Math.max(1, eff.n); i++) apply(last());
+      if (eff.id === 'deguster-repose' || eff.id === 'deguster-tout') { apply(last()); apply(last()); }
+      if (eff.id === 'par-orn') damage += eff.n * 3;
+      if (eff.id === 'par-attraction') damage += eff.n * 2;
+      if (eff.id === 'par-deguste') damage += eff.n * 4;
+    }
   }
-  const out: EnemyMove = { ...m, block: block || undefined, selfStatus, meteo, pierce, drain, playerStatus: m.playerStatus ?? extraStatus };
+  if (selfAtk && !selfStatus) selfStatus = { status: 'attaque', stacks: selfAtk };
+  else if (selfAtk) block += 2 * selfAtk;
+  // Crèmy : l'Attraction (sans effet sur toi) devient du charme : −1 Attaque par point
+  if (who === 'cremy' && m.playerStatus?.status === 'attraction') m = { ...m, playerStatus: { status: 'attaque', stacks: -m.playerStatus.stacks } };
+  const out: EnemyMove = { ...m, name: names.length ? `${m.name} ${names.join('')}` : m.name, pokeType: m.pokeType ?? (names.length ? 'fee' : undefined), heal: heal || undefined, block: block || undefined, selfStatus, meteo, pierce, drain, playerStatus: m.playerStatus ?? extraStatus };
+  if (sweetPa) (out as EnemyMove & { sweetPa?: number }).sweetPa = sweetPa;
   if (damage > 0 && !m.damage) return { ...out, intent: 'attaque', damage, hits: 1 };
   if (damage > 0) out.damage = damage;
   if (out.intent === 'boost' && block && !selfStatus) out.intent = 'defense';
@@ -110,6 +156,9 @@ function adjust(c: Combat, m: EnemyMove, card: Card, who: CharacterId, e?: Enemy
   if (!damage && (selfStatus?.status === 'mur-protection' || selfStatus?.status === 'mur-lumiere')) out.intent = 'defense';
   return out;
 }
+
+/** PA gagnés par les Trèfles de la carte qu'on vient d'ajuster. */
+let sweetPa = 0;
 
 export const GRIBOUILLE = 'gribouille-champion';
 
@@ -152,7 +201,7 @@ export function championMove(c: Combat, e: EnemyState): EnemyMove {
   if (who === 'vipelierre' && ((c.player.statuses.ligote ?? 0) > 0 || (c.player.statuses.vampigraine ?? 0) > 0) && e.hp < e.maxHp) c.healEnemy(e, 3 + s.round);
   if (!pile) return { id: 'garde', name: 'Garde', weight: 0, intent: 'defense', block: 8 + 2 * s.round };
   // PA : la Finale gagne 1 PA tous les 3 tours
-  let pa = s.pa + (s.round === 5 ? Math.floor(e.step / 3) : 0) - (who === 'duo' ? 1 : 0) + (s.skin === 'ningale' ? Math.floor(e.step / 2) : 0);
+  let pa = s.pa + (s.round === 5 ? Math.floor(e.step / 3) : 0) - (who === 'duo' ? 1 : 0) + (s.skin === 'ningale' ? Math.floor(e.step / 2) : 0) + (s.creme === 'citron' ? 1 : 0);
   const hand: Card[] = [];
   for (let i = 0; i < 5; i++) { const k = drawOne(c, pile); if (k) hand.push(k); }
   const options = hand.map((k) => ({ k, m: adjust(c, c.cardAsMove(k, e, false), k, who, e), cost: c.mirrorDef(k.defId, k.upgraded).cost }))
@@ -165,6 +214,7 @@ export function championMove(c: Combat, e: EnemyState): EnemyMove {
     if (chosen.length >= 3) break;
     if (o.cost > pa) continue;
     pa -= Math.max(0, o.cost);
+    pa += (o.m as EnemyMove & { sweetPa?: number }).sweetPa ?? 0; // Trèfle : +1 PA
     chosen.push(o.m);
   }
   pile.discard.push(...hand);
@@ -200,10 +250,20 @@ export function championMove(c: Combat, e: EnemyState): EnemyMove {
     }
   }
   // Crèmy : Sucreries — il pose une sucrerie (Baie : Protection) puis la déguste au tour suivant (Fraise : soin, Étoile : dégâts)
+  // Crèmy : Voile Sucré — son Étoile en Sucre frappe à chaque tour ; Charmilly ajoute le passif de sa crème
   if (who === 'cremy') {
-    const r = s.round;
-    if (e.step % 2 === 0) chosen.push({ id: 'pose-baie', name: 'Baie en Sucre 🫐', weight: 0, intent: 'defense', block: 6 + 3 * r });
-    else chosen.push({ id: 'deguste-etoile', name: 'Étoile dégustée ⭐', weight: 0, intent: 'attaque', pokeType: 'fee', damage: 5 + 2 * r, heal: 4 + 2 * r });
+    const k = s.creme;
+    const star = 2 + Math.floor(s.round / 2) + (k === 'rubis' ? 3 : 0);
+    chosen.push({ id: 'voile-sucre', name: 'Voile Sucré ⭐', weight: 0, intent: 'attaque', pokeType: 'fee', damage: star, hits: k === 'salee' ? 2 : 1 });
+    const extra = (o: OrnId, id: string): EnemyMove => {
+      const fx = sweetFx(c, o);
+      const name = `${ORNS[o].name.replace(' en Sucre', '')} ${ORNS[o].icon}`;
+      return { id, name, weight: 0, intent: fx.damage ? 'attaque' : fx.player ? 'handicap' : fx.self ? 'boost' : 'defense', pokeType: 'fee', damage: fx.damage, block: fx.block, heal: fx.heal, playerStatus: fx.player, selfStatus: fx.self ? { status: 'attaque', stacks: fx.self } : undefined };
+    };
+    if (k === 'vanille') chosen.push(extra('fraise', 'creme-vanille'));
+    if (k === 'matcha') chosen.push(extra('fleur', 'creme-matcha'));
+    if (k === 'melange-rubis') chosen.push(extra('coeur', 'creme-rubis'));
+    if (k === 'tricolore') chosen.push(extra(c.rng.pick(ORN_IDS.filter((o) => o !== 'trefle')), 'creme-tricolore'));
   }
   skinTalent(c, e, s, chosen);
   const mult = s.dmg ?? 1;

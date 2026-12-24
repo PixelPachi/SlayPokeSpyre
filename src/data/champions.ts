@@ -3,6 +3,27 @@ import type { CharacterId, EnemyDef } from '../core/model';
 import type { PokeType } from '../core/types';
 import { CHARACTERS } from './characters';
 import { SKINS } from './skins';
+import { CREMES, charmillyDex, type CremeId } from './cremy';
+
+/** Crème du champion Charmilly (tirée d'après la graine du tournoi). */
+export function championCreme(seed: string): CremeId {
+  let h = 0;
+  for (const ch of `${seed}:creme`) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return CREMES[h % CREMES.length].id;
+}
+
+/** Passif du champion Charmilly selon sa crème (en plus de Voile Sucré). */
+export const CHAMPION_CREME_TALENT: Record<CremeId, { name: string; text: string }> = {
+  vanille: { name: 'Crème Vanille', text: 'Chaque tour, une Fraise en plus : il récupère 5 PV.' },
+  rubis: { name: 'Crème Rubis', text: 'Ses Étoiles infligent 3 dégâts de plus.' },
+  matcha: { name: 'Crème Matcha', text: 'Chaque tour, une Fleur en plus : 4 Vampigraine.' },
+  menthe: { name: 'Crème Menthe', text: 'Chaque sucrerie lui donne aussi 4 Protection.' },
+  citron: { name: 'Crème Citron', text: 'Gagne 1 PA de plus à chaque tour.' },
+  salee: { name: 'Crème Salée', text: 'Son Étoile de Voile Sucré frappe deux fois.' },
+  'melange-rubis': { name: 'Mélange Rubis', text: 'Chaque tour, un Cœur en plus : −1 Attaque pour toi.' },
+  'melange-caramel': { name: 'Mélange Caramel', text: 'Chaque sucrerie lui donne aussi 1 Attaque.' },
+  tricolore: { name: 'Mélange Tricolore', text: 'Chaque tour, une sucrerie au hasard en plus.' },
+};
 
 export const TOURNOI_ROSTER: CharacterId[] = ['riolu', 'vipelierre', 'kangourex', 'caninos', 'mew', 'quelorior', 'duo', 'mime', 'munja', 'zorua', 'evoli', 'zeraora', 'brindibou', 'cremy'];
 
@@ -30,7 +51,7 @@ export const CHAMPION_STYLE: Record<CharacterId, { gimmick: string; text: string
   munja: { gimmick: 'Mue', text: 'Commence le combat avec 2 Mues (chaque Mue annule un coup).' },
   zorua: { gimmick: 'Illusion', text: 'Il prend TON apparence et, en plus de ses propres cartes, joue 5 cartes copiées dans TON deck.' },
   zeraora: { gimmick: 'Survoltage', text: 'Chaque carte qu’il joue lui donne 1 Courant : à 5 Courant, son attaque suivante frappe une fois de plus. Ses Marques te font perdre autant de PV que ta Marque totale.' },
-  cremy: { gimmick: 'Sucreries', text: 'Un tour sur deux, il pose une Baie en Sucre (Protection) ; l’autre, il déguste une Étoile : dégâts et soin.' },
+  cremy: { gimmick: 'Voile Sucré', text: 'Une Étoile en Sucre tourne au-dessus de sa tête et frappe à chaque tour. Ses sucreries agissent tout de suite : Fraise (soin), Baie (Protection), Cœur (−1 Attaque pour toi), Étoile (dégâts), Trèfle (+1 PA), Fleur (Vampigraine), Ruban (+1 Attaque). Charmilly gagne en plus le passif de sa crème.' },
   brindibou: { gimmick: 'Visée', text: 'Un tour sur trois, il vise au lieu d’attaquer et gagne de la Visée : sa prochaine attaque l’ajoute entièrement à ses dégâts.' },
   evoli: { gimmick: 'Évolution', text: 'Sous la moitié de ses PV, il évolue en la forme la plus gênante pour toi.' },
 };
@@ -56,7 +77,7 @@ export function championEnemies(c: CharacterId): string[] {
 }
 
 /** Forme du champion selon le tour : évolué à partir du quart de finale. */
-export function championForm(c: CharacterId, round: number, skinId?: string): { dex: number; name: string; types: PokeType[] } {
+export function championForm(c: CharacterId, round: number, skinId?: string, seed?: string): { dex: number; name: string; types: PokeType[] } {
   const ch = CHARACTERS[c];
   // Un skin peut remplacer la lignée (Ningale → Ninjask, Arcanâme…), la forme de départ et les types
   const sk = skinId ? SKINS[c]?.find((k) => k.id === skinId) : undefined;
@@ -65,6 +86,8 @@ export function championForm(c: CharacterId, round: number, skinId?: string): { 
   if (round >= 3 && evos.length) {
     const e = round >= 5 ? evos[evos.length - 1] : evos[0];
     f = { dex: e.dex, name: e.name, types: [...e.types] };
+    // Charmilly adverse : sa crème (d'après la graine), toujours avec l'ornement Fraise
+    if (c === 'cremy') f.dex = charmillyDex(championCreme(seed ?? ''), 'fraise');
   }
   return sk?.types ? { ...f, types: [...sk.types] } : f;
 }
