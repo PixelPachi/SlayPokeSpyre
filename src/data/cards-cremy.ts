@@ -64,7 +64,7 @@ export const CREMY_CARDS: CardDef[] = [
   // ——— Rares ———
   c('recette-maison', 'Recette de la Maison', 'fee', 'talent', 'rare', 1, 'soi', [power('crem-recette', 1)], { cost: 0 }),
   c('gateau-etage', 'Gâteau Étagé', 'fee', 'technique', 'rare', 1, 'soi', [cr('deguster-tout')], { cost: 0 }),
-  { ...c('gourmandise', 'Gourmandise', 'fee', 'technique', 'rare', 0, 'soi', [deg(1)], { effects: [deg(1), cr('deguster-fixe', 1)] }), xCost: true },
+  { ...c('gourmandise', 'Gourmandise', 'fee', 'technique', 'rare', 0, 'soi', [deg(1)], { effects: [cr('deguster-plus', 1)] }), xCost: true },
   c('fondant', 'Fondant', 'fee', 'technique', 'rare', 0, 'soi', [cr('fondant')], { effects: [cr('fondant'), draw(1)] }, ['epuisee']),
   c('constellation', 'Constellation', 'fee', 'talent', 'rare', 2, 'soi', [power('crem-constellation', 1)], { cost: 1 }),
   c('creme-montee', 'Crème Montée', 'fee', 'talent', 'rare', 2, 'soi', [power('crem-montee', 1)], { cost: 1 }),
@@ -72,7 +72,7 @@ export const CREMY_CARDS: CardDef[] = [
   c('aura-sucree', 'Aura Sucrée', 'fee', 'talent', 'rare', 4, 'soi', [power('crem-aura-sucree', 1)], { cost: 3 }, ['ephemere']),
   c('double-creme', 'Double Crème', 'fee', 'talent', 'rare', 3, 'soi', [power('crem-double', 1)], { cost: 2 }),
   c('explosion-saveurs', 'Explosion de Saveurs', 'fee', 'attaque', 'rare', 3, 'aleatoire', [cr('par-deguste', 3)], { effects: [cr('par-deguste', 4)] }),
-  c('piece-montee', 'Pièce Montée', 'fee', 'technique', 'rare', 1, 'soi', [arome(4), power('crem-piece-montee', 1)], { effects: [arome(5), power('crem-piece-montee', 1)] }),
+  c('piece-montee', 'Pièce Montée', 'fee', 'technique', 'rare', 1, 'soi', [cr('piece-montee', 4), power('crem-piece-montee', 1)], { effects: [cr('piece-montee', 5), power('crem-piece-montee', 1)] }),
   c('final-gourmand', 'Final Gourmand', 'fee', 'attaque', 'rare', 3, 'tous', [dmg(18), heal(8)], { effects: [dmg(24), heal(10)], cost: 2 }, ['epuisee']),
   c('trefle-quatre-feuilles', 'Trèfle à Quatre Feuilles', 'plante', 'technique', 'rare', 1, 'soi', [pose('trefle'), pa(1)], { cost: 0 }, ['epuisee']),
 ];

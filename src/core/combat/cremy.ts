@@ -19,8 +19,10 @@ export interface CremState {
   fav: OrnId | null;
   /** Cuillère en Argent : la première dégustation du combat est faite. */
   spoon: boolean;
+  /** Pièce Montée : Arôme temporaire qui reste à perdre. */
+  tempArome: number;
 }
-export const newCremState = (): CremState => ({ orbs: [], slots: 3, eaten: 0, creme: null, fav: null, spoon: false });
+export const newCremState = (): CremState => ({ orbs: [], slots: 3, eaten: 0, creme: null, fav: null, spoon: false, tempArome: 0 });
 export const MAX_SLOTS = 8;
 
 const isCremy = (c: Combat) => c.player.character === 'cremy';
@@ -187,8 +189,10 @@ export function cremyTurnStart(c: Combat): void {
   }
   if (pw['crem-aura-sucree']) c.addStatus(p, 'player', 'arome', pw['crem-aura-sucree']); // Aura Sucrée : +1 Arôme par tour
   if (pw['crem-montee']) for (let i = 0; i < pw['crem-montee']; i++) poser(c, 'hasard');
-  if (pw['crem-double']) c.doubleNext += pw['crem-double'];
-  if (pw['crem-piece-montee']) { c.addStatus(p, 'player', 'arome', -pw['crem-piece-montee']); }
+  if (pw['crem-piece-montee']) { // seul l'Arôme donné par Pièce Montée s'en va
+    const loss = Math.min(pw['crem-piece-montee'], c.crem.tempArome, p.statuses.arome ?? 0);
+    if (loss > 0) { c.crem.tempArome -= loss; c.addStatus(p, 'player', 'arome', -loss); }
+  }
 }
 
 function randomFoe(c: Combat): EnemyState | undefined {
@@ -207,6 +211,8 @@ export const CREMY_EFFECTS: EffectHandlers = {
     switch (eff.id) {
       case 'poser': for (let i = 0; i < eff.n; i++) poser(c, o ?? 'hasard'); break;
       case 'deguster': case 'deguster-fixe': if (eff.n > 0) deguster(c, eff.n); break;
+      case 'deguster-plus': deguster(c, eff.n + 1); break;
+      case 'piece-montee': c.addStatus(p, 'player', 'arome', eff.n); c.crem.tempArome += eff.n; break;
       case 'deguster-tout': { let k = 0; while (c.crem.orbs.length && c.phase === 'joueur' && k++ < 20) deguster(c, 1); break; }
       case 'deguster-repose': { const first = c.crem.orbs[0]; if (!first) { c.events.push({ type: 'player-move', name: 'Aucune sucrerie à déguster' }); break; } deguster(c, 1); poser(c, first); break; }
       case 'fondant': { // Fondant : retire toutes les sucreries, +1 PA et pioche 1 par sucrerie
@@ -244,6 +250,8 @@ export function cremyFxText(e: Extract<Effect, { kind: 'cremy' }>, sub: (fx: Eff
     case 'poser': return o === 'hasard' || !o ? `<b>Pose</b> ${e.n > 1 ? `${e.n} sucreries au hasard` : 'une sucrerie au hasard'}.` : `<b>Pose</b> ${e.n > 1 ? `${e.n} ` : MASC.has(o) ? 'un ' : 'une '}<b>${ornName(o)}${e.n > 1 && !ornName(o).endsWith('s') ? 's' : ''}</b>.`;
     case 'deguster': return `<b>Déguste</b> ta première sucrerie${e.n > 1 ? ` ${e.n} fois` : ''}.`;
     case 'deguster-fixe': return 'Déguste-la une fois de plus.';
+    case 'deguster-plus': return '<b>Déguste</b> ta première sucrerie. Déguste-la une fois de plus.';
+    case 'piece-montee': return `Gagne ${e.n} <b>Arôme</b>.`;
     case 'deguster-tout': return '<b>Déguste</b> toutes tes sucreries.';
     case 'deguster-repose': return '<b>Déguste</b> ta première sucrerie, puis repose-la.';
     case 'fondant': return 'Retire toutes tes sucreries : +1 PA et pioche 1 carte par sucrerie.';

@@ -258,6 +258,9 @@ function playCardInner(self: Combat, cardUid: number, targetUid?: number): boole
     self.doubleNext--;
     self.events.push({ type: 'player-move', name: `Photocopie : ${d.name} × 2` });
   }
+  // Double Crème (Crèmy) : la première carte de chaque tour est jouée une fois de plus
+  const dc = self.player.powers['crem-double'] ?? 0;
+  if (dc && self.cardsThisTurn === 0 && !d.effects.some((e) => e.kind === 'pouvoir' && e.power === 'crem-double')) { reps += dc; self.events.push({ type: 'player-move', name: `Double Crème : ${d.name} × 2` }); }
   // Inspiration (Quelorior) : ce tour-ci, chaque carte est jouée deux fois
   if (self.inspireActive && !d.effects.some((e) => e.kind === 'inspiration')) {
     reps += 1;

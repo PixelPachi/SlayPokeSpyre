@@ -413,7 +413,7 @@ export function scaleX(d: CardDef, x: number, amountsOnly = false): CardDef {
       case 'degats': return e.hits !== undefined && !amountsOnly ? { ...e, hits: e.hits * x, hitsMax: undefined } : { ...e, amount: e.amount * x };
       case 'protection': case 'pioche': case 'soin': case 'pa': return { ...e, amount: e.amount * x };
       case 'statut': return { ...e, stacks: e.stacks * x };
-      case 'cremy': return e.id === 'deguster' && e.n === 1 && !amountsOnly ? { ...e, n: e.n * x } : e; // Gourmandise : déguste X fois
+      case 'cremy': return (e.id === 'deguster' || e.id === 'deguster-plus') && e.n === 1 && !amountsOnly ? { ...e, id: 'deguster', n: x + (e.id === 'deguster-plus' ? 1 : 0) } : e; // Gourmandise : déguste X fois
       default: return e;
     }
   });

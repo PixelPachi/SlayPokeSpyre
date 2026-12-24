@@ -144,7 +144,7 @@ export const CARDS_FLOW_EFFECTS: EffectHandlers = {
   },
   'pioche-si-imite': (c, eff) => { if (c.imitatedTurn > 0) c.draw(eff.count); },
   'defausse-choix': (c, eff, d) => {
-    if (c.hand.length) c.pendingPick = { from: 'main', count: eff.count, discard: true, title: `${d.name} : quelle carte défausser ?` };
+    if (c.hand.length) { if (c.pendingPick?.discard && c.pendingPick.from === 'main') c.pendingPick.count += eff.count; else c.pendingPick = { from: 'main', count: eff.count, discard: true, title: `${d.name} : quelle carte défausser ?` }; }
   },
   'cherche-imposteur': (c) => {
     const i = c.drawPile.findIndex((k) => c.def(k).keywords?.includes('imposteur'));

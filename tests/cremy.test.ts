@@ -79,4 +79,16 @@ describe('Crèmy', () => {
     c.endPlayerTurn(); for (const x of c.aliveEnemies()) { x.intent = { id: 'x', name: 'Rien', weight: 1 } as never; c.enemyAct(x.uid); } c.endEnemyTurn();
     expect(c.player.statuses.arome).toBe(1);
   });
+  it('Gourmandise améliorée : X + 1 fois', () => {
+    const { c, e } = setup([]);
+    c.hand = [{ uid: 9, defId: 'crem-gourmandise', upgraded: true }]; c.crem.orbs = ['etoile']; c.player.energy = 3;
+    c.playCard(9);
+    expect(300 - e.hp).toBe(24);
+  });
+  it('Pièce Montée ne retire que son propre Arôme', () => {
+    const { c } = setup(['crem-arome-doux', 'crem-piece-montee']);
+    c.playCard(1); c.playCard(2);
+    for (let i = 0; i < 7; i++) { c.endPlayerTurn(); for (const x of c.aliveEnemies()) { x.intent = { id: 'x', name: 'Rien', weight: 1 } as never; c.enemyAct(x.uid); } c.endEnemyTurn(); }
+    expect(c.player.statuses.arome).toBe(1);
+  });
 });

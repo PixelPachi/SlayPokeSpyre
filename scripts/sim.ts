@@ -55,14 +55,17 @@ export function playFight(run: Run, enemies: string[], seed: string, boss: boole
     character: run.character, deck: run.deck, enemies, seed, hp: run.hp, maxHp: run.maxHp, relics: run.relics,
     form: run.form, act: run.act, money: run.money, familiarBonus: (run.act - 1) * 3, boss, elite, enemyPower, skin: run.skin, champion,
     capsule: run.capsule, disguise: run.disguise?.enemyId, disguiseCards: run.disguise?.cards, dragonEgg: run.dragonEgg,
+    cremyCreme: run.cremyCreme, cremyFav: run.cremyFav,
     eeveeEvo: run.eeveeEvo, eeveeTalent: run.eeveeTalent, eeveeStayed: run.eeveeStayed,
     zoneRule: run.zone.rule === 'meteo-sauvage' ? 'meteo-sauvage' : run.zone.rule === 'glitch' ? 'glitch' : run.zone.rule === 'ultra' ? run.ultraRule : undefined,
   });
   c.drainEvents();
+  (globalThis as { __lastCombat?: Combat }).__lastCombat = c;
   const hp0 = run.hp;
   let turns = 0;
   for (; turns < 60 && c.phase === 'joueur'; turns++) {
     let stuck = 0;
+    let lastSig = '';
     // Baie de soin quand les PV sont bas
     if (!c.duo && c.player.hp < c.player.maxHp * 0.4) {
       const i = run.berries.findIndex((id) => BERRY_DEFS[id]?.fx.heal);
@@ -71,7 +74,10 @@ export function playFight(run: Run, enemies: string[], seed: string, boss: boole
     for (let k = 0; k < 25 && c.phase === 'joueur'; k++) {
       // Un choix en attente qui ne se résout jamais = partie figée
       const pend = c.pendingChoice || c.pendingType || c.pendingPick || c.pendingTop || c.pendingTag || c.pendingCapsule;
-      if (pend && ++stuck > 8) { bug(seed, run.character, `choix bloqué contre ${enemies.join('+')}`, `${c.pendingPick ? `pendingPick ${c.pendingPick.title ?? ''}` : c.pendingTag ? 'pendingTag' : c.pendingChoice ? 'pendingChoice' : c.pendingType ? 'pendingType' : c.pendingTop ? 'pendingTop' : 'pendingCapsule'}`); c.pendingPick = null; c.pendingTag = null; c.pendingChoice = null; c.pendingType = null; c.pendingTop = false; c.pendingCapsule = null; }
+      const sig = pend ? `${c.hand.length}/${c.discardPile.length}/${c.drawPile.length}/${c.pendingPick?.count ?? ''}` : '';
+      if (pend && sig !== lastSig) stuck = 0;
+      lastSig = sig;
+      if (pend && ++stuck > 8) { bug(seed, run.character, `choix bloqué contre ${enemies.join('+')}`, `${c.pendingPick ? `pendingPick ${c.pendingPick.title ?? ''} main=${c.hand.map((x) => c.def(x).name).join(",")} opts=${c.pickOptions().length}` : c.pendingTag ? 'pendingTag' : c.pendingChoice ? 'pendingChoice' : c.pendingType ? 'pendingType' : c.pendingTop ? 'pendingTop' : 'pendingCapsule'}`); c.pendingPick = null; c.pendingTag = null; c.pendingChoice = null; c.pendingType = null; c.pendingTop = false; c.pendingCapsule = null; }
       if (c.pendingCapsule) { c.playCapsule(); c.drainEvents(); continue; }
       if (c.pendingTag) { c.chooseTag(c.pendingTag.options[Math.floor(run.rng.next() * c.pendingTag.options.length)]); c.drainEvents(); continue; }
       if (c.pendingChoice) { c.chooseCard(c.pendingChoice.ids[0]); c.drainEvents(); continue; }
@@ -259,7 +265,7 @@ function simulate(ch: CharacterId, s: number, skin?: string): RunOut {
       const rel = run.bossRelicChoices()[0]; if (rel) run.addRelic(rel);
       run.addBerry(run.rollBerry());
       run.money += run.moneyReward('boss', 0);
-      run.nextAct(); run.celebiDone = true; run.lacsDone = true; run.welcomeDone = true;
+      run.nextAct(); if (run.cremyChoicePending) { const ks = ['vanille', 'rubis', 'matcha', 'menthe', 'citron', 'salee', 'melange-rubis', 'melange-caramel', 'tricolore'] as const; run.chooseCreme(process.env.CREME as never ?? ks[s % ks.length]); } run.celebiDone = true; run.lacsDone = true; run.welcomeDone = true;
       continue;
     }
     // Choix du chemin : centre si PV bas, sinon combat / élite selon la forme
@@ -275,6 +281,7 @@ function simulate(ch: CharacterId, s: number, skin?: string): RunOut {
         const mh = run.maxHp;
         const r = playFight(run, ids, `${seed}-${run.floor}`, false);
         logFight(ids, `${type === 'elite' ? 'dominant' : 'combat'} acte ${run.act}`, r, mh);
+        if (run.character === 'cremy' && run.act === 1) { const a = (globalThis as { __lastCombat?: Combat }).__lastCombat?.stats.ach ?? {}; for (const o of ['fraise', 'baie', 'coeur', 'etoile', 'trefle', 'fleur', 'ruban'] as const) run.cremyUses[o] = (run.cremyUses[o] ?? 0) + (a[`crem-${o}`] ?? 0); }
         if (r.stalled) stalls++;
         if (!r.victory) return done(false, ids.join('+'));
         run.money += run.moneyReward(type, 0);
