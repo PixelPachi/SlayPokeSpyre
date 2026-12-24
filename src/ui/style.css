@@ -2796,3 +2796,14 @@ html.mobile, html.mobile body { overscroll-behavior: none; -webkit-touch-callout
 .title-lang span { padding: 6px 14px; font-family: var(--font-num); font-size: 18px; color: #9fb0dd; }
 .title-lang span.on { background: linear-gradient(180deg, #ffd76a, #e9a826); color: #1a1430; }
 @media (max-width: 900px) { .title-lang { top: auto; bottom: 130px; right: 16px; } }
+
+/* Version anglaise : textes posés par le CSS */
+html[lang="en"] .hand .card.super-eff::before { content: 'Super effective!'; }
+html[lang="en"] .hand .card.not-eff::before { content: 'Not very effective…'; }
+html[lang="en"] .hand .card.imm-eff::before { content: 'Little effect…'; }
+html[lang="en"] .hand .card.super-eff.part-eff::before { content: 'Super effective on some'; }
+html[lang="en"] .hand .card.not-eff.part-eff::before { content: 'Not very effective on some'; }
+html[lang="en"] .card.duo-relay::before { content: '⇄ Relay'; }
+html[lang="en"] .card.shiny-up::before { content: '✨ Upgraded'; }
+html[lang="en"] .hand .card.dream-card::after { content: '☾ Dream'; }
+html[lang="en"] .field.drop-zone::after { content: 'Release to play'; }

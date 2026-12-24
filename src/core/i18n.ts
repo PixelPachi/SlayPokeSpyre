@@ -26,17 +26,30 @@ export function tr(s: string): string {
   const hit = EN[core];
   if (hit !== undefined) return pre + hit + post;
   const nums: string[] = [];
-  const key = core.replace(/[+−-]?\d+(?:[.,]\d+)?/g, (d) => { nums.push(d); return '#'; });
+  const key = core.replace(/[+−-]?\d+(?:[.,]\d+)?|[\uE000-\uE0FF]|\bX\b/g, (d) => { nums.push(d); return '#'; });
   if (nums.length) {
     const t = EN[key];
     if (t !== undefined) { let i = 0; return pre + t.replace(/#/g, () => nums[i++] ?? '') + post; }
   }
+  // plusieurs phrases (« Inflige 9 dégâts. Pioche 1 carte. ») : chacune à part
+  const parts = core.split(/(?<=[.!?…:])\s+(?=[A-ZÀ-ÖØ-Þ\d\uE000-\uE0FF+−(«•·])/);
+  if (parts.length > 1) {
+    const outs = parts.map((x) => tr(x));
+    if (outs.some((o, i) => o !== parts[i])) return pre + outs.join(' ') + post;
+  }
   const w = wild(core);
-  return w === undefined ? s : pre + w + post;
+  if (w !== undefined) return pre + w + post;
+  // symboles autour (« ✦ Justicier », « (Brûlure) ») : traduit le texte du milieu
+  const sym = /^([^\p{L}\p{N}]+)?([\s\S]*?\p{L}[\s\S]*?)([^\p{L}\p{N}]+)?$/u.exec(core);
+  if (sym && (sym[1] || sym[3])) {
+    const inner = tr(sym[2]);
+    if (inner !== sym[2]) return pre + (sym[1] ?? '') + inner + (sym[3] ?? '') + post;
+  }
+  return s;
 }
 
 // Gabarits avec « * » (n'importe quel texte, traduit à son tour) et « # » (un nombre)
-const NUM = '([+−-]?\\d+(?:[.,]\\d+)?)';
+const NUM = '([+−-]?\\d+(?:[.,]\\d+)?|[\\uE000-\\uE0FF]|X)';
 let RULES: { re: RegExp; to: string }[] | null = null;
 const cache = new Map<string, string | undefined>();
 function wild(core: string): string | undefined {
@@ -48,8 +61,11 @@ function wild(core: string): string | undefined {
     const m = r.re.exec(core);
     if (!m) continue;
     const caps = m.slice(1);
+    // chaque morceau capturé doit se traduire lui aussi (sinon la règle ne convient pas : on essaie la suivante)
+    const tcaps = caps.map((v) => v === undefined || /^(?:[+−-]?\d+(?:[.,]\d+)?|[\uE000-\uE0FF]|X)$/.test(v) ? v : tr(v));
+    if (caps.some((v, j) => v && tcaps[j] === v && FR.test(v))) continue;
     let i = 0;
-    out = r.to.replace(/\{(\d+)\}|[*#]/g, (_tok, n) => { const v = n ? caps[Number(n) - 1] : caps[i++]; return v === undefined ? '' : /^[+−-]?\d/.test(v) ? v : tr(v); });
+    out = r.to.replace(/\{(\d+)\}|[*#]/g, (_tok, n) => { const v = n ? tcaps[Number(n) - 1] : tcaps[i++]; return v ?? ''; });
     break;
   }
   if (cache.size > 5000) cache.clear();
@@ -57,18 +73,68 @@ function wild(core: string): string | undefined {
   return out;
 }
 
+// Textes restés en français (pour repérer les oublis pendant les essais : window.__i18nMiss)
+const FRW = /[éèàçêùôîœ]|\b(le|la|les|des|du|tu|ton|ta|tes|et|une?|pour|avec|sur|chaque|cartes?|dégâts|gagne|pioche|ennemis?)\b/i;
+const FR = { test: (v: string): boolean => FRW.test(v.replace(/Pok[ée](?:mon|dollars?|dex|ball)|Flabébé|Négapi|Évoli|Vipélierre|Crèmy|Méga|Créhelf|Créfollet|Créfadet|Rhinoféros|Pyrobut/gi, '')) };
+const MISS = new Set<string>();
+(globalThis as { __i18nMiss?: Set<string> }).__i18nMiss = MISS;
+function note(v: string, out: string): void { if (out === v && MISS.size < 3000 && FR.test(v)) MISS.add(v.trim()); }
+
 function translateText(n: Text): void {
   const v = n.nodeValue ?? '';
   if (done.get(n) === v) return;
   const out = tr(v);
+  note(v, out);
   done.set(n, out);
   if (out !== v) n.nodeValue = out;
+}
+
+// Phrase coupée par des balises (« Inflige <b>9</b> dégâts. ») : chaque balise devient un caractère réservé,
+// la phrase entière est traduite, puis les balises sont remises à leur nouvelle place.
+const INLINE = new Set(['B', 'STRONG', 'I', 'EM', 'SPAN', 'SMALL', 'U', 'SUP', 'SUB', 'MARK']);
+const segDone = new WeakMap<Element, string>();
+function translateSegments(el: Element): void {
+  if (SKIP.has(el.tagName)) return;
+  const sig = el.childNodes.length + '|' + (el.textContent ?? '');
+  if (segDone.get(el) === sig) return;
+  const kids = [...el.childNodes];
+  const runs: ChildNode[][] = [];
+  let cur: ChildNode[] = [];
+  for (const n of kids) {
+    if (n.nodeType === Node.TEXT_NODE || (n.nodeType === Node.ELEMENT_NODE && INLINE.has((n as Element).tagName))) cur.push(n);
+    else { if (cur.length) runs.push(cur); cur = []; }
+  }
+  if (cur.length) runs.push(cur);
+  for (const run of runs) {
+    const els = run.filter((n) => n.nodeType === Node.ELEMENT_NODE) as Element[];
+    if (!els.length || els.length > 200) continue;
+    if (!run.some((n) => n.nodeType === Node.TEXT_NODE && /\p{L}/u.test(n.nodeValue ?? ''))) continue;
+    let k = 0;
+    const key = run.map((n) => n.nodeType === Node.TEXT_NODE ? n.nodeValue ?? '' : String.fromCharCode(0xE000 + k++)).join('').replace(/\s+/g, ' ');
+    const out = tr(key);
+    if (out === key) { note(key.replace(/[\uE000-\uE0FF]/g, '#'), key.replace(/[\uE000-\uE0FF]/g, '#')); continue; }
+    const anchor = run[0];
+    const parent = anchor.parentNode;
+    if (!parent) continue;
+    const frag = document.createDocumentFragment();
+    for (const piece of out.split(/([\uE000-\uE0FF])/)) {
+      if (!piece) continue;
+      const c = piece.charCodeAt(0);
+      if (piece.length === 1 && c >= 0xE000 && c <= 0xE0FF) { const e = els[c - 0xE000]; if (e) frag.appendChild(e); }
+      else { const t = document.createTextNode(piece); done.set(t, piece); frag.appendChild(t); }
+    }
+    parent.insertBefore(frag, anchor.parentNode === parent ? anchor : null);
+    for (const n of run) if (n.nodeType === Node.TEXT_NODE && n.parentNode === parent) parent.removeChild(n);
+  }
+  segDone.set(el, el.childNodes.length + '|' + (el.textContent ?? ''));
 }
 
 function walk(root: Node): void {
   if (root.nodeType === Node.TEXT_NODE) return translateText(root as Text);
   if (root.nodeType !== Node.ELEMENT_NODE && root.nodeType !== Node.DOCUMENT_FRAGMENT_NODE) return;
   if (root.nodeType === Node.ELEMENT_NODE && SKIP.has((root as Element).tagName)) return;
+  if (root.nodeType === Node.ELEMENT_NODE) translateSegments(root as Element);
+  (root as Element | DocumentFragment).querySelectorAll?.('*').forEach(translateSegments);
   const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   for (let t = w.nextNode(); t; t = w.nextNode()) {
     const p = t.parentElement;
@@ -77,7 +143,7 @@ function walk(root: Node): void {
   }
   if (root.nodeType === Node.ELEMENT_NODE) {
     for (const el of [root as Element, ...(root as Element).querySelectorAll('[placeholder],[title],[alt]')]) {
-      for (const a of ['placeholder', 'title', 'alt']) { const v = el.getAttribute(a); if (v) { const o = tr(v); if (o !== v) el.setAttribute(a, o); } }
+      for (const a of ['placeholder', 'title', 'alt']) { const v = el.getAttribute(a); if (v) { const o = tr(v); note(v, o); if (o !== v) el.setAttribute(a, o); } }
     }
   }
 }
@@ -91,7 +157,7 @@ export function installTranslator(): void {
   new MutationObserver((list) => {
     for (const r of list) {
       if (r.type === 'characterData') translateText(r.target as Text);
-      else r.addedNodes.forEach(walk);
+      else { if (r.addedNodes.length && r.target.nodeType === Node.ELEMENT_NODE) translateSegments(r.target as Element); r.addedNodes.forEach(walk); }
     }
   }).observe(document.body, { childList: true, subtree: true, characterData: true });
 }
