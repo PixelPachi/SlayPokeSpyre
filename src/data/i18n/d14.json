@@ -31,7 +31,7 @@
 "#. Ouvre le menu # du navigateur (en haut à droite).": "#. Open the browser's # menu (top right).",
 "#. Choisis # ou #.": "#. Choose # or #.",
 "Tu joues #*": "You play #*",
-"* subit # dégât***": "* takes # damage***",
+"* subit # dégât***": "{1} takes {2} damage{4}{5}",
 "* perd # PV*": "* loses # HP*",
 "* gagne # Protection": "* gains # Block",
 "* récupère # PV": "* recovers # HP",

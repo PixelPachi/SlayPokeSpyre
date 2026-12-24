@@ -13,6 +13,7 @@ import d11 from './i18n/d11.json';
 import d12 from './i18n/d12.json';
 import d13 from './i18n/d13.json';
 import d14 from './i18n/d14.json';
+import d15 from './i18n/d15.json';
 import ui1 from './i18n/ui1.json';
 import ui2 from './i18n/ui2.json';
 import ui3 from './i18n/ui3.json';
@@ -20,5 +21,6 @@ import ui4 from './i18n/ui4.json';
 import ui5 from './i18n/ui5.json';
 import ui6 from './i18n/ui6.json';
 import ui7 from './i18n/ui7.json';
+import ui8 from './i18n/ui8.json';
 
-export const EN: Record<string, string> = { ...d1, ...d2, ...d3, ...d4, ...d5, ...d6, ...d7, ...d8, ...d9, ...d10, ...d11, ...d12, ...d13, ...d14, ...ui1, ...ui2, ...ui3, ...ui4, ...ui5, ...ui6, ...ui7 };
+export const EN: Record<string, string> = { ...d1, ...d2, ...d3, ...d4, ...d5, ...d6, ...d7, ...d8, ...d9, ...d10, ...d11, ...d12, ...d13, ...d14, ...d15, ...ui1, ...ui2, ...ui3, ...ui4, ...ui5, ...ui6, ...ui7, ...ui8 };

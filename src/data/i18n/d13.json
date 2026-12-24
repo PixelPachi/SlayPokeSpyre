@@ -214,7 +214,7 @@
 "Avoir des cartes taguées de # couleurs différentes dans ton deck avec le Tagueur de Rue.": "Have tagged cards of # different colors in your deck with the Street Tagger.",
 "*+* Plume* Spectrale*": "*+* Spectral Feather*",
 "* malédiction* exorcisée*": "* curse* exorcised",
-"(* absorbé* par la Protection)": "(* absorbed by Block)",
+"(* absorbé* par la Protection)": "({1} absorbed by Block)",
 "*Aura *": "*Aura *",
 "*/#. À # Gel, passe son tour (un gardien n'inflige que la moitié de ses dégâts).": "*/#. At # Freeze, skips its turn (a guardian only deals half its damage).",
 "*/# — à # Étincelles, ta prochaine carte devient": "*/# — at # Sparkles, your next card becomes",

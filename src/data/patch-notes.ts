@@ -4,6 +4,15 @@ export interface PatchNote { date: string; title: string; items: string[] }
 export const PATCH_NOTES: PatchNote[] = [
   {
     date: '24 décembre 2026',
+    title: 'Le jeu en anglais (bêta)',
+    items: [
+      'Nouveau bouton FR / EN sur l’écran titre : tout le jeu peut s’afficher en anglais (cartes, objets, ennemis, événements, succès, glossaire…). Le jeu en français ne change pas.',
+      'Noms anglais officiels des Pokémon, capacités, objets et lieux.',
+      'Version bêta : s’il reste des textes en français, ils seront traduits au fil des mises à jour.',
+    ],
+  },
+  {
+    date: '24 décembre 2026',
     title: 'Crèmy et le Court-circuit',
     items: [
       'Nouveau Pokémon jouable : Crèmy, qui évolue en Charmilly. Il pose des sucreries au-dessus de sa tête (Fraise, Baie, Cœur, Étoile, Trèfle, Fleur, Ruban) qui agissent à chaque tour, et les déguste pour un effet plus fort. Se débloque en mangeant 15 baies.',

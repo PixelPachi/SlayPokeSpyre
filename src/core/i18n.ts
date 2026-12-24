@@ -31,14 +31,20 @@ export function tr(s: string): string {
     const t = EN[key];
     if (t !== undefined) { let i = 0; return pre + t.replace(/#/g, () => nums[i++] ?? '') + post; }
   }
+  const w = wild(core);
+  if (w !== undefined) return pre + w + post;
   // plusieurs phrases (« Inflige 9 dégâts. Pioche 1 carte. ») : chacune à part
   const parts = core.split(/(?<=[.!?…:])\s+(?=[A-ZÀ-ÖØ-Þ\d\uE000-\uE0FF+−(«•·])/);
   if (parts.length > 1) {
     const outs = parts.map((x) => tr(x));
-    if (outs.some((o, i) => o !== parts[i])) return pre + outs.join(' ') + post;
+    if (outs.some((o, i) => o !== parts[i]) && !outs.some((o, i) => o === parts[i] && FR.test(o))) return pre + outs.join(' ') + post;
   }
-  const w = wild(core);
-  if (w !== undefined) return pre + w + post;
+  // liste de noms (« Détection, Ruse et Poing-Karaté »)
+  if (/, | et /.test(core)) {
+    const bits = core.split(/(, | et )/);
+    const outs = bits.map((x, i) => (i % 2 ? (x === ' et ' ? ' and ' : x) : tr(x)));
+    if (outs.some((o, i) => o !== bits[i]) && !outs.some((o, i) => i % 2 === 0 && o === bits[i] && FR.test(o))) return pre + outs.join('') + post;
+  }
   // symboles autour (« ✦ Justicier », « (Brûlure) ») : traduit le texte du milieu
   const sym = /^([^\p{L}\p{N}]+)?([\s\S]*?\p{L}[\s\S]*?)([^\p{L}\p{N}]+)?$/u.exec(core);
   if (sym && (sym[1] || sym[3])) {
@@ -111,11 +117,36 @@ function translateSegments(el: Element): void {
     if (!run.some((n) => n.nodeType === Node.TEXT_NODE && /\p{L}/u.test(n.nodeValue ?? ''))) continue;
     let k = 0;
     const key = run.map((n) => n.nodeType === Node.TEXT_NODE ? n.nodeValue ?? '' : String.fromCharCode(0xE000 + k++)).join('').replace(/\s+/g, ' ');
-    const out = tr(key);
-    if (out === key) { note(key.replace(/[\uE000-\uE0FF]/g, '#'), key.replace(/[\uE000-\uE0FF]/g, '#')); continue; }
-    const anchor = run[0];
-    const parent = anchor.parentNode;
+    let out = tr(key);
+    if (out === key) {
+      // 2e essai : les mots mis en valeur (« <b>Aura</b> ») restent dans la phrase, seuls les nombres sont réservés
+      k = 0;
+      const words: { i: number; w: string }[] = [];
+      const key2 = run.map((n) => {
+        if (n.nodeType === Node.TEXT_NODE) return n.nodeValue ?? '';
+        const i = k++;
+        const t = n.textContent ?? '';
+        if (/\p{L}/u.test(t)) { words.push({ i, w: t }); return t; }
+        return String.fromCharCode(0xE000 + i);
+      }).join('').replace(/\s+/g, ' ');
+      const out2 = words.length ? tr(key2) : key2;
+      if (out2 === key2) { note(key.replace(/[\uE000-\uE0FF]/g, '#'), key.replace(/[\uE000-\uE0FF]/g, '#')); continue; }
+      out = out2;
+      let from = 0;
+      for (const { i, w } of words) {
+        const tw = tr(w).trim();
+        const at = tw ? out.indexOf(tw, from) : -1;
+        if (at < 0) continue;
+        out = out.slice(0, at) + String.fromCharCode(0xE000 + i) + out.slice(at + tw.length);
+        from = at + 1;
+      }
+    }
+    const parent = run[0].parentNode;
     if (!parent) continue;
+    const after = run[run.length - 1].nextSibling;
+    const used = new Set<number>();
+    for (const ch of out) { const c = ch.charCodeAt(0); if (c >= 0xE000 && c <= 0xE0FF) used.add(c - 0xE000); }
+    for (const n of run) if (n.nodeType === Node.TEXT_NODE || !used.has(els.indexOf(n as Element))) n.parentNode?.removeChild(n);
     const frag = document.createDocumentFragment();
     for (const piece of out.split(/([\uE000-\uE0FF])/)) {
       if (!piece) continue;
@@ -123,8 +154,7 @@ function translateSegments(el: Element): void {
       if (piece.length === 1 && c >= 0xE000 && c <= 0xE0FF) { const e = els[c - 0xE000]; if (e) frag.appendChild(e); }
       else { const t = document.createTextNode(piece); done.set(t, piece); frag.appendChild(t); }
     }
-    parent.insertBefore(frag, anchor.parentNode === parent ? anchor : null);
-    for (const n of run) if (n.nodeType === Node.TEXT_NODE && n.parentNode === parent) parent.removeChild(n);
+    parent.insertBefore(frag, after && after.parentNode === parent ? after : null);
   }
   segDone.set(el, el.childNodes.length + '|' + (el.textContent ?? ''));
 }
