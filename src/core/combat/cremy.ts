@@ -233,13 +233,14 @@ export const CREMY_EFFECTS: EffectHandlers = {
   },
 };
 
+const MASC = new Set(['coeur', 'trefle', 'ruban']);
 const ornName = (o?: string) => (o && o !== 'hasard' ? ORNS[o as OrnId].name.replace(' en Sucre', '') : 'sucrerie au hasard');
 
 /** Texte des effets de Crèmy. */
 export function cremyFxText(e: Extract<Effect, { kind: 'cremy' }>, sub: (fx: Effect[]) => string): string {
   const o = e.o;
   switch (e.id) {
-    case 'poser': return o === 'hasard' || !o ? `<b>Pose</b> ${e.n > 1 ? `${e.n} sucreries au hasard` : 'une sucrerie au hasard'}.` : `<b>Pose</b> ${e.n > 1 ? `${e.n} ` : 'une '}<b>${ornName(o)}${e.n > 1 && !ornName(o).endsWith('s') ? 's' : ''}</b>.`;
+    case 'poser': return o === 'hasard' || !o ? `<b>Pose</b> ${e.n > 1 ? `${e.n} sucreries au hasard` : 'une sucrerie au hasard'}.` : `<b>Pose</b> ${e.n > 1 ? `${e.n} ` : MASC.has(o) ? 'un ' : 'une '}<b>${ornName(o)}${e.n > 1 && !ornName(o).endsWith('s') ? 's' : ''}</b>.`;
     case 'deguster': return `<b>Déguste</b> ta première sucrerie${e.n > 1 ? ` ${e.n} fois` : ''}.`;
     case 'deguster-fixe': return 'Déguste-la une fois de plus.';
     case 'deguster-tout': return '<b>Déguste</b> toutes tes sucreries.';
@@ -249,8 +250,8 @@ export function cremyFxText(e: Extract<Effect, { kind: 'cremy' }>, sub: (fx: Eff
     case 'par-orn': return `Inflige ${e.n} dégâts par sucrerie posée.`;
     case 'par-attraction': return `Inflige ${e.n} dégâts par Attraction de la cible.`;
     case 'par-deguste': return `Inflige ${e.n} dégâts à un ennemi au hasard par sucrerie dégustée ce combat.`;
-    case 'si-orn': return `Si tu as ${e.n} sucreries posées ou plus : ${sub(e.fx ?? [])}`;
-    case 'par-type': return `Par ${ornName(o)} posée : ${sub(e.fx ?? [])}`;
+    case 'si-orn': return `${e.n <= 1 ? 'Si au moins une sucrerie est posée' : `Si tu as ${e.n} sucreries posées ou plus`} : ${sub(e.fx ?? [])}`;
+    case 'par-type': return `Par ${ornName(o)} posé${MASC.has(o ?? '') ? '' : 'e'} : ${sub(e.fx ?? [])}`;
     default: return '';
   }
 }
