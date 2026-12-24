@@ -2741,13 +2741,14 @@ html.mobile, html.mobile body { overscroll-behavior: none; -webkit-touch-callout
 .qv-visee.has { color: #9be36b; }
 
 /* Crèmy : sucreries posées au-dessus de sa tête */
-.sweets-gauge { position: absolute; left: 50%; top: 86px; transform: translateX(-50%); display: flex; gap: 6px; align-items: center; z-index: 3; pointer-events: auto; }
+.sweets-gauge { position: absolute; left: 0; right: 0; top: 70px; height: 120px; z-index: 3; pointer-events: none; }
+.sweets-gauge .sweet { position: absolute; pointer-events: auto; }
 .sweet { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle, rgba(255,255,255,.85), rgba(255,240,248,.35)); border: 2px solid var(--c, #fff); box-shadow: 0 0 10px color-mix(in srgb, var(--c, #fff) 60%, transparent); animation: sweet-bob 2.4s ease-in-out infinite; animation-delay: calc(var(--i, 0) * -.4s); cursor: help; }
 .sweet img { width: 38px; height: 38px; image-rendering: pixelated; }
 .sweet.empty { background: rgba(255,255,255,.08); border: 2px dashed rgba(255,255,255,.35); box-shadow: none; animation: none; }
 .sweet.next { outline: 2px solid #fff; outline-offset: 2px; }
 .sweet.fav::after { content: '★'; position: absolute; transform: translate(16px, -16px); color: #ffd23f; font-size: 13px; text-shadow: 0 0 3px #000; }
-.sweet-arome { font-weight: 900; color: #ffb3d9; text-shadow: 0 1px 2px #000, 0 0 3px #000; margin-left: 4px; }
+.sweet-arome { position: absolute; left: calc(50% + 100px); top: 96px; pointer-events: auto; font-weight: 900; color: #ffb3d9; text-shadow: 0 1px 2px #000, 0 0 3px #000; margin-left: 4px; }
 @keyframes sweet-bob { 50% { transform: translateY(-5px); } }
 .creme-options .eevee-opt { width: 190px; }
 .creme-options .eevee-opt small.creme-recette { opacity: .8; font-style: italic; }

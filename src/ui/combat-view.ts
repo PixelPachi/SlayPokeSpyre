@@ -435,13 +435,17 @@ export class CombatView {
   /** Crèmy : sucreries posées au-dessus de sa tête (la première est la prochaine dégustée). */
   private sweetsGauge(): string {
     const c = this.combat;
-    const slots = Array.from({ length: c.crem.slots }, (_, i) => {
+    // en arc de cercle au-dessus de sa tête, comme les orbes du Défectueux (la première à gauche)
+    const n = c.crem.slots;
+    const spread = Math.min(150, 34 * (n - 1));
+    const pos = (i: number) => { const a = ((n > 1 ? -spread / 2 + (spread * i) / (n - 1) : 0) * Math.PI) / 180; return `left:calc(50% + ${Math.round(Math.sin(a) * 96) - 22}px);top:${Math.round(-Math.cos(a) * 96) + 96}px`; };
+    const slots = Array.from({ length: n }, (_, i) => {
       const o = c.crem.orbs[i];
-      if (!o) return '<span class="sweet empty" data-tip="Emplacement de sucrerie libre"></span>';
+      if (!o) return `<span class="sweet empty" style="${pos(i)}" data-tip="Emplacement de sucrerie libre"></span>`;
       const d = ORNS[o];
       const fav = c.crem.fav === o;
       const tip = `<b>${esc(d.name)}${fav ? ' ★ favori' : ''}</b><br>Posée : ${esc(sweetText(c, o, 'pose'))}<br>Dégustée : ${esc(sweetText(c, o, 'deguste'))}${i === 0 ? '<br><i>Prochaine à être dégustée.</i>' : ''}`;
-      return `<span class="sweet ${i === 0 ? 'next' : ''} ${fav ? 'fav' : ''}" style="--c:${d.color};--i:${i}" data-tip="${esc(tip)}"><img src="${asset(`sprites/items/${ORN_SPRITE[o]}.png`)}" alt=""></span>`;
+      return `<span class="sweet ${i === 0 ? 'next' : ''} ${fav ? 'fav' : ''}" style="--c:${d.color};--i:${i};${pos(i)}" data-tip="${esc(tip)}"><img src="${asset(`sprites/items/${ORN_SPRITE[o]}.png`)}" alt=""></span>`;
     }).join('');
     const ar = c.player.statuses.arome ?? 0;
     return `<div class="sweets-gauge">${slots}${ar ? `<span class="sweet-arome" data-tip="<b>Arôme ${ar}</b><br>Les effets de tes sucreries gagnent ${ar > 0 ? '+' : ''}${ar} (sauf Trèfle et Ruban).">✿ ${ar}</span>` : ''}</div>`;
