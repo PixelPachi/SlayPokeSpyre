@@ -126,6 +126,8 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   { id: 'quel-chef', name: 'Chef-d’œuvre', icon: '🎨', char: 'quelorior', hard: true, text: 'Vaincre un gardien avec Quelorior en ayant copié 3 capacités signature.', check: (c) => as(c, 'quelorior') && !!c.fight!.won && c.fight!.boss && n(c, 'quelorior', 'signature') >= 3 },
   // ——— Posipi & Négapi ———
   { id: 'duo-synchro', name: 'Synchronisés', icon: '🔋', char: 'duo', text: 'Créer 3 Décharges Synchro dans un même combat.', check: (c) => n(c, 'duo', 'synchro') >= 3 },
+  { id: 'duo-haute-tension', name: 'Haute tension', icon: '⚡', char: 'duo', text: 'Déclencher 5 Courts-circuits dans un même combat.', check: (c) => n(c, 'duo', 'court-circuit') >= 5 },
+  { id: 'duo-court-max', name: 'Survolté', icon: '💥', char: 'duo', hard: true, text: 'Déclencher un Court-circuit de 12 charges ou plus.', check: (c) => n(c, 'duo', 'court-max') >= 12 },
   { id: 'duo-multipi', name: 'Plus que la somme', icon: '➕', char: 'duo', hard: true, text: 'Vaincre un gardien sous la forme fusionnée de Multipi.', check: (c) => as(c, 'duo') && !!c.fight!.won && c.fight!.boss && !!c.fight!.fused },
   // ——— M. Mime ———
   { id: 'mime-murs', name: 'Mime de génie', icon: '🧱', char: 'mime', text: 'Poser 4 murs dans un même combat avec M. Mime.', check: (c) => n(c, 'mime', 'murs-poses') >= 4 },

@@ -218,6 +218,8 @@ const EXTRA_KW = [
   kw('Solaire', '#ffb347', 'Si c’est la première carte jouée du tour, toutes ses valeurs augmentent de 30 %.'),
   kw('Équinoxe', '#e8d28a', 'La prochaine carte jouée ce tour compte comme Solaire et Lunaire (les deux bonus, sans cumul).'),
   kw('selon la météo', '#7cc6ff', 'Ball’Météo : Pluie ou Déluge, type Eau et dégâts doublés · Soleil, type Feu et 2 Brûlure · Grêle ou Neige, type Glace et 1 Gel · Tempête de Sable, type Roche et 6 Protection · Brouillard, type Spectre et 1 Confusion · Turbulence, type Vol et pioche 1. Sans météo : type Normal.'),
+  kw('Court-circuit', '#ffd84a', 'Quand un ennemi porte à la fois des Charges + et des Charges −, il explose : 3 dégâts par charge, puis toutes ses charges disparaissent.'),
+  kw('Courts-circuits', '#ffd84a', 'Quand un ennemi porte à la fois des Charges + et des Charges −, il explose : 3 dégâts par charge, puis toutes ses charges disparaissent.'),
   kw('Pose', '#ff9ecb', 'Crèmy pose une sucrerie dans un emplacement libre (3 au départ). Chaque sucrerie a un effet à la fin de ton tour (le Trèfle au début). Si c’est plein, la plus ancienne est dégustée d’abord.'),
   kw('Déguste', '#ff9ecb', 'Mange la sucrerie la plus ancienne : son effet dégusté, plus fort, se déclenche et elle disparaît.'),
   kw('Tir', '#9be36b', 'Il faut une Flèche-Plume encochée pour jouer la carte. Le Tir ajoute toute ta Visée aux dégâts (elle retombe à 0), puis la Flèche reste plantée : la cible est Clouée.'),

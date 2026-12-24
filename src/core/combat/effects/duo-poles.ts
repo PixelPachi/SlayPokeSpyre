@@ -20,6 +20,7 @@ export function courtCircuit(c: Combat, e: EnemyState, force = false): void {
   const per = 3 + 2 * (pw['duo-surcharge-polaire'] ?? 0);
   c.events.push({ type: 'player-move', name: `⚡ Court-circuit ! ${a + b} charges` });
   c.achAdd('court-circuit');
+  c.achPeak('court-max', a + b);
   c.dealDamage(e, e.uid, per * (a + b), 'normal');
   if (pw['duo-moins-absolu']) c.gainBlock(c.player, 'player', 3 * pw['duo-moins-absolu']); // Moins Absolu
   c.checkEnd();
