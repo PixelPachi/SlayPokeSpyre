@@ -2764,3 +2764,6 @@ html.mobile, html.mobile body { overscroll-behavior: none; -webkit-touch-callout
 @keyframes vfx-sugar { to { transform: translate(var(--px), var(--py)) scale(.2); opacity: 0; } }
 .vfx-sugar-ring { position: absolute; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%; border: 3px solid var(--c); animation: vfx-sugar-ring .52s ease-out forwards; pointer-events: none; z-index: 30; }
 @keyframes vfx-sugar-ring { to { transform: scale(5); opacity: 0; } }
+
+/* Crèmy : noms des sucreries de leur couleur sur les cartes */
+.sweet-name { text-shadow: 0 0 2px #000, 0 1px 1px #000; }

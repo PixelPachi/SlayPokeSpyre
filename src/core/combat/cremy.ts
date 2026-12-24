@@ -251,12 +251,14 @@ export const CREMY_EFFECTS: EffectHandlers = {
 
 const MASC = new Set(['coeur', 'trefle', 'ruban']);
 const ornName = (o?: string) => (o && o !== 'hasard' ? ORNS[o as OrnId].name.replace(' en Sucre', '') : 'sucrerie au hasard');
+/** Nom d'une sucrerie écrit de sa couleur (sur les cartes). */
+export const sweetName = (o: OrnId, plural = false) => `<b class="sweet-name" style="color:${ORNS[o].color}">${ornName(o)}${plural && !ornName(o).endsWith('s') ? 's' : ''}</b>`;
 
 /** Texte des effets de Crèmy. */
 export function cremyFxText(e: Extract<Effect, { kind: 'cremy' }>, sub: (fx: Effect[]) => string): string {
   const o = e.o;
   switch (e.id) {
-    case 'poser': return o === 'hasard' || !o ? `<b>Pose</b> ${e.n > 1 ? `${e.n} sucreries au hasard` : 'une sucrerie au hasard'}.` : `<b>Pose</b> ${e.n > 1 ? `${e.n} ` : MASC.has(o) ? 'un ' : 'une '}<b>${ornName(o)}${e.n > 1 && !ornName(o).endsWith('s') ? 's' : ''}</b>.`;
+    case 'poser': return o === 'hasard' || !o ? `<b>Pose</b> ${e.n > 1 ? `${e.n} sucreries au hasard` : 'une sucrerie au hasard'}.` : `<b>Pose</b> ${e.n > 1 ? `${e.n} ` : MASC.has(o) ? 'un ' : 'une '}${sweetName(o as OrnId, e.n > 1)}.`;
     case 'deguster': return `<b>Déguste</b> ta première sucrerie${e.n > 1 ? ` ${e.n} fois` : ''}.`;
     case 'deguster-fixe': return 'Déguste-la une fois de plus.';
     case 'deguster-plus': return '<b>Déguste</b> ta première sucrerie. Déguste-la une fois de plus.';
@@ -269,7 +271,7 @@ export function cremyFxText(e: Extract<Effect, { kind: 'cremy' }>, sub: (fx: Eff
     case 'par-attraction': return `Inflige ${e.n} dégâts par Attraction de la cible.`;
     case 'par-deguste': return `Inflige ${e.n} dégâts à un ennemi au hasard par sucrerie dégustée ce combat.`;
     case 'si-orn': return `${e.n <= 1 ? 'Si au moins une sucrerie est posée' : `Si tu as ${e.n} sucreries posées ou plus`} : ${sub(e.fx ?? [])}`;
-    case 'par-type': return `Par ${ornName(o)} posé${MASC.has(o ?? '') ? '' : 'e'} : ${sub(e.fx ?? [])}`;
+    case 'par-type': return `Par ${o && o !== 'hasard' ? sweetName(o as OrnId) : ornName(o)} posé${MASC.has(o ?? '') ? '' : 'e'} : ${sub(e.fx ?? [])}`;
     default: return '';
   }
 }

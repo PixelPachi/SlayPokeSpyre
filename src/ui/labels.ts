@@ -4,7 +4,7 @@ import { zeraoraFxText } from '../core/combat/zeraora';
 import { brindibouFxText } from '../core/combat/brindibou';
 import { neutresPlusText } from '../core/combat/neutres-plus';
 import { cremyFxText, recetteText } from '../core/combat/cremy';
-import { currentCreme } from '../data/cremy';
+import { currentCreme, ORNS } from '../data/cremy';
 import { adaptableText } from '../data/evoli';
 import { TERRAINS, WEATHER, isWeather } from '../core/weather';
 // Textes et couleurs affichés à l'écran.
@@ -631,5 +631,9 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
   const times = new Map<number, number>();
   for (let i = parts.length - 1; i > 0; i--) if (parts[i] === parts[i - 1]) { times.set(i - 1, (times.get(i) ?? 1) + 1); times.delete(i); parts.splice(i, 1); }
   for (const [i, n] of times) parts[i] = parts[i].startsWith('Pose le mur qui te manque') ? 'Pose les murs qui te manquent (5 tours).' : parts[i].replace(/\.?$/, ` (×${n}).`);
-  return parts.join(' ').replace(/(?<![-\wÀ-ÿ"])Courant(?! Marin)(?![^<]*<\/span>)/g, '<span class="kw-courant">Courant</span>');
+  const out = parts.join(' ').replace(/(?<![-\wÀ-ÿ"])Courant(?! Marin)(?![^<]*<\/span>)/g, '<span class="kw-courant">Courant</span>');
+  // Crèmy : les noms des sucreries de leur couleur (hors texte déjà coloré)
+  if (d.character === 'cremy' || d.id.startsWith('crem-')) return out.replace(/(?<![-\wÀ-ÿ'’])(Fraise|Baie|Cœur|Étoile|Trèfle|Fleur|Ruban)(s?)(?![\wÀ-ÿ])(?![^<]*<\/b>)/g, (_, w: string, s: string) => `<b class="sweet-name" style="color:${SWEET_COLORS[w]}">${w}${s}</b>`);
+  return out;
 }
+const SWEET_COLORS: Record<string, string> = { Fraise: ORNS.fraise.color, Baie: ORNS.baie.color, Cœur: ORNS.coeur.color, Étoile: ORNS.etoile.color, Trèfle: ORNS.trefle.color, Fleur: ORNS.fleur.color, Ruban: ORNS.ruban.color };
