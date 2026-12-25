@@ -9,8 +9,8 @@ export interface AllyState { kind: 'zacian' | 'zamazenta'; name: string; dex: nu
 
 /** Statistiques de l'allié : PV, dégâts de sa capacité signature (et Protection donnée par Zamazenta). */
 export const ALLY_STATS = {
-  zacian: { name: 'Zacian', dex: 888, hp: 45, move: 'Gladius Maximus', type: 'acier' as PokeType, types: ['fee'] as PokeType[], dmg: 9, block: 0 },
-  zamazenta: { name: 'Zamazenta', dex: 889, hp: 55, move: 'Aegis Maxima', type: 'acier' as PokeType, types: ['combat'] as PokeType[], dmg: 6, block: 6 },
+  zacian: { name: 'Zacian Épée Suprême', dex: 888, sprite: '10188', hp: 100, move: 'Gladius Maximus', type: 'acier' as PokeType, types: ['fee'] as PokeType[], dmg: 9, block: 0 },
+  zamazenta: { name: 'Zamazenta Bouclier Suprême', dex: 889, sprite: '10189', hp: 100, move: 'Aegis Maxima', type: 'acier' as PokeType, types: ['combat'] as PokeType[], dmg: 6, block: 6 },
 };
 
 export function newAlly(kind: 'zacian' | 'zamazenta'): AllyState {

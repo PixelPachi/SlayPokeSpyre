@@ -378,7 +378,7 @@ export class CombatView {
     return `
       <div class="fighter allie ${withBaby ? 'with-bebe' : ''}" data-who="allie" data-tip="<b>${a.name}</b> (allié)<br>• <b>Fin de ton tour</b> : ${s.move} frappe l’ennemi le plus abîmé (${s.dmg} dégâts${s.block ? `, puis te donne ${s.block} Protection` : ''}).<br>• Seules les attaques d’Éthernatos le touchent.">
         <div class="bebe-tags"><span class="bebe-tag atk">⚔ ${s.dmg}<small>${s.move}</small></span>${s.block ? `<span class="bebe-tag shield">🛡 ${s.block}<small>pour toi</small></span>` : ''}</div>
-        <img class="sprite allie-sprite" src="${asset(`sprites/pokemon/front/${a.dex}.png`)}" alt="${esc(a.name)}">
+        <img class="sprite allie-sprite" src="${asset(`sprites/pokemon/front/${ALLY_STATS[a.kind].sprite}.png`)}" alt="${esc(a.name)}">
         <div class="hpbar small">
           ${a.block > 0 ? `<div class="block-badge">${a.block}</div>` : ''}
           <div class="hp-track"><div class="hp-fill" style="width:${(a.hp / a.maxHp) * 100}%;background:var(--hp-green)"></div></div>

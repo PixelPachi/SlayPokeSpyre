@@ -7,7 +7,7 @@ export const PATCH_NOTES: PatchNote[] = [
     title: 'Nouveau mode : la Nuit Noire',
     items: [
       'Une grande carte de Galar avec combats, événements, Centres, Marchés et trésors. Au milieu, un embranchement : Zacian ou Zamazenta (formes de base).',
-      'Le légendaire vaincu rejoint ton camp : il a ses propres PV et frappe à la fin de chacun de tes tours avec sa capacité signature (Zamazenta te donne aussi de la Protection). Il te propose 2 lots de 3 objets, dont un avec un objet à PA.',
+      'Le légendaire vaincu rejoint ton camp sous sa forme Épée Suprême ou Bouclier Suprême : il a 100 PV et frappe à la fin de chacun de tes tours avec sa capacité signature (Zamazenta te donne aussi de la Protection). Il te propose 2 lots de 3 objets, dont un avec un objet à PA.',
       'Les dominants sont des Pokémon Gigamax ; chaque chemin en croise au moins 2 avant le légendaire et 2 avant Éthernatos.',
       'Éthernatos, au bout de la carte : toutes ses attaques touchent aussi ton allié. À la moitié de ses PV, il devient Éthernatos Infinimax.',
       'Dynamax pendant le combat final : pendant 3 tours, tes attaques deviennent des capacités Dynamax (Pyromax, Hydromax, Végémax…) avec un effet selon leur type.',
