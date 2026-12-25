@@ -12,7 +12,7 @@ import { bindDeck } from './node-views';
 import { asset, esc } from './util';
 import { sfx } from '../audio/audio';
 
-export type GameMode = 'ascension' | 'rush' | 'tournoi';
+export type GameMode = 'ascension' | 'rush' | 'tournoi' | 'nuit';
 
 /** Écran « Nouvelle partie » : choisir le mode de jeu avant le Pokémon. */
 /** Modes verrouillés : texte de la condition à remplir. */
@@ -25,7 +25,8 @@ export function renderModeSelect(root: HTMLElement, onPick: (m: GameMode) => voi
   // Troisième colonne : trois emplacements pour les prochains modes de jeu
   const soon = [
     { id: 'tournoi', name: 'Tournoi des Champions', text: '7 duels contre les autres Pokémon jouables, qui jouent leurs propres cartes.', img: 'ui/modes/tournoi.webp' },
-    ...[2, 3].map(() => ({ id: '', name: 'En construction', text: 'Un prochain mode de jeu…', img: 'ui/modes/en-construction.webp' })),
+    { id: 'nuit', name: 'La Nuit Noire', text: 'Galar : une grande carte, Zacian ou Zamazenta à l’embranchement (il combat ensuite avec toi), dominants Gigamax et Éthernatos au bout. Dynamax pour le combat final.', img: 'ui/modes/nuit-noire.webp' },
+    { id: '', name: 'En construction', text: 'Un prochain mode de jeu…', img: 'ui/modes/en-construction.webp' },
   ];
   root.innerHTML = `
     <div class="mode-screen">

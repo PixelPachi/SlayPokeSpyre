@@ -61,7 +61,7 @@ export interface RunRecord {
   skin?: string;
   victory: boolean;
   /** Mode de jeu (Boss Rush : ne compte pas comme une run gagnée de l'Ascension). */
-  mode?: 'ascension' | 'rush' | 'tournoi';
+  mode?: 'ascension' | 'rush' | 'tournoi' | 'nuit';
   /** Dialga Primal apaisé (même si la run s'est terminée dans l'acte secret) : compte pour la complétion. */
   cleared?: boolean;
   floor: number;

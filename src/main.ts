@@ -286,6 +286,7 @@ function title(): void {
       const nChars = playableCharacters(save).length;
       renderModeSelect(screen, (m) => menu(m), title, {
         rush: dialga ? undefined : 'apaise Dialga Primal une première fois',
+        nuit: dialga ? undefined : 'apaise Dialga Primal une première fois',
         tournoi: nChars >= 7 ? undefined : `débloque au moins 7 Pokémon (${nChars} / 7)`,
       });
     },
@@ -347,19 +348,20 @@ function continueRun(): void {
   showMap(run);
 }
 
-function menu(mode: GameMode = new URLSearchParams(location.search).has('bossrush') ? 'rush' : new URLSearchParams(location.search).has('tournoi') ? 'tournoi' : 'ascension'): void {
+function menu(mode: GameMode = new URLSearchParams(location.search).has('bossrush') ? 'rush' : new URLSearchParams(location.search).has('tournoi') ? 'tournoi' : new URLSearchParams(location.search).has('nuit') ? 'nuit' : 'ascension'): void {
   clear();
   playTheme('titre');
-  renderSelect(screen, save, (id) => startRun(id, mode), title, mode === 'rush' ? 'Lancer le Boss Rush' : mode === 'tournoi' ? 'Entrer dans le tournoi' : undefined);
+  renderSelect(screen, save, (id) => startRun(id, mode), title, mode === 'rush' ? 'Lancer le Boss Rush' : mode === 'tournoi' ? 'Entrer dans le tournoi' : mode === 'nuit' ? 'Affronter la Nuit Noire' : undefined);
 }
 
-function startRun(character: CharacterId, mode: GameMode = new URLSearchParams(location.search).has('bossrush') ? 'rush' : new URLSearchParams(location.search).has('tournoi') ? 'tournoi' : 'ascension'): void {
+function startRun(character: CharacterId, mode: GameMode = new URLSearchParams(location.search).has('bossrush') ? 'rush' : new URLSearchParams(location.search).has('tournoi') ? 'tournoi' : new URLSearchParams(location.search).has('nuit') ? 'nuit' : 'ascension'): void {
   const params = new URLSearchParams(location.search);
   const run = new Run(params.get('seed') ?? randomSeed(), character, characterUnlocks(save, character), characterRelics(save, character));
   run.applySkin(equippedSkin(save, character), skinDef(character, equippedSkin(save, character)));
   activeRun = run;
   if (mode === 'rush') run.setupRush();
   if (mode === 'tournoi') run.setupTournoi(save.tournoiChampion);
+  if (mode === 'nuit') run.setupNuit();
   // Rouages du Temps et de l'Espace : seulement après avoir apaisé Dialga Primal avec au moins 3 Pokémon différents
   const dialgaWins = (['riolu', 'vipelierre', 'kangourex', 'caninos', 'mew', 'quelorior', 'duo', 'mime', 'munja', 'zorua', 'evoli', 'zeraora', 'brindibou', 'cremy'] as CharacterId[]).filter((c) => beatenBosses(save, c).includes('dialga-primal')).length;
   run.cogsUnlocked = dialgaWins >= 3 || params.has('rouages') || params.has('tous');
@@ -378,6 +380,7 @@ function startRun(character: CharacterId, mode: GameMode = new URLSearchParams(l
   run.universalCards = playableCharacters(save).flatMap((c) => characterUnlocks(save, c));
   run.unlockedSkins = (Object.keys(SKINS) as CharacterId[]).flatMap((c) => SKINS[c].filter((k) => skinUnlocked(save, c, k)).map((k) => `${c}:${k.id}`));
   if (params.get('zone')) { const z = ZONES.find((x) => x.id === params.get('zone')); if (z) { run.zone = z; run.setupZone(); } }
+  if (params.get('allie') && run.mode === 'nuit') run.nuitMidpoint(params.get('allie') === 'zamazenta' ? 'zamazenta' : 'zacian'); // test : ?nuit&allie=zacian
   // Pour tester : ?cartes=vip-aromatherapie,vip-don-naturel ajoute des cartes au deck
   for (const id of (params.get('cartes') ?? '').split(',').filter(Boolean)) run.addCard(id);
   // Pour tester : ?baies=oran,sitrus remplit le sac de baies
@@ -506,7 +509,7 @@ function showMap(run: Run): void {
   }
   // Capsule Mémoire : choix encore en attente (ex. partie rechargée avant d'avoir choisi)
   if (run.capsulePending && !capsuleOpen) { promptCapsule(run); }
-  playTheme(run.act === LAST_ACT ? 'sommet-tour-du-temps' : run.zone.id);
+  playTheme(run.act === LAST_ACT ? 'sommet-tour-du-temps' : run.mode === 'nuit' ? 'terres-sauvages' : run.zone.id);
   if (run.act === LAST_ACT) return showSummit(run);
   persist(run, false);
   renderMap(screen, run, (row, col) => {
@@ -678,8 +681,8 @@ function rushFight(run: Run, kind: 'elite' | 'boss' | 'final'): void {
 
 /** Cinématique d'ouverture d'un acte : écran noir, « Acte 2 », le nom de la zone, et le cri d'Arceus. */
 function showActIntro(root: HTMLElement, run: Run, done: () => void): void {
-  const act = run.act > LAST_ACT ? 'Acte secret' : run.act === LAST_ACT ? 'Acte 4 · Le sommet' : `Acte ${run.act}`;
-  const zone = run.act === LAST_ACT ? 'Sommet de la Tour du Temps' : run.zone.name;
+  const act = run.mode === 'nuit' ? 'La Nuit Noire' : run.act > LAST_ACT ? 'Acte secret' : run.act === LAST_ACT ? 'Acte 4 · Le sommet' : `Acte ${run.act}`;
+  const zone = run.mode === 'nuit' ? 'Éthernatos s’éveille au cœur de Galar' : run.act === LAST_ACT ? 'Sommet de la Tour du Temps' : run.zone.name;
   root.innerHTML = `<div class="act-intro"><div class="act-num">${act}</div><div class="act-zone">${zone}</div><div class="act-region">${run.act >= LAST_ACT ? '' : `Une faille venue de ${run.zone.region}`}</div></div>`;
   setTimeout(() => playCry('audio/cri-arceus.ogg', 0.3), 450);
   let left = false;
@@ -721,8 +724,33 @@ function enterNode(run: Run, row: number, col: number): void {
         return renderTmShop(screen, run, back);
       case 'boss':
         return fight(run, 'boss');
+      case 'legende':
+        return legendFight(run, node.legend ?? 'zacian');
     }
   }
+}
+
+/** La Nuit Noire : Zacian ou Zamazenta à l'embranchement ; vaincu, il rejoint ton camp. */
+function legendFight(run: Run, kind: 'zacian' | 'zamazenta'): void {
+  clear();
+  const id = `${kind}-nuit`;
+  playTheme('gardien-2');
+  run.lastEnemies = [id];
+  view = new CombatView(screen, run, { seed: `${run.seed}-${run.floor}-legende`, enemies: [id], label: 'Légendaire', boss: true }, (r) => {
+    clear();
+    run.hp = r.hp;
+    if (r.consumed?.length) run.relics = run.relics.filter((x) => !r.consumed!.includes(x));
+    if (!r.victory) return endRun(run, false);
+    run.shiniesMet += r.shinies;
+    run.bossesDefeated++;
+    run.bossNames.push(ENEMY_DEFS[id].name);
+    run.bossIds.push(id);
+    run.nuitMidpoint(kind);
+    renderReward(screen, run, {
+      money: run.moneyReward('boss', r.shinies), cards: run.cardChoices('boss'), shinyUp: r.shinies > 0, label: 'Légendaire',
+      title: `${ENEMY_DEFS[id].name} est vaincu… et rejoint ton camp !`, relicPools: run.nuitRelicPools(), berry: run.rollBerry(),
+    }, () => showMap(run));
+  });
 }
 
 /** Petit écran d'annonce quand un « ? » cache autre chose qu'un événement. */
@@ -735,9 +763,9 @@ function fight(run: Run, type: 'combat' | 'elite' | 'boss'): void {
   clear();
   const labels = { combat: 'Combat', elite: run.zone.eliteLabel ?? 'Pokémon dominant', boss: 'Gardien' };
   const enemies = run.encounter(type);
-  if (type === 'boss') playTheme(enemies.some((id) => id.startsWith('dialga')) ? 'dialga' : enemies.includes('giratina-originel') ? 'giratina' : run.act > LAST_ACT ? 'arceus' : `gardien-${Math.min(3, run.act)}`);
+  if (type === 'boss') playTheme(enemies.some((id) => id.startsWith('dialga')) ? 'dialga' : enemies.includes('giratina-originel') ? 'giratina' : run.act > LAST_ACT ? 'arceus' : run.mode === 'nuit' ? 'gardien-3' : `gardien-${Math.min(3, run.act)}`);
   else {
-    const zt = run.act === LAST_ACT ? 'sommet-tour-du-temps' : run.zone.id;
+    const zt = run.act === LAST_ACT ? 'sommet-tour-du-temps' : run.mode === 'nuit' ? 'terres-sauvages' : run.zone.id;
     playTheme(hasTrack(`${zt}-combat`) ? `${zt}-combat` : zt); // musique de combat propre à la zone si elle existe
   }
   run.lastEnemies = enemies;
@@ -759,6 +787,7 @@ function fight(run: Run, type: 'combat' | 'elite' | 'boss'): void {
         run.bossesDefeated++;
         run.bossNames.push(ENEMY_DEFS[enemies[0]]?.name ?? 'Gardien');
         run.bossIds.push(...enemies);
+        if (run.mode === 'nuit') return endRun(run, true); // Éthernatos est vaincu : la Nuit Noire se dissipe
         if (run.act > LAST_ACT) return endRun(run, true); // Arceus est vaincu : la vraie fin
         if (run.act === LAST_ACT && !run.hasCogs) return endRun(run, true); // Dialga Primal est apaisé
         if (run.act === LAST_ACT) {
@@ -898,7 +927,7 @@ function endRun(run: Run, victory: boolean): void {
   clearRun();
   activeRun = null;
   // Dialga Primal apaisé : la run compte comme terminée (succès, complétion, déblocages) même si on tombe dans l'acte secret
-  const cleared = run.mode === 'rush' || run.mode === 'tournoi' ? false : victory || run.bossIds.includes('dialga-primal');
+  const cleared = run.mode === 'rush' || run.mode === 'tournoi' || run.mode === 'nuit' ? false : victory || run.bossIds.includes('dialga-primal');
   let { lines, total: exp } = expBreakdown(run, victory);
   // Tournoi des Champions : 40 EXP par champion, 250 pour la victoire
   if (run.mode === 'tournoi') {
@@ -987,5 +1016,5 @@ const dev = new URLSearchParams(location.search);
 let langSwitch = false;
 try { langSwitch = sessionStorage.getItem('slaypokespyre-lang-switch') === '1'; sessionStorage.removeItem('slaypokespyre-lang-switch'); } catch { /* stockage indisponible */ }
 if (langSwitch) title();
-else if (['tous', 'seed', 'acte', 'evenement', 'boutique', 'combat', 'bossrush', 'tournoi'].some((k) => dev.has(k))) menu();
+else if (['tous', 'seed', 'acte', 'evenement', 'boutique', 'combat', 'bossrush', 'tournoi', 'nuit'].some((k) => dev.has(k))) menu();
 else title();

@@ -9,6 +9,7 @@ const relicName = (id: string): string => { try { return relicDef(id).name; } ca
 function whoName(c: Combat, w: Who): string {
   if (w === 'player') return c.player.name;
   if (w === 'bebe') return 'le Bébé';
+  if (w === 'allie') return c.ally?.name ?? 'ton allié';
   return c.enemy(w)?.name ?? 'un ennemi';
 }
 

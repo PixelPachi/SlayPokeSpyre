@@ -25,6 +25,8 @@ export interface ZoneDef {
   rule?: 'meteo-sauvage' | 'ultra' | 'glitch' | 'safari' | 'tera' | 'zygarde';
   /** Nom des combats de dominants dans cette zone (Tanière Dynamax). */
   eliteLabel?: string;
+  /** La Nuit Noire : rencontres et dominants de la seconde moitié (après Zacian ou Zamazenta). */
+  late?: { encounters: string[][]; elites: string[][] };
   /** Carte à l'envers (Monde Distorsion) : on part du haut et on descend. */
   inverted?: boolean;
   weather: 'pollen' | 'petales' | 'feuilles-rouges' | 'feuilles-or' | 'neige'
@@ -319,3 +321,18 @@ export function zonesOfAct(act: number): ZoneDef[] {
   glitch.encounters = others.flatMap((z) => z.encounters);
   glitch.elites = others.flatMap((z) => z.elites);
 }
+
+/** Mode La Nuit Noire (Galar) : une grande carte, Zacian ou Zamazenta au milieu, Éthernatos au bout. */
+export const NUIT_ZONE: ZoneDef = {
+  id: 'nuit-noire', name: 'La Nuit Noire', region: 'Galar', act: 0,
+  encounters: [['moumouton-jeune'], ['minisange-jeune', 'minisange-jeune'], ['voltoutou-jeune'], ['rongourmand-jeune'], ['goupilou-jeune'], ['khelocrok-jeune'], ['charbi-jeune'], ['tournicoton-jeune'], ['ouistempo'], ['flambino'], ['larmeleon'],
+    ['moumouton-jeune', 'rongourmand-jeune'], ['goupilou-jeune', 'minisange-jeune'], ['voltoutou-jeune', 'charbi-jeune'], ['ouistempo', 'flambino'], ['larmeleon', 'khelocrok-jeune']],
+  elites: [['papilusion-gigamax'], ['miaouss-gigamax'], ['pomdrapi-gigamax'], ['dratatin-gigamax']],
+  late: {
+    encounters: [['moumouton'], ['minisange', 'minisange'], ['voltoutou'], ['rongourmand', 'goupilou'], ['khelocrok'], ['charbi'], ['tournicoton', 'moumouton'], ['goupilou', 'goupilou'], ['voltoutou', 'minisange'], ['charbi', 'khelocrok'], ['toxizap'], ['grillepattes'], ['toxizap', 'voltoutou'], ['grillepattes', 'charbi']],
+    elites: [['dracaufeu-gigamax'], ['ronflex-gigamax'], ['ectoplasma-gigamax'], ['lokhlass-gigamax']],
+  },
+  boss: 'ethernatos',
+  background: 'backgrounds/nuit-noire.jpg', palette: ['#5a1030', '#2a0a1a', '#0a0208'], mood: 'dragon',
+  season: 'Le ciel de Galar rougeoie d’énergie Dynamax', weather: 'etincelles',
+};

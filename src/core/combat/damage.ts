@@ -259,6 +259,7 @@ export function zoneGuard(c: Combat, t: EnemyState, amount: number, apply: boole
   // Frénésie (Hachécateur) : immunisé tant qu'un Baume ne l'a pas apaisé
   if (frenzied(c, t)) return 0;
   if (g === 'forme-parfaite') amount = Math.floor(amount * 0.75); // Zygarde Forme Parfaite
+  if (g === 'infinimax' && c.dynaTurns <= 0) amount = Math.floor(amount * 0.5); // Éthernatos Infinimax : seul le Dynamax le blesse vraiment
   if (g === 'prisme-armure') amount = Math.floor(amount * 0.75);
   if (g === 'dynamax' && !t.flags.dynaDone) amount = Math.floor(amount * 0.7);
   if (g === 'deguisement' && !t.flags.disguiseBroken && amount > 0) {

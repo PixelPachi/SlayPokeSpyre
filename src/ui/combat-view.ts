@@ -28,6 +28,7 @@ import { openDeckOverlay, topbar } from './run-ui';
 import { relicDef } from '../data/relics';
 import { openCombatLog } from './combat-log-view';
 import { asset, esc, sleep, toast } from './util';
+import { ALLY_STATS, DYNAMAX_TURNS } from '../core/combat/nuit';
 import { tagPicker } from './tag-picker';
 
 const ENEMY_STEP_MS = 700;
@@ -94,6 +95,7 @@ export class CombatView {
       character: run.character, deck: run.deck, enemies: opts.enemies, seed: opts.seed,
       hp: run.hp, maxHp: run.maxHp, relics: run.relics,
       form: run.form, disguise: run.disguise?.enemyId, disguiseCards: run.disguise?.cards, capsule: run.capsule, act: run.act, money: run.money, familiarBonus: (run.act - 1) * 3, dragonEgg: run.dragonEgg, eeveeEvo: run.eeveeEvo, eeveeTalent: run.eeveeTalent, eeveeStayed: run.eeveeStayed, eeveePlus: run.eeveePlus, enemyPower: opts.enemyPower, boss: opts.boss, elite: opts.elite, skin: run.skin, oneHp: opts.oneHp, echo: opts.echo, champion: opts.champion,
+      ally: run.mode === 'nuit' ? run.nuitAlly ?? undefined : undefined, dynamax: run.mode === 'nuit' && opts.enemies.includes('ethernatos'),
       zoneRule: run.zone.rule === 'meteo-sauvage' || run.zone.rule === 'glitch' || run.zone.rule === 'safari' || run.zone.rule === 'tera' ? run.zone.rule : run.zone.rule === 'ultra' ? run.ultraRule : undefined,
     });
     // Test : ?meteo=neige,champ-herbu installe une météo / un champ dès le début
@@ -302,7 +304,7 @@ export class CombatView {
         <div class="fighter player ${p.block > 0 ? 'has-block' : ''} ${(p.statuses.sommeil ?? 0) > 0 ? 'asleep' : ''}" data-who="player">
           ${this.statusRow(p, true)}
           <div class="platform"></div>
-          <img class="sprite player-sprite ${c.duo && Date.now() - this.duoSlideAt < 700 ? 'duo-in' : ''}" src="${asset(this.playerSpriteUrl())}" alt="${esc(p.name)}" style="top:${footOffset(asset(this.playerSpriteUrl()), 340, () => this.render())}px">
+          <img class="sprite player-sprite ${c.duo && Date.now() - this.duoSlideAt < 700 ? 'duo-in' : ''} ${c.dynaTurns > 0 ? 'dyna' : ''}" src="${asset(this.playerSpriteUrl())}" alt="${esc(p.name)}" style="top:${footOffset(asset(this.playerSpriteUrl()), 340, () => this.render())}px">
           ${this.hpBar(p)}
           ${p.character === 'zeraora' ? this.courantGauge() : ''}
           ${p.character === 'brindibou' || c.brin.arrows !== 1 || (p.statuses.visee ?? 0) > 0 ? this.quiverGauge() : ''}
@@ -310,6 +312,7 @@ export class CombatView {
           ${c.duo ? this.duoBackHtml() : ''}
         </div>
         ${p.familiar ? this.babyHtml(p.familiar) : ''}
+        ${c.ally ? this.allyHtml(!!p.familiar) : ''}
         <div class="enemies">
           ${c.enemies.map((e) => this.enemyHtml(e, targeting)).join('')}
         </div>
@@ -332,6 +335,7 @@ export class CombatView {
         <div class="pile discard" data-tip="Défausse : ${c.discardPile.length} carte(s). Clique pour les voir.">
           <span>${c.discardPile.length}</span><small>Défausse</small>
         </div>
+        ${c.canDynamax ? `<button class="dyna-btn ${c.dynaTurns > 0 ? 'on' : ''}" ${c.dynaUsed || c.phase !== 'joueur' || this.busy ? 'disabled' : ''} data-tip="<b>Dynamax</b> (une fois par combat)<br>Pendant ${DYNAMAX_TURNS} tours, tes attaques deviennent des capacités Dynamax : dégâts ×1,5 et un effet selon leur type (Pyromax : Zénith, Hydromax : Pluie, Végémax : Champ Herbu…). Seules les attaques Dynamax blessent vraiment Éthernatos Infinimax.">${c.dynaTurns > 0 ? `DYNAMAX · ${c.dynaTurns}` : c.dynaUsed ? 'Dynamax utilisé' : 'DYNAMAX'}</button>` : ''}
         <button class="end-turn" ${c.phase !== 'joueur' || this.busy ? 'disabled' : ''}>${c.phase === 'ennemi' ? 'Tour ennemi…' : 'Fin du tour <kbd>E</kbd>'}</button>
       </div>
       ${(c.phase === 'victoire' && !c.fled) ? '' : c.phase === 'victoire' || c.phase === 'defaite' ? this.endOverlay() : ''}
@@ -362,6 +366,23 @@ export class CombatView {
           ${f.block > 0 ? `<div class="block-badge ${iconUrl('protection') ? 'has-ico' : ''}" ${iconUrl('protection') ? `style="--ico:url('${iconUrl('protection')}')"` : ''}>${f.block}</div>` : ''}
           <div class="hp-track"><div class="hp-fill" style="width:${pct}%;background:var(--hp-green)"></div></div>
           <div class="hp-text">${f.hp}/${f.maxHp}</div>
+        </div>
+      </div>`;
+  }
+
+  /** La Nuit Noire : Zacian ou Zamazenta, qui combat à tes côtés. */
+  private allyHtml(withBaby: boolean): string {
+    const a = this.combat.ally!;
+    const s = ALLY_STATS[a.kind];
+    if (a.hp <= 0) return `<div class="fighter allie dead ${withBaby ? 'with-bebe' : ''}" data-who="allie"><span class="bebe-ko">${a.name} K.O.</span></div>`;
+    return `
+      <div class="fighter allie ${withBaby ? 'with-bebe' : ''}" data-who="allie" data-tip="<b>${a.name}</b> (allié)<br>• <b>Fin de ton tour</b> : ${s.move} frappe l’ennemi le plus abîmé (${s.dmg} dégâts${s.block ? `, puis te donne ${s.block} Protection` : ''}).<br>• Seules les attaques d’Éthernatos le touchent.">
+        <div class="bebe-tags"><span class="bebe-tag atk">⚔ ${s.dmg}<small>${s.move}</small></span>${s.block ? `<span class="bebe-tag shield">🛡 ${s.block}<small>pour toi</small></span>` : ''}</div>
+        <img class="sprite allie-sprite" src="${asset(`sprites/pokemon/front/${a.dex}.png`)}" alt="${esc(a.name)}">
+        <div class="hpbar small">
+          ${a.block > 0 ? `<div class="block-badge">${a.block}</div>` : ''}
+          <div class="hp-track"><div class="hp-fill" style="width:${(a.hp / a.maxHp) * 100}%;background:var(--hp-green)"></div></div>
+          <div class="hp-text">${a.hp}/${a.maxHp}</div>
         </div>
       </div>`;
   }
@@ -1688,6 +1709,7 @@ export class CombatView {
     this.el.addEventListener('click', (ev) => {
       const t = ev.target as HTMLElement;
       if (t.closest('.end-turn')) return void this.endTurn();
+      if (t.closest('.dyna-btn') && this.combat.canDynamax && !this.combat.dynaUsed && this.combat.phase === 'joueur' && !this.busy) { this.combat.dynamax(); sfx('shiny'); return void this.refresh(); }
       if (t.closest('.next') && !this.ended) return this.finish();
       if (t.closest('.tb-deck')) return openDeckOverlay(this.root, { title: 'Ton deck' }, this.run);
       if (t.closest('.tb-log')) return openCombatLog(this.root, this.combat);

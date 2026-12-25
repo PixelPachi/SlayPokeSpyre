@@ -13,12 +13,12 @@ import { BERRIES, MAX_BERRIES } from '../data/berries';
 import { copyId, isCopy } from '../data/copies';
 import { allCards, cardDef, chromaId, ENCHANTS, enchantId, neutralPool, rewardPool, rollEnchant } from '../data/cards';
 import { CHARACTERS } from '../data/characters';
-import { type ZoneDef, ZONES, zonesOfAct, RUSH_ZONE, TOURNOI_ZONE } from '../data/zones';
+import { type ZoneDef, ZONES, zonesOfAct, RUSH_ZONE, TOURNOI_ZONE, NUIT_ZONE } from '../data/zones';
 import { drawFoes } from './tournoi';
 import { ULTRA_RULES, ultraRuleOf, type UltraRuleId } from '../data/zone-rules';
 import { allRelics, type RelicRarity } from '../data/relics';
 
-export type NodeType = 'combat' | 'evenement' | 'centre' | 'boutique' | 'elite' | 'tresor' | 'coffre' | 'pension' | 'ct' | 'boss';
+export type NodeType = 'combat' | 'evenement' | 'centre' | 'boutique' | 'elite' | 'tresor' | 'coffre' | 'pension' | 'ct' | 'boss' | 'legende';
 
 export interface MapNode {
   row: number;
@@ -29,6 +29,8 @@ export interface MapNode {
   /** Petit décalage visuel pour un tracé moins rigide. */
   dx: number;
   dy: number;
+  /** La Nuit Noire : le légendaire qui garde ce nœud (embranchement du milieu de la carte). */
+  legend?: 'zacian' | 'zamazenta';
 }
 
 export const MAP_ROWS = 15;
@@ -38,7 +40,8 @@ export const CELLS_FOR_CARD = 7;
 export const ZYGARDE_CARD = copyId('zygarde', 'force-chtonienne');
 export const MAP_COLS = 7;
 const PATHS = 6;
-export const BOSS_ROW = MAP_ROWS;
+/** Rangée du gardien de la carte (au-delà de toutes les rangées, même sur la grande carte de la Nuit Noire). */
+export const BOSS_ROW = 99;
 /** Dernier acte : le sommet de la Tour du Temps (acte 4), avec Dialga Primal. */
 export const LAST_ACT = 4;
 /** PA de départ et maximum (les reliques de gardien donnent +1 PA chacune). */
@@ -117,6 +120,34 @@ export function generateMap(rng: Rng, ROWS = MAP_ROWS): MapNode[][] {
   return rows;
 }
 
+/** La Nuit Noire : 10 étages, l'embranchement Zacian / Zamazenta, puis 10 étages jusqu'à Éthernatos. */
+export const NUIT_HALF = 10;
+export const NUIT_LEGEND_ROW = NUIT_HALF;
+/** Étages de chaque moitié où toutes les cases sont des dominants Gigamax (au moins 2 sur chaque chemin). */
+const NUIT_ELITE_ROWS = [3, 7];
+export function generateNuitMap(rng: Rng): MapNode[][] {
+  const half = (offset: number) => generateMap(rng, NUIT_HALF).map((row) => row.map((n) => {
+    const m = { ...n, row: n.row + offset };
+    if (NUIT_ELITE_ROWS.includes(n.row)) m.type = 'elite';
+    else if (m.type === 'elite') m.type = 'combat';
+    return m;
+  }));
+  const first = half(0);
+  const second = half(NUIT_HALF + 1);
+  const legends: MapNode[] = [
+    { row: NUIT_LEGEND_ROW, col: 1, type: 'legende', legend: 'zacian', next: [], dx: 0, dy: 0 },
+    { row: NUIT_LEGEND_ROW, col: 5, type: 'legende', legend: 'zamazenta', next: [], dx: 0, dy: 0 },
+  ];
+  // Dernier étage de la première moitié → Zacian (à gauche) ou Zamazenta (à droite) ; le milieu peut choisir
+  for (const n of first[first.length - 1]) n.next = n.col < 3 ? [1] : n.col > 3 ? [5] : [1, 5];
+  const entry = second[0];
+  legends[0].next = entry.filter((n) => n.col <= 3).map((n) => n.col);
+  legends[1].next = entry.filter((n) => n.col >= 3).map((n) => n.col);
+  if (!legends[0].next.length) legends[0].next = [entry[0].col];
+  if (!legends[1].next.length) legends[1].next = [entry[entry.length - 1].col];
+  return [...first, legends, ...second];
+}
+
 /** Carte à recul : elle fait perdre des PV à son lanceur (Damoclès, Fracass'Tête, Bélier, Bœuf Fonceur…). */
 export function hasRecoil(c: CardDef): boolean {
   const all = [...c.effects, ...(c.upgrade?.effects ?? [])];
@@ -167,7 +198,9 @@ export class Run {
   }
   duelsWon = 0;
   /** Mode de jeu : l'Ascension (la Tour du Temps) ou le Boss Rush. */
-  mode: 'ascension' | 'rush' | 'tournoi' = 'ascension';
+  mode: 'ascension' | 'rush' | 'tournoi' | 'nuit' = 'ascension';
+  /** La Nuit Noire : le légendaire vaincu à l'embranchement, qui combat ensuite à tes côtés. */
+  nuitAlly: 'zacian' | 'zamazenta' | null = null;
   /** Tournoi des Champions : tour en cours (0 à 6), adversaires tirés au début, vestiaire en attente. */
   tournoiRound = 0;
   tournoiFoes: import('./tournoi').TournoiFoe[] = [];
@@ -289,6 +322,7 @@ export class Run {
   /** Étage de la tour, compté depuis la base (16 étages par acte, gardien compris). */
   get floor(): number {
     if (this.mode === 'rush') return this.rushStep;
+    if (this.mode === 'nuit') return this.pos ? Math.min(this.pos.row, this.map.length) + 1 : 0;
     if (this.act === LAST_ACT) return (this.act - 1) * (MAP_ROWS + 1) + this.summitStep;
     if (this.act > LAST_ACT) return (LAST_ACT - 1) * (MAP_ROWS + 1) + SUMMIT_STEPS.length + (this.pos ? this.pos.row + 1 : 0);
     return (this.act - 1) * (MAP_ROWS + 1) + (this.pos ? this.pos.row + 1 : 0);
@@ -421,7 +455,10 @@ export class Run {
     const { zoneId, rngState, version: _v, ...rest } = data as Record<string, unknown> & { zoneId: string; rngState: number; version: number };
     const run = new Run(String(rest.seed), rest.character as CharacterId, rest.unlocked as string[] | undefined, rest.unlockedRelics as string[]);
     Object.assign(run, rest);
-    run.zone = zoneId === RUSH_ZONE.id ? RUSH_ZONE : zoneId === TOURNOI_ZONE.id ? TOURNOI_ZONE : ZONES.find((z) => z.id === zoneId) ?? run.zone;
+    run.zone = zoneId === RUSH_ZONE.id ? RUSH_ZONE : zoneId === TOURNOI_ZONE.id ? TOURNOI_ZONE : zoneId === NUIT_ZONE.id ? NUIT_ZONE : ZONES.find((z) => z.id === zoneId) ?? run.zone;
+    // Anciennes sauvegardes : le gardien était sur la rangée 15
+    if (run.pos?.row === 15 && run.map.length === 15) run.pos = { row: BOSS_ROW, col: run.pos.col };
+    run.visited = run.visited.map((k) => (k === '15-0' && run.map.length === 15 ? `${BOSS_ROW}-0` : k));
     run.rng.snapshot = rngState;
     return run;
   }
@@ -465,6 +502,30 @@ export class Run {
     this.act = 1;
     this.tournoiRound = 0;
     this.tournoiFoes = drawFoes(this.rng, this.character, holder);
+  }
+
+  /** La Nuit Noire : la grande carte de Galar, avec l'embranchement Zacian / Zamazenta. */
+  setupNuit(): void {
+    this.mode = 'nuit';
+    this.zone = NUIT_ZONE;
+    this.act = 1;
+    this.map = generateNuitMap(this.rng);
+    this.pos = null;
+    this.visited = [];
+    this.nuitAlly = null;
+  }
+
+  /** La Nuit Noire : le légendaire de l'embranchement est vaincu ; il rejoint ton camp et la seconde moitié commence (acte 2 : évolution, Pokémon plus forts). */
+  nuitMidpoint(ally: 'zacian' | 'zamazenta'): void {
+    this.nuitAlly = ally;
+    this.act = 2;
+    this.introAct = 2;
+    if (this.character === 'evoli' && !this.eeveeEvo && !this.eeveeStayed) this.eeveeChoicePending = true;
+    if (this.character === 'cremy' && !this.cremyCreme) { this.cremyFav = this.favouriteOrn(); this.cremyChoicePending = true; }
+    const evo = this.evolutions.find((e) => e.act === 2);
+    if (evo) { this.maxHp += evo.hp; this.hp += evo.hp; }
+    if (this.duoHp) { this.maxHp += 6; this.duoHp = { posipi: this.duoMaxOf('posipi'), negapi: this.duoMaxOf('negapi') }; }
+    else if (this.duoFused) this.maxHp += 6;
   }
 
   /** Boss Rush : les Colonnes Lances, les 9 dominants et les 3 gardiens de la run sont tirés d'avance. */
@@ -926,19 +987,20 @@ export class Run {
     if (this.mode === 'rush' && type === 'elite') return [...(this.rushElites[this.rushStep] ?? ['tranchodon'])];
     if (type === 'boss') return this.bossId.split('+');
     if (type === 'elite' && this.act === LAST_ACT) return [...this.summitElite];
+    const z = this.mode === 'nuit' && this.act >= 2 && this.zone.late ? { ...this.zone, ...this.zone.late } : this.zone;
     if (type === 'elite') {
       const met = this.elitesMet ?? (this.elitesMet = []);
-      const fresh = this.zone.elites.filter((g) => !met.includes(g.join('+')));
+      const fresh = z.elites.filter((g) => !met.includes(g.join('+')));
       const last = met[met.length - 1];
-      const pool = fresh.length ? fresh : this.zone.elites.filter((g) => g.join('+') !== last);
-      const pick = this.rng.pick(pool.length ? pool : this.zone.elites);
+      const pool = fresh.length ? fresh : z.elites.filter((g) => g.join('+') !== last);
+      const pick = this.rng.pick(pool.length ? pool : z.elites);
       met.push(pick.join('+'));
       return [...pick];
     }
-    const group = [...this.rng.pick(this.zone.encounters)];
+    const group = [...this.rng.pick(z.encounters)];
     // Rarement (8 %, pas dans les tout premiers combats), une meute de 3 Pokémon
     if (group.length < 3 && this.visited.length >= 3 && this.rng.next() < 0.08) {
-      const singles = this.zone.encounters.flat();
+      const singles = z.encounters.flat();
       while (group.length < 3) group.push(this.rng.pick(singles));
     }
     return group;
@@ -975,6 +1037,16 @@ export class Run {
     if (this.character === 'duo' && !this.duoFused && !this.relics.includes('pointeau-adn') && this.rng.next() < 0.5) out.push('pointeau-adn');
     for (const id of this.rollRelics(6)) if (out.length < 3 && !out.includes(id)) out.push(id);
     return this.rng.shuffle ? this.rng.shuffle(out) : out;
+  }
+
+  /** La Nuit Noire : deux lots de 3 objets au choix après Zacian ou Zamazenta ; l'un des deux contient un objet qui donne des PA. */
+  nuitRelicPools(): [string[], string[]] {
+    const paOwned = this.relics.filter((id) => allRelics().find((r) => r.id === id)?.rarity === 'gardien').length;
+    const pa = BASE_PA + paOwned < MAX_PA ? allRelics().filter((r) => r.rarity === 'gardien' && !this.relics.includes(r.id)).map((r) => r.id) : [];
+    const six = this.rollRelics(6);
+    const a = [...(pa.length ? [this.rng.pick(pa)] : []), ...six.slice(0, pa.length ? 2 : 3)];
+    const b = six.slice(3, 6);
+    return [a, b.length ? b : six.slice(0, 3)];
   }
 
   /** Vente de charité (Quelorior Tagueur) : objet peu commun pour une toile classique, rare pour une toile signature. */

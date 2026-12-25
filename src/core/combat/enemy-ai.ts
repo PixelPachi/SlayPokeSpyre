@@ -3,6 +3,7 @@ import { activateTalent, talentOnTurn } from './enemy-talents';
 import { championMove, GRIBOUILLE, resolveGribouille } from './champion';
 import type { Combat } from './engine';
 import { teraIntent, zones4EnemyTurn } from './zones4';
+import { hitAlly } from './nuit';
 import { thawEnemy, enemyIncapacitated } from './statuses/skip-turn';
 import type { EnemyState } from './types';
 import type { EnemyMove, CardDef, Card, StatusId } from '../model';
@@ -113,6 +114,7 @@ export function runMove(c: Combat, e: EnemyState, uid: number, mv: EnemyMove, fr
     return;
   }
   if (m.damage !== undefined) e.attackedTurn = c.turn;
+  hitAlly(c, e, m, extra); // Éthernatos : ses attaques touchent aussi l'allié
   // Mur de Glace (M. Mime de Galar) : attaquer à travers un mur donne 1 Gel
   if (m.damage !== undefined && c.iceWalls && !sheltered && hasWall(c.player)) { c.events.push({ type: 'enemy-move', uid, name: 'Le mur de glace gèle l’attaquant !' }); c.addStatus(e, uid, 'gel', 1); }
   // Leurre (Zorua) : l'attaque frappe un autre ennemi, ou l'attaquant lui-même s'il est seul

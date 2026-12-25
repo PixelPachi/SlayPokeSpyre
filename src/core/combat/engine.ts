@@ -6,6 +6,7 @@ import { cremyStart, newCremState, type CremState } from './cremy';
 import { initChampions } from './champion';
 import { changePattern } from './enemy-ai';
 import { teraStart } from './zones4';
+import { newAlly, dynamax as dynamaxFn, maxMove, type AllyState } from './nuit';
 import type { Card, CardDef, DuoSide, EnemyMove, Effect, StatusId } from '../model';
 import { Rng } from '../rng';
 import { ENEMY_DEFS } from '../../data/enemies';
@@ -372,6 +373,9 @@ export class Combat {
     if (this.enemies.some((e) => this.gimmickOf(e) === 'tempete-sable')) this.setField('tempete-sable');
     if (this.enemies.some((e) => this.gimmickOf(e) === 'glaciation')) this.setField('grele');
     if (opts.champion) initChampions(this, opts.champion);
+    // La Nuit Noire : le légendaire allié, et le Dynamax pour le combat final
+    if (opts.ally) this.ally = newAlly(opts.ally);
+    this.canDynamax = !!opts.dynamax;
     // Plaine Obsidienne : 5 Baumes pour apaiser le Seigneur frénétique
     if (this.enemies.some((e) => this.gimmickOf(e) === 'frenetique')) this.addBossCards('z-baume', 5, 'pioche');
     for (const e of this.enemies) this.rollIntent(e);
@@ -402,6 +406,15 @@ export class Combat {
 
   /** Combo Griffe : exemplaires de cette carte dans tout le deck (main, pioche, défausse, épuisées). @internal */
   playingCard: Card | null = null;
+  /** La Nuit Noire : l'allié (Zacian ou Zamazenta), et le Dynamax du joueur (tours restants). */
+  ally: AllyState | null = null;
+  canDynamax = false;
+  dynaUsed = false;
+  dynaTurns = 0;
+  /** Se Dynamaxer (une fois, pendant 3 tours) : les attaques deviennent des capacités Dynamax. */
+  dynamax(): void { dynamaxFn(this); }
+  /** Carte jouée telle qu'elle est maintenant (capacité Dynamax pendant le Dynamax). */
+  maxify(d: CardDef): CardDef { return this.dynaTurns > 0 ? maxMove(d) : d; }
   /** Règle de zone (Terres Sauvages, Ultra-Brèche) et météo de fond des Terres Sauvages. */
   zoneRule?: CombatOptions['zoneRule'];
   zoneWeather?: WeatherId;

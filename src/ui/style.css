@@ -2832,3 +2832,20 @@ html[lang="en"] .field.drop-zone::after { content: 'Release to play'; }
 .tera-type:hover { background: var(--type); transform: translateY(-2px); }
 .zone-rule .btn { margin-top: 6px; }
 .map-node .zcell { position: absolute; top: -14px; right: -16px; width: 36px; height: 36px; pointer-events: none; filter: drop-shadow(0 0 4px #5dff7a); animation: tera-float 2.2s ease-in-out infinite; z-index: 3; }
+
+/* ——— La Nuit Noire : l'allié légendaire et le Dynamax ——— */
+.fighter.allie { left: 320px; bottom: 236px; width: 170px; z-index: 3; }
+.fighter.allie.with-bebe { left: 440px; }
+.fighter.allie.dead { bottom: 250px; }
+.allie-sprite { width: 170px; height: 170px; margin: -20px 0 -34px; transform: scaleX(-1); filter: drop-shadow(0 0 8px #ffd96a88); }
+.player .sprite.player-sprite.dyna { transform: scale(1.45); transform-origin: 50% 90%; filter: drop-shadow(0 0 14px #ff2a4a) drop-shadow(0 0 30px #ff2a4a99); transition: transform .6s; }
+.dyna-btn { position: absolute; right: 30px; bottom: 150px; padding: 9px 18px; border-radius: 14px; border: 2px solid #ff5470; cursor: pointer; z-index: 6;
+  background: linear-gradient(180deg, #e0244a, #7a0a24); color: #fff; font-weight: 900; letter-spacing: 1px; font-size: 16px; box-shadow: 0 0 16px #ff2a4a99; text-shadow: 0 1px 2px #000; }
+.dyna-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 0 26px #ff2a4a; }
+.dyna-btn.on { animation: frenzy-pulse 1.4s ease-in-out infinite; filter: none; }
+.dyna-btn:disabled:not(.on) { opacity: .45; cursor: default; }
+.card.dynamax-card .card-window { box-shadow: inset 0 0 0 2px #ff3355, 0 0 14px #ff335599; }
+.map-node.node-legende { width: 92px; height: 92px; margin: -14px 0 0 -14px; border-color: #ffd96a; box-shadow: 0 0 22px #ffd96acc; background: radial-gradient(circle, #3a2a10, #120a04); }
+.map-node.node-legende img { width: 84px; height: 84px; image-rendering: pixelated; }
+.pool-choice .pool-row { display: flex; align-items: center; gap: 16px; margin: 8px 0; padding: 8px 14px; border-radius: 14px; background: #ffffff0d; }
+.pool-choice .pool-row .relic-choice-row { gap: 10px; }

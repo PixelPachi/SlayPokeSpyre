@@ -57,13 +57,14 @@ export function bindDeck(root: HTMLElement, run: Run): void {
 
 /** Récompenses après un combat : Pokédollars puis 1 carte parmi 3 (ou passer). */
 export function renderReward(
-  root: HTMLElement, run: Run, o: { money: number; cards: string[]; shinyUp?: boolean; title: string; label: string; relic?: string; relicChoices?: string[]; berry?: string }, done: Done,
+  root: HTMLElement, run: Run, o: { money: number; cards: string[]; shinyUp?: boolean; title: string; label: string; relic?: string; relicChoices?: string[]; relicPools?: string[][]; berry?: string }, done: Done,
 ): void {
   // Butin façon Slay the Spire : une liste de récompenses, on clique sur chacune pour la prendre
-  const loot: { kind: 'money' | 'relic' | 'relics' | 'berry' | 'cards'; taken: boolean; berry?: string }[] = [];
+  const loot: { kind: 'money' | 'relic' | 'relics' | 'pools' | 'berry' | 'cards'; taken: boolean; berry?: string }[] = [];
   if (o.money > 0) loot.push({ kind: 'money', taken: false });
   if (o.relic) loot.push({ kind: 'relic', taken: false });
   if (o.relicChoices?.length) loot.push({ kind: 'relics', taken: false });
+  if (o.relicPools?.length) loot.push({ kind: 'pools', taken: false });
   // Baies : celle du butin + celles trouvées sans place pendant le combat (Don Naturel…)
   for (const b of [...(o.berry ? [o.berry] : []), ...run.pendingBerries.splice(0)]) loot.push({ kind: 'berry', taken: false, berry: b });
   // Quelorior n'apprend pas de cartes : il ne fait que copier (Gribouille)
@@ -83,6 +84,8 @@ export function renderReward(
         return `${relicIcon(o.relic!, 'loot-icon')}<span><b>${esc(relicDef(o.relic!).name)}</b><small>${esc(relicDef(o.relic!).text)}</small></span>`;
       case 'relics':
         return `<span class="loot-icon relics">${o.relicChoices!.map((id) => relicIcon(id)).join('')}</span><span><b>Choisis un objet tenu</b><small>1 parmi ${o.relicChoices!.length}</small></span>`;
+      case 'pools':
+        return `<span class="loot-icon relics">${o.relicPools!.flat().slice(0, 3).map((id) => relicIcon(id)).join('')}</span><span><b>Choisis un lot d’objets tenus</b><small>${o.relicPools!.length} lots de ${o.relicPools![0].length} objets : tu gardes tout le lot choisi</small></span>`;
       case 'berry': {
         const b = BERRY_DEFS[l.berry!];
         const full = run.berries.length >= MAX_BERRIES;
@@ -127,6 +130,7 @@ export function renderReward(
       }
       if (l.kind === 'cards') return openCards(l);
       if (l.kind === 'relics') return openRelics(l);
+      if (l.kind === 'pools') return openPools(l);
       draw();
     }));
     root.querySelector('.proceed')!.addEventListener('click', done);
@@ -141,6 +145,20 @@ export function renderReward(
       const t = ev.target as HTMLElement;
       const r = t.closest<HTMLElement>('[data-relic]');
       if (r) { run.addRelic(r.dataset.relic!); l.taken = true; sfx('tenu'); box.remove(); return draw(); }
+      if (t.closest('.skip-cards')) box.remove();
+    });
+    (layer ?? root.querySelector('.node-screen')!).appendChild(box);
+  };
+  const openPools = (l: typeof loot[number]) => {
+    const box = document.createElement('div');
+    box.className = 'card-choice relic-choice pool-choice';
+    box.innerHTML = `<div class="card-choice-title">Choisis un lot : tu gardes ses 3 objets</div>
+      ${o.relicPools!.map((pool, i) => `<div class="pool-row"><div class="relic-choice-row">${pool.map((id) => relicCard(id)).join('')}</div><button class="btn primary pool-pick" data-pool="${i}">Prendre ce lot</button></div>`).join('')}
+      <button class="btn skip-cards">Plus tard</button>`;
+    box.addEventListener('click', (ev) => {
+      const t = ev.target as HTMLElement;
+      const p = t.closest<HTMLElement>('[data-pool]');
+      if (p) { for (const id of o.relicPools![Number(p.dataset.pool)]) run.addRelic(id); l.taken = true; sfx('tenu'); box.remove(); return draw(); }
       if (t.closest('.skip-cards')) box.remove();
     });
     (layer ?? root.querySelector('.node-screen')!).appendChild(box);

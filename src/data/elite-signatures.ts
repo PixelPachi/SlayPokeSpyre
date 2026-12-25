@@ -67,6 +67,15 @@ export const ELITE_SIGNATURES: Record<string, Sig> = {
   ursaking: { id: 'assaut-frontal', name: 'Assaut Frontal', intent: 'attaque', pokeType: 'sol', damage: 26, selfStatus: { status: 'defense', stacks: -1 } },
   bruyverne: { id: 'bourrasque-sonique', name: 'Bourrasque Sonique', intent: 'attaque', pokeType: 'dragon', damage: 10, hits: 3, playerStatus: { status: 'confusion', stacks: 2 } },
   galeking: { id: 'rempart-d-acier', name: 'Rempart d’Acier', intent: 'attaque', pokeType: 'acier', damage: 20, block: 20 },
+  // ——— La Nuit Noire : dominants Gigamax ———
+  'papilusion-gigamax': { id: 'poudre-g-max', name: 'Poudre G-Max', intent: 'handicap', pokeType: 'insecte', playerStatus: { status: 'paralysie', stacks: 2 }, block: 10 },
+  'miaouss-gigamax': { id: 'pactole-g-max', name: 'Pactole G-Max', intent: 'attaque', pokeType: 'normal', damage: 14, playerStatus: { status: 'confusion', stacks: 2 } },
+  'pomdrapi-gigamax': { id: 'acidite-g-max', name: 'Acidité G-Max', intent: 'attaque', pokeType: 'plante', damage: 13, playerStatus: { status: 'defense', stacks: -2 } },
+  'dratatin-gigamax': { id: 'nectar-g-max', name: 'Nectar G-Max', intent: 'defense', pokeType: 'plante', block: 16, heal: 12 },
+  'dracaufeu-gigamax': { id: 'fournaise-g-max', name: 'Fournaise G-Max', intent: 'attaque', pokeType: 'feu', damage: 22, meteo: 'zenith', playerStatus: { status: 'brulure', stacks: 3 } },
+  'ronflex-gigamax': { id: 'recolte-g-max', name: 'Récolte G-Max', intent: 'attaque', pokeType: 'normal', damage: 24, heal: 14 },
+  'ectoplasma-gigamax': { id: 'hantise-g-max', name: 'Hantise G-Max', intent: 'attaque', pokeType: 'spectre', damage: 20, playerStatus: { status: 'peur', stacks: 2 } },
+  'lokhlass-gigamax': { id: 'resonance-g-max', name: 'Résonance G-Max', intent: 'attaque', pokeType: 'glace', damage: 18, block: 18, meteo: 'neige', playerStatus: { status: 'gel', stacks: 1 } },
   // ——— Nouvelles zones ———
   sharpedo: { id: 'torpille-abyssale', name: 'Torpille Abyssale', intent: 'attaque', pokeType: 'eau', damage: 20, playerStatus: { status: 'peur', stacks: 1 } },
   serpang: { id: 'etau-des-abysses', name: 'Étau des Abysses', intent: 'attaque', pokeType: 'eau', damage: 8, playerStatus: { status: 'ligote', stacks: 3 } },

@@ -27,6 +27,7 @@ export const ZONE_BG: Record<string, [number, number]> = {
   'bosquet-tague': [1280, -70],
   'plaine-obsidienne': [1280, -72],
   'grotte-termi': [1280, -100],
+  'nuit-noire': [1280, -110],
 };
 
 /** Cadrage effectif : on garde la ligne des pieds (y≈390 dans la scène) au même endroit du décor,

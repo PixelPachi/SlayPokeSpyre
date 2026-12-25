@@ -49,7 +49,7 @@ export function astralFlags(c: Combat, d: CardDef): { sol: boolean; lun: boolean
 }
 
 export function def(c: Combat, card: Card): CardDef {
-  const d0 = defBase(c, card);
+  const d0 = c.maxify(defBase(c, card)); // Dynamax (La Nuit Noire)
   const kw = astralKeywords(c, d0);
   const d = kw === d0.keywords ? d0 : { ...d0, keywords: kw };
   if (!kw && !c.equinox && !c.has('pierre-eclipse')) return d;

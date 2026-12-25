@@ -79,7 +79,7 @@ export interface EnemyState extends Fighter {
 }
 
 /** Cible d'un événement : le joueur, ou l'uid d'un ennemi. */
-export type Who = 'player' | 'bebe' | number;
+export type Who = 'player' | 'bebe' | 'allie' | number;
 
 export type CombatEvent =
   | { type: 'grudge-kill'; uid: number }
@@ -182,6 +182,9 @@ export interface CombatOptions {
   relicOwner?: Record<string, DuoSide>;
   /** Tournoi des Champions : le champion affronté et son deck. */
   champion?: import('./champion').ChampionSetup;
+  /** La Nuit Noire : le légendaire allié, et le Dynamax disponible (combat final). */
+  ally?: 'zacian' | 'zamazenta';
+  dynamax?: boolean;
   /** Règle de zone : météo des Terres Sauvages, règle de l'Ultra-Brèche. */
   zoneRule?: 'meteo-sauvage' | 'glitch' | 'safari' | 'tera' | import('../../data/zone-rules').UltraRuleId;
 }

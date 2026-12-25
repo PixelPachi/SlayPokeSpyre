@@ -3,6 +3,7 @@ import { checkGrudge, glitchRoll } from './cards';
 import { triggerAdaptable } from './evoli';
 import type { Combat } from './engine';
 import { frenzyTurnEnd } from './zones4';
+import { allyAttack, dynamaxTurnEnd } from './nuit';
 import { CHARACTERS } from '../../data/characters';
 import { expireTenace, mysticGuard } from './statuses/shields';
 import { releaseFocus } from './statuses/concentration';
@@ -287,6 +288,9 @@ export function endPlayerTurn(self: Combat): void {
   const fam = self.player.familiar;
   if (fam && fam.hp > 0) self.familiarAttack((fam.mega ? 2 : 1) + (self.player.powers['amour-filial'] ?? 0));
   if ((self.phase as string) === 'victoire') return; // le Bébé a gagné le combat
+  allyAttack(self); // La Nuit Noire : Zacian ou Zamazenta frappe
+  if ((self.phase as string) === 'victoire') return;
+  dynamaxTurnEnd(self);
   if (self.cardsThisTurn >= 4 && self.bossAlive('ailes')) self.addStatus(self.player, 'player', 'confusion', 2);
   if (self.player.energy > 0 && self.bossAlive('sol-brulant')) self.addStatus(self.player, 'player', 'brulure', self.player.energy);
   decayElan(self);

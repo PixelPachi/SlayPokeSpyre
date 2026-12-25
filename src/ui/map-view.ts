@@ -29,6 +29,7 @@ export const NODE_INFO: Record<NodeType, { label: string; text: string }> = {
   pension: { label: 'Pension Pokémon', text: 'Fusionne deux cartes de ton deck en une seule.' },
   ct: { label: 'Marchand de CT', text: 'Achète des capacités apprises par d’autres Pokémon.' },
   boss: { label: 'Gardien', text: 'Le boss de la zone.' },
+  legende: { label: 'Légendaire', text: 'Un Pokémon légendaire garde l’embranchement. Vaincu, il combat à tes côtés.' },
 };
 
 // Monde Distorsion : la carte est à l'envers, on part du haut et on descend vers le gardien
@@ -92,17 +93,18 @@ export function renderMap(root: HTMLElement, run: Run, onPick: (row: number, col
       current && current.row === n.row && current.col === n.col ? 'current' : '',
     ].join(' ');
     return `<button class="${cls}" style="left:${p.x}px;top:${p.y}px" data-row="${n.row}" data-col="${n.col}"
-              data-tip="<b>${n.type === 'elite' && zone.eliteLabel ? zone.eliteLabel : NODE_INFO[n.type].label}</b><br>${n.type === 'elite' && zone.eliteLabel ? 'Un Pokémon Dynamax géant garde sa tanière.' : NODE_INFO[n.type].text}${cell(n) ? '<br>🟩 Une Cellule Zygarde : +2 PV max.' : ''}">${nodeIcon(n.type)}${cell(n) ? `<img class="zcell" src="${asset('sprites/items/zygarde-cell.png')}" alt="">` : ''}</button>`;
+              data-tip="<b>${n.type === 'elite' && zone.eliteLabel ? zone.eliteLabel : NODE_INFO[n.type].label}</b><br>${n.type === 'elite' && zone.eliteLabel ? 'Un Pokémon Dynamax géant garde sa tanière.' : NODE_INFO[n.type].text}${cell(n) ? '<br>🟩 Une Cellule Zygarde : +2 PV max.' : ''}${n.legend ? `<br><b>${n.legend === 'zacian' ? 'Zacian' : 'Zamazenta'}</b> : ${n.legend === 'zacian' ? 'Gladius Maximus frappe un ennemi à chaque tour' : 'Aegis Maxima frappe un ennemi et te protège à chaque tour'}.` : ''}">${n.legend ? `<img src="${asset(`sprites/pokemon/front/${n.legend === 'zacian' ? 888 : 889}.png`)}" alt="">` : nodeIcon(n.type)}${cell(n) ? `<img class="zcell" src="${asset('sprites/items/zygarde-cell.png')}" alt="">` : ''}</button>`;
   });
-  if (START) nodes.unshift(`<button class="map-node node-start ${run.act === 2 ? 'celebi-start' : run.act === 3 ? 'celebi-start lacs-start' : ''} ${run.needsWelcome ? 'available' : 'visited'}" style="left:${startPos.x}px;top:${startPos.y}px" data-start="1"
-      data-tip="${run.act === 3 ? "<b>Les gardiens des lacs</b><br>Créhelf, Créfollet et Créfadet t'attendent au bord d'un lac." : run.act === 2 ? "<b>Célébi</b><br>Célébi traverse le temps pour t'aider à calmer Dialga." : "<b>La Guilde de Grodoudou</b><br>Grodoudou et Pijako t'accueillent et te proposent leur aide avant l'ascension."}"><img src="${asset(`sprites/pokemon/${run.act === 3 ? `front/${LAC_GUIDES[(run.lacGuide ?? 'crefollet') as LacGuide].dex}` : run.act === 2 ? "shiny/251" : "front/40"}.png`)}" alt=""></button>`);
+  const act = run.mode === 'nuit' ? 1 : run.act; // la Nuit Noire garde l'accueil de la Guilde
+  if (START) nodes.unshift(`<button class="map-node node-start ${act === 2 ? 'celebi-start' : act === 3 ? 'celebi-start lacs-start' : ''} ${run.needsWelcome ? 'available' : 'visited'}" style="left:${startPos.x}px;top:${startPos.y}px" data-start="1"
+      data-tip="${act === 3 ? "<b>Les gardiens des lacs</b><br>Créhelf, Créfollet et Créfadet t'attendent au bord d'un lac." : act === 2 ? "<b>Célébi</b><br>Célébi traverse le temps pour t'aider à calmer Dialga." : "<b>La Guilde de Grodoudou</b><br>Grodoudou et Pijako t'accueillent et te proposent leur aide avant l'ascension."}"><img src="${asset(`sprites/pokemon/${act === 3 ? `front/${LAC_GUIDES[(run.lacGuide ?? 'crefollet') as LacGuide].dex}` : act === 2 ? "shiny/251" : "front/40"}.png`)}" alt=""></button>`);
   const bossAvail = avail === 'boss';
   nodes.push(`<button class="map-node node-boss ${bossAvail ? 'available' : ''}" style="left:${BOSS_POS.x}px;top:${BOSS_POS.y}px"
       data-row="${BOSS_ROW}" data-col="0" data-tip="<b>Gardien${bossIds.length > 1 ? "s" : ""} : ${bossName}</b><br>Le boss de la zone ${zone.name}.">${boss.look === 'primal' ? `<img src="${asset('sprites/pokemon/dialga-primal.png')}" alt="">` : bossIds.length > 1 ? `<span class="duo-boss">${bossIds.map((id) => `<img src="${asset(`sprites/pokemon/front/${ENEMY_DEFS[id].dex}.png`)}" alt="">`).join('')}</span>` : boss.sprite ? `<img src="${asset(`sprites/pokemon/front/${boss.sprite}.png`)}" alt="">` : nodeIcon('boss', boss.dex)}</button>`);
 
   root.innerHTML = `
     <div class="map-screen">
-      ${topbar(run, `${zone.name} · ${run.act > 4 ? "acte secret" : `acte ${run.act}`}`)}
+      ${topbar(run, run.mode === 'nuit' ? zone.name : `${zone.name} · ${run.act > 4 ? "acte secret" : `acte ${run.act}`}`)}
       <div class="map-scroll">
         <div class="map-canvas ${INV ? 'inverted' : ''}" style="height:${HEIGHT}px;background-image:linear-gradient(#0a0e1899, #0a0e18b3), url('${asset(`illustrations/cartes/${zone.id}.webp`)}')">
           <div class="map-title" style="top:${INV ? BOSS_POS.y + 70 : BOSS_POS.y - 130}px">Gardien${bossIds.length > 1 ? "s" : ""} : ${bossName}</div>
@@ -111,8 +113,8 @@ export function renderMap(root: HTMLElement, run: Run, onPick: (row: number, col
         </div>
       </div>
       <div class="map-legend">
-        <h3>${run.act > 4 ? 'Au-delà du temps' : 'Tour du Temps'}</h3>
-        <p>${run.act > 4 ? 'Acte secret' : `Acte ${run.act}`} · ${zone.name}<br><small>${zone.inverted ? 'La gravité est inversée : on descend vers Giratina' : run.act > 4 ? 'L’escalier qui monte vers Arceus' : `Une faille venue de ${zone.region}`}</small></p>
+        <h3>${run.mode === 'nuit' ? 'La Nuit Noire' : run.act > 4 ? 'Au-delà du temps' : 'Tour du Temps'}</h3>
+        <p>${run.mode === 'nuit' ? (run.nuitAlly ? `Vers Éthernatos, avec ${run.nuitAlly === 'zacian' ? 'Zacian' : 'Zamazenta'}` : 'Choisis ton chemin : Zacian ou Zamazenta') : run.act > 4 ? 'Acte secret' : `Acte ${run.act}`} · ${zone.name}<br><small>${zone.inverted ? 'La gravité est inversée : on descend vers Giratina' : run.act > 4 ? 'L’escalier qui monte vers Arceus' : `Une faille venue de ${zone.region}`}</small></p>
         ${zone.rule === 'ultra' ? `<p class="zone-rule" data-tip="${ULTRA_RULES[run.ultraRule].text}"><b>⚠ ${ULTRA_RULES[run.ultraRule].name}</b><br><small>${ULTRA_RULES[run.ultraRule].text}</small></p>` : ''}
         ${zone.rule === 'safari' ? '<p class="zone-rule"><b>🎯 Parc Safari</b><br><small>À chaque combat, un Appât (l’ennemi qui allait attaquer se met en défense) et un Caillou (3 dégâts, 0 PA) en main.</small></p>' : ''}
         ${zone.rule === 'tera' ? `<p class="zone-rule"><b>💎 Téracristal</b><br><small>À chaque combat, un ennemi se Téracristallise. Chacun vaincu donne un Éclat Téra ; 3 Éclats changent le type d’une carte.</small><br><b>Éclats Téra : ${run.teraShards} / 3</b>${run.teraShards >= 3 ? '<br><button class="btn tera-use">Téracristalliser une carte</button>' : ''}</p>` : ''}

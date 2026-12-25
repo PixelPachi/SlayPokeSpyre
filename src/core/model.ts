@@ -443,6 +443,8 @@ export interface CardDef {
   chroma?: boolean;
   /** Carte Téracristallisée (Bosquet Tagué) : son type a changé pour la run (identifiant « tera:<type>:<carte> »). */
   tera?: PokeType;
+  /** Capacité Dynamax (La Nuit Noire) : une attaque transformée pendant le Dynamax du joueur. */
+  dynamax?: boolean;
   /** Carte « full art » : l'illustration remplit toute la carte (src/assets/cartes/full/<id>.webp). */
   fullArt?: boolean;
   /** Carte spéciale : jamais proposée en récompense ni en boutique (condition d'obtention unique, à venir). */
@@ -558,7 +560,7 @@ export type GimmickId =
   | 'mer-primaire' | 'dynamax' | 'lame-indomptable' | 'bouclier-tenace' | 'orichalque' | 'moteur-hadron' | 'deguisement'
   | 'prisme-armure' | 'criniere-couchant' | 'ailes-aurore' | 'revenant' | 'voleur' | 'corps-en-or' | 'corrompu'
   | 'motif-changeant' | 'mega-evolution' | 'renaissance'
-  | 'troupeau' | 'decalquage' | 'frenetique' | 'rassemblement' | 'forme-parfaite';
+  | 'troupeau' | 'decalquage' | 'frenetique' | 'rassemblement' | 'forme-parfaite' | 'eternatos' | 'infinimax';
 
 export interface EnemyDef {
   id: string;
