@@ -2,7 +2,7 @@
 // et le réglage d'une partie personnalisée (zones de chaque acte, objets tenus, objet de départ).
 import type { CharacterId } from '../core/model';
 import type { SaveData } from '../core/save';
-import { dailySetup, startRelicPool, type CustomSetup, type DailySetup } from '../core/daily';
+import { dailySetup, type CustomSetup, type DailySetup } from '../core/daily';
 import { zonesOfAct } from '../data/zones';
 import { CHARACTERS } from '../data/characters';
 import { championForm } from '../data/champions';
@@ -59,9 +59,9 @@ export function renderCustomHub(root: HTMLElement, save: SaveData, a: CustomHubA
           <p class="cp-sub">Tu règles tout toi-même</p>
           <img class="porygon-big" src="${asset('sprites/pokemon/artwork/137.png')}" onerror="this.src='${asset(PORYGON)}'" alt="">
           <ul>
-            <li>Le Pokémon que tu veux, avec son skin</li>
+            <li>Un Pokémon et un skin que tu as débloqués</li>
             <li>La zone de chaque acte</li>
-            <li>Jusqu’à 3 objets tenus au départ</li>
+            <li>Jusqu’à 3 objets tenus déjà débloqués</li>
             <li>Avec ou sans ton objet de départ</li>
           </ul>
           <p class="cp-note">Pas d’EXP ni de niveaux, et seul le succès de la partie personnalisée peut se débloquer.</p>
@@ -75,10 +75,10 @@ export function renderCustomHub(root: HTMLElement, save: SaveData, a: CustomHubA
 }
 
 /** Réglages d'une partie personnalisée, une fois le Pokémon choisi. */
-export function renderCustomConfig(root: HTMLElement, character: CharacterId, skin: string | undefined, onStart: (s: CustomSetup) => void, onBack: () => void, initial?: CustomSetup): void {
+export function renderCustomConfig(root: HTMLElement, character: CharacterId, skin: string | undefined, allowed: string[], onStart: (s: CustomSetup) => void, onBack: () => void, initial?: CustomSetup): void {
   const s: CustomSetup = initial ? { ...initial, zones: [...initial.zones], relics: [...initial.relics] } : { zones: [null, null, null], relics: [], noStarter: false };
   const starter = skin === 'shiny' ? 'charme-chroma' : skinDef(character, skin)?.relic ?? CHARACTERS[character].starterRelic;
-  const pool = startRelicPool(character).filter((id) => id !== starter);
+  const pool = allowed.filter((id) => id !== starter);
   const rarOrder = ['commun', 'peu-commun', 'rare', 'gardien'];
   pool.sort((x, y) => rarOrder.indexOf(relicDef(x).rarity) - rarOrder.indexOf(relicDef(y).rarity) || relicDef(x).name.localeCompare(relicDef(y).name));
   const draw = () => {

@@ -400,7 +400,6 @@
 "Nouveau succès : Programmeur de Parties (terminer une partie personnalisée).": "New achievement: Game Programmer (finish a custom game).",
 "Objets tenus au départ": "Starting held items",
 "Partie personnalisée": "Custom game",
-"Partie personnalisée : choisis ton Pokémon (avec son skin), la zone de chaque acte, jusqu’à # objets tenus au départ, et retire ton objet de départ si tu veux. Elle ne rapporte ni EXP ni niveaux, et seul son propre succès peut se débloquer.": "Custom game: choose your Pokémon (with its skin), the zone of each act, up to # starting held items, and remove your starting item if you want. It gives no EXP or levels, and only its own achievement can be unlocked.",
 "Partie personnalisée : pas d’EXP": "Custom game: no EXP",
 "Partie personnalisée terminée !": "Custom game complete!",
 "Partie personnalisée · Run du jour": "Custom game · Daily Run",
@@ -432,5 +431,8 @@
 "Un Pokémon jouable t’attend au sommet, en champion.": "A playable Pokémon awaits you at the summit, as a champion.",
 "Dialga Primal. Les conditions de run personnalisables arriveront plus tard.": "Primal Dialga. Customizable run conditions will come later.",
 "* essais": "* tries",
-"*, champion": "*, champion"
+"*, champion": "*, champion",
+"Partie personnalisée : choisis ton Pokémon et son skin, la zone de chaque acte, jusqu’à # objets tenus au départ, et retire ton objet de départ si tu veux. Seuls les Pokémon, skins, objets et cartes que tu as débloqués sont disponibles. Elle ne rapporte ni EXP ni niveaux, et seul son propre succès peut se débloquer.": "Custom game: choose your Pokémon and its skin, the zone of each act, up to # starting held items, and remove your starting item if you want. Only the Pokémon, skins, items and cards you have unlocked are available. It gives no EXP or levels, and only its own achievement can be unlocked.",
+"Un Pokémon et un skin que tu as débloqués": "A Pokémon and a skin you have unlocked",
+"Jusqu’à # objets tenus déjà débloqués": "Up to # held items you have unlocked"
 }

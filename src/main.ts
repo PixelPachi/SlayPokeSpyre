@@ -26,7 +26,7 @@ import { renderCremeChoice } from './ui/node-views';
 import { renderActIntro, renderSummit, renderCentre, renderEvent, renderReward, renderRunEnd, renderShop, renderTreasure } from './ui/node-views';
 import { renderSelect } from './ui/select-view';
 import { renderCustomConfig, renderCustomHub } from './ui/custom-view';
-import { dailySetup, type CustomSetup, type DailySetup } from './core/daily';
+import { dailySetup, startRelicPool, type CustomSetup, type DailySetup } from './core/daily';
 
 /** Réglages de la dernière partie personnalisée / Run du jour (pour « Rejouer »). */
 let lastCustom: CustomSetup | DailySetup | null = null;
@@ -327,10 +327,27 @@ function customHub(): void {
   });
 }
 
+/** Objets partagés débloqués : objets de départ des skins débloqués, Champignon Dynamax (Nuit Noire remportée). */
+function sharedRelics(): string[] {
+  return [...(Object.keys(SKINS) as CharacterId[]).flatMap((c) => SKINS[c].filter((k) => k.relic && RELIC_DEFS[k.relic]?.shared && skinUnlocked(save, c, k)).map((k) => k.relic!)), ...(save.nuitWins || testMode() ? ['champignon-dynamax'] : [])];
+}
+
+/** Partie personnalisée : seulement les objets que ce Pokémon peut déjà trouver (communs, débloqués par son niveau, partagés débloqués). */
+function unlockedStartRelics(c: CharacterId): string[] {
+  const own = new Set(characterRelics(save, c));
+  const shared = new Set(sharedRelics());
+  return startRelicPool(c).filter((id) => {
+    const r = RELIC_DEFS[id];
+    if (r.shared) return shared.has(id);
+    if (r.owner === 'commun') return true;
+    return r.owner === c && (r.free || own.has(id));
+  });
+}
+
 /** Réglages d'une partie personnalisée pour ce Pokémon. */
 function customConfig(c: CharacterId, initial?: CustomSetup): void {
   clear();
-  renderCustomConfig(screen, c, equippedSkin(save, c), (s) => startRun(c, 'perso', s), () => { clear(); renderSelect(screen, save, (x) => customConfig(x), customHub, 'Régler la partie'); }, initial);
+  renderCustomConfig(screen, c, equippedSkin(save, c), unlockedStartRelics(c), (s) => startRun(c, 'perso', s), () => { clear(); renderSelect(screen, save, (x) => customConfig(x), customHub, 'Régler la partie'); }, initial);
 }
 
 function saveScreen(): void {
@@ -406,7 +423,7 @@ function startRun(character: CharacterId, mode: GameMode = new URLSearchParams(l
   if (params.get('skin')) run.applySkin(params.get('skin')!, skinDef(character, params.get('skin')!)); // test : ?skin=primordial
   syncSkinLabels(run);
   // Objets de départ des skins débloqués : tous les Pokémon peuvent les trouver (sauf ceux liés à une mécanique, comme le Corail)
-  run.sharedRelics = [...(Object.keys(SKINS) as CharacterId[]).flatMap((c) => SKINS[c].filter((k) => k.relic && RELIC_DEFS[k.relic]?.shared && skinUnlocked(save, c, k)).map((k) => k.relic!)), ...(save.nuitWins || testMode() ? ['champignon-dynamax'] : [])];
+  run.sharedRelics = sharedRelics();
   // Skins qui ouvrent les cartes d'autres types : on connaît les cartes débloquées par chaque Pokémon
   if (skinDef(character, run.skin)?.typeCardsUnlocked) run.extraUnlocked = (['riolu', 'vipelierre', 'kangourex', 'caninos', 'mew', 'quelorior', 'duo', 'mime', 'munja', 'zorua', 'evoli', 'zeraora', 'brindibou', 'cremy'] as CharacterId[]).flatMap((c) => characterUnlocks(save, c));
   // Capsule Universelle : cartes débloquées de tous les Pokémon jouables et skins débloqués

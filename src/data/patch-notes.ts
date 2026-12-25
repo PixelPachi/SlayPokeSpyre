@@ -6,7 +6,7 @@ export const PATCH_NOTES: PatchNote[] = [
     date: '25 décembre 2026',
     title: 'Nouveau mode : Partie personnalisée · Run du jour',
     items: [
-      'Partie personnalisée : choisis ton Pokémon (avec son skin), la zone de chaque acte, jusqu’à 3 objets tenus au départ, et retire ton objet de départ si tu veux. Elle ne rapporte ni EXP ni niveaux, et seul son propre succès peut se débloquer.',
+      'Partie personnalisée : choisis ton Pokémon et son skin, la zone de chaque acte, jusqu’à 3 objets tenus au départ, et retire ton objet de départ si tu veux. Seuls les Pokémon, skins, objets et cartes que tu as débloqués sont disponibles. Elle ne rapporte ni EXP ni niveaux, et seul son propre succès peut se débloquer.',
       'Run du jour : une run tirée chaque jour, la même pour tout le monde (Pokémon, objets tenus, cartes en plus, zones des 3 actes). Au sommet, Dialga Primal peut laisser sa place à Palkia, Giratina Originel, Éthernatos… ou à un Pokémon jouable en champion.',
       'Nouveau succès : Programmeur de Parties (terminer une partie personnalisée).',
     ],
