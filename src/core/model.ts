@@ -89,13 +89,14 @@ export type PowerId =
   | 'rancune-eternelle' | 'grief-absolu'; // Zorua d'Hisui
 
 /** Condition des effets « si » : Aura (avant l'attaque), statut de la cible ou du lanceur, mur actif, carte d'un autre Pokémon jouée ce tour. */
-export type SiCond = { aura: number } | { cible: StatusId } | { soi: StatusId; min?: number } | { mur: true } | { autrePoke: true } | { gardien: true } | { dynamax: true };
+export type SiCond = { aura: number } | { cible: StatusId } | { soi: StatusId; min?: number } | { mur: true } | { autrePoke: true } | { gardien: true } | { dynamax: true } | { cibleDyna: true };
 
 export type Effect =
   | {
       kind: 'degats'; amount: number;
       siAutrePoke?: number; // Mew : + X dégâts si tu as joué une carte d'un autre Pokémon ce tour
       siMur?: number; // M. Mime : + X dégâts si tu as un mur actif
+      siDyna?: number; // Nuit Noire : + X dégâts contre un Pokémon Dynamax ou Gigamax (et Éthernatos)
       tir?: boolean; // Brindibou : Tir (avec une Flèche-Plume : + Visée, puis la cible est Clouée)
       hitsSiStatut?: { status: StatusId; hits: number }; // nombre de coups si la cible a ce statut (Mâchouille de Riolu)
       parEpuisee?: number; // Munja : + X dégâts par carte épuisée

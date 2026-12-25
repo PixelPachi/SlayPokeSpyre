@@ -326,6 +326,7 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
         if (e.parSoi) parts.push(`+${e.parSoiX ?? 1} par ${STATUS_INFO[e.parSoi].label}.`);
         if (e.siAutrePoke) parts.push(`+${e.siAutrePoke} après une carte d’un autre Pokémon ce tour.`);
         if (e.siMur) parts.push(`+${e.siMur} si tu as un mur actif.`);
+        if (e.siDyna) parts.push(`+${e.siDyna} sur un Dynamax.`);
         if (e.hitsSiStatut) parts.push(`Frappe ${e.hitsSiStatut.hits} fois si la cible a ${STATUS_INFO[e.hitsSiStatut.status].label}.`);
         if (e.parPosipi) parts.push('Frappe une fois par carte <b>Posipi</b> jouée ce tour.');
         if (e.parBebePvMax && dmg === null) parts.push('+ les PV max du Bébé.');
@@ -481,7 +482,7 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
       case 'si': {
         const inner = cardText({ ...d, effects: e.fx, keywords: undefined, requires: undefined }, null, null).replace(/<\/?p[^>]*>/g, ' ').replace(/<br>/g, ' ').trim();
         const k = e.cond;
-        const head = 'aura' in k ? `Avec ${k.aura} Aura ou plus` : 'cible' in k ? `Si la cible a ${STATUS_INFO[k.cible].label}` : 'soi' in k ? `Si tu as ${(k.min ?? 1) > 1 ? `${k.min} ` : ''}${STATUS_INFO[k.soi].label}` : 'mur' in k ? 'Si tu as un mur actif' : 'gardien' in k ? 'Contre un gardien ou un dominant' : 'dynamax' in k ? 'Si tu es Dynamax' : 'Si tu as joué une carte d’un autre Pokémon ce tour';
+        const head = 'aura' in k ? `Avec ${k.aura} Aura ou plus` : 'cible' in k ? `Si la cible a ${STATUS_INFO[k.cible].label}` : 'soi' in k ? `Si tu as ${(k.min ?? 1) > 1 ? `${k.min} ` : ''}${STATUS_INFO[k.soi].label}` : 'mur' in k ? 'Si tu as un mur actif' : 'gardien' in k ? 'Contre un gardien ou un dominant' : 'dynamax' in k ? 'En Dynamax' : 'cibleDyna' in k ? 'Contre un Pokémon Dynamax' : 'Si tu as joué une carte d’un autre Pokémon ce tour';
         parts.push(`${head} : ${lcFirst(inner)}`);
         break;
       }

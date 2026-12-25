@@ -372,5 +372,14 @@
 "Vaincre Éthernatos avec un Pokémon débloque ses # cartes de la Nuit Noire pour tous les modes : chacune a un bonus quand tu es Dynamax (et certaines prolongent le Dynamax d’un tour).": "Defeating Eternatus with a Pokémon unlocks its # Darkest Day cards for every mode: each has a bonus while you are Dynamaxed (and some extend Dynamax by one turn).",
 "Remporter le Boss Rush avec un Pokémon débloque ses # cartes du Boss Rush pour tous les modes : elles jouent sur ses mécaniques, avec un bonus contre un gardien ou un dominant.": "Winning the Boss Rush with a Pokémon unlocks its # Boss Rush cards for every mode: they play on its mechanics, with a bonus against a boss or an elite.",
 "Nouvel objet : le Champignon Dynamax. Une fois la Nuit Noire remportée, il peut apparaître dans tous les modes ; contre un gardien, il permet de se Dynamaxer pendant # tours.": "New item: Max Mushrooms. Once the Darkest Day is won, it can appear in every mode; against a boss, it lets you Dynamax for # turns.",
-"Les nouvelles cartes sont visibles dans le Glossaire, sous les cartes de Champion de chaque Pokémon.": "The new cards are shown in the Glossary, under each Pokémon's Champion cards."
+"Les nouvelles cartes sont visibles dans le Glossaire, sous les cartes de Champion de chaque Pokémon.": "The new cards are shown in the Glossary, under each Pokémon's Champion cards.",
+"Contre un Pokémon Dynamax": "Against a Dynamax Pokémon",
+"Contre un Pokémon Dynamax :": "Against a Dynamax Pokémon:",
+"Contre un Pokémon Dynamax : *": "Against a Dynamax Pokémon: *",
+"Les attaques de la Nuit Noire infligent aussi des dégâts en plus contre les Pokémon Dynamax et Gigamax (les dominants de la Nuit Noire tant qu’ils sont géants, et Éthernatos).": "Darkest Day attacks also deal extra damage against Dynamax and Gigantamax Pokémon (the Darkest Day elites while they are giant, and Eternatus).",
+"+# sur un Dynamax.": "+# vs Dynamax.",
+"# sur un Dynamax.": "# vs Dynamax.",
+"En Dynamax": "While Dynamaxed",
+"En Dynamax :": "While Dynamaxed:",
+"En Dynamax : *": "While Dynamaxed: *"
 }

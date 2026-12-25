@@ -75,8 +75,17 @@ export function relicMult(c: Combat, super_: boolean): number {
   return m;
 }
 
+/** Pokémon ennemi Dynamax ou Gigamax (tant qu'il n'a pas repris sa taille normale), ou Éthernatos. */
+export function isDynaFoe(c: Combat, e: EnemyState): boolean {
+  const g = c.gimmickOf(e);
+  return (g === 'dynamax' && !e.flags.dynaDone) || g === 'eternatos' || g === 'infinimax';
+}
+
 /** Dégâts d'une attaque du joueur, objets compris. */
 export function playerDamage(c: Combat, base: number, d: CardDef, t: Fighter) {
+  // Cartes de la Nuit Noire : dégâts en plus contre un Pokémon Dynamax / Gigamax
+  const dyna = d.effects.find((x): x is Extract<Effect, { kind: 'degats' }> => x.kind === 'degats' && !!x.siDyna);
+  if (dyna && 'defId' in t && isDynaFoe(c, t as EnemyState)) base += dyna.siDyna!;
   const r = computeDamage(base + c.relicFlat(d) + (c.zoneRule === 'soleil-noir' ? 3 : 0), c.player, t, d.pokeType); // Soleil Noir (Ultra-Brèche)
   let tech = 1;
   if (c.adaptability && c.player.types.includes(d.pokeType)) tech *= 1.35; // Adaptabilité (Évoli)

@@ -7,6 +7,7 @@ export const PATCH_NOTES: PatchNote[] = [
     title: 'Cartes de la Nuit Noire et du Boss Rush, Champignon Dynamax',
     items: [
       'Vaincre Éthernatos avec un Pokémon débloque ses 4 cartes de la Nuit Noire pour tous les modes : chacune a un bonus quand tu es Dynamax (et certaines prolongent le Dynamax d’un tour).',
+      'Les attaques de la Nuit Noire infligent aussi des dégâts en plus contre les Pokémon Dynamax et Gigamax (les dominants de la Nuit Noire tant qu’ils sont géants, et Éthernatos).',
       'Remporter le Boss Rush avec un Pokémon débloque ses 4 cartes du Boss Rush pour tous les modes : elles jouent sur ses mécaniques, avec un bonus contre un gardien ou un dominant.',
       'Nouvel objet : le Champignon Dynamax. Une fois la Nuit Noire remportée, il peut apparaître dans tous les modes ; contre un gardien, il permet de se Dynamaxer pendant 3 tours.',
       'Les nouvelles cartes sont visibles dans le Glossaire, sous les cartes de Champion de chaque Pokémon.',

@@ -28,12 +28,12 @@ const ze = cardMaker('zeraora', 'zer-nn');
 const br = cardMaker('brindibou', 'brin-nn');
 const cm = cardMaker('cremy', 'crem-nn');
 
-export const NUIT_CARDS: CardDef[] = [
+const RAW: CardDef[] = [
   // ——— Riolu ———
   ri('poing-dynamax', 'Poing Dynamax', 'combat', 'attaque', 'commune', 1, 'ennemi', [dmg(7), aura(2), dyn([aura(4)])], { effects: [dmg(10), aura(3), dyn([aura(5)])] }),
   ri('aura-ecarlate', 'Aura Écarlate', 'combat', 'technique', 'peu-commune', 1, 'soi', [aura(5), prot(5), dyn([plus1])], { effects: [aura(7), prot(7), dyn([plus1])] }),
   ri('onde-infinimax', 'Onde Infinimax', 'combat', 'attaque', 'peu-commune', 2, 'tous', [dmg(6), dyn([dmg(6)])], { effects: [dmg(9), dyn([dmg(8)])] }),
-  ri('lame-du-prince', 'Lame du Prince', 'acier', 'attaque', 'rare', 2, 'ennemi', [dmg(13), si({ aura: 10 }, [dmg(8)]), dyn([draw(2)])], { effects: [dmg(17), si({ aura: 10 }, [dmg(10)]), dyn([draw(2)])] }),
+  ri('lame-du-prince', 'Lame du Prince', 'acier', 'attaque', 'rare', 2, 'ennemi', [dmg(13), si({ aura: 10 }, [dmg(8)])], { effects: [dmg(17), si({ aura: 10 }, [dmg(10)])] }),
   // ——— Vipélierre ———
   vi('vegemax-vipere', 'Végémax Vipère', 'plante', 'attaque', 'commune', 1, 'ennemi', [dmg(6), st('ligote', 1), dyn([st('vampigraine', 3)])], { effects: [dmg(9), st('ligote', 1), dyn([st('vampigraine', 4)])] }),
   vi('liane-gigamax', 'Liane Gigamax', 'plante', 'technique', 'peu-commune', 1, 'ennemi', [st('ligote', 1), st('vampigraine', 3), dyn([st('ligote', 1)])], { effects: [st('ligote', 2), st('vampigraine', 3), dyn([st('ligote', 1)])] }),
@@ -100,6 +100,19 @@ export const NUIT_CARDS: CardDef[] = [
   ev('eveil-de-la-nuit', 'Éveil de la Nuit', 'normal', 'technique', 'peu-commune', 1, 'soi', [draw(2), dyn([pa(1)])], { effects: [draw(3), dyn([pa(1)])] }, ['adaptable']),
   ev('evolution-infinimax', 'Évolution Infinimax', 'normal', 'attaque', 'rare', 2, 'ennemi', [dmg(12), { kind: 'purge' }, dyn([dmg(10)])], { effects: [dmg(16), { kind: 'purge' }, dyn([dmg(12)])] }),
 ];
+
+/** Bonus contre un Pokémon Dynamax ou Gigamax : sur la première attaque de chaque carte d'attaque. */
+const DYNA_BONUS: Record<string, number> = { commune: 6, 'peu-commune': 8, rare: 10 };
+function withDyna(effects: Effect[], n: number): Effect[] {
+  let done = false;
+  return effects.map((e) => (e.kind === 'degats' && !done ? ((done = true), { ...e, siDyna: n }) : e));
+}
+const dynaFx = (effects: Effect[], n: number): Effect[] => (effects.some((e) => e.kind === 'degats') ? withDyna(effects, n) : [...effects, si({ cibleDyna: true }, [dmg(n)])]);
+export const NUIT_CARDS: CardDef[] = RAW.map((d) => {
+  if (d.category !== 'attaque') return d;
+  const n = DYNA_BONUS[d.rarity] ?? 4;
+  return { ...d, effects: dynaFx(d.effects, n), upgrade: d.upgrade?.effects ? { ...d.upgrade, effects: dynaFx(d.upgrade.effects, n + 2) } : d.upgrade };
+});
 
 /** Cartes de la Nuit Noire de chaque Pokémon (débloquées en vainquant Éthernatos). */
 export function nuitCards(c: CharacterId): string[] {

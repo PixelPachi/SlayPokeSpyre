@@ -45,6 +45,17 @@ describe('Cartes de la Nuit Noire et du Boss Rush', () => {
     n.playCard(1, n.enemies[0].uid);
     expect(n.dynaTurns).toBe(0);
   });
+  it('dégâts en plus contre un Pokémon Dynamax / Gigamax (pas une fois revenu à sa taille normale)', () => {
+    const hit = (done: boolean) => {
+      const c = fight('riolu', 'riolu-nn-poing-dynamax', false, { enemies: ['ronflex-gigamax'] });
+      const e = c.enemies[0];
+      e.flags.dynaDone = done ? 1 : 0; e.block = 0;
+      const hp = e.hp;
+      c.playCard(1, e.uid);
+      return hp - e.hp;
+    };
+    expect(hit(false)).toBeGreaterThan(hit(true));
+  });
   it('Champignon Dynamax : objet partagé (Nuit Noire remportée)', () => {
     expect(RELIC_DEFS['champignon-dynamax'].shared).toBe(true);
   });

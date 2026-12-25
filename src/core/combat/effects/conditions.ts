@@ -4,6 +4,7 @@ import type { Combat } from '../engine';
 import type { EnemyState } from '../types';
 import type { EffectHandlers } from './types';
 import { stacksOf } from '../utils';
+import { isDynaFoe } from '../damage';
 
 /** La condition est-elle remplie (sans rien consommer) ? */
 export function condMet(c: Combat, cond: SiCond, target: EnemyState | null | undefined): boolean {
@@ -15,6 +16,7 @@ export function condMet(c: Combat, cond: SiCond, target: EnemyState | null | und
   if ('autrePoke' in cond) return c.otherPokeTurn === c.turn;
   if ('gardien' in cond) return c.boss || c.elite; // contre un gardien ou un dominant
   if ('dynamax' in cond) return c.dynaTurns > 0;
+  if ('cibleDyna' in cond) return !!target && isDynaFoe(c, target);
   return false;
 }
 
