@@ -3,6 +3,15 @@ export interface PatchNote { date: string; title: string; items: string[] }
 
 export const PATCH_NOTES: PatchNote[] = [
   {
+    date: '25 décembre 2026',
+    title: 'Nouvelles illustrations',
+    items: [
+      'Crèmy : 20 cartes redessinées, aux couleurs de la sucrerie qu’elles utilisent et avec des décors variés.',
+      'Posipi & Négapi : les 20 cartes Court-circuit ont leur propre illustration, chacune dans un décor différent.',
+      'Nouvelle illustration de sélection et nouveau portrait pour Crèmy.',
+    ],
+  },
+  {
     date: '24 décembre 2026',
     title: 'Le jeu en anglais (bêta)',
     items: [
