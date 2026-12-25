@@ -2831,4 +2831,4 @@ html[lang="en"] .field.drop-zone::after { content: 'Release to play'; }
 .tera-type { padding: 8px 4px; border-radius: 10px; border: 2px solid var(--type); background: color-mix(in srgb, var(--type) 35%, #140c22); color: #fff; font-weight: 800; cursor: pointer; text-shadow: 0 1px 2px #000; }
 .tera-type:hover { background: var(--type); transform: translateY(-2px); }
 .zone-rule .btn { margin-top: 6px; }
-.map-node .zcell { position: absolute; top: -12px; right: -14px; width: 30px; height: 30px; pointer-events: none; image-rendering: pixelated; filter: drop-shadow(0 0 4px #5dff7a); animation: tera-float 2.2s ease-in-out infinite; z-index: 3; }
+.map-node .zcell { position: absolute; top: -14px; right: -16px; width: 36px; height: 36px; pointer-events: none; filter: drop-shadow(0 0 4px #5dff7a); animation: tera-float 2.2s ease-in-out infinite; z-index: 3; }
