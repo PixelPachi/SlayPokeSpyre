@@ -5,7 +5,7 @@ import { setShownCreme } from './data/cremy';
 import { setAdaptableOwner, setEeveeForm } from './data/evoli';
 import { UNREMOVABLE } from './data/cards-spiritomb';
 import { SKINS, skinDef, skinSprite } from './data/skins';
-import { RELIC_DEFS } from './data/relics';
+import { RELIC_DEFS, allRelics } from './data/relics';
 import { mysteryScreen, renderBlackMarket, renderChest, renderPension, renderTmShop } from './ui/nodes-extra';
 import { ZONES } from './data/zones';
 import { hasTrack, installAudioUnlock, playCry, playTheme, setSoundMode, setVolume, sfx, soundIcon, soundMode, volumes } from './audio/audio';
@@ -25,6 +25,11 @@ import { renderZoneChoice } from './ui/zone-choice';
 import { renderCremeChoice } from './ui/node-views';
 import { renderActIntro, renderSummit, renderCentre, renderEvent, renderReward, renderRunEnd, renderShop, renderTreasure } from './ui/node-views';
 import { renderSelect } from './ui/select-view';
+import { renderCustomConfig, renderCustomHub } from './ui/custom-view';
+import { dailySetup, type CustomSetup, type DailySetup } from './core/daily';
+
+/** Réglages de la dernière partie personnalisée / Run du jour (pour « Rejouer »). */
+let lastCustom: CustomSetup | DailySetup | null = null;
 import { asset, fitStage, installTooltips, showAchievement, toast } from './ui/util';
 import { installMobile } from './ui/mobile';
 import { checkAchievements, setSkinCounter, type AchievementDef } from './core/achievements';
@@ -278,17 +283,7 @@ function title(): void {
     onContinue: continueRun,
     onPlay: () => {
       clearRun();
-      clear();
-      // Boss Rush : après avoir apaisé Dialga Primal une première fois ; Tournoi : avec au moins 7 Pokémon débloqués
-      const all = ['riolu', 'vipelierre', 'kangourex', 'caninos', 'mew', 'quelorior', 'duo', 'mime', 'munja', 'zorua', 'evoli', 'zeraora', 'brindibou', 'cremy'] as CharacterId[];
-      const dev = new URLSearchParams(location.search).has('tous');
-      const dialga = dev || all.some((c) => beatenBosses(save, c).includes('dialga-primal'));
-      const nChars = playableCharacters(save).length;
-      renderModeSelect(screen, (m) => menu(m), title, {
-        rush: dialga ? undefined : 'apaise Dialga Primal une première fois',
-        nuit: dialga ? undefined : 'apaise Dialga Primal une première fois',
-        tournoi: nChars >= 7 ? undefined : `débloque au moins 7 Pokémon (${nChars} / 7)`,
-      });
+      modeSelect();
     },
     onGlossary: () => {
       clear();
@@ -304,6 +299,38 @@ function title(): void {
     },
     onSave: saveScreen,
   });
+}
+
+/** Choix du mode de jeu. */
+function modeSelect(): void {
+      clear();
+      // Boss Rush : après avoir apaisé Dialga Primal une première fois ; Tournoi : avec au moins 7 Pokémon débloqués
+      const all = ['riolu', 'vipelierre', 'kangourex', 'caninos', 'mew', 'quelorior', 'duo', 'mime', 'munja', 'zorua', 'evoli', 'zeraora', 'brindibou', 'cremy'] as CharacterId[];
+      const dev = new URLSearchParams(location.search).has('tous');
+      const dialga = dev || all.some((c) => beatenBosses(save, c).includes('dialga-primal'));
+      const nChars = playableCharacters(save).length;
+      renderModeSelect(screen, (m) => (m === 'perso' ? customHub() : menu(m)), title, {
+        rush: dialga ? undefined : 'apaise Dialga Primal une première fois',
+        nuit: dialga ? undefined : 'apaise Dialga Primal une première fois',
+        tournoi: nChars >= 7 ? undefined : `débloque au moins 7 Pokémon (${nChars} / 7)`,
+      });
+}
+
+/** Partie personnalisée · Run du jour. */
+function customHub(): void {
+  clear();
+  playTheme('titre');
+  renderCustomHub(screen, save, {
+    onBack: modeSelect,
+    onDaily: (d) => startRun(d.character, 'jour', d),
+    onCustom: () => { clear(); renderSelect(screen, save, (c) => customConfig(c), customHub, 'Régler la partie'); },
+  });
+}
+
+/** Réglages d'une partie personnalisée pour ce Pokémon. */
+function customConfig(c: CharacterId, initial?: CustomSetup): void {
+  clear();
+  renderCustomConfig(screen, c, equippedSkin(save, c), (s) => startRun(c, 'perso', s), () => { clear(); renderSelect(screen, save, (x) => customConfig(x), customHub, 'Régler la partie'); }, initial);
 }
 
 function saveScreen(): void {
@@ -354,10 +381,15 @@ function menu(mode: GameMode = new URLSearchParams(location.search).has('bossrus
   renderSelect(screen, save, (id) => startRun(id, mode), title, mode === 'rush' ? 'Lancer le Boss Rush' : mode === 'tournoi' ? 'Entrer dans le tournoi' : mode === 'nuit' ? 'Affronter la Nuit Noire' : undefined);
 }
 
-function startRun(character: CharacterId, mode: GameMode = new URLSearchParams(location.search).has('bossrush') ? 'rush' : new URLSearchParams(location.search).has('tournoi') ? 'tournoi' : new URLSearchParams(location.search).has('nuit') ? 'nuit' : 'ascension'): void {
+function startRun(character: CharacterId, mode: GameMode = new URLSearchParams(location.search).has('bossrush') ? 'rush' : new URLSearchParams(location.search).has('tournoi') ? 'tournoi' : new URLSearchParams(location.search).has('nuit') ? 'nuit' : 'ascension', custom?: CustomSetup | DailySetup): void {
   const params = new URLSearchParams(location.search);
-  const run = new Run(params.get('seed') ?? randomSeed(), character, characterUnlocks(save, character), characterRelics(save, character));
-  run.applySkin(equippedSkin(save, character), skinDef(character, equippedSkin(save, character)));
+  lastCustom = custom ?? null;
+  // Run du jour : la même pour tout le monde (graine du jour, toutes les cartes et tous les objets du Pokémon, sans skin)
+  const daily = mode === 'jour' && custom && 'date' in custom ? custom : null;
+  const run = daily ? new Run(daily.seed, character, undefined, allRelics().filter((r) => r.owner === character).map((r) => r.id))
+    : new Run(params.get('seed') ?? randomSeed(), character, characterUnlocks(save, character), characterRelics(save, character));
+  if (!daily) run.applySkin(equippedSkin(save, character), skinDef(character, equippedSkin(save, character)));
+  if (daily) run.dailyDate = daily.date;
   activeRun = run;
   if (mode === 'rush') run.setupRush();
   if (mode === 'tournoi') run.setupTournoi(save.tournoiChampion);
@@ -365,6 +397,7 @@ function startRun(character: CharacterId, mode: GameMode = new URLSearchParams(l
   // Rouages du Temps et de l'Espace : seulement après avoir apaisé Dialga Primal avec au moins 3 Pokémon différents
   const dialgaWins = (['riolu', 'vipelierre', 'kangourex', 'caninos', 'mew', 'quelorior', 'duo', 'mime', 'munja', 'zorua', 'evoli', 'zeraora', 'brindibou', 'cremy'] as CharacterId[]).filter((c) => beatenBosses(save, c).includes('dialga-primal')).length;
   run.cogsUnlocked = dialgaWins >= 3 || params.has('rouages') || params.has('tous');
+  if ((mode === 'perso' || mode === 'jour') && custom) run.setupCustom(mode, custom); // zones, objets, cartes, Pokémon final
   // Pour tester : ?acte=2 commence directement à l'acte 2 (?acte=5 : la Salle Originelle)
   const startAct = Math.min(SECRET_ACT, Number(params.get('acte') ?? 1));
   while (run.act < startAct) run.nextAct();
@@ -762,8 +795,11 @@ function mysteryIntro(run: Run, title: string, text: string, go: () => void): vo
 function fight(run: Run, type: 'combat' | 'elite' | 'boss'): void {
   clear();
   const labels = { combat: 'Combat', elite: run.zone.eliteLabel ?? 'Pokémon dominant', boss: 'Gardien' };
-  const enemies = run.encounter(type);
-  if (type === 'boss') playTheme(enemies.some((id) => id.startsWith('dialga')) ? 'dialga' : enemies.includes('giratina-originel') ? 'giratina' : run.act > LAST_ACT ? 'arceus' : run.mode === 'nuit' ? 'gardien-3' : `gardien-${Math.min(3, run.act)}`);
+  // Run du jour : un Pokémon jouable peut remplacer Dialga Primal, comme un champion du tournoi (en plus costaud)
+  const champ = type === 'boss' && run.act === LAST_ACT && run.finalChampion ? finalChampionSetup(run) : undefined;
+  const enemies = champ ? championEnemies(run.finalChampion!) : run.encounter(type);
+  if (champ) playTheme('tournoi-champion');
+  else if (type === 'boss') playTheme(enemies.some((id) => id.startsWith('dialga')) ? 'dialga' : enemies.includes('giratina-originel') ? 'giratina' : run.act > LAST_ACT ? 'arceus' : run.mode === 'nuit' ? 'gardien-3' : `gardien-${Math.min(3, run.act)}`);
   else {
     const zt = run.act === LAST_ACT ? 'sommet-tour-du-temps' : run.mode === 'nuit' ? 'terres-sauvages' : run.zone.id;
     playTheme(hasTrack(`${zt}-combat`) ? `${zt}-combat` : zt); // musique de combat propre à la zone si elle existe
@@ -772,7 +808,7 @@ function fight(run: Run, type: 'combat' | 'elite' | 'boss'): void {
   view = new CombatView(
     screen,
     run,
-    { seed: `${run.seed}-${run.floor}`, enemies, label: labels[type], boss: type === 'boss', elite: type === 'elite', oneHp: run.zenFights > 0 },
+    { seed: `${run.seed}-${run.floor}`, enemies, label: champ ? 'Champion du sommet' : labels[type], boss: type === 'boss', elite: type === 'elite', oneHp: run.zenFights > 0, champion: champ },
     (r) => {
       clear();
       run.hp = r.hp;
@@ -911,6 +947,13 @@ function showSummit(run: Run): void {
 }
 
 /** Étape suivante du sommet (sauvegardée avant d'y entrer, pour la reprendre). */
+/** Champion qui remplace Dialga Primal (Run du jour) : niveau du Champion en titre, avec plus de PV. */
+function finalChampionSetup(run: Run) {
+  const me = run.form ?? { dex: CHARACTERS[run.character].dex[0], name: CHARACTERS[run.character].name };
+  const setup = championSetup(`${run.seed}-sommet`, TOURNOI_ROUNDS.length - 1, { character: run.finalChampion! }, run.deck, { name: me.name, sprite: skinSprite(me.dex, run.skin) });
+  return { ...setup, hp: Math.round(setup.hp * 1.8) };
+}
+
 function summitStep(run: Run): void {
   const step = SUMMIT_STEPS[run.summitStep];
   persist(run, true);
@@ -927,7 +970,7 @@ function endRun(run: Run, victory: boolean): void {
   clearRun();
   activeRun = null;
   // Dialga Primal apaisé : la run compte comme terminée (succès, complétion, déblocages) même si on tombe dans l'acte secret
-  const cleared = run.mode === 'rush' || run.mode === 'tournoi' || run.mode === 'nuit' ? false : victory || run.bossIds.includes('dialga-primal');
+  const cleared = run.mode === 'rush' || run.mode === 'tournoi' || run.mode === 'nuit' || run.mode === 'perso' || run.mode === 'jour' ? false : victory || run.bossIds.includes('dialga-primal');
   let { lines, total: exp } = expBreakdown(run, victory);
   // Tournoi des Champions : 40 EXP par champion, 250 pour la victoire
   if (run.mode === 'tournoi') {
@@ -943,8 +986,10 @@ function endRun(run: Run, victory: boolean): void {
     const cut = Math.round(exp * 0.4);
     if (cut > 0) { lines.push({ label: 'Boss Rush (−40 % d’EXP)', amount: -cut }); exp -= cut; }
   }
+  // Partie personnalisée : ni EXP ni niveaux
+  if (run.mode === 'perso') { lines = [{ label: 'Partie personnalisée : pas d’EXP', amount: 0 }]; exp = 0; }
   // Évoli : se débloque avec 8 types de cartes différents dans le même deck (vérifié à la fin de la run)
-  if (!(save.characters ?? []).includes('evoli') && new Set(run.deck.map((k) => cardDef(k.defId, k.upgraded).pokeType)).size >= 8) {
+  if (run.mode !== 'perso' && !(save.characters ?? []).includes('evoli') && new Set(run.deck.map((k) => cardDef(k.defId, k.upgraded).pokeType)).size >= 8) {
     save.characters = [...(save.characters ?? []), 'evoli'];
     showAchievement({ name: 'Nouveau Pokémon : Évoli', icon: '🌈', text: '8 types de cartes dans un même deck : Évoli, qui s’adapte à tout, rejoint l’équipe !', hard: true }, 300);
   }
@@ -974,26 +1019,33 @@ function endRun(run: Run, victory: boolean): void {
     (save.completions ??= {})[`${run.character}:nuit`] ??= Date.now();
     writeSave(save);
   }
+  // Partie personnalisée terminée : son succès ; Run du jour : le résultat du jour
+  if (run.mode === 'perso' && victory) { save.persoWins = (save.persoWins ?? 0) + 1; writeSave(save); }
+  if (run.mode === 'jour' && run.dailyDate) {
+    const d = ((save.daily ??= {})[run.dailyDate] ??= { victory: false, floor: 0, tries: 0 });
+    d.tries++; d.victory ||= victory; d.floor = Math.max(d.floor, run.floor);
+    writeSave(save);
+  }
   if (run.mode === 'rush' && victory) {
     save.rushWins = (save.rushWins ?? 0) + 1;
     (save.completions ??= {})[`${run.character}:boss-rush`] ??= Date.now();
     writeSave(save);
   }
   const result = grantExp(save, run.character, exp);
-  const newSkins = recordRunStats(save, run.character, {
+  const newSkins = run.mode === 'perso' ? [] : recordRunStats(save, run.character, {
     shinies: run.shiniesMet, elites: run.elitesDefeated, bosses: run.bossesDefeated, combats: run.combatsWon, wins: cleared ? 1 : 0,
     ...Object.fromEntries(Object.entries(run.typeKills ?? {}).map(([t, n]) => [`ko-${t}`, n])),
     maxMoney: Math.max(run.maxMoney ?? 0, run.money),
   }, run.bossIds);
   // Mew Onirique : les Pokémon endormis comptent quel que soit le personnage joué
-  if (run.character !== 'mew' && (run.typeKills.sommeil || run.typeKills.glitch)) {
+  if (run.mode !== 'perso' && run.character !== 'mew' && (run.typeKills.sommeil || run.typeKills.glitch)) {
     const mewSkins = recordRunStats(save, 'mew', { 'ko-sommeil': run.typeKills.sommeil ?? 0, 'ko-glitch': run.typeKills.glitch ?? 0 });
     if (mewSkins.length) toast(`Nouveau skin débloqué pour Mew : ${mewSkins.map((k) => k.name).join(', ')} !`);
   }
-  const fresh = unlockCharacters(save, run.bossesDefeated, cleared, run.bossIds.includes('arceus'));
+  const fresh = run.mode === 'perso' ? [] : unlockCharacters(save, run.bossesDefeated, cleared, run.bossIds.includes('arceus'));
   announce(checkAchievements({ save, run, runEnd: { victory: cleared } }));
   if (fresh.length) toast(`Nouveau Pokémon jouable : ${fresh.map((c) => CHARACTERS[c].name).join(', ')} !`);
-  renderRunEnd(screen, run, victory, { exp, lines, ...result, total: save.exp[run.character] ?? 0 }, title, () => startRun(run.character, run.mode),
+  renderRunEnd(screen, run, victory, { exp, lines, ...result, total: save.exp[run.character] ?? 0 }, title, () => (run.mode === 'jour' ? startRun(run.character, 'jour', dailySetup(run.dailyDate ?? undefined)) : run.mode === 'perso' ? customConfig(run.character, lastCustom ?? undefined) : startRun(run.character, run.mode)),
     rs ? { score: rs.total, time: run.rushTime, newScore: rs.total > 0 && rs.total > (prevBest?.score ?? 0), newTime: victory && (!prevBest?.time || run.rushTime < prevBest.time) } : undefined);
   // Skin débloqué : un grand cadre avec le visuel du skin, par-dessus l'écran de fin
   showSkinUnlocks(run.character, newSkins);
@@ -1023,5 +1075,7 @@ const dev = new URLSearchParams(location.search);
 let langSwitch = false;
 try { langSwitch = sessionStorage.getItem('slaypokespyre-lang-switch') === '1'; sessionStorage.removeItem('slaypokespyre-lang-switch'); } catch { /* stockage indisponible */ }
 if (langSwitch) title();
+else if (dev.has('jour')) { const d = dailySetup(dev.get('jour') || undefined); startRun(d.character, 'jour', d); } // test : ?jour ou ?jour=2026-12-31
+else if (dev.has('perso')) customHub();
 else if (['tous', 'seed', 'acte', 'evenement', 'boutique', 'combat', 'bossrush', 'tournoi', 'nuit'].some((k) => dev.has(k))) menu();
 else title();

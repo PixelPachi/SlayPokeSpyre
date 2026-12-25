@@ -64,6 +64,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   { id: 'maitre-du-temps', name: 'Maître du Temps', icon: '⏳', text: 'Apaiser Dialga Primal au sommet de la Tour du Temps.', check: (c) => won(c) },
   { id: 'boss-rush-5', name: 'Maître de l’espace', icon: '🌀', hard: true, text: 'Remporter 5 fois le Boss Rush (Palkia vaincu).', check: (c) => (c.save.rushWins ?? 0) >= 5 },
   // Tournoi des Champions
+  { id: 'partie-perso', name: 'Programmeur de Parties', icon: '🧩', text: 'Terminer une partie personnalisée.', check: (c) => (c.save.persoWins ?? 0) >= 1 },
   { id: 'tournoi-1', name: 'Premier Titre', icon: '🏆', text: 'Remporter le Tournoi des Champions.', check: (c) => (c.save.tournoiWins ?? 0) >= 1 },
   { id: 'tournoi-3', name: 'Grand Champion', icon: '🏆', hard: true, text: 'Remporter 3 fois le Tournoi des Champions.', check: (c) => (c.save.tournoiWins ?? 0) >= 3 },
   { id: 'tournoi-tous', name: 'Légende de l’Arène', icon: '👑', hard: true, text: 'Remporter le Tournoi des Champions avec les 12 Pokémon.', check: (c) => TOURNOI_ROSTER.every((ch) => c.save.completions?.[`${ch}:tournoi`] !== undefined) },
@@ -218,6 +219,7 @@ export function checkAchievements(c: AchievementCtx): AchievementDef[] {
   const fresh: AchievementDef[] = [];
   for (const a of ACHIEVEMENTS) {
     if (got[a.id]) continue;
+    if (c.run?.mode === 'perso' && a.id !== 'partie-perso') continue; // partie personnalisée : seul son propre succès
     let ok = false;
     try { ok = a.check(c); } catch { ok = false; }
     if (ok) { got[a.id] = Date.now(); fresh.push(a); }

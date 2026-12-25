@@ -198,7 +198,13 @@ export class Run {
   }
   duelsWon = 0;
   /** Mode de jeu : l'Ascension (la Tour du Temps) ou le Boss Rush. */
-  mode: 'ascension' | 'rush' | 'tournoi' | 'nuit' = 'ascension';
+  mode: 'ascension' | 'rush' | 'tournoi' | 'nuit' | 'perso' | 'jour' = 'ascension';
+  /** Partie personnalisée / Run du jour : zones imposées des actes 1 à 3, Pokémon final (à la place de Dialga Primal). */
+  customZones: (string | null)[] | null = null;
+  finalBoss: string | null = null;
+  finalChampion: CharacterId | null = null;
+  /** Run du jour : sa date (« 2026-12-25 »). */
+  dailyDate: string | null = null;
   /** La Nuit Noire : le légendaire vaincu à l'embranchement, qui combat ensuite à tes côtés. */
   nuitAlly: 'zacian' | 'zamazenta' | null = null;
   /** Tournoi des Champions : tour en cours (0 à 6), adversaires tirés au début, vestiaire en attente. */
@@ -309,6 +315,7 @@ export class Run {
   /** Gardien de la zone pour cette run : le gardien habituel ou un autre possible (Reshiram à la Tour Dragospire…). */
   get bossId(): string {
     if (this.mode === 'rush') return this.rushBosses[this.act - 1] ?? 'palkia-rush';
+    if (this.act === LAST_ACT && this.finalBoss) return this.finalBoss; // Run du jour / partie personnalisée : un autre Pokémon que Dialga Primal
     const z = this.zone;
     if (z.rule === 'ultra') return ULTRA_RULES[this.ultraRule].boss; // Necrozma prend la forme liée à la règle
 
@@ -467,7 +474,7 @@ export class Run {
   /** Carte de Région : 3 zones au choix pour l'acte suivant (actes 2 et 3), sinon rien. */
   zoneChoices(): ZoneDef[] {
     const next = this.act + 1;
-    if (!this.relics.includes('carte-region') || next < 2 || next > 3) return [];
+    if (!this.relics.includes('carte-region') || next < 2 || next > 3 || this.customZones?.[next - 1]) return [];
     const pool = [...zonesOfAct(next)];
     const out: ZoneDef[] = [];
     while (out.length < 3 && pool.length) out.push(pool.splice(this.rng.int(0, pool.length - 1), 1)[0]);
@@ -483,7 +490,8 @@ export class Run {
     if (evo) this.maxHp += evo.hp;
     // Acte secret : le Monde Distorsion remplace la Salle Originelle si on porte les Chaînes Rouges
     const pool = this.act > LAST_ACT ? zonesOfAct(this.act).filter((z) => (z.id === 'monde-distorsion') === this.relics.includes('chaines-rouges')) : zonesOfAct(this.act);
-    this.zone = (zoneId && pool.find((z) => z.id === zoneId)) || this.rng.pick(pool.length ? pool : zonesOfAct(this.act));
+    const forced = this.act <= 3 ? this.customZones?.[this.act - 1] : null; // partie personnalisée : zone imposée
+    this.zone = (forced && pool.find((z) => z.id === forced)) || (zoneId && pool.find((z) => z.id === zoneId)) || this.rng.pick(pool.length ? pool : zonesOfAct(this.act));
     // Acte secret (Salle Originelle) : une carte plus courte
     this.map = generateMap(this.rng, this.act > LAST_ACT ? SECRET_ROWS : MAP_ROWS);
     this.setupZone();
@@ -502,6 +510,20 @@ export class Run {
     this.act = 1;
     this.tournoiRound = 0;
     this.tournoiFoes = drawFoes(this.rng, this.character, holder);
+  }
+
+  /** Partie personnalisée ou Run du jour : zones, objets tenus, cartes et Pokémon final. */
+  setupCustom(mode: 'perso' | 'jour', o: import('./daily').CustomSetup): void {
+    this.mode = mode;
+    this.customZones = [...o.zones];
+    this.finalBoss = o.finalBoss ?? null;
+    this.finalChampion = o.finalChampion ?? null;
+    this.cogsUnlocked = false;
+    if (o.noStarter) { const s = this.startRelic; this.relics = this.relics.filter((r) => r !== s); }
+    for (const id of o.relics.slice(0, 3)) this.addRelic(id);
+    for (const id of o.cards ?? []) this.addCard(id);
+    const z = o.zones[0] ? ZONES.find((x) => x.id === o.zones[0] && x.act === 1) : undefined;
+    if (z) { this.zone = z; this.setupZone(); }
   }
 
   /** La Nuit Noire : la grande carte de Galar, avec l'embranchement Zacian / Zamazenta. */

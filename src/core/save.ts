@@ -54,6 +54,10 @@ export interface SaveData {
   tournoiChampion?: import('./tournoi').TournoiChampion;
   /** La Nuit Noire remportée (Éthernatos vaincu), tous Pokémon confondus : débloque le Champignon Dynamax. */
   nuitWins?: number;
+  /** Run du jour : résultat par date (meilleur résultat, nombre d'essais). */
+  daily?: Record<string, { victory: boolean; floor: number; tries: number }>;
+  /** Parties personnalisées terminées (victoire). */
+  persoWins?: number;
   /** Cartes Solaires ou Lunaires jouées, tous Pokémon confondus (skin Évoli Éclipse). */
   astralPlayed?: number;
 }
@@ -65,7 +69,7 @@ export interface RunRecord {
   skin?: string;
   victory: boolean;
   /** Mode de jeu (Boss Rush : ne compte pas comme une run gagnée de l'Ascension). */
-  mode?: 'ascension' | 'rush' | 'tournoi' | 'nuit';
+  mode?: 'ascension' | 'rush' | 'tournoi' | 'nuit' | 'perso' | 'jour';
   /** Dialga Primal apaisé (même si la run s'est terminée dans l'acte secret) : compte pour la complétion. */
   cleared?: boolean;
   floor: number;
@@ -104,7 +108,7 @@ export function addHistory(s: SaveData, r: RunRecord): void {
     return;
   }
   s.history = [r, ...(s.history ?? [])].slice(0, 5);
-  if (r.victory || r.cleared) markCompletion(s, r.character, r.skin, r.date, r.form);
+  if ((r.victory || r.cleared) && r.mode !== 'perso' && r.mode !== 'jour') markCompletion(s, r.character, r.skin, r.date, r.form);
   writeSave(s);
 }
 
@@ -126,7 +130,7 @@ export function backfillCompletions(s: SaveData): void {
     s.history = (s.history ?? []).filter((r) => r.mode !== 'rush');
     s.rushHistory = [...(s.rushHistory ?? []), ...oldRush].sort((a, b) => b.date - a.date).slice(0, 10);
   }
-  for (const r of s.history ?? []) if ((r.victory || r.cleared) && r.mode !== 'rush') markCompletion(s, r.character, r.skin, r.date, r.form);
+  for (const r of s.history ?? []) if ((r.victory || r.cleared) && r.mode !== 'rush' && r.mode !== 'perso' && r.mode !== 'jour') markCompletion(s, r.character, r.skin, r.date, r.form);
   for (const [c, st] of Object.entries(s.stats ?? {})) if ((st?.wins ?? 0) > 0) (s.completions ??= {})[c] ??= 0;
 }
 

@@ -1,3 +1,4 @@
+import { championForm } from '../data/champions';
 import { charmillyDex, CREMES, cremeDef, ORN_SPRITE, ORNS, setShownCreme, type CremeId } from '../data/cremy';
 import { ENEMY_DEFS } from '../data/enemies';
 import { wildCopies, rollSigs } from '../data/signatures';
@@ -1012,10 +1013,12 @@ export function renderRunEnd(
   const startLvl = xp.before;
   root.innerHTML = `
     <div class="run-end ${victory ? 'win' : 'lose'} ${run.mode === 'rush' ? 'rush' : ''}">
-      <h1>${run.mode === 'rush' ? (victory ? 'La faille est refermée !' : 'Fin du Boss Rush') : victory ? 'Dialga Primal est apaisé !' : 'Fin de la run'}</h1>
+      <h1>${run.mode === 'rush' ? (victory ? 'La faille est refermée !' : 'Fin du Boss Rush') : run.mode === 'perso' ? (victory ? 'Partie personnalisée terminée !' : 'Fin de la partie personnalisée') : run.mode === 'jour' ? (victory ? 'Run du jour réussie !' : 'Fin de la Run du jour') : victory ? 'Dialga Primal est apaisé !' : 'Fin de la run'}</h1>
       <p>${run.mode === 'rush'
         ? (victory ? `${esc(name)} a vaincu Palkia et refermé la faille qu’il avait ouverte au-dessus des Colonnes Lances. L’espace se recoud doucement… Merci d'avoir joué !`
           : `${esc(name)} est tombé à l'étape ${run.floor + 1} du Boss Rush, dans les Colonnes Lances.`)
+        : victory && (run.finalBoss || run.finalChampion)
+        ? `${esc(name)} a atteint le sommet de la Tour du Temps et vaincu ${esc(finalFoeName(run))}. Merci d'avoir joué !`
         : victory
         ? `${esc(name)} a atteint le sommet de la Tour du Temps et rendu au temps son cours. Les engrenages se remettent à tourner… Merci d'avoir joué !`
         : `${esc(name)} est tombé à l'étage ${run.floor} de la Tour du Temps.`}</p>
@@ -1269,6 +1272,16 @@ const SUMMIT_INFO: Record<string, { label: string; text: string; icon: string }>
   boss: { label: 'Dialga Primal', text: 'Le maître du temps, devenu fou. Apaise-le.', icon: 'boss' },
 };
 
+/** Run du jour : le Pokémon qui remplace Dialga Primal au sommet. */
+function finalFoeName(run: Run): string {
+  return run.finalChampion ? championForm(run.finalChampion, 6).name : ENEMY_DEFS[run.finalBoss ?? '']?.name ?? 'Dialga Primal';
+}
+function finalFoeSprite(run: Run): string {
+  if (run.finalChampion) return `sprites/pokemon/front/${championForm(run.finalChampion, 6).dex}.png`;
+  const e = ENEMY_DEFS[run.finalBoss ?? ''];
+  return `sprites/pokemon/front/${e?.sprite ?? e?.dex ?? 483}.png`;
+}
+
 /** Le dominant du sommet, annoncé avec son vrai nom. */
 function eliteInfo(run: Run): { label: string; text: string; icon: string } {
   const e = ENEMY_DEFS[run.summitElite[0]];
@@ -1286,9 +1299,10 @@ export function renderSummit(root: HTMLElement, run: Run, onNext: Done): void {
       <h1 class="summit-title">Sommet de la Tour du Temps</h1>
       <div class="summit-steps">
         ${steps.map((s, i) => {
-          const info = s === 'elite' ? eliteInfo(run) : SUMMIT_INFO[s];
+          const info = s === 'elite' ? eliteInfo(run) : s === 'boss' && (run.finalBoss || run.finalChampion) ? { label: finalFoeName(run), text: run.finalChampion ? 'Un Pokémon jouable t’attend au sommet, en champion.' : 'Il a pris la place de Dialga Primal.', icon: 'boss' } : SUMMIT_INFO[s];
           const state = i < run.summitStep ? 'done' : i === run.summitStep ? 'next' : 'later';
-          const img = s === 'boss' ? `<img class="summit-boss primal" src="${asset('sprites/pokemon/dialga-primal.png')}" alt="">`
+          const img = s === 'boss' && (run.finalBoss || run.finalChampion) ? `<img class="summit-boss" src="${asset(finalFoeSprite(run))}" alt="">`
+            : s === 'boss' ? `<img class="summit-boss primal" src="${asset('sprites/pokemon/dialga-primal.png')}" alt="">`
             : s === 'elite' ? `<img src="${asset(`sprites/pokemon/front/${ENEMY_DEFS[run.summitElite[0]]?.dex ?? 477}.png`)}" alt="">`
             : s === 'boutique' ? `<img src="${asset('sprites/pokemon/front/352.png')}" alt="">`
             : '<span class="summit-cross">✚</span>';

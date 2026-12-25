@@ -2849,3 +2849,56 @@ html[lang="en"] .field.drop-zone::after { content: 'Release to play'; }
 .map-node.node-legende img { width: 84px; height: 84px; image-rendering: pixelated; }
 .pool-choice .pool-row { display: flex; align-items: center; gap: 16px; margin: 8px 0; padding: 8px 14px; border-radius: 14px; background: #ffffff0d; }
 .pool-choice .pool-row .relic-choice-row { gap: 10px; }
+
+/* ——— Partie personnalisée · Run du jour ——— */
+.porygon-head { width: 64px; height: 64px; image-rendering: pixelated; vertical-align: middle; margin-right: 6px; }
+.custom-hub .mode-title { display: flex; align-items: center; }
+.custom-row { position: relative; display: flex; gap: 30px; align-items: stretch; }
+.custom-panel { width: 470px; display: flex; flex-direction: column; gap: 8px; padding: 16px 20px 18px; border-radius: 18px; border: 3px solid #5fd6ff; background: linear-gradient(#152443f2, #0a1124f2); color: #eee; box-shadow: 0 8px 24px #000a, 0 0 22px #5fd6ff33; }
+.custom-panel h2 { margin: 0; font-size: 26px; color: #9fe8ff; }
+.custom-panel .cp-sub { margin: 0 0 4px; opacity: .75; font-size: 14px; text-transform: none; }
+.custom-panel .btn.primary { margin-top: auto; }
+.daily-hero { display: flex; align-items: center; gap: 10px; }
+.daily-hero img { width: 88px; height: 88px; image-rendering: pixelated; }
+.daily-hero b { display: block; font-size: 22px; }
+.daily-hero span { font-size: 13px; opacity: .8; }
+.daily-line { display: flex; gap: 10px; align-items: center; font-size: 14px; padding: 3px 0; border-top: 1px solid #ffffff14; }
+.daily-line > b { width: 110px; flex: none; color: #9fe8ff; }
+.daily-relics { display: flex; gap: 4px; }
+.daily-relics .relic-icon { width: 30px; height: 30px; }
+.daily-final img { width: 40px; height: 40px; image-rendering: pixelated; vertical-align: middle; margin-right: 4px; }
+.daily-res { margin: 4px 0 0; font-weight: 700; color: #ffb3a0; }
+.daily-res.win { color: #9cf59c; }
+.perso-panel ul { margin: 0; padding-left: 20px; font-size: 15px; line-height: 1.6; }
+.perso-panel .porygon-big { width: 150px; align-self: center; filter: drop-shadow(0 0 14px #5fd6ff88); }
+.perso-panel .cp-note { font-size: 13px; opacity: .75; margin: 0; }
+.custom-config { position: absolute; inset: 0; padding: 14px 24px; display: flex; flex-direction: column; gap: 10px; color: #eee; background: radial-gradient(circle at 50% 0, #1b3157, #070b18); }
+.custom-config .btn.back-title { position: absolute; top: 14px; left: 18px; right: auto; width: auto; z-index: 2; }
+.custom-config h1 { margin: 0; text-align: center; font-size: 28px; display: flex; align-items: center; justify-content: center; }
+.custom-config h1 small { font-size: 18px; opacity: .8; margin-left: 6px; }
+.cc-cols { flex: 1; min-height: 0; display: flex; gap: 18px; }
+.cc-zones { flex: 1.35; display: flex; flex-direction: column; gap: 8px; overflow-y: auto; }
+.cc-act > b { color: #9fe8ff; font-size: 16px; }
+.cc-zone-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.cc-zone { width: 86px; padding: 3px; border-radius: 10px; border: 2px solid #ffffff22; background: #0d1530; color: #ddd; cursor: pointer; font: inherit; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.cc-zone span { width: 78px; height: 38px; border-radius: 7px; background: center / cover #223; display: flex; align-items: center; justify-content: center; }
+.cc-zone .cc-rand { font-size: 26px; font-weight: 800; color: #9fe8ff; background: #16244a; }
+.cc-zone i { font-style: normal; font-size: 10px; line-height: 1.15; text-align: center; }
+.cc-zone.on { border-color: #5fd6ff; box-shadow: 0 0 10px #5fd6ffaa; background: #173061; }
+.cc-soon { margin: 2px 0; font-size: 13px; opacity: .7; }
+.cc-relics { flex: 1; display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+.cc-relics > b { color: #9fe8ff; font-size: 16px; }
+.cc-relics > b small { color: #fff; opacity: .8; margin-left: 6px; }
+.cc-starter { display: flex; align-items: center; gap: 6px; font-size: 14px; cursor: pointer; }
+.cc-starter .relic-icon { width: 30px; height: 30px; }
+.cc-picked { display: flex; gap: 8px; min-height: 40px; align-items: center; flex-wrap: wrap; font-size: 13px; }
+.cc-picked .relic-mini { display: flex; align-items: center; gap: 4px; padding: 2px 8px 2px 2px; border-radius: 8px; background: #173061; }
+.cc-picked .relic-icon { width: 32px; height: 32px; }
+.cc-relic-grid { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-wrap: wrap; gap: 4px; align-content: flex-start; padding: 6px; border-radius: 10px; background: #0007; }
+.cc-relic { width: 44px; height: 44px; padding: 3px; border-radius: 8px; border: 2px solid #ffffff18; background: #111a33; cursor: pointer; }
+.cc-relic .relic-icon { width: 34px; height: 34px; }
+.cc-relic.rar-peu-commun { border-color: #5fa8ff55; }
+.cc-relic.rar-rare { border-color: #ffd76a66; }
+.cc-relic.rar-gardien { border-color: #ff7b6a77; }
+.cc-relic.on { border-color: #5fd6ff; background: #1d4a8a; box-shadow: 0 0 10px #5fd6ffaa; }
+.custom-config .cc-go { align-self: center; width: 280px; }
