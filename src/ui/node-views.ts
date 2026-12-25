@@ -194,7 +194,8 @@ const TAG_SELL = 25;
 const TAG_BUY = 30;
 
 export function renderCentre(root: HTMLElement, run: Run, done: Done): void {
-  const heal = Math.floor(run.maxHp * 0.3);
+  const pct = run.mode === 'rush' ? 40 : 30; // Boss Rush : le Centre soigne 40 %
+  const heal = Math.floor(run.maxHp * pct / 100);
   const upgradable = run.deck.filter((c) => !c.upgraded);
   // Bombe de Peinture Blanche (Quelorior Tagueur) : toiles qui peuvent encore recevoir une couleur
   const taggable = run.deck.filter((c) => isCopy(c.defId) && (cardDef(c.defId).tags?.length ?? 0) < MAX_TAGS);
@@ -204,7 +205,7 @@ export function renderCentre(root: HTMLElement, run: Run, done: Done): void {
     <div class="choice-row centre-row">
       ${run.shedinja
         ? `<button class="choice centre-act meditate" ${run.relics.includes('ceinture-force') ? 'disabled' : ''}><img src="${asset('sprites/items/focus-sash.png')}" alt=""><b>Méditation de Munja</b><span>${run.relics.includes('ceinture-force') ? 'Tu tiens déjà une Ceinture Force' : 'Ajoute une Ceinture Force à tes objets tenus'}</span></button>`
-        : `<button class="choice centre-act heal" ${run.relics.includes('cendre-sacree') ? 'disabled' : ''}><img src="${asset('ui/centre/soin.webp')}" alt=""><b>Se soigner</b><span>${run.relics.includes('cendre-sacree') ? 'Impossible : la Cendre Sacrée t’en empêche' : `Récupère ${Math.min(heal, run.maxHp - run.hp)} PV (30 % des PV max)`}</span></button>`}
+        : `<button class="choice centre-act heal" ${run.relics.includes('cendre-sacree') ? 'disabled' : ''}><img src="${asset('ui/centre/soin.webp')}" alt=""><b>Se soigner</b><span>${run.relics.includes('cendre-sacree') ? 'Impossible : la Cendre Sacrée t’en empêche' : `Récupère ${Math.min(heal, run.maxHp - run.hp)} PV (${pct} % des PV max)`}</span></button>`}
       ${run.relics.includes('oeuf-de-dragon') ? `<button class="choice centre-act couver"><img src="${asset('sprites/items/oeuf-de-dragon.png')}" alt=""><b>Couver l’œuf</b><span>Œuf de Dragon : Draby commence chaque combat avec +1 Puissance et +1 Défense de plus (couvé ${run.dragonEgg} fois)</span></button>` : ''}
       ${run.relics.includes('bombe-blanche')
         ? `<button class="choice centre-act tag-art" ${taggable.length ? '' : 'disabled'}><img src="${asset('ui/centre/tag.webp')}" alt=""><b>Taguer</b><span>${taggable.length ? `Bombe de Peinture Blanche : ajoute une couleur à une toile copiée (${MAX_TAGS} au plus)` : 'Aucune toile à taguer'}</span></button>`

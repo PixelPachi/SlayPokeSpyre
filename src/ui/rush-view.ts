@@ -55,7 +55,7 @@ const STEP_INFO: Record<string, { label: string; text: string }> = {
   elite: { label: 'Pokémon dominant', text: 'Baie, 80 ₽ et une capacité au choix' },
   boss: { label: 'Gardien', text: 'Objet de gardien, ₽ et une capacité rare' },
   boutique: { label: 'Marché Kecleon', text: 'Cartes, objets et améliorations (pas de baies)' },
-  centre: { label: 'Centre Pokémon', text: 'Repos ou entraînement' },
+  centre: { label: 'Centre Pokémon', text: 'Repos (40 % des PV max) ou entraînement' },
   evenement: { label: 'Événement', text: 'Qui sait ce qui t’attend ?' },
   final: { label: 'Palkia', text: 'Le maître de l’espace' },
 };

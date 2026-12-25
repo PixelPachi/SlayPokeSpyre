@@ -439,5 +439,11 @@
 "Fin de la Nuit Noire": "End of the Darkest Day",
 "* et * ont vaincu Éthernatos : le ciel de Galar retrouve ses étoiles. Merci d'avoir joué !": "* and * defeated Eternatus: Galar's sky gets its stars back. Thanks for playing!",
 "* est tombé pendant la Nuit Noire, à l'étage *.": "* fell during the Darkest Day, on floor *.",
-"« Bonjour ! Bienvenue au Centre Pokémon de Galar. »": "“Hello! Welcome to the Galar Pokémon Center.”"
+"« Bonjour ! Bienvenue au Centre Pokémon de Galar. »": "“Hello! Welcome to the Galar Pokémon Center.”",
+"Équilibrage : Ho-Oh, Zygarde, Boss Rush, Run du jour": "Balance: Ho-Oh, Zygarde, Boss Rush, Daily Run",
+"Ho-Oh est moins écrasant : # PV (au lieu de #), Feu Sacré # (Brûlure #), Rapace #, Déflagration #, son Zénith ne donne plus d’Attaque, et il renaît avec # % de ses PV (au lieu de # %) et Attaque #.": "Ho-Oh is less crushing: # HP (instead of #), Sacred Fire # (Burn #), Brave Bird #, Fire Blast #, its Sunny Day no longer gives Attack, and it revives with # % of its HP (instead of # %) and Attack #.",
+"Zygarde : # PV (au lieu de #), Danse Draco Attaque #, Force Chtonienne #, Myria-Flèches # × #, Rassemblement Attaque # ; en Forme Parfaite il subit # % de dégâts en moins (au lieu de # %).": "Zygarde: # HP (instead of #), Dragon Dance Attack #, Core Enforcer #, Thousand Arrows # × #, Gathering Attack #; in Complete Forme it takes # % less damage (instead of # %).",
+"Boss Rush : le Centre Pokémon soigne # % des PV max (au lieu de # %).": "Boss Rush: the Pokémon Center heals # % of max HP (instead of # %).",
+"Run du jour : le Pokémon au sommet tourne mieux. Sur # jours, Dialga Primal, Palkia, Giratina Originel, Éthernatos et un champion passent chacun une fois, jamais deux jours de suite.": "Daily Run: the summit Pokémon rotates better. Over # days, Primal Dialga, Palkia, Giratina Origin, Eternatus and a champion each appear once, never two days in a row.",
+"Repos (# % des PV max) ou entraînement": "Rest (# % of max HP) or training"
 }

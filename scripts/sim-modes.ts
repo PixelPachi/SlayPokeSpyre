@@ -104,7 +104,7 @@ for (const ch of CHARS) for (let s = 0; s < N; s++) {
         run.addBerry(run.rollBerry());
       }
     } else if (st.type === 'centre') {
-      if (run.hp < run.maxHp * 0.7) run.heal(Math.round(run.maxHp * 0.3)); else upgradeBest(run, 1);
+      if (run.hp < run.maxHp * 0.7) run.heal(Math.round(run.maxHp * 0.4)); else upgradeBest(run, 1); // Centre du Boss Rush : 40 %
     } else if (st.type === 'boutique') shop(run);
     // événements : non simulés (sans effet)
   }

@@ -102,8 +102,8 @@ const SPECS: Record<string, Spec> = {
     moves: [{ id: 'mega-seisme', name: 'Méga-Séisme', weight: 25, intent: 'attaque', pokeType: 'sol', damage: 8, playerStatus: { status: 'peur', stacks: 1 }, signature: true }],
   },
   'ho-oh': {
-    gimmick: { id: 'renaissance', name: 'Renaissance', text: 'La première fois qu’il tombe K.O., il renaît de ses cendres avec 40 % de ses PV et Attaque +2.' },
-    moves: [{ id: 'feu-sacre', name: 'Feu Sacré', art: 'sig-feu-sacre', weight: 25, intent: 'attaque', pokeType: 'feu', damage: 24, playerStatus: { status: 'brulure', stacks: 3 }, signature: true }],
+    gimmick: { id: 'renaissance', name: 'Renaissance', text: 'La première fois qu’il tombe K.O., il renaît de ses cendres avec 25 % de ses PV et Attaque +1.' },
+    moves: [{ id: 'feu-sacre', name: 'Feu Sacré', art: 'sig-feu-sacre', weight: 25, intent: 'attaque', pokeType: 'feu', damage: 16, playerStatus: { status: 'brulure', stacks: 2 }, signature: true }],
   },
   'dialga-primal': {
     gimmick: { id: 'distorsion', name: 'Distorsion du Temps', text: 'À partir du 3e tour, le temps se fige : tu as 1 PA de moins jusqu’à la fin du combat. Après Hurle-Temps, tu as 2 PA de moins au tour suivant.' },

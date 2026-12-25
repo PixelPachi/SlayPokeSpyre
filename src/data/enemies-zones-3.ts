@@ -312,12 +312,12 @@ export const ZONES3_ENEMIES: EnemyDef[] = [
   },
   // Gardien : Ho-Oh, qui renaît de ses cendres
   {
-    id: 'ho-oh', name: 'Ho-Oh', dex: 250, types: ['feu', 'vol'], hp: [214, 214],
+    id: 'ho-oh', name: 'Ho-Oh', dex: 250, types: ['feu', 'vol'], hp: [166, 166],
     moves: [
-      { id: 'rapace', name: 'Rapace', weight: 25, intent: 'attaque', pokeType: 'vol', damage: 24, recoil: 8 },
-      { id: 'deflagration', name: 'Déflagration', weight: 25, intent: 'attaque', pokeType: 'feu', damage: 20, playerStatus: { status: 'brulure', stacks: 2 } },
+      { id: 'rapace', name: 'Rapace', weight: 25, intent: 'attaque', pokeType: 'vol', damage: 18, recoil: 8 },
+      { id: 'deflagration', name: 'Déflagration', weight: 25, intent: 'attaque', pokeType: 'feu', damage: 15, playerStatus: { status: 'brulure', stacks: 2 } },
       { id: 'extrasenseur', name: 'Extrasenseur', weight: 20, intent: 'attaque', pokeType: 'psy', damage: 9, hits: 2, playerStatus: { status: 'peur', stacks: 1 } },
-      { id: 'zenith-hooh', name: 'Zénith', weight: 15, intent: 'boost', meteo: 'zenith', block: 20, selfStatus: { status: 'attaque', stacks: 2 } },
+      { id: 'zenith-hooh', name: 'Zénith', weight: 15, intent: 'boost', meteo: 'zenith', block: 20 },
     ],
   },
 ];

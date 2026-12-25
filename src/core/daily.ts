@@ -36,7 +36,28 @@ export function todayKey(d = new Date()): string {
 }
 
 /** Pokémon qui peuvent remplacer Dialga Primal dans la Run du jour (ou 'champion' : un Pokémon jouable). */
-const DAILY_FINALS: [string, number][] = [['dialga-primal', 2], ['palkia-rush', 3], ['giratina-originel', 2], ['ethernatos', 2], ['champion', 4]];
+const DAILY_FINALS = ['dialga-primal', 'palkia-rush', 'giratina-originel', 'ethernatos', 'champion'] as const;
+
+/** Numéro du jour (jours depuis le 1er janvier 2026). */
+function dayNumber(date: string): number {
+  const [y, m, d] = date.split('-').map(Number);
+  return Math.round((Date.UTC(y, m - 1, d) - Date.UTC(2026, 0, 1)) / 86400000);
+}
+
+/** Pokémon final du jour : chaque bloc de 5 jours passe par les 5 possibilités, dans un ordre mélangé (jamais deux fois de suite). */
+export function dailyFinal(date: string): (typeof DAILY_FINALS)[number] {
+  const n = dayNumber(date), k = DAILY_FINALS.length;
+  const block = Math.floor(n / k);
+  const order = (b: number) => new Rng(`jour-final:${b}`).shuffle([...DAILY_FINALS]);
+  // Pas deux fois le même d'un bloc à l'autre (dernier jour d'un bloc, premier du suivant)
+  const adjusted = (b: number): string[] => {
+    let cur = order(b);
+    if (b > 0) { const prev = adjusted(b - 1); if (cur[0] === prev[k - 1]) cur = [...cur.slice(1), cur[0]]; }
+    return cur;
+  };
+  const cur = adjusted(Math.max(0, block));
+  return cur[((n % k) + k) % k] as (typeof DAILY_FINALS)[number];
+}
 
 /** Objets qu'un Pokémon peut tenir au départ (hors objets de départ, de gardien et de quête). */
 export function startRelicPool(c: CharacterId, withGuardian = true): string[] {
@@ -57,9 +78,7 @@ export function dailySetup(date = todayKey()): DailySetup {
   const cards: string[] = [];
   // (Quelorior n'apprend pas de cartes : il les copie)
   while (character !== 'quelorior' && cards.length < 2 && cardPool.length) cards.push(cardPool.splice(rng.int(0, cardPool.length - 1), 1)[0]);
-  const total = DAILY_FINALS.reduce((s, [, w]) => s + w, 0);
-  let roll = rng.next() * total, final = 'dialga-primal';
-  for (const [id, w] of DAILY_FINALS) { if ((roll -= w) < 0) { final = id; break; } }
+  const final: string = dailyFinal(date);
   const champ = final === 'champion' ? rng.pick(DAILY_ROSTER.filter((x) => x !== character)) : undefined;
   return {
     date, seed: `JOUR-${date}`, character, zones, relics, cards, noStarter: rng.next() < 0.2,

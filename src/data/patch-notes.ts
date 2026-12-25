@@ -4,6 +4,16 @@ export interface PatchNote { date: string; title: string; items: string[] }
 export const PATCH_NOTES: PatchNote[] = [
   {
     date: '25 décembre 2026',
+    title: 'Équilibrage : Ho-Oh, Zygarde, Boss Rush, Run du jour',
+    items: [
+      'Ho-Oh est moins écrasant : 166 PV (au lieu de 214), Feu Sacré 16 (Brûlure 2), Rapace 18, Déflagration 15, son Zénith ne donne plus d’Attaque, et il renaît avec 25 % de ses PV (au lieu de 40 %) et Attaque +1.',
+      'Zygarde : 196 PV (au lieu de 226), Danse Draco Attaque +2, Force Chtonienne 20, Myria-Flèches 6 × 3, Rassemblement Attaque +1 ; en Forme Parfaite il subit 15 % de dégâts en moins (au lieu de 25 %).',
+      'Boss Rush : le Centre Pokémon soigne 40 % des PV max (au lieu de 30 %).',
+      'Run du jour : le Pokémon au sommet tourne mieux. Sur 5 jours, Dialga Primal, Palkia, Giratina Originel, Éthernatos et un champion passent chacun une fois, jamais deux jours de suite.',
+    ],
+  },
+  {
+    date: '25 décembre 2026',
     title: 'Nouveau mode : Partie personnalisée · Run du jour',
     items: [
       'Partie personnalisée : choisis ton Pokémon et son skin, la zone de chaque acte, jusqu’à 3 objets tenus au départ, et retire ton objet de départ si tu veux. Seuls les Pokémon, skins, objets et cartes que tu as débloqués sont disponibles. Elle ne rapporte ni EXP ni niveaux, et seul son propre succès peut se débloquer.',

@@ -244,7 +244,7 @@ export function playFight(run: Run, enemies: string[], seed: string, boss: boole
       const tgt = c.needsTarget(card) ? forced ?? alive[0]?.uid : undefined;
       // Vérification : dégâts affichés sur la carte = dégâts infligés (carte à un seul effet de dégâts, cible qui survit)
       const dd = c.def(card);
-      const simple = tgt !== undefined && dd.effects.length === 1 && dd.effects[0].kind === 'degats' && !dd.effects[0].hitsMax && !c.player.familiar;
+      const simple = tgt !== undefined && dd.effects.length === 1 && dd.effects[0].kind === 'degats' && !dd.effects[0].hitsMax && !dd.effects[0].nonLetal && !c.player.familiar; // Faux-Chage : laisse 1 PV, pas un écart
       const tFoe = tgt !== undefined ? c.enemy(tgt) : undefined;
       const shown = simple && tFoe ? c.previewOn(card, tgt!) : null;
       const pool0 = tFoe ? tFoe.hp + tFoe.block : 0;

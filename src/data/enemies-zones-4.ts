@@ -80,14 +80,14 @@ export const ZONES4_ENEMIES: EnemyDef[] = [
   mon('bruyverne', 'Bruyverne', 715, ['vol', 'dragon'], [120, 126], [atk('Dracochoc', 'dragon', 18), atk('Lame d’Air', 'vol', 15, ps('peur', 1)), hand('Ultrason', 'confusion', 2, 15), boost('Danse Draco', ss('attaque', 3), 20)]),
   mon('galeking', 'Galeking', 306, ['acier', 'roche'], [126, 132], [atk('Tête de Fer', 'acier', 19), atk('Lame de Roc', 'roche', 17), def('Mur de Fer', 24, ss('defense', 2)), atk('Séisme', 'sol', 14)]),
   // Gardien : Zygarde, qui rassemble ses Cellules à la moitié de ses PV (Forme Parfaite)
-  mon('zygarde', 'Zygarde', 718, ['dragon', 'sol'], [226, 226], [
-    atk('Dracochoc', 'dragon', 18), atk('Séisme', 'sol', 15), atk('Morsure', 'tenebres', 11, ps('defense', -1)), boost('Danse Draco', { ...ss('attaque', 3), block: 18 }, 20),
-    { id: 'force-chtonienne', name: 'Force Chtonienne', weight: 25, intent: 'attaque', pokeType: 'dragon', damage: 22, pierce: true, signature: true },
-    { id: 'myria-fleches', name: 'Myria-Flèches', weight: 0, intent: 'attaque', pokeType: 'sol', damage: 8, hits: 3 },
-    { id: 'rassemblement', name: 'Rassemblement', weight: 0, intent: 'boost', block: 30, selfStatus: { status: 'attaque', stacks: 2 } },
+  mon('zygarde', 'Zygarde', 718, ['dragon', 'sol'], [196, 196], [
+    atk('Dracochoc', 'dragon', 18), atk('Séisme', 'sol', 15), atk('Morsure', 'tenebres', 11, ps('defense', -1)), boost('Danse Draco', { ...ss('attaque', 2), block: 18 }, 20),
+    { id: 'force-chtonienne', name: 'Force Chtonienne', weight: 25, intent: 'attaque', pokeType: 'dragon', damage: 20, pierce: true, signature: true },
+    { id: 'myria-fleches', name: 'Myria-Flèches', weight: 0, intent: 'attaque', pokeType: 'sol', damage: 6, hits: 3 },
+    { id: 'rassemblement', name: 'Rassemblement', weight: 0, intent: 'boost', block: 30, selfStatus: { status: 'attaque', stacks: 1 } },
   ], {
     gimmick: { id: 'rassemblement', name: 'Rassemblement', text: 'À la moitié de ses PV, il rassemble toutes ses Cellules et devient Zygarde Forme Parfaite.' },
     phase2: { below: 0.5, name: 'Zygarde Forme Parfaite', pattern: ['rassemblement', 'force-chtonienne', 'myria-fleches', 'dracochoc', 'seisme', 'myria-fleches'], block: 30,
-      transform: { name: 'Zygarde Forme Parfaite', sprite: '10120', types: ['dragon', 'sol'], gimmick: { id: 'forme-parfaite', name: 'Forme Parfaite', text: 'Toutes ses Cellules sont réunies : il subit 25 % de dégâts en moins.' } } },
+      transform: { name: 'Zygarde Forme Parfaite', sprite: '10120', types: ['dragon', 'sol'], gimmick: { id: 'forme-parfaite', name: 'Forme Parfaite', text: 'Toutes ses Cellules sont réunies : il subit 15 % de dégâts en moins.' } } },
   }),
 ];

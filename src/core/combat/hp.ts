@@ -101,11 +101,11 @@ export function applyHpLoss(c: Combat, f: Fighter, who: Who, amount: number): vo
   if (f.hp <= 0 && typeof who === 'number' && c.gimmickOf(f as EnemyState) === 'renaissance' && !(f as EnemyState).flags.reborn) {
     const e = f as EnemyState;
     e.flags.reborn = 1;
-    e.hp = Math.round(e.maxHp * 0.4);
+    e.hp = Math.round(e.maxHp * 0.25);
     e.statuses = {}; // ses brûlures et ses poisons partent en fumée
     c.events.push({ type: 'heal', target: who, amount: e.hp });
     c.events.push({ type: 'enemy-move', uid: who, name: `${e.name} renaît de ses cendres !` });
-    c.addStatus(e, who, 'attaque', 2);
+    c.addStatus(e, who, 'attaque', 1);
     return;
   }
   if (f.hp <= 0) {

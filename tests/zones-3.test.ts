@@ -57,12 +57,12 @@ describe('Neuvartault, Grotte Taupiqueur, Tour Carillon', () => {
     expect(d.hits).toBe(2);
   });
 
-  it('Ho-Oh renaît une seule fois avec 40 % de ses PV', () => {
+  it('Ho-Oh renaît une seule fois avec 25 % de ses PV', () => {
     const c = fight(['ho-oh']);
     const h = c.enemies[0];
     c.dealDamage(h, h.uid, h.hp + 50, 'normal');
-    expect(h.hp).toBe(Math.round(h.maxHp * 0.4));
-    expect(h.statuses.attaque).toBe(2);
+    expect(h.hp).toBe(Math.round(h.maxHp * 0.25));
+    expect(h.statuses.attaque).toBe(1);
     c.dealDamage(h, h.uid, h.hp + 50, 'normal');
     expect(h.hp).toBe(0);
   });
