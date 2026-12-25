@@ -29,7 +29,7 @@ import { asset, fitStage, installTooltips, showAchievement, toast } from './ui/u
 import { installMobile } from './ui/mobile';
 import { checkAchievements, setSkinCounter, type AchievementDef } from './core/achievements';
 import { CHARACTERS } from './data/characters';
-import { addHistory, beatenBosses, equippedSkin, skinUnlocked, recordRunStats, characterRelics, characterUnlocks, playableCharacters, clearRun, exportAll, grantExp, importAll, loadRunData, loadSave, recordEncounter, saveHooks, saveRun, unlockCharacters, writeSave } from './core/save';
+import { testMode, addHistory, beatenBosses, equippedSkin, skinUnlocked, recordRunStats, characterRelics, characterUnlocks, playableCharacters, clearRun, exportAll, grantExp, importAll, loadRunData, loadSave, recordEncounter, saveHooks, saveRun, unlockCharacters, writeSave } from './core/save';
 import { confirmBox, renderGlossary, renderSaveScreen, renderTitle } from './ui/title-view';
 import { expBreakdown } from './data/unlocks';
 import { ENEMY_DEFS } from './data/enemies';
@@ -373,7 +373,7 @@ function startRun(character: CharacterId, mode: GameMode = new URLSearchParams(l
   if (params.get('skin')) run.applySkin(params.get('skin')!, skinDef(character, params.get('skin')!)); // test : ?skin=primordial
   syncSkinLabels(run);
   // Objets de départ des skins débloqués : tous les Pokémon peuvent les trouver (sauf ceux liés à une mécanique, comme le Corail)
-  run.sharedRelics = (Object.keys(SKINS) as CharacterId[]).flatMap((c) => SKINS[c].filter((k) => k.relic && RELIC_DEFS[k.relic]?.shared && skinUnlocked(save, c, k)).map((k) => k.relic!));
+  run.sharedRelics = [...(Object.keys(SKINS) as CharacterId[]).flatMap((c) => SKINS[c].filter((k) => k.relic && RELIC_DEFS[k.relic]?.shared && skinUnlocked(save, c, k)).map((k) => k.relic!)), ...(save.nuitWins || testMode() ? ['champignon-dynamax'] : [])];
   // Skins qui ouvrent les cartes d'autres types : on connaît les cartes débloquées par chaque Pokémon
   if (skinDef(character, run.skin)?.typeCardsUnlocked) run.extraUnlocked = (['riolu', 'vipelierre', 'kangourex', 'caninos', 'mew', 'quelorior', 'duo', 'mime', 'munja', 'zorua', 'evoli', 'zeraora', 'brindibou', 'cremy'] as CharacterId[]).flatMap((c) => characterUnlocks(save, c));
   // Capsule Universelle : cartes débloquées de tous les Pokémon jouables et skins débloqués
@@ -965,6 +965,13 @@ function endRun(run: Run, victory: boolean): void {
     save.tournoiWins = (save.tournoiWins ?? 0) + 1;
     save.tournoiChampion = { character: run.character, skin: run.skin, deck: run.deck.map((k) => ({ defId: k.defId, upgraded: k.upgraded })) };
     (save.completions ??= {})[`${run.character}:tournoi`] ??= Date.now();
+    writeSave(save);
+  }
+  // Nuit Noire remportée : 4 cartes du Pokémon débloquées, et le Champignon Dynamax pour tous
+  if (run.mode === 'nuit' && victory) {
+    if (!save.nuitWins) showAchievement({ name: 'Nouvel objet : Champignon Dynamax', icon: '🍄', text: 'Il peut maintenant apparaître dans tous les modes : contre un gardien, tu peux te Dynamaxer pendant 3 tours.', hard: true }, 300);
+    save.nuitWins = (save.nuitWins ?? 0) + 1;
+    (save.completions ??= {})[`${run.character}:nuit`] ??= Date.now();
     writeSave(save);
   }
   if (run.mode === 'rush' && victory) {

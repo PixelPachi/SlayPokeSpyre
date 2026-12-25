@@ -366,6 +366,9 @@ export const RELICS: RelicDef[] = [
     text: 'Commence chaque combat avec Attaque +1.' },
   { id: 'grelot-coque', name: 'Grelot Coque', sprite: 'shell-bell', rarity: 'commun', owner: 'commun',
     text: 'Chaque fois que tu joues une carte Attaque, récupère 1 PV.' },
+  // Nuit Noire remportée (par n'importe quel Pokémon) : peut apparaître dans tous les modes
+  { id: 'champignon-dynamax', name: 'Champignon Dynamax', sprite: 'max-mushrooms', rarity: 'rare', owner: 'evenement', shared: true,
+    text: 'Contre un gardien, tu peux te Dynamaxer une fois : pendant 3 tours, tes attaques deviennent des capacités Dynamax (dégâts ×1,5 et un effet selon leur type).' },
   { id: 'piece-rune', name: 'Pièce Rune', sprite: 'amulet-coin', rarity: 'commun', owner: 'commun',
     text: 'Tu gagnes 50 % de Pokédollars en plus après les combats.' },
   { id: 'casque-brut', name: 'Casque Brut', sprite: 'rocky-helmet', rarity: 'peu-commun', owner: 'commun',

@@ -4,6 +4,16 @@ export interface PatchNote { date: string; title: string; items: string[] }
 export const PATCH_NOTES: PatchNote[] = [
   {
     date: '25 décembre 2026',
+    title: 'Cartes de la Nuit Noire et du Boss Rush, Champignon Dynamax',
+    items: [
+      'Vaincre Éthernatos avec un Pokémon débloque ses 4 cartes de la Nuit Noire pour tous les modes : chacune a un bonus quand tu es Dynamax (et certaines prolongent le Dynamax d’un tour).',
+      'Remporter le Boss Rush avec un Pokémon débloque ses 4 cartes du Boss Rush pour tous les modes : elles jouent sur ses mécaniques, avec un bonus contre un gardien ou un dominant.',
+      'Nouvel objet : le Champignon Dynamax. Une fois la Nuit Noire remportée, il peut apparaître dans tous les modes ; contre un gardien, il permet de se Dynamaxer pendant 3 tours.',
+      'Les nouvelles cartes sont visibles dans le Glossaire, sous les cartes de Champion de chaque Pokémon.',
+    ],
+  },
+  {
+    date: '25 décembre 2026',
     title: 'Nouveau mode : la Nuit Noire',
     items: [
       'Une grande carte de Galar avec combats, événements, Centres, Marchés et trésors. Au milieu, un embranchement : Zacian ou Zamazenta (formes de base).',

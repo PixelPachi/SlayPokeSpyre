@@ -89,7 +89,7 @@ export type PowerId =
   | 'rancune-eternelle' | 'grief-absolu'; // Zorua d'Hisui
 
 /** Condition des effets « si » : Aura (avant l'attaque), statut de la cible ou du lanceur, mur actif, carte d'un autre Pokémon jouée ce tour. */
-export type SiCond = { aura: number } | { cible: StatusId } | { soi: StatusId; min?: number } | { mur: true } | { autrePoke: true };
+export type SiCond = { aura: number } | { cible: StatusId } | { soi: StatusId; min?: number } | { mur: true } | { autrePoke: true } | { gardien: true } | { dynamax: true };
 
 export type Effect =
   | {
@@ -364,6 +364,7 @@ export type Effect =
   | { kind: 'consomme-aura'; amount: number }
   | { kind: 'prochaine-gratuite' } // Grande Éclipse : la prochaine carte jouée est gratuite
   | { kind: 'si'; cond: SiCond; fx: Effect[] } // effets bonus sous condition
+  | { kind: 'prolonge-dynamax'; amount: number } // le Dynamax dure X tours de plus
   | { kind: 'pioche-gratuite'; amount: number } // pioche ; les cartes piochées coûtent 0 ce tour
   | { kind: 'temps-arrete' } // Hurle-Temps copié : les ennemis passent leur prochain tour (une fois par combat)
   | { kind: 'statut-hasard'; status: StatusId; stacks: number } // applique un statut à un autre ennemi au hasard

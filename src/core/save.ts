@@ -3,6 +3,8 @@ import { EEVEE_EVOS } from '../data/evoli';
 import type { CharacterId } from './model';
 import { levelFor, unlockedCards, unlockedRelics } from '../data/unlocks';
 import { championCards } from '../data/cards-tournoi';
+import { nuitCards } from '../data/cards-nuit';
+import { rushCards } from '../data/cards-rush';
 import { SKINS, killKey, type SkinDef, type SkinStat } from '../data/skins';
 
 const KEY = 'slaypokespyre-save-v1';
@@ -50,6 +52,8 @@ export interface SaveData {
   tournoiWins?: number;
   /** Dernier vainqueur du tournoi : il devient le Champion en titre jusqu'à la prochaine victoire. */
   tournoiChampion?: import('./tournoi').TournoiChampion;
+  /** La Nuit Noire remportée (Éthernatos vaincu), tous Pokémon confondus : débloque le Champignon Dynamax. */
+  nuitWins?: number;
   /** Cartes Solaires ou Lunaires jouées, tous Pokémon confondus (skin Évoli Éclipse). */
   astralPlayed?: number;
 }
@@ -326,6 +330,16 @@ export function tournoiWon(s: SaveData, c: CharacterId): boolean {
   return testMode() || s.completions?.[`${c}:tournoi`] !== undefined;
 }
 
+/** Éthernatos a été vaincu avec ce Pokémon (cartes de la Nuit Noire débloquées). */
+export function nuitWon(s: SaveData, c: CharacterId): boolean {
+  return testMode() || s.completions?.[`${c}:nuit`] !== undefined;
+}
+
+/** Le Boss Rush a été remporté avec ce Pokémon (cartes du Boss Rush débloquées). */
+export function rushWon(s: SaveData, c: CharacterId): boolean {
+  return testMode() || s.completions?.[`${c}:boss-rush`] !== undefined;
+}
+
 const RUBANS: Record<CharacterId, string> = {
   riolu: 'ruban-aura', vipelierre: 'ruban-sylvestre', kangourex: 'ruban-maternel', caninos: 'ruban-flamboyant', mew: 'ruban-ancestral',
   quelorior: 'ruban-artiste', duo: 'ruban-jumeaux', mime: 'ruban-scene', munja: 'ruban-spectral', zorua: 'ruban-illusion', evoli: 'ruban-evolution', zeraora: 'ruban-plasma', brindibou: 'ruban-plume', cremy: 'ruban-sucre',
@@ -333,7 +347,7 @@ const RUBANS: Record<CharacterId, string> = {
 export const championRelic = (c: CharacterId): string | undefined => RUBANS[c];
 
 function ownUnlocks(s: SaveData, c: CharacterId): string[] {
-  return [...unlockedCards(c, characterLevel(s, c)), ...(tournoiWon(s, c) ? championCards(c) : [])];
+  return [...unlockedCards(c, characterLevel(s, c)), ...(tournoiWon(s, c) ? championCards(c) : []), ...(nuitWon(s, c) ? nuitCards(c) : []), ...(rushWon(s, c) ? rushCards(c) : [])];
 }
 
 export function characterUnlocks(s: SaveData, c: CharacterId): string[] {

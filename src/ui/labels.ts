@@ -477,10 +477,11 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
       case 'recupere-epuisee': parts.push(`${e.count > 1 ? `${e.count} cartes épuisées` : '1 carte épuisée'} au hasard ${e.count > 1 ? 'reviennent' : 'revient'} en main.`); break;
       case 'lien-destin': parts.push(`Si tu as au moins ${e.min} cartes épuisées, la cible tombe à 1 PV.`); break;
       case 'prochaine-gratuite': parts.push('Ta prochaine carte jouée est gratuite.'); break;
+      case 'prolonge-dynamax': parts.push(`Le Dynamax dure <b>${e.amount}</b> tour${e.amount > 1 ? 's' : ''} de plus.`); break;
       case 'si': {
         const inner = cardText({ ...d, effects: e.fx, keywords: undefined, requires: undefined }, null, null).replace(/<\/?p[^>]*>/g, ' ').replace(/<br>/g, ' ').trim();
         const k = e.cond;
-        const head = 'aura' in k ? `Avec ${k.aura} Aura ou plus` : 'cible' in k ? `Si la cible a ${STATUS_INFO[k.cible].label}` : 'soi' in k ? `Si tu as ${(k.min ?? 1) > 1 ? `${k.min} ` : ''}${STATUS_INFO[k.soi].label}` : 'mur' in k ? 'Si tu as un mur actif' : 'Si tu as joué une carte d’un autre Pokémon ce tour';
+        const head = 'aura' in k ? `Avec ${k.aura} Aura ou plus` : 'cible' in k ? `Si la cible a ${STATUS_INFO[k.cible].label}` : 'soi' in k ? `Si tu as ${(k.min ?? 1) > 1 ? `${k.min} ` : ''}${STATUS_INFO[k.soi].label}` : 'mur' in k ? 'Si tu as un mur actif' : 'gardien' in k ? 'Contre un gardien ou un dominant' : 'dynamax' in k ? 'Si tu es Dynamax' : 'Si tu as joué une carte d’un autre Pokémon ce tour';
         parts.push(`${head} : ${lcFirst(inner)}`);
         break;
       }

@@ -13,10 +13,13 @@ export function condMet(c: Combat, cond: SiCond, target: EnemyState | null | und
   if ('soi' in cond) return (p.statuses[cond.soi] ?? 0) >= (cond.min ?? 1);
   if ('mur' in cond) return !!(p.statuses['mur-protection'] || p.statuses['mur-lumiere']);
   if ('autrePoke' in cond) return c.otherPokeTurn === c.turn;
+  if ('gardien' in cond) return c.boss || c.elite; // contre un gardien ou un dominant
+  if ('dynamax' in cond) return c.dynaTurns > 0;
   return false;
 }
 
 export const CONDITION_EFFECTS: EffectHandlers = {
+  'prolonge-dynamax': (c, eff) => { if (c.dynaTurns > 0) { c.dynaTurns += eff.amount; c.events.push({ type: 'player-move', name: `Le Dynamax dure ${eff.amount > 1 ? `${eff.amount} tours` : '1 tour'} de plus !` }); } },
   'prochaine-gratuite': (c) => { c.nextFree++; c.events.push({ type: 'player-move', name: 'Grande Éclipse : ta prochaine carte sera gratuite !' }); },
   si: (c, eff, d, target) => {
     if (!condMet(c, eff.cond, target)) return;
