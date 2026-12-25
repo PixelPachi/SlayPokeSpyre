@@ -1003,6 +1003,7 @@ function endRun(run: Run, victory: boolean): void {
     const cut = Math.round(exp * 0.4);
     if (cut > 0) { lines.push({ label: 'Boss Rush (−40 % d’EXP)', amount: -cut }); exp -= cut; }
   }
+  if (run.mode === 'nuit') lines = lines.map((l) => (l.label === 'Tour du Temps conquise !' ? { ...l, label: 'La Nuit Noire est dissipée !' } : l));
   // Partie personnalisée : ni EXP ni niveaux
   if (run.mode === 'perso') { lines = [{ label: 'Partie personnalisée : pas d’EXP', amount: 0 }]; exp = 0; }
   // Évoli : se débloque avec 8 types de cartes différents dans le même deck (vérifié à la fin de la run)

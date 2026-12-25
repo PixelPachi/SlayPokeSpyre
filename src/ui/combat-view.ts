@@ -88,6 +88,7 @@ export class CombatView {
     private opts: { seed: string; enemies: string[]; label: string; enemyPower?: number; boss?: boolean; elite?: boolean; oneHp?: boolean; echo?: boolean; champion?: import('../core/combat/champion').ChampionSetup },
     private onEnd: (r: CombatResult) => void,
   ) {
+    (window as unknown as { __cv?: unknown }).__cv = this; // tests automatisés (parcours complets)
     run.syncDuo();
     this.combat = new Combat({
       duoHp: run.duoHp ?? undefined, duoMax: run.duoHp ? { posipi: run.duoMaxOf('posipi'), negapi: run.duoMaxOf('negapi') } : undefined, relicOwner: run.relicOwner, duoFused: run.duoFused,

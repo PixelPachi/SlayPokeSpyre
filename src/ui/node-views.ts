@@ -200,7 +200,7 @@ export function renderCentre(root: HTMLElement, run: Run, done: Done): void {
   const taggable = run.deck.filter((c) => isCopy(c.defId) && (cardDef(c.defId).tags?.length ?? 0) < MAX_TAGS);
   root.innerHTML = shell(run, 'Centre Pokémon', `
     <h1 class="node-title">Centre Pokémon</h1>
-    <p class="node-sub">« Bonjour ! Bienvenue au Centre Pokémon de la Tour du Temps. »</p>
+    <p class="node-sub">« Bonjour ! Bienvenue au Centre Pokémon ${run.mode === 'nuit' ? 'de Galar' : 'de la Tour du Temps'}. »</p>
     <div class="choice-row centre-row">
       ${run.shedinja
         ? `<button class="choice centre-act meditate" ${run.relics.includes('ceinture-force') ? 'disabled' : ''}><img src="${asset('sprites/items/focus-sash.png')}" alt=""><b>Méditation de Munja</b><span>${run.relics.includes('ceinture-force') ? 'Tu tiens déjà une Ceinture Force' : 'Ajoute une Ceinture Force à tes objets tenus'}</span></button>`
@@ -1013,10 +1013,12 @@ export function renderRunEnd(
   const startLvl = xp.before;
   root.innerHTML = `
     <div class="run-end ${victory ? 'win' : 'lose'} ${run.mode === 'rush' ? 'rush' : ''}">
-      <h1>${run.mode === 'rush' ? (victory ? 'La faille est refermée !' : 'Fin du Boss Rush') : run.mode === 'perso' ? (victory ? 'Partie personnalisée terminée !' : 'Fin de la partie personnalisée') : run.mode === 'jour' ? (victory ? 'Run du jour réussie !' : 'Fin de la Run du jour') : victory ? 'Dialga Primal est apaisé !' : 'Fin de la run'}</h1>
+      <h1>${run.mode === 'rush' ? (victory ? 'La faille est refermée !' : 'Fin du Boss Rush') : run.mode === 'perso' ? (victory ? 'Partie personnalisée terminée !' : 'Fin de la partie personnalisée') : run.mode === 'jour' ? (victory ? 'Run du jour réussie !' : 'Fin de la Run du jour') : run.mode === 'nuit' ? (victory ? 'La Nuit Noire est dissipée !' : 'Fin de la Nuit Noire') : victory ? 'Dialga Primal est apaisé !' : 'Fin de la run'}</h1>
       <p>${run.mode === 'rush'
         ? (victory ? `${esc(name)} a vaincu Palkia et refermé la faille qu’il avait ouverte au-dessus des Colonnes Lances. L’espace se recoud doucement… Merci d'avoir joué !`
           : `${esc(name)} est tombé à l'étape ${run.floor + 1} du Boss Rush, dans les Colonnes Lances.`)
+        : run.mode === 'nuit'
+        ? (victory ? `${esc(name)} et ${run.nuitAlly === 'zamazenta' ? 'Zamazenta' : 'Zacian'} ont vaincu Éthernatos : le ciel de Galar retrouve ses étoiles. Merci d'avoir joué !` : `${esc(name)} est tombé pendant la Nuit Noire, à l'étage ${run.floor}.`)
         : victory && (run.finalBoss || run.finalChampion)
         ? `${esc(name)} a atteint le sommet de la Tour du Temps et vaincu ${esc(finalFoeName(run))}. Merci d'avoir joué !`
         : victory

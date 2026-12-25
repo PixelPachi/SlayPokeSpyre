@@ -434,5 +434,10 @@
 "*, champion": "*, champion",
 "Partie personnalisée : choisis ton Pokémon et son skin, la zone de chaque acte, jusqu’à # objets tenus au départ, et retire ton objet de départ si tu veux. Seuls les Pokémon, skins, objets et cartes que tu as débloqués sont disponibles. Elle ne rapporte ni EXP ni niveaux, et seul son propre succès peut se débloquer.": "Custom game: choose your Pokémon and its skin, the zone of each act, up to # starting held items, and remove your starting item if you want. Only the Pokémon, skins, items and cards you have unlocked are available. It gives no EXP or levels, and only its own achievement can be unlocked.",
 "Un Pokémon et un skin que tu as débloqués": "A Pokémon and a skin you have unlocked",
-"Jusqu’à # objets tenus déjà débloqués": "Up to # held items you have unlocked"
+"Jusqu’à # objets tenus déjà débloqués": "Up to # held items you have unlocked",
+"La Nuit Noire est dissipée !": "The Darkest Day is over!",
+"Fin de la Nuit Noire": "End of the Darkest Day",
+"* et * ont vaincu Éthernatos : le ciel de Galar retrouve ses étoiles. Merci d'avoir joué !": "* and * defeated Eternatus: Galar's sky gets its stars back. Thanks for playing!",
+"* est tombé pendant la Nuit Noire, à l'étage *.": "* fell during the Darkest Day, on floor *.",
+"« Bonjour ! Bienvenue au Centre Pokémon de Galar. »": "“Hello! Welcome to the Galar Pokémon Center.”"
 }

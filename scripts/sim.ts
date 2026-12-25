@@ -9,6 +9,8 @@ import { cardDef } from '../src/data/cards';
 import { SKINS, skinDef } from '../src/data/skins';
 import { writeFileSync } from 'fs';
 import { BERRY_DEFS } from '../src/data/berries';
+import { championSetup } from '../src/core/tournoi';
+import { championEnemies, TOURNOI_ROUNDS } from '../src/data/champions';
 import type { CardDef } from '../src/core/model';
 
 const N = Number(process.argv[2] ?? 40);
@@ -48,7 +50,7 @@ function sane(c: Combat): string | null {
 }
 
 /** IA : joue d'abord ce qui coûte le plus et cible l'ennemi le plus fragile ; mange une baie de soin si besoin. */
-export function playFight(run: Run, enemies: string[], seed: string, boss: boolean, elite = false, enemyPower?: number, champion?: import('../src/core/combat/champion').ChampionSetup): FightOut & { stolenUid?: number; fled?: boolean } {
+export function playFight(run: Run, enemies: string[], seed: string, boss: boolean, elite = false, enemyPower?: number, champion?: import('../src/core/combat/champion').ChampionSetup, extra: Record<string, unknown> = {}): FightOut & { stolenUid?: number; fled?: boolean } {
   run.syncDuo();
   const c = new Combat({
     duoHp: run.duoHp ?? undefined, relicOwner: run.relicOwner, duoFused: run.duoFused,
@@ -58,6 +60,7 @@ export function playFight(run: Run, enemies: string[], seed: string, boss: boole
     cremyCreme: run.cremyCreme, cremyFav: run.cremyFav,
     eeveeEvo: run.eeveeEvo, eeveeTalent: run.eeveeTalent, eeveeStayed: run.eeveeStayed,
     zoneRule: run.zone.rule === 'meteo-sauvage' ? 'meteo-sauvage' : run.zone.rule === 'glitch' ? 'glitch' : run.zone.rule === 'ultra' ? run.ultraRule : undefined,
+    ...extra,
   });
   c.drainEvents();
   (globalThis as { __lastCombat?: Combat }).__lastCombat = c;
@@ -67,6 +70,7 @@ export function playFight(run: Run, enemies: string[], seed: string, boss: boole
     let stuck = 0;
     let lastSig = '';
     // Baie de soin quand les PV sont bas
+    if (c.canDynamax && !c.dynaUsed) { c.dynamax(); c.drainEvents(); } // Dynamax dès que possible (Éthernatos, Champignon Dynamax)
     if (!c.duo && c.player.hp < c.player.maxHp * 0.4) {
       const i = run.berries.findIndex((id) => BERRY_DEFS[id]?.fx.heal);
       if (i >= 0) { const b = BERRY_DEFS[run.berries[i]]; if (c.useBerry(b.name, b.fx, c.aliveEnemies()[0]?.uid)) run.berries.splice(i, 1); c.drainEvents(); }
@@ -248,18 +252,23 @@ export function cardValue(d: CardDef): number {
 
 type RunOut = { ch: string; won: boolean; act: number; floor: number; prog: number; killer?: string; deck: string[]; relics: string[]; stalls: number };
 
-function simulate(ch: CharacterId, s: number, skin?: string): RunOut {
-  const seed = `SIM-${ch}-${skin ?? 'base'}-${s}`;
-  const run = new Run(seed, ch); run.welcomeDone = true; run.celebiDone = true; run.lacsDone = true;
+export function simulate(ch: CharacterId, s: number, skin?: string, init?: (run: Run) => Run | void, seedBase = 'SIM'): RunOut {
+  let seed = `${seedBase}-${ch}-${skin ?? 'base'}-${s}`;
+  let run = new Run(seed, ch);
+  const made = init?.(run); if (made) { run = made; seed = run.seed; }
+  run.welcomeDone = true; run.celebiDone = true; run.lacsDone = true;
   if (skin) run.applySkin(skin, skinDef(ch, skin));
   let stalls = 0;
   const done = (won: boolean, killer?: string): RunOut => ({ ch, won, act: run.act, floor: run.floor, prog: (run.act - 1) * 16 + run.floor + (won ? 16 : 0), killer, deck: run.deck.map((c) => c.defId), relics: [...run.relics], stalls });
   for (let steps = 0; steps < 400; steps++) {
     const av = run.available();
     if (av === 'boss') {
-      const ids = run.encounter('boss');
+      // Run du jour : un Pokémon jouable en champion au sommet (même réglage que le jeu)
+      const champ = run.act === LAST_ACT && run.finalChampion ? (() => { const st = championSetup(`${run.seed}-sommet`, TOURNOI_ROUNDS.length - 1, { character: run.finalChampion! }, run.deck); return { ...st, hp: Math.round(st.hp * 1.8) }; })() : undefined;
+      const ids = champ ? championEnemies(run.finalChampion!) : run.encounter('boss');
       const mh = run.maxHp;
-      const r = playFight(run, ids, `${seed}-boss-${run.act}`, true);
+      const r = playFight(run, ids, `${seed}-boss-${run.act}`, true, false, undefined, champ, { dynamax: ids.includes('ethernatos') || run.relics.includes('champignon-dynamax'), ally: run.mode === 'nuit' ? run.nuitAlly ?? undefined : undefined });
+      if (run.mode === 'nuit') { logFight(ids, 'Éthernatos', r, mh); return r.victory ? done(true) : done(false, ids.join('+')); }
       logFight(ids, `gardien acte ${run.act}`, r, mh);
       if (r.stalled) stalls++;
       if (!r.victory) return done(false, ids.join('+'));
@@ -276,6 +285,18 @@ function simulate(ch: CharacterId, s: number, skin?: string): RunOut {
     const node = [...av].sort((a, b) => pref(a) - pref(b) || run.rng.next() - 0.5)[0];
     run.moveTo(node.row, node.col);
     let type: string = node.type;
+    // La Nuit Noire : Zacian ou Zamazenta à l'embranchement, puis il rejoint ton camp
+    if (type === 'legende' && node.legend) {
+      const ids = [`${node.legend}-nuit`];
+      const mh = run.maxHp;
+      const r = playFight(run, ids, `${seed}-legende`, true);
+      logFight(ids, 'légendaire (Nuit Noire)', r, mh);
+      if (!r.victory) return done(false, ids.join('+'));
+      run.nuitMidpoint(node.legend);
+      for (const id of run.nuitRelicPools()[0]) run.addRelic(id);
+      const best = [...run.cardChoices('boss')].sort((a, b) => cardValue(cardDef(b)) - cardValue(cardDef(a)))[0]; if (best) run.addCard(best);
+      continue;
+    }
     if (type === 'evenement') { try { const m = run.rollMystery(); type = m === 'combat' ? 'combat' : m === 'tresor' ? 'tresor' : 'rien'; } catch (e) { bug(seed, ch, 'rollMystery', e); type = 'rien'; } }
     try {
       if (type === 'combat' || type === 'elite') {
@@ -319,6 +340,8 @@ function simulate(ch: CharacterId, s: number, skin?: string): RunOut {
   return done(false, 'boucle');
 }
 
+export const simBugs = bugs;
+export const simFights = fights;
 if (!process.env.SIM_LIB) main();
 function main(): void {
 const results: RunOut[] = [];
