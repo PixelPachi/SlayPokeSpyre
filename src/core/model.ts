@@ -270,6 +270,8 @@ export type Effect =
   | { kind: 'ajoute-pioche'; id: string; count: number } // mélange des exemplaires d'une carte dans ta pioche (pour ce combat)
   | { kind: 'pioche-spectre'; count: number; block: number } // pioche ; chaque Âme ou carte Spectre piochée donne de la Protection
   | { kind: 'pioche-ame'; count: number; dmg: number } // pioche ; si une Âme arrive, dégâts à tous les ennemis
+  | { kind: 'appat'; block: number } // Parc Safari : l'ennemi qui allait attaquer se met en défense (gagne `block` Protection)
+  | { kind: 'baume' } // Plaine Obsidienne : apaise un Pokémon frénétique jusqu'à la fin du tour
   | { kind: 'choix-dessus' } // choisis une carte de ta pioche à mettre au-dessus
   | { kind: 'degats-differes'; amount: number; name?: string } // Prescience : dégâts au début de ton prochain tour
   | { kind: 'double-tisse' } // Fil Astral : la prochaine carte tissée a ses valeurs doublées
@@ -439,6 +441,8 @@ export interface CardDef {
   xCost?: boolean;
   /** Carte chromatique (contour arc-en-ciel) : valeurs doublées. */
   chroma?: boolean;
+  /** Carte Téracristallisée (Bosquet Tagué) : son type a changé pour la run (identifiant « tera:<type>:<carte> »). */
+  tera?: PokeType;
   /** Carte « full art » : l'illustration remplit toute la carte (src/assets/cartes/full/<id>.webp). */
   fullArt?: boolean;
   /** Carte spéciale : jamais proposée en récompense ni en boutique (condition d'obtention unique, à venir). */
@@ -553,7 +557,8 @@ export type GimmickId =
   | 'mur-roc' | 'decharge' | 'multiecaille' | 'tempete-sable' | 'air-lock' | 'torche' | 'teravolt' | 'turbobrasier' | 'distorsion' | 'fantome-inconnu' | 'miroir-originel' | 'champion' | 'pression' | 'double-tete' | 'glaciation'
   | 'mer-primaire' | 'dynamax' | 'lame-indomptable' | 'bouclier-tenace' | 'orichalque' | 'moteur-hadron' | 'deguisement'
   | 'prisme-armure' | 'criniere-couchant' | 'ailes-aurore' | 'revenant' | 'voleur' | 'corps-en-or' | 'corrompu'
-  | 'motif-changeant' | 'mega-evolution' | 'renaissance';
+  | 'motif-changeant' | 'mega-evolution' | 'renaissance'
+  | 'troupeau' | 'decalquage' | 'frenetique' | 'rassemblement' | 'forme-parfaite';
 
 export interface EnemyDef {
   id: string;

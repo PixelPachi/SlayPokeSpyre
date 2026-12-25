@@ -74,6 +74,8 @@ export interface EnemyState extends Fighter {
   form?: string;
   /** Sprite après transformation (Necrozma Crinière du Couchant / Ailes de l'Aurore). */
   altSprite?: string;
+  /** Bosquet Tagué : Téracristallisé, avec ce type Téra (il remplace ses types). */
+  tera?: import('../types').PokeType;
 }
 
 /** Cible d'un événement : le joueur, ou l'uid d'un ennemi. */
@@ -181,5 +183,5 @@ export interface CombatOptions {
   /** Tournoi des Champions : le champion affronté et son deck. */
   champion?: import('./champion').ChampionSetup;
   /** Règle de zone : météo des Terres Sauvages, règle de l'Ultra-Brèche. */
-  zoneRule?: 'meteo-sauvage' | 'glitch' | import('../../data/zone-rules').UltraRuleId;
+  zoneRule?: 'meteo-sauvage' | 'glitch' | 'safari' | 'tera' | import('../../data/zone-rules').UltraRuleId;
 }

@@ -342,11 +342,11 @@ describe('zones', async () => {
     }
   });
 
-  it('l’acte 1 a 9 zones (avec Neuvartault et la Grotte Taupiqueur) et la zone change selon la run', () => {
-    expect(zonesOfAct(1)).toHaveLength(9);
+  it('l’acte 1 a 11 zones (avec le Parc Safari et le Bosquet Tagué) et la zone change selon la run', () => {
+    expect(zonesOfAct(1)).toHaveLength(11);
     const seen = new Set<string>();
-    for (let i = 0; i < 80; i++) seen.add(new Run(`Z${i}`, 'riolu').zone.id);
-    expect(seen.size).toBe(9);
+    for (let i = 0; i < 120; i++) seen.add(new Run(`Z${i}`, 'riolu').zone.id);
+    expect(seen.size).toBe(11);
   });
 
   it('les rencontres viennent de la zone de la run', () => {
@@ -503,10 +503,10 @@ describe('acte 2', async () => {
   const { ZONES, zonesOfAct } = await import('../src/data/zones');
   const { ENEMY_DEFS } = await import('../src/data/enemies');
 
-  it('9 zones (une par région + les Îles Écume, la Ville Engloutie, les Terres Sauvages et le Monde Glitché), avec des ennemis qui existent', () => {
+  it('10 zones (une par région + les Îles Écume, la Ville Engloutie, les Terres Sauvages, le Monde Glitché et la Plaine Obsidienne), avec des ennemis qui existent', () => {
     const z2 = zonesOfAct(2);
-    expect(z2).toHaveLength(9);
-    expect(new Set(z2.map((z) => z.region)).size).toBe(7);
+    expect(z2).toHaveLength(10);
+    expect(new Set(z2.map((z) => z.region)).size).toBe(8);
     for (const z of ZONES) {
       for (const id of [...z.encounters.flat(), ...z.elites.flat(), z.boss]) expect(ENEMY_DEFS[id], `${z.id} ${id}`).toBeDefined();
     }
@@ -546,11 +546,11 @@ describe('acte 2', async () => {
 describe('acte 3', async () => {
   const { Run, LAST_ACT } = await import('../src/core/run');
   const { zonesOfAct } = await import('../src/data/zones');
-  it('9 zones (une par région + le Repaire Rocket, la Tour Carillon, la Zone Zéro et l’Ultra-Brèche), et on y arrive après l’acte 2', () => {
+  it('10 zones (une par région + le Repaire Rocket, la Tour Carillon, la Zone Zéro, l’Ultra-Brèche et la Grotte Termi), et on y arrive après l’acte 2', () => {
     expect(LAST_ACT).toBe(4);
     const z3 = zonesOfAct(3);
-    expect(z3).toHaveLength(9);
-    expect(new Set(z3.map((z) => z.region)).size).toBe(8);
+    expect(z3).toHaveLength(10);
+    expect(new Set(z3.map((z) => z.region)).size).toBe(9);
     const run = new Run('ACTE3', 'caninos');
     run.nextAct();
     run.nextAct();

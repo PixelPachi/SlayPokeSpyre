@@ -254,10 +254,11 @@ describe('Capsule Mémoire et événements de zone', () => {
     const { ZONE_EVENTS } = await import('../src/data/events-zones');
     const { ZONES } = await import('../src/data/zones');
     const zones = ZONES.filter((z) => z.act <= 3).map((z) => z.id);
-    for (const z of zones) expect(ZONE_EVENTS.filter((e) => e.zone === z).length, z).toBe(1);
+    // une par zone (le Bosquet Tagué en a deux : le cristal Téra et l'atelier des Tag-Tag)
+    for (const z of zones) expect(ZONE_EVENTS.filter((e) => e.zone === z).length, z).toBe(z === 'bosquet-tague' ? 2 : 1);
     const r = new Run('ZE', 'riolu');
     const pick = (e: { zone?: string }) => !e.zone || e.zone === r.zone.id;
-    expect(ZONE_EVENTS.filter(pick).length).toBe(1);
+    expect(ZONE_EVENTS.filter(pick).length).toBe(r.zone.id === 'bosquet-tague' ? 2 : 1);
   });
 });
 

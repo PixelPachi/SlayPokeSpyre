@@ -71,7 +71,7 @@ describe('Crèmy', () => {
   });
   it('toutes les cartes sont débloquables', () => {
     const unlock = new Set(Object.values(UNLOCKS.cremy ?? {}).flat());
-    for (const d of CREMY_CARDS.filter((x) => x.rarity !== 'depart')) expect(unlock.has(d.id), d.id).toBe(true);
+    for (const d of CREMY_CARDS.filter((x) => x.rarity !== 'depart' && !x.special)) expect(unlock.has(d.id), d.id).toBe(true);
   });
   it('Aura Sucrée : +1 Arôme à chaque tour', () => {
     const { c } = setup(['crem-aura-sucree']);

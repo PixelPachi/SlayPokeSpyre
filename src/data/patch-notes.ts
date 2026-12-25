@@ -4,6 +4,17 @@ export interface PatchNote { date: string; title: string; items: string[] }
 export const PATCH_NOTES: PatchNote[] = [
   {
     date: '25 décembre 2026',
+    title: 'Quatre nouvelles zones',
+    items: [
+      'Parc Safari (acte 1, Kanto) : à chaque combat, un Appât (l’ennemi qui allait attaquer se met en défense) et un Caillou (3 dégâts, 0 PA) en main. Gardien : Tauros.',
+      'Bosquet Tagué (acte 1, Paldea) : à chaque combat, un ennemi se Téracristallise et peut lancer Téra Explosion. Chaque Téracristallisé vaincu donne un Éclat Téra ; avec 3 Éclats, change le type d’une de tes cartes. Deux événements : le cristal Téra et l’atelier des Tag-Tag (une carte taguée deux fois). Gardien : Tag-Tag.',
+      'Plaine Obsidienne (acte 2, Hisui) : le Seigneur Hachécateur est frénétique (immunisé aux dégâts) ; joue un Baume pour pouvoir le blesser pendant ton tour.',
+      'Grotte Termi (acte 3, Kalos) : des Cellules Zygarde sur la carte, +2 PV max chacune ; avec 7 Cellules, Force Chtonienne rejoint ton deck. Gardien : Zygarde, qui devient Forme Parfaite à la moitié de ses PV.',
+      'Brindibou et Crèmy ont leur carte signature full art (bénédiction de Célébi) : Flèche Lunaire et Festin Royal.',
+    ],
+  },
+  {
+    date: '25 décembre 2026',
     title: 'Nouvelles illustrations',
     items: [
       'Crèmy : 20 cartes redessinées, aux couleurs de la sucrerie qu’elles utilisent et avec des décors variés.',

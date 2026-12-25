@@ -117,6 +117,7 @@ export function renderCard(d: CardDef, o: CardRenderOptions = {}): string {
         <div class="card-cat">${CATEGORY_LABELS[d.category]}${o.stab && base ? ' <span class="stab" data-tip="Même type que ton Pokémon : dégâts ×1,25">★</span>' : ''}</div>
         <div class="card-text ${textLen(text) > 115 ? 'xlong' : textLen(text) > 80 ? 'long' : ''}"><span>${withStatusTips(text)}</span></div>
         ${o.key ? `<div class="card-key">${o.key}</div>` : ''}
+        ${d.tera ? `<div class="card-tera" data-tip="<b>Téracristallisée</b><br>Cette carte est de type ${TYPE_LABELS[d.tera]} pour toute la run."></div>` : ''}
         ${d.chroma ? `<div class="card-chroma-tip" data-tip="<b>✨ Carte chromatique</b><br>Toutes ses valeurs sont doublées (dégâts, Protection, soins, pioche, statuts…). Elle garde ce cadre arc-en-ciel pour toute la run.">✨</div>` : ''}
         ${d.enchants?.length ? `<div class="card-ench" data-tip="<b>Enchantement${d.enchants.length > 1 ? 's' : ''}</b>${d.enchants.map((k) => ENCHANTS[k] ? `<br>• <b>${ENCHANTS[k].name}</b> : ${ENCHANTS[k].text}` : '').join('')}">✦${d.enchants.length > 1 ? d.enchants.length : ''}</div>` : ''}
       </div>
@@ -125,7 +126,7 @@ export function renderCard(d: CardDef, o: CardRenderOptions = {}): string {
   }
   const orb = orbUrl(frameKey(d));
   return `
-    <div class="card ${d.character === 'duo' ? `duo-card duo-${d.duoFusion ? 'fusion' : d.duoSide ?? 'both'}` : ''} ${d.enchant ? `enchanted ench-${ENCHANTS[d.enchant]?.rarity ?? 'commun'}` : ''} rarity-${d.rarity} ${d.chroma ? 'chroma-card' : ''} ${d.glitch ? 'glitch-card' : ''} ${frame ? `has-frame frame-${frameKey(d)}` : ''} ${enemy && !copied ? 'enemy-move-card' : ''} ${artSource(d).id.includes('copie:') ? 'copy-card' : ''} ${d.tag ? 'tagged' : ''} ${d.dream ? 'dream-card' : ''} ${o.classes ?? ''}" ${o.uid !== undefined ? `data-uid="${o.uid}"` : ''}
+    <div class="card ${d.character === 'duo' ? `duo-card duo-${d.duoFusion ? 'fusion' : d.duoSide ?? 'both'}` : ''} ${d.enchant ? `enchanted ench-${ENCHANTS[d.enchant]?.rarity ?? 'commun'}` : ''} rarity-${d.rarity} ${d.chroma ? 'chroma-card' : ''} ${d.glitch ? 'glitch-card' : ''} ${frame ? `has-frame frame-${frameKey(d)}` : ''} ${enemy && !copied ? 'enemy-move-card' : ''} ${artSource(d).id.includes('copie:') ? 'copy-card' : ''} ${d.tag ? 'tagged' : ''} ${d.tera ? 'tera-card' : ''} ${d.dream ? 'dream-card' : ''} ${o.classes ?? ''}" ${o.uid !== undefined ? `data-uid="${o.uid}"` : ''}
          style="--tc:${CHARACTER_COLORS[d.character]};--type:${TYPE_COLORS[d.pokeType]};${frame ? `--frame:url('${frame}');` : ''}${d.tag ? `--tag:${TAG_COLORS[d.tag]?.color ?? '#fff'};--tagfill:${tagFill(d)};` : ''}${o.style ?? ''}">
       <div class="card-inner">
         <div class="card-window">

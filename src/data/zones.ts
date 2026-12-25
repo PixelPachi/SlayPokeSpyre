@@ -22,7 +22,7 @@ export interface ZoneDef {
   season: string;
   /** Particules animées par-dessus le fond. */
   /** Règle propre à la zone (météo tirée à chaque combat, règle Ultra…). */
-  rule?: 'meteo-sauvage' | 'ultra' | 'glitch';
+  rule?: 'meteo-sauvage' | 'ultra' | 'glitch' | 'safari' | 'tera' | 'zygarde';
   /** Nom des combats de dominants dans cette zone (Tanière Dynamax). */
   eliteLabel?: string;
   /** Carte à l'envers (Monde Distorsion) : on part du haut et on descend. */
@@ -91,6 +91,22 @@ export const ZONES: ZoneDef[] = [
     background: 'backgrounds/grotte-taupiqueur.jpg', palette: ['#b48a5a', '#5a3f26', '#1a110a'], mood: 'sol',
     season: 'Galeries creusées dans la terre', weather: 'poussiere',
   },
+  {
+    // Parc Safari : un Appât et un Caillou en main à chaque combat
+    id: 'parc-safari', name: 'Parc Safari', region: 'Kanto', act: 1, rule: 'safari',
+    encounters: [['noeunoeuf'], ['doduo'], ['leveinard'], ['ptitard-safari', 'ptitard-safari'], ['saquedeneu'], ['paras-safari', 'noeunoeuf'], ['nidoran-f', 'nidoran-m'], ['doduo', 'nidoran-m'], ['minidraco'], ['psykokwak', 'ptitard-safari'], ['saquedeneu', 'paras-safari'], ['leveinard', 'doduo'], ['noeunoeuf', 'noeunoeuf']],
+    elites: [['insecateur'], ['scarabrute']], boss: 'tauros',
+    background: 'backgrounds/parc-safari.jpg', palette: ['#cfe6a0', '#8aa851', '#22341a'], mood: 'normal',
+    season: 'Fin d’été dans les hautes herbes', weather: 'pollen',
+  },
+  {
+    // Bosquet Tagué : à chaque combat, un ennemi se Téracristallise
+    id: 'bosquet-tague', name: 'Bosquet Tagué', region: 'Paldea', act: 1, rule: 'tera',
+    encounters: [['tissenboule'], ['terracool'], ['charbambin'], ['olivini', 'olivini'], ['mimantis'], ['gribouraigne'], ['ampibidou'], ['rongrigou'], ['tissenboule', 'tissenboule'], ['gribouraigne', 'mimantis'], ['charbambin', 'olivini'], ['terracool', 'ampibidou'], ['rongrigou', 'gribouraigne']],
+    elites: [['filentrappe'], ['terracruel']], boss: 'tag-tag',
+    background: 'backgrounds/bosquet-tague.jpg', palette: ['#f2c6e8', '#6aa36a', '#1f2a2a'], mood: 'poison',
+    season: 'Arbres couverts de tags colorés', weather: 'feuilles-or',
+  },
   // ——— Acte 2 : le cœur de la tour (grottes et montagnes) ———
   {
     id: 'tour-lavanville', name: 'Tour Pokémon de Lavanville', region: 'Kanto', act: 1,
@@ -158,6 +174,14 @@ export const ZONES: ZoneDef[] = [
     season: 'Le temps change à chaque combat', weather: 'vent',
   },
 
+  {
+    // Plaine Obsidienne : le Seigneur Hachécateur, frénétique, qu'il faut apaiser avec des Baumes
+    id: 'plaine-obsidienne', name: 'Plaine Obsidienne', region: 'Hisui', act: 2,
+    encounters: [['etourvol'], ['voltorbe-hisui'], ['qwilfish-hisui'], ['farfuret-hisui'], ['cerfrousse'], ['mustebouee'], ['melokrik'], ['colimucus-hisui'], ['etourvol', 'etourvol'], ['voltorbe-hisui', 'melokrik'], ['farfuret-hisui', 'qwilfish-hisui'], ['cerfrousse', 'mustebouee'], ['colimucus-hisui', 'etourvol']],
+    elites: [['cerbyllin'], ['ursaking']], boss: 'hachecateur',
+    background: 'backgrounds/plaine-obsidienne.jpg', palette: ['#f0c98a', '#6a5a3a', '#1e1810'], mood: 'roche',
+    season: 'Plaine d’obsidienne sous un ciel d’orage doré', weather: 'poussiere',
+  },
   // ——— Acte 3 : les hauteurs (sommets et lieux légendaires) ———
   {
     // Monde Glitché : des Pokémon de partout, aux attaques glitchées ; MissingNo. y rôde
@@ -230,6 +254,15 @@ export const ZONES: ZoneDef[] = [
     elites: [['zeroid'], ['mouscoto'], ['cablifere'], ['katagami'], ['engloutyran']], boss: 'necrozma-couchant', altBosses: ['necrozma-aurore'],
     background: 'backgrounds/ultra-breche.jpg', palette: ['#6a4ab0', '#2a2050', '#08061a'], mood: 'psy',
     season: 'Une dimension hors du monde', weather: 'etincelles',
+  },
+
+  {
+    // Grotte Termi : des Cellules Zygarde sur la carte (+2 PV max ; 7 = la carte signature de Zygarde)
+    id: 'grotte-termi', name: 'Grotte Termi', region: 'Kalos', act: 3, rule: 'zygarde',
+    encounters: [['sablaireau'], ['fermite'], ['sonistrelle'], ['ariados'], ['cradopaud'], ['gravalanch'], ['grolem'], ['nostenfer'], ['magneton'], ['fermite', 'fermite'], ['sonistrelle', 'nostenfer'], ['sablaireau', 'gravalanch'], ['ariados', 'cradopaud'], ['magneton', 'fermite']],
+    elites: [['bruyverne'], ['galeking']], boss: 'zygarde',
+    background: 'backgrounds/grotte-termi.jpg', palette: ['#5fae7a', '#3a4a3e', '#0c140f'], mood: 'dragon',
+    season: 'Galeries vertes où grouillent les Cellules', weather: 'cristaux',
   },
 
   // ——— Sommet : le combat final ———

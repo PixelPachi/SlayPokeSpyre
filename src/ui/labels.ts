@@ -411,6 +411,8 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
       case 'chroma-main': parts.push(`${e.siChroma ? 'Si cette carte est chromatique, ' : ''}${e.count > 1 ? `${e.count} cartes au hasard de ta main deviennent` : `${e.siChroma ? 'une' : 'Une'} carte au hasard de ta main devient`} <b>chromatique${e.count > 1 ? 's' : ''}</b>.`); break;
       case 'ajoute-pioche': { const nm = SOUL_NAMES[e.id] ?? e.id; parts.push(`Ajoute <b>${e.count}</b> <b>${e.count > 1 && nm.startsWith('Âme ') ? nm.replace('Âme ', 'Âmes ') + 's' : nm}${e.count > 1 && nm === 'Âme' ? 's' : ''}</b> à ta pioche${e.id === 'mun-ame' ? ' (0 PA : pioche 2 cartes, épuisée)' : ''}.`); break; }
       case 'pioche-spectre': parts.push(`Pioche <b>${e.count}</b> carte${e.count > 1 ? 's' : ''}. Chaque Âme ou carte Spectre piochée : gagne <b>${e.block}</b> Protection.`); break;
+      case 'appat': parts.push(`Si l'ennemi allait attaquer, il se jette sur l'Appât : il gagne ${e.block} Protection à la place.`); break;
+      case 'baume': parts.push('Apaise un Pokémon <b>frénétique</b> : il peut être blessé jusqu’à la fin du tour.'); break;
       case 'pioche-ame': parts.push(`Pioche ${e.count} cartes. Si tu pioches une <b>Âme</b>, inflige ${e.dmg} dégâts à tous les ennemis.`); break;
       case 'choix-dessus': parts.push('Ce tour, choisis une carte de ta pioche à mettre au-dessus.'); break;
       case 'degats-differes': parts.push(`Inflige ${e.amount} dégâts au début de ton prochain tour.`); break;

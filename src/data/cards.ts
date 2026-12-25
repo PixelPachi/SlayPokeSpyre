@@ -143,6 +143,15 @@ CARDS.push(
   bossCard('g-electrocution', 'Électrocution', 'electrik', [{ kind: 'perte-pv', amount: 4 }]),
   bossCard('g-felure-temporelle', 'Fêlure Temporelle', 'dragon', [{ kind: 'pa', amount: -1 }]),
 );
+// Cartes de zone : données au début d'un combat, pour ce combat seulement (jamais en récompense)
+const zoneCard = (d: Omit<CardDef, 'character' | 'rarity' | 'upgrade'>): CardDef => ({ ...d, character: 'normal', rarity: 'depart', upgrade: {}, special: true });
+CARDS.push(
+  // Parc Safari : l'ennemi qui allait attaquer se jette sur l'Appât (il se met en défense)
+  zoneCard({ id: 'z-appat', name: 'Appât', pokeType: 'normal', category: 'technique', cost: 1, target: 'ennemi', effects: [{ kind: 'appat', block: 6 }] }),
+  zoneCard({ id: 'z-caillou', name: 'Caillou', pokeType: 'normal', category: 'attaque', cost: 0, target: 'ennemi', effects: [{ kind: 'degats', amount: 3 }] }),
+  // Plaine Obsidienne : apaise le Seigneur frénétique pour ce tour
+  zoneCard({ id: 'z-baume', name: 'Baume', pokeType: 'plante', category: 'technique', cost: 1, target: 'ennemi', effects: [{ kind: 'baume' }] }),
+);
 CARDS.push(...RIOLU_CARDS, ...VIPELIERRE_CARDS, ...KANGOUREX_CARDS, ...CANINOS_CARDS, ...MEW_CARDS, ...NEUTRAL_CARDS, ...RONDOUDOU_CARDS, ...QUELORIOR_CARDS, ...DUO_CARDS, ...SKIN_CARDS, ...LAC_CARDS, ...CHROMA_CARDS, ...MIME_CARDS, ...MUNJA_CARDS, ...ZORUA_CARDS, ...ZERAORA_CARDS, ...BRINDIBOU_CARDS, ...CREMY_CARDS, ...EVOLI_CARDS, ...EVOLUTION_CARDS, ...PRIMORDIAL_CARDS, ...SPIRITOMB_CARDS, ...TOURNOI_CARDS);
 // Ronflement et Blabla Dodo ne se jouent qu'endormi
 for (const d of CARDS) if (/-(ronflement|blabla-dodo)$/.test(d.id) || ['n-devoreve', 'n-cauchemar', 'n-baillement'].includes(d.id)) d.requires = { ...d.requires, asleep: true };
@@ -322,6 +331,8 @@ export function enchantId(enchant: string, defId: string): string {
 }
 
 /** Carte créée renommée par le joueur : « nom:<nom encodé>:<identifiant> ». */
+/** Carte Téracristallisée : « tera:<type>:<carte> » (un nouveau Téracristal remplace l'ancien). */
+export const teraId = (type: string, id: string): string => `tera:${type}:${id.replace(/^tera:[^:]*:/, '')}`;
 export const namedId = (name: string, id: string): string => `nom:${encodeURIComponent(name)}:${id.replace(/^nom:[^:]*:/, '')}`;
 
 /** Carte chromatique : « chroma:<identifiant> » ; toutes les cartes du jeu peuvent l'être (valeurs doublées). */
@@ -369,6 +380,12 @@ export function cardDef(defId: string, upgraded = false): CardDef {
     const e = ENCHANTS[k];
     const list = [...(inner.enchants ?? (inner.enchant ? [inner.enchant] : [])), k];
     return e ? { ...e.apply(inner), id: defId, name: inner.name, artName: inner.artName ?? inner.name.replace(/\+$/, ''), enchant: k, enchants: list } : inner;
+  }
+  if (defId.startsWith('tera:')) {
+    // Téracristallisée (Bosquet Tagué) : la carte prend le type de son Téracristal pour toute la run
+    const [, t, ...rest] = defId.split(':');
+    const inner = cardDef(rest.join(':'), upgraded);
+    return { ...inner, id: defId, pokeType: t as CardDef['pokeType'], tera: t as CardDef['pokeType'], artName: inner.artName ?? inner.name.replace(/\+$/, '') };
   }
   if (defId.startsWith('tag:')) {
     const [, , ...rest] = defId.split(':');

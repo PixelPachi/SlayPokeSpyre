@@ -37,6 +37,7 @@ import { MAX_BERRIES, berryPrice } from '../data/berries';
 import { TYPE_LABELS } from '../core/types';
 import { TYPE_COLORS } from './labels';
 import { SHINY_CHANCE } from '../core/combat';
+import { openTeraPicker } from './tera-picker';
 import { heroImgs, openDeckOverlay, relicCard, relicIcon, relicTrayHtml, topbar, berryIcon, berrySlots } from './run-ui';
 import { relicDef } from '../data/relics';
 import { BERRY_DEFS } from '../data/berries';
@@ -778,6 +779,39 @@ export function renderEvent(root: HTMLElement, run: Run, done: Done, forcedId?: 
   root.querySelectorAll<HTMLElement>('.welcome-npc[data-npc]').forEach((im) => im.addEventListener('click', () => askDisguise(root, run, NPC_FORMS[im.dataset.npc!], () => {})));
   const results: string[] = [];
   const doPick = (p: EventPick, left: number) => {
+    // Bosquet Tagué : le cristal Téracristallise une carte (type au hasard)
+    if (p.pick === 'terastal') return openTeraPicker(root, run, { title: p.text, random: true }, (res) => { refreshBar(); showResult(res ?? 'Tu laisses le cristal briller sans y toucher.'); });
+    // Bosquet Tagué : les Tag-Tag taguent une carte deux fois (deux couleurs de bombe)
+    if (p.pick === 'taguer2') {
+      const cards = run.deck.filter((c) => { const d = cardDef(c.defId, c.upgraded); return d.category !== 'statut' && !CURSES.includes(c.defId) && (d.tags?.length ?? 0) <= MAX_TAGS - 2; });
+      if (!cards.length) return showResult('Aucune carte ne peut être taguée.');
+      return openDeckOverlay(root, {
+        title: p.text, cards, cancelLabel: 'Annuler',
+        onPick: (uid) => {
+          const card = run.deck.find((c) => c.uid === uid)!;
+          const name = cardDef(card.defId, card.upgraded).name;
+          const layer = document.createElement('div');
+          layer.className = 'weave-layer';
+          const box = document.createElement('div');
+          box.className = 'weave-box tag-choice';
+          layer.appendChild(box);
+          (root.querySelector('.node-screen') ?? root).appendChild(layer);
+          const step = (n: number) => {
+            box.innerHTML = '';
+            box.appendChild(tagPicker(card.defId, card.upgraded, tagOptions(cardDef(card.defId).tags ?? []), (fx) => {
+              card.defId = tagId(fx, card.defId);
+              sfx('baie');
+              if (n === 1) return step(2);
+              layer.remove();
+              refreshBar();
+              showResult(`Les Tag-Tag couvrent ${name} de peinture : deux couleurs, pour toute la run !`);
+            }, n === 1 ? '1re couleur' : '2e couleur'));
+          };
+          step(1);
+        },
+        onCancel: () => showResult('Les Tag-Tag haussent les épaules et repartent peindre leurs arbres.'),
+      }, run);
+    }
     // Arme de la Destinée : on tisse l'arme (un fil d'attaque, puis un fil au choix) et on la nomme
     if (p.pick === 'destinee') {
       const step = (title: string, keys: string[], onPick: (k: string) => void) => {

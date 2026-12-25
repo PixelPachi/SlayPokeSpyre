@@ -75,4 +75,6 @@ export const CREMY_CARDS: CardDef[] = [
   c('piece-montee', 'Pièce Montée', 'fee', 'technique', 'rare', 1, 'soi', [cr('piece-montee', 4), power('crem-piece-montee', 1)], { effects: [cr('piece-montee', 5), power('crem-piece-montee', 1)] }),
   c('final-gourmand', 'Final Gourmand', 'fee', 'attaque', 'rare', 3, 'tous', [dmg(18), heal(8)], { effects: [dmg(24), heal(10)], cost: 2 }, ['epuisee']),
   c('trefle-quatre-feuilles', 'Trèfle à Quatre Feuilles', 'plante', 'technique', 'rare', 1, 'soi', [pose('trefle'), pa(1)], { cost: 0 }, ['epuisee']),
+  // ——— Carte signature full art (bénédiction de Célébi) ———
+  { ...c('festin-royal', 'Festin Royal', 'fee', 'technique', 'rare', 3, 'soi', [cr('deguster-tout'), pose('fraise'), pose('coeur'), pose('etoile'), arome(2)], { cost: 2 }, ['epuisee']), fullArt: true, special: true },
 ];

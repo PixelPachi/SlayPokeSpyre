@@ -3,6 +3,7 @@ import { eventCards } from './signatures';
 // avec la même chance que les autres événements « Pokémon ».
 import type { Run } from '../core/run';
 import { cardDef } from './cards';
+import { copyId } from './copies';
 import { relicDef } from './relics';
 import { BERRY_DEFS } from './berries';
 import type { GameEvent } from './events';
@@ -284,4 +285,58 @@ export const ZONE_EVENTS: GameEvent[] = [
       { label: 'Refermer la faille', detail: 'Récupère 25 % de tes PV', apply: (r) => `La lumière s’éteint, et le silence revient. +${r.heal(pct(r, 0.25))} PV.` },
     ],
   },
+  // ——— Parc Safari, Bosquet Tagué, Plaine Obsidienne, Grotte Termi ———
+  {
+    id: 'zone-cabane-safari', zone: 'parc-safari', title: 'La cabane du gardien', image: poke(111),
+    text: 'Au bord des hautes herbes, la cabane du gardien du Parc Safari est restée ouverte. Sur la table : des Safari Balls, un sac d’appâts… et un Rhinocorne qui somnole devant la porte.',
+    choices: [
+      { label: 'Emprunter des Safari Balls', detail: '−40 ₽, puis une carte de dominant au hasard', available: (r) => r.money >= 40, apply: (r) => { r.money -= 40; return `Tu laisses 40 ₽ sur la table. Dans les herbes, un Pokémon dominant te montre un secret : ${giveCard(r, 'elite')} !`; } },
+      { label: 'Fouiller le sac d’appâts', detail: 'Gagne 2 baies', apply: (r) => `Sous les appâts, des baies bien mûres : ${giveBerry(r)} et ${giveBerry(r)}.` },
+      { label: 'Réveiller Rhinocorne', detail: '−6 PV, puis améliore 2 cartes au hasard', apply: (r) => { hurt(r, 6); return `Rhinocorne grogne et te charge… puis te montre comment encaisser les coups : ${upgradeRandom(r, 2)}.`; } },
+    ],
+  },
+  {
+    id: 'zone-cristal-bosquet', zone: 'bosquet-tague', title: 'Le cristal Téra', image: poke(945),
+    text: 'Au pied d’un arbre couvert de tags, un cristal Téra pousse comme un champignon. Il change de couleur à chaque battement de cœur, et ses reflets dansent sur tes cartes.',
+    choices: [
+      { label: 'Toucher le cristal', detail: 'Téracristallise une carte de ton deck : elle prend un type au hasard pour toute la run', apply: () => ({ pick: 'terastal', text: 'Le cristal pulse. Quelle carte approcher de sa lumière ?' }) },
+      { label: 'Détacher un éclat', detail: '+1 Éclat Téra, mais −6 PV', apply: (r) => { hurt(r, 6); r.teraShards++; return `L’éclat se détache en te coupant les doigts. Éclats Téra : ${r.teraShards} / 3.`; } },
+      { label: 'Laisser le cristal tranquille', detail: 'Récupère 15 % de tes PV', apply: (r) => `Tu t’assois un moment dans sa lumière. +${r.heal(pct(r, 0.15))} PV.` },
+    ],
+  },
+  {
+    id: 'zone-tags-bosquet', zone: 'bosquet-tague', title: 'L’atelier des Tag-Tag', image: poke(945), images: [poke(944), poke(945), poke(944)],
+    text: 'Une bande de Gribouraigne et de Tag-Tag repeint les troncs du bosquet. En te voyant, ils lèvent leurs doigts dégoulinants de peinture et regardent ton sac avec gourmandise.',
+    choices: [
+      { label: 'Leur prêter une carte', detail: 'Tague une carte de ton deck deux fois (deux couleurs de bombe)', apply: () => ({ pick: 'taguer2', text: 'Quelle carte les Tag-Tag vont-ils repeindre ?' }) },
+      { label: 'Poser pour un portrait', detail: 'Gagne 60 ₽', apply: (r) => { r.money += 60; return 'Ton portrait au Poison sèche sur un tronc. Un dresseur de passage te l’achète 60 ₽.'; } },
+      { label: 'Filer sans être peint', detail: 'Rien ne se passe', apply: () => 'Tu files entre les arbres avant qu’ils ne te prennent pour une toile.' },
+    ],
+  },
+  {
+    id: 'zone-camp-obsidienne', zone: 'plaine-obsidienne', title: 'Le camp de la Brigade Galaxie', image: poke(899),
+    text: 'Une tente de la Brigade Galaxie se dresse au milieu de la plaine. Un éclaireur prépare des Baumes pour calmer les Seigneurs ; derrière lui, un Cerbyllin broute sans se méfier.',
+    choices: [
+      { label: 'Aider à préparer les Baumes', detail: 'Récupère 30 % de tes PV', apply: (r) => `L’odeur des herbes t’apaise toi aussi. +${r.heal(pct(r, 0.3))} PV.` },
+      { label: 'Partir en reconnaissance', detail: '−10 PV, puis un objet tenu au hasard', apply: (r) => { hurt(r, 10); return `Tu reviens couvert de poussière d’obsidienne… mais avec ${giveRelic(r)} !`; } },
+      { label: 'Étudier le Cerbyllin', detail: 'Améliore une carte de ton deck', apply: () => ({ pick: 'ameliorer', text: 'Tu observes sa démarche. Quelle carte perfectionner ?' }) },
+    ],
+  },
+  {
+    id: 'zone-cellule-termi', zone: 'grotte-termi', title: 'La Cellule égarée', image: poke(718),
+    text: 'Au fond d’une galerie, une petite Cellule Zygarde tremble, coincée sous un rocher. Elle émet un faible bourdonnement, comme si elle appelait les autres.',
+    choices: [
+      { label: 'Soulever le rocher', detail: '−8 PV, puis +1 Cellule Zygarde (+2 PV max)', apply: (r) => { hurt(r, 8); return `La Cellule se blottit contre toi. ${gainCell(r)}`; } },
+      { label: 'Suivre le bourdonnement', detail: 'Gagne 2 baies', apply: (r) => `Le bourdonnement te mène à une poche de cristaux… et à ${giveBerry(r)} et ${giveBerry(r)}.` },
+      { label: 'Repartir', detail: 'Rien ne se passe', apply: () => 'La Cellule se tait. Quelque part, très loin, Zygarde a entendu.' },
+    ],
+  },
 ];
+
+/** Grotte Termi : une Cellule Zygarde en plus (comme sur la carte). */
+function gainCell(r: Run): string {
+  r.cellsGot++;
+  gainMax(r, 2);
+  if (r.cellsGot === 7) { r.addCard(copyId('zygarde', 'force-chtonienne')); return `Cellules Zygarde : 7 / 7 ! ${cardDef(copyId('zygarde', 'force-chtonienne')).name} rejoint ton deck.`; }
+  return `+2 PV max. Cellules Zygarde : ${r.cellsGot} / 7.`;
+}

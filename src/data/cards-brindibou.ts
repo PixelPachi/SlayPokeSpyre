@@ -113,4 +113,6 @@ export const BRINDIBOU_CARDS: CardDef[] = [
   c('ombre-percante', 'Ombre Perçante', 'spectre', 'attaque', 'rare', 2, 'ennemi', [tir(10), plume(3)], { effects: [tir(14), plume(3)] }),
   c('retour-des-fleches', 'Retour des Flèches', 'normal', 'technique', 'rare', 1, 'soi', [b('arracher', 0, [vis(4), draw(1)])], { cost: 0 }),
   c('chasse-royale', 'Chasse Royale', 'tenebres', 'attaque', 'rare', 2, 'ennemi', [dmg(10), b('par-observee', 4)], { effects: [dmg(14), b('par-observee', 5)] }),
+  // ——— Carte signature full art (bénédiction de Célébi) ———
+  { ...c('fleche-lunaire', 'Flèche Lunaire', 'vol', 'attaque', 'rare', 2, 'ennemi', [tir(12), vis(3), plume(3)], { effects: [tir(16), vis(4), plume(3)], cost: 1 }), fullArt: true, special: true },
 ];

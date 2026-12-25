@@ -2,6 +2,7 @@
 import { activateTalent, talentOnTurn } from './enemy-talents';
 import { championMove, GRIBOUILLE, resolveGribouille } from './champion';
 import type { Combat } from './engine';
+import { teraIntent, zones4EnemyTurn } from './zones4';
 import { thawEnemy, enemyIncapacitated } from './statuses/skip-turn';
 import type { EnemyState } from './types';
 import type { EnemyMove, CardDef, Card, StatusId } from '../model';
@@ -40,6 +41,7 @@ export function enemyAct(c: Combat, uid: number): void {
       c.runMove(e, uid, x, frozen);
     }
   }
+  zones4EnemyTurn(c, e); // Troupeau (Tauros), Décalquage (Tag-Tag) : après son action
   // Disparition (Giratina) : il reste intouchable jusqu'à son prochain tour
   if (e.intent.id === 'disparition' && c.gimmickOf(e) === 'revenant' && e.hp > 0) {
     e.flags.vanished = 1;
@@ -299,6 +301,7 @@ export function rollIntent(c: Combat, e: EnemyState): void {
     const id = order[e.step % order.length];
     e.step++;
     e.intent = def.moves.find((m) => m.id === id) ?? def.moves[0];
+    teraIntent(c, e);
     return;
   }
   const moves = def.moves;
@@ -311,6 +314,7 @@ export function rollIntent(c: Combat, e: EnemyState): void {
   if (e.intent.randomType) e.intent = { ...e.intent, pokeType: c.rng.pick(ALL_TYPES) };
   // Monde Glitché / Mewtwo Corrompu : l'attaque annoncée est glitchée
   if (c.zoneRule === 'glitch' || def.gimmick?.id === 'corrompu') e.intent = glitchMove(c, e.intent);
+  teraIntent(c, e); // Bosquet Tagué : Téra Explosion
 }
 
 const GLITCH_HIT: StatusId[] = ['brulure', 'poison', 'peur', 'gel', 'paralysie', 'confusion'];

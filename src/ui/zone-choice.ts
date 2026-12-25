@@ -8,6 +8,9 @@ const RULES: Record<string, string> = {
   'meteo-sauvage': 'Météo sauvage : elle change à chaque combat.',
   ultra: 'Règle Ultra tirée au sort à l’arrivée.',
   glitch: 'Attaques glitchées, ennemis de toutes les régions.',
+  safari: 'Un Appât et un Caillou en main à chaque combat.',
+  tera: 'Un ennemi Téracristallisé à chaque combat ; ses Éclats changent le type de tes cartes.',
+  zygarde: 'Des Cellules Zygarde sur la carte : +2 PV max chacune, 7 pour la carte de Zygarde.',
 };
 
 const bossesOf = (z: ZoneDef) => [z.boss, ...(z.altBosses ?? [])].map((b) => b.split('+').map((id) => ENEMY_DEFS[id]).filter(Boolean));

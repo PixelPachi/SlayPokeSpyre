@@ -5,6 +5,7 @@ import { cremyStart, newCremState, type CremState } from './cremy';
 // et les événements produits, et appelle les actions (jouer une carte, finir le tour…).
 import { initChampions } from './champion';
 import { changePattern } from './enemy-ai';
+import { teraStart } from './zones4';
 import type { Card, CardDef, DuoSide, EnemyMove, Effect, StatusId } from '../model';
 import { Rng } from '../rng';
 import { ENEMY_DEFS } from '../../data/enemies';
@@ -357,7 +358,8 @@ export class Combat {
     }
     if (opts.zoneRule === 'gravite-ultra') for (const e of this.enemies) this.addStatus(e, e.uid, 'attaque', 2);
     if (opts.zoneRule === 'lumiere-ultra') for (const e of this.enemies) this.gainBlock(e, e.uid, 12);
-    if (opts.zoneRule && opts.zoneRule !== 'meteo-sauvage' && opts.zoneRule !== 'glitch') this.events.push({ type: 'player-move', name: `Règle de l'Ultra-Brèche : ${ULTRA_RULES[opts.zoneRule].name}` });
+    if (opts.zoneRule && opts.zoneRule in ULTRA_RULES) this.events.push({ type: 'player-move', name: `Règle de l'Ultra-Brèche : ${ULTRA_RULES[opts.zoneRule as keyof typeof ULTRA_RULES].name}` });
+    if (opts.zoneRule === 'tera') teraStart(this); // Bosquet Tagué : un ennemi se Téracristallise
     for (const e of this.enemies) {
       const g = this.gimmickOf(e);
       if (g === 'lame-indomptable') this.addStatus(e, e.uid, 'attaque', 3);
@@ -370,8 +372,12 @@ export class Combat {
     if (this.enemies.some((e) => this.gimmickOf(e) === 'tempete-sable')) this.setField('tempete-sable');
     if (this.enemies.some((e) => this.gimmickOf(e) === 'glaciation')) this.setField('grele');
     if (opts.champion) initChampions(this, opts.champion);
+    // Plaine Obsidienne : 5 Baumes pour apaiser le Seigneur frénétique
+    if (this.enemies.some((e) => this.gimmickOf(e) === 'frenetique')) this.addBossCards('z-baume', 5, 'pioche');
     for (const e of this.enemies) this.rollIntent(e);
     this.startPlayerTurn();
+    // Parc Safari : un Appât et un Caillou en main, pour tout le combat
+    if (opts.zoneRule === 'safari') { this.addBossCards('z-appat', 1, 'main'); this.addBossCards('z-caillou', 1, 'main'); }
     if (this.has('veste-combat')) this.relicFired('veste-combat', () => this.gainBlock(this.player, 'player', 10));
     // Carton Rouge, Boule Fumée, Assurance Échec : le combat commence par un coup d'éclat
     if (this.has('carton-rouge')) this.relicFired('carton-rouge', () => { for (const e of this.aliveEnemies()) this.dealDamage(e, e.uid, 5, 'normal'); this.checkEnd(); });

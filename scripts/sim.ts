@@ -120,6 +120,8 @@ export function playFight(run: Run, enemies: string[], seed: string, boss: boole
             else if (e.kind === 'soin') v += Math.min(e.amount, c.player.maxHp - c.player.hp) * 0.8;
             else if (e.kind === 'statut') v += Math.abs(e.stacks) * (e.on === 'soi' ? 1.6 : e.on === 'tous' ? 1.4 * c.aliveEnemies().length : 1.4);
             else if (e.kind === 'pouvoir') v += c.turn <= 3 ? 14 : 5;
+            else if (e.kind === 'baume') { const f = t ?? c.aliveEnemies()[0]; v += f && c.gimmickOf(f) === 'frenetique' && !f.flags.calme ? 30 : -5; } // Hachécateur : l'apaiser avant de frapper
+            else if (e.kind === 'appat') { const f = t ?? c.aliveEnemies()[0]; v += f && f.intent.intent === 'attaque' ? (c.previewIntentDamage(f) ?? 0) * (f.intent.hits ?? 1) * 0.9 : -2; }
             else if (e.kind !== 'degats') v += 1.5;
           }
           if (d.category === 'talent') v += c.turn <= 3 ? 8 : 2;

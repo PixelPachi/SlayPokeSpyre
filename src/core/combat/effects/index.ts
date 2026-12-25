@@ -18,6 +18,7 @@ import { CONDITION_EFFECTS } from './conditions';
 import { BRINDIBOU_EFFECTS } from '../brindibou';
 import { NEUTRES_PLUS_EFFECTS } from '../neutres-plus';
 import { CREMY_EFFECTS } from '../cremy';
+import { ZONES4_EFFECTS } from '../zones4';
 import { checkGrudge } from '../cards';
 import { allAdaptables, cureOneStatus, triggerAdaptable } from '../evoli';
 
@@ -36,6 +37,7 @@ const HANDLERS: EffectHandlers = {
   ...BRINDIBOU_EFFECTS,
   ...NEUTRES_PLUS_EFFECTS,
   ...CREMY_EFFECTS,
+  ...ZONES4_EFFECTS,
   // Évoli
   adaptable: (c, _eff, _d, target) => triggerAdaptable(c, target),
   'adaptable-main': (c) => { for (const k of c.hand) c.adaptableUids.add(k.uid); c.events.push({ type: 'player-move', name: 'Cœur Adaptable : ta main devient Adaptable !' }); },

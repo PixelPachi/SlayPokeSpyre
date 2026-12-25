@@ -22,6 +22,7 @@ export const ENEMY_TALENTS: Record<EnemyTalentId, { name: string; type: EnemyMov
 /** Talent de chaque Pokémon sauvage concerné. */
 export const ENEMY_TALENT_OF: Record<string, EnemyTalentId> = {
   grindur: 'pico-defense', qwilfish: 'pico-defense',
+  'qwilfish-hisui': 'pico-defense', 'voltorbe-hisui': 'statik', ampibidou: 'statik', gribouraigne: 'point-poison', cradopaud: 'point-poison', charbambin: 'corps-ardent', 'colimucus-hisui': 'coque-armure', leveinard: 'medic-nature',
   carmache: 'peau-dure',
   abo: 'intimidation', arbok: 'intimidation', mascaiman: 'intimidation', granbull: 'intimidation', mastouffe: 'intimidation', khelocrok: 'intimidation',
   pikachu: 'statik', electrode: 'statik', zeblitz: 'statik', elekable: 'statik',

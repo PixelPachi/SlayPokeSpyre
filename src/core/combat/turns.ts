@@ -2,6 +2,7 @@
 import { checkGrudge, glitchRoll } from './cards';
 import { triggerAdaptable } from './evoli';
 import type { Combat } from './engine';
+import { frenzyTurnEnd } from './zones4';
 import { CHARACTERS } from '../../data/characters';
 import { expireTenace, mysticGuard } from './statuses/shields';
 import { releaseFocus } from './statuses/concentration';
@@ -258,6 +259,7 @@ export function endPlayerTurn(self: Combat): void {
   if ((self.phase as string) !== 'joueur') return;
   cremyTurnEnd(self); // sucreries posées de Crèmy
   if ((self.phase as string) !== 'joueur') return;
+  frenzyTurnEnd(self); // Hachécateur redevient frénétique
   self.endTurnRequested = false;
   self.skipTurn = false;
   self.pendingPick = null;

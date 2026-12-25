@@ -27,7 +27,7 @@ import { POWER_INFO, STATUS_INFO, TYPE_COLORS, cardText } from './labels';
 import { openDeckOverlay, topbar } from './run-ui';
 import { relicDef } from '../data/relics';
 import { openCombatLog } from './combat-log-view';
-import { asset, esc, sleep } from './util';
+import { asset, esc, sleep, toast } from './util';
 import { tagPicker } from './tag-picker';
 
 const ENEMY_STEP_MS = 700;
@@ -94,7 +94,7 @@ export class CombatView {
       character: run.character, deck: run.deck, enemies: opts.enemies, seed: opts.seed,
       hp: run.hp, maxHp: run.maxHp, relics: run.relics,
       form: run.form, disguise: run.disguise?.enemyId, disguiseCards: run.disguise?.cards, capsule: run.capsule, act: run.act, money: run.money, familiarBonus: (run.act - 1) * 3, dragonEgg: run.dragonEgg, eeveeEvo: run.eeveeEvo, eeveeTalent: run.eeveeTalent, eeveeStayed: run.eeveeStayed, eeveePlus: run.eeveePlus, enemyPower: opts.enemyPower, boss: opts.boss, elite: opts.elite, skin: run.skin, oneHp: opts.oneHp, echo: opts.echo, champion: opts.champion,
-      zoneRule: run.zone.rule === 'meteo-sauvage' ? 'meteo-sauvage' : run.zone.rule === 'glitch' ? 'glitch' : run.zone.rule === 'ultra' ? run.ultraRule : undefined,
+      zoneRule: run.zone.rule === 'meteo-sauvage' || run.zone.rule === 'glitch' || run.zone.rule === 'safari' || run.zone.rule === 'tera' ? run.zone.rule : run.zone.rule === 'ultra' ? run.ultraRule : undefined,
     });
     // Test : ?meteo=neige,champ-herbu installe une météo / un champ dès le début
     for (const id of (new URLSearchParams(location.search).get('meteo') ?? '').split(',').filter(Boolean)) this.combat.setField(id as never);
@@ -254,6 +254,9 @@ export class CombatView {
       if (this.combat.naughty > this.combat.nice) { this.run.addCard('charbon'); this.run.santaVerdict = 'charbon'; }
       else { this.run.niceReward = true; this.run.santaVerdict = 'sage'; }
     }
+    // Bosquet Tagué : un Éclat Téra par Pokémon Téracristallisé vaincu
+    const shards = this.run.lastFight.won ? this.combat.enemies.filter((e) => e.tera && e.hp <= 0).length : 0;
+    if (shards) { this.run.teraShards += shards; toast(`Éclat Téra obtenu ! (${this.run.teraShards} / 3)`); }
     if (this.run.lastFight.won) for (const id of ['raikou', 'entei', 'suicune']) if (this.opts.enemies.includes(id) && !this.run.dogsBeaten.includes(id)) this.run.dogsBeaten.push(id);
     this.run.lowestHpPct = Math.min(this.run.lowestHpPct ?? 100, Math.floor((hpNow / Math.max(1, this.run.maxHp)) * 100));
     this.run.metZorua = this.combat.metZorua; // Zorua sauvage rencontré pendant CE combat
@@ -545,7 +548,8 @@ export class CombatView {
         ${this.statusRow(e, false)}
         ${gm ? `<div class="gimmick" data-tip="<b>${esc(gm.name)}</b><br>${esc(gm.text)}${skT ? `<br><b>${esc(skT.name)}</b><br>${esc(skT.text)}` : ''}">★ ${esc(gm.name)}${skT ? ` · ${esc(skT.name)}` : ''}</div>` : ''}
         <div class="platform"></div>
-        <img class="sprite front ${ENEMY_DEFS[e.defId].look === 'dynamax' && e.flags.dynaDone ? '' : ENEMY_DEFS[e.defId].look ?? ''} ${e.flags.vanished ? 'vanished' : ''}" src="${asset(sprite)}" alt="${esc(e.name)}">
+        ${e.tera ? `<div class="tera-crown" style="--teracol:${TYPE_COLORS[e.tera]}" data-tip="<b>Téracristallisé : type ${TYPE_LABELS[e.tera]}</b><br>Son type Téra remplace ses types, et il peut lancer Téra Explosion. Vaincs-le pour gagner un Éclat Téra (3 Éclats : change le type d'une de tes cartes)."></div>` : ''}
+        <img class="sprite front ${ENEMY_DEFS[e.defId].look === 'dynamax' && e.flags.dynaDone ? '' : ENEMY_DEFS[e.defId].look ?? ''} ${e.flags.vanished ? 'vanished' : ''} ${e.tera ? 'tera' : ''} ${this.combat.gimmickOf(e) === 'frenetique' && !e.flags.calme ? 'frenzy' : ''}" ${e.tera ? `style="--teracol:${TYPE_COLORS[e.tera]}"` : ''} src="${asset(sprite)}" alt="${esc(e.name)}">
         ${this.stuckArrows(e)}
         ${e.shiny ? '<span class="shiny-star" data-tip="Chromatique ! Rapportera le double de Pokédollars.">★</span>' : ''}
         ${this.hpBar(e)}

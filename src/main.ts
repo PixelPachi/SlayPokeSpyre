@@ -13,7 +13,7 @@ import '@fontsource/lilita-one/400.css';
 import './ui/style.css';
 import type { CharacterId } from './core/model';
 import { randomSeed } from './core/rng';
-import { BOSS_ROW, LAST_ACT, Run, runHooks, SECRET_ACT, SUMMIT_STEPS, RUSH_STEPS, fmtChrono, rushScore } from './core/run';
+import { BOSS_ROW, CELL_HP, CELLS_FOR_CARD, ZYGARDE_CARD, LAST_ACT, Run, runHooks, SECRET_ACT, SUMMIT_STEPS, RUSH_STEPS, fmtChrono, rushScore } from './core/run';
 import { SIGNATURE_CARDS, SKIN_SIGNATURE_CARDS } from './data/events-celebi';
 import { renderModeSelect, renderRushMap, renderRushDraft, renderRushIntro, type GameMode } from './ui/rush-view';
 import { renderCeremony, renderMatchIntro, renderSteal, renderTournoiBracket, renderTournoiIntro, renderVestiaire } from './ui/tournoi-view';
@@ -377,7 +377,7 @@ function startRun(character: CharacterId, mode: GameMode = new URLSearchParams(l
   // Capsule Universelle : cartes débloquées de tous les Pokémon jouables et skins débloqués
   run.universalCards = playableCharacters(save).flatMap((c) => characterUnlocks(save, c));
   run.unlockedSkins = (Object.keys(SKINS) as CharacterId[]).flatMap((c) => SKINS[c].filter((k) => skinUnlocked(save, c, k)).map((k) => `${c}:${k.id}`));
-  if (params.get('zone')) { const z = ZONES.find((x) => x.id === params.get('zone')); if (z) run.zone = z; }
+  if (params.get('zone')) { const z = ZONES.find((x) => x.id === params.get('zone')); if (z) { run.zone = z; run.setupZone(); } }
   // Pour tester : ?cartes=vip-aromatherapie,vip-don-naturel ajoute des cartes au deck
   for (const id of (params.get('cartes') ?? '').split(',').filter(Boolean)) run.addCard(id);
   // Pour tester : ?baies=oran,sitrus remplit le sac de baies
@@ -510,7 +510,10 @@ function showMap(run: Run): void {
   if (run.act === LAST_ACT) return showSummit(run);
   persist(run, false);
   renderMap(screen, run, (row, col) => {
+    const cells = run.cellsGot;
     run.moveTo(row, col);
+    // Grotte Termi : une Cellule Zygarde ramassée en passant
+    if (run.cellsGot > cells) toast(run.cellsGot === CELLS_FOR_CARD ? `${CELLS_FOR_CARD} Cellules Zygarde réunies ! ${cardDef(ZYGARDE_CARD).name} rejoint ton deck.` : `Cellule Zygarde : +${CELL_HP} PV max (${run.cellsGot} / ${CELLS_FOR_CARD})`);
     persist(run, true);
     enterNode(run, row, col);
   }, () => {

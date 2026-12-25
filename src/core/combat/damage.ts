@@ -1,4 +1,5 @@
 import { wallCut } from './statuses/walls';
+import { frenzied } from './zones4';
 import { CURSES, cardDef } from '../../data/cards';
 // Dégâts : calcul pur d'un coup, bonus des objets, prévisualisations affichées sur les cartes et les intentions.
 import { SAME_TYPE_BONUS, effectivenessOf, hasImmunity, typeMultiplier, type PokeType } from '../types';
@@ -255,6 +256,9 @@ export function moveBonus(c: Combat, e: EnemyState, m: EnemyMove): number {
 export function zoneGuard(c: Combat, t: EnemyState, amount: number, apply: boolean): number {
   const g = c.gimmickOf(t);
   if (t.flags.vanished) return 0; // Disparition (Giratina) : intouchable
+  // Frénésie (Hachécateur) : immunisé tant qu'un Baume ne l'a pas apaisé
+  if (frenzied(c, t)) return 0;
+  if (g === 'forme-parfaite') amount = Math.floor(amount * 0.75); // Zygarde Forme Parfaite
   if (g === 'prisme-armure') amount = Math.floor(amount * 0.75);
   if (g === 'dynamax' && !t.flags.dynaDone) amount = Math.floor(amount * 0.7);
   if (g === 'deguisement' && !t.flags.disguiseBroken && amount > 0) {

@@ -6,11 +6,13 @@ import type { Fighter, Who, EnemyState, CombatEvent } from './types';
 import type { Effectiveness } from '../types';
 import { absorbWithAbri, absorbWithClone, absorbWithMue, espritFrappeur, mysticGuard, tenaceCap } from './statuses/shields';
 import { breakConcentration } from './statuses/concentration';
+import { frenzied } from './zones4';
 import { wakeOnHit } from './statuses/skip-turn';
 import type { StatusId, CardDef } from '../model';
 import { talentOnHit, talentSturdy } from './enemy-talents';
 
 export function dealDamage(c: Combat, f: Fighter, who: Who, amount: number, effectiveness: Effectiveness): void {
+  if (typeof who === 'number' && frenzied(c, f as EnemyState)) { if (amount > 0) c.events.push({ type: 'enemy-move', uid: who, name: 'Frénétique : aucun dégât !' }); return; } // Hachécateur
   if (absorbWithAbri(c, f, who, amount)) return; // Abri
   let blocked = Math.min(f.block, amount);
   f.block -= blocked;
@@ -37,6 +39,7 @@ export function dealDamage(c: Combat, f: Fighter, who: Who, amount: number, effe
 export function loseHp(c: Combat, f: Fighter, who: Who, amount: number, source: StatusId | 'carte'): void {
   if (amount <= 0) return;
   if (mysticGuard(c, who)) return; // Garde Mystik (Munja) : seules les attaques le blessent
+  if (typeof who === 'number' && frenzied(c, f as EnemyState)) return; // Hachécateur frénétique : immunisé
   c.events.push({ type: 'hp-loss', target: who, amount, source });
   c.applyHpLoss(f, who, amount);
 }

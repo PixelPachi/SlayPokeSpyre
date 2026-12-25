@@ -1,9 +1,10 @@
 // Carte de l'acte, façon Slay the Spire : on monte de nœud en nœud jusqu'au gardien.
 import { LAC_GUIDES, type LacGuide } from '../data/events-lacs';
-import { BOSS_ROW, MAP_COLS, MAP_ROWS, type MapNode, type NodeType, type Run } from '../core/run';
+import { BOSS_ROW, CELL_HP, CELLS_FOR_CARD, MAP_COLS, MAP_ROWS, type MapNode, type NodeType, type Run } from '../core/run';
+import { openTeraPicker } from './tera-picker';
 import { ENEMY_DEFS } from '../data/enemies';
 import { openDeckOverlay, topbar } from './run-ui';
-import { asset } from './util';
+import { asset, toast } from './util';
 import { ULTRA_RULES } from '../data/zone-rules';
 
 const ROW_H = 92;
@@ -81,6 +82,7 @@ export function renderMap(root: HTMLElement, run: Run, onPick: (row: number, col
     const b = pos(n);
     lines.unshift(`<line x1="${startPos.x}" y1="${startPos.y}" x2="${b.x}" y2="${b.y}" class="path ${!run.needsWelcome && visited(0, n.col) ? 'walked' : ''} ${run.needsWelcome ? '' : !current ? 'open' : ''}"/>`);
   }
+  const cell = (n: MapNode) => zone.rule === 'zygarde' && run.zygardeCells.includes(`${n.row}-${n.col}`);
   const nodes = run.map.flat().map((n) => {
     const p = pos(n);
     const cls = [
@@ -90,7 +92,7 @@ export function renderMap(root: HTMLElement, run: Run, onPick: (row: number, col
       current && current.row === n.row && current.col === n.col ? 'current' : '',
     ].join(' ');
     return `<button class="${cls}" style="left:${p.x}px;top:${p.y}px" data-row="${n.row}" data-col="${n.col}"
-              data-tip="<b>${n.type === 'elite' && zone.eliteLabel ? zone.eliteLabel : NODE_INFO[n.type].label}</b><br>${n.type === 'elite' && zone.eliteLabel ? 'Un Pokémon Dynamax géant garde sa tanière.' : NODE_INFO[n.type].text}">${nodeIcon(n.type)}</button>`;
+              data-tip="<b>${n.type === 'elite' && zone.eliteLabel ? zone.eliteLabel : NODE_INFO[n.type].label}</b><br>${n.type === 'elite' && zone.eliteLabel ? 'Un Pokémon Dynamax géant garde sa tanière.' : NODE_INFO[n.type].text}${cell(n) ? '<br>🟩 Une Cellule Zygarde : +2 PV max.' : ''}">${nodeIcon(n.type)}${cell(n) ? `<img class="zcell" src="${asset('sprites/items/zygarde-cell.png')}" alt="">` : ''}</button>`;
   });
   if (START) nodes.unshift(`<button class="map-node node-start ${run.act === 2 ? 'celebi-start' : run.act === 3 ? 'celebi-start lacs-start' : ''} ${run.needsWelcome ? 'available' : 'visited'}" style="left:${startPos.x}px;top:${startPos.y}px" data-start="1"
       data-tip="${run.act === 3 ? "<b>Les gardiens des lacs</b><br>Créhelf, Créfollet et Créfadet t'attendent au bord d'un lac." : run.act === 2 ? "<b>Célébi</b><br>Célébi traverse le temps pour t'aider à calmer Dialga." : "<b>La Guilde de Grodoudou</b><br>Grodoudou et Pijako t'accueillent et te proposent leur aide avant l'ascension."}"><img src="${asset(`sprites/pokemon/${run.act === 3 ? `front/${LAC_GUIDES[(run.lacGuide ?? 'crefollet') as LacGuide].dex}` : run.act === 2 ? "shiny/251" : "front/40"}.png`)}" alt=""></button>`);
@@ -112,6 +114,9 @@ export function renderMap(root: HTMLElement, run: Run, onPick: (row: number, col
         <h3>${run.act > 4 ? 'Au-delà du temps' : 'Tour du Temps'}</h3>
         <p>${run.act > 4 ? 'Acte secret' : `Acte ${run.act}`} · ${zone.name}<br><small>${zone.inverted ? 'La gravité est inversée : on descend vers Giratina' : run.act > 4 ? 'L’escalier qui monte vers Arceus' : `Une faille venue de ${zone.region}`}</small></p>
         ${zone.rule === 'ultra' ? `<p class="zone-rule" data-tip="${ULTRA_RULES[run.ultraRule].text}"><b>⚠ ${ULTRA_RULES[run.ultraRule].name}</b><br><small>${ULTRA_RULES[run.ultraRule].text}</small></p>` : ''}
+        ${zone.rule === 'safari' ? '<p class="zone-rule"><b>🎯 Parc Safari</b><br><small>À chaque combat, un Appât (l’ennemi qui allait attaquer se met en défense) et un Caillou (3 dégâts, 0 PA) en main.</small></p>' : ''}
+        ${zone.rule === 'tera' ? `<p class="zone-rule"><b>💎 Téracristal</b><br><small>À chaque combat, un ennemi se Téracristallise. Chacun vaincu donne un Éclat Téra ; 3 Éclats changent le type d’une carte.</small><br><b>Éclats Téra : ${run.teraShards} / 3</b>${run.teraShards >= 3 ? '<br><button class="btn tera-use">Téracristalliser une carte</button>' : ''}</p>` : ''}
+        ${zone.rule === 'zygarde' ? `<p class="zone-rule"><b>🟩 Cellules Zygarde : ${run.cellsGot} / ${CELLS_FOR_CARD}</b><br><small>Chaque Cellule donne +${CELL_HP} PV max. À ${CELLS_FOR_CARD}, la carte signature de Zygarde rejoint ton deck.</small></p>` : ''}
         ${zone.rule === 'meteo-sauvage' ? '<p class="zone-rule"><b>🌦 Météo sauvage</b><br><small>Pluie, tempête de sable ou neige : la météo change à chaque combat.</small></p>' : ''}
         ${(['combat', 'evenement', 'centre', 'boutique', 'elite', 'tresor', 'coffre', 'pension', 'ct'] as NodeType[])
           .map((t) => `<div class="legend-row"><span class="legend-icon node-${t}">${nodeIcon(t)}</span>${NODE_INFO[t].label}</div>`).join('')}
@@ -128,6 +133,11 @@ export function renderMap(root: HTMLElement, run: Run, onPick: (row: number, col
     const t = ev.target as HTMLElement;
     if (t.closest('[data-start]') && run.needsWelcome) return onStart?.();
     if (t.closest('.tb-deck')) return openDeckOverlay(root, { title: 'Ton deck' }, run);
+    // Bosquet Tagué : 3 Éclats Téra pour Téracristalliser une carte
+    if (t.closest('.tera-use')) return openTeraPicker(root, run, { title: '3 Éclats Téra : quelle carte Téracristalliser ?' }, (res) => {
+      if (res) { run.teraShards -= 3; toast(res); }
+      renderMap(root, run, onPick, onStart);
+    });
     const b = t.closest<HTMLElement>('.map-node.available');
     if (!b) return;
     root.onclick = null;

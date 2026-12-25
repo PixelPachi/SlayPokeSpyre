@@ -10,7 +10,7 @@ import { charmillyDex, ORN_IDS, type CremeId, type OrnId } from '../data/cremy';
 export const runHooks: { relicPicked?: (run: Run, id: string) => void; fightEnded?: (run: Run) => void; capsule?: (run: Run) => void } = {};
 import { Rng } from './rng';
 import { BERRIES, MAX_BERRIES } from '../data/berries';
-import { isCopy } from '../data/copies';
+import { copyId, isCopy } from '../data/copies';
 import { allCards, cardDef, chromaId, ENCHANTS, enchantId, neutralPool, rewardPool, rollEnchant } from '../data/cards';
 import { CHARACTERS } from '../data/characters';
 import { type ZoneDef, ZONES, zonesOfAct, RUSH_ZONE, TOURNOI_ZONE } from '../data/zones';
@@ -32,6 +32,10 @@ export interface MapNode {
 }
 
 export const MAP_ROWS = 15;
+/** Grotte Termi : PV max par Cellule Zygarde, et Cellules pour obtenir la carte signature de Zygarde. */
+export const CELL_HP = 2;
+export const CELLS_FOR_CARD = 7;
+export const ZYGARDE_CARD = copyId('zygarde', 'force-chtonienne');
 export const MAP_COLS = 7;
 const PATHS = 6;
 export const BOSS_ROW = MAP_ROWS;
@@ -145,6 +149,11 @@ export class Run {
   elitesDefeated = 0;
   /** Succès : chiens légendaires vaincus pendant la run, et plus bas pourcentage de PV en fin de combat. */
   dogsBeaten: string[] = [];
+  /** Bosquet Tagué : Éclats Téra gagnés (3 = changer le type d'une carte). */
+  teraShards = 0;
+  /** Grotte Termi : cases de la carte qui portent une Cellule Zygarde (« rang-colonne »), et Cellules récupérées. */
+  zygardeCells: string[] = [];
+  cellsGot = 0;
   lowestHpPct = 100;
   bossesDefeated = 0;
   /** Pour le détail de l'EXP en fin de run. */
@@ -261,6 +270,7 @@ export class Run {
     if (character === 'duo') this.duoHp = { posipi: ch.maxHp / 2, negapi: ch.maxHp / 2 };
     this.zone = this.rng.pick(zonesOfAct(this.act));
     this.map = generateMap(this.rng);
+    this.setupZone();
   }
 
   /** Gardien de la zone pour cette run : le gardien habituel ou un autre possible (Reshiram à la Tour Dragospire…). */
@@ -439,6 +449,7 @@ export class Run {
     this.zone = (zoneId && pool.find((z) => z.id === zoneId)) || this.rng.pick(pool.length ? pool : zonesOfAct(this.act));
     // Acte secret (Salle Originelle) : une carte plus courte
     this.map = generateMap(this.rng, this.act > LAST_ACT ? SECRET_ROWS : MAP_ROWS);
+    this.setupZone();
     this.pos = null;
     this.visited = [];
     // Duo : Posipi et Négapi gagnent chacun 3 PV max par acte, et un partenaire K.O. se relève
@@ -503,6 +514,36 @@ export class Run {
   moveTo(row: number, col: number): void {
     this.pos = { row, col };
     this.visited.push(`${row}-${col}`);
+    // Grotte Termi : la Cellule Zygarde de la case (+2 PV max ; à 7, la carte signature de Zygarde)
+    if (this.zone.rule === 'zygarde' && this.zygardeCells.includes(`${row}-${col}`)) {
+      this.zygardeCells = this.zygardeCells.filter((k) => k !== `${row}-${col}`);
+      this.cellsGot++;
+      this.maxHp += CELL_HP;
+      this.hp += CELL_HP;
+      if (this.cellsGot === CELLS_FOR_CARD) this.addCard(ZYGARDE_CARD);
+    }
+  }
+
+  /** Préparation propre à la zone de l'acte : les Cellules Zygarde de la Grotte Termi. */
+  setupZone(): void {
+    this.zygardeCells = [];
+    this.cellsGot = 0;
+    if (this.zone.rule !== 'zygarde') return;
+    const nodes = this.map.flat().filter((n) => n.row > 0 && n.row < this.map.length - 1);
+    // Assez de Cellules pour qu'un bon chemin en ramasse 7 à 9 (jamais toutes)
+    let best: string[] = [];
+    for (let tries = 0; tries < 60; tries++) {
+      const cells = new Set(nodes.filter(() => this.rng.next() < 0.34).map((n) => `${n.row}-${n.col}`));
+      const score = new Map<string, number>();
+      for (let r = this.map.length - 1; r >= 0; r--) for (const n of this.map[r]) {
+        const up = r === this.map.length - 1 ? 0 : Math.max(0, ...n.next.map((c) => score.get(`${r + 1}-${c}`) ?? 0));
+        score.set(`${r}-${n.col}`, up + (cells.has(`${r}-${n.col}`) ? 1 : 0));
+      }
+      const top = Math.max(0, ...this.map[0].map((n) => score.get(`0-${n.col}`) ?? 0));
+      best = [...cells];
+      if (top >= CELLS_FOR_CARD && top <= CELLS_FOR_CARD + 2) break;
+    }
+    this.zygardeCells = best;
   }
 
   /** Ce que cache un nœud « ? » : un combat surprise, un trésor, le Marché noir… ou un vrai événement. */

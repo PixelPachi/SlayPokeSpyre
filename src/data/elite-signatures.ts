@@ -58,6 +58,15 @@ export const ELITE_SIGNATURES: Record<string, Sig> = {
   raikou: { id: 'fulgurance-celeste', name: 'Fulgurance Céleste', intent: 'attaque', pokeType: 'electrik', damage: 9, hits: 3, playerStatus: { status: 'paralysie', stacks: 2 } },
   entei: { id: 'eruption-sacree', name: 'Éruption Sacrée', intent: 'attaque', pokeType: 'feu', damage: 26, meteo: 'zenith', playerStatus: { status: 'brulure', stacks: 3 } },
   suicune: { id: 'aurore-purifiante', name: 'Aurore Purifiante', intent: 'attaque', pokeType: 'eau', damage: 16, heal: 16, meteo: 'pluie' },
+  // ——— Parc Safari, Bosquet Tagué, Plaine Obsidienne, Grotte Termi ———
+  insecateur: { id: 'tranche-eclair', name: 'Tranche Éclair', intent: 'attaque', pokeType: 'insecte', damage: 6, hits: 3, playerStatus: { status: 'defense', stacks: -1 } },
+  scarabrute: { id: 'corne-broyeuse', name: 'Corne Broyeuse', intent: 'attaque', pokeType: 'insecte', damage: 16, playerStatus: { status: 'ligote', stacks: 2 } },
+  filentrappe: { id: 'piege-de-fil', name: 'Piège de Fil', intent: 'defense', pokeType: 'insecte', block: 16, playerStatus: { status: 'ligote', stacks: 3 } },
+  terracruel: { id: 'racines-voraces', name: 'Racines Voraces', intent: 'attaque', pokeType: 'plante', damage: 12, drain: true, meteo: 'champ-herbu' },
+  cerbyllin: { id: 'sprint-bouclier', name: 'Sprint Bouclier', intent: 'attaque', pokeType: 'psy', damage: 15, block: 12 },
+  ursaking: { id: 'assaut-frontal', name: 'Assaut Frontal', intent: 'attaque', pokeType: 'sol', damage: 26, selfStatus: { status: 'defense', stacks: -1 } },
+  bruyverne: { id: 'bourrasque-sonique', name: 'Bourrasque Sonique', intent: 'attaque', pokeType: 'dragon', damage: 10, hits: 3, playerStatus: { status: 'confusion', stacks: 2 } },
+  galeking: { id: 'rempart-d-acier', name: 'Rempart d’Acier', intent: 'attaque', pokeType: 'acier', damage: 20, block: 20 },
   // ——— Nouvelles zones ———
   sharpedo: { id: 'torpille-abyssale', name: 'Torpille Abyssale', intent: 'attaque', pokeType: 'eau', damage: 20, playerStatus: { status: 'peur', stacks: 1 } },
   serpang: { id: 'etau-des-abysses', name: 'Étau des Abysses', intent: 'attaque', pokeType: 'eau', damage: 8, playerStatus: { status: 'ligote', stacks: 3 } },
