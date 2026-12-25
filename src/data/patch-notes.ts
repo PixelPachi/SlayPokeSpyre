@@ -9,6 +9,7 @@ export const PATCH_NOTES: PatchNote[] = [
       'Crèmy : 20 cartes redessinées, aux couleurs de la sucrerie qu’elles utilisent et avec des décors variés.',
       'Posipi & Négapi : les 20 cartes Court-circuit ont leur propre illustration, chacune dans un décor différent.',
       'Nouvelle illustration de sélection et nouveau portrait pour Crèmy.',
+      'Crèmy et Brindibou ont leur orbe de PA en combat, et la Garde des champions du Tournoi a son illustration.',
     ],
   },
   {
