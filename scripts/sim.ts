@@ -1,5 +1,7 @@
 // Simulateur d'équilibrage : joue des runs complètes avec une IA simple et sort un rapport.
 // Usage : npx tsx scripts/sim.ts [runsParPokémon=40] [pokémon,...]
+// Joueur automatique : il essaie chaque carte (et chaque cible) sur une copie du combat, garde la meilleure, et mélange
+// avec une estimation par effets (SIM_MIX, 1.5 par défaut). SIM_OLD=1 : l'ancien joueur (estimation seule).
 import { Combat } from '../src/core/combat';
 import { LAST_ACT, Run } from '../src/core/run';
 import type { CharacterId } from '../src/core/model';
@@ -36,6 +38,71 @@ const bug = (seed: string, ch: string, where: string, err: unknown) => {
   const msg = err instanceof Error ? `${err.message} @ ${(err.stack ?? '').split('\n')[1]?.trim()}` : String(err);
   if (bugs.length < 400) bugs.push({ seed, ch, where, err: msg });
 };
+
+// ——— Joueur automatique : il essaie chaque carte sur une copie du combat et garde celle qui améliore le plus la situation ———
+function deepClone<T>(o: T, seen = new Map<unknown, unknown>()): T {
+  if (o === null || typeof o !== 'object') return o;
+  if (seen.has(o)) return seen.get(o) as T;
+  if (o instanceof Map) { const m = new Map(); seen.set(o, m); for (const [k, v] of o) m.set(k, deepClone(v, seen)); return m as T; }
+  if (o instanceof Set) { const s = new Set(); seen.set(o, s); for (const v of o) s.add(deepClone(v, seen)); return s as T; }
+  if (Array.isArray(o)) { const a: unknown[] = []; seen.set(o, a); for (const v of o) a.push(deepClone(v, seen)); return a as T; }
+  const c = Object.create(Object.getPrototypeOf(o)); seen.set(o, c);
+  for (const k of Object.keys(o)) c[k] = deepClone((o as Record<string, unknown>)[k], seen);
+  return c;
+}
+// Valeur d'un cumul de statut sur un ennemi (dégâts à venir, attaques affaiblies…) et sur soi
+const FOE_ST: Record<string, number> = { poison: 1.1, brulure: 1.6, magma: 2, vampigraine: 1.3, ligote: 5, paralysie: 2.5, peur: 2.5, confusion: 1.2, sommeil: 9, gel: 2.5, etourdi: 9, attraction: 2.5, tourmente: 2.5, ratage: 6, leurre: 5, marque: 1.2, cloue: 2, 'charge-plus': 1.5, 'charge-moins': 1.5, 'anti-soin': 1.5, simple: 1, rancoeur: 2, maudit: 1 };
+const SELF_ST: Record<string, number> = { aura: 0.55, attaque: 3, defense: 2, tenace: 4, abri: 6, 'abri-total': 12, intangible: 12, clone: 0.9, epine: 0.8, elan: 0.6, rage: 0.6, courant: 0.35, visee: 0.5, arome: 2, mue: 5, vitesse: 0.8, affutage: 0.8, concentration: 2, 'mur-protection': 2.5, 'mur-lumiere': 2.5, etincelle: 0.3,
+  poison: -1.2, brulure: -1.6, paralysie: -2.5, peur: -2.5, confusion: -1.2, sommeil: -10, gel: -3, maudit: -1.5, somnolence: -0.5, 'anti-soin': -1.5 };
+function stateValue(c: Combat): number {
+  if (c.phase === 'victoire') return 1e6;
+  const p = c.player;
+  if (p.hp <= 0 || c.phase === 'defaite') return -1e6;
+  let v = 0, incoming = 0;
+  const alive = c.aliveEnemies();
+  for (const e of alive) {
+    v -= e.hp + e.block * 0.6 + 6;
+    incoming += (c.previewIntentDamage(e) ?? 0) * (e.intent.hits ?? 1);
+    for (const [k, n] of Object.entries(e.statuses ?? {})) {
+      const w = k === 'attaque' ? -2.5 : k === 'defense' ? -1.2 : FOE_ST[k] ?? 0;
+      v += Math.min(n as number, k === 'ligote' ? 4 : 30) * w * (n as number > 0 || k === 'attaque' || k === 'defense' ? 1 : 0);
+    }
+  }
+  const shield = (p.statuses['abri-total'] ?? 0) > 0 || (p.statuses.intangible ?? 0) > 0;
+  const taken = shield ? 0 : Math.max(0, incoming - p.block - (p.statuses.clone ?? 0));
+  const low = p.hp / Math.max(1, p.maxHp) < 0.4;
+  v -= taken * (low ? 2 : 1.3);
+  if (p.maxHp <= 1 && !shield) {
+    // Munja (1 PV) : chaque coup que ni la Protection ni une Mue n'arrête le met K.O.
+    let blk = p.block, mue = p.statuses.mue ?? 0, unc = 0;
+    for (const e of alive) { const d = c.previewIntentDamage(e) ?? 0; if (d > 0) for (let h = 0; h < (e.intent.hits ?? 1); h++) { if (blk >= d) blk -= d; else { blk = 0; if (mue > 0) mue--; else unc++; } } }
+    if (unc > 0) v -= 400 * unc;
+  } else if (taken >= p.hp && !(p.statuses.mue ?? 0) && !(p.statuses.tenace ?? 0)) v -= 400;
+  v += p.hp * 1.4;
+  for (const [k, n] of Object.entries(p.statuses ?? {})) v += (n as number) * (SELF_ST[k] ?? 0.3);
+  v += c.hand.length * 1.1 + p.energy * 2.2;
+  v += c.copiedCards.length * 12 + c.enchantedCards.length * 5 + (c.moneyGained ?? 0) * 0.15; // Quelorior : capacités copiées pour la run
+  if (p.familiar) v += Math.max(0, p.familiar.hp) * 0.6 + ((p.familiar as { power?: number }).power ?? 0) * 2;
+  return v;
+}
+/** Joue la carte sur une copie du combat (choix en attente résolus au plus simple) et renvoie la valeur obtenue. */
+function tryPlay(c: Combat, uid: number, target: number | undefined): number | null {
+  try {
+    const k = deepClone(c);
+    k.events = [];
+    if (!k.play(uid, target)) return null;
+    for (let i = 0; i < 6 && k.phase === 'joueur'; i++) {
+      if (k.pendingCapsule) k.playCapsule();
+      else if (k.pendingTag) k.chooseTag(k.pendingTag.options[0]);
+      else if (k.pendingChoice) k.chooseCard(k.pendingChoice.ids[0]);
+      else if (k.pendingType) k.chooseType('feu');
+      else if (k.pendingPick) { k.pickCard(k.pickOptions()[0]?.uid ?? 0); if (k.pendingPick?.optional) k.finishPick(); }
+      else if (k.pendingTop) k.chooseTop(k.drawPile[k.drawPile.length - 1]?.uid ?? 0);
+      else break;
+    }
+    return stateValue(k);
+  } catch { return null; }
+}
 
 function sane(c: Combat): string | null {
   for (const f of [c.player, ...c.enemies]) {
@@ -136,7 +203,25 @@ export function playFight(run: Run, enemies: string[], seed: string, boss: boole
         return best;
       };
       const shieldedNeed = needDef && c.player.maxHp <= 1;
-      const ranked = playable.map((x) => ({ x, ...evalCard(x) })).sort((a, b) => b.v - a.v);
+      // Essai de chaque carte (et de chaque cible) sur une copie du combat : on garde le meilleur gain
+      const base = stateValue(c);
+      const LOOK = process.env.SIM_OLD ? null : playable.map((x) => {
+        const d = c.def(x);
+        let best = { v: -Infinity, t: undefined as number | undefined };
+        for (const t of c.needsTarget(x) ? c.aliveEnemies() : [undefined]) {
+          const val = tryPlay(c, x.uid, t?.uid);
+          if (val === null) continue;
+          let gain = val - base;
+          if (d.category === 'talent') gain += c.turn <= 2 ? 10 : c.turn <= 4 ? 5 : 1; // talents : effet sur tout le combat
+          if (d.effects.some((e) => e.kind === 'pouvoir')) gain += c.turn <= 3 ? 8 : 2;
+          if (gain > best.v) best = { v: gain, t: t?.uid };
+        }
+        // Mélange avec l'ancienne estimation (mécaniques que la copie ne voit pas : sucreries, Bébé, déguisements…)
+        if (best.v > -Infinity) best.v += Number(process.env.SIM_MIX ?? 1.5) * evalCard(x).v;
+        return { x, ...best };
+      }).filter((r) => r.v > -Infinity);
+      const ranked = LOOK ? LOOK.sort((a, b) => b.v - a.v) : playable.map((x) => ({ x, ...evalCard(x) })).sort((a, b) => b.v - a.v);
+      if (LOOK && (!ranked.length || ranked[0].v < 0.25)) break; // rien qui aide : fin du tour
       const score = (x: typeof playable[number]) => ranked.find((r) => r.x === x)?.v ?? 0;
       let card = ranked[0].x;
       const alive = c.aliveEnemies().sort((a, b) => a.hp - b.hp);
@@ -237,16 +322,22 @@ export function playFight(run: Run, enemies: string[], seed: string, boss: boole
 }
 
 /** Valeur d'une carte hors combat (choix des récompenses, améliorations). */
-export function cardValue(d: CardDef): number {
+// Effets qui marchent pour tout le monde (les autres dépendent d'une mécanique propre à un Pokémon)
+const GENERIC = new Set(['degats', 'protection', 'pioche', 'pa', 'soin', 'statut', 'mur', 'casse-protection', 'pouvoir', 'meteo', 'perte-pv', 'si']);
+export function cardValue(d: CardDef, ch?: string): number {
   let v = { commune: 1, 'peu-commune': 2.5, rare: 4, legendaire: 5 }[d.rarity as string] ?? 0.5;
+  // Mew (Gène ancestral) : une carte d'un autre Pokémon qui repose sur sa mécanique ne sert presque à rien
+  const foreign = !!ch && d.character !== ch && d.character !== 'normal';
   for (const e of d.effects) {
     if (e.kind === 'degats') v += (e.amount * (e.hits ?? 1) * (d.target === 'tous' ? 1.6 : 1)) / 3;
     else if (e.kind === 'protection') v += e.amount / 4;
     else if (e.kind === 'pioche') v += e.amount * 1.2;
     else if (e.kind === 'pa') v += e.amount * 2;
     else if (e.kind === 'pouvoir') v += 3;
-    else v += 1;
+    else if (e.kind === 'statut') v += e.on === 'soi' && foreign ? 0 : 1;
+    else v += foreign && !GENERIC.has(e.kind) ? -1.5 : 1;
   }
+  if (d.category === 'statut' || d.keywords?.includes('injouable')) v -= 5;
   return v / Math.max(0.7, d.cost);
 }
 
@@ -294,7 +385,7 @@ export function simulate(ch: CharacterId, s: number, skin?: string, init?: (run:
       if (!r.victory) return done(false, ids.join('+'));
       run.nuitMidpoint(node.legend);
       for (const id of run.nuitRelicPools()[0]) run.addRelic(id);
-      const best = [...run.cardChoices('boss')].sort((a, b) => cardValue(cardDef(b)) - cardValue(cardDef(a)))[0]; if (best) run.addCard(best);
+      const best = [...run.cardChoices('boss')].sort((a, b) => cardValue(cardDef(b), ch) - cardValue(cardDef(a), ch))[0]; if (best) run.addCard(best);
       continue;
     }
     if (type === 'evenement') { try { const m = run.rollMystery(); type = m === 'combat' ? 'combat' : m === 'tresor' ? 'tresor' : 'rien'; } catch (e) { bug(seed, ch, 'rollMystery', e); type = 'rien'; } }
@@ -310,12 +401,13 @@ export function simulate(ch: CharacterId, s: number, skin?: string, init?: (run:
         run.money += run.moneyReward(type, 0);
         const choices = run.noCardGain ? [] : run.cardChoices(type);
         // Récompense : la meilleure carte proposée (on passe si le deck est déjà gros et que rien n'est intéressant)
-        const best = [...choices].sort((a, b) => cardValue(cardDef(b)) - cardValue(cardDef(a)))[0];
-        if (best && (run.deck.length < 22 || cardValue(cardDef(best)) > 4)) run.addCard(best);
+        const best = [...choices].sort((a, b) => cardValue(cardDef(b), ch) - cardValue(cardDef(a), ch))[0];
+        // Deck compact : on ne prend que ce qui vaut le coup (et de moins en moins à mesure qu'il grossit)
+        if (best && cardValue(cardDef(best), ch) > Math.max(1.5, (run.deck.length - 12) * 0.35)) run.addCard(best);
         if (type === 'elite') { const rel = run.rollRelics(1)[0]; if (rel) run.addRelic(rel); run.addBerry(run.rollBerry()); }
       } else if (type === 'centre') {
         if (run.hp < run.maxHp * 0.7) run.heal(Math.round(run.maxHp * 0.3));
-        else { const c = run.deck.filter((x) => !x.upgraded).sort((a, b) => cardValue(cardDef(b.defId)) - cardValue(cardDef(a.defId)))[0]; if (c) run.upgradeCard(c.uid); }
+        else { const c = run.deck.filter((x) => !x.upgraded).sort((a, b) => cardValue(cardDef(b.defId), ch) - cardValue(cardDef(a.defId), ch))[0]; if (c) run.upgradeCard(c.uid); }
       } else if (type === 'coffre' && run.rng.next() < 0.25) {
         // Coffre piégé : Mordudor (ou Gromago)
         const who = run.rng.next() < 0.1 ? 'gromago' : 'mordudor';
@@ -331,7 +423,7 @@ export function simulate(ch: CharacterId, s: number, skin?: string, init?: (run:
       } else if (type === 'boutique' && run.money >= 75) {
         // Boutique : une bonne carte (ou un objet) si les moyens le permettent, puis retirer une carte de départ
         if (run.money >= 200) { const rel = run.rollRelics(1)[0]; if (rel) { run.addRelic(rel); run.money -= 150; } }
-        if (run.money >= 150) { const ch = run.cardChoices('elite'); const best = [...ch].sort((a, b) => cardValue(cardDef(b)) - cardValue(cardDef(a)))[0]; if (best) { run.addCard(best); run.money -= 75; } }
+        if (run.money >= 150) { const ch = run.cardChoices('elite'); const best = [...ch].sort((a, b) => cardValue(cardDef(b), run.character) - cardValue(cardDef(a), run.character))[0]; if (best && cardValue(cardDef(best), run.character) > 2) { run.addCard(best); run.money -= 75; } }
         const starter = run.deck.find((x) => cardDef(x.defId).rarity === 'depart' && cardDef(x.defId).category === 'attaque') ?? run.deck.find((x) => cardDef(x.defId).rarity === 'depart');
         if (starter && run.deck.length > 6 && run.money >= 75) { run.removeCard(starter.uid); run.money -= 75; }
       }
