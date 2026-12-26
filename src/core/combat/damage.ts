@@ -146,9 +146,10 @@ export function baseDamage(c: Combat, d: CardDef): number | null {
 }
 
 /** Dégâts affichés sur une carte (contre la cible si elle est donnée). */
-/** La carte telle qu'elle se résoudra si on la joue maintenant : chromatique (5 Étincelles), Fil Astral, Toile Onirique. */
+/** La carte telle qu'elle se résoudra si on la joue maintenant : coût X, chromatique (5 Étincelles), Fil Astral, Toile Onirique. */
 export function playDef(c: Combat, card: Card): CardDef {
   let d = c.def(card);
+  if (d.xCost) d = scaleX(d, c.costOf(card) + (c.player.powers['surtension'] ?? 0)); // Coût X : × les PA dépensés
   if (c.chromaCharm && !d.keywords?.includes('injouable') && (c.chromaUids.has(card.uid) || (c.player.statuses.etincelle ?? 0) >= 5)) d = c.chromaTransform(d);
   if (c.doubleWoven > 0 && card.defId.includes('tissage:')) d = scaleX(d, 2, true);
   else if (c.doubleEnchanted > 0 && (d.enchant || d.enchants?.length)) d = scaleX(d, 2, true);

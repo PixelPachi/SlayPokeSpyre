@@ -9,6 +9,8 @@ export const PATCH_NOTES: PatchNote[] = [
       'Zeraora : nouvelle carte Talent « Appel du Plasma » (1 PA, 0 amélioré, débloquée au niveau 3). Quand le Poing Plasma se forge, s’améliore ou se renforce, il revient dans ta main.',
       'Corrigé : un Poing Plasma enchanté continue de s’améliorer et de se renforcer (en gardant son enchantement) au lieu qu’un nouveau Poing Plasma soit forgé.',
       'Le Poing Plasma ne peut plus être fusionné à la Pension.',
+      'Corrigé : une carte Glitchée arrivée en main sans être piochée (copiée par Songe Prophétique, ajoutée ou ramenée par un effet…) reprenait ses effets d’origine. Elle tire maintenant toujours ses valeurs glitchées.',
+      'Les dégâts affichés des cartes à coût X (Décharge X…) tiennent compte des PA dépensés.',
     ],
   },
   {

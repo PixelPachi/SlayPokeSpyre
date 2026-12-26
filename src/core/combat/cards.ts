@@ -64,6 +64,16 @@ function defBase(c: Combat, card: Card): CardDef {
   // Carte glitchée (MissingNo.) : la version tirée au hasard à la pioche
   if (c.tempGlitch.has(card.uid) && !c.hand.includes(card) && c.playingCard !== card) { c.tempGlitch.delete(card.uid); c.glitchDefs.delete(card.uid); } // Disque Étrange : redevient normale
   const g = c.glitchDefs.get(card.uid); if (g) return g;
+  // Carte Glitchée arrivée en main sans passer par la pioche (copiée, ajoutée, ramenée de la défausse…) : elle tire ses valeurs maintenant
+  if (!c.glitchFixed.has(card.uid) && (c.playingCard === card || c.hand.includes(card))) {
+    const b = cardDef(card.defId, card.upgraded);
+    if (b.glitch) {
+      let r = glitchRoll(c, b);
+      if (c.dreamUids.has(card.uid)) r = scaleX({ ...r, name: `${r.name} (Rêve)`, dream: true, artName: r.artName ?? r.name.replace(/\+$/, '') }, 2, true);
+      c.glitchDefs.set(card.uid, r);
+      return r;
+    }
+  }
   if (c.dreamUids.has(card.uid)) { const base = cardDef(card.defId, card.upgraded); return scaleX({ ...base, name: `${base.name} (Rêve)`, dream: true, artName: base.artName ?? base.name.replace(/\+$/, '') }, 2, true); } // garde l'illustration de la carte imitée
   // Trame du Destin : les enchantements ont +N à leurs valeurs
   const eb = c.player.powers['trame-destin'] ?? 0;
