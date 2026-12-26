@@ -23,7 +23,7 @@ it('chaque carte coûte exactement le nombre de PA affiché', () => {
       if (!ok) continue;
       if (c.pendingPick?.imposteur !== undefined && !c.pendingPick.playNormal) continue; // Imposteur sans effet : gratuit
       if (c.pendingPick?.playNormal) c.finishPick(); // Imposteur : « Jouer normalement »
-      const gained = def.effects.some((e) => e.kind === 'pa' || (e as { kind: string }).kind.includes('pa'))
+      const gained = def.effects.some((e) => e.kind === 'pa' || (e as { kind: string }).kind.includes('pa') || (e.kind === 'si' && e.fx.some((f) => f.kind === 'pa')))
         || c.events.some((ev) => ev.type === 'player-move' && String((ev as { name?: string }).name).startsWith('Absorb-Volt')) // Zeraora : 5 Courant rendent 1 PA
         || c.events.some((ev) => ev.type === 'player-move' && /^(Fondant|🍀)/.test(String((ev as { name?: string }).name))); // Crèmy : Fondant, Trèfles
       const spent = before - c.player.energy;

@@ -17,13 +17,13 @@ const mk = (hand: string[], extra: Record<string, unknown> = {}, enemies = ['rat
 };
 
 describe('Évoli', () => {
-  it('45 cartes Évoli, 9 attaques Évo rares, 9 cartes par évolution', () => {
+  it('51 cartes Évoli, 9 attaques Évo rares, 11 cartes par évolution', () => {
     const own = allCards().filter((d) => d.character === 'evoli' && !d.eeveeForm && d.skin !== 'eclipse' && !/-(ch|nn|br)-/.test(d.id));
-    expect(own).toHaveLength(46);
+    expect(own).toHaveLength(51);
     expect(own.filter((d) => d.name.startsWith('Évo-') && d.rarity === 'rare' && d.category === 'attaque')).toHaveLength(9);
     for (const e of EEVEE_EVOS) {
       const evo = allCards().filter((d) => d.eeveeForm === e.id && d.skin !== 'eclipse');
-      expect(evo, e.name).toHaveLength(9);
+      expect(evo, e.name).toHaveLength(11);
       expect(evo.filter((d) => d.category === 'talent')).toHaveLength(1);
       expect(evo.filter((d) => d.rarity === 'rare').length, e.name).toBeGreaterThanOrEqual(3);
     }
@@ -50,6 +50,30 @@ describe('Évoli', () => {
     const s = mk(['evo-adaptation'], { eeveeStayed: true, relics: ['pierre-stase'] });
     s.play(s.hand[0].uid);
     expect(s.hand).toHaveLength(3);
+  });
+
+  it('Pierre Stase : les cartes « Si Évoli n’a pas évolué » et Forme Éternelle', () => {
+    const c = mk(['evo-petit-mais-costaud'], { eeveeStayed: true });
+    const e = c.aliveEnemies()[0]; e.hp = e.maxHp = 200;
+    c.play(c.hand[0].uid, e.uid);
+    const stayed = 200 - e.hp;
+    const v = mk(['evo-petit-mais-costaud'], { eeveeEvo: 'aquali' });
+    const f = v.aliveEnemies()[0]; f.hp = f.maxHp = 200;
+    v.play(v.hand[0].uid, f.uid);
+    expect(stayed).toBeGreaterThan(200 - f.hp + 4);
+    const t = mk(['evo-forme-eternelle', 'evo-adaptation'], { eeveeStayed: true });
+    const g = t.aliveEnemies()[0]; g.hp = g.maxHp = 200;
+    t.play(t.hand[0].uid); t.play(t.hand.find((k) => k.defId === 'evo-adaptation')!.uid);
+    expect(200 - g.hp).toBeGreaterThanOrEqual(3);
+  });
+
+  it('Nymphali : Baiser Charmeur double contre une cible sous Attraction', () => {
+    const c = mk(['evo-nym-baiser-charmeur', 'evo-nym-baiser-charmeur'], { eeveeEvo: 'nymphali' });
+    const e = c.aliveEnemies()[0]; e.hp = e.maxHp = 200; e.types = ['eau'];
+    c.play(c.hand[0].uid, e.uid); const d1 = 200 - e.hp;
+    e.statuses.attraction = 1; const h = e.hp;
+    c.play(c.hand[0].uid, e.uid);
+    expect(h - e.hp).toBe(d1 * 2);
   });
 
   it('Adaptable (Nymphali) : 1 Attraction sur la cible', () => {
@@ -85,7 +109,7 @@ describe('Évoli', () => {
     r.chooseEevee('pyroli');
     expect(r.form.name).toBe('Pyroli');
     expect(r.form.types).toEqual(['feu']);
-    expect(r.offerable(pyrCards).length).toBe(9);
+    expect(r.offerable(pyrCards).length).toBe(11);
     expect(r.offerable(allCards().filter((d) => d.eeveeForm === 'givrali'))).toHaveLength(0);
   });
 

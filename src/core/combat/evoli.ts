@@ -81,6 +81,8 @@ export function triggerAdaptable(c: Combat, t?: EnemyState, opts: { fromCard?: b
       for (let n = 0; n < c.player.powers['evolution-ultime']; n++) applyForm(c, c.rng.pick(others).id, t);
     }
     if (c.player.powers.polyvalence) c.gainBlock(c.player, 'player', 2 * c.player.powers.polyvalence);
+    // Forme Éternelle : tant qu'Évoli n'a pas évolué, chaque effet Adaptable frappe un ennemi au hasard
+    if (c.player.powers['forme-eternelle'] && !c.eeveeEvo) { const alive = c.aliveEnemies(); if (alive.length) { c.strike(c.rng.pick(alive), 3 * c.player.powers['forme-eternelle'], source('normal')); c.checkEnd(); } }
     // Évolution Prismatique (Évoli chromatique) : +1 Étincelle ; une carte chromatique ajoute l'effet d'une autre évolution
     if (c.shinySkin) {
       c.gainSpark(1);

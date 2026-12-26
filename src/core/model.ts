@@ -85,11 +85,11 @@ export type PowerId =
   | 'maitre-illusion' | 'faussaire' | 'carnaval' | 'grand-imposteur' | 'escroquerie' | 'typage' | 'brume-illusoire' | 'role-principal' | 'echo-trompeur' | 'malice' | 'labyrinthe' // Zorua // Munja : malédictions et Mue
   | 'cristal-adamant' | 'coeur-du-temps' // skins Primordial
   | 'souvenir' | 'telekinesie' // Mew
-  | 'polyvalence' | 'heritage-evoli' | 'evolution-ultime' | 'coeur-ocean' | 'electrisation' | 'corps-lunaire' | 'floraison' | 'hiver-eternel' | 'rubans-feeriques' // Évoli
+  | 'polyvalence' | 'heritage-evoli' | 'evolution-ultime' | 'coeur-ocean' | 'electrisation' | 'corps-lunaire' | 'floraison' | 'hiver-eternel' | 'rubans-feeriques' | 'forme-eternelle' // Évoli
   | 'rancune-eternelle' | 'grief-absolu'; // Zorua d'Hisui
 
 /** Condition des effets « si » : Aura (avant l'attaque), statut de la cible ou du lanceur, mur actif, carte d'un autre Pokémon jouée ce tour. */
-export type SiCond = { aura: number } | { cible: StatusId } | { soi: StatusId; min?: number } | { mur: true } | { autrePoke: true } | { gardien: true } | { dynamax: true } | { cibleDyna: true };
+export type SiCond = { aura: number } | { cible: StatusId } | { soi: StatusId; min?: number } | { mur: true } | { autrePoke: true } | { gardien: true } | { dynamax: true } | { cibleDyna: true } | { evoli: true };
 
 export type Effect =
   | {
@@ -308,6 +308,7 @@ export type Effect =
   | { kind: 'cherche-imposteur' } // pioche une carte Imposteur
   | { kind: 'ames-trio'; to: 'main' | 'pioche' } // Caninos Lanterne : une Âme Ardente, une Maudite et une Gardienne
   | { kind: 'ajoute-main'; id: string; count: number } // ajoute des cartes en main
+  | { kind: 'ajoute-bad-egg'; count: number } // Porygon : des Bad Eggs au hasard en main, gratuits pour le combat
   | { kind: 'reglitch' } // Mew Glitch : les cartes glitchées de ta main sont tirées à nouveau
   | { kind: 'glitch-fige' } // Mew Glitch : les cartes glitchées de ta main gardent leur version jusqu'à la fin du combat
   | { kind: 'glitch-copie' } // Mew Glitch : copie (même version) de la carte glitchée la moins chère de ta main

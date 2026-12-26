@@ -4,6 +4,17 @@ export interface PatchNote { date: string; title: string; items: string[] }
 export const PATCH_NOTES: PatchNote[] = [
   {
     date: '26 décembre 2026',
+    title: 'Évoli : 21 nouvelles cartes · Porygon : sa carte signature',
+    items: [
+      'Chaque évolution d’Évoli gagne 2 cartes : une carte Adaptable, et une carte plus forte selon sa mécanique (Pyroli contre une cible brûlée, Voltali contre une cible paralysée, Phyllali contre une cible sous Vampigraine, Givrali contre une cible gelée, Nymphali contre une cible sous Attraction, Aquali selon ta Protection, Mentali avec 3 Attaque, Noctali avec 3 Défense).',
+      'Porygon a enfin une carte à lui, en full art : Couvée Corrompue (4 PA, 3 améliorée) ajoute 3 Bad Eggs au hasard dans ta main, qui coûtent 0 PA pour le combat. C’est sa carte signature (Bénédiction de Célébi).',
+      'Porygon a son dos de carte et sa boule d’énergie.',
+      '3 objets tenus pour Porygon, débloqués en montant de niveau : Câble Link (niveau 2 : la première carte fusionnée de chaque tour coûte 1 PA de moins), Œuf Corrompu (niveau 5 : un Bad Egg gratuit en main au début de chaque combat) et Kit du Développeur (niveau 8 : 3 fois par run, change la rencontre de la case que tu choisis sur la carte).',
+      '5 nouvelles cartes pour Évoli, plus fortes tant qu’il n’a pas évolué : idéales s’il reste Évoli grâce à la Pierre Stase. Parmi elles, le talent Forme Éternelle : chaque effet Adaptable frappe un ennemi au hasard.',
+    ],
+  },
+  {
+    date: '26 décembre 2026',
     title: 'Porygon : succès, complétion et Tournoi des Champions',
     items: [
       '7 succès pour Porygon : le débloquer, Porygon2, Porygon-Z, apaiser Dialga Primal avec Porygon-Z, et gagner le Boss Rush, le Tournoi des Champions et la Nuit Noire avec lui.',

@@ -1,6 +1,6 @@
 // Effets sur les cartes : pioche, ajout, épuisement, amélioration, copies, cartes jouées par d'autres cartes.
 import type { EffectHandlers } from './types';
-import { CARD_DEFS, CURSES, rollEnchant, enchantId, ENCHANTS, cardDef } from '../../../data/cards';
+import { CARD_DEFS, CURSES, rollEnchant, enchantId, ENCHANTS, cardDef, randomBadEgg } from '../../../data/cards';
 import { MAX_HAND } from '../constants';
 import { glitchRoll } from '../cards';
 import { ENEMY_DEFS } from '../../../data/enemies';
@@ -340,6 +340,15 @@ export const CARDS_FLOW_EFFECTS: EffectHandlers = {
   },
   'pioche-si-statut': (c, eff, _d, target) => {
     if (target && (target.statuses[eff.status] ?? 0) > 0) c.draw(eff.amount);
+  },
+  'ajoute-bad-egg': (c, eff) => {
+    for (let i = 0; i < eff.count && c.hand.length < MAX_HAND; i++) {
+      const id = randomBadEgg((l) => c.rng.pick(l), c.hand.map((k) => k.defId));
+      const uid = c.nextTempUid++;
+      c.freeCombat.add(uid);
+      c.hand.push({ uid, defId: id, upgraded: false });
+      c.events.push({ type: 'player-move', name: `Nouveau Bad Egg : ${cardDef(id).name}` });
+    }
   },
   'ajoute-carte': (self, eff) => {
     const pool = Object.values(CARD_DEFS).filter((c) => c.rarity !== 'depart' && !c.special

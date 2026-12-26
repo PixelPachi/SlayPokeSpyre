@@ -72,4 +72,25 @@ describe('Porygon', () => {
     expect(championForm('porygon', 3).name).toBe('Porygon2');
     expect(championForm('porygon', 6).name).toBe('Porygon-Z');
   });
+  it('Couvée Corrompue : 4 PA (3 améliorée), 3 Bad Eggs gratuits en main pour le combat', () => {
+    expect(cardDef('pory-couvee-corrompue').cost).toBe(4);
+    expect(cardDef('pory-couvee-corrompue', true).cost).toBe(3);
+    const r = new Run('p8', 'porygon');
+    const k = r.addCard('pory-couvee-corrompue');
+    expect(k.defId).toBe('pory-couvee-corrompue'); // sa seule carte à lui : pas transformée en Bad Egg
+    const c = new Combat({ character: 'porygon', deck: r.deck, enemies: ['rattata'], seed: 'cc', hp: 70, maxHp: 70, relics: [] } as never);
+    const card = { uid: 9999, defId: 'pory-couvee-corrompue', upgraded: false };
+    c.hand = [card as never]; c.player.energy = 4;
+    expect(c.play(9999)).toBe(true);
+    expect(c.hand).toHaveLength(3);
+    for (const h of c.hand) { expect(isBadEgg(h.defId)).toBe(true); expect(c.costOf(h)).toBe(0); }
+  });
+  it('Câble Link et Œuf Corrompu', () => {
+    const r = new Run('p9', 'porygon');
+    const c = new Combat({ character: 'porygon', deck: r.deck, enemies: ['rattata'], seed: 'cl', hp: 70, maxHp: 70, relics: ['cable-link', 'oeuf-corrompu'] } as never);
+    const free = c.hand.filter((k) => c.freeCombat.has(k.uid));
+    expect(free).toHaveLength(1); // l'Œuf Corrompu
+    const k = c.hand.find((x) => !c.freeCombat.has(x.uid) && cardDef(x.defId).cost >= 1)!;
+    expect(c.costOf(k)).toBe(cardDef(k.defId).cost - 1);
+  });
 });

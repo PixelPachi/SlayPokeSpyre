@@ -17,6 +17,7 @@ export function condMet(c: Combat, cond: SiCond, target: EnemyState | null | und
   if ('gardien' in cond) return c.boss || c.elite; // contre un gardien ou un dominant
   if ('dynamax' in cond) return c.dynaTurns > 0;
   if ('cibleDyna' in cond) return !!target && isDynaFoe(c, target);
+  if ('evoli' in cond) return c.player.character === 'evoli' && !c.eeveeEvo; // Évoli n'a pas évolué
   return false;
 }
 

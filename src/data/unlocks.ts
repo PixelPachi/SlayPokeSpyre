@@ -72,14 +72,14 @@ export const UNLOCKS: Partial<Record<CharacterId, Record<number, string[]>>> = {
     10: ['mime-rideau-final'],
   },
   evoli: {
-    1: ['evo-charge-duveteuse', 'evo-double-queue', 'evo-bond-vif', 'evo-morsure-espiegle', 'evo-patte-agile', 'evo-roulade-duvet', 'evo-boule-de-poils', 'evo-regard-curieux', 'evo-reniflage', 'evo-cache-cache', 'evo-mimi-queue', 'evo-pas-de-cote', 'evo-thalasso', 'evo-dynamo', 'evo-flambo', 'evo-psycho', 'evo-tenebro', 'evo-ecolo', 'evo-congelo', 'evo-fabulo', 'evo-chardasso', 'evo-aqu-hydroqueue', 'evo-aqu-deferlante', 'evo-aqu-siphon', 'evo-aqu-acidarmure', 'evo-aqu-chant-de-pluie', 'evo-aqu-brume-apaisante', 'evo-aqu-coeur-ocean', 'evo-pyr-crocs-ardents', 'evo-pyr-boutefeu', 'evo-pyr-combustion', 'evo-pyr-rugissement-ardent', 'evo-pyr-voile-ardent', 'evo-pyr-ardeur', 'evo-pyr-brasier-interieur', 'evo-vol-foudre-fatale', 'evo-vol-eclair-vif', 'evo-vol-aiguillon-volt', 'evo-vol-cage-electrique', 'evo-vol-hate-eclair', 'evo-vol-charge-statique', 'evo-vol-electrisation', 'evo-men-force-ajoutee', 'evo-men-onde-psy', 'evo-men-premonition', 'evo-men-meditation', 'evo-men-regard-hypnotique', 'evo-men-reflet-psy', 'evo-men-troisieme-oeil', 'evo-noc-croc-lunaire', 'evo-noc-eclipse', 'evo-noc-riposte-nocturne', 'evo-noc-garde-lunaire', 'evo-noc-clair-de-lune', 'evo-noc-regard-noir', 'evo-noc-corps-lunaire', 'evo-phy-lame-sylvestre', 'evo-phy-tempete-florale', 'evo-phy-seve-vorace', 'evo-phy-bain-de-soleil', 'evo-phy-pluie-de-graines', 'evo-phy-feuillage', 'evo-phy-floraison', 'evo-giv-poudreuse', 'evo-giv-laser-givre', 'evo-giv-crocs-givre', 'evo-giv-chute-de-grele', 'evo-giv-voile-givre', 'evo-giv-souffle-givre', 'evo-giv-hiver-eternel', 'evo-nym-eclat-feerique', 'evo-nym-calinerie', 'evo-nym-ruban-charmeur', 'evo-nym-oeillade', 'evo-nym-voile-brumeux', 'evo-nym-bisou-soignant', 'evo-nym-rubans-feeriques'],
+    1: ['evo-charge-duveteuse', 'evo-double-queue', 'evo-bond-vif', 'evo-morsure-espiegle', 'evo-patte-agile', 'evo-roulade-duvet', 'evo-boule-de-poils', 'evo-regard-curieux', 'evo-reniflage', 'evo-cache-cache', 'evo-mimi-queue', 'evo-pas-de-cote', 'evo-thalasso', 'evo-dynamo', 'evo-flambo', 'evo-psycho', 'evo-tenebro', 'evo-ecolo', 'evo-congelo', 'evo-fabulo', 'evo-chardasso', 'evo-aqu-hydroqueue', 'evo-aqu-deferlante', 'evo-aqu-siphon', 'evo-aqu-acidarmure', 'evo-aqu-chant-de-pluie', 'evo-aqu-brume-apaisante', 'evo-aqu-coeur-ocean', 'evo-pyr-crocs-ardents', 'evo-pyr-boutefeu', 'evo-pyr-combustion', 'evo-pyr-rugissement-ardent', 'evo-pyr-voile-ardent', 'evo-pyr-ardeur', 'evo-pyr-brasier-interieur', 'evo-vol-foudre-fatale', 'evo-vol-eclair-vif', 'evo-vol-aiguillon-volt', 'evo-vol-cage-electrique', 'evo-vol-hate-eclair', 'evo-vol-charge-statique', 'evo-vol-electrisation', 'evo-men-force-ajoutee', 'evo-men-onde-psy', 'evo-men-premonition', 'evo-men-meditation', 'evo-men-regard-hypnotique', 'evo-men-reflet-psy', 'evo-men-troisieme-oeil', 'evo-noc-croc-lunaire', 'evo-noc-eclipse', 'evo-noc-riposte-nocturne', 'evo-noc-garde-lunaire', 'evo-noc-clair-de-lune', 'evo-noc-regard-noir', 'evo-noc-corps-lunaire', 'evo-phy-lame-sylvestre', 'evo-phy-tempete-florale', 'evo-phy-seve-vorace', 'evo-phy-bain-de-soleil', 'evo-phy-pluie-de-graines', 'evo-phy-feuillage', 'evo-phy-floraison', 'evo-giv-poudreuse', 'evo-giv-laser-givre', 'evo-giv-crocs-givre', 'evo-giv-chute-de-grele', 'evo-giv-voile-givre', 'evo-giv-souffle-givre', 'evo-giv-hiver-eternel', 'evo-nym-eclat-feerique', 'evo-nym-calinerie', 'evo-nym-ruban-charmeur', 'evo-nym-oeillade', 'evo-nym-voile-brumeux', 'evo-nym-bisou-soignant', 'evo-nym-rubans-feeriques', 'evo-aqu-jet-ecume', 'evo-aqu-hydro-rempart', 'evo-pyr-danse-flammes', 'evo-pyr-flamme-rancuniere', 'evo-vol-pic-volt', 'evo-vol-electrochoc', 'evo-men-concentration', 'evo-men-puissance-mentale', 'evo-noc-voile-sombre', 'evo-noc-chatiment-lunaire', 'evo-phy-graine-eveil', 'evo-phy-racines-voraces', 'evo-giv-flocon-dansant', 'evo-giv-avalanche-givree', 'evo-nym-clin-doeil', 'evo-nym-baiser-charmeur', 'evo-petit-mais-costaud', 'evo-fourrure-eternelle'],
     2: ['evo-retour', 'evo-joie-de-vivre'],
-    3: ['evo-rugissement-mignon', 'evo-mimique'],
+    3: ['evo-rugissement-mignon', 'evo-mimique', 'evo-lien-eternel'],
     4: ['evo-coup-du-sort', 'evo-queue-de-fer'],
     5: ['evo-eclat-polychrome', 'evo-polyvalence'],
     6: ['evo-pierre-evolutive'],
-    7: ['evo-prisme-evolutif', 'evo-dernier-recours', 'evo-megaphone'],
-    8: ['evo-heritage', 'evo-coeur-adaptable'],
+    7: ['evo-prisme-evolutif', 'evo-dernier-recours', 'evo-megaphone', 'evo-potentiel-cache'],
+    8: ['evo-heritage', 'evo-coeur-adaptable', 'evo-forme-eternelle'],
     10: ['evo-evolution-ultime'],
   },
   munja: {
@@ -184,6 +184,7 @@ export const RELIC_UNLOCKS: Partial<Record<CharacterId, Record<number, string[]>
   zeraora: { 2: ['marque-chasseur'] },
   brindibou: { 3: ['carquois'], 6: ['lentille-visee'] },
   cremy: { 3: ['vitrine-sucree'], 6: ['fouet-patissier'] },
+  porygon: { 2: ['cable-link'], 5: ['oeuf-corrompu'], 8: ['kit-developpeur'] },
 };
 
 export function unlockedRelics(character: CharacterId, level: number): string[] {

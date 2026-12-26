@@ -142,7 +142,33 @@ export function renderMap(root: HTMLElement, run: Run, onPick: (row: number, col
     });
     const b = t.closest<HTMLElement>('.map-node.available');
     if (!b) return;
+    const row = Number(b.dataset.row), col = Number(b.dataset.col);
+    const node = run.map[row]?.find((n) => n.col === col);
+    // Kit du Développeur (Porygon) : 3 fois par run, changer la rencontre de la case choisie
+    const left = 3 - (run.devKitUses ?? 0);
+    if (node && run.relics.includes('kit-developpeur') && left > 0 && node.type !== 'boss' && node.type !== 'legende' && !node.legend) {
+      root.onclick = null;
+      return openDevKit(root, node, left, (type) => {
+        if (type && type !== node.type) { node.type = type; run.devKitUses = (run.devKitUses ?? 0) + 1; const rem = 3 - run.devKitUses; toast(`Kit du Développeur : la case devient ${NODE_INFO[type].label}${rem ? ` (encore ${rem} utilisation${rem > 1 ? 's' : ''})` : ' (dernière utilisation)'}`); }
+        onPick(row, col);
+      }, () => renderMap(root, run, onPick, onStart));
+    }
     root.onclick = null;
-    onPick(Number(b.dataset.row), Number(b.dataset.col));
+    onPick(row, col);
   };
+}
+
+/** Kit du Développeur : choisir la rencontre de la case (ou la garder). */
+const DEV_TYPES: NodeType[] = ['combat', 'elite', 'evenement', 'centre', 'boutique', 'tresor', 'coffre', 'pension', 'ct'];
+function openDevKit(root: HTMLElement, node: MapNode, left: number, done: (t: NodeType | null) => void, cancel: () => void): void {
+  const layer = document.createElement('div');
+  layer.className = 'weave-layer devkit-layer';
+  layer.innerHTML = `<div class="weave-box"><h2>Kit du Développeur</h2>
+    <p>Changer la rencontre de cette case ? Encore <b>${left}</b> utilisation${left > 1 ? 's' : ''} pour la run.</p>
+    <div class="devkit-types">${DEV_TYPES.map((t) => `<button class="devkit-type ${t === node.type ? 'on' : ''}" data-t="${t}" data-tip="<b>${NODE_INFO[t].label}</b><br>${NODE_INFO[t].text}"><span class="legend-icon node-${t}">${nodeIcon(t)}</span><b>${NODE_INFO[t].label}</b></button>`).join('')}</div>
+    <div class="shop-actions"><button class="btn primary devkit-keep">Garder : ${NODE_INFO[node.type].label}</button><button class="btn devkit-cancel">Annuler</button></div></div>`;
+  (root.querySelector('.map-screen') ?? root).appendChild(layer);
+  layer.querySelector('.devkit-keep')!.addEventListener('click', () => { layer.remove(); done(null); });
+  layer.querySelector('.devkit-cancel')!.addEventListener('click', () => { layer.remove(); cancel(); });
+  layer.querySelectorAll<HTMLElement>('.devkit-type').forEach((btn) => btn.addEventListener('click', () => { layer.remove(); done(btn.dataset.t as NodeType); }));
 }

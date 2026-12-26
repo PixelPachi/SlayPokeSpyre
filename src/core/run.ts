@@ -11,7 +11,7 @@ export const runHooks: { porygon?: (run: Run) => void; relicPicked?: (run: Run, 
 import { Rng } from './rng';
 import { BERRIES, MAX_BERRIES } from '../data/berries';
 import { copyId, isCopy } from '../data/copies';
-import { allCards, cardDef, chromaId, ENCHANTS, enchantId, isBadEgg, neutralPool, randomBadEgg, rewardPool, rollEnchant } from '../data/cards';
+import { allCards, cardDef, chromaId, CURSES as CURSES_RUN, ENCHANTS, enchantId, isBadEgg, neutralPool, randomBadEgg, rewardPool, rollEnchant } from '../data/cards';
 import { CHARACTERS, PORYGON_FORMS } from '../data/characters';
 import { type ZoneDef, ZONES, zonesOfAct, RUSH_ZONE, TOURNOI_ZONE, NUIT_ZONE } from '../data/zones';
 import { drawFoes } from './tournoi';
@@ -692,7 +692,7 @@ export class Run {
   addCard(defId: string, upgraded = false, force = false): Card {
     defId = this.glitchify(defId);
     // Porygon ne gagne que des Bad Eggs (les statuts et malédictions restent ce qu'ils sont)
-    if (this.character === 'porygon' && !isBadEgg(defId)) {
+    if (this.character === 'porygon' && !isBadEgg(defId) && !defId.startsWith('pory-')) {
       const d = cardDef(defId);
       if (d.category !== 'statut' && (d.rarity as string) !== 'malediction' && !d.keywords?.includes('injouable')) defId = randomBadEgg((l) => this.rng.pick(l));
     }
@@ -999,6 +999,17 @@ export class Run {
     return this.character === 'quelorior' ? pool.filter((c) => c.category !== 'attaque') : pool;
   }
 
+  /** Porygon : toute carte de son deck qui n'est pas un Bad Egg (transformée par un événement…) en redevient un. */
+  enforceBadEggs(): void {
+    if (this.character !== 'porygon') return;
+    for (const k of this.deck) {
+      if (isBadEgg(k.defId) || k.defId.startsWith('pory-')) continue;
+      let d: CardDef; try { d = cardDef(k.defId); } catch { continue; }
+      if (d.category === 'statut' || (d.rarity as string) === 'malediction' || d.keywords?.includes('injouable') || CURSES_RUN.includes(k.defId)) continue;
+      k.defId = randomBadEgg((l) => this.rng.pick(l));
+    }
+  }
+
   /** Porygon : des Bad Eggs différents. */
   badEggs(count: number): string[] {
     const out: string[] = [];
@@ -1125,6 +1136,8 @@ export class Run {
 
   /** Porygon : stade (0 Porygon, 1 Porygon2, 2 Porygon-Z) et dernière évolution (écran d'acte). */
   porygonStage = 0;
+  /** Kit du Développeur : cases déjà modifiées (3 au plus par run). */
+  devKitUses = 0;
   porygonJust: { act: number; from: Form; to: Form; hp: number } | null = null;
 
   /** Porygon évolue en Porygon2 (dès l'acte 2) avec l'Améliorator, puis en Porygon-Z (dès l'acte 3) avec le Disque Étrange,

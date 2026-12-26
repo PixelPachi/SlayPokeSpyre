@@ -435,6 +435,8 @@ function startRun(character: CharacterId, mode: GameMode = new URLSearchParams(l
   if (params.get('allie') && run.mode === 'nuit') run.nuitMidpoint(params.get('allie') === 'zamazenta' ? 'zamazenta' : 'zacian'); // test : ?nuit&allie=zacian
   // Pour tester : ?cartes=vip-aromatherapie,vip-don-naturel ajoute des cartes au deck
   for (const id of (params.get('cartes') ?? '').split(',').filter(Boolean)) run.addCard(id);
+  // Pour tester : ?objets=kit-developpeur ajoute des objets tenus
+  for (const id of (params.get('objets') ?? '').split(',').filter(Boolean)) run.addRelic(id);
   // Pour tester : ?baies=oran,sitrus remplit le sac de baies
   for (const id of (params.get('baies') ?? '').split(',').filter(Boolean)) run.addBerry(id);
   // Pour tester : ?evenement=tarot-diable ouvre directement cet événement
@@ -547,6 +549,7 @@ runHooks.porygon = (run) => { const j = run.porygonJust; if (j) { sfx('soin'); t
 
 function showMap(run: Run): void {
   clear();
+  run.enforceBadEggs(); // Porygon : une carte transformée par un événement redevient un Bad Egg
   announce(checkAchievements({ save, run })); // succès de run (₽, cartes chromatiques…)
   // Boss Rush : l'étape est terminée, on revient sur la grande carte (pas d'intro d'acte)
   if (run.mode === 'tournoi') { run.inNode = false; return showTournoi(run); }

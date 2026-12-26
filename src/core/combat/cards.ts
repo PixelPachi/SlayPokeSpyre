@@ -127,6 +127,8 @@ export function costOf(c: Combat, card: Card, dIn?: CardDef): number {
   if (cost >= 2 && c.has('herbe-pouvoir') && !c.used.has('herbe-pouvoir')) return 0;
   // Encens Bizarre (Mew) : la première capacité d'un autre Pokémon de chaque tour coûte 1 PA de moins
   if (cost > 0 && c.has('encens-bizarre') && !c.oddUsed && d.character !== 'mew' && d.character !== 'normal') cost -= 1;
+  // Câble Link (Porygon) : la première carte fusionnée (Bad Egg ou fusion de la Pension) de chaque tour coûte 1 PA de moins
+  if (cost > 0 && d.fusion && c.has('cable-link') && c.linkTurn !== c.turn) cost -= 1;
   // Moins (Négapi) : la prochaine carte Posipi à 2 PA ou plus coûte moins cher
   if (c.duo && !c.nectar && d.duoSide === (c.shinySkin ? 'negapi' : 'posipi') && d.cost >= 2 && c.duo.minus > 0 && c.duoBoth()) cost -= c.duo.minus;
   if (c.fused && d.cost >= 2 && c.fusedMinus > 0) cost -= c.fusedMinus;
@@ -239,6 +241,7 @@ function playCardInner(self: Combat, cardUid: number, targetUid?: number): boole
   if (paid < d.cost && self.has('encens-bizarre') && !self.oddUsed && d.character !== 'mew' && d.character !== 'normal' && !self.player.freeTurn) {
     self.oddUsed = true; self.relicFired('encens-bizarre');
   }
+  if (d.fusion && self.has('cable-link') && self.linkTurn !== self.turn && paid < d.cost && !self.player.freeTurn) { self.linkTurn = self.turn; self.relicFired('cable-link'); }
   self.player.energy -= paid;
   if (d.cost === 1 && paid === 0 && !d.xCost && !self.player.freeTurn && !self.freeUids.has(card.uid) && self.has('orbe-adrenaline') && self.adrenalineTurn !== self.turn) { self.adrenalineTurn = self.turn; self.relicFired('orbe-adrenaline'); }
   // Herbe Mental : la première carte à 0 PA du tour rend 1 PA

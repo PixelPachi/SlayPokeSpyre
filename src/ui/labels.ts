@@ -24,7 +24,7 @@ export const TYPE_COLORS: Record<PokeType, string> = {
 
 /** Code couleur des cartes de chaque personnage (les cartes communes restent grises). */
 export const CHARACTER_COLORS: Record<string, string> = {
-  riolu: '#3a7bd5', vipelierre: '#3f9f45', kangourex: '#8b6343', caninos: '#d6402b', mew: '#e57bb8', evoli: '#c8874a', quelorior: '#d9c08a', duo: '#e8c33a', mime: '#f08fb8', munja: '#b8965a', zorua: '#b0344e', zeraora: '#f2c230', normal: '#8f8f8f',
+  riolu: '#3a7bd5', vipelierre: '#3f9f45', kangourex: '#8b6343', caninos: '#d6402b', mew: '#e57bb8', evoli: '#c8874a', quelorior: '#d9c08a', duo: '#e8c33a', mime: '#f08fb8', munja: '#b8965a', zorua: '#b0344e', zeraora: '#f2c230', porygon: '#e8578b', normal: '#8f8f8f',
 };
 
 export const STATUS_INFO: Record<StatusId, { label: string; color: string; text: (n: number) => string }> = {
@@ -134,6 +134,7 @@ export const POWER_INFO: Record<PowerId, { label: string; text: (n: number) => s
   'rancune-eternelle': { label: 'Rancune Éternelle', text: (n) => `Au début de chaque tour, ${2 * n} Rancœur à tous les ennemis.` },
   'grief-absolu': { label: 'Grief Absolu', text: () => 'La Rancœur exécute dès qu’elle égale les PV restants, et aussi à la fin de ton tour.' },
   polyvalence: { label: 'Polyvalence', text: (n) => `Chaque fois qu’un effet Adaptable se déclenche, gagne ${2 * n} Protection.` },
+  'forme-eternelle': { label: 'Forme Éternelle', text: (n) => `Tant qu’Évoli n’a pas évolué, chaque effet Adaptable inflige ${3 * n} dégâts à un ennemi au hasard.` },
   'heritage-evoli': { label: 'Héritage Évolutif', text: (n) => `Au début de chaque tour, déclenche ${n > 1 ? `${n} fois ` : ''}l’effet Adaptable.` },
   'evolution-ultime': { label: 'Évolution Ultime', text: (n) => `Une fois évolué, tes effets Adaptable déclenchent aussi celui d’Évoli (pioche 1 carte) et celui de ${n > 1 ? `${n} autres évolutions` : 'une autre évolution'} au hasard.` },
   'coeur-ocean': { label: 'Cœur d’Océan', text: (n) => `Au début de chaque tour, récupère ${3 * n} PV et gagne ${3 * n} Protection.` },
@@ -482,7 +483,7 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
       case 'si': {
         const inner = cardText({ ...d, effects: e.fx, keywords: undefined, requires: undefined }, null, null).replace(/<\/?p[^>]*>/g, ' ').replace(/<br>/g, ' ').trim();
         const k = e.cond;
-        const head = 'aura' in k ? `Avec ${k.aura} Aura ou plus` : 'cible' in k ? `Si la cible a ${STATUS_INFO[k.cible].label}` : 'soi' in k ? `Si tu as ${(k.min ?? 1) > 1 ? `${k.min} ` : ''}${STATUS_INFO[k.soi].label}` : 'mur' in k ? 'Si tu as un mur actif' : 'gardien' in k ? 'Contre un gardien ou un dominant' : 'dynamax' in k ? 'En Dynamax' : 'cibleDyna' in k ? 'Contre un Pokémon Dynamax' : 'Si tu as joué une carte d’un autre Pokémon ce tour';
+        const head = 'aura' in k ? `Avec ${k.aura} Aura ou plus` : 'cible' in k ? `Si la cible a ${STATUS_INFO[k.cible].label}` : 'soi' in k ? `Si tu as ${(k.min ?? 1) > 1 ? `${k.min} ` : ''}${STATUS_INFO[k.soi].label}` : 'mur' in k ? 'Si tu as un mur actif' : 'gardien' in k ? 'Contre un gardien ou un dominant' : 'dynamax' in k ? 'En Dynamax' : 'cibleDyna' in k ? 'Contre un Pokémon Dynamax' : 'evoli' in k ? 'Si Évoli n’a pas évolué' : 'Si tu as joué une carte d’un autre Pokémon ce tour';
         parts.push(`${head} : ${lcFirst(inner)}`);
         break;
       }
@@ -513,6 +514,7 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
         break;
       }
       case 'statut-mult': parts.push(`${e.mult === 2 ? 'Double' : `Multiplie par ${e.mult}`} la ${STATUS_INFO[e.status].label} ${e.on === 'tous' ? 'de tous les ennemis' : 'de la cible'}.`); break;
+      case 'ajoute-bad-egg': parts.push(`Ajoute ${e.count} Bad Egg${e.count > 1 ? 's' : ''} au hasard dans ta main : ${e.count > 1 ? 'ils coûtent' : 'il coûte'} 0 PA pour ce combat.`); break;
       case 'ajoute-carte': parts.push(`Ajoute ${e.count} carte${e.count > 1 ? 's' : ''} ${e.from === 'neutre' ? 'neutre' : 'de n’importe quel Pokémon'} au hasard dans ta main${e.free ? ' (elles coûtent 0 PA ce tour)' : ''}.`); break;
       case 'bebe-attaque': parts.push(`${e.times > 1 ? `Le Bébé attaque ${e.times} fois` : 'Le Bébé attaque'}${e.status ? ` et inflige ${e.stacks} ${STATUS_INFO[e.status].label}` : ''}.`); break;
       case 'protection-aura': parts.push(`+1 Protection par ${e.per} Aura <i>(sans la consommer)</i>.`); break;

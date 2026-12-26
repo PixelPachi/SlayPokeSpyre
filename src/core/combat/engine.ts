@@ -175,6 +175,7 @@ export class Combat {
   /** @internal */ techsThisTurn = 0;
   /** @internal */ sprayUsed = false;
   /** @internal */ oddUsed = false;
+  /** @internal */ linkTurn = -1; // Câble Link (Porygon)
   /** @internal */ cardsThisTurn = 0;
   /** Patience (Brindibou) : tour pendant lequel les attaques sont interdites. */
   noAttackTurn = -1;
@@ -330,6 +331,7 @@ export class Combat {
     this.player.energy = this.player.maxEnergy;
     if (this.has('orbe-adamant')) for (const e of this.enemies) this.addStatus(e, e.uid, 'attaque', 1);
     if (this.has('mue-de-ningale')) this.addStatus(this.player, 'player', 'mue', 1);
+    if (this.has('oeuf-corrompu')) this.relicFired('oeuf-corrompu', () => this.resolve({ kind: 'ajoute-bad-egg', count: 1 }, cardDef('pory-couvee-corrompue'), undefined)); // Œuf Corrompu (Porygon)
     if (this.has('orbe-toxique')) this.addStatus(this.player, 'player', 'poison', 4);
     if (this.has('orbe-flamme')) this.addStatus(this.player, 'player', 'brulure', 2);
     // Pile Synchro (Duo) : chaque combat commence sur un Champ Électrifié
