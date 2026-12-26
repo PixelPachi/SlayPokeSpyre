@@ -504,5 +504,9 @@
 "Fusion de ces deux cartes :": "Fusion of these two cards:",
 "Les fusions de la Pension commencent par le mot-clé Fusion (en doré) : son infobulle montre les deux cartes fusionnées.": "Day Care fusions start with the Fusion keyword (in gold): its tooltip shows the two fused cards.",
 "Icônes de Porygon pour le tableau du Tournoi des Champions, et pour le Tournoi et le Boss Rush dans la complétion.": "Porygon icons for the Champions Tournament bracket, and for the Tournament and the Boss Rush in the completion.",
-"Fusion": "Fusion"
+"Fusion": "Fusion",
+"inflige # Attraction": "inflicts # Infatuation",
+"Nymphali : son effet Adaptable inflige maintenant # Attraction à la cible (au lieu de soigner un de tes statuts).": "Sylveon: its Adaptable effect now inflicts # Infatuation on the target (instead of healing one of your statuses).",
+"Évoli : un effet en plus selon sa forme. Évoli : pioche # carte · Aquali : # Protection · Pyroli : Détonation de la Brûlure · Voltali : # dégâts · Mentali : # Attaque · Noctali : # Défense · Phyllali : # Vampigraine · Givrali : # Gel · Nymphali : # Attraction. Chez un autre Pokémon, l’effet suit sa mécanique (Kangourex : Invocation #, Riolu : # Aura, Caninos : # Élan…).": "Eevee: an extra effect depending on its form. Eevee: draw # card · Vaporeon: # Block · Flareon: Burn Detonation · Jolteon: # damage · Espeon: # Attack · Umbreon: # Defense · Leafeon: # Leech Seed · Glaceon: # Freeze · Sylveon: # Infatuation. On another Pokémon, the effect follows its mechanic (Kangaskhan: Summon #, Riolu: # Aura, Growlithe: # Momentum…).",
+"Icônes Téracristal, Nymphali": "Tera icons, Sylveon"
 }

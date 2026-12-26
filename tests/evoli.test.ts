@@ -52,6 +52,13 @@ describe('Évoli', () => {
     expect(s.hand).toHaveLength(3);
   });
 
+  it('Adaptable (Nymphali) : 1 Attraction sur la cible', () => {
+    const c = mk(['evo-regard-touchant'], { eeveeEvo: 'nymphali' });
+    const e = c.aliveEnemies()[0];
+    c.play(c.hand[0].uid, e.uid);
+    expect(e.statuses.attraction ?? 0).toBeGreaterThanOrEqual(1);
+  });
+
   it('Adaptabilité : +35 % aux attaques de son type (en plus du bonus de type)', () => {
     const c = mk(['evo-patte-agile']);
     const e = c.aliveEnemies()[0]; e.hp = e.maxHp = 200; e.types = ['eau'];

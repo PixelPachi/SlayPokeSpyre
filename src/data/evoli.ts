@@ -32,7 +32,7 @@ export const EEVEE_EVOS: EeveeEvoDef[] = [
     talent: { name: 'Feuille Garde', text: 'Tu ne peux pas subir de statut.' } },
   { id: 'givrali', name: 'Givrali', dex: 471, type: 'glace', evoCard: 'evo-congelo', adaptable: 'inflige 1 Gel', color: '#7fd3e6',
     talent: { name: 'Corps Gel', text: 'Les ennemis qui ont du Gel t’infligent 25 % de dégâts en moins. +5 PV par tour quand il neige ou grêle.' } },
-  { id: 'nymphali', name: 'Nymphali', dex: 700, type: 'fee', evoCard: 'evo-fabulo', adaptable: 'soigne un de tes statuts', color: '#f29ac4',
+  { id: 'nymphali', name: 'Nymphali', dex: 700, type: 'fee', evoCard: 'evo-fabulo', adaptable: 'inflige 1 Attraction', color: '#f29ac4',
     talent: { name: 'Peau Féerique', text: 'Tes attaques Normal deviennent de type Fée et infligent 25 % de dégâts en plus.' } },
 ];
 

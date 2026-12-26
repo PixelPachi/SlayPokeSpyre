@@ -16,8 +16,9 @@ export const PATCH_NOTES: PatchNote[] = [
   },
   {
     date: '26 décembre 2026',
-    title: 'Icônes Téracristal',
+    title: 'Icônes Téracristal, Nymphali',
     items: [
+      'Nymphali : son effet Adaptable inflige maintenant 1 Attraction à la cible (au lieu de soigner un de tes statuts).',
       'Nouvelles icônes de Téracristal, une par type : sur les cartes et les ennemis Téracristallisés, et dans le choix du type Téra.',
       'L’illustration d’une carte Téracristallisée prend un voile de la couleur de son nouveau type.',
     ],

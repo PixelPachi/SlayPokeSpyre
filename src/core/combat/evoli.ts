@@ -39,7 +39,7 @@ export function applyForm(c: Combat, form: EeveeEvo | null, t?: EnemyState): voi
     case 'noctali': c.addStatus(c.player, 'player', 'defense', 1); break;
     case 'phyllali': { const e = pickTarget(c, t); if (e) c.addStatus(e, e.uid, 'vampigraine', 2); break; }
     case 'givrali': { const e = pickTarget(c, t); if (e) c.addStatus(e, e.uid, 'gel', 1); break; }
-    case 'nymphali': cureOneStatus(c); break;
+    case 'nymphali': { const e = pickTarget(c, t); if (e) c.addStatus(e, e.uid, 'attraction', 1); break; }
   }
 }
 
