@@ -4,6 +4,16 @@ export interface PatchNote { date: string; title: string; items: string[] }
 export const PATCH_NOTES: PatchNote[] = [
   {
     date: '26 décembre 2026',
+    title: 'Nouveaux cadres de cartes',
+    items: [
+      'Riolu, Vipélierre, Caninos, Mew, M. Mime, Munja, Zorua, Posipi, Négapi et leur duo ont de nouveaux cadres à leurs couleurs, avec des ornements inspirés de chaque Pokémon (ondes d’aura, lianes, flammes, bulles psychiques, rideaux de théâtre, ailes de mue, fumée d’illusion, signes + et −…).',
+      'Les cartes de Quelorior (Gribouille, ses cartes de Tournoi…) ont un cadre pinceau en bois et laiton, éclaboussé de peinture. Ses copies gardent leurs cadres toile et éclaboussure.',
+      'Couvée Corrompue a son illustration full art, et Forme Éternelle (Évoli) son illustration.',
+      'La boule d’énergie de Porygon n’a plus Porygon dedans, pour mieux lire le chiffre.',
+    ],
+  },
+  {
+    date: '26 décembre 2026',
     title: 'Rubans de Champion · Porygon chromatique',
     items: [
       'Les Rubans de Champion ont leur propre catégorie dans le Glossaire (Objets tenus).',
