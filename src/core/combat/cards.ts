@@ -6,7 +6,7 @@ import { zoneGuard } from './damage';
 import type { Combat } from './engine';
 import { mementoPicked } from './neutres-plus';
 import type { CardDef, Card, DuoSide, Effect, StatusId } from '../model';
-import { cardDef, scaleX, scaleValues, CARD_DEFS, CURSES, enchantId, withEnchantBonus } from '../../data/cards';
+import { cardDef, scaleX, scaleValues, CARD_DEFS, CURSES, enchantId, isBadEgg, withEnchantBonus } from '../../data/cards';
 import { MAX_TAGS, TAG_COLORS, TRAME_EXCLUDE, WEAVE_FX } from '../../data/tissage';
 import { ENEMY_DEFS } from '../../data/enemies';
 import { copyDef, copyId } from '../../data/copies';
@@ -334,6 +334,11 @@ function playCardInner(self: Combat, cardUid: number, targetUid?: number): boole
     if (self.chromaPlaying && self.shinySkin && self.player.character === 'zeraora') { self.events.push({ type: 'player-move', name: 'Survoltage Doré : +3 Courant !' }); self.addStatus(self.player, 'player', 'courant', 3); }
     if (self.chromaPlaying && self.shinySkin && self.player.character === 'brindibou') addPlumes(self, 1, 'Plumes Dorées');
     if (self.chromaPlaying && self.shinySkin && self.player.character === 'cremy') poser(self, 'hasard');
+    // Œuf Doré (Porygon chromatique) : +1 Étincelle par Bad Egg, une carte chromatique pond un Bad Egg gratuit
+    if (self.shinySkin && self.player.character === 'porygon') {
+      if (isBadEgg(card.defId)) self.gainSpark(1);
+      if (self.chromaPlaying) { self.events.push({ type: 'player-move', name: 'Œuf Doré : un Bad Egg éclot !' }); self.resolve({ kind: 'ajoute-bad-egg', count: 1 }, d, undefined); }
+    }
     if (self.chromaPlaying && self.shinySkin && self.player.character === 'munja') { self.addStatus(self.player, 'player', 'mue', 1); self.events.push({ type: 'player-move', name: 'Mue Dorée : +1 Mue !' }); }
     // Illusion Prismatique (Zorua chromatique) : la carte chromatique laisse une copie Fugace d'elle-même
     if (self.chromaPlaying && self.shinySkin && self.player.character === 'zorua' && !self.fleeting.has(card.uid) && self.hand.length < 10) {

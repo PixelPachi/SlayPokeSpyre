@@ -9,7 +9,7 @@ describe('récompenses des skins', () => {
     for (const [ch, list] of Object.entries(SKINS) as [CharacterId, { id: string }[]][]) {
       for (const sk of list) {
         const own = allCards().filter((c) => c.skin === sk.id && (c.character === ch || c.character === 'normal') && c.rarity !== 'depart' && !c.special);
-        if (!own.length) continue;
+        if (!own.length || ch === 'porygon') continue; // Porygon ne gagne que des Bad Eggs
         const r = new Run(`SK-${ch}-${sk.id}`, ch);
         r.applySkin(sk.id, skinDef(ch, sk.id));
         let seen = 0;

@@ -366,13 +366,13 @@ function cardsHtml(save: SaveData, who: CharacterId | 'neutres' | 'ennemis' | 'd
       return `<div class="collect ${locked ? 'locked' : ''}">${fc(d)}${tag}</div>`;
   };
   const note = `<p class="gl-note">${unlocked} / ${cards.length} cartes débloquées (niveau ${lvl}). Gagne de l'EXP en fin de run pour en débloquer de nouvelles dans les récompenses.</p>`;
-  const extraSection = (title: string, ok: boolean, how: string, ids: string[], lock: string): string => `<h3 class="glc-enemy">${title} <small>· ${ok ? 'débloquées : elles apparaissent dans les récompenses de tous les modes' : how}</small></h3>
+  const extraSection = (title: string, ok: boolean, how: string, ids: string[], lock: string): string => !ids.length ? '' : `<h3 class="glc-enemy">${title} <small>· ${ok ? 'débloquées : elles apparaissent dans les récompenses de tous les modes' : how}</small></h3>
     <div class="deck-grid gl-cards">${ids.map((id) => `<div class="collect ${ok ? '' : 'locked'}">${fc(cardDef(id))}${ok ? '' : `<span class="lock">${lock}</span>`}</div>`).join('')}</div>`;
   // Cartes de Champion : débloquées en gagnant le Tournoi des Champions avec ce Pokémon
   const won = tournoiWon(save, c);
   const ruban = RELIC_DEFS[championRelic(c) ?? ''];
-  const champ = `<h3 class="glc-enemy">🏆 Cartes de Champion <small>· ${won ? 'débloquées : elles apparaissent dans les récompenses de tous les modes' : 'gagne le Tournoi des Champions avec ce Pokémon pour les débloquer'}${ruban ? ` · Ruban : <b>${esc(ruban.name)}</b> — ${esc(ruban.text)}` : ''}</small></h3>
-    <div class="deck-grid gl-cards">${championCards(c).map((id) => `<div class="collect ${won ? '' : 'locked'}">${fc(cardDef(id))}${won ? '' : '<span class="lock">Tournoi</span>'}</div>`).join('')}</div>`
+  const champ = (!championCards(c).length && !ruban ? '' : `<h3 class="glc-enemy">🏆 Cartes de Champion <small>· ${won ? 'débloquées : elles apparaissent dans les récompenses de tous les modes' : 'gagne le Tournoi des Champions avec ce Pokémon pour les débloquer'}${ruban ? ` · Ruban : <b>${esc(ruban.name)}</b> — ${esc(ruban.text)}` : ''}</small></h3>
+    <div class="deck-grid gl-cards">${championCards(c).map((id) => `<div class="collect ${won ? '' : 'locked'}">${fc(cardDef(id))}${won ? '' : '<span class="lock">Tournoi</span>'}</div>`).join('')}</div>`)
     + extraSection('🌑 Cartes de la Nuit Noire', nuitWon(save, c), 'vaincs Éthernatos dans la Nuit Noire avec ce Pokémon pour les débloquer', nuitCards(c), 'Nuit Noire')
     + extraSection('⏱️ Cartes du Boss Rush', rushWon(save, c), 'remporte le Boss Rush avec ce Pokémon pour les débloquer', rushCards(c), 'Boss Rush');
   // Évoli : ses propres cartes, puis les cartes de chaque évolution

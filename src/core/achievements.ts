@@ -182,12 +182,12 @@ export const ACHIEVEMENTS: AchievementDef[] = [
 
 /** Un succès par skin, tiré de la mécanique du skin. */
 function skinAchievements(): AchievementDef[] {
-  const NAMES: Record<string, string> = { riolu: 'Riolu', vipelierre: 'Vipélierre', kangourex: 'Kangourex', caninos: 'Caninos', mew: 'Mew', quelorior: 'Quelorior', duo: 'Posipi et Négapi', mime: 'M. Mime', munja: 'Munja', zorua: 'Zorua', zeraora: 'Zeraora', brindibou: 'Brindibou', cremy: 'Crèmy', evoli: 'Évoli' };
+  const NAMES: Record<string, string> = { riolu: 'Riolu', vipelierre: 'Vipélierre', kangourex: 'Kangourex', caninos: 'Caninos', mew: 'Mew', quelorior: 'Quelorior', duo: 'Posipi et Négapi', mime: 'M. Mime', munja: 'Munja', zorua: 'Zorua', zeraora: 'Zeraora', brindibou: 'Brindibou', cremy: 'Crèmy', evoli: 'Évoli', porygon: 'Porygon' };
   const sk = (c: AchievementCtx, ch: CharacterId, skin: string) => as(c, ch) && c.run?.skin === skin;
   const out: AchievementDef[] = [];
   // Chromatiques : leur passif donne des Étincelles
   const SHINY: [CharacterId, string, number][] = [['riolu', 'Aura dorée', 20], ['vipelierre', 'Sève scintillante', 20], ['kangourex', 'Bébé porte-bonheur', 15], ['caninos', 'Flamme dorée', 25], ['mew', 'Mirage étincelant', 15],
-    ['quelorior', 'Chef-d’œuvre chromatique', 20], ['duo', 'Pôles scintillants', 25], ['mime', 'Rideau scintillant', 20], ['munja', 'Garde dorée', 20], ['zorua', 'Imposteur prismatique', 20], ['evoli', 'Évolution prismatique', 20], ['zeraora', 'Survoltage doré', 20], ['brindibou', 'Plumes dorées', 20], ['cremy', 'Crème scintillante', 20]];
+    ['quelorior', 'Chef-d’œuvre chromatique', 20], ['duo', 'Pôles scintillants', 25], ['mime', 'Rideau scintillant', 20], ['munja', 'Garde dorée', 20], ['zorua', 'Imposteur prismatique', 20], ['evoli', 'Évolution prismatique', 20], ['zeraora', 'Survoltage doré', 20], ['brindibou', 'Plumes dorées', 20], ['cremy', 'Crème scintillante', 20], ['porygon', 'Œuf doré', 15]];
   for (const [ch, name, goal] of SHINY) out.push({ id: `skin-shiny-${ch}`, name, icon: '✨', char: ch, text: `Gagner ${goal} Étincelles dans un même combat avec ${NAMES[ch]} Chromatique.`, check: (c) => sk(c, ch, 'shiny') && (c.fight!.c?.etincelles ?? 0) >= goal });
   // Primordiaux : leur nom appelle un face-à-face avec Dialga Primal
   for (const ch of (Object.keys(NAMES) as CharacterId[]).filter((x) => SKINS[x]?.some((k) => k.id === 'primordial'))) out.push({ id: `skin-primordial-${ch}`, name: `${NAMES[ch]} des origines`, icon: '🐉', char: ch, hard: true, text: `Apaiser Dialga Primal avec ${NAMES[ch]} Primordial.`, check: (c) => won(c) && c.run!.character === ch && c.run!.skin === 'primordial' });
