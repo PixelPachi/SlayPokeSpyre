@@ -704,8 +704,9 @@ export class Run {
 
   /** MissingNo. (Mew Glitch) : toutes les cartes du deck sont Glitchées. */
   glitchify(defId: string): string {
-    if (!this.relics.includes('missingno') || defId.includes('glitch:')) return defId;
+    if (!this.relics.includes('missingno')) return defId;
     const d = cardDef(defId);
+    if (d.glitch) return defId; // déjà Glitchée (un Bad Egg ne l'est pas : MissingNo. le Glitche aussi)
     return d.category === 'statut' || d.keywords?.includes('injouable') ? defId : `glitch:${defId}`;
   }
 

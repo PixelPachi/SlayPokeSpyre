@@ -6,7 +6,7 @@ export const PATCH_NOTES: PatchNote[] = [
     date: '26 décembre 2026',
     title: 'Porygon : évolutions par objets',
     items: [
-      'Les Bad Eggs (cartes de Porygon et œufs corrompus de Mew Glitch) ne sont plus Glitchés de base : leurs valeurs restent fixes, seul leur nom est corrompu.',
+      'Les Bad Eggs ne sont plus Glitchés de base : leurs valeurs restent fixes, seul leur nom est corrompu. Avec MissingNo. (Mew Glitch), ils sont Glitchés comme toutes ses cartes.',
       'Porygon n’évolue plus avec les actes : il devient Porygon2 (dès l’acte 2) seulement s’il tient un Améliorator, un nouvel objet tenu qui lui est réservé.',
       'Porygon2 devient Porygon-Z (dès l’acte 3) seulement s’il tient un Disque Étrange. Le disque disparaît et devient le talent Code Douteux : Porygon-Z garde le PA en plus, et la carte Glitchée de chaque tour a toujours des valeurs supérieures (et un coût qui ne monte pas).',
     ],

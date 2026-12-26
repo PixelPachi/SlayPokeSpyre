@@ -161,6 +161,7 @@ function renderCorruptEgg(root: HTMLElement, run: Run, done: Done): void {
   const label = 'Pension Pokémon';
   const offers: string[] = [];
   for (let i = 0; i < 3; i++) offers.push(randomBadEgg((l) => run.rng.pick(l), offers));
+  for (let i = 0; i < offers.length; i++) offers[i] = run.glitchify(offers[i]); // MissingNo. : Glitchés comme toutes ses cartes
   root.innerHTML = shell(run, label, `
     <img class="event-illus" src="${asset('illustrations/evenements/evt-pension.webp')}" alt="">
     <h1 class="node-title">Pension Pokémon</h1>

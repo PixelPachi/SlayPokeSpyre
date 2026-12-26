@@ -45,6 +45,9 @@ describe('Mew Glitch à la Pension', () => {
     expect(d.name).not.toContain('&'); // nom corrompu
     const r = new Run('EGG', 'mew'); r.applySkin('glitch', skinDef('mew', 'glitch'));
     const k = r.addCard(`glitch:${fusionId('mew-psyko', false, 'zor-griffe', false)}`);
-    expect(k.defId.startsWith('glitch:fusion:')).toBe(true);
+    expect(k.defId.startsWith('glitch:glitch:fusion:')).toBe(true);
+    // MissingNo. : pour Mew Glitch, ses Bad Eggs sont Glitchés comme toutes ses cartes
+    const g = cardDef(k.defId);
+    expect(g.glitch).toBe(true); expect(g.keywords).toContain('glitchee'); expect(g.name).toBe(d.name);
   });
 });
