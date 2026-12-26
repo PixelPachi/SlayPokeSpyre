@@ -10,6 +10,7 @@ export const PATCH_NOTES: PatchNote[] = [
       'Les cartes de Quelorior (Gribouille, ses cartes de Tournoi…) ont un cadre pinceau en bois et laiton, éclaboussé de peinture. Ses copies gardent leurs cadres toile et éclaboussure.',
       'Couvée Corrompue a son illustration full art, et Forme Éternelle (Évoli) son illustration.',
       'La boule d’énergie de Porygon n’a plus Porygon dedans, pour mieux lire le chiffre.',
+      '24 cartes de Crèmy ont une nouvelle illustration avec un décor bien à elles (montagne, forêt sous la pluie, salon de thé, lac étoilé, fête foraine, plage, théâtre, glacier…) : on les distingue d’un coup d’œil.',
     ],
   },
   {
