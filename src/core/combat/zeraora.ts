@@ -131,6 +131,22 @@ function pileOf(c: Combat, k: { uid: number }): 'main' | 'pioche' | 'defausse' {
 }
 
 export function forgePlasma(c: Combat): void {
+  forgePlasmaIn(c);
+  // Appel du Plasma : le Poing Plasma revient dans la main à chaque forge (s'il y a de la place)
+  if (!c.player.powers['zer-appel-plasma']) return;
+  const piles = [c.drawPile, c.discardPile, c.exhaustPile];
+  for (const pile of piles) {
+    const i = pile.findIndex((x) => isPlasma(x.defId));
+    if (i < 0) continue;
+    if (c.hand.length >= MAX_HAND) return;
+    const [k] = pile.splice(i, 1);
+    c.hand.push(k);
+    c.events.push({ type: 'player-move', name: 'Appel du Plasma : le Poing Plasma revient dans ta main !' });
+    return;
+  }
+}
+
+function forgePlasmaIn(c: Combat): void {
   const all = [...c.hand, ...c.drawPile, ...c.discardPile, ...c.exhaustPile];
   const k = all.find((x) => isPlasma(x.defId));
   if (!k) {

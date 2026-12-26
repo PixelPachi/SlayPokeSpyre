@@ -4,6 +4,13 @@ export interface PatchNote { date: string; title: string; items: string[] }
 export const PATCH_NOTES: PatchNote[] = [
   {
     date: '26 décembre 2026',
+    title: 'Appel du Plasma',
+    items: [
+      'Zeraora : nouvelle carte Talent « Appel du Plasma » (1 PA, 0 amélioré, débloquée au niveau 3). Quand le Poing Plasma se forge, s’améliore ou se renforce, il revient dans ta main.',
+    ],
+  },
+  {
+    date: '26 décembre 2026',
     title: 'Lugulabre et orbes',
     items: [
       'Événement « Le brasier de Lugulabre » : « Tendre la main » donne maintenant une carte signature de gardien (la capacité exclusive d’un boss), toujours avec Braise Maudite.',

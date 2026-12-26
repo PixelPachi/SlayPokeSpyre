@@ -90,6 +90,7 @@ export const ZERAORA_CARDS: CardDef[] = [
   c('contre-courant', 'Contre-Courant', 'combat', 'technique', 'peu-commune', 1, 'soi', [prot(5), { kind: 'epine-tour', amount: 3 }, cur(1)], { effects: [prot(7), { kind: 'epine-tour', amount: 5 }, cur(1)] }),
   c('reflexe-volt', 'Réflexe Volt', 'electrik', 'technique', 'peu-commune', 0, 'soi', [prot(4), cur(1)], { effects: [prot(6), cur(1)] }, ['conservee']),
   c('reacteur-plasma', 'Réacteur Plasma', 'electrik', 'talent', 'peu-commune', 1, 'soi', [power('zer-reacteur', 2)], { effects: [power('zer-reacteur', 3)] }),
+  c('appel-plasma', 'Appel du Plasma', 'electrik', 'talent', 'peu-commune', 1, 'soi', [power('zer-appel-plasma', 1)], { cost: 0 }),
   c('champ-magnetique', 'Champ Magnétique', 'electrik', 'talent', 'peu-commune', 2, 'soi', [power('zer-champ-magnetique', 1)], { cost: 1 }),
   c('instinct-traqueur', 'Instinct Traqueur', 'tenebres', 'talent', 'peu-commune', 1, 'soi', [power('zer-traqueur', 2)], { effects: [power('zer-traqueur', 3)] }),
 

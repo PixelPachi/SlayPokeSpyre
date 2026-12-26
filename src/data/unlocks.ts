@@ -145,7 +145,7 @@ export const UNLOCKS: Partial<Record<CharacterId, Record<number, string[]>>> = {
   zeraora: {
     1: ['zer-allumage', 'zer-eclair', 'zer-vif-eclair', 'zer-double-pied', 'zer-pied-voltige', 'zer-crocs-eclair', 'zer-toile-elek', 'zer-garde-large', 'zer-hate', 'zer-rayon-signal', 'zer-ombre-portee', 'zer-feinte', 'zer-griffe', 'zer-mach-punch', 'zer-recharge', 'zer-plaie-croix', 'zer-electrocution', 'zer-groz-yeux', 'zer-regard-noir', 'zer-coup-bas', 'zer-pisto-poing', 'zer-dynamo-poing', 'zer-poing-eclair', 'zer-cage-eclair', 'zer-demi-tour', 'zer-aiguisage', 'zer-garde-statique', 'zer-rideau-electrik', 'zer-sprint-statique', 'zer-vive-attaque', 'zer-chargeur', 'zer-machoire-electrique', 'zer-eclair-fou', 'zer-decharge', 'zer-courant-continu', 'zer-foudroiement', 'zer-reperage', 'zer-charge-foudre', 'zer-vitesse-extreme'],
     2: ['zer-electacle', 'zer-lame-de-minuit', 'zer-ombre-traquante', 'zer-influx', 'zer-reflexe-volt', 'zer-reacteur-plasma'],
-    3: ['zer-tranche-nuit', 'zer-mauvais-oeil', 'zer-uppercut', 'zer-pas-eclair', 'zer-traque', 'zer-fatal-foudre'],
+    3: ['zer-tranche-nuit', 'zer-mauvais-oeil', 'zer-uppercut', 'zer-pas-eclair', 'zer-traque', 'zer-fatal-foudre', 'zer-appel-plasma'],
     4: ['zer-regard-medusant', 'zer-close-combat', 'zer-onde-de-choc', 'zer-bouclier-plasma', 'zer-electro-toile', 'zer-champ-magnetique'],
     5: ['zer-puissance', 'zer-danse-lames', 'zer-surcharge', 'zer-arc-electrique', 'zer-coup-de-grace', 'zer-tonnerre'],
     6: ['zer-turbo-charge', 'zer-hallali', 'zer-morsure-plasma', 'zer-contre-courant', 'zer-instinct-traqueur'],

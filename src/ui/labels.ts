@@ -99,6 +99,7 @@ export const POWER_INFO: Record<PowerId, { label: string; text: (n: number) => s
   'zer-champ-magnetique': { label: 'Champ Magnétique', text: (n) => `Chaque attaque jouée applique ${n} Marque à sa cible.` },
   'zer-traqueur': { label: 'Instinct Traqueur', text: (n) => `Au début de chaque tour, applique ${n} Marque à un ennemi au hasard.` },
   'zer-danse-plasma': { label: 'Danse Plasma', text: (n) => `Chaque fois que ton Courant atteint un multiple de 5, inflige ${n} dégâts à tous les ennemis.` },
+  'zer-appel-plasma': { label: 'Appel du Plasma', text: () => 'Quand le Poing Plasma se forge, s’améliore ou se renforce, il revient dans ta main.' },
   'zer-surtension': { label: 'Surtension', text: () => 'À la fin de ton tour, tu gardes la moitié de ton Courant.' },
   'zer-foudre-latente': { label: 'Foudre Latente', text: (n) => `À la fin de ton tour, chaque ennemi marqué perd ${n > 1 ? `${n} × ` : ''}sa Marque en PV.` },
   plenitude: { label: 'Plénitude', text: (n) => `Au début de chaque tour, gagne ${n} Aura.` },

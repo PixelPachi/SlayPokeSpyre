@@ -60,7 +60,7 @@ export type Target = 'ennemi' | 'tous' | 'aleatoire' | 'soi';
 export type PowerId =
   | 'plenitude' | 'lire-esprit' | 'peur-terrifiante' // Riolu
   | 'glitch-amplifie' // Mew Glitch : Erreur Fatale
-  | 'zer-reacteur' | 'zer-champ-magnetique' | 'zer-traqueur' | 'zer-danse-plasma' | 'zer-surtension' | 'zer-foudre-latente' // Zeraora
+  | 'zer-reacteur' | 'zer-champ-magnetique' | 'zer-traqueur' | 'zer-danse-plasma' | 'zer-surtension' | 'zer-foudre-latente' | 'zer-appel-plasma' // Zeraora
   | 'brin-plumage' | 'brin-concentration' | 'brin-vol-plane' | 'brin-tisse-ombre' | 'brin-retour' | 'brin-vision-nocturne' | 'brin-plumes-aiguisees' // Brindibou
   | 'crem-recette' | 'crem-voile-aroma' | 'crem-boucle' | 'crem-montee' | 'crem-double' | 'crem-constellation' | 'crem-piece-montee' | 'crem-aura-sucree' // Crèmy
   | 'duo-surcharge-polaire' | 'duo-champ-plus' | 'duo-moins-absolu' // Duo : Court-circuit
