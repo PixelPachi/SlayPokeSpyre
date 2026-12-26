@@ -8,6 +8,8 @@ export const PATCH_NOTES: PatchNote[] = [
     items: [
       '7 succès pour Porygon : le débloquer, Porygon2, Porygon-Z, apaiser Dialga Primal avec Porygon-Z, et gagner le Boss Rush, le Tournoi des Champions et la Nuit Noire avec lui.',
       'Porygon rejoint la complétion (victoire, Boss Rush, Tournoi des Champions).',
+      'Les Bad Eggs commencent par le mot-clé Bad Egg (en violet) : son infobulle montre les deux cartes qui le composent.',
+      'Icônes de Porygon pour le Tournoi des Champions et le Boss Rush (complétion).',
       'Porygon peut être ton adversaire au Tournoi des Champions : son deck est fait de 10 Bad Eggs tirés au hasard, et il évolue en Porygon2 en quart de finale, puis en Porygon-Z en finale.',
     ],
   },

@@ -876,6 +876,7 @@ img.sprite, .roster img { image-rendering: pixelated; }
 /* Textes de carte longs : police réduite pour rester dans le cadre */
 .card-text.long { font-size: 10.4px; line-height: 1.14; }
 .card-text.xlong { font-size: 9.6px; line-height: 1.1; }
+.card-text.xxlong { font-size: 8.4px; line-height: 1.04; }
 
 /* Reliques de gardien */
 .relic-card.rarity-gardien { border-color: #c56bff; box-shadow: 0 0 18px #a64dff55; }
@@ -1356,6 +1357,11 @@ img.sprite, .roster img { image-rendering: pixelated; }
 .status { cursor: help; }
 /* Mots-clés de statut dans le texte des cartes */
 .card-text .kw { text-decoration: underline dotted; text-underline-offset: 2px; cursor: help; }
+/* Bad Egg : mot-clé violet ; l'infobulle montre les deux cartes fusionnées */
+.card-text .kw-badegg { color: #c77dff; font-weight: 800; text-shadow: 0 0 4px rgba(199, 125, 255, 0.5); }
+.tooltip:has(.tip-cards) { max-width: none; }
+.tip-cards { display: flex; gap: 12px; margin-top: 6px; }
+.tip-cards > .card { position: relative; transform: none; zoom: 0.8; flex: none; margin: 0 !important; left: auto; top: auto; }
 
 /* Amélioration : carte actuelle à gauche, améliorée à droite */
 .up-compare { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; background: rgba(6, 9, 18, 0.88); }
@@ -1893,6 +1899,7 @@ img.sprite, .roster img { image-rendering: pixelated; }
 
 .card.full-art .card-text.long { font-size: 10.5px; height: 64px; }
 .card.full-art .card-text.xlong { font-size: 9.5px; height: 68px; }
+.card.full-art .card-text.xxlong { font-size: 8.4px; }
 .card.full-art:has(.card-text.long) .card-cat, .card.full-art:has(.card-text.xlong) .card-cat { bottom: 74px; }
 .collect .tag.celebi-tag { background: #2f8a52; color: #eafff0; }
 

@@ -24,7 +24,8 @@ export function installTooltips(stage: HTMLElement): void {
     tip.classList.add('show');
     let x = (ev.clientX - r.left) / scale + 16;
     let y = (ev.clientY - r.top) / scale + 18;
-    if (x + 300 > stage.offsetWidth) x -= 320;
+    if (x + Math.max(300, tip.offsetWidth) > stage.offsetWidth) x -= Math.max(300, tip.offsetWidth) + 20;
+    if (x < 4) x = 4;
     if (y + tip.offsetHeight > stage.offsetHeight) y -= tip.offsetHeight + 30;
     tip.style.left = `${x}px`;
     tip.style.top = `${y}px`;
