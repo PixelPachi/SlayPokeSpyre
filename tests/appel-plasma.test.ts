@@ -47,3 +47,29 @@ describe('Appel du Plasma (Zeraora)', () => {
     expect(c.player.powers['zer-appel-plasma']).toBe(1);
   });
 });
+
+import { canFuse, enchantId, ENCHANTS } from '../src/data/cards';
+describe('Poing Plasma enchanté / fusion', () => {
+  it('un Poing Plasma enchanté continue de s’améliorer, sans en forger un nouveau, et garde son enchantement', () => {
+    const c = setup(false);
+    const ench = Object.keys(ENCHANTS)[0];
+    const k = { uid: 4242, defId: enchantId(ench, 'zer-poing-plasma'), upgraded: false };
+    c.discardPile.push(k);
+    forgePlasma(c);
+    expect(k.upgraded).toBe(true);
+    forgePlasma(c);
+    expect(k.defId).toBe(enchantId(ench, 'plasma:1'));
+    forgePlasma(c);
+    expect(k.defId).toBe(enchantId(ench, 'plasma:2'));
+    const all = [...c.hand, ...c.drawPile, ...c.discardPile, ...c.exhaustPile].filter((x) => /plasma/.test(x.defId));
+    expect(all.length).toBe(1);
+    expect(cardDef(k.defId, true).name.startsWith('Poing Plasma')).toBe(true);
+  });
+  it('le Poing Plasma ne peut pas être fusionné (même enchanté ou renforcé)', () => {
+    const other = cardDef('zer-griffe');
+    for (const id of ['zer-poing-plasma', 'plasma:2', enchantId(Object.keys(ENCHANTS)[0], 'plasma:1')]) {
+      expect(canFuse(cardDef(id), other)).toBe(false);
+      expect(canFuse(other, cardDef(id))).toBe(false);
+    }
+  });
+});

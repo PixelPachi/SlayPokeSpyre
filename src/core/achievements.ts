@@ -142,7 +142,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   // ——— Évoli ———
   { id: 'zer-courant', name: 'Haute Tension', icon: '⚡', char: 'zeraora', text: 'Atteindre 20 Courant en un seul tour avec Zeraora.', check: (c) => n(c, 'zeraora', 'courant') >= 20 },
   { id: 'zer-enchainement', name: 'Éclair continu', icon: '🌩️', char: 'zeraora', text: 'Jouer 12 cartes en un seul tour avec Zeraora.', check: (c) => as(c, 'zeraora') && (c.fight?.maxCardsTurn ?? 0) >= 12 },
-  { id: 'zer-plasma', name: 'Poing légendaire', icon: '👊', char: 'zeraora', hard: true, text: 'Renforcer le Poing Plasma jusqu’à +3 dans une même run.', check: (c) => c.run?.character === 'zeraora' && c.run.deck.some((k) => k.defId.startsWith('plasma:') && (parseInt(k.defId.split(':')[1], 10) || 0) >= 3) },
+  { id: 'zer-plasma', name: 'Poing légendaire', icon: '👊', char: 'zeraora', hard: true, text: 'Renforcer le Poing Plasma jusqu’à +3 dans une même run.', check: (c) => c.run?.character === 'zeraora' && c.run.deck.some((k) => (parseInt(/(?:^|:)plasma:(\d+)$/.exec(k.defId)?.[1] ?? '0', 10) || 0) >= 3) },
   { id: 'zer-marques', name: 'Chasse ouverte', icon: '🎯', char: 'zeraora', text: 'Faire perdre 60 PV avec les Marques dans un même combat.', check: (c) => n(c, 'zeraora', 'marquePv') >= 60 },
   { id: 'zer-execution', name: 'Coup de grâce', icon: '☠️', char: 'zeraora', text: 'Exécuter un gardien ou un Pokémon dominant.', check: (c) => n(c, 'zeraora', 'execBoss') >= 1 },
   { id: 'zer-mega', name: 'Foudre Méga', icon: '💎', char: 'zeraora', hard: true, text: 'Vaincre un gardien sous la forme de Méga-Zeraora.', check: (c) => !!c.fight?.won && !!c.fight.boss && n(c, 'zeraora', 'mega') >= 1 },

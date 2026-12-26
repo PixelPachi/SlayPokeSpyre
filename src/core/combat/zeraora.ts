@@ -5,7 +5,7 @@ import type { CardDef, Effect, StatusId } from '../model';
 import type { Combat } from './engine';
 import type { EnemyState, Fighter, Who } from './types';
 import type { EffectHandlers } from './effects/types';
-import { PLASMA_ID } from '../../data/cards-zeraora';
+import { isPlasmaId } from '../../data/cards';
 import { MAX_HAND } from './constants';
 
 /** État de Zeraora pendant un combat. */
@@ -42,7 +42,7 @@ export function zeraoraEffectDone(c: Combat): void {
   if (c.zer.depth === 0 && c.zer.markPending) procMarks(c);
 }
 
-const isPlasma = (defId: string) => defId === PLASMA_ID || defId.startsWith('plasma:');
+const isPlasma = isPlasmaId; // même enchanté (ench:…:plasma:n)
 /** Le Poing Plasma se forge pour Zeraora (ou avec la Pile Plasma). */
 const forges = (c: Combat) => c.player.character === 'zeraora' || c.has('pile-plasma');
 
@@ -163,8 +163,8 @@ function forgePlasmaIn(c: Combat): void {
     c.events.push({ type: 'card-added', def: c.def(k), to: pileOf(c, k), label: 'Poing Plasma amélioré (gardé dans ton deck) !', big: true });
     return;
   }
-  const n = (parseInt(k.defId.split(':')[1] ?? '0', 10) || 0) + 1;
-  k.defId = `plasma:${n}`;
+  const n = (parseInt(/plasma:(\d+)$/.exec(k.defId)?.[1] ?? '0', 10) || 0) + 1;
+  k.defId = k.defId.replace(/(zer-poing-plasma|plasma:\d+)$/, `plasma:${n}`); // garde ses enchantements
   c.events.push({ type: 'player-move', name: `Poing Plasma : +${n} à toutes ses valeurs !` });
   c.events.push({ type: 'card-added', def: c.def(k), to: pileOf(c, k), label: `Poing Plasma renforcé : +${n} à toutes ses valeurs (gardé dans ton deck) !`, big: true });
 }

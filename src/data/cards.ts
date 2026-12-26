@@ -167,10 +167,15 @@ export function fusionId(a: string, upA: boolean, b: string, upB: boolean): stri
   return `fusion:${a}${upA ? '+' : ''}|${b}${upB ? '+' : ''}`;
 }
 
-/** Deux cartes peuvent-elles fusionner ? (pas de talent, de malédiction, ni de cibles incompatibles) */
+/** Le Poing Plasma de Zeraora, même enchanté ou renforcé (ench:…:plasma:2, zer-poing-plasma…). */
+export function isPlasmaId(defId: string): boolean {
+  return /(^|:)(zer-poing-plasma|plasma:\d+)$/.test(defId);
+}
+
+/** Deux cartes peuvent-elles fusionner ? (pas de talent, de malédiction, ni de cibles incompatibles, ni le Poing Plasma) */
 export function canFuse(a: CardDef, b: CardDef): boolean {
   const ok = (d: CardDef) => (d.category === 'attaque' || d.category === 'technique') && !d.keywords?.includes('injouable')
-    && !d.onDraw && !d.fusion && !d.requires && !d.enchant;
+    && !d.onDraw && !d.fusion && !d.requires && !d.enchant && !isPlasmaId(d.id);
   if (!ok(a) || !ok(b)) return false;
   return true; // une attaque sur un ennemi fusionnée avec une attaque de zone devient une attaque de zone
 }
