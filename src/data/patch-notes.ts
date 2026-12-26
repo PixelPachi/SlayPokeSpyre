@@ -11,6 +11,7 @@ export const PATCH_NOTES: PatchNote[] = [
       'Le Poing Plasma ne peut plus être fusionné à la Pension.',
       'Corrigé : une carte Glitchée arrivée en main sans être piochée (copiée par Songe Prophétique, ajoutée ou ramenée par un effet…) reprenait ses effets d’origine. Elle tire maintenant toujours ses valeurs glitchées.',
       'Les dégâts affichés des cartes à coût X (Décharge X…) tiennent compte des PA dépensés.',
+      'Marque du Vainqueur (carte de Tournoi de Zeraora) : améliorée, elle applique 2 Marques par carte déjà jouée ce tour (au moins 3).',
     ],
   },
   {

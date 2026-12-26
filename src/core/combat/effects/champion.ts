@@ -152,6 +152,7 @@ export const CHAMPION_EFFECTS: Partial<EffectHandlers> = {
       // Zeraora
       case 'poing-arene': hit(c, d, t, n); if ((p.statuses.courant ?? 0) >= 5) hit(c, d, t, n); break;
       case 'marque-vainqueur': if (t && t.hp > 0) c.addStatus(t, t.uid, 'marque', Math.max(n, c.cardsThisTurn)); break;
+      case 'marque-vainqueur-x2': if (t && t.hp > 0) c.addStatus(t, t.uid, 'marque', Math.max(n, 2 * c.cardsThisTurn)); break; // Marque du Vainqueur+ : 2 par carte jouée
       case 'eclair-olympique': {
         const times = Math.max(1, Math.floor((p.statuses.courant ?? 0) / 3));
         for (let k = 0; k < times; k++) for (const e of c.aliveEnemies()) hit(c, d, e, n);
@@ -195,6 +196,7 @@ export function championFxText(id: string, n: number): string {
     case 'tonnerre': return `Inflige 1 dégât par tranche de <b>${n}</b> PV de Posipi et Négapi réunis.`;
     case 'poing-arene': return `Inflige <b>${n}</b> dégâts, une deuxième fois si tu as au moins 5 Courant.`;
     case 'marque-vainqueur': return `Applique autant de Marques que de cartes déjà jouées ce tour (au moins <b>${n}</b>).`;
+    case 'marque-vainqueur-x2': return `Applique 2 Marques par carte déjà jouée ce tour (au moins <b>${n}</b>).`;
     case 'eclair-olympique': return `Inflige <b>${n}</b> dégâts à tous les ennemis, une fois par tranche de 3 Courant (au moins une fois).`;
     case 'plasma-couronne': return 'Forge le Poing Plasma tout de suite (ou l’améliore, ou le renforce de +1).';
     case 'eveil': return `Déclenche l’effet Adaptable de <b>${n}</b> évolutions au hasard.`;

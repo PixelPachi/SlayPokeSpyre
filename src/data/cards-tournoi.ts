@@ -75,7 +75,7 @@ export const TOURNOI_CARDS: CardDef[] = [
   zo('trone', 'Trône Volé', 'tenebres', 'technique', 'rare', 1, 'ennemi', [{ kind: 'vol-bonus' }, draw(1)], { cost: 0 }, ['epuisee']),
   // ——— Zeraora ———
   ze('poing', 'Poing de l’Arène', 'electrik', 'attaque', 'commune', 1, 'ennemi', [ch('poing-arene', 6)], { effects: [ch('poing-arene', 9)] }),
-  ze('marque', 'Marque du Vainqueur', 'tenebres', 'technique', 'peu-commune', 1, 'ennemi', [ch('marque-vainqueur', 2)], { effects: [ch('marque-vainqueur', 3)] }),
+  ze('marque', 'Marque du Vainqueur', 'tenebres', 'technique', 'peu-commune', 1, 'ennemi', [ch('marque-vainqueur', 2)], { effects: [ch('marque-vainqueur-x2', 3)] }),
   ze('eclair', 'Éclair Olympique', 'electrik', 'attaque', 'peu-commune', 2, 'tous', [ch('eclair-olympique', 4)], { effects: [ch('eclair-olympique', 6)] }),
   ze('plasma', 'Plasma Couronné', 'electrik', 'technique', 'rare', 1, 'soi', [ch('plasma-couronne', 1)], { cost: 0 }, ['epuisee']),
   // ——— Crèmy ———

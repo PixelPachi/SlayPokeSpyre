@@ -608,5 +608,8 @@
 "Corrigé : un Poing Plasma enchanté continue de s’améliorer et de se renforcer (en gardant son enchantement) au lieu qu’un nouveau Poing Plasma soit forgé.": "Fixed: an enchanted Plasma Fists keeps getting upgraded and strengthened (keeping its enchantment) instead of a new Plasma Fists being forged.",
 "Le Poing Plasma ne peut plus être fusionné à la Pension.": "Plasma Fists can no longer be fused at the Daycare.",
 "Corrigé : une carte Glitchée arrivée en main sans être piochée (copiée par Songe Prophétique, ajoutée ou ramenée par un effet…) reprenait ses effets d’origine. Elle tire maintenant toujours ses valeurs glitchées.": "Fixed: a Glitched card arriving in your hand without being drawn (copied by Prophetic Dream, added or brought back by an effect…) went back to its original effects. It now always rolls its glitched values.",
-"Les dégâts affichés des cartes à coût X (Décharge X…) tiennent compte des PA dépensés.": "The damage shown on X-cost cards (X Discharge…) takes the AP spent into account."
+"Les dégâts affichés des cartes à coût X (Décharge X…) tiennent compte des PA dépensés.": "The damage shown on X-cost cards (X Discharge…) takes the AP spent into account.",
+"Applique # Marques par carte déjà jouée ce tour (au moins #).": "Apply # Marks per card already played this turn (at least #).",
+"Applique # Marques par carte déjà jouée ce tour (au moins": "Apply # Marks per card already played this turn (at least",
+"Marque du Vainqueur (carte de Tournoi de Zeraora) : améliorée, elle applique # Marques par carte déjà jouée ce tour (au moins #).": "Victor's Mark (Zeraora's Tournament card): upgraded, it applies # Marks per card already played this turn (at least #)."
 }
