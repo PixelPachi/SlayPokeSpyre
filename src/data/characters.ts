@@ -100,7 +100,7 @@ export const CHARACTERS: Record<CharacterId, CharacterDef> = {
   },
   porygon: {
     id: 'porygon', name: 'Porygon', dex: [137, 233, 474], types: ['normal'], maxHp: 70,
-    talent: { name: 'Bad Egg', text: 'N’a aucune carte à lui : il commence avec 10 Bad Eggs (fusions glitchées de deux cartes au hasard de tout le jeu) et toutes les cartes qu’il gagne sont des Bad Eggs. Évolue en Porygon2 (dès l’acte 2) s’il tient un Améliorator, puis en Porygon-Z (dès l’acte 3) s’il tient un Disque Étrange.' },
+    talent: { name: 'Bad Egg', text: 'N’a aucune carte à lui : il commence avec 10 Bad Eggs (fusions de deux cartes au hasard de tout le jeu, au nom corrompu) et toutes les cartes qu’il gagne sont des Bad Eggs. Évolue en Porygon2 (dès l’acte 2) s’il tient un Améliorator, puis en Porygon-Z (dès l’acte 3) s’il tient un Disque Étrange.' },
     starterDeck: [],
   },
   duo: {

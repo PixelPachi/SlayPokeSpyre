@@ -121,7 +121,7 @@ export function renderPension(root: HTMLElement, run: Run, done: Done): void {
   });
 }
 
-/** Mew Glitch : à la Pension, « Corrompre un œuf » : 3 fusions de deux cartes au hasard de tout le jeu, Glitchées. */
+/** Mew Glitch : à la Pension, « Corrompre un œuf » : 3 Bad Eggs (fusions de deux cartes au hasard de tout le jeu, au nom corrompu). */
 /** Quelorior Tagueur de Rue : à la Pension, il donne une œuvre (toile copiée) à une vente de charité contre un objet tenu. */
 function renderCharity(root: HTMLElement, run: Run, done: Done): void {
   const label = 'Pension Pokémon';
@@ -165,9 +165,9 @@ function renderCorruptEgg(root: HTMLElement, run: Run, done: Done): void {
     <img class="event-illus" src="${asset('illustrations/evenements/evt-pension.webp')}" alt="">
     <h1 class="node-title">Pension Pokémon</h1>
     <p class="node-sub">« Euh… cet œuf grésille. Il ne devrait pas grésiller. »<br>
-      <small>M̷i̴s̸s̵i̶n̷g̸N̵o̶. a corrompu la Pension : au lieu de fusionner deux de tes cartes, corromps un œuf et choisis une carte parmi trois fusions de deux cartes au hasard de tout le jeu, Glitchées.</small></p>
+      <small>M̷i̴s̸s̵i̶n̷g̸N̵o̶. a corrompu la Pension : au lieu de fusionner deux de tes cartes, corromps un œuf et choisis un Bad Egg parmi trois : des fusions de deux cartes au hasard de tout le jeu, au nom corrompu.</small></p>
     <div class="choice-row">
-      <button class="choice corrupt"><b>C̷o̵r̶r̷o̸m̵p̷r̶e un œuf</b><span>Choisis 1 carte parmi 3 fusions glitchées</span></button>
+      <button class="choice corrupt"><b>C̷o̵r̶r̷o̸m̵p̷r̶e un œuf</b><span>Choisis 1 Bad Egg parmi 3</span></button>
       <button class="choice leave-p"><b>Repartir</b><span>Pas aujourd’hui</span></button>
     </div>`, 'centre');
   bindDeck(root, run);

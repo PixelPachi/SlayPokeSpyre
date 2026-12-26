@@ -36,11 +36,12 @@ describe('Mew Glitch', () => {
 });
 
 describe('Mew Glitch à la Pension', () => {
-  it('une fusion glitchée de deux cartes au hasard est valide et garde Glitchée', async () => {
+  it('un Bad Egg (fusion de deux cartes au hasard) est valide, au nom corrompu, sans Glitchée', async () => {
     const { fusionId } = await import('../src/data/cards');
     const d = cardDef(`glitch:${fusionId('mew-psyko', false, 'zor-griffe', false)}`);
-    expect(d.glitch).toBe(true);
-    expect(d.keywords).toContain('glitchee');
+    expect(d.glitch).toBeFalsy();
+    expect(d.keywords ?? []).not.toContain('glitchee');
+    expect(d.badEgg).toBe(true);
     expect(d.name).not.toContain('&'); // nom corrompu
     const r = new Run('EGG', 'mew'); r.applySkin('glitch', skinDef('mew', 'glitch'));
     const k = r.addCard(`glitch:${fusionId('mew-psyko', false, 'zor-griffe', false)}`);

@@ -190,9 +190,7 @@ export function startPlayerTurn(self: Combat): void {
   // Disque Étrange : une carte au hasard de la main devient Glitchée (tant qu'elle reste en main)
   if (self.has('disque-etrange') || self.porygonZ) {
     for (const uid of self.tempGlitch) { const k = [...self.hand, ...self.drawPile, ...self.discardPile, ...self.exhaustPile].find((x) => x.uid === uid); if (!k || !self.hand.includes(k)) { self.tempGlitch.delete(uid); self.glitchDefs.delete(uid); } }
-    // Porygon : ses Bad Eggs sont déjà Glitchés, le disque en retire un au sort (en mieux pour Porygon-Z)
-    const pory = self.player.character === 'porygon';
-    const pool = self.hand.filter((k) => !(pory ? self.tempGlitch.has(k.uid) : self.glitchDefs.has(k.uid)) && self.def(k).category !== 'statut' && !self.def(k).keywords?.includes('injouable'));
+    const pool = self.hand.filter((k) => !self.glitchDefs.has(k.uid) && self.def(k).category !== 'statut' && !self.def(k).keywords?.includes('injouable'));
     if (pool.length) { const k = self.rng.pick(pool); self.tempGlitch.add(k.uid); self.glitchDefs.set(k.uid, glitchRoll(self, cardDef(k.defId, k.upgraded), self.porygonZ)); if (!self.porygonZ) self.relicFired('disque-etrange'); else self.events.push({ type: 'player-move', name: 'Code Douteux : une carte se glitche en mieux' }); }
   }
   if (pw['code-source']) { const n = self.hand.filter((k) => self.glitchDefs.has(k.uid)).length * pw['code-source']; if (n) self.gainBlock(self.player, 'player', n); } // Code Source (Mew Glitch)

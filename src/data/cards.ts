@@ -358,8 +358,8 @@ export const isChroma = (id: string): boolean => id.startsWith('chroma:') || id.
 export function cardDef(defId: string, upgraded = false): CardDef {
   if (defId.startsWith('glitch:')) {
     const inner = cardDef(defId.slice(7), upgraded);
-    // Fusion corrompue (œuf de Mew Glitch) : un nom sans queue ni tête
-    if (inner.fusion) return { ...inner, id: defId, name: `${glitchName(defId)}${upgraded ? '+' : ''}`, artName: inner.artName ?? inner.name.replace(/\+$/, ''), glitch: true, keywords: [...(inner.keywords ?? []).filter((k) => k !== 'glitchee'), 'glitchee'] };
+    // Bad Egg (fusion corrompue de Mew Glitch, cartes de Porygon) : un nom sans queue ni tête, mais pas Glitchée de base
+    if (inner.fusion && !inner.badEgg) return { ...inner, id: defId, name: `${glitchName(defId)}${upgraded ? '+' : ''}`, artName: inner.artName ?? inner.name.replace(/\+$/, ''), badEgg: true };
     return { ...inner, id: defId, artName: inner.artName ?? inner.name.replace(/\+$/, ''), glitch: true, keywords: [...(inner.keywords ?? []).filter((k) => k !== 'glitchee'), 'glitchee'] };
   }
   if (defId.startsWith('chroma:')) {

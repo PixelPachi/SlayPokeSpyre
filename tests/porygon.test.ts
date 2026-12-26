@@ -7,7 +7,7 @@ describe('Porygon', () => {
   it('commence avec 10 Bad Eggs jouables', () => {
     const r = new Run('p1', 'porygon');
     expect(r.deck).toHaveLength(10);
-    for (const k of r.deck) { expect(isBadEgg(k.defId)).toBe(true); const d = cardDef(k.defId); expect(d.glitch).toBe(true); expect(d.fusion).toHaveLength(2); }
+    for (const k of r.deck) { expect(isBadEgg(k.defId)).toBe(true); const d = cardDef(k.defId); expect(d.badEgg).toBe(true); expect(d.glitch).toBeFalsy(); expect(d.keywords ?? []).not.toContain('glitchee'); expect(d.fusion).toHaveLength(2); }
     expect(new Set(r.deck.map((k) => k.defId)).size).toBe(10);
   });
   it('ne gagne que des Bad Eggs', () => {

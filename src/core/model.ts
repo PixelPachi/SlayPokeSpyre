@@ -391,6 +391,8 @@ export interface CardDef {
   destinee?: number;
   /** Carte corrompue par MissingNo. : coût, valeurs et statuts tirés au hasard à chaque pioche. */
   glitch?: boolean;
+  /** Bad Egg : fusion de deux cartes au nom glitché (Porygon, Pension corrompue). */
+  badEgg?: boolean;
   id: string;
   name: string;
   character: CharacterId | 'normal';
