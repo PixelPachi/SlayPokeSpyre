@@ -29,6 +29,7 @@ export interface CardRenderOptions {
 /** Cadre et orbe d'une carte : les cartes propres au skin Tisserand gardent leur cadre astral partout (glossaire compris). */
 function frameKey(d: CardDef): string {
   if (d.character === 'duo') return duoKey(d);
+  if (d.badEgg && frameUrl('porygon')) return 'porygon'; // Bad Eggs : cadre corrompu de Porygon
   if (/(^|:)quel-gribouille-tag$/.test(d.id)) return 'quel-tag'; // mur de briques tagué (même enchanté)
   // Évoli Éclipse : cadre coupé en diagonale soleil / lune ; Mentali Solaire tout soleil, Noctali Lunaire toute lune
   if (d.skin === 'eclipse') {

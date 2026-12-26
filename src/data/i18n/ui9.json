@@ -586,5 +586,9 @@
 "L’aperçu compte aussi : la carte qui devient chromatique (et les Étincelles dépensées), les cartes jouées deux fois (Photocopie, Double Crème, Inspiration, Écho), les statuts posés à chaque coup, l’Aura de Riolu Cramoisi changée en Magma, le Relais du Duo, la Mue, l’Abri et le Déguisement de la cible.": "The preview also counts: a card turning shiny (and the Sparks spent), cards played twice (Copycat, Double Cream, Inspiration, Echo), statuses applied on each hit, Crimson Riolu's Aura turned into Magma, the Duo's Relay, and the target's Shed, Protect and Disguise.",
 "Les cartes qui se donnent un statut avant de frapper (Plasma Primordial, Double Éclosion, Longue Portée…) affichent leurs vrais dégâts, comme Erreur 404, Amour Fou, Croc Fatal ou Jugement.": "Cards that give themselves a status before hitting (Primordial Plasma, Double Hatching, Long Reach…) show their real damage, as do Error 404, Mad Love, Super Fang and Judgment.",
 "Les attaques ennemies qui installent une météo ou un champ avant de frapper (Éruption Sacrée, Raz-de-Marée, Fournaise G-Max…) annoncent leurs vrais dégâts.": "Enemy attacks that set a weather or terrain before hitting (Sacred Eruption, Tidal Wave, G-Max Furnace…) announce their real damage.",
-"Corrigé : Métronome et l’événement « Leçon secrète » plantaient avec Porygon.": "Fixed: Metronome and the “Secret Lesson” event crashed with Porygon."
+"Corrigé : Métronome et l’événement « Leçon secrète » plantaient avec Porygon.": "Fixed: Metronome and the “Secret Lesson” event crashed with Porygon.",
+"Cadre de Porygon": "Porygon's frame",
+"Les Bad Eggs (de Porygon comme de Mew Glitch) ont un cadre corrompu à facettes roses et bleues, avec circuits et pixels glitchés.": "Bad Eggs (Porygon's and Glitch Mew's alike) have a corrupted frame with pink and blue facets, circuits and glitched pixels.",
+"Les propres cartes de Quelorior ont une boule de coût en bois et laiton remplie de peinture.": "Smeargle's own cards have a wood-and-brass cost orb filled with paint.",
+"Le succès « Œuf doré » (Porygon chromatique) a son icône.": "The “Golden Egg” achievement (shiny Porygon) has its icon."
 }
