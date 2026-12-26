@@ -594,5 +594,9 @@
 "Quelorior a une boule d’énergie en bois et laiton remplie de peinture, sur son compteur de PA et sur le coût de ses propres cartes.": "Smeargle has a wood-and-brass energy orb filled with paint, on his AP counter and on the cost of his own cards.",
 "Navigateurs en mode sombre forcé": "Browsers with forced dark mode",
 "Avec le mode sombre forcé d’Opera, de Chrome ou de Samsung Internet, les noms des cartes, les coûts, les PA, les dégâts et le titre devenaient illisibles (contour blanc sur texte blanc). Leurs contours sont maintenant dessinés autrement et restent foncés dans tous les cas.": "With the forced dark mode of Opera, Chrome or Samsung Internet, card names, costs, AP, damage numbers and the title became unreadable (white outline on white text). Their outlines are now drawn differently and stay dark in every case.",
-"Les icônes sombres (Ceinture Noire, Ceinture Pro, Grosses Bottes, Lunettes Noires, Aimant, Téra Ténèbres…) ne deviennent plus blanches dans ce mode.": "Dark icons (Black Belt, Expert Belt, Heavy-Duty Boots, Black Glasses, Magnet, Dark Tera…) no longer turn white in this mode."
+"Les icônes sombres (Ceinture Noire, Ceinture Pro, Grosses Bottes, Lunettes Noires, Aimant, Téra Ténèbres…) ne deviennent plus blanches dans ce mode.": "Dark icons (Black Belt, Expert Belt, Heavy-Duty Boots, Black Glasses, Magnet, Dark Tera…) no longer turn white in this mode.",
+"Une carte signature de gardien au hasard, mais Braise Maudite rejoint ton deck": "A random guardian signature card, but Cursed Ember joins your deck",
+"Les flammes gravent dans ta mémoire la technique exclusive d’un gardien : *. Ta main garde une braise qui ne refroidit pas : *.": "The flames engrave a guardian's exclusive technique in your memory: *. Your hand keeps an ember that never cools: *.",
+"Le brasier de Lugulabre": "Chandelure's Blaze",
+"Événement « Le brasier de Lugulabre » : « Tendre la main » donne maintenant une carte signature de gardien (la capacité exclusive d’un boss), toujours avec Braise Maudite.": "“Chandelure's Blaze” event: “Reach out” now gives a guardian signature card (a boss's exclusive move), still with Cursed Ember."
 }

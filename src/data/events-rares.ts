@@ -4,7 +4,7 @@ import type { Run } from '../core/run';
 import { cardDef } from './cards';
 import { allRelics, relicDef } from './relics';
 import type { GameEvent } from './events';
-import { rollSigs, eventCards } from './signatures';
+import { rollSigs } from './signatures';
 
 const poke = (dex: number) => `sprites/pokemon/front/${dex}.png`;
 const hurt = (r: Run, n: number) => { r.hp = Math.max(1, r.hp - n); return n; };
@@ -21,12 +21,6 @@ const rareRelic = (r: Run): string => {
   r.addRelic(id);
   return relicDef(id).name;
 };
-const rareCard = (r: Run, upgraded = false): string => {
-  const id = eventCards(r, 'boss')[0];
-  r.addCard(id, upgraded);
-  return `${cardDef(id).name}${upgraded ? '+' : ''}`;
-};
-
 /** Une capacité exclusive (carte signature) d'un gardien ou d'un dominant, à ajouter au deck. */
 const sigCard = (r: Run, from: 'gardien' | 'dominant', upgraded = false): string => {
   const id = rollSigs(r, from, 1)[0];
@@ -79,7 +73,7 @@ export const RARE_EVENTS: GameEvent[] = [
     id: 'rare-brasier-lugulabre', rare: true, title: 'Le brasier de Lugulabre', image: poke(609),
     text: 'Un Lugulabre danse au-dessus d’un feu aux flammes bleues. « Tends la main, voyageur. Ce feu forge les plus grandes techniques… et ne s’éteint jamais vraiment. »',
     choices: [
-      { label: 'Tendre la main', detail: 'Une carte de gardien au hasard, mais Braise Maudite rejoint ton deck', card: 'braise-maudite', apply: (r) => `Les flammes gravent une technique dans ta mémoire : ${rareCard(r)}. Ta main garde une braise qui ne refroidit pas : ${curse(r, 'braise-maudite')}.` },
+      { label: 'Tendre la main', detail: 'Une carte signature de gardien au hasard, mais Braise Maudite rejoint ton deck', card: 'braise-maudite', apply: (r) => `Les flammes gravent dans ta mémoire la technique exclusive d’un gardien : ${sigCard(r, 'gardien')}. Ta main garde une braise qui ne refroidit pas : ${curse(r, 'braise-maudite')}.` },
       { label: 'Nourrir le feu de tes PV max', detail: '−10 PV max : un objet tenu rare', apply: (r) => { loseMax(r, 10); return `Lugulabre aspire une part de toi (−10 PV max) et recrache ${rareRelic(r)} !`; } },
       { label: 'Éteindre le feu', detail: '−5 PV', apply: (r) => `Tu étouffes les flammes à grand-peine (−${hurt(r, 5)} PV). Lugulabre s’en va, vexé.` },
     ],
