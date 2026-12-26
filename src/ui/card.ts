@@ -117,7 +117,7 @@ export function renderCard(d: CardDef, o: CardRenderOptions = {}): string {
         <div class="card-cat">${CATEGORY_LABELS[d.category]}${o.stab && base ? ' <span class="stab" data-tip="Même type que ton Pokémon : dégâts ×1,25">★</span>' : ''}</div>
         <div class="card-text ${textLen(text) > 115 ? 'xlong' : textLen(text) > 80 ? 'long' : ''}"><span>${withStatusTips(text)}</span></div>
         ${o.key ? `<div class="card-key">${o.key}</div>` : ''}
-        ${d.tera ? `<div class="card-tera" data-tip="<b>Téracristallisée</b><br>Cette carte est de type ${TYPE_LABELS[d.tera]} pour toute la run."></div>` : ''}
+        ${d.tera ? `<img class="card-tera" src="${asset(`ui/tera/${d.tera}.png`)}" alt="" data-tip="<b>Téracristallisée</b><br>Cette carte est de type ${TYPE_LABELS[d.tera]} pour toute la run.">` : ''}
         ${d.chroma ? `<div class="card-chroma-tip" data-tip="<b>✨ Carte chromatique</b><br>Toutes ses valeurs sont doublées (dégâts, Protection, soins, pioche, statuts…). Elle garde ce cadre arc-en-ciel pour toute la run.">✨</div>` : ''}
         ${d.enchants?.length ? `<div class="card-ench" data-tip="<b>Enchantement${d.enchants.length > 1 ? 's' : ''}</b>${d.enchants.map((k) => ENCHANTS[k] ? `<br>• <b>${ENCHANTS[k].name}</b> : ${ENCHANTS[k].text}` : '').join('')}">✦${d.enchants.length > 1 ? d.enchants.length : ''}</div>` : ''}
       </div>
@@ -139,6 +139,7 @@ export function renderCard(d: CardDef, o: CardRenderOptions = {}): string {
         ${d.tag ? `<div class="card-tagtint"></div>${tagList(d).map((t, i) => `<div class="card-tagmark" style="--graf:url('${asset('sprites/tags/graffiti.png')}');--tag:${TAG_COLORS[t]?.color ?? '#fff'};--i:${i};--n:${tagList(d).length}"></div>`).join('')}` : ''}
         <div class="card-text ${textLen(text) > 115 ? 'xlong' : textLen(text) > 80 ? 'long' : ''}"><span>${withStatusTips(text)}</span></div>
         ${o.key ? `<div class="card-key">${o.key}</div>` : ''}
+        ${d.tera ? `<img class="card-tera" src="${asset(`ui/tera/${d.tera}.png`)}" alt="" data-tip="<b>Téracristallisée</b><br>Cette carte est de type ${TYPE_LABELS[d.tera]} pour toute la run.">` : ''}
         ${d.chroma ? `<div class="card-chroma-tip" data-tip="<b>✨ Carte chromatique</b><br>Toutes ses valeurs sont doublées (dégâts, Protection, soins, pioche, statuts…). Elle garde ce cadre arc-en-ciel pour toute la run.">✨</div>` : ''}
         ${d.rarity === 'legendaire' || d.rarity === 'rare' || (d.enchants ?? []).some((k) => ENCHANTS[k]?.rarity === 'legendaire') ? LEGEND_DECO : ''}
         ${d.enchants?.length ? `<div class="card-ench" data-tip="<b>Enchantement${d.enchants.length > 1 ? 's' : ''}</b>${d.enchants.map((k) => ENCHANTS[k] ? `<br>• <b>${ENCHANTS[k].name}</b> : ${ENCHANTS[k].text}` : '').join('')}">✦${d.enchants.length > 1 ? d.enchants.length : ''}</div>` : ''}

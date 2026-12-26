@@ -2814,13 +2814,15 @@ html[lang="en"] .field.drop-zone::after { content: 'Release to play'; }
   background: linear-gradient(125deg, transparent 20%, rgba(255,255,255,.35) 35%, transparent 45%, transparent 60%, rgba(255,255,255,.25) 70%, transparent 80%);
   mix-blend-mode: screen; animation: tera-shine 3.5s linear infinite; background-size: 220% 220%; }
 @keyframes tera-shine { from { background-position: 110% 0; } to { background-position: -110% 0; } }
-.card-tera { position: absolute; top: 4px; right: 6px; width: 18px; height: 22px; z-index: 6; cursor: help;
-  background: linear-gradient(160deg, #fff, var(--type) 55%, #20263a); clip-path: polygon(50% 0, 100% 30%, 82% 100%, 18% 100%, 0 30%);
-  filter: drop-shadow(0 0 4px var(--type)); }
+.card-tera { position: absolute; top: 2px; right: 4px; width: 26px; height: 26px; object-fit: contain; z-index: 6; cursor: help; filter: drop-shadow(0 0 4px var(--type)); }
+.card.has-frame .card-tera { top: 50px; right: auto; left: 22px; width: 28px; height: 28px; }
+/* Illustration d'une carte Téracristallisée : un voile de la couleur du type */
+.card.tera-card .card-window::before, .card.tera-card .fa-art + .fa-shade::before { content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; z-index: 1;
+  background: radial-gradient(circle at 50% 40%, transparent 25%, color-mix(in srgb, var(--type) 55%, transparent) 100%), color-mix(in srgb, var(--type) 30%, transparent);
+  mix-blend-mode: color; }
 .enemy .sprite.front.tera { filter: drop-shadow(0 0 6px var(--teracol)) drop-shadow(0 0 14px var(--teracol)) saturate(1.25) brightness(1.08); }
 .tera-crown { position: absolute; left: 50%; bottom: 168px; transform: translateX(-50%); z-index: 4; pointer-events: auto; cursor: help;
-  width: 34px; height: 40px; background: linear-gradient(160deg, #fff 0%, var(--teracol) 50%, #1c2238 100%);
-  clip-path: polygon(50% 0, 100% 28%, 84% 100%, 16% 100%, 0 28%); filter: drop-shadow(0 0 8px var(--teracol)); animation: tera-float 2.4s ease-in-out infinite; }
+  width: 46px; height: 46px; object-fit: contain; filter: drop-shadow(0 0 8px var(--teracol)); animation: tera-float 2.4s ease-in-out infinite; }
 @keyframes tera-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -6px; } }
 /* Plaine Obsidienne : le Seigneur frénétique brille d'or */
 .enemy .sprite.front.frenzy { filter: sepia(1) saturate(5) hue-rotate(-8deg) brightness(1.18) drop-shadow(0 0 10px #ffd23f) drop-shadow(0 0 22px #ffb300); animation: frenzy-pulse 1.4s ease-in-out infinite; }
@@ -2830,6 +2832,7 @@ html[lang="en"] .field.drop-zone::after { content: 'Release to play'; }
 .tera-types { display: grid; grid-template-columns: repeat(6, 92px); gap: 8px; }
 .tera-type { padding: 8px 4px; border-radius: 10px; border: 2px solid var(--type); background: color-mix(in srgb, var(--type) 35%, #140c22); color: #fff; font-weight: 800; cursor: pointer; text-shadow: 0 1px 2px #000; }
 .tera-type:hover { background: var(--type); transform: translateY(-2px); }
+.tera-type img { display: block; width: 34px; height: 34px; margin: 0 auto 3px; object-fit: contain; }
 .zone-rule .btn { margin-top: 6px; }
 .map-node .zcell { position: absolute; top: -14px; right: -16px; width: 36px; height: 36px; pointer-events: none; filter: drop-shadow(0 0 4px #5dff7a); animation: tera-float 2.2s ease-in-out infinite; z-index: 3; }
 

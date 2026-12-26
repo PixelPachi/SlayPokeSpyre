@@ -570,7 +570,7 @@ export class CombatView {
         ${this.statusRow(e, false)}
         ${gm ? `<div class="gimmick" data-tip="<b>${esc(gm.name)}</b><br>${esc(gm.text)}${skT ? `<br><b>${esc(skT.name)}</b><br>${esc(skT.text)}` : ''}">★ ${esc(gm.name)}${skT ? ` · ${esc(skT.name)}` : ''}</div>` : ''}
         <div class="platform"></div>
-        ${e.tera ? `<div class="tera-crown" style="--teracol:${TYPE_COLORS[e.tera]}" data-tip="<b>Téracristallisé : type ${TYPE_LABELS[e.tera]}</b><br>Son type Téra remplace ses types, et il peut lancer Téra Explosion. Vaincs-le pour gagner un Éclat Téra (3 Éclats : change le type d'une de tes cartes)."></div>` : ''}
+        ${e.tera ? `<img class="tera-crown" src="${asset(`ui/tera/${e.tera}.png`)}" alt="" style="--teracol:${TYPE_COLORS[e.tera]}" data-tip="<b>Téracristallisé : type ${TYPE_LABELS[e.tera]}</b><br>Son type Téra remplace ses types, et il peut lancer Téra Explosion. Vaincs-le pour gagner un Éclat Téra (3 Éclats : change le type d'une de tes cartes).">` : ''}
         <img class="sprite front ${ENEMY_DEFS[e.defId].look === 'dynamax' && e.flags.dynaDone ? '' : ENEMY_DEFS[e.defId].look ?? ''} ${e.flags.vanished ? 'vanished' : ''} ${e.tera ? 'tera' : ''} ${this.combat.gimmickOf(e) === 'frenetique' && !e.flags.calme ? 'frenzy' : ''}" ${e.tera ? `style="--teracol:${TYPE_COLORS[e.tera]}"` : ''} src="${asset(sprite)}" alt="${esc(e.name)}">
         ${this.stuckArrows(e)}
         ${e.shiny ? '<span class="shiny-star" data-tip="Chromatique ! Rapportera le double de Pokédollars.">★</span>' : ''}

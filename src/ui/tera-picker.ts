@@ -8,6 +8,7 @@ import { CURSES, cardDef, teraId } from '../data/cards';
 import { renderCard } from './card';
 import { TYPE_COLORS } from './labels';
 import { openDeckOverlay } from './run-ui';
+import { asset } from './util';
 
 /** Cartes qui peuvent changer de type (pas les malédictions ni les statuts). */
 export function teraCards(run: Run): Card[] {
@@ -32,7 +33,7 @@ export function openTeraPicker(host: HTMLElement, run: Run, o: { title: string; 
       layer.className = 'weave-layer tera-layer';
       layer.innerHTML = `<div class="weave-box"><h2>Quel type Téra pour ${before.name} ?</h2>
         <div class="tera-row"><div class="tera-preview">${renderCard(before)}</div>
-        <div class="tera-types">${ALL_TYPES.filter((t) => t !== before.pokeType).map((t) => `<button class="tera-type" data-t="${t}" style="--type:${TYPE_COLORS[t]}">${TYPE_LABELS[t]}</button>`).join('')}</div></div>
+        <div class="tera-types">${ALL_TYPES.filter((t) => t !== before.pokeType).map((t) => `<button class="tera-type" data-t="${t}" style="--type:${TYPE_COLORS[t]}"><img src="${asset(`ui/tera/${t}.png`)}" alt="">${TYPE_LABELS[t]}</button>`).join('')}</div></div>
         <button class="btn tera-cancel">Annuler</button></div>`;
       (host.querySelector('.map-screen, .node-screen') ?? host).appendChild(layer);
       layer.querySelectorAll<HTMLElement>('.tera-type').forEach((b) => {

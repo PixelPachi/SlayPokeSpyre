@@ -4,6 +4,14 @@ export interface PatchNote { date: string; title: string; items: string[] }
 export const PATCH_NOTES: PatchNote[] = [
   {
     date: '26 décembre 2026',
+    title: 'Icônes Téracristal',
+    items: [
+      'Nouvelles icônes de Téracristal, une par type : sur les cartes et les ennemis Téracristallisés, et dans le choix du type Téra.',
+      'L’illustration d’une carte Téracristallisée prend un voile de la couleur de son nouveau type.',
+    ],
+  },
+  {
+    date: '26 décembre 2026',
     title: 'Porygon : évolutions par objets',
     items: [
       'Les Bad Eggs ne sont plus Glitchés de base : leurs valeurs restent fixes, seul leur nom est corrompu. Avec MissingNo. (Mew Glitch), ils sont Glitchés comme toutes ses cartes.',
