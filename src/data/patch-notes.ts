@@ -7,6 +7,7 @@ export const PATCH_NOTES: PatchNote[] = [
     title: 'Navigateurs en mode sombre forcé',
     items: [
       'Avec le mode sombre forcé d’Opera, de Chrome ou de Samsung Internet, les noms des cartes, les coûts, les PA, les dégâts et le titre devenaient illisibles (contour blanc sur texte blanc). Leurs contours sont maintenant dessinés autrement et restent foncés dans tous les cas.',
+      'Les icônes sombres (Ceinture Noire, Ceinture Pro, Grosses Bottes, Lunettes Noires, Aimant, Téra Ténèbres…) ne deviennent plus blanches dans ce mode.',
     ],
   },
   {
