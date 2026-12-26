@@ -105,7 +105,6 @@ export function poser(c: Combat, o: OrnId | 'hasard', counts = true): void {
 export function deguster(c: Combat, n = 1, keep = false, index = 0): void {
   const o = c.crem.orbs[index];
   if (!o) { c.events.push({ type: 'player-move', name: 'Aucune sucrerie à déguster' }); return; }
-  if (c.has('cuillere-argent') && !c.crem.spoon) { c.crem.spoon = true; c.relicFired('cuillere-argent'); n += 1; }
   for (let i = 0; i < n && c.phase === 'joueur'; i++) eatEffect(c, o);
   if (!keep) c.crem.orbs.splice(index, 1);
 }

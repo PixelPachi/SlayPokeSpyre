@@ -278,7 +278,7 @@ export const saveHooks: {
 /** Personnages jouables. `?tous` dans l'adresse les débloque tous (pour tester). */
 export function playableCharacters(s: SaveData): CharacterId[] {
   if (typeof location !== 'undefined' && new URLSearchParams(location.search).has('tous')) {
-    return ['riolu', 'vipelierre', 'kangourex', 'caninos', 'mew', 'quelorior', 'duo', 'mime', 'munja', 'zorua', 'evoli', 'zeraora', 'brindibou', 'cremy'];
+    return ['riolu', 'vipelierre', 'kangourex', 'caninos', 'mew', 'quelorior', 'duo', 'mime', 'munja', 'zorua', 'evoli', 'zeraora', 'brindibou', 'cremy', 'porygon'];
   }
   // Munja : débloqué par une victoire à 1 PV (le succès « Sur le fil » obtenu avant compte aussi)
   const munja = s.achievements?.kamikaze && !(s.characters ?? []).includes('munja') ? ['munja' as CharacterId] : [];

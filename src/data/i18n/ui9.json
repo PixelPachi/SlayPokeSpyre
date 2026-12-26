@@ -445,5 +445,17 @@
 "Zygarde : # PV (au lieu de #), Danse Draco Attaque #, Force Chtonienne #, Myria-Flèches # × #, Rassemblement Attaque # ; en Forme Parfaite il subit # % de dégâts en moins (au lieu de # %).": "Zygarde: # HP (instead of #), Dragon Dance Attack #, Core Enforcer #, Thousand Arrows # × #, Gathering Attack #; in Complete Forme it takes # % less damage (instead of # %).",
 "Boss Rush : le Centre Pokémon soigne # % des PV max (au lieu de # %).": "Boss Rush: the Pokémon Center heals # % of max HP (instead of # %).",
 "Run du jour : le Pokémon au sommet tourne mieux. Sur # jours, Dialga Primal, Palkia, Giratina Originel, Éthernatos et un champion passent chacun une fois, jamais deux jours de suite.": "Daily Run: the summit Pokémon rotates better. Over # days, Primal Dialga, Palkia, Giratina Origin, Eternatus and a champion each appear once, never two days in a row.",
-"Repos (# % des PV max) ou entraînement": "Rest (# % of max HP) or training"
+"Repos (# % des PV max) ou entraînement": "Rest (# % of max HP) or training",
+"Nouveau Pokémon : Porygon · Skins Primordiaux de Zeraora, Brindibou et Crèmy": "New Pokémon: Porygon · Primordial skins for Zeraora, Rowlet and Milcery",
+"Nouveau Pokémon jouable : Porygon (évolue en Porygon# puis Porygon-Z). Il n’a aucune carte à lui : il commence avec # Bad Eggs, des fusions glitchées de deux cartes au hasard de tout le jeu, et toutes les cartes qu’il gagne sont des Bad Eggs.": "New playable Pokémon: Porygon (evolves into Porygon# then Porygon-Z). It has no cards of its own: it starts with # Bad Eggs, glitched fusions of two random cards from the whole game, and every card it gains is a Bad Egg.",
+"Porygon se joue d’abord seulement en partie personnalisée : gagne une partie personnalisée avec lui pour le débloquer dans tous les modes.": "Porygon can first be played only in Custom Games: win a Custom Game with it to unlock it in every mode.",
+"Skins Primordiaux pour Zeraora, Brindibou et Crèmy : apaise Dialga Primal avec eux pour les débloquer. Ils gagnent le type Dragon, et Charmilly Primordial n’a qu’une seule forme, quelle que soit sa crème.": "Primordial skins for Zeraora, Rowlet and Milcery: calm Primal Dialga with them to unlock them. They gain the Dragon type, and Primordial Alcremie has a single form, whatever its cream.",
+"Cuillère en Argent (Crèmy) : elle augmente maintenant de # % les effets des baies (au lieu de faire déguster deux fois la première sucrerie).": "Silver Spoon (Milcery): it now boosts berry effects by # % (instead of making the first sweet be eaten twice).",
+"Bad Egg": "Bad Egg",
+"N’a aucune carte à lui : il commence avec # Bad Eggs (fusions glitchées de deux cartes au hasard de tout le jeu) et toutes les cartes qu’il gagne sont des Bad Eggs. Jouable seulement en partie personnalisée tant qu’il n’en a pas gagné une.": "Has no cards of its own: starts with # Bad Eggs (glitched fusions of two random cards from the whole game) and every card it gains is a Bad Egg. Playable only in Custom Games until it wins one.",
+"Les effets des baies sont augmentés de # %.": "Berry effects are increased by # %.",
+"* Cuillère en Argent : effets # %.": "* Silver Spoon: effects # %.",
+"Charmilly Primordial n’a qu’une seule forme, quelle que soit sa crème.": "Primordial Alcremie has a single form, whatever its cream.",
+"Gagner une partie personnalisée avec Porygon": "Win a Custom Game with Porygon",
+"Ses cartes sont des fusions glitchées.": "Its cards are glitched fusions."
 }

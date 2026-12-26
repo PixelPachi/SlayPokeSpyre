@@ -1205,7 +1205,7 @@ export function renderCremeChoice(root: HTMLElement, run: Run, done: Done): void
     <p>Ta sucrerie la plus posée à l’acte 1 devient son ornement : <b><img class="orn-ico" src="${asset(`sprites/items/${ORN_SPRITE[fav]}.png`)}" alt=""> ${esc(o.name)}</b> (+1 à toutes ses valeurs). Choisis maintenant sa crème : elle remplace l’Étoile de départ par un autre passif.</p>
     <div class="eevee-options creme-options">
       ${CREMES.map((k) => `<button class="eevee-opt" data-creme="${k.id}" style="--evo:${k.color}">
-        <img src="${asset(`sprites/pokemon/front/${charmillyDex(k.id, fav)}.png`)}" alt=""><b>${esc(k.name)}</b>
+        <img src="${asset(run.skin === 'primordial' ? skinSprite(869, 'primordial') : `sprites/pokemon/front/${charmillyDex(k.id, fav)}.png`)}" alt=""><b>${esc(k.name)}</b>
         <small>${esc(k.passive)}</small><small class="creme-recette">Recette de la Maison : ${esc(k.recette)}</small></button>`).join('')}
     </div></div>`;
   root.querySelectorAll<HTMLElement>('.eevee-opt').forEach((b) => b.addEventListener('click', () => {

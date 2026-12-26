@@ -1,7 +1,7 @@
 // Modèle de données du jeu (section 10 du GDD).
 import type { PokeType } from './types';
 
-export type CharacterId = 'riolu' | 'vipelierre' | 'kangourex' | 'caninos' | 'mew' | 'quelorior' | 'duo' | 'mime' | 'munja' | 'zorua' | 'evoli' | 'zeraora' | 'brindibou' | 'cremy';
+export type CharacterId = 'riolu' | 'vipelierre' | 'kangourex' | 'caninos' | 'mew' | 'quelorior' | 'duo' | 'mime' | 'munja' | 'zorua' | 'evoli' | 'zeraora' | 'brindibou' | 'cremy' | 'porygon';
 /** Évolutions d'Évoli (choisies au passage à l'acte 2). */
 export type EeveeEvo = 'aquali' | 'voltali' | 'pyroli' | 'mentali' | 'noctali' | 'phyllali' | 'givrali' | 'nymphali';
 /** Duo Posipi & Négapi : côté d'une carte (aucun = carte Duo bicolore). */

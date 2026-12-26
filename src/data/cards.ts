@@ -421,6 +421,23 @@ export function neutralPool(): CardDef[] {
   return CARDS.filter((c) => c.character === 'normal' && c.rarity !== 'depart' && !c.special && !c.skin);
 }
 
+/** Bad Egg (Porygon, Pension corrompue de Mew Glitch) : fusion glitchée de deux cartes au hasard de tout le jeu. */
+export function badEggPool(): CardDef[] {
+  return allCards().filter((c) => c.rarity !== 'depart' && !c.special && c.category !== 'statut' && !CURSES.includes(c.id) && !c.id.includes(':'));
+}
+export function randomBadEgg(pick: <T>(list: readonly T[]) => T, avoid: string[] = []): string {
+  const pool = badEggPool();
+  for (let i = 0; i < 400; i++) {
+    const a = pick(pool), b = pick(pool);
+    if (a.id === b.id || !canFuse(a, b)) continue;
+    const id = `glitch:${fusionId(a.id, false, b.id, false)}`;
+    if (!avoid.includes(id)) return id;
+  }
+  const [a, b] = pool.filter((c) => c.category === 'attaque');
+  return `glitch:${fusionId(a.id, false, b.id, false)}`;
+}
+export const isBadEgg = (defId: string): boolean => defId.includes('glitch:fusion:');
+
 export function allCards(): CardDef[] {
   return CARDS;
 }

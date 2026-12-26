@@ -122,6 +122,6 @@ describe('Tournoi des Champions', () => {
       expect(RELIC_DEFS[championRelic(ch)!]?.owner).toBe(ch);
     }
     expect(TOURNOI_CARDS).toHaveLength(56);
-    expect(TOURNOI_ROSTER).toHaveLength(Object.keys(CHARACTERS).length); // tous les personnages jouables
+    expect(TOURNOI_ROSTER).toHaveLength(Object.keys(CHARACTERS).length - 1); // tous les personnages jouables sauf Porygon (pas de cartes à lui)
   });
 });

@@ -182,9 +182,9 @@ export const SKINS: Record<CharacterId, SkinDef[]> = {
     perks: [],
     deck: ['noe-ball-glace', 'noe-ball-glace', 'noe-ball-glace', 'noe-guirlande', 'noe-guirlande', 'noe-guirlande', 'noe-faux-chage', 'noe-faux-chage', 'noe-depit-mere-noel', 'noe-depit-mere-noel'],
   }],
-  cremy: [shinyPassive('Crème Scintillante : garde Voile Sucré ; +1 Étincelle par sucrerie dégustée ; une carte chromatique pose une sucrerie au hasard.')],
-  brindibou: [shinyPassive('Plumes Dorées : garde Longue Portée ; +1 Étincelle par Flèche-Plume qui revient ; une carte chromatique crée une Plume Spectrale.')],
-  zeraora: [shinyPassive('Survoltage Doré : garde Absorb-Volt ; +1 Étincelle chaque fois que tu atteins 5 Courant ; une carte chromatique donne 3 Courant.')],
+  cremy: [shinyPassive('Crème Scintillante : garde Voile Sucré ; +1 Étincelle par sucrerie dégustée ; une carte chromatique pose une sucrerie au hasard.'), primordial('Crèmy', [868, 869], { perks: ['Gagne le type Dragon.', 'Charmilly Primordial n’a qu’une seule forme, quelle que soit sa crème.'] })],
+  brindibou: [shinyPassive('Plumes Dorées : garde Longue Portée ; +1 Étincelle par Flèche-Plume qui revient ; une carte chromatique crée une Plume Spectrale.'), primordial('Brindibou', [722, 723, 724])],
+  zeraora: [shinyPassive('Survoltage Doré : garde Absorb-Volt ; +1 Étincelle chaque fois que tu atteins 5 Courant ; une carte chromatique donne 3 Courant.'), primordial('Zeraora', [807, 10319])],
   evoli: [shinyPassive('Évolution Prismatique : garde Adaptabilité ; +1 Étincelle par effet Adaptable ; une carte chromatique déclenche aussi l’effet d’une autre évolution au hasard.'), primordial('Évoli', [133, 134, 135, 136, 196, 197, 470, 471, 700]), {
     id: 'eclipse', name: 'Évoli Éclipse', stat: 'astral', goal: 10, dex: [133, 196, 197],
     goalText: 'Jouer 10 cartes Solaires ou Lunaires, avec n’importe quel Pokémon (toutes runs confondues). Évoli Éclipse joue avec les bonus Solaire (1re carte du tour) et Lunaire (2e carte du tour), et évolue à l’acte 2 en Mentali Solaire ou en Noctali Lunaire.',
@@ -212,6 +212,7 @@ export const SKINS: Record<CharacterId, SkinDef[]> = {
     perks: ['Pension : au lieu de fusionner, donne une œuvre à la charité contre un objet tenu.'],
     relic: 'bombe-blanche', deck: ['quel-gribouille-tag', 'quel-gribouille-tag'],
   }],
+  porygon: [],
 } as Record<CharacterId, SkinDef[]>;
 
 /** Chemin du sprite de combat selon le skin. */

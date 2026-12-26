@@ -53,6 +53,7 @@ export const CHAMPION_STYLE: Record<CharacterId, { gimmick: string; text: string
   zeraora: { gimmick: 'Survoltage', text: 'Chaque carte qu’il joue lui donne 1 Courant : à 5 Courant, son attaque suivante frappe une fois de plus. Ses Marques te font perdre autant de PV que ta Marque totale.' },
   cremy: { gimmick: 'Voile Sucré', text: 'Une Étoile en Sucre tourne au-dessus de sa tête et frappe à chaque tour. Ses sucreries agissent tout de suite : Fraise (soin), Baie (Protection), Cœur (−1 Attaque pour toi), Étoile (dégâts), Trèfle (+1 PA), Fleur (Vampigraine), Ruban (+1 Attaque). Charmilly gagne en plus le passif de sa crème.' },
   brindibou: { gimmick: 'Visée', text: 'Un tour sur trois, il vise au lieu d’attaquer et gagne de la Visée : sa prochaine attaque l’ajoute entièrement à ses dégâts.' },
+  porygon: { gimmick: 'Bad Egg', text: 'Ses cartes sont des fusions glitchées.' },
   evoli: { gimmick: 'Évolution', text: 'Sous la moitié de ses PV, il évolue en la forme la plus gênante pour toi.' },
 };
 

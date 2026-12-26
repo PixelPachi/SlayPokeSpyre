@@ -62,6 +62,32 @@ function describe(fx: BerryFx): string {
   return s.charAt(0).toUpperCase() + s.slice(1) + '.';
 }
 
+/** Cuillère en Argent (Crèmy) : les effets chiffrés d'une baie sont augmentés de 50 % (arrondi au supérieur). */
+export const SPOON_BOOST = 1.5;
+const up = (n: number, k: number) => Math.ceil(n * k - 1e-9);
+function boostDeep<T>(v: T, k: number): T {
+  if (Array.isArray(v)) return v.map((x) => boostDeep(x, k)) as T;
+  if (v && typeof v === 'object') {
+    const o: Record<string, unknown> = {};
+    for (const [key, x] of Object.entries(v)) o[key] = typeof x === 'number' && ['amount', 'stacks', 'n', 'value'].includes(key) && x > 0 ? up(x, k) : boostDeep(x, k);
+    return o as T;
+  }
+  return v;
+}
+export function boostBerryFx(fx: BerryFx, k = SPOON_BOOST): BerryFx {
+  const n = (x?: number) => (x ? up(x, k) : x);
+  return {
+    ...fx, heal: n(fx.heal), maxHp: n(fx.maxHp), energy: n(fx.energy), draw: n(fx.draw), block: n(fx.block), damageAll: n(fx.damageAll),
+    self: fx.self?.map((x) => (x.status === 'confusion' ? x : { ...x, stacks: up(x.stacks, k) })),
+    effects: fx.effects ? boostDeep(fx.effects, k) : undefined,
+  };
+}
+/** Texte d'une baie avec la Cuillère en Argent. */
+export function boostedBerryText(d: BerryDef): string {
+  if (d.fx.say) return `${d.text} Cuillère en Argent : effets +50 %.`;
+  return describe(boostBerryFx(d.fx)) + (d.combatOnly ? ' (en combat)' : '');
+}
+
 const b = (id: string, name: string, rarity: BerryRarity, fx: BerryFx): BerryDef => {
   const combatOnly = Object.keys(fx).some((k) => k !== 'heal' && k !== 'maxHp');
   return { id, name: `Baie ${name}`, sprite: `${id}-berry`, rarity, fx, combatOnly,

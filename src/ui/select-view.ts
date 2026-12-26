@@ -3,7 +3,8 @@ import { equipSkin, equippedSkin, skinDetail, skinProgress, skinUnlocked } from 
 // Écran de sélection du personnage (section 9 du GDD : illustration plein écran + fiche à gauche).
 import type { CharacterId } from '../core/model';
 import { TYPE_LABELS } from '../core/types';
-import { cardDef } from '../data/cards';
+import { cardDef, randomBadEgg } from '../data/cards';
+import { Rng } from '../core/rng';
 import { renderCard } from './card';
 import type { SaveData } from '../core/save';
 import { characterLevel, playableCharacters } from '../core/save';
@@ -18,7 +19,7 @@ import { asset, esc } from './util';
 const BACK_FILES = import.meta.glob<string>('../assets/ui/dos-*.webp', { eager: true, query: '?url', import: 'default' });
 const BACKS: Partial<Record<string, string>> = Object.fromEntries(Object.entries(BACK_FILES).map(([p, u]) => [p.split('/').pop()!.replace('dos-', '').replace('.webp', ''), u]));
 
-const ORDER: CharacterId[] = ['riolu', 'vipelierre', 'kangourex', 'caninos', 'mew', 'quelorior', 'duo', 'mime', 'munja', 'zorua', 'evoli', 'zeraora', 'brindibou', 'cremy'];
+const ORDER: CharacterId[] = ['riolu', 'vipelierre', 'kangourex', 'caninos', 'mew', 'quelorior', 'duo', 'mime', 'munja', 'zorua', 'evoli', 'zeraora', 'brindibou', 'cremy', 'porygon'];
 /** Bandeau de portraits en pages de 11 : la flèche à droite passe aux Pokémon suivants (Zeraora prend la place de Riolu). */
 const PAGE_SIZE = 11;
 const PAGES: CharacterId[][] = Array.from({ length: Math.ceil(ORDER.length / PAGE_SIZE) }, (_, i) => ORDER.slice(i * PAGE_SIZE, (i + 1) * PAGE_SIZE));
@@ -38,6 +39,7 @@ const ILLUSTRATIONS: Partial<Record<CharacterId, string>> = {
   zeraora: 'illustrations/zeraora.webp',
   brindibou: 'illustrations/brindibou.webp',
   cremy: 'illustrations/cremy.webp',
+  porygon: 'illustrations/porygon.webp',
 };
 const UNLOCK_TEXT: Record<CharacterId, string> = {
   riolu: '',
@@ -54,13 +56,15 @@ const UNLOCK_TEXT: Record<CharacterId, string> = {
   zeraora: 'Infliger 30 Paralysie (tous Pokémon et toutes runs confondus)',
   brindibou: 'Mettre K.O. 20 Pokémon de type Vol (tous Pokémon et toutes runs confondus)',
   cremy: 'Manger 15 baies (toutes runs confondues)',
+  porygon: 'Gagner une partie personnalisée avec Porygon',
 };
 
-export function renderSelect(root: HTMLElement, save: SaveData, onStart: (c: CharacterId) => void, onBack?: () => void, startLabel = 'Grimper la Tour du Temps'): void {
+export function renderSelect(root: HTMLElement, save: SaveData, onStart: (c: CharacterId) => void, onBack?: () => void, startLabel = 'Grimper la Tour du Temps', custom = false): void {
   let current: CharacterId = 'riolu';
   let page = 0; // page du bandeau de portraits (11 par page)
   let lastStarter: string[] = [];
-  const UNLOCKED = playableCharacters(save);
+  // Porygon : toujours jouable en partie personnalisée
+  const UNLOCKED = custom ? [...playableCharacters(save), 'porygon' as CharacterId] : playableCharacters(save);
 
   const draw = () => {
     const ch = CHARACTERS[current];
@@ -72,6 +76,8 @@ export function renderSelect(root: HTMLElement, save: SaveData, onStart: (c: Cha
     const talent = skin?.talent ?? ch.talent;
     const relic = skin?.relic ?? ch.starterRelic;
     let starter = skin?.deck?.length ? [...skin.deck] : [...ch.starterDeck];
+    // Porygon : aperçu de 10 Bad Eggs (ceux de la partie seront tirés au hasard)
+    if (current === 'porygon') { const r = new Rng('porygon-apercu'); starter = []; for (let i = 0; i < 10; i++) starter.push(randomBadEgg((l) => r.pick(l), starter)); }
     if (skin?.firstCard && starter.length) starter[0] = skin.firstCard;
     starter = [...starter, ...(skin?.extraCards ?? [])];
     // (les types sont déjà affichés en badges : pas besoin de les répéter dans les effets du skin)

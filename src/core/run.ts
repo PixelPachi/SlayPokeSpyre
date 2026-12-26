@@ -11,7 +11,7 @@ export const runHooks: { relicPicked?: (run: Run, id: string) => void; fightEnde
 import { Rng } from './rng';
 import { BERRIES, MAX_BERRIES } from '../data/berries';
 import { copyId, isCopy } from '../data/copies';
-import { allCards, cardDef, chromaId, ENCHANTS, enchantId, neutralPool, rewardPool, rollEnchant } from '../data/cards';
+import { allCards, cardDef, chromaId, ENCHANTS, enchantId, isBadEgg, neutralPool, randomBadEgg, rewardPool, rollEnchant } from '../data/cards';
 import { CHARACTERS } from '../data/characters';
 import { type ZoneDef, ZONES, zonesOfAct, RUSH_ZONE, TOURNOI_ZONE, NUIT_ZONE } from '../data/zones';
 import { drawFoes } from './tournoi';
@@ -304,6 +304,8 @@ export class Run {
     this.hp = this.maxHp = ch.maxHp;
     this.building = true;
     for (const id of ch.starterDeck) this.addCard(id);
+    // Porygon : 10 Bad Eggs au hasard
+    if (character === 'porygon') for (let i = 0; i < 10; i++) this.addCard(randomBadEgg((l) => this.rng.pick(l), this.deck.map((k) => k.defId)));
     this.building = false;
     if (ch.starterRelic) this.relics.push(ch.starterRelic);
     if (character === 'duo') this.duoHp = { posipi: ch.maxHp / 2, negapi: ch.maxHp / 2 };
@@ -352,7 +354,7 @@ export class Run {
     if (this.character === 'zorua' && this.disguise) return { dex: this.disguise.dex, name: 'Zorua', types: [...this.disguise.types] };
     const ev = this.character === 'evoli' ? eeveeEvo(this.eeveeEvo) : undefined;
     if (ev) return { dex: ev.dex, name: ev.name, types: [ev.type] };
-    if (this.character === 'cremy' && this.cremyCreme && this.act >= 2) return { dex: charmillyDex(this.cremyCreme, this.cremyFav ?? 'etoile'), name: 'Charmilly', types: ['fee'] };
+    if (this.character === 'cremy' && this.cremyCreme && this.act >= 2) return { dex: this.skin === 'primordial' ? 869 : charmillyDex(this.cremyCreme, this.cremyFav ?? 'etoile'), name: 'Charmilly', types: this.skin === 'primordial' ? primordialTypes(['fee']) : ['fee'] };
     const ch = CHARACTERS[this.character];
     const evo = this.evolutions.filter((e) => e.act <= this.act).pop();
     const sk = skinDef(this.character, this.skin);
@@ -685,6 +687,11 @@ export class Run {
 
   addCard(defId: string, upgraded = false, force = false): Card {
     defId = this.glitchify(defId);
+    // Porygon ne gagne que des Bad Eggs (les statuts et malédictions restent ce qu'ils sont)
+    if (this.character === 'porygon' && !isBadEgg(defId)) {
+      const d = cardDef(defId);
+      if (d.category !== 'statut' && (d.rarity as string) !== 'malediction' && !d.keywords?.includes('injouable')) defId = randomBadEgg((l) => this.rng.pick(l));
+    }
     const c = { uid: this.nextUid++, defId, upgraded };
     if (!force && !this.canGainCard(defId)) return c; // refusée : n'entre pas dans le deck
     this.deck.push(c);
@@ -859,6 +866,7 @@ export class Run {
 
   /** 3 cartes différentes à choisir. Chaque emplacement a 12 % de chances d'être une carte neutre. */
   cardChoices(kind: 'combat' | 'elite' | 'boss' | 'boutique', count = 3, neutralChance = kind === 'boutique' ? 0 : 0.12): string[] {
+    if (this.character === 'porygon') return this.badEggs(count);
     let own = this.character === 'mew' ? mewPool(this.unlocked) : rewardPool(this.character, this.unlocked);
     // Skins qui ouvrent des cartes d'autres types : Chien de la Lanterne (toutes les cartes Spectre),
     // Tisserand de Soie Astrale (les cartes Psy et Ténèbres débloquées)
@@ -986,7 +994,15 @@ export class Run {
     return this.character === 'quelorior' ? pool.filter((c) => c.category !== 'attaque') : pool;
   }
 
+  /** Porygon : des Bad Eggs différents. */
+  badEggs(count: number): string[] {
+    const out: string[] = [];
+    for (let i = 0; i < count; i++) out.push(randomBadEgg((l) => this.rng.pick(l), out));
+    return out;
+  }
+
   neutralChoices(count: number): string[] {
+    if (this.character === 'porygon') return this.badEggs(count);
     const pool = this.offerable([...neutralPool(), ...(this.skin ? allCards().filter((c) => c.skin === this.skin && c.character === 'normal') : [])]);
     const out: string[] = [];
     for (let i = 0; i < count * 10 && out.length < count; i++) {

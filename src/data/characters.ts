@@ -91,6 +91,12 @@ export const CHARACTERS: Record<CharacterId, CharacterDef> = {
     starterRelic: 'cuillere-argent',
     starterDeck: ['crem-charge', 'crem-charge', 'crem-charge', 'crem-charge', 'crem-garde-sucree', 'crem-garde-sucree', 'crem-garde-sucree', 'crem-garde-sucree', 'crem-etoile-sucre', 'crem-degustation'],
   },
+  porygon: {
+    id: 'porygon', name: 'Porygon', dex: [137, 233, 474], types: ['normal'], maxHp: 70,
+    evolutions: [{ act: 2, dex: 233, name: 'Porygon2', types: ['normal'], hp: 6 }, { act: 3, dex: 474, name: 'Porygon-Z', types: ['normal'], hp: 8 }],
+    talent: { name: 'Bad Egg', text: 'N’a aucune carte à lui : il commence avec 10 Bad Eggs (fusions glitchées de deux cartes au hasard de tout le jeu) et toutes les cartes qu’il gagne sont des Bad Eggs. Jouable seulement en partie personnalisée tant qu’il n’en a pas gagné une.' },
+    starterDeck: [],
+  },
   duo: {
     id: 'duo', name: 'Posipi & Négapi', dex: [311, 312], types: ['electrik'], maxHp: 80,
     talent: { name: 'Plus & Moins', text: 'Deux combattants de 40 PV (+3 par acte) : celui devant encaisse les coups, jouer une carte de l’autre le fait passer devant (Relais). Posipi : +2 dégâts à la prochaine carte Négapi. Négapi : +2 Protection et −1 PA à la prochaine carte Posipi à 2 PA ou plus. Alterner 4 fois crée une Décharge Synchro (une fois par combat).' },

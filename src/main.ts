@@ -38,7 +38,7 @@ import { testMode, addHistory, beatenBosses, equippedSkin, skinUnlocked, recordR
 import { confirmBox, renderGlossary, renderSaveScreen, renderTitle } from './ui/title-view';
 import { expBreakdown } from './data/unlocks';
 import { ENEMY_DEFS } from './data/enemies';
-import { BERRY_DEFS, poisonedBerry } from './data/berries';
+import { BERRY_DEFS, boostBerryFx, boostedBerryText, poisonedBerry } from './data/berries';
 import type { EventFight } from './data/events';
 import { berrySlots, relicTrayHtml } from './ui/run-ui';
 import { setCardSkin } from './ui/card-assets';
@@ -144,7 +144,9 @@ stage.addEventListener('click', (ev) => {
   if (!slot || !activeRun) return;
   const run = activeRun;
   const i = Number(slot.dataset.berryIndex);
-  const b = BERRY_DEFS[run.berries[i]];
+  const b0 = BERRY_DEFS[run.berries[i]];
+  // Cuillère en Argent (Crèmy) : effets des baies +50 %
+  const b = run.relics.includes('cuillere-argent') ? { ...b0, fx: boostBerryFx(b0.fx), text: boostedBerryText(b0) } : b0;
   const menu = document.createElement('div');
   menu.className = 'berry-menu';
   const r = slot.getBoundingClientRect(), s = stage.getBoundingClientRect(), k = s.width / 1280;
@@ -323,7 +325,7 @@ function customHub(): void {
   renderCustomHub(screen, save, {
     onBack: modeSelect,
     onDaily: (d) => startRun(d.character, 'jour', d),
-    onCustom: () => { clear(); renderSelect(screen, save, (c) => customConfig(c), customHub, 'Régler la partie'); },
+    onCustom: () => { clear(); renderSelect(screen, save, (c) => customConfig(c), customHub, 'Régler la partie', true); },
   });
 }
 
@@ -347,7 +349,7 @@ function unlockedStartRelics(c: CharacterId): string[] {
 /** Réglages d'une partie personnalisée pour ce Pokémon. */
 function customConfig(c: CharacterId, initial?: CustomSetup): void {
   clear();
-  renderCustomConfig(screen, c, equippedSkin(save, c), unlockedStartRelics(c), (s) => startRun(c, 'perso', s), () => { clear(); renderSelect(screen, save, (x) => customConfig(x), customHub, 'Régler la partie'); }, initial);
+  renderCustomConfig(screen, c, equippedSkin(save, c), unlockedStartRelics(c), (s) => startRun(c, 'perso', s), () => { clear(); renderSelect(screen, save, (x) => customConfig(x), customHub, 'Régler la partie', true); }, initial);
 }
 
 function saveScreen(): void {
@@ -1061,6 +1063,8 @@ function endRun(run: Run, victory: boolean): void {
     if (mewSkins.length) toast(`Nouveau skin débloqué pour Mew : ${mewSkins.map((k) => k.name).join(', ')} !`);
   }
   const fresh = run.mode === 'perso' ? [] : unlockCharacters(save, run.bossesDefeated, cleared, run.bossIds.includes('arceus'));
+  // Porygon : une partie personnalisée gagnée avec lui le débloque dans tous les modes
+  if (run.mode === 'perso' && victory && run.character === 'porygon' && !(save.characters ?? []).includes('porygon')) { save.characters = [...(save.characters ?? []), 'porygon']; writeSave(save); fresh.push('porygon'); }
   announce(checkAchievements({ save, run, runEnd: { victory: cleared } }));
   if (fresh.length) toast(`Nouveau Pokémon jouable : ${fresh.map((c) => CHARACTERS[c].name).join(', ')} !`);
   renderRunEnd(screen, run, victory, { exp, lines, ...result, total: save.exp[run.character] ?? 0 }, title, () => (run.mode === 'jour' ? startRun(run.character, 'jour', dailySetup(run.dailyDate ?? undefined)) : run.mode === 'perso' ? customConfig(run.character, lastCustom ?? undefined) : startRun(run.character, run.mode)),

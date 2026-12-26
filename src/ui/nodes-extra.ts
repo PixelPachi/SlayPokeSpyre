@@ -1,7 +1,7 @@
 // Nouveaux nœuds de la carte : Coffre mystère, Pension Pokémon (fusion de cartes), Marchand de CT.
 import type { Run } from '../core/run';
 import { cardPrice } from '../core/run';
-import { CURSES, ENCHANTS, allCards, canFuse, cardDef, enchantId, fusionId, rollEnchant } from '../data/cards';
+import { ENCHANTS, canFuse, cardDef, enchantId, fusionId, randomBadEgg, rollEnchant } from '../data/cards';
 import { CHARACTERS } from '../data/characters';
 import { isCopy } from '../data/copies';
 import { allRelics } from '../data/relics';
@@ -159,14 +159,8 @@ function renderCharity(root: HTMLElement, run: Run, done: Done): void {
 
 function renderCorruptEgg(root: HTMLElement, run: Run, done: Done): void {
   const label = 'Pension Pokémon';
-  const pool = allCards().filter((c) => c.rarity !== 'depart' && !c.special && c.category !== 'statut' && !CURSES.includes(c.id));
   const offers: string[] = [];
-  for (let i = 0; i < 400 && offers.length < 3; i++) {
-    const a = run.rng.pick(pool), b = run.rng.pick(pool);
-    if (a.id === b.id || !canFuse(a, b)) continue;
-    const id = `glitch:${fusionId(a.id, false, b.id, false)}`;
-    if (!offers.includes(id)) offers.push(id);
-  }
+  for (let i = 0; i < 3; i++) offers.push(randomBadEgg((l) => run.rng.pick(l), offers));
   root.innerHTML = shell(run, label, `
     <img class="event-illus" src="${asset('illustrations/evenements/evt-pension.webp')}" alt="">
     <h1 class="node-title">Pension Pokémon</h1>

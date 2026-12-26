@@ -1,3 +1,4 @@
+import { boostBerryFx } from '../src/data/berries';
 // Crèmy (→ Charmilly) : sucreries posées (orbes), dégustation, Arôme, crèmes et ornement favori.
 import { describe, expect, it } from 'vitest';
 import { Combat } from '../src/core/combat';
@@ -54,10 +55,17 @@ describe('Crèmy', () => {
     expect(setup([], { cremyCreme: 'salee' }).c.crem.slots).toBe(4);
     expect(setup([], { cremyCreme: 'tricolore' }).c.crem.orbs).toHaveLength(3);
   });
-  it('Cuillère en Argent : la première dégustation compte double', () => {
-    const { c, e } = setup(['crem-croc-sucre'], { relics: ['cuillere-argent'] });
-    c.playCard(1, e.uid);
-    expect(e.hp).toBe(300 - 5 - 12);
+  it('Cuillère en Argent : les baies sont 50 % plus efficaces', () => {
+    const fx = boostBerryFx({ heal: 10, draw: 1, self: [{ status: 'attaque', stacks: 2 }, { status: 'confusion', stacks: 1 }], effects: [{ kind: 'degats', amount: 8 } as never] });
+    expect(fx.heal).toBe(15); expect(fx.draw).toBe(2);
+    expect(fx.self).toEqual([{ status: 'attaque', stacks: 3 }, { status: 'confusion', stacks: 1 }]);
+    expect((fx.effects![0] as unknown as { amount: number }).amount).toBe(12);
+  });
+  it('Crèmy Primordial : Charmilly n’a qu’une forme', () => {
+    const r = new Run('s', 'cremy');
+    r.skin = 'primordial'; r.chooseCreme('matcha'); r.act = 2;
+    expect(r.form.dex).toBe(869);
+    expect(r.form.types).toContain('dragon');
   });
   it('l’ornement favori est la sucrerie la plus posée', () => {
     const r = new Run('s', 'cremy');

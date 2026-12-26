@@ -86,7 +86,7 @@ export const RELICS: RelicDef[] = [
   { id: 'marque-chasseur', name: 'Marque du Chasseur', sprite: 'sharp-beak', rarity: 'peu-commun', owner: 'zeraora',
     text: 'Le premier ennemi mis K.O. de chaque combat te rend 1 PA et te fait piocher 2 cartes.' },
   { id: 'cuillere-argent', name: 'Cuillère en Argent', sprite: 'cuillere-argent', rarity: 'depart', owner: 'cremy',
-    text: 'La première sucrerie dégustée de chaque combat se déguste deux fois.' },
+    text: 'Les effets des baies sont augmentés de 50 %.' },
   { id: 'vitrine-sucree', name: 'Vitrine Sucrée', sprite: 'whipped-dream', rarity: 'peu-commun', owner: 'cremy',
     text: 'Un emplacement de sucrerie de plus.' },
   { id: 'fouet-patissier', name: 'Cœur Pâtissier', sprite: 'sweet-heart', rarity: 'rare', owner: 'cremy',

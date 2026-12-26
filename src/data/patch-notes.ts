@@ -3,6 +3,16 @@ export interface PatchNote { date: string; title: string; items: string[] }
 
 export const PATCH_NOTES: PatchNote[] = [
   {
+    date: '26 décembre 2026',
+    title: 'Nouveau Pokémon : Porygon · Skins Primordiaux de Zeraora, Brindibou et Crèmy',
+    items: [
+      'Nouveau Pokémon jouable : Porygon (évolue en Porygon2 puis Porygon-Z). Il n’a aucune carte à lui : il commence avec 10 Bad Eggs, des fusions glitchées de deux cartes au hasard de tout le jeu, et toutes les cartes qu’il gagne sont des Bad Eggs.',
+      'Porygon se joue d’abord seulement en partie personnalisée : gagne une partie personnalisée avec lui pour le débloquer dans tous les modes.',
+      'Skins Primordiaux pour Zeraora, Brindibou et Crèmy : apaise Dialga Primal avec eux pour les débloquer. Ils gagnent le type Dragon, et Charmilly Primordial n’a qu’une seule forme, quelle que soit sa crème.',
+      'Cuillère en Argent (Crèmy) : elle augmente maintenant de 50 % les effets des baies (au lieu de faire déguster deux fois la première sucrerie).',
+    ],
+  },
+  {
     date: '25 décembre 2026',
     title: 'Équilibrage : Ho-Oh, Zygarde, Boss Rush, Run du jour',
     items: [
