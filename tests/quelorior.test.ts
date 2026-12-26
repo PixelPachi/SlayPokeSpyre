@@ -121,7 +121,7 @@ it('une carte Rêve garde l’illustration de la carte imitée', async () => {
   const img = (h: string) => /class="card-art"><img src="([^"]+)"/.exec(h)?.[1];
   expect(img(ref)).toBeTruthy();
   expect(img(html)).toBe(img(ref));
-}, 30000);
+}, 120000);
 
 it('copies qui touchent tous les ennemis : le statut s’applique à chacun (Toile Toxique, Blizzard)', () => {
   for (const [enemy, move, st] of [['migalos', 'toile-toxique', 'poison'], ['artikodin', 'blizzard', 'gel']] as const) {

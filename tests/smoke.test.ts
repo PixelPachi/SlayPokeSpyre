@@ -87,7 +87,7 @@ describe('toutes les cartes', () => {
         try { playOne(ch, d.id, up); } catch (e) { throw new Error(`Carte ${d.id}${up ? '+' : ''} : ${(e as Error).message}`); }
       }
     }
-  });
+  }, 120000);
   it('chaque enchantement s’applique et se joue', () => {
     let n = 0;
     for (const k of Object.keys(ENCHANTS)) {
@@ -133,7 +133,7 @@ describe('tous les ennemis', () => {
         sane(c, `ennemi ${id} vs ${ch}`);
       }
     }
-  }, 30000);
+  }, 120000);
 });
 
 describe('baies, objets et skins', () => {

@@ -1,5 +1,6 @@
 // Effets sur les cartes : pioche, ajout, épuisement, amélioration, copies, cartes jouées par d'autres cartes.
 import type { EffectHandlers } from './types';
+import type { CardDef } from '../../model';
 import { CARD_DEFS, CURSES, rollEnchant, enchantId, ENCHANTS, cardDef, randomBadEgg } from '../../../data/cards';
 import { MAX_HAND } from '../constants';
 import { glitchRoll } from '../cards';
@@ -460,8 +461,10 @@ export const CARDS_FLOW_EFFECTS: EffectHandlers = {
     for (const e of last.effects) if (c.phase === 'joueur') c.resolve(e, last, target ?? c.aliveEnemies()[0]);
   },
   metronome: (self, _eff, _d, target, p) => {
-    const pool = Object.values(CARD_DEFS).filter((c) =>
-      c.character === p.character && c.category !== 'talent' && !c.requires && !c.special && !c.effects.some((e) => ['metronome', 'copie', 'fuite', 'fin-tour', 'concentration', 'double-jeu'].includes(e.kind)));
+    const ok = (c: CardDef) => c.category !== 'talent' && !c.requires && !c.special && !c.effects.some((e) => ['metronome', 'copie', 'fuite', 'fin-tour', 'concentration', 'double-jeu'].includes(e.kind));
+    const mine = Object.values(CARD_DEFS).filter((c) => c.character === p.character && ok(c));
+    // Pokémon sans cartes à lui (Porygon) : Métronome tire parmi les cartes neutres
+    const pool = mine.length ? mine : Object.values(CARD_DEFS).filter((c) => c.character === 'normal' && ok(c));
     const pick = self.rng.pick(pool);
     self.events.push({ type: 'player-move', name: `Métronome : ${pick.name}` });
     self.events.push({ type: 'show-card', def: pick, label: 'Métronome tire' });

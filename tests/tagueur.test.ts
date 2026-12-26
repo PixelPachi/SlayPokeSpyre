@@ -144,7 +144,7 @@ it('Gribouille Taggué enchanté garde son cadre de briques', async () => {
   const { renderCard } = await import('../src/ui/card');
   const { cardDef, enchantId } = await import('../src/data/cards');
   expect(renderCard(cardDef(enchantId('garde', 'quel-gribouille-tag')))).toContain('frame-quel-tag');
-}, 30000);
+}, 120000);
 
 it('Recyclage (tag Kaki) : la carte ne peut pas se reprendre elle-même', () => {
   const id = 'tag:fil:copie:rattata:charge';

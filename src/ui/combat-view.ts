@@ -1458,7 +1458,7 @@ export class CombatView {
       const b = document.createElement('div');
       b.className = `dmg-preview ${p.eff}`;
       const effTxt = p.eff === 'super' ? 'Super efficace !' : p.eff === 'faible' ? 'Pas très efficace…' : p.eff === 'immunite' ? 'Peu d’effet…' : '';
-      b.innerHTML = `<b>−${p.perHit}${p.hits !== '1' ? ` × ${p.hits}` : ''}</b>${effTxt ? `<small>${effTxt}</small>` : ''}${p.blocked ? `<small class="blk">${p.blocked} absorbé${p.blocked > 1 ? 's' : ''} par la Protection</small>` : ''}`;
+      b.innerHTML = `<b>−${p.seq ? (p.seq.length <= 4 ? p.seq.join(' + ') : `${p.total} (${p.seq.length} coups)`) : `${p.perHit}${p.hits !== '1' ? ` × ${p.hits}` : ''}`}</b>${effTxt ? `<small>${effTxt}</small>` : ''}${p.blocked ? `<small class="blk">${p.blocked} absorbé${p.blocked > 1 ? 's' : ''} par la Protection</small>` : ''}`;
       el.appendChild(b);
     }
   }

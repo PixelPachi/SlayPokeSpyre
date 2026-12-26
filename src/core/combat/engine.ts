@@ -525,7 +525,7 @@ export class Combat {
   previewCardDamage(card: Card, targetUid?: number): number | null { return previewCardDamageFn(this, card, targetUid); }
 
   /** Aperçu complet sur une cible : dégâts par coup, nombre de coups, efficacité, et Protection qui absorbera. */
-  previewOn(card: Card, targetUid: number): { perHit: number; hits: string; total: number; eff: 'super' | 'normal' | 'faible' | 'immunite'; blocked: number } | null { return previewOnFn(this, card, targetUid); }
+  previewOn(card: Card, targetUid: number): { perHit: number; hits: string; total: number; eff: 'super' | 'normal' | 'faible' | 'immunite'; blocked: number; seq?: number[] } | null { return previewOnFn(this, card, targetUid); }
 
   /** @internal */ babyBonus(e: Extract<Effect, { kind: 'degats' }>): number { return babyBonusFn(this, e); }
 

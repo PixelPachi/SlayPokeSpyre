@@ -254,7 +254,7 @@ export function playFight(run: Run, enemies: string[], seed: string, boss: boole
         const k = dd.id.replace(/^(glitch|chroma|ench:[^:]+):/, '');
         const v = cardCheck.get(k) ?? { n: 0, bad: 0, ex: [] };
         v.n++;
-        if (got !== shown.total) { v.bad++; if (v.ex.length < 3) v.ex.push(`affiché ${shown.total}, infligé ${got} (${tFoe.defId})`); }
+        if (got !== shown.total) { v.bad++; if (v.ex.length < 3) v.ex.push(`affiché ${shown.total}, infligé ${got} (${tFoe.defId})`); if (process.env.SIMCARD) console.log(`ÉCART ${k} affiché ${shown.total} infligé ${got} | ${run.character}/${run.skin ?? '-'} up=${card.upgraded} | objets ${run.relics.join(',')} | météo ${(c as unknown as { weather?: string }).weather ?? '-'} | joueur ${JSON.stringify(c.player.statuses)} | cible ${tFoe.defId} ${JSON.stringify(tFoe.statuses)} | pw ${JSON.stringify((c as unknown as { powers?: unknown }).powers ?? {})}`); }
         cardCheck.set(k, v);
       }
       c.drainEvents();

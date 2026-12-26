@@ -1,6 +1,6 @@
 import { wallCut } from './statuses/walls';
 import { frenzied } from './zones4';
-import { CURSES, cardDef } from '../../data/cards';
+import { CURSES, cardDef, scaleX } from '../../data/cards';
 // Dégâts : calcul pur d'un coup, bonus des objets, prévisualisations affichées sur les cartes et les intentions.
 import { SAME_TYPE_BONUS, effectivenessOf, hasImmunity, typeMultiplier, type PokeType } from '../types';
 import type { Fighter, EnemyState } from './types';
@@ -8,7 +8,9 @@ import type { Combat } from './engine';
 import { applyDamageModifiers } from './statuses';
 import type { CardDef, Effect, Card, EnemyMove } from '../model';
 import { PLATES, GEMS } from './constants';
+import { BAD_STATUSES } from '../../data/berries';
 import { baseName, hasAnyStatus, stacksOf } from './utils';
+import { isWeather, FIELD_TURNS } from '../weather';
 
 /** Dégâts d'un coup : base + Attaque → bonus de type → table des types → Paralysie/Brûlure/Peur → arrondi. */
 export function computeDamage(base: number, attacker: Fighter, defender: Fighter, type: PokeType) {
@@ -112,7 +114,12 @@ export function baseDamage(c: Combat, d: CardDef): number | null {
         if (e.tir && c.brin.arrows > 0) base += p.statuses.visee ?? 0; // Tir : + Visée avec une Flèche-Plume
         if (e.siAutrePoke && c.otherPokeTurn === c.turn) base += e.siAutrePoke; // Mew
         if (e.siMur && (p.statuses['mur-protection'] || p.statuses['mur-lumiere'])) base += e.siMur; // M. Mime
+        if (e.meilleureStat) base += Math.max(0, (p.statuses.defense ?? 0) - (p.statuses.attaque ?? 0)); // Photo-Geyser
+        if (e.doubleSiDernierType && c.lastPlayed?.pokeType === e.doubleSiDernierType) base *= 2; // Flamme / Foudre Fusion
         if (e.parEnchant) base += e.parEnchant * (d.enchants?.length ?? (d.enchant ? 1 : 0));
+        if (e.parEnchantDistinct) base += e.parEnchantDistinct * c.distinctEnchantsInHand(); // Constellation Tissée
+        if (e.parEnchantMain) base += e.parEnchantMain * c.enchantedInHand(); // Tisserand
+        if (p.powers['roc-ancestral'] && d.category === 'attaque') base += p.powers['roc-ancestral'] * (d.effects.reduce((t, x) => t + (x.kind === 'perte-pv' ? x.amount : 0), 0) + (e.recul ?? 0)); // Roc Ancestral
         if (e.parTailleDeck) base += e.parTailleDeck * c.deckSize;
         if (e.parPioche) base += e.parPioche * c.drawnTurn;
         if (e.parContrecoup) base += e.parContrecoup * c.recoilAvoided;
@@ -139,25 +146,99 @@ export function baseDamage(c: Combat, d: CardDef): number | null {
 }
 
 /** Dégâts affichés sur une carte (contre la cible si elle est donnée). */
+/** La carte telle qu'elle se résoudra si on la joue maintenant : chromatique (5 Étincelles), Fil Astral, Toile Onirique. */
+export function playDef(c: Combat, card: Card): CardDef {
+  let d = c.def(card);
+  if (c.chromaCharm && !d.keywords?.includes('injouable') && (c.chromaUids.has(card.uid) || (c.player.statuses.etincelle ?? 0) >= 5)) d = c.chromaTransform(d);
+  if (c.doubleWoven > 0 && card.defId.includes('tissage:')) d = scaleX(d, 2, true);
+  else if (c.doubleEnchanted > 0 && (d.enchant || d.enchants?.length)) d = scaleX(d, 2, true);
+  return d;
+}
+
+/** Statut posé sur un ennemi, sans effet de bord, avec les règles de pose qui changent sa valeur (aperçu). */
+function tempStatus(c: Combat, t: EnemyState, status: string, stacks: number): void {
+  let st = status, n = stacks;
+  if (n <= 0) return;
+  if (c.terrain?.id === 'champ-brumeux' && BAD_STATUSES.includes(st as never)) return;
+  if (c.alchemist && st === 'vampigraine') st = 'poison';
+  if (st === 'brulure' && c.has('orbe-rouge')) st = 'magma';
+  if (st === 'brulure' && c.has('roche-chaude')) n += 1;
+  if (st === 'vampigraine' && c.has('grain-miracle')) n += 2;
+  const s = t.statuses as Record<string, number>;
+  s[st] = (s[st] ?? 0) + n;
+}
+
+/** Ce qui change avant le premier coup quand la carte se joue : Étincelles dépensées (carte chromatique),
+ *  Relais du Duo Nectar (Poison sur les ennemis), Aura de Riolu Cramoisi changée en Brûlure sur la cible.
+ *  Applique ces changements pour l'aperçu et renvoie de quoi tout remettre en place. */
+function preparePlay(c: Combat, card: Card, d: CardDef, t: EnemyState | undefined): () => void {
+  const p = c.player;
+  const pSt = { ...p.statuses }, aura = p.aura, types = p.types, block = p.block;
+  const spark = p.statuses.etincelle;
+  const tSt = t ? { ...t.statuses } : null, tDis = t?.flags.disguiseBroken;
+  if (c.chromaCharm && !d.keywords?.includes('injouable') && !c.chromaUids.has(card.uid) && (spark ?? 0) >= 5) p.statuses.etincelle = spark! - 5;
+  const hit = d.effects.find((e): e is Extract<Effect, { kind: 'degats' }> => e.kind === 'degats');
+  // Relais du Duo : celui en retrait passe devant avant que la carte ne frappe
+  if (c.duo && d.duoSide && d.duoSide !== c.duo.front) {
+    const to = c.duoOther(c.duo.front);
+    if (c.nectar) { p.types = to === 'posipi' ? ['fee'] : ['poison']; if (t && to === 'negapi') tempStatus(c, t, 'poison', 2 + (c.has('fiole-nectar') ? 1 : 0)); }
+    else if (to === 'negapi') p.block += 3; // Entrée en scène de Négapi : +3 Protection
+    if (c.has('aimant')) p.block += 3; // Aimant
+  }
+  // Effets de la carte joués avant son premier coup : statuts (Plasma Primordial, Double Éclosion, Mauvais Sort), Visée doublée
+  for (const e of d.effects) {
+    if (e.kind === 'degats') break;
+    if (e.kind === 'statut' && e.on === 'soi') { const st = p.statuses as Record<string, number>; st[e.status] = (st[e.status] ?? 0) + e.stacks; }
+    else if (e.kind === 'statut' && t && (e.on === 'cible' || e.on === 'tous')) tempStatus(c, t, e.status, e.stacks);
+    else if (e.kind === 'brindibou' && e.id === 'visee-mult' && (p.statuses.visee ?? 0) > 0) p.statuses.visee = p.statuses.visee! * e.n;
+  }
+  if (t) {
+    if (c.crimson && aura > 0 && hit && !hit.noAura && !c.auraScaling(d)) tempStatus(c, t, 'brulure', aura);
+  }
+  return () => {
+    for (const k of Object.keys(p.statuses)) if (!(k in pSt)) delete (p.statuses as Record<string, number>)[k];
+    Object.assign(p.statuses, pSt);
+    p.aura = aura; p.types = types; p.block = block;
+    if (t && tSt) { t.statuses = tSt; if (tDis === undefined) delete t.flags.disguiseBroken; else t.flags.disguiseBroken = tDis; }
+  };
+}
+
+/** Dégâts affichés sur une carte (contre la cible si elle est donnée), pour son premier coup. La carte est retirée de la main
+ *  pendant le calcul, comme quand elle se résout (Erreur 404, Prisme Évolutif…). */
 export function previewCardDamage(c: Combat, card: Card, targetUid?: number): number | null {
-  const d = c.def(card);
+  const i = c.hand.indexOf(card);
+  if (i >= 0) c.hand.splice(i, 1);
+  const t = targetUid !== undefined ? c.enemy(targetUid) : undefined;
+  const d = playDef(c, card);
+  const restore = preparePlay(c, card, d, t);
+  try { return previewCardDamageIn(c, card, targetUid, d); } finally { restore(); if (i >= 0) c.hand.splice(i, 0, card); }
+}
+
+function previewCardDamageIn(c: Combat, _card: Card, targetUid: number | undefined, d0: CardDef): number | null {
+  let d = d0;
   let base = c.baseDamage(d);
   if (base === null) return null;
   const target = targetUid !== undefined ? c.enemy(targetUid) : undefined;
   const hit = d.effects.find((e): e is Extract<Effect, { kind: 'degats' }> => e.kind === 'degats');
+  // Part de l'Aura dans les dégâts de base (les bonus « double si… » ne la doublent pas)
+  const auraMult = d.effects.find((x): x is Extract<Effect, { kind: 'aura-mult' }> => x.kind === 'aura-mult');
+  const auraPart = hit && !hit.noAura && !(c.crimson && !auraMult) ? c.player.aura * (auraMult ? auraMult.amount : 1) : 0;
   // Mauvais Rêve : ne frappe pas une cible qui n'est pas affaiblie
   if (hit?.siAffaibli && target && !hasAnyStatus(target) && (target.statuses.attaque ?? 0) >= 0 && (target.statuses.defense ?? 0) >= 0) return 0;
-  if (hit?.contreStatut && target && hasAnyStatus(target)) base += hit.amount;
-  if (hit?.contre && target && stacksOf(target, hit.contre) > 0) base += hit.amount;
+  if (hit && target && ((hit.contreStatut && hasAnyStatus(target)) || (hit.contre && stacksOf(target, hit.contre) > 0))) base = (base - auraPart) * 2 + auraPart;
+  if (hit && target && (hit.jugement || hit.typeDernier) && c.lastPlayed) d = { ...d, pokeType: c.lastPlayed.pokeType }; // Jugement copié
+  if (hit && target && d.category === 'attaque' && c.player.powers['amour-fou'] && (target.statuses.attraction ?? 0) > 0) base += 3 * c.player.powers['amour-fou']; // Amour Fou
   if (hit?.parStatut && target) base += stacksOf(target, hit.parStatut) * (hit.parStatutX ?? 1);
   if (hit?.attaqueCible && target) base += Math.max(0, target.statuses.attaque ?? 0) * (hit.attaqueCibleX ?? 1) - (c.player.statuses.attaque ?? 0); // Tricherie
   if (hit?.siIntentAttaque && target && target.intent.damage !== undefined) base += hit.siIntentAttaque - hit.amount; // Coup Bas
   if (hit?.siCopieEnMain && c.hand.some((k) => c.isCopy(k))) base += hit.siCopieEnMain - hit.amount; // Double Jeu
   if (hit?.bonusSiStatut && target && hasAnyStatus(target)) base += hit.bonusSiStatut; // Lame Nocturne
   if (hit?.parAttaqueCible && target) base += Math.max(0, target.statuses.attaque ?? 0) * hit.parAttaqueCible;
-  if (hit?.doubleSiStatut && target && (target.statuses[hit.doubleSiStatut] ?? 0) > 0) base *= 2; // Poursuite
+  if (hit?.doubleSiStatut && target && stacksOf(target, hit.doubleSiStatut) > 0) base *= 2; // Poursuite
   if (hit?.doubleSiFrappe && target && target.attackedTurn !== undefined && target.attackedTurn >= c.turn - 1) base *= 2; // Représailles
-  if (hit?.multParStatut && target) base *= 1 + (target.statuses[hit.multParStatut] ?? 0); // Supercherie
+  if (hit?.multParStatut && target) base *= 1 + stacksOf(target, hit.multParStatut); // Supercherie
+  if (hit?.doubleSiBlesse && target && target.hp * 2 < target.maxHp) base *= 2; // Croc Fatal
+  if (hit?.jugement && target && typeMultiplier(d.pokeType, target.types) < 2) base *= 2; // Jugement : toujours super efficace
   if (hit) base += c.babyBonus(hit);
   if (!target) {
     // Sans cible : bonus de type et statuts du joueur seulement
@@ -180,21 +261,63 @@ export function previewCardDamage(c: Combat, card: Card, targetUid?: number): nu
   return zoneGuard(c, target, amount, false);
 }
 
-/** Aperçu complet sur une cible : dégâts par coup, nombre de coups, efficacité, et Protection qui absorbera. */
-export function previewOn(c: Combat, card: Card, targetUid: number): { perHit: number; hits: string; total: number; eff: 'super' | 'normal' | 'faible' | 'immunite'; blocked: number } | null {
-  const per = c.previewCardDamage(card, targetUid);
+/** Nombre de fois que la carte va se jouer (Photocopie, Double Crème, Inspiration, Écho). */
+function playReps(c: Combat, card: Card, d: CardDef): number {
+  let reps = c.doubleNext > 0 && !d.effects.some((e) => e.kind === 'double-jeu') ? 2 : 1;
+  const dc = c.player.powers['crem-double'] ?? 0;
+  if (dc && c.cardsThisTurn === 0 && !d.effects.some((e) => e.kind === 'pouvoir' && e.power === 'crem-double')) reps += dc;
+  if (c.inspireActive && !d.effects.some((e) => e.kind === 'inspiration')) reps += 1;
+  if (d.keywords?.includes('echo') && !c.echoed.has(card.uid)) reps += 1;
+  return reps;
+}
+
+/** Aperçu complet sur une cible, coup par coup comme à la résolution : l'Aura ne compte qu'au premier coup, les statuts
+ *  posés à chaque coup (Brûlure, Marque…) comptent pour les suivants, Abri / Mue / Déguisement annulent un coup,
+ *  et la carte peut être jouée plusieurs fois. */
+export function previewOn(c: Combat, card: Card, targetUid: number): { perHit: number; hits: string; total: number; eff: 'super' | 'normal' | 'faible' | 'immunite'; blocked: number; seq?: number[] } | null {
   const t = c.enemy(targetUid);
-  if (per === null || !t) return null;
-  const d = c.def(card);
+  if (!t) return null;
+  const d = playDef(c, card);
   const hit = d.effects.find((e): e is Extract<Effect, { kind: 'degats' }> => e.kind === 'degats');
-  // Nombre de coups comme à la résolution (Coup Fulgurant, Tempête Plasma, Danse Trompeuse…)
-  const n = !hit ? 1 : (hit.hitsParSoi ? Math.floor((c.player.statuses[hit.hitsParSoi] ?? 0) / (hit.hitsParSoiPer ?? 1)) : 0) + (hit.hitsParJouees ? c.cardsThisTurn : 0) + (hit.hitsParPioche ? c.drawnTurn : 0)
-    + (hit.parPosipi ? (c.duo?.posipiTurn ?? 0) : hit.hitsSiDeguise && c.disguise ? hit.hitsSiDeguise : hit.hitsSiStatut && stacksOf(t, hit.hitsSiStatut.status) > 0 ? hit.hitsSiStatut.hits : (hit.hits ?? 1));
-  const hits = hit?.hitsMax && hit.hitsMax !== n ? `${n}-${hit.hitsMax}` : String(n);
-  const mult = typeMultiplier(d.pokeType, t.types);
-  const eff = effectivenessOf(mult, hasImmunity(d.pokeType, t.types));
-  const total = per * n;
-  return { perHit: per, hits, total, eff, blocked: Math.min(t.block, total) };
+  const i = c.hand.indexOf(card);
+  if (i >= 0) c.hand.splice(i, 1);
+  const restore = preparePlay(c, card, d, t);
+  const abri = t.statuses.abri, mue = t.statuses.mue;
+  try {
+    // Nombre de coups comme à la résolution (Coup Fulgurant, Tempête Plasma, Danse Trompeuse…)
+    const n = !hit ? 1 : (hit.hitsParSoi ? Math.floor((c.player.statuses[hit.hitsParSoi] ?? 0) / (hit.hitsParSoiPer ?? 1)) : 0) + (hit.hitsParJouees ? c.cardsThisTurn : 0) + (hit.hitsParPioche ? c.drawnTurn : 0)
+      + (hit.parPosipi ? (c.duo?.posipiTurn ?? 0) : hit.hitsSiDeguise && c.disguise ? hit.hitsSiDeguise : hit.hitsSiStatut && stacksOf(t, hit.hitsSiStatut.status) > 0 ? hit.hitsSiStatut.hits : (hit.hits ?? 1));
+    const hits = hit?.hitsMax && hit.hitsMax !== n ? `${n}-${hit.hitsMax}` : String(n);
+    const reps = hit ? playReps(c, card, d) : 1;
+    const seq: number[] = [];
+    let blk = t.block;
+    for (let r = 0; r < reps; r++) for (let k = 0; k < Math.max(1, n); k++) {
+      const a = c.player.aura;
+      if (k > 0) c.player.aura = 0; // l'Aura ne s'ajoute qu'au premier coup de chaque passage
+      let v = previewCardDamageIn(c, card, targetUid, d);
+      c.player.aura = k > 0 ? a : c.player.powers['coeur-aura'] ? Math.floor(a / 2) : 0;
+      if (v === null) return null;
+      if (n === 0) { v = 0; seq.push(0); break; }
+      // Déguisement (Mimiqui) : le premier coup se brise dessus (zoneGuard le compte déjà à 0), les suivants passent
+      if (c.gimmickOf(t) === 'deguisement' && !t.flags.disguiseBroken) { t.flags.disguiseBroken = 1; v = 0; }
+      if (v > 0 && (t.statuses.abri ?? 0) > 0) { t.statuses.abri!--; v = 0; }
+      if (v > blk && (t.statuses.mue ?? 0) > 0) { t.statuses.mue!--; v = blk; }
+      blk = Math.max(0, blk - v);
+      seq.push(v);
+      if (hit?.parCoup) tempStatus(c, t, hit.parCoup.status, hit.parCoup.stacks);
+      for (const pc of hit?.parCoupFusion ?? []) tempStatus(c, t, pc.status, pc.stacks);
+    }
+    const total = seq.reduce((x, y) => x + y, 0);
+    const mult = typeMultiplier(d.pokeType, t.types);
+    const eff = effectivenessOf(mult, hasImmunity(d.pokeType, t.types));
+    const uniform = seq.every((x) => x === seq[0]);
+    return { perHit: seq[0] ?? 0, hits: reps > 1 && uniform ? String(seq.length) : hits, total, eff, blocked: Math.min(t.block, total), ...(uniform ? {} : { seq }) };
+  } finally {
+    if (abri === undefined) delete t.statuses.abri; else t.statuses.abri = abri;
+    if (mue === undefined) delete t.statuses.mue; else t.statuses.mue = mue;
+    restore();
+    if (i >= 0) c.hand.splice(i, 0, card);
+  }
 }
 
 /** Dégâts par coup annoncés par l'intention d'un ennemi. */
@@ -218,6 +341,20 @@ function afterTickStatuses(c: Combat, e: EnemyState): EnemyState {
 /** Dégâts d'un coup ennemi tels qu'ils seront vraiment infligés : terrain et météo, résistance (Ballon…),
  *  gardien gelé (dégâts divisés par deux). */
 function enemyHitPreview(c: Combat, e: EnemyState, m: EnemyMove, atk: EnemyState, def: Fighter): number {
+  return withMoveField(c, m, () => enemyHitPreviewIn(c, e, m, atk, def));
+}
+
+/** La capacité installe une météo ou un champ juste avant de frapper (Raz-de-Marée, Éruption Sacrée…) :
+ *  calcule comme si ce terrain était déjà là, puis remet tout en place. */
+export function withMoveField<T>(c: Combat, m: EnemyMove, fn: () => T): T {
+  if (!m.meteo) return fn();
+  const w = c.weather, t = c.terrain;
+  if (isWeather(m.meteo)) c.weather = { id: m.meteo, turns: FIELD_TURNS } as typeof c.weather;
+  else c.terrain = { id: m.meteo, turns: FIELD_TURNS } as typeof c.terrain;
+  try { return fn(); } finally { c.weather = w; c.terrain = t; }
+}
+
+function enemyHitPreviewIn(c: Combat, e: EnemyState, m: EnemyMove, atk: EnemyState, def: Fighter): number {
   const type = m.pokeType ?? 'normal';
   const frozenBoss = c.boss && (e.statuses.gel ?? 0) >= 3;
   const base = frozenBoss ? Math.floor(m.damage! / 2) : m.damage!;

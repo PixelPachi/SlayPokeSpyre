@@ -7,7 +7,7 @@ import { hitAlly } from './nuit';
 import { thawEnemy, enemyIncapacitated } from './statuses/skip-turn';
 import type { EnemyState } from './types';
 import type { EnemyMove, CardDef, Card, StatusId } from '../model';
-import { computeDamage } from './damage';
+import { computeDamage, withMoveField } from './damage';
 import { TYPE_NAMES, BABY_FIGHTER, SHINY_CHANCE, MIRROR_X, ALL_TYPES, MAX_HAND } from './constants';
 import { prickAttacker } from './statuses/shields';
 import { hasWall } from './statuses/walls';
@@ -71,7 +71,7 @@ export function changePattern(c: Combat, e: EnemyState, announce: boolean): void
 export function runMove(c: Combat, e: EnemyState, uid: number, mv: EnemyMove, frozen: boolean): void {
   const m = frozen && c.boss && mv.damage ? { ...mv, damage: Math.floor(mv.damage! / 2) } : mv;
   if (m.id === 'hurle-temps') c.timeRoar = true;
-  c.events.push({ type: 'enemy-move', uid, name: m.name, move: m, damage: m.damage !== undefined ? Math.floor(computeDamage(m.damage + c.moveBonus(e, m), e, c.player, m.pokeType ?? 'normal').amount * c.fieldMult(m.pokeType ?? 'normal', c.has('lunettes-filtre'))) : undefined });
+  c.events.push({ type: 'enemy-move', uid, name: m.name, move: m, damage: m.damage !== undefined ? withMoveField(c, m, () => Math.floor(computeDamage(m.damage! + c.moveBonus(e, m), e, c.player, m.pokeType ?? 'normal').amount * c.fieldMult(m.pokeType ?? 'normal', c.has('lunettes-filtre')))) : undefined });
   if (m.meteo) c.setField(m.meteo);
   if (m.talent) activateTalent(c, e, m.talent); // carte Talent d'un Pokémon sauvage
   // Méga-Évolution : nouveau nom, nouveau sprite, Défense en plus

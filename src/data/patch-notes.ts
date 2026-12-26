@@ -4,6 +4,17 @@ export interface PatchNote { date: string; title: string; items: string[] }
 export const PATCH_NOTES: PatchNote[] = [
   {
     date: '26 décembre 2026',
+    title: 'Grande vérification : dégâts affichés toujours exacts',
+    items: [
+      'Les dégâts affichés sur les cartes et au-dessus des ennemis correspondent maintenant exactement aux dégâts infligés : l’Aura ne compte qu’au premier coup des attaques à plusieurs coups, et les bonus « double si la cible a… » ne doublent plus l’Aura.',
+      'L’aperçu compte aussi : la carte qui devient chromatique (et les Étincelles dépensées), les cartes jouées deux fois (Photocopie, Double Crème, Inspiration, Écho), les statuts posés à chaque coup, l’Aura de Riolu Cramoisi changée en Magma, le Relais du Duo, la Mue, l’Abri et le Déguisement de la cible.',
+      'Les cartes qui se donnent un statut avant de frapper (Plasma Primordial, Double Éclosion, Longue Portée…) affichent leurs vrais dégâts, comme Erreur 404, Amour Fou, Croc Fatal ou Jugement.',
+      'Les attaques ennemies qui installent une météo ou un champ avant de frapper (Éruption Sacrée, Raz-de-Marée, Fournaise G-Max…) annoncent leurs vrais dégâts.',
+      'Corrigé : Métronome et l’événement « Leçon secrète » plantaient avec Porygon.',
+    ],
+  },
+  {
+    date: '26 décembre 2026',
     title: 'Nouveaux cadres de cartes',
     items: [
       'Riolu, Vipélierre, Caninos, Mew, M. Mime, Munja, Zorua, Posipi, Négapi et leur duo ont de nouveaux cadres à leurs couleurs, avec des ornements inspirés de chaque Pokémon (ondes d’aura, lianes, flammes, bulles psychiques, rideaux de théâtre, ailes de mue, fumée d’illusion, signes + et −…).',
