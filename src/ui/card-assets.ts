@@ -33,7 +33,7 @@ export function backUrl(character: string): string | undefined {
 
 /** Orbe d'énergie Gemini d'un personnage (« neutre » pour les cartes communes). */
 export function orbUrl(character: string): string | undefined {
-  return ORB_URLS.get(frameFile(character));
+  return ORB_URLS.get(frameFile(character)) ?? (character === 'quelorior' ? ORB_URLS.get('neutre') : undefined);
 }
 /** Dossiers des versions sans Pokémon (anciennement à la racine), dans l'ordre de recherche. */
 const SHARED = ['neutres', 'ennemis'];
@@ -85,7 +85,9 @@ export function frameFile(character: string): string {
   // Le cadre suit la carte (clé donnée par frameKey), jamais le skin joué
   if (character === 'duo') return 'duo-both';
   if (character === 'chroma') return 'chroma';
-  return character === 'normal' || character === 'quelorior' ? 'neutre' : character;
+  // Quelorior : ses propres cartes (Gribouille, Tournoi…) ont le cadre pinceau ; ses copies gardent toile / éclaboussure
+  if (character === 'quelorior') return FRAME_URLS.has('quel-pinceau') ? 'quel-pinceau' : 'neutre';
+  return character === 'normal' ? 'neutre' : character;
 }
 
 export function frameUrl(character: string): string | undefined {
