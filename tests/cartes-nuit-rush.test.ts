@@ -20,7 +20,7 @@ const fight = (character: CharacterId, defId: string, up: boolean, extra: Record
 
 describe('Cartes de la Nuit Noire et du Boss Rush', () => {
   it('4 cartes par Pokémon jouable dans chaque série', () => {
-    for (const ch of TOURNOI_ROSTER) { expect(nuitCards(ch), ch).toHaveLength(4); expect(rushCards(ch), ch).toHaveLength(4); }
+    for (const ch of TOURNOI_ROSTER.filter((x) => x !== 'porygon')) { expect(nuitCards(ch), ch).toHaveLength(4); expect(rushCards(ch), ch).toHaveLength(4); }
   });
   for (const d of [...NUIT_CARDS, ...RUSH_CARDS]) for (const up of [false, true]) it(`${d.name}${up ? '+' : ''} se joue (et en Dynamax, contre un gardien)`, () => {
     for (const extra of [{}, { boss: true, dynamax: true }]) {

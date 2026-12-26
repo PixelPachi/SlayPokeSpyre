@@ -4,6 +4,15 @@ export interface PatchNote { date: string; title: string; items: string[] }
 export const PATCH_NOTES: PatchNote[] = [
   {
     date: '26 décembre 2026',
+    title: 'Porygon : succès, complétion et Tournoi des Champions',
+    items: [
+      '7 succès pour Porygon : le débloquer, Porygon2, Porygon-Z, apaiser Dialga Primal avec Porygon-Z, et gagner le Boss Rush, le Tournoi des Champions et la Nuit Noire avec lui.',
+      'Porygon rejoint la complétion (victoire, Boss Rush, Tournoi des Champions).',
+      'Porygon peut être ton adversaire au Tournoi des Champions : son deck est fait de 10 Bad Eggs tirés au hasard, et il évolue en Porygon2 en quart de finale, puis en Porygon-Z en finale.',
+    ],
+  },
+  {
+    date: '26 décembre 2026',
     title: 'Icônes Téracristal',
     items: [
       'Nouvelles icônes de Téracristal, une par type : sur les cartes et les ennemis Téracristallisés, et dans le choix du type Téra.',

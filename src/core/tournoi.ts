@@ -4,7 +4,7 @@ import { Rng } from './rng';
 import { SHINY_CHANCE } from './combat/constants';
 import { CHARACTERS } from '../data/characters';
 import { SKINS, skinSprite } from '../data/skins';
-import { cardDef, rewardPool } from '../data/cards';
+import { cardDef, randomBadEgg, rewardPool } from '../data/cards';
 import { TOURNOI_ROSTER, TOURNOI_ROUNDS, championCreme, championForm } from '../data/champions';
 import type { ChampionSetup } from './combat/champion';
 
@@ -44,6 +44,14 @@ const PLAYABLE = (id: string): boolean => {
   return d.effects.some((e) => ['degats', 'protection', 'statut', 'soin', 'mur', 'mur-manquant', 'bebe-attaque', 'aura', 'detonation', 'si-relais', 'degats-aura', 'lance-soleil', 'clone', 'champion', 'meteo', 'casse-protection', 'selon-mur', 'brise', 'brise-tout', 'degats-murs', 'degats-differes', 'invocation', 'epine-tour', 'statut-mult', 'prolonge-murs'].includes(e.kind) || (e.kind === 'cremy' && ['poser', 'deguster', 'deguster-repose', 'deguster-tout', 'par-orn', 'par-attraction', 'par-deguste'].includes(e.id)));
 };
 
+/** Porygon champion : des Bad Eggs faits de cartes simples (dégâts, Protection, statuts, soin), que l'intention annonce exactement. */
+const SIMPLE = (id: string): boolean => {
+  if (!PLAYABLE(id)) return false;
+  const d = cardDef(id);
+  const ok: Record<string, string[]> = { degats: ['kind', 'amount', 'hits'], protection: ['kind', 'amount'], statut: ['kind', 'status', 'stacks', 'on'], soin: ['kind', 'amount'] };
+  return d.effects.every((e) => ok[e.kind] && Object.keys(e).every((k) => ok[e.kind].includes(k)));
+};
+
 /** Deck d'un champion pour un tour donné. Duo : un deck pour Posipi, un pour Négapi. */
 export function championDecks(seed: string, round: number, foe: TournoiFoe): { defId: string; upgraded: boolean }[][] {
   const rng = new Rng(`${seed}:champion:${round}:${foe.character}`);
@@ -67,6 +75,12 @@ export function championDecks(seed: string, round: number, foe: TournoiFoe): { d
     return [pad(own)];
   }
   if (foe.character === 'duo') return [build((id) => cardDef(id).duoSide !== 'negapi'), build((id) => cardDef(id).duoSide !== 'posipi')];
+  // Porygon : 10 Bad Eggs au hasard (seulement des fusions qu'un champion sait jouer)
+  if (foe.character === 'porygon') {
+    const ids: string[] = [];
+    for (let i = 0; i < 400 && ids.length < 10; i++) { const id = randomBadEgg((l) => rng.pick(l), ids); if (cardDef(id).fusion!.every((f) => SIMPLE(f.replace(/\+$/, '')))) ids.push(id); }
+    return [ids.map((defId) => ({ defId, upgraded: rng.next() < r.upgrade }))];
+  }
   return [build(() => true)];
 }
 

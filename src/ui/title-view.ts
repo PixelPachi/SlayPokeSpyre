@@ -241,7 +241,7 @@ function completionHtml(save: SaveData): string {
         const own = !x.rush && !x.tournoi && !x.form && COMP_ICONS.has(x.key) ? asset(`ui/completion/${c}${x.skin ? `-${x.skin}` : ''}.png`) : undefined;
         return `<div class="ach-card comp-card ${done ? 'got' : 'locked'}">
           <img class="comp-ico" src="${x.rush ? asset(`ui/rush/${c}.png`) : x.tournoi ? asset(`ui/tournoi/${c}.png`) : own ?? sprite}" onerror="this.src='${sprite}'" alt="">
-          <div><b>${known ? esc(x.skin || x.form || x.rush || x.tournoi ? x.name : 'Run gagnée') : '???'}</b><em>${x.tournoi ? `Remporter le Tournoi des Champions avec ${known ? esc(CHARACTERS[c].name) : 'ce Pokémon'} : débloque 4 cartes et un Ruban de Champion.` : x.rush ? `Remporter le Boss Rush avec ${known ? esc(CHARACTERS[c].name) : 'ce Pokémon'} (n’importe quel skin).` : x.form ? `Gagner une run en ayant évolué en ${known ? esc(x.name) : '???'}.` : x.skin ? `Gagner une run avec le skin ${known ? esc(x.name) : '???'}.` : `Gagner une run avec ${known ? esc(CHARACTERS[c].name) : 'ce Pokémon'}.`}</em>${done ? `<small>${date}</small>` : ''}</div>
+          <div><b>${known ? esc(x.skin || x.form || x.rush || x.tournoi ? x.name : 'Run gagnée') : '???'}</b><em>${x.tournoi ? `Remporter le Tournoi des Champions avec ${known ? esc(CHARACTERS[c].name) : 'ce Pokémon'}${c === 'porygon' ? '.' : ' : débloque 4 cartes et un Ruban de Champion.'}` : x.rush ? `Remporter le Boss Rush avec ${known ? esc(CHARACTERS[c].name) : 'ce Pokémon'} (n’importe quel skin).` : x.form ? `Gagner une run en ayant évolué en ${known ? esc(x.name) : '???'}.` : x.skin ? `Gagner une run avec le skin ${known ? esc(x.name) : '???'}.` : `Gagner une run avec ${known ? esc(CHARACTERS[c].name) : 'ce Pokémon'}.`}</em>${done ? `<small>${date}</small>` : ''}</div>
         </div>`;
       }).join('')}</div>`;
     }).join('')}`;
@@ -250,7 +250,7 @@ function completionHtml(save: SaveData): string {
 /** Icônes de complétion dessinées (sinon le sprite du Pokémon). */
 const COMP_ICONS = new Set(['cremy', 'cremy:shiny']);
 
-const ROSTER: CharacterId[] = ['riolu', 'vipelierre', 'kangourex', 'caninos', 'mew', 'quelorior', 'duo', 'mime', 'munja', 'zorua', 'evoli', 'zeraora', 'brindibou', 'cremy'];
+const ROSTER: CharacterId[] = ['riolu', 'vipelierre', 'kangourex', 'caninos', 'mew', 'quelorior', 'duo', 'mime', 'munja', 'zorua', 'evoli', 'zeraora', 'brindibou', 'cremy', 'porygon'];
 
 /** Glossaire › Cartes : par Pokémon (et skin), les cartes neutres, et les capacités des ennemis croisés. */
 /** Gardiens et dominants, d'après les zones (le reste : Pokémon sauvages). */

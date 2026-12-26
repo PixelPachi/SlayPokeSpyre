@@ -116,12 +116,12 @@ describe('Tournoi des Champions', () => {
     expect(shared).toBeGreaterThan(0);
   });
   it('4 cartes et un Ruban par Pokémon', () => {
-    for (const ch of TOURNOI_ROSTER) {
+    for (const ch of TOURNOI_ROSTER.filter((x) => x !== 'porygon')) { // Porygon n'a pas de cartes à lui
       expect(championCards(ch)).toHaveLength(4);
       for (const id of championCards(ch)) expect(cardDef(id).character).toBe(ch);
       expect(RELIC_DEFS[championRelic(ch)!]?.owner).toBe(ch);
     }
     expect(TOURNOI_CARDS).toHaveLength(56);
-    expect(TOURNOI_ROSTER).toHaveLength(Object.keys(CHARACTERS).length - 1); // tous les personnages jouables sauf Porygon (pas de cartes à lui)
+    expect(TOURNOI_ROSTER).toHaveLength(Object.keys(CHARACTERS).length); // tous les personnages jouables
   });
 });

@@ -1,7 +1,7 @@
 // Tournoi des Champions : les 11 Pokémon jouables deviennent des adversaires qui jouent leurs propres cartes.
 import type { CharacterId, EnemyDef } from '../core/model';
 import type { PokeType } from '../core/types';
-import { CHARACTERS } from './characters';
+import { CHARACTERS, PORYGON_FORMS } from './characters';
 import { SKINS } from './skins';
 import { CREMES, charmillyDex, type CremeId } from './cremy';
 
@@ -25,7 +25,7 @@ export const CHAMPION_CREME_TALENT: Record<CremeId, { name: string; text: string
   tricolore: { name: 'Mélange Tricolore', text: 'Chaque tour, une sucrerie au hasard en plus.' },
 };
 
-export const TOURNOI_ROSTER: CharacterId[] = ['riolu', 'vipelierre', 'kangourex', 'caninos', 'mew', 'quelorior', 'duo', 'mime', 'munja', 'zorua', 'evoli', 'zeraora', 'brindibou', 'cremy'];
+export const TOURNOI_ROSTER: CharacterId[] = ['riolu', 'vipelierre', 'kangourex', 'caninos', 'mew', 'quelorior', 'duo', 'mime', 'munja', 'zorua', 'evoli', 'zeraora', 'brindibou', 'cremy', 'porygon'];
 
 /** Les 7 tours du tournoi : nom, PA du champion, PV, nombre de cartes d'archétype en plus du deck de départ. */
 export const TOURNOI_ROUNDS: { name: string; short: string; pa: number; hp: number; extra: number; upgrade: number; dmg: number }[] = [
@@ -53,7 +53,7 @@ export const CHAMPION_STYLE: Record<CharacterId, { gimmick: string; text: string
   zeraora: { gimmick: 'Survoltage', text: 'Chaque carte qu’il joue lui donne 1 Courant : à 5 Courant, son attaque suivante frappe une fois de plus. Ses Marques te font perdre autant de PV que ta Marque totale.' },
   cremy: { gimmick: 'Voile Sucré', text: 'Une Étoile en Sucre tourne au-dessus de sa tête et frappe à chaque tour. Ses sucreries agissent tout de suite : Fraise (soin), Baie (Protection), Cœur (−1 Attaque pour toi), Étoile (dégâts), Trèfle (+1 PA), Fleur (Vampigraine), Ruban (+1 Attaque). Charmilly gagne en plus le passif de sa crème.' },
   brindibou: { gimmick: 'Visée', text: 'Un tour sur trois, il vise au lieu d’attaquer et gagne de la Visée : sa prochaine attaque l’ajoute entièrement à ses dégâts.' },
-  porygon: { gimmick: 'Bad Egg', text: 'Ses cartes sont des fusions glitchées.' },
+  porygon: { gimmick: 'Bad Egg', text: 'Son deck : 10 Bad Eggs tirés au hasard, des fusions de deux cartes de tout le jeu. Il évolue en Porygon2 en quart de finale, puis en Porygon-Z en finale.' },
   evoli: { gimmick: 'Évolution', text: 'Sous la moitié de ses PV, il évolue en la forme la plus gênante pour toi.' },
 };
 
@@ -80,6 +80,7 @@ export function championEnemies(c: CharacterId): string[] {
 /** Forme du champion selon le tour : évolué à partir du quart de finale. */
 export function championForm(c: CharacterId, round: number, skinId?: string, seed?: string): { dex: number; name: string; types: PokeType[] } {
   const ch = CHARACTERS[c];
+  if (c === 'porygon') return { ...PORYGON_FORMS[round >= 5 ? 2 : round >= 3 ? 1 : 0], types: ['normal'] };
   // Un skin peut remplacer la lignée (Ningale → Ninjask, Arcanâme…), la forme de départ et les types
   const sk = skinId ? SKINS[c]?.find((k) => k.id === skinId) : undefined;
   const evos = sk?.evolutions ?? ch.evolutions ?? [];

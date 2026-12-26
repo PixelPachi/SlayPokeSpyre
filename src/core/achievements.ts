@@ -51,7 +51,7 @@ export interface AchievementDef {
   check: (c: AchievementCtx) => boolean;
 }
 
-const ALL_CHARS: CharacterId[] = ['riolu', 'vipelierre', 'kangourex', 'caninos', 'mew', 'quelorior', 'duo', 'mime', 'munja', 'zorua', 'evoli', 'zeraora', 'brindibou', 'cremy'];
+const ALL_CHARS: CharacterId[] = ['riolu', 'vipelierre', 'kangourex', 'caninos', 'mew', 'quelorior', 'duo', 'mime', 'munja', 'zorua', 'evoli', 'zeraora', 'brindibou', 'cremy', 'porygon'];
 const won = (c: AchievementCtx) => !!c.runEnd?.victory && !!c.run;
 /** Compteur `k` du dernier combat, si on jouait `ch` (0 sinon). */
 const n = (c: AchievementCtx, ch: CharacterId, k: string) => (c.fight?.char === ch ? c.fight.c?.[k] ?? 0 : 0);
@@ -67,7 +67,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   { id: 'partie-perso', name: 'Programmeur de Parties', icon: '🧩', text: 'Terminer une partie personnalisée.', check: (c) => (c.save.persoWins ?? 0) >= 1 },
   { id: 'tournoi-1', name: 'Premier Titre', icon: '🏆', text: 'Remporter le Tournoi des Champions.', check: (c) => (c.save.tournoiWins ?? 0) >= 1 },
   { id: 'tournoi-3', name: 'Grand Champion', icon: '🏆', hard: true, text: 'Remporter 3 fois le Tournoi des Champions.', check: (c) => (c.save.tournoiWins ?? 0) >= 3 },
-  { id: 'tournoi-tous', name: 'Légende de l’Arène', icon: '👑', hard: true, text: 'Remporter le Tournoi des Champions avec les 12 Pokémon.', check: (c) => TOURNOI_ROSTER.every((ch) => c.save.completions?.[`${ch}:tournoi`] !== undefined) },
+  { id: 'tournoi-tous', name: 'Légende de l’Arène', icon: '👑', hard: true, text: 'Remporter le Tournoi des Champions avec chacun des Pokémon.', check: (c) => TOURNOI_ROSTER.every((ch) => c.save.completions?.[`${ch}:tournoi`] !== undefined) },
   { id: 'tournoi-skin', name: 'Star du Podium', icon: '✨', text: 'Remporter le Tournoi des Champions avec un skin.', check: (c) => tournoiWon(c) && !!c.run?.skin },
   { id: 'tournoi-detrone', name: 'Passation de Pouvoir', icon: '🔁', text: 'Battre ton propre Champion en titre au Tournoi des Champions.', check: (c) => tournoiWon(c) && !!c.run?.tournoiFoes[6]?.former },
   { id: 'tournoi-increvable', name: 'Increvable', icon: '🩹', hard: true, text: 'Remporter le Tournoi des Champions sans jamais passer par l’Infirmerie.', check: (c) => tournoiWon(c) && !c.run?.tournoiHealUsed },
@@ -155,6 +155,14 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   { id: 'crem-vitrine', name: 'Vitrine complète', icon: '🍬', char: 'cremy', text: 'Avoir 5 sucreries posées en même temps avec Crèmy.', check: (c) => n(c, 'cremy', 'crem-orbs') >= 5 },
   { id: 'crem-charmilly', name: 'Chef pâtissier', icon: '🎂', char: 'cremy', hard: true, text: 'Apaiser Dialga Primal avec Charmilly.', check: (c) => won(c) && c.run!.character === 'cremy' },
   { id: 'crem-tricolore', name: 'Mélange parfait', icon: '🌈', char: 'cremy', hard: true, text: 'Apaiser Dialga Primal avec Charmilly Mélange Tricolore.', check: (c) => won(c) && c.run!.character === 'cremy' && c.run!.cremyCreme === 'tricolore' },
+  // ——— Porygon ———
+  { id: 'pory-debug', name: 'Débogage réussi', icon: '💾', char: 'porygon', text: 'Débloquer Porygon en gagnant une partie personnalisée avec lui.', check: (c) => !!c.save.characters?.includes('porygon') },
+  { id: 'pory-2', name: 'Mise à jour', icon: '🔼', char: 'porygon', text: 'Faire évoluer Porygon en Porygon2 avec l’Améliorator.', check: (c) => c.run?.character === 'porygon' && c.run.porygonStage >= 1 },
+  { id: 'pory-z', name: 'Version Z', icon: '💿', char: 'porygon', text: 'Faire évoluer Porygon2 en Porygon-Z avec le Disque Étrange.', check: (c) => c.run?.character === 'porygon' && c.run.porygonStage >= 2 },
+  { id: 'pory-dialga', name: 'Système restauré', icon: '⏳', char: 'porygon', hard: true, text: 'Apaiser Dialga Primal avec Porygon-Z.', check: (c) => won(c) && c.run!.character === 'porygon' && c.run!.porygonStage >= 2 },
+  { id: 'pory-rush', name: 'Exécution sans bug', icon: '🌀', char: 'porygon', hard: true, text: 'Remporter le Boss Rush avec Porygon.', check: (c) => c.save.completions?.['porygon:boss-rush'] !== undefined },
+  { id: 'pory-tournoi', name: 'Champion virtuel', icon: '🏆', char: 'porygon', hard: true, text: 'Remporter le Tournoi des Champions avec Porygon.', check: (c) => c.save.completions?.['porygon:tournoi'] !== undefined },
+  { id: 'pory-nuit', name: 'Pare-feu', icon: '🌑', char: 'porygon', hard: true, text: 'Dissiper la Nuit Noire avec Porygon.', check: (c) => c.save.completions?.['porygon:nuit'] !== undefined },
   { id: 'brin-archeduc', name: 'Archer des ombres', icon: '👑', char: 'brindibou', hard: true, text: 'Apaiser Dialga Primal avec Brindibou.', check: (c) => won(c) && c.run!.character === 'brindibou' },
   { id: 'evo-adaptable', name: 'Touche-à-tout', icon: '🦊', char: 'evoli', text: 'Déclencher 8 effets Adaptable dans un même combat avec Évoli.', check: (c) => n(c, 'evoli', 'adaptable') >= 8 },
   { id: 'evo-pioche', name: 'Curiosité sans fin', icon: '🃏', char: 'evoli', text: 'Piocher 10 cartes pendant un même tour avec Évoli.', check: (c) => n(c, 'evoli', 'piocheTour') >= 10 },
@@ -219,7 +227,7 @@ export function checkAchievements(c: AchievementCtx): AchievementDef[] {
   const fresh: AchievementDef[] = [];
   for (const a of ACHIEVEMENTS) {
     if (got[a.id]) continue;
-    if (c.run?.mode === 'perso' && a.id !== 'partie-perso') continue; // partie personnalisée : seul son propre succès
+    if (c.run?.mode === 'perso' && a.id !== 'partie-perso' && a.id !== 'pory-debug') continue; // partie personnalisée : seul son propre succès
     let ok = false;
     try { ok = a.check(c); } catch { ok = false; }
     if (ok) { got[a.id] = Date.now(); fresh.push(a); }

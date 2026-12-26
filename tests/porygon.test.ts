@@ -62,4 +62,14 @@ describe('Porygon', () => {
     const nums = (d: typeof base) => JSON.stringify(d.effects).match(/"amount":\d+/g)?.map((x) => Number(x.split(':')[1])) ?? [];
     nums(def).forEach((v, i) => expect(v).toBeGreaterThan(nums(base)[i]));
   });
+  it('champion du tournoi : 10 Bad Eggs, et il évolue', async () => {
+    const { championDecks } = await import('../src/core/tournoi');
+    const { championForm } = await import('../src/data/champions');
+    const [deck] = championDecks('t', 2, { character: 'porygon' });
+    expect(deck).toHaveLength(10);
+    for (const k of deck) expect(isBadEgg(k.defId)).toBe(true);
+    expect(championForm('porygon', 0).name).toBe('Porygon');
+    expect(championForm('porygon', 3).name).toBe('Porygon2');
+    expect(championForm('porygon', 6).name).toBe('Porygon-Z');
+  });
 });
