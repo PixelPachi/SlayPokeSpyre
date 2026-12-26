@@ -135,16 +135,18 @@ export function renderGlossary(root: HTMLElement, save: SaveData, onBack: () => 
   // Un Pokémon par n° (les variantes de duel partagent le même Pokémon)
   const mons = [...new Map(Object.values(ENEMY_DEFS).map((e) => [e.dex, e.name.replace(/ \(.*\)$/, '')])).entries()].sort((a, b) => a[0] - b[0]);
   const relics = allRelics();
-  const order = ['depart', 'commun', 'peu-commun', 'rare', 'gardien', 'quete'];
-  const label: Record<string, string> = { depart: 'Objets de départ', commun: 'Communs', 'peu-commun': 'Peu communs', rare: 'Rares', gardien: 'Reliques de gardien', quete: 'Objets spéciaux et de quête' };
+  const order = ['depart', 'commun', 'peu-commun', 'rare', 'gardien', 'ruban', 'quete'];
+  const label: Record<string, string> = { depart: 'Objets de départ', commun: 'Communs', 'peu-commun': 'Peu communs', rare: 'Rares', gardien: 'Reliques de gardien', ruban: 'Rubans de Champion', quete: 'Objets spéciaux et de quête' };
+  // Rubans de Champion : leur propre catégorie (gagnés au Tournoi, chacun réservé à son Pokémon)
+  const cat = (x: (typeof relics)[number]) => (x.champion ? 'ruban' : x.rarity);
 
   const body = (): string => {
     if (tab === 'cartes') return cardsHtml(save, who, skinSel, seen, upSet, enemySel);
     if (tab === 'motscles') return `<input class="gl-search" type="search" placeholder="Rechercher un mot-clé…" value="${esc(termQuery)}"><div class="gl-terms-wrap">${termsHtml(termQuery)}</div>`;
     if (tab === 'objets') {
       return order.map((r) => {
-        const list = relics.filter((x) => x.rarity === r);
-        return list.length ? `<h3>${label[r]} · ${list.length}</h3><div class="gl-grid">${list.map((x) => relicCard(x.id)).join('')}</div>` : '';
+        const list = relics.filter((x) => cat(x) === r);
+        return list.length ? `<h3>${label[r]} · ${list.length}</h3>${r === 'ruban' ? '<p class="gl-note">Gagne le Tournoi des Champions avec un Pokémon pour débloquer son Ruban : il ne se trouve ensuite qu’avec ce Pokémon, dans tous les modes.</p>' : ''}<div class="gl-grid">${list.map((x) => relicCard(x.id)).join('')}</div>` : '';
       }).join('');
     }
     if (tab === 'historique') return historyHtml(save, openDeck);

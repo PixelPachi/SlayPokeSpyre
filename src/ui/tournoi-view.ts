@@ -297,7 +297,7 @@ export function renderCeremony(root: HTMLElement, run: Run, first: boolean, done
     <div class="ceremony" style="--cer-bg:url('${new URL(asset('backgrounds/ceremonie.webp'), location.href).href}')">
       <div class="fws">${sparks}</div>
       <h1 class="cer-title">${esc(CHARACTERS[run.character].name)} remporte le Tournoi des Champions !</h1>
-      ${first ? `<div class="cer-unlock"><h2>Débloqué pour tous les modes</h2>
+      ${first ? `<div class="cer-unlock"><h2>Débloqué pour tous les modes</h2><p class="cer-only">Le Ruban ne se trouve qu’avec ${esc(CHARACTERS[run.character].name)}.</p>
         <div class="cer-cards">${cards.map((id) => `<div class="cer-card">${renderCard(cardDef(id))}</div>`).join('')}${ruban ? `<div class="cer-ruban">${relicIcon(ruban)}<b>${esc(allRelics().find((r) => r.id === ruban)?.name ?? '')}</b></div>` : ''}</div></div>` : ''}
       <div class="cer-stage">
         <img class="cer-cup" src="${asset('ui/tournoi/coupe.webp')}" onerror="this.style.display='none'" alt="">

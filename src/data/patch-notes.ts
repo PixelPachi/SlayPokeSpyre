@@ -4,6 +4,14 @@ export interface PatchNote { date: string; title: string; items: string[] }
 export const PATCH_NOTES: PatchNote[] = [
   {
     date: '26 décembre 2026',
+    title: 'Rubans de Champion',
+    items: [
+      'Les Rubans de Champion ont leur propre catégorie dans le Glossaire (Objets tenus).',
+      'Un Ruban débloqué au Tournoi des Champions ne se trouve qu’avec son Pokémon, dans tous les modes.',
+    ],
+  },
+  {
+    date: '26 décembre 2026',
     title: 'Évoli : 21 nouvelles cartes · Porygon : sa carte signature',
     items: [
       'Chaque évolution d’Évoli gagne 2 cartes : une carte Adaptable, et une carte plus forte selon sa mécanique (Pyroli contre une cible brûlée, Voltali contre une cible paralysée, Phyllali contre une cible sous Vampigraine, Givrali contre une cible gelée, Nymphali contre une cible sous Attraction, Aquali selon ta Protection, Mentali avec 3 Attaque, Noctali avec 3 Défense).',

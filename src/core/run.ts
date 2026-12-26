@@ -1073,6 +1073,7 @@ export class Run {
       .filter((r) => !(r.id === 'kangourexite' && this.character === 'kangourex' && this.skin && this.skin !== 'shiny'))
       .filter((r) => (r.shared && (this.sharedRelics ?? []).includes(r.id)) || r.rarity !== 'depart' && r.rarity !== 'gardien' && r.rarity !== 'quete' && (r.owner === 'commun' || (r.owner === this.character && (r.free || this.unlockedRelics.includes(r.id)))))
       .filter((r) => !this.relics.includes(r.id))
+      .filter((r) => !r.champion || r.owner === this.character) // Rubans de Champion : seulement pour leur Pokémon
       .filter((r) => r.id !== 'pointeau-adn' || this.dnaLuck)
       .map((r) => r.id);
   }

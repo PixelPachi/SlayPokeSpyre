@@ -125,3 +125,14 @@ describe('Tournoi des Champions', () => {
     expect(TOURNOI_ROSTER).toHaveLength(Object.keys(CHARACTERS).length); // tous les personnages jouables
   });
 });
+
+it('Rubans de Champion : seul leur Pokémon peut les obtenir, même tous débloqués', async () => {
+  const { allRelics } = await import('../src/data/relics');
+  const all = allRelics().map((r) => r.id);
+  const rubans = allRelics().filter((r) => r.champion);
+  for (const ch of Object.keys(CHARACTERS) as (keyof typeof CHARACTERS)[]) {
+    const r = new Run('rb', ch, undefined, all);
+    r.sharedRelics = all;
+    for (const x of rubans) if (x.owner !== ch) expect(r.relicPool(), `${ch} : ${x.id}`).not.toContain(x.id);
+  }
+});

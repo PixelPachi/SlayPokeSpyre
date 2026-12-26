@@ -560,5 +560,10 @@
 "Kit du Développeur : la case devient *": "Developer Kit: the node becomes *",
 " (encore # utilisation*)": " (# more use*)",
 " (dernière utilisation)": " (last use)",
-"# objets tenus pour Porygon, débloqués en montant de niveau : Câble Link (niveau # : la première carte fusionnée de chaque tour coûte # PA de moins), Œuf Corrompu (niveau # : un Bad Egg gratuit en main au début de chaque combat) et Kit du Développeur (niveau # : # fois par run, change la rencontre de la case que tu choisis sur la carte).": "# held items for Porygon, unlocked by leveling up: Link Cable (level #: the first fused card each turn costs # less AP), Corrupted Egg (level #: a free Bad Egg in hand at the start of each fight) and Developer Kit (level #: # times per run, change the encounter of the node you pick on the map)."
+"# objets tenus pour Porygon, débloqués en montant de niveau : Câble Link (niveau # : la première carte fusionnée de chaque tour coûte # PA de moins), Œuf Corrompu (niveau # : un Bad Egg gratuit en main au début de chaque combat) et Kit du Développeur (niveau # : # fois par run, change la rencontre de la case que tu choisis sur la carte).": "# held items for Porygon, unlocked by leveling up: Link Cable (level #: the first fused card each turn costs # less AP), Corrupted Egg (level #: a free Bad Egg in hand at the start of each fight) and Developer Kit (level #: # times per run, change the encounter of the node you pick on the map).",
+"Rubans de Champion": "Champion Ribbons",
+"Gagne le Tournoi des Champions avec un Pokémon pour débloquer son Ruban : il ne se trouve ensuite qu’avec ce Pokémon, dans tous les modes.": "Win the Champions Tournament with a Pokémon to unlock its Ribbon: it can then only be found with that Pokémon, in every mode.",
+"Le Ruban ne se trouve qu’avec *.": "The Ribbon can only be found with *.",
+"Les Rubans de Champion ont leur propre catégorie dans le Glossaire (Objets tenus).": "Champion Ribbons have their own category in the Glossary (Held items).",
+"Un Ruban débloqué au Tournoi des Champions ne se trouve qu’avec son Pokémon, dans tous les modes.": "A Ribbon unlocked in the Champions Tournament can only be found with its Pokémon, in every mode."
 }
