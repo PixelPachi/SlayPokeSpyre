@@ -74,6 +74,9 @@ export function startPlayerTurn(self: Combat): void {
   if (self.nextMue) { self.addStatus(self.player, 'player', 'mue', self.nextMue); self.nextMue = 0; } // Ténacité (Munja)
   self.tickDots(self.player, 'player');
   if (self.player.hp <= 0) return self.checkEnd();
+  // Orbe Toxique / Orbe Flamme : posés après les dégâts de statut du 1er tour, pour commencer vraiment avec 4 Poison / 2 Brûlure
+  if (self.turn === 1 && self.has('orbe-toxique')) self.addStatus(self.player, 'player', 'poison', 4);
+  if (self.turn === 1 && self.has('orbe-flamme')) self.addStatus(self.player, 'player', 'brulure', 2);
   // Mitra-Poing : la frappe concentrée part si aucun dégât n'a été subi
   if (releaseFocus(self)) return;
   // Distorsion du Temps (Dialga) : à partir du 3e tour, 1 PA de moins jusqu'à la fin du combat

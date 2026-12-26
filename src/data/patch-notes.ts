@@ -4,9 +4,10 @@ export interface PatchNote { date: string; title: string; items: string[] }
 export const PATCH_NOTES: PatchNote[] = [
   {
     date: '26 décembre 2026',
-    title: 'Le brasier de Lugulabre',
+    title: 'Lugulabre et orbes',
     items: [
       'Événement « Le brasier de Lugulabre » : « Tendre la main » donne maintenant une carte signature de gardien (la capacité exclusive d’un boss), toujours avec Braise Maudite.',
+      'Orbe Toxique et Orbe Flamme : leur Poison et leur Brûlure agissaient dès le début du 1er tour, avant même de jouer (on voyait 3 Poison et 1 Brûlure). On commence maintenant vraiment le combat avec 4 Poison et 2 Brûlure.',
     ],
   },
   {

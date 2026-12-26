@@ -332,8 +332,7 @@ export class Combat {
     if (this.has('orbe-adamant')) for (const e of this.enemies) this.addStatus(e, e.uid, 'attaque', 1);
     if (this.has('mue-de-ningale')) this.addStatus(this.player, 'player', 'mue', 1);
     if (this.has('oeuf-corrompu')) this.relicFired('oeuf-corrompu', () => this.resolve({ kind: 'ajoute-bad-egg', count: 1 }, cardDef('pory-couvee-corrompue'), undefined)); // Œuf Corrompu (Porygon)
-    if (this.has('orbe-toxique')) this.addStatus(this.player, 'player', 'poison', 4);
-    if (this.has('orbe-flamme')) this.addStatus(this.player, 'player', 'brulure', 2);
+    // (Orbe Toxique / Orbe Flamme : posés au début du 1er tour, après les dégâts de statut — voir startPlayerTurn)
     // Pile Synchro (Duo) : chaque combat commence sur un Champ Électrifié
     if (this.has('lunettes-sages')) this.relicFired('lunettes-sages', () => this.gainAura(5, true));
     if (this.has('herbe-blanche')) this.relicFired('herbe-blanche', () => {

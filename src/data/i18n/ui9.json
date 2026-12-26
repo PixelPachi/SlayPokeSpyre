@@ -598,5 +598,7 @@
 "Une carte signature de gardien au hasard, mais Braise Maudite rejoint ton deck": "A random guardian signature card, but Cursed Ember joins your deck",
 "Les flammes gravent dans ta mémoire la technique exclusive d’un gardien : *. Ta main garde une braise qui ne refroidit pas : *.": "The flames engrave a guardian's exclusive technique in your memory: *. Your hand keeps an ember that never cools: *.",
 "Le brasier de Lugulabre": "Chandelure's Blaze",
-"Événement « Le brasier de Lugulabre » : « Tendre la main » donne maintenant une carte signature de gardien (la capacité exclusive d’un boss), toujours avec Braise Maudite.": "“Chandelure's Blaze” event: “Reach out” now gives a guardian signature card (a boss's exclusive move), still with Cursed Ember."
+"Événement « Le brasier de Lugulabre » : « Tendre la main » donne maintenant une carte signature de gardien (la capacité exclusive d’un boss), toujours avec Braise Maudite.": "“Chandelure's Blaze” event: “Reach out” now gives a guardian signature card (a boss's exclusive move), still with Cursed Ember.",
+"Orbe Toxique et Orbe Flamme : leur Poison et leur Brûlure agissaient dès le début du 1er tour, avant même de jouer (on voyait 3 Poison et 1 Brûlure). On commence maintenant vraiment le combat avec 4 Poison et 2 Brûlure.": "Toxic Orb and Flame Orb: their Poison and Burn triggered at the start of turn 1, before you could even play (you saw 3 Poison and 1 Burn). You now really start the fight with 4 Poison and 2 Burn.",
+"Lugulabre et orbes": "Chandelure and orbs"
 }
