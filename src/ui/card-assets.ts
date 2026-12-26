@@ -78,7 +78,7 @@ export function playerOrbKey(character: string): string {
   if (cardSkin === 'eclipse' && character === 'evoli') return currentEeveeForm() === 'mentali' ? 'evo-eclipse-soleil' : currentEeveeForm() === 'noctali' ? 'evo-eclipse-lune' : 'evo-eclipse';
   if (cardSkin === 'ningale' && character === 'munja') return 'mun-ningale';
   if (character === 'evoli' && currentEeveeForm()) return `evo-${currentEeveeForm()}`;
-  if (character === 'quelorior') return 'quel-toile'; // compteur de PA : la tache d'encre des attaques copiées
+  if (character === 'quelorior') return 'quel-pinceau'; // compteur de PA : la boule pinceau (bois, laiton, peinture)
   return character;
 }
 export function frameFile(character: string): string {

@@ -7,7 +7,7 @@ export const PATCH_NOTES: PatchNote[] = [
     title: 'Cadre de Porygon',
     items: [
       'Les Bad Eggs (de Porygon comme de Mew Glitch) ont un cadre corrompu à facettes roses et bleues, avec circuits et pixels glitchés.',
-      'Les propres cartes de Quelorior ont une boule de coût en bois et laiton remplie de peinture.',
+      'Quelorior a une boule d’énergie en bois et laiton remplie de peinture, sur son compteur de PA et sur le coût de ses propres cartes.',
       'Le succès « Œuf doré » (Porygon chromatique) a son icône.',
     ],
   },
