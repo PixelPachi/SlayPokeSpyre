@@ -115,7 +115,7 @@ export function renderCard(d: CardDef, o: CardRenderOptions = {}): string {
         <div class="card-type">${TYPE_LABELS[d.pokeType]}</div>
         <div class="card-banner"><div class="card-name" style="font-size:${nameSize(d.name)}px">${esc(d.name)}</div></div>
         <div class="card-cat">${CATEGORY_LABELS[d.category]}${o.stab && base ? ' <span class="stab" data-tip="Même type que ton Pokémon : dégâts ×1,25">★</span>' : ''}</div>
-        <div class="card-text ${textLen(text) + (d.badEgg ? 9 : 0) > 165 ? 'xlong xxlong' : textLen(text) + (d.badEgg ? 9 : 0) > 115 ? 'xlong' : textLen(text) + (d.badEgg ? 9 : 0) > 80 ? 'long' : ''}"><span>${badEggKw(d)}${withStatusTips(text)}</span></div>
+        <div class="card-text ${textLen(text) + (d.fusion ? 9 : 0) > 165 ? 'xlong xxlong' : textLen(text) + (d.fusion ? 9 : 0) > 115 ? 'xlong' : textLen(text) + (d.fusion ? 9 : 0) > 80 ? 'long' : ''}"><span>${badEggKw(d)}${withStatusTips(text)}</span></div>
         ${o.key ? `<div class="card-key">${o.key}</div>` : ''}
         ${d.tera ? `<img class="card-tera" src="${asset(`ui/tera/${d.tera}.png`)}" alt="" data-tip="<b>Téracristallisée</b><br>Cette carte est de type ${TYPE_LABELS[d.tera]} pour toute la run.">` : ''}
         ${d.chroma ? `<div class="card-chroma-tip" data-tip="<b>✨ Carte chromatique</b><br>Toutes ses valeurs sont doublées (dégâts, Protection, soins, pioche, statuts…). Elle garde ce cadre arc-en-ciel pour toute la run.">✨</div>` : ''}
@@ -137,7 +137,7 @@ export function renderCard(d: CardDef, o: CardRenderOptions = {}): string {
         <div class="card-banner"><div class="card-name" style="font-size:${nameSize(d.name)}px">${esc(d.name)}</div></div>
         <div class="card-cat">${CATEGORY_LABELS[d.category]}${o.stab && base ? ' <span class="stab" data-tip="Même type que ton Pokémon : dégâts ×1,25">★</span>' : ''}</div>
         ${d.tag ? `<div class="card-tagtint"></div>${tagList(d).map((t, i) => `<div class="card-tagmark" style="--graf:url('${asset('sprites/tags/graffiti.png')}');--tag:${TAG_COLORS[t]?.color ?? '#fff'};--i:${i};--n:${tagList(d).length}"></div>`).join('')}` : ''}
-        <div class="card-text ${textLen(text) + (d.badEgg ? 9 : 0) > 165 ? 'xlong xxlong' : textLen(text) + (d.badEgg ? 9 : 0) > 115 ? 'xlong' : textLen(text) + (d.badEgg ? 9 : 0) > 80 ? 'long' : ''}"><span>${badEggKw(d)}${withStatusTips(text)}</span></div>
+        <div class="card-text ${textLen(text) + (d.fusion ? 9 : 0) > 165 ? 'xlong xxlong' : textLen(text) + (d.fusion ? 9 : 0) > 115 ? 'xlong' : textLen(text) + (d.fusion ? 9 : 0) > 80 ? 'long' : ''}"><span>${badEggKw(d)}${withStatusTips(text)}</span></div>
         ${o.key ? `<div class="card-key">${o.key}</div>` : ''}
         ${d.tera ? `<img class="card-tera" src="${asset(`ui/tera/${d.tera}.png`)}" alt="" data-tip="<b>Téracristallisée</b><br>Cette carte est de type ${TYPE_LABELS[d.tera]} pour toute la run.">` : ''}
         ${d.chroma ? `<div class="card-chroma-tip" data-tip="<b>✨ Carte chromatique</b><br>Toutes ses valeurs sont doublées (dégâts, Protection, soins, pioche, statuts…). Elle garde ce cadre arc-en-ciel pour toute la run.">✨</div>` : ''}
@@ -235,11 +235,13 @@ const KW = KW_INFOS.map((i) => i.label).sort((a, b) => b.length - a.length);
 const KW_RE = new RegExp(`(^|[^\\p{L}])(${KW.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})(?![\\p{L}])`, 'gu');
 const KW_TIP = new Map(KW_INFOS.map((i) => [i.label, i]));
 /** Bad Egg : le mot-clé en tête du texte, et l'infobulle montre les deux cartes fusionnées. */
+/** Fusion de la Pension (doré) et Bad Egg (violet) : le mot-clé en tête du texte, son infobulle montre les deux cartes fusionnées. */
 function badEggKw(d: CardDef): string {
-  if (!d.badEgg || !d.fusion) return '';
+  if (!d.fusion) return '';
   const parts = d.fusion.map((f) => { try { return renderCard(cardDef(f.replace(/\+$/, ''), f.endsWith('+'))); } catch { return ''; } }).join('');
-  const tip = `<b>Bad Egg</b><br>Fusion de ces deux cartes :<div class="tip-cards">${parts}</div>`.replace(/"/g, '&quot;');
-  return `<span class="kw kw-badegg" data-tip="${tip}">Bad Egg</span>. `;
+  const word = d.badEgg ? 'Bad Egg' : 'Fusion';
+  const tip = `<b>${word}</b><br>Fusion de ces deux cartes :<div class="tip-cards">${parts}</div>`.replace(/"/g, '&quot;');
+  return `<span class="kw ${d.badEgg ? 'kw-badegg' : 'kw-fusion'}" data-tip="${tip}">${word}</span>. `;
 }
 
 function withStatusTips(html: string): string {

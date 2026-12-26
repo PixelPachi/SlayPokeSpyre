@@ -501,6 +501,8 @@
 "Son deck : # Bad Eggs tirés au hasard, des fusions de deux cartes de tout le jeu. Il évolue en Porygon# en quart de finale, puis en Porygon-Z en finale.": "Its deck: # random Bad Eggs, fusions of two cards from the whole game. It evolves into Porygon# in the quarter-finals, then into Porygon-Z in the final.",
 "Système restauré": "System restored",
 "Les Bad Eggs commencent par le mot-clé Bad Egg (en violet) : son infobulle montre les deux cartes qui le composent.": "Bad Eggs start with the Bad Egg keyword (in purple): its tooltip shows the two cards it is made of.",
-"Icônes de Porygon pour le Tournoi des Champions et le Boss Rush (complétion).": "Porygon icons for the Champions Tournament and the Boss Rush (completion).",
-"Fusion de ces deux cartes :": "Fusion of these two cards:"
+"Fusion de ces deux cartes :": "Fusion of these two cards:",
+"Les fusions de la Pension commencent par le mot-clé Fusion (en doré) : son infobulle montre les deux cartes fusionnées.": "Day Care fusions start with the Fusion keyword (in gold): its tooltip shows the two fused cards.",
+"Icônes de Porygon pour le tableau du Tournoi des Champions, et pour le Tournoi et le Boss Rush dans la complétion.": "Porygon icons for the Champions Tournament bracket, and for the Tournament and the Boss Rush in the completion.",
+"Fusion": "Fusion"
 }

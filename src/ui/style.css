@@ -1359,6 +1359,7 @@ img.sprite, .roster img { image-rendering: pixelated; }
 .card-text .kw { text-decoration: underline dotted; text-underline-offset: 2px; cursor: help; }
 /* Bad Egg : mot-clé violet ; l'infobulle montre les deux cartes fusionnées */
 .card-text .kw-badegg { color: #c77dff; font-weight: 800; text-shadow: 0 0 4px rgba(199, 125, 255, 0.5); }
+.card-text .kw-fusion { color: #ffd24a; font-weight: 800; text-shadow: 0 0 4px rgba(255, 210, 74, 0.5); }
 .tooltip:has(.tip-cards) { max-width: none; }
 .tip-cards { display: flex; gap: 12px; margin-top: 6px; }
 .tip-cards > .card { position: relative; transform: none; zoom: 0.8; flex: none; margin: 0 !important; left: auto; top: auto; }
