@@ -908,6 +908,8 @@ export class Combat {
   disguiseCards: string[] | undefined;
   /** Un Zorua sauvage s'est révélé pendant ce combat. */
   metZorua = false;
+  /** Le Zorua démasqué était chromatique (Glossaire). */
+  metZoruaShiny = false;
   fleeting = new Set<number>();
   /** Zorua : dernière carte imitée, transformations ce tour, types d'avant Rôle, Herbe Miroir utilisée ce tour. @internal */
   lastImitated: { defId: string; upgraded: boolean } | null = null;

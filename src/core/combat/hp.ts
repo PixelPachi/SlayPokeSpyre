@@ -215,6 +215,7 @@ export function revealZorua(c: Combat, e: EnemyState): void {
   e.types = [...z.types];
   e.form = undefined;
   c.metZorua = true;
+  if (e.shiny) c.metZoruaShiny = true; // Zorua chromatique : noté comme tel dans le Glossaire
   c.events.push({ type: 'enemy-move', uid: e.uid, name: 'C’était un Zorua déguisé !' });
   c.rollIntent(e);
 }

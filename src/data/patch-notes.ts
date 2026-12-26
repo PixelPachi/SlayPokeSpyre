@@ -12,6 +12,7 @@ export const PATCH_NOTES: PatchNote[] = [
       'Corrigé : une carte Glitchée arrivée en main sans être piochée (copiée par Songe Prophétique, ajoutée ou ramenée par un effet…) reprenait ses effets d’origine. Elle tire maintenant toujours ses valeurs glitchées.',
       'Les dégâts affichés des cartes à coût X (Décharge X…) tiennent compte des PA dépensés.',
       'Marque du Vainqueur (carte de Tournoi de Zeraora) : améliorée, elle applique 2 Marques par carte déjà jouée ce tour (au moins 3).',
+      'Glossaire : un Zorua sauvage chromatique démasqué est noté chromatique, et les renforts arrivés en cours de combat (chromatiques compris) sont notés eux aussi.',
     ],
   },
   {

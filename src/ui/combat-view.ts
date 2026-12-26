@@ -264,7 +264,9 @@ export class CombatView {
     this.run.lowestHpPct = Math.min(this.run.lowestHpPct ?? 100, Math.floor((hpNow / Math.max(1, this.run.maxHp)) * 100));
     this.run.metZorua = this.combat.metZorua; // Zorua sauvage rencontré pendant CE combat
     if (this.combat.costume) this.run.disguise = { ...this.combat.costume }; // Changement de Costume : la forme reste jusqu'à l'acte suivant
-    if (this.combat.metZorua) saveHooks.encounter?.([{ dex: 570, shiny: false }]);
+    if (this.combat.metZorua) saveHooks.encounter?.([{ dex: 570, shiny: this.combat.metZoruaShiny }]);
+    // Renforts arrivés pendant le combat (et formes prises en cours de route) : notés eux aussi dans le Glossaire
+    saveHooks.encounter?.(this.combat.enemies.filter((e) => !e.zorua).map((e) => ({ dex: e.dex, shiny: e.shiny })));
     runHooks.fightEnded?.(this.run);
     // Duo : on garde les PV de chacun pour la suite de la run
     if (this.combat.duo && this.run.duoHp) this.run.duoHp = this.combat.duoHp();
