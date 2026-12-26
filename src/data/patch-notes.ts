@@ -4,6 +4,13 @@ export interface PatchNote { date: string; title: string; items: string[] }
 export const PATCH_NOTES: PatchNote[] = [
   {
     date: '26 décembre 2026',
+    title: 'Navigateurs en mode sombre forcé',
+    items: [
+      'Avec le mode sombre forcé d’Opera, de Chrome ou de Samsung Internet, les noms des cartes, les coûts, les PA, les dégâts et le titre devenaient illisibles (contour blanc sur texte blanc). Leurs contours sont maintenant dessinés autrement et restent foncés dans tous les cas.',
+    ],
+  },
+  {
+    date: '26 décembre 2026',
     title: 'Cadre de Porygon',
     items: [
       'Les Bad Eggs (de Porygon comme de Mew Glitch) ont un cadre corrompu à facettes roses et bleues, avec circuits et pixels glitchés.',
