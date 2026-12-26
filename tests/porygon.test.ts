@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Run } from '../src/core/run';
+import { Combat } from '../src/core/combat';
 import { cardDef, isBadEgg } from '../src/data/cards';
 
 describe('Porygon', () => {
@@ -20,9 +21,45 @@ describe('Porygon', () => {
     const k = r.addCard('voeu-brise');
     expect(k.defId).toBe('voeu-brise');
   });
-  it('évolue en Porygon2 puis Porygon-Z', () => {
+  it('n’évolue pas sans ses objets', () => {
     const r = new Run('p4', 'porygon');
-    r.act = 2; expect(r.form.name).toBe('Porygon2');
-    r.act = 3; expect(r.form.name).toBe('Porygon-Z');
+    r.nextAct(); r.nextAct();
+    expect(r.form.name).toBe('Porygon');
+  });
+  it('Améliorator puis Disque Étrange : Porygon2 puis Porygon-Z', () => {
+    const r = new Run('p5', 'porygon');
+    r.addRelic('ameliorator');
+    expect(r.form.name).toBe('Porygon'); // pas avant l'acte 2
+    r.addRelic('disque-etrange');
+    r.nextAct();
+    expect(r.form.name).toBe('Porygon2');
+    expect(r.relics).toContain('disque-etrange');
+    const hp = r.maxHp;
+    r.nextAct();
+    expect(r.form.name).toBe('Porygon-Z');
+    expect(r.form.dex).toBe(474);
+    expect(r.relics).not.toContain('disque-etrange');
+    expect(r.maxHp).toBe(hp + 8);
+  });
+  it('Disque Étrange sans Améliorator : reste Porygon', () => {
+    const r = new Run('p6', 'porygon');
+    r.addRelic('disque-etrange'); r.nextAct(); r.nextAct();
+    expect(r.form.name).toBe('Porygon');
+    expect(r.relics).toContain('disque-etrange');
+  });
+  it('Porygon-Z : +1 PA et Glitch en mieux', () => {
+    const r = new Run('p7', 'porygon');
+    r.addRelic('ameliorator'); r.addRelic('disque-etrange'); r.nextAct(); r.nextAct();
+    const c = new Combat({ character: 'porygon', deck: r.deck, enemies: ['rattata'], seed: 'z', hp: r.hp, maxHp: r.maxHp, relics: r.relics, form: r.form, act: r.act } as never);
+    expect(c.porygonZ).toBe(true);
+    expect(c.player.maxEnergy).toBe(4);
+    const t = [...c.tempGlitch];
+    expect(t.length).toBe(1);
+    const uid = t[0], def = c.glitchDefs.get(uid)!;
+    const k = c.hand.find((x) => x.uid === uid)!;
+    const base = cardDef(k.defId, k.upgraded);
+    expect(def.cost).toBeLessThanOrEqual(base.cost);
+    const nums = (d: typeof base) => JSON.stringify(d.effects).match(/"amount":\d+/g)?.map((x) => Number(x.split(':')[1])) ?? [];
+    nums(def).forEach((v, i) => expect(v).toBeGreaterThan(nums(base)[i]));
   });
 });

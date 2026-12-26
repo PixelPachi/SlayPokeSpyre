@@ -320,7 +320,10 @@ export class Combat {
     if (ch.id === 'caninos' && !this.soulDog && !this.rockHead && !this.shinySkin) for (const e of this.enemies) this.addStatus(e, e.uid, 'attaque', -1);
 
     // Reliques de gardien : +1 PA par tour chacune, avec leur contrepartie
+    // Porygon-Z : le Code Douteux garde le PA du Disque Étrange
+    this.porygonZ = ch.id === 'porygon' && this.player.dex === 474;
     const bossRelics = ['orbe-adamant', 'orbe-platine', 'orbe-perle', 'orbe-toxique', 'orbe-flamme', 'cendre-sacree', 'relique-or', 'cle-de-voute', 'encens-plein', 'ralentiqueue', 'photo-dechiree', 'disque-etrange', 'zeraoranite'].filter((id) => this.has(id));
+    if (this.porygonZ) bossRelics.push('code-douteux');
     this.player.maxEnergy = Math.min(5, this.player.maxEnergy + bossRelics.length); // 5 PA au maximum
     if (this.fused) this.player.maxEnergy += 1; // Multipi : 1 PA de plus à chaque tour
     if (this.has('pinceau') || this.has('bombe-blanche')) this.player.maxEnergy = Math.min(3, this.player.maxEnergy); // Pinceau : 3 PA au maximum
@@ -947,6 +950,9 @@ export class Combat {
   exhaustCount(): number { return exhaustCountFn(this); }
 
   /** @internal */ changeEnergy(delta: number, reason: string): void { changeEnergyFn(this, delta, reason); }
+
+  /** Porygon-Z : chaque tour, une carte de la main est Glitchée en mieux (valeurs supérieures). */
+  porygonZ = false;
 
   /** Types d'attaques ennemies réduits de moitié (baies de résistance). */
   resists = new Set<string>();

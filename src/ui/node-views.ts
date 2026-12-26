@@ -1185,13 +1185,13 @@ function evolutionHtml(run: Run): string {
       : `<div class="act-evo"><img src="${asset(babySprite(run.skin))}" alt=""><p>Le Bébé grandit : <b>+3 PV max</b> pour lui à chaque combat.</p></div>`;
   }
   if (!evo) return '';
-  const gain = run.evolutions.find((e) => e.act === run.act)!.hp;
+  const gain = run.character === 'porygon' ? run.porygonJust?.hp ?? 0 : run.evolutions.find((e) => e.act === run.act)!.hp;
   return `
     <div class="act-evo">
       <img class="evo-from" src="${asset(skinSprite(evo.from.dex, run.skin))}" alt="">
       <span class="evo-arrow">➜</span>
       <img class="evo-to" src="${asset(skinSprite(evo.to.dex, run.skin))}" alt="">
-      <p><b>${esc(evo.from.name)} évolue en ${esc(evo.to.name)} !</b><br>PV max +${gain}${evo.to.types.length > evo.from.types.length ? ` · nouveau type : ${evo.to.types.slice(evo.from.types.length).map((t) => TYPE_LABELS[t]).join(', ')}` : ''}</p>
+      <p><b>${esc(evo.from.name)} évolue en ${esc(evo.to.name)} !</b><br>PV max +${gain}${run.character === 'porygon' && evo.to.dex === 474 ? ' · le Disque Étrange disparaît : talent Code Douteux (+1 PA, cartes Glitchées en mieux)' : ''}${evo.to.types.length > evo.from.types.length ? ` · nouveau type : ${evo.to.types.slice(evo.from.types.length).map((t) => TYPE_LABELS[t]).join(', ')}` : ''}</p>
     </div>`;
 }
 

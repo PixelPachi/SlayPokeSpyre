@@ -457,5 +457,19 @@
 "* Cuillère en Argent : effets # %.": "* Silver Spoon: effects # %.",
 "Charmilly Primordial n’a qu’une seule forme, quelle que soit sa crème.": "Primordial Alcremie has a single form, whatever its cream.",
 "Gagner une partie personnalisée avec Porygon": "Win a Custom Game with Porygon",
-"Ses cartes sont des fusions glitchées.": "Its cards are glitched fusions."
+"Ses cartes sont des fusions glitchées.": "Its cards are glitched fusions.",
+"Porygon : évolutions par objets": "Porygon: item evolutions",
+"Porygon n’évolue plus avec les actes : il devient Porygon# (dès l’acte #) seulement s’il tient un Améliorator, un nouvel objet tenu qui lui est réservé.": "Porygon no longer evolves with the acts: it becomes Porygon# (from act #) only if it holds an Up-Grade, a new held item of its own.",
+"Porygon# devient Porygon-Z (dès l’acte #) seulement s’il tient un Disque Étrange. Le disque disparaît et devient le talent Code Douteux : Porygon-Z garde le PA en plus, et la carte Glitchée de chaque tour a toujours des valeurs supérieures (et un coût qui ne monte pas).": "Porygon# becomes Porygon-Z (from act #) only if it holds a Dubious Disc. The disc disappears and becomes the Dubious Code talent: Porygon-Z keeps the extra AP, and each turn’s Glitched card always has higher values (and a cost that never goes up).",
+"N’a aucune carte à lui : il commence avec # Bad Eggs (fusions glitchées de deux cartes au hasard de tout le jeu) et toutes les cartes qu’il gagne sont des Bad Eggs. Évolue en Porygon# (dès l’acte #) s’il tient un Améliorator, puis en Porygon-Z (dès l’acte #) s’il tient un Disque Étrange.": "Has no cards of its own: starts with # Bad Eggs (glitched fusions of two random cards from the whole game) and every card it gains is a Bad Egg. Evolves into Porygon# (from act #) if it holds an Up-Grade, then into Porygon-Z (from act #) if it holds a Dubious Disc.",
+"Améliorator": "Up-Grade",
+"Porygon évolue en Porygon# (dès l’acte #). Pour devenir Porygon-Z (dès l’acte #), il lui faudra ensuite un Disque Étrange.": "Porygon evolves into Porygon# (from act #). To become Porygon-Z (from act #), it will then need a Dubious Disc.",
+"Code Douteux": "Dubious Code",
+"Deuxième talent — *": "Second talent — *",
+"# PA à chaque tour. Chaque tour, une carte au hasard de ta main est Glitchée tant qu’elle reste en main, mais toujours en mieux : valeurs supérieures, coût qui ne monte pas.": "# AP each turn. Each turn, a random card in your hand is Glitched while it stays in hand, but always for the better: higher values, a cost that never goes up.",
+"Code Douteux : une carte se glitche en mieux": "Dubious Code: a card glitches for the better",
+"* évolue en * ! (PV max #*)": "* evolves into * ! (Max HP #*)",
+" · le Disque Étrange disparaît : talent Code Douteux (# PA, cartes Glitchées en mieux)": " · the Dubious Disc disappears: Dubious Code talent (# AP, better Glitched cards)",
+"# PA à chaque tour. Mais à chaque tour, une carte au hasard de ta main est Glitchée tant qu’elle reste en main (coût, valeurs, statuts et type tirés au hasard) ; elle redevient normale une fois jouée ou défaussée. Porygon# évolue avec en Porygon-Z (dès l’acte #) : le disque disparaît, mais il garde le PA et ses cartes Glitchées ont des valeurs supérieures.": "# AP each turn. But each turn, a random card in your hand is Glitched while it stays in hand (random cost, values, statuses and type); it returns to normal once played or discarded. Porygon# evolves with it into Porygon-Z (from act #): the disc disappears, but it keeps the AP and its Glitched cards have higher values.",
+"· le Disque Étrange disparaît : talent Code Douteux (# PA, cartes Glitchées en mieux)": "· the Dubious Disc disappears: Dubious Code talent (# AP, better Glitched cards)"
 }

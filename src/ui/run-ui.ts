@@ -21,6 +21,9 @@ export function heroImgs(run: Run, cls: string): string {
 }
 
 /** Talent (passif) du Pokémon joué, en tenant compte du skin (et des shiny). */
+/** Porygon-Z : le Disque Étrange devient un talent. */
+export const CODE_DOUTEUX = { name: 'Code Douteux', text: '+1 PA à chaque tour. Chaque tour, une carte au hasard de ta main est Glitchée tant qu’elle reste en main, mais toujours en mieux : valeurs supérieures, coût qui ne monte pas.' };
+
 export function talentOf(run: Run): { name: string; text: string } {
   return skinDef(run.character, run.skin)?.talent ?? CHARACTERS[run.character].talent;
 }
@@ -30,7 +33,7 @@ export function topbar(run: Run, label: string, hp = run.hp, duo?: { posipi: num
   return `
     <div class="topbar">
       <span class="tb-name">${esc(run.form.name)}</span>
-      <span class="tb-talent" data-tip="<b>Talent — ${esc(talentOf(run).name)}</b><br>${esc(talentOf(run).text)}">✦ ${esc(talentOf(run).name)}</span>${run.relics.includes('ame-apaisee') ? '<span class="tb-talent" data-tip="<b>Deuxième talent — Âme Apaisée</b><br>Chaque carte piochée pendant ton tour inflige 5 dégâts à tous les ennemis.">✦ Âme Apaisée</span>' : ''}
+      <span class="tb-talent" data-tip="<b>Talent — ${esc(talentOf(run).name)}</b><br>${esc(talentOf(run).text)}">✦ ${esc(talentOf(run).name)}</span>${run.character === 'porygon' && run.porygonStage === 2 ? `<span class="tb-talent" data-tip="<b>Deuxième talent — ${esc(CODE_DOUTEUX.name)}</b><br>${esc(CODE_DOUTEUX.text)}">✦ ${esc(CODE_DOUTEUX.name)}</span>` : ''}${run.relics.includes('ame-apaisee') ? '<span class="tb-talent" data-tip="<b>Deuxième talent — Âme Apaisée</b><br>Chaque carte piochée pendant ton tour inflige 5 dégâts à tous les ennemis.">✦ Âme Apaisée</span>' : ''}
       ${duo ? `<span class="tb-hp" data-tip="Points de vie de Posipi et Négapi (0 = K.O. jusqu’au prochain Centre Pokémon, soin d’événement ou acte)">Posipi ${duo.posipi}/${duo.maxes.posipi} · Négapi ${duo.negapi}/${duo.maxes.negapi}</span>` : `<span class="tb-hp" data-tip="Points de vie">PV ${hp}/${run.maxHp}</span>`}
       <span class="tb-money" data-tip="Pokédollars : à dépenser au Marché Kecleon">${run.money} ₽</span>
       <span class="tb-zone">${esc(label)}</span>

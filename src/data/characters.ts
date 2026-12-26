@@ -1,4 +1,11 @@
-import type { CharacterDef, CharacterId } from '../core/model';
+import type { CharacterDef, CharacterId, Form } from '../core/model';
+
+/** Formes de Porygon (il évolue avec ses objets, pas avec les actes). */
+export const PORYGON_FORMS: Form[] = [
+  { dex: 137, name: 'Porygon', types: ['normal'] },
+  { dex: 233, name: 'Porygon2', types: ['normal'] },
+  { dex: 474, name: 'Porygon-Z', types: ['normal'] },
+];
 
 export const CHARACTERS: Record<CharacterId, CharacterDef> = {
   riolu: {
@@ -93,8 +100,7 @@ export const CHARACTERS: Record<CharacterId, CharacterDef> = {
   },
   porygon: {
     id: 'porygon', name: 'Porygon', dex: [137, 233, 474], types: ['normal'], maxHp: 70,
-    evolutions: [{ act: 2, dex: 233, name: 'Porygon2', types: ['normal'], hp: 6 }, { act: 3, dex: 474, name: 'Porygon-Z', types: ['normal'], hp: 8 }],
-    talent: { name: 'Bad Egg', text: 'N’a aucune carte à lui : il commence avec 10 Bad Eggs (fusions glitchées de deux cartes au hasard de tout le jeu) et toutes les cartes qu’il gagne sont des Bad Eggs. Jouable seulement en partie personnalisée tant qu’il n’en a pas gagné une.' },
+    talent: { name: 'Bad Egg', text: 'N’a aucune carte à lui : il commence avec 10 Bad Eggs (fusions glitchées de deux cartes au hasard de tout le jeu) et toutes les cartes qu’il gagne sont des Bad Eggs. Évolue en Porygon2 (dès l’acte 2) s’il tient un Améliorator, puis en Porygon-Z (dès l’acte 3) s’il tient un Disque Étrange.' },
     starterDeck: [],
   },
   duo: {

@@ -542,6 +542,8 @@ function promptCapsule(run: Run): void {
   }, run), 0);
 }
 runHooks.capsule = (run) => promptCapsule(run);
+// Porygon évolue en récupérant son objet en cours d'acte
+runHooks.porygon = (run) => { const j = run.porygonJust; if (j) { sfx('soin'); toast(`${j.from.name} évolue en ${j.to.name} ! (PV max +${j.hp})`); } };
 
 function showMap(run: Run): void {
   clear();

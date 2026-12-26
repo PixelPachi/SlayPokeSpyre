@@ -7,12 +7,12 @@ import { EEVEE_EVOS, eeveeEvo } from '../data/evoli';
 import { charmillyDex, ORN_IDS, type CremeId, type OrnId } from '../data/cremy';
 
 /** Rappels vers l'interface (Duo : choisir qui tient un nouvel objet). */
-export const runHooks: { relicPicked?: (run: Run, id: string) => void; fightEnded?: (run: Run) => void; capsule?: (run: Run) => void } = {};
+export const runHooks: { porygon?: (run: Run) => void; relicPicked?: (run: Run, id: string) => void; fightEnded?: (run: Run) => void; capsule?: (run: Run) => void } = {};
 import { Rng } from './rng';
 import { BERRIES, MAX_BERRIES } from '../data/berries';
 import { copyId, isCopy } from '../data/copies';
 import { allCards, cardDef, chromaId, ENCHANTS, enchantId, isBadEgg, neutralPool, randomBadEgg, rewardPool, rollEnchant } from '../data/cards';
-import { CHARACTERS } from '../data/characters';
+import { CHARACTERS, PORYGON_FORMS } from '../data/characters';
 import { type ZoneDef, ZONES, zonesOfAct, RUSH_ZONE, TOURNOI_ZONE, NUIT_ZONE } from '../data/zones';
 import { drawFoes } from './tournoi';
 import { ULTRA_RULES, ultraRuleOf, type UltraRuleId } from '../data/zone-rules';
@@ -339,6 +339,7 @@ export class Run {
 
   /** Lignée d'évolution (un skin peut la remplacer, ex. Arcanâme). */
   get evolutions() {
+    if (this.character === 'porygon') return []; // Porygon : évolue avec ses objets (porygonEvolve)
     return skinDef(this.character, this.skin)?.evolutions ?? CHARACTERS[this.character].evolutions ?? [];
   }
 
@@ -355,6 +356,7 @@ export class Run {
     const ev = this.character === 'evoli' ? eeveeEvo(this.eeveeEvo) : undefined;
     if (ev) return { dex: ev.dex, name: ev.name, types: [ev.type] };
     if (this.character === 'cremy' && this.cremyCreme && this.act >= 2) return { dex: this.skin === 'primordial' ? 869 : charmillyDex(this.cremyCreme, this.cremyFav ?? 'etoile'), name: 'Charmilly', types: this.skin === 'primordial' ? primordialTypes(['fee']) : ['fee'] };
+    if (this.character === 'porygon' && this.porygonStage) return PORYGON_FORMS[this.porygonStage];
     const ch = CHARACTERS[this.character];
     const evo = this.evolutions.filter((e) => e.act <= this.act).pop();
     const sk = skinDef(this.character, this.skin);
@@ -365,6 +367,7 @@ export class Run {
 
   /** Évolution qui vient d'avoir lieu en entrant dans cet acte. */
   get justEvolved(): { from: Form; to: Form } | null {
+    if (this.character === 'porygon') return this.porygonJust?.act === this.act ? this.porygonJust : null;
     const ch = CHARACTERS[this.character];
     const evos = this.evolutions;
     const i = evos.findIndex((e) => e.act === this.act);
@@ -490,6 +493,7 @@ export class Run {
     if (this.character === 'cremy' && this.act === 2 && !this.cremyCreme) { this.cremyFav = this.favouriteOrn(); this.cremyChoicePending = true; }
     const evo = this.evolutions.find((e) => e.act === this.act);
     if (evo) this.maxHp += evo.hp;
+    this.porygonEvolve(false); // l'écran d'acte montre l'évolution
     // Acte secret : le Monde Distorsion remplace la Salle Originelle si on porte les Chaînes Rouges
     const pool = this.act > LAST_ACT ? zonesOfAct(this.act).filter((z) => (z.id === 'monde-distorsion') === this.relics.includes('chaines-rouges')) : zonesOfAct(this.act);
     const forced = this.act <= 3 ? this.customZones?.[this.act - 1] : null; // partie personnalisée : zone imposée
@@ -1118,9 +1122,34 @@ export class Run {
     return out;
   }
 
+  /** Porygon : stade (0 Porygon, 1 Porygon2, 2 Porygon-Z) et dernière évolution (écran d'acte). */
+  porygonStage = 0;
+  porygonJust: { act: number; from: Form; to: Form; hp: number } | null = null;
+
+  /** Porygon évolue en Porygon2 (dès l'acte 2) avec l'Améliorator, puis en Porygon-Z (dès l'acte 3) avec le Disque Étrange,
+   *  qui disparaît : Porygon-Z garde son PA et son effet, en mieux (Code Douteux). */
+  porygonEvolve(notify = true): boolean {
+    if (this.character !== 'porygon') return false;
+    let done = false;
+    for (;;) {
+      const s = this.porygonStage;
+      const next = s === 0 && this.act >= 2 && this.relics.includes('ameliorator') ? 1 : s === 1 && this.act >= 3 && this.relics.includes('disque-etrange') ? 2 : 0;
+      if (!next) break;
+      const hp = next === 1 ? 6 : 8;
+      this.porygonJust = { act: this.act, from: this.form, to: PORYGON_FORMS[next], hp };
+      this.porygonStage = next;
+      this.maxHp += hp; this.hp += hp;
+      if (next === 2) this.relics = this.relics.filter((r) => r !== 'disque-etrange');
+      done = true;
+    }
+    if (done && notify) runHooks.porygon?.(this);
+    return done;
+  }
+
   addRelic(id: string): void {
     if (this.relics.includes(id)) return;
     this.relics.push(id);
+    if (id === 'ameliorator' || id === 'disque-etrange') this.porygonEvolve();
     if (id === 'zeraoranite' && !this.deck.some((k) => k.defId === 'zer-mega-evolution')) this.addCard('zer-mega-evolution'); // Méga-Évolution de Zeraora
     if (id === 'capsule-memoire' && !this.capsule) { this.capsulePending = true; runHooks.capsule?.(this); } // la carte à enfermer se choisit tout de suite
     // PV Plus : +14 PV max (7 pour chacun du Duo)

@@ -4,6 +4,14 @@ export interface PatchNote { date: string; title: string; items: string[] }
 export const PATCH_NOTES: PatchNote[] = [
   {
     date: '26 décembre 2026',
+    title: 'Porygon : évolutions par objets',
+    items: [
+      'Porygon n’évolue plus avec les actes : il devient Porygon2 (dès l’acte 2) seulement s’il tient un Améliorator, un nouvel objet tenu qui lui est réservé.',
+      'Porygon2 devient Porygon-Z (dès l’acte 3) seulement s’il tient un Disque Étrange. Le disque disparaît et devient le talent Code Douteux : Porygon-Z garde le PA en plus, et la carte Glitchée de chaque tour a toujours des valeurs supérieures (et un coût qui ne monte pas).',
+    ],
+  },
+  {
+    date: '26 décembre 2026',
     title: 'Nouveau Pokémon : Porygon · Skins Primordiaux de Zeraora, Brindibou et Crèmy',
     items: [
       'Nouveau Pokémon jouable : Porygon (évolue en Porygon2 puis Porygon-Z). Il n’a aucune carte à lui : il commence avec 10 Bad Eggs, des fusions glitchées de deux cartes au hasard de tout le jeu, et toutes les cartes qu’il gagne sont des Bad Eggs.',

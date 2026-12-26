@@ -962,19 +962,20 @@ export function imitateCard(c: Combat, srcUid: number, targetUid: number): boole
 const GLITCH_FOE: StatusId[] = ['brulure', 'poison', 'peur', 'gel', 'paralysie', 'vampigraine', 'maudit', 'attraction'];
 const GLITCH_SELF: StatusId[] = ['attaque', 'defense'];
 /** MissingNo. : coût de 0 à 3, chaque valeur et chaque statut tirés au hasard (le type d'effet reste le même). */
-export function glitchRoll(c: Combat, d: CardDef): CardDef {
+/** better (Porygon-Z) : les valeurs ne baissent jamais, et le coût non plus ne monte pas. */
+export function glitchRoll(c: Combat, d: CardDef, better = false): CardDef {
   // Erreur Fatale : chaque cumul élargit encore la plage (jusqu'à ×3, ×4…)
   const amp = c.player.powers['glitch-amplifie'] ?? 0;
-  const r = (v: number) => (v > 0 ? c.rng.int(1, Math.max(3 + amp, Math.round(v * (2 + amp)))) : v);
+  const r = (v: number) => (v > 0 ? (better ? c.rng.int(v + 1, Math.max(v + 2, Math.round(v * (2 + amp)))) : c.rng.int(1, Math.max(3 + amp, Math.round(v * (2 + amp))))) : v);
   const fx = (e: Effect): Effect => {
     const o: Record<string, unknown> = { ...e };
     for (const k of ['amount', 'stacks', 'per', 'count']) if (typeof o[k] === 'number') o[k] = r(o[k] as number);
-    if (typeof o.hits === 'number') o.hits = c.rng.int(1, 4 + amp);
+    if (typeof o.hits === 'number') o.hits = better ? c.rng.int(o.hits as number, (o.hits as number) + 2) : c.rng.int(1, 4 + amp);
     if (e.kind === 'statut') o.status = c.rng.pick(e.on === 'soi' ? GLITCH_SELF : GLITCH_FOE);
     for (const k of ['protection', 'lumiere', 'effects', 'then']) if (Array.isArray(o[k])) o[k] = (o[k] as Effect[]).map(fx);
     return o as Effect;
   };
   // … et un type tiré au hasard parmi les 18
-  return { ...d, cost: c.rng.int(0, 3), xCost: false, pokeType: c.rng.pick(ALL_TYPES), effects: d.effects.map(fx), glitch: true, keywords: [...(d.keywords ?? []).filter((k) => k !== 'glitchee'), 'glitchee'] };
+  return { ...d, cost: better ? (d.xCost ? d.cost : c.rng.int(0, Math.max(0, d.cost))) : c.rng.int(0, 3), xCost: better ? d.xCost : false, pokeType: c.rng.pick(ALL_TYPES), effects: d.effects.map(fx), glitch: true, keywords: [...(d.keywords ?? []).filter((k) => k !== 'glitchee'), 'glitchee'] };
 }
 
