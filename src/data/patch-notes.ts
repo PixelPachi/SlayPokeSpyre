@@ -8,7 +8,7 @@ export const PATCH_NOTES: PatchNote[] = [
     items: [
       'Les Rubans de Champion ont leur propre catégorie dans le Glossaire (Objets tenus).',
       'Un Ruban débloqué au Tournoi des Champions ne se trouve qu’avec son Pokémon, dans tous les modes.',
-      'Porygon a son skin Chromatique (vaincre 5 Pokémon chromatiques avec lui) : son talent Œuf Doré donne 1 Étincelle par Bad Egg joué, et chaque carte chromatique ajoute un Bad Egg gratuit en main.',
+      'Porygon a son skin Chromatique (vaincre 5 Pokémon chromatiques avec lui) : son talent Œuf Doré donne 1 Étincelle par Bad Egg joué, et chaque carte chromatique ajoute un Bad Egg gratuit en main. En contrepartie, il commence avec 30 PV max.',
       'Glossaire : les sections de cartes vides (Champion, Nuit Noire, Boss Rush) ne s’affichent plus pour Porygon.',
     ],
   },

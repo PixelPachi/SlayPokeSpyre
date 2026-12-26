@@ -94,3 +94,12 @@ describe('Porygon', () => {
     expect(c.costOf(k)).toBe(cardDef(k.defId).cost - 1);
   });
 });
+
+it('Porygon chromatique : 30 PV max', async () => {
+  const { skinDef } = await import('../src/data/skins');
+  const r = new Run('ps', 'porygon');
+  r.applySkin('shiny', skinDef('porygon', 'shiny'));
+  expect(r.maxHp).toBe(30); expect(r.hp).toBe(30);
+  r.addRelic('ameliorator'); r.nextAct();
+  expect(r.maxHp).toBe(36);
+});

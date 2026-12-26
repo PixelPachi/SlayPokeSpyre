@@ -212,7 +212,7 @@ export const SKINS: Record<CharacterId, SkinDef[]> = {
     perks: ['Pension : au lieu de fusionner, donne une œuvre à la charité contre un objet tenu.'],
     relic: 'bombe-blanche', deck: ['quel-gribouille-tag', 'quel-gribouille-tag'],
   }],
-  porygon: [shinyPassive('Œuf Doré : garde Bad Egg ; +1 Étincelle par Bad Egg joué ; une carte chromatique ajoute un Bad Egg dans ta main, gratuit pour le combat.')],
+  porygon: [{ ...shinyPassive('Œuf Doré : garde Bad Egg ; +1 Étincelle par Bad Egg joué ; une carte chromatique ajoute un Bad Egg dans ta main, gratuit pour le combat.'), maxHp: 30, perks: ['Commence avec 30 PV max.'] }],
 } as Record<CharacterId, SkinDef[]>;
 
 /** Chemin du sprite de combat selon le skin. */
