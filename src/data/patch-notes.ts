@@ -7,7 +7,7 @@ export const PATCH_NOTES: PatchNote[] = [
     title: 'Lugulabre et orbes',
     items: [
       'Événement « Le brasier de Lugulabre » : « Tendre la main » donne maintenant une carte signature de gardien (la capacité exclusive d’un boss), toujours avec Braise Maudite.',
-      'Orbe Toxique et Orbe Flamme : leur Poison et leur Brûlure agissaient dès le début du 1er tour, avant même de jouer (on voyait 3 Poison et 1 Brûlure). On commence maintenant vraiment le combat avec 4 Poison et 2 Brûlure.',
+      'Orbe Toxique : 3 Poison au début du combat au lieu de 4. Comme l’Orbe Flamme, son statut est maintenant posé après les dégâts de statut du 1er tour : on commence vraiment le combat avec 3 Poison (et 2 Brûlure pour l’Orbe Flamme), sans en subir avant de jouer.',
     ],
   },
   {

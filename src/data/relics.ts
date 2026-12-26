@@ -30,7 +30,7 @@ export const RELICS: RelicDef[] = [
   { id: 'orbe-perle', name: 'Orbe Perlé', sprite: 'lustrous-orb', rarity: 'gardien', owner: 'commun',
     text: '+1 PA par tour. Les ennemis ont 20 % de PV en plus.' },
   { id: 'orbe-toxique', name: 'Orbe Toxique', sprite: 'toxic-orb', rarity: 'gardien', owner: 'commun',
-    text: '+1 PA par tour. Tu commences chaque combat avec 4 Poison.' },
+    text: '+1 PA par tour. Tu commences chaque combat avec 3 Poison.' },
   { id: 'orbe-flamme', name: 'Orbe Flamme', sprite: 'flame-orb', rarity: 'gardien', owner: 'commun',
     text: '+1 PA par tour. Tu commences chaque combat avec 2 Brûlure.' },
   { id: 'relique-or', name: 'Relique Or', sprite: 'relic-gold', rarity: 'gardien', owner: 'commun',

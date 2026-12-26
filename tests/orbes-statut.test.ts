@@ -9,9 +9,9 @@ const start = (relics: string[]) => {
 };
 
 describe('Orbe Toxique / Orbe Flamme', () => {
-  it('on commence vraiment le combat avec 4 Poison, sans en subir avant de jouer', () => {
+  it('on commence vraiment le combat avec 3 Poison, sans en subir avant de jouer', () => {
     const c = start(['orbe-toxique']);
-    expect(c.player.statuses.poison).toBe(4);
+    expect(c.player.statuses.poison).toBe(3);
     expect(c.player.hp).toBe(c.player.maxHp);
   });
   it('on commence vraiment le combat avec 2 Brûlure', () => {
@@ -25,7 +25,7 @@ describe('Orbe Toxique / Orbe Flamme', () => {
     c.endPlayerTurn();
     for (const e of c.aliveEnemies()) if (c.phase === 'ennemi') c.enemyAct(e.uid);
     if (c.phase === 'ennemi') c.endEnemyTurn();
-    expect(c.player.statuses.poison).toBe(3);
-    expect(c.player.hp).toBeLessThanOrEqual(hp - 4);
+    expect(c.player.statuses.poison).toBe(2);
+    expect(c.player.hp).toBeLessThanOrEqual(hp - 3);
   });
 });
