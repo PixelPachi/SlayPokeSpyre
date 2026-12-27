@@ -181,6 +181,9 @@ export class Combat {
   noAttackTurn = -1;
   /** Fermeté copiée : déjà utilisée ce combat. */
   fermeteUsed = false;
+  /** Protecteur : PV déjà perdus ce tour (au plus 20 par tour). */
+  protecteurTurn = -1;
+  protecteurLost = 0;
   /** Cartes piochées pendant ton tour (hors main de départ) : cartes d'Évoli, Adaptabilité+. */
   drawnTurn = 0;
   /** Adaptabilité+ (Évoli resté Évoli, offerte par Célébi) : 3 Protection par carte piochée pendant le tour. */

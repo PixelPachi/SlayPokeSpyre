@@ -11,6 +11,9 @@ import { wakeOnHit } from './statuses/skip-turn';
 import type { StatusId, CardDef } from '../model';
 import { talentOnHit, talentSturdy } from './enemy-talents';
 
+/** Protecteur : PV perdus au plus par tour. */
+export const PROTECTEUR_CAP = 20;
+
 export function dealDamage(c: Combat, f: Fighter, who: Who, amount: number, effectiveness: Effectiveness): void {
   if (typeof who === 'number' && frenzied(c, f as EnemyState)) { if (amount > 0) c.events.push({ type: 'enemy-move', uid: who, name: 'Frénétique : aucun dégât !' }); return; } // Hachécateur
   if (absorbWithAbri(c, f, who, amount)) return; // Abri
@@ -63,7 +66,14 @@ export function applyHpLoss(c: Combat, f: Fighter, who: Who, amount: number): vo
   amt = tenaceCap(f, who, amt); // Tenace
   if (typeof who === 'number') amt = talentSturdy(c, f as EnemyState, amt); // Fermeté (talent sauvage)
   if (who === 'player' && amt >= f.hp && (c.player.powers.fermete ?? 0) > 0 && !c.fermeteUsed) { c.fermeteUsed = true; c.events.push({ type: 'player-move', name: 'Fermeté : tu tiens bon !' }); amt = Math.max(0, f.hp - 1); } // Fermeté copiée
+  // Protecteur : tu ne peux pas perdre plus de 20 PV par tour
+  if (who === 'player' && amt > 0 && c.has('protecteur')) {
+    if (c.protecteurTurn !== c.turn) { c.protecteurTurn = c.turn; c.protecteurLost = 0; }
+    const room = Math.max(0, PROTECTEUR_CAP - c.protecteurLost);
+    if (amt > room) { amt = room; c.relicFired('protecteur'); c.events.push({ type: 'player-move', name: room ? `Protecteur : pas plus de ${PROTECTEUR_CAP} PV perdus ce tour !` : 'Protecteur : aucun dégât de plus ce tour !' }); }
+  }
   const lost = Math.min(f.hp, amt);
+  if (who === 'player' && c.has('protecteur') && c.protecteurTurn === c.turn) c.protecteurLost += lost;
   const wasAboveHalf = f.hp >= f.maxHp / 2;
   f.hp -= lost;
   // Rappel Max : le Pokémon revient avec 33 % de ses PV max, puis l'objet disparaît

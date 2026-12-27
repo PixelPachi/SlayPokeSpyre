@@ -131,3 +131,19 @@ describe('Album photo', () => {
     expect(s.album![0].title).toBe('#304');
   });
 });
+
+describe('Protecteur', () => {
+  it('pas plus de 20 PV perdus par tour, puis ça repart au tour suivant', () => {
+    const c = new Combat({ character: 'riolu', deck: makeDeck(['charge']), enemies: ['rattata'], seed: 'PROTEC', relics: ['protecteur'] } as never);
+    c.drainEvents();
+    c.player.hp = c.player.maxHp = 200;
+    c.loseHp(c.player, 'player', 15, 'carte');
+    c.loseHp(c.player, 'player', 15, 'carte');
+    expect(c.player.hp).toBe(180);
+    c.loseHp(c.player, 'player', 50, 'carte');
+    expect(c.player.hp).toBe(180);
+    c.turn++;
+    c.loseHp(c.player, 'player', 50, 'carte');
+    expect(c.player.hp).toBe(160);
+  });
+});

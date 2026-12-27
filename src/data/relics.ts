@@ -377,6 +377,8 @@ export const RELICS: RelicDef[] = [
     text: 'Commence chaque combat avec 5 Clone (Protection persistante, elle ne disparaît que cassée).' },
   { id: 'lunettes-noires', name: 'Lunettes Noires', sprite: 'lunettes-noires', rarity: 'commun', owner: 'commun',
     text: 'Au début de chaque combat, tous les ennemis ont Défense −1.' },
+  { id: 'protecteur', name: 'Protecteur', sprite: 'protector', rarity: 'rare', owner: 'commun',
+    text: 'Tu ne peux pas perdre plus de 20 PV par tour.' },
   { id: 'restes', name: 'Restes', sprite: 'leftovers', rarity: 'commun', owner: 'commun',
     text: 'À la fin de chaque combat gagné, récupère 3 PV.' },
   { id: 'vive-griffe', name: 'Vive Griffe', sprite: 'quick-claw', rarity: 'commun', owner: 'commun',
