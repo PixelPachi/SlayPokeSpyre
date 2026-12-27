@@ -2759,6 +2759,12 @@ html.mobile, html.mobile body { overscroll-behavior: none; -webkit-touch-callout
 .sweets-gauge .sweet { position: absolute; pointer-events: auto; }
 .sweet { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle, rgba(255,255,255,.85), rgba(255,240,248,.35)); border: 2px solid var(--c, #fff); box-shadow: 0 0 10px color-mix(in srgb, var(--c, #fff) 60%, transparent); animation: sweet-bob 2.4s ease-in-out infinite; animation-delay: calc(var(--i, 0) * -.4s); cursor: help; }
 .sweet img { width: 38px; height: 38px; image-rendering: pixelated; }
+.sweet.orb { width: 52px; height: 52px; background: none; border: none; box-shadow: none; margin: -4px 0 0 -4px; }
+.sweet.orb .orb-shell { position: absolute; inset: 0; width: 52px; height: 52px; image-rendering: auto; filter: drop-shadow(0 0 6px color-mix(in srgb, var(--c, #fff) 70%, transparent)) drop-shadow(0 2px 3px #0007); }
+.sweet.orb.next .orb-shell { filter: drop-shadow(0 0 3px #fff) drop-shadow(0 0 9px color-mix(in srgb, var(--c, #fff) 80%, transparent)); }
+/* la sucrerie : exactement son sprite pixel art, au centre de l'orbe */
+.sweet.orb .orb-sweet { position: relative; z-index: 1; width: 36px; height: 36px; image-rendering: pixelated; }
+.sweet.orb.next { outline: none; }
 .sweet.empty { background: rgba(255,255,255,.08); border: 2px dashed rgba(255,255,255,.35); box-shadow: none; animation: none; }
 .sweet.next { outline: 2px solid #fff; outline-offset: 2px; }
 .sweet.fav::after { content: '★'; position: absolute; transform: translate(16px, -16px); color: #ffd23f; font-size: 13px; text-shadow: 0 0 3px #000; }
@@ -2951,7 +2957,7 @@ html[lang="en"] .field.drop-zone::after { content: 'Release to play'; }
 .sweet .sweet-charge { position: absolute; bottom: -6px; right: -8px; min-width: 20px; padding: 0 4px; border-radius: 10px; background: #3b1f5c; color: #f3dcff; font: 800 13px/20px var(--font-title, sans-serif); text-align: center; box-shadow: 0 0 0 2px #b77cff; pointer-events: none; }
 
 /* Le Four de Crèmy : juste le four, avec le nombre de cartes qui cuisent dessus */
-.cremy-oven { position: absolute; left: 34px; top: 112px; width: 112px; height: 112px; cursor: help; pointer-events: auto; z-index: 0; }
+.cremy-oven { position: absolute; left: -48px; top: 120px; width: 112px; height: 112px; cursor: help; pointer-events: auto; z-index: 0; }
 .cremy-oven .oven-ico { width: 112px; height: 112px; filter: grayscale(0.6) brightness(0.8) drop-shadow(0 3px 4px #0008); }
 .cremy-oven.on .oven-ico { filter: drop-shadow(0 0 8px #ff9a3c) drop-shadow(0 3px 4px #0008); animation: oven-flame 0.9s ease-in-out infinite alternate; }
 .cremy-oven .oven-num { position: absolute; z-index: 3; left: 6px; top: 14px; min-width: 26px; height: 26px; padding: 0 6px; border-radius: 13px; background: #3a1c0e; border: 2px solid #ff9a3c; color: #ffe2b8; font: 800 16px/22px var(--font-title, sans-serif); text-align: center; box-sizing: border-box; }
