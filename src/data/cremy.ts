@@ -24,7 +24,7 @@ export const ORNS: Record<OrnId, OrnDef> = {
   etoile: { id: 'etoile', name: 'Étoile en Sucre', icon: '⭐', color: '#ffd23f', pose: '3 dégâts à un ennemi au hasard à la fin de ton tour', deguste: '6 dégâts à un ennemi au hasard' },
   trefle: { id: 'trefle', name: 'Trèfle en Sucre', icon: '🍀', color: '#3ecf6e', pose: '+1 PA au début de ton tour', deguste: '+1 PA et pioche 2 cartes' },
   fleur: { id: 'fleur', name: 'Fleur en Sucre', icon: '🌸', color: '#ff9e4f', pose: '2 Vampigraine à un ennemi au hasard à la fin de ton tour', deguste: '4 Vampigraine à tous les ennemis' },
-  ruban: { id: 'ruban', name: 'Ruban en Sucre', icon: '🎀', color: '#b77cff', pose: '+1 Attaque à la fin de ton tour', deguste: 'ta prochaine carte est jouée deux fois' },
+  ruban: { id: 'ruban', name: 'Ruban en Sucre', icon: '🎀', color: '#b77cff', pose: 'ses dégâts augmentent de 4 à la fin de ton tour (commence à 6)', deguste: 'ses dégâts accumulés à l’ennemi qui a le moins de PV' },
 };
 
 export interface CremeDef {

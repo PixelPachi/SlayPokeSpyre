@@ -26,7 +26,7 @@ Puis préciser la couleur :
 
 Quand les cadres seront faits, envoie-les-moi : j'ajusterai la position du nom, du coût et de la description pour qu'ils tombent pile dans les zones du cadre.
 
-## 2. Les illustrations des capacités (1484 images)
+## 2. Les illustrations des capacités (1499 images)
 
 Dossier : `src/assets/cartes/illustrations/`, format paysage **800 × 600** (4:3). Où déposer l'image : `neutres/<slug>.webp` pour une version sans Pokémon utilisée par des cartes du joueur (elle sert à tous les Pokémon qui apprennent la capacité, par exemple Façade), `ennemis/<slug>.webp` pour une version sans Pokémon réservée aux ennemis, `<perso>/<slug>.webp` pour une version dessinée avec le Pokémon du personnage, et `<perso>/<skin>/<slug>.webp` pour une carte propre à un skin (id du skin dans `src/data/skins.ts`).
 
@@ -36,7 +36,7 @@ Prompt commun :
 
 Puis, selon la colonne « Pokémon dans l'image » :
 
-- **Capacité exclusive (1178 images)** — un seul personnage l'apprend, il apparaît dans l'image : *« Le Pokémon <nom> lance la capacité <capacité> : <ambiance visuelle>. Le Pokémon est fidèle à son apparence officielle, en pleine action, l'effet de la capacité occupe une grande partie de l'image. »*
+- **Capacité exclusive (1193 images)** — un seul personnage l'apprend, il apparaît dans l'image : *« Le Pokémon <nom> lance la capacité <capacité> : <ambiance visuelle>. Le Pokémon est fidèle à son apparence officielle, en pleine action, l'effet de la capacité occupe une grande partie de l'image. »*
 - **Capacité partagée (306 images)** — plusieurs Pokémon l'apprennent, l'image sert pour tous : *« Capacité <capacité> : <ambiance visuelle>. Aucun Pokémon ni personnage : on montre la capacité elle-même (énergie, élément, impact, geste). »*
 
 Mew utilise les cartes de tous les personnages : une capacité que seuls Riolu et Mew apprennent (comme Aurasphère) montre Riolu, et Mew n'apparaît que sur ses propres capacités (Morphing, Métronome…).
@@ -271,6 +271,7 @@ Mew utilise les cartes de tous les personnages : une capacité que seuls Riolu e
 | `chatiment.png` | Châtiment | Spectre · Attaque | Neutre | Aucun (capacité seule) | ombres violettes, flammes fantomatiques | ☐ |
 | `chatiment-lunaire.png` | Châtiment Lunaire | Ténèbres · Attaque | Évoli | **Évoli** lance la capacité | ténèbres, griffes d’ombre, lueurs rouges | ☐ |
 | `chatiment-spectral.png` | Châtiment Spectral | Spectre · Attaque | Munja | **Munja** lance la capacité | ombres violettes, flammes fantomatiques | ☐ |
+| `chef-patissier.png` | Chef Pâtissier | Fée · Talent | Crèmy | **Crèmy** lance la capacité | lumière rose et blanche, étoiles, paillettes | ☐ |
 | `chef-d-oeuvre.png` | Chef-d’Œuvre | Normal · Attaque | Quelorior | **Quelorior** lance la capacité | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
 | `chef-d-oeuvre-infini.png` | Chef-d’Œuvre Infini | Normal · Attaque | Quelorior | **Quelorior** lance la capacité | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
 | `cheminee.png` | Cheminée | Feu · Talent | Munja | **Munja** lance la capacité | flammes orange et rouges, braises, chaleur | ☐ |
@@ -342,6 +343,7 @@ Mew utilise les cartes de tous les personnages : une capacité que seuls Riolu e
 | `coup-de-coude.png` | Coup de Coude | Combat · Attaque | M. Mime | **M. Mime** lance la capacité | poings et coups, aura bleue, impact martial | ☐ |
 | `coup-de-foudre.png` | Coup de Foudre | Fée · Attaque | Riolu | **Riolu** lance la capacité | lumière rose et blanche, étoiles, paillettes | ☐ |
 | `coup-de-grace.png` | Coup de Grâce | Spectre · Attaque | Zorua, Zeraora | Aucun (capacité seule) | ombres violettes, flammes fantomatiques | ☐ |
+| `coup-de-rouleau.png` | Coup de Rouleau | Normal · Attaque | Crèmy | **Crèmy** lance la capacité | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
 | `coup-de-serre.png` | Coup de Serre | Vol · Attaque | Brindibou | **Brindibou** lance la capacité | bourrasques, plumes, courants d’air | ☐ |
 | `coup-double.png` | Coup Double | Normal · Attaque | Kangourex, Posipi & Négapi | Aucun (capacité seule) | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
 | `coup-double-maternel.png` | Coup Double Maternel | Normal · Attaque | Kangourex | **Kangourex** (avec son Bébé dans la poche) lance la capacité | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
@@ -391,6 +393,7 @@ Mew utilise les cartes de tous les personnages : une capacité que seuls Riolu e
 | `croix-fantome.png` | Croix Fantôme | Insecte · Attaque | Munja | **Munja** lance la capacité | élytres, fils de soie, nuée verte | ☐ |
 | `croquis-du-marathon.png` | Croquis du Marathon | Normal · Attaque | Quelorior | **Quelorior** lance la capacité | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
 | `croquis-express.png` | Croquis Express | Normal · Technique | Quelorior | **Quelorior** lance la capacité | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
+| `croute-doree.png` | Croûte Dorée | Normal · Attaque | Crèmy | **Crèmy** lance la capacité | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
 | `cru-ailes.png` | Cru-Ailes | Vol · Attaque | Neutre | Aucun (capacité seule) | bourrasques, plumes, courants d’air | ☐ |
 | `ctrl-z.png` | Ctrl+Z | Psy · Technique | Mew | **Mew** lance la capacité | ondes psychiques roses et violettes, distorsion | ☐ |
 | `cuilleree.png` | Cuillerée | Normal · Attaque | Crèmy | **Crèmy** lance la capacité | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
@@ -542,6 +545,7 @@ Mew utilise les cartes de tous les personnages : une capacité que seuls Riolu e
 | `emotion-de-crefollet.png` | Émotion de Créfollet | Psy · Technique | Neutre | Aucun (capacité seule) | ondes psychiques roses et violettes, distorsion | ☐ |
 | `enchantomax-sucre.png` | Enchantomax Sucré | Fée · Attaque | Crèmy | **Crèmy** lance la capacité | lumière rose et blanche, étoiles, paillettes | ☐ |
 | `encore.png` | Encore | Normal · Technique | Mew, M. Mime | **M. Mime** lance la capacité | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
+| `enfourner.png` | Enfourner | Feu · Technique | Crèmy | **Crèmy** lance la capacité | flammes orange et rouges, braises, chaleur | ☐ |
 | `enroulement.png` | Enroulement | Poison · Technique | Vipélierre | **Vipélierre** lance la capacité | liquide et fumée violets, bulles toxiques | ☐ |
 | `entaille.png` | Entaille | Normal · Attaque | Brindibou | **Brindibou** lance la capacité | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
 | `entaille-croisee.png` | Entaille Croisée | Insecte · Attaque | Munja | **Munja** lance la capacité | élytres, fils de soie, nuée verte | ☐ |
@@ -677,8 +681,11 @@ Mew utilise les cartes de tous les personnages : une capacité que seuls Riolu e
 | `foudroiement.png` | Foudroiement | Électrik · Technique | Zeraora | **Zeraora** lance la capacité | éclairs jaunes, étincelles, arcs électriques | ☐ |
 | `fouet-du-marathon.png` | Fouet du Marathon | Plante · Attaque | Vipélierre | **Vipélierre** lance la capacité | lianes, feuilles, graines et lumière verte | ☐ |
 | `fouet-lianes.png` | Fouet Lianes | Plante · Attaque | Vipélierre | **Vipélierre** lance la capacité | lianes, feuilles, graines et lumière verte | ☐ |
+| `four-a-bois.png` | Four à Bois | Feu · Talent | Crèmy | **Crèmy** lance la capacité | flammes orange et rouges, braises, chaleur | ☐ |
 | `fournaise.png` | Fournaise | Feu · Attaque | Évoli | **Évoli** lance la capacité | flammes orange et rouges, braises, chaleur | ☐ |
 | `fournaise-cramoisie.png` | Fournaise Cramoisie | Feu · Attaque | Riolu | **Riolu** lance la capacité | flammes orange et rouges, braises, chaleur | ☐ |
+| `fournee-express.png` | Fournée Express | Feu · Attaque | Crèmy | **Crèmy** lance la capacité | flammes orange et rouges, braises, chaleur | ☐ |
+| `fournee-royale.png` | Fournée Royale | Feu · Attaque | Crèmy | **Crèmy** lance la capacité | flammes orange et rouges, braises, chaleur | ☐ |
 | `fourrure-eternelle.png` | Fourrure Éternelle | Normal · Technique | Évoli | **Évoli** lance la capacité | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
 | `fracass-roc.png` | Fracass’Roc | Roche · Attaque | Caninos | **Caninos** lance la capacité | blocs de pierre, éclats de roche, poussière | ☐ |
 | `fracass-tete.png` | Fracass'Tête | Roche · Attaque | Caninos | **Caninos** lance la capacité | blocs de pierre, éclats de roche, poussière | ☐ |
@@ -750,6 +757,7 @@ Mew utilise les cartes de tous les personnages : une capacité que seuls Riolu e
 | `grand-envol.png` | Grand Envol | Vol · Technique | Brindibou | **Brindibou** lance la capacité | bourrasques, plumes, courants d’air | ☐ |
 | `grand-final.png` | Grand Final | Ténèbres · Technique | Zorua | **Zorua** lance la capacité | ténèbres, griffes d’ombre, lueurs rouges | ☐ |
 | `grand-final-des-gardiens.png` | Grand Final des Gardiens | Psy · Attaque | M. Mime | **M. Mime** lance la capacité | ondes psychiques roses et violettes, distorsion | ☐ |
+| `grand-four.png` | Grand Four | Feu · Talent | Crèmy | **Crèmy** lance la capacité | flammes orange et rouges, braises, chaleur | ☐ |
 | `grand-gala-de-glace.png` | Grand Gala de Glace | Glace · Technique | M. Mime | **M. Mime** lance la capacité | cristaux de glace, givre, brume froide bleutée | ☐ |
 | `grand-imposteur.png` | Grand Imposteur | Ténèbres · Talent | Zorua | **Zorua** lance la capacité | ténèbres, griffes d’ombre, lueurs rouges | ☐ |
 | `grand-mur.png` | Grand Mur | Psy · Technique | M. Mime | **M. Mime** lance la capacité | ondes psychiques roses et violettes, distorsion | ☐ |
@@ -916,6 +924,7 @@ Mew utilise les cartes de tous les personnages : une capacité que seuls Riolu e
 | `metier-a-tisser.png` | Métier à Tisser | Psy · Technique | Vipélierre | **Vipélierre** lance la capacité | ondes psychiques roses et violettes, distorsion | ☐ |
 | `metronome.png` | Métronome | Normal · Technique | Riolu, Mew, Neutre | Aucun (capacité seule) | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
 | `midi.png` | Midi | Normal · Technique | Évoli | **Évoli** lance la capacité | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
+| `mie-doree.png` | Mie Dorée | Normal · Technique | Crèmy | **Crèmy** lance la capacité | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
 | `mille-visages.png` | Mille Visages | Ténèbres · Talent | Zorua | **Zorua** lance la capacité | ténèbres, griffes d’ombre, lueurs rouges | ☐ |
 | `mime-infini.png` | Mime Infini | Psy · Attaque | M. Mime | **M. Mime** lance la capacité | ondes psychiques roses et violettes, distorsion | ☐ |
 | `mimetisme.png` | Mimétisme | Normal · Technique | Zorua | **Zorua** lance la capacité | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
@@ -923,6 +932,7 @@ Mew utilise les cartes de tous les personnages : une capacité que seuls Riolu e
 | `mimi-queue-joueuse.png` | Mimi-Queue Joueuse | Normal · Technique | Évoli | **Évoli** lance la capacité | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
 | `mimique.png` | Mimique | Normal · Technique | Mew, M. Mime, Évoli | Aucun (capacité seule) | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
 | `minuit.png` | Minuit | Ténèbres · Technique | Évoli | **Évoli** lance la capacité | ténèbres, griffes d’ombre, lueurs rouges | ☐ |
+| `minuteur.png` | Minuteur | Normal · Technique | Crèmy | **Crèmy** lance la capacité | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
 | `mirage.png` | Mirage | Ténèbres · Attaque | Zorua | **Zorua** lance la capacité | ténèbres, griffes d’ombre, lueurs rouges | ☐ |
 | `miroir-brise.png` | Miroir Brisé | Psy · Attaque | M. Mime | **M. Mime** lance la capacité | ondes psychiques roses et violettes, distorsion | ☐ |
 | `miroir-de-glace.png` | Miroir de Glace | Psy · Technique | M. Mime | **M. Mime** lance la capacité | ondes psychiques roses et violettes, distorsion | ☐ |
@@ -1021,6 +1031,7 @@ Mew utilise les cartes de tous les personnages : une capacité que seuls Riolu e
 | `pacte-funeste.png` | Pacte Funeste | Spectre · Technique | Munja | **Munja** lance la capacité | ombres violettes, flammes fantomatiques | ☐ |
 | `pacte-spectral.png` | Pacte Spectral | Spectre · Talent | Munja | **Munja** lance la capacité | ombres violettes, flammes fantomatiques | ☐ |
 | `paillettes.png` | Paillettes | Fée · Technique | Neutre | Aucun (capacité seule) | lumière rose et blanche, étoiles, paillettes | ☐ |
+| `pain-perdu.png` | Pain Perdu | Normal · Technique | Crèmy | **Crèmy** lance la capacité | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
 | `palais-de-glace.png` | Palais de Glace | Glace · Talent | M. Mime | **M. Mime** lance la capacité | cristaux de glace, givre, brume froide bleutée | ☐ |
 | `palette-eclatante.png` | Palette Éclatante | Normal · Attaque | Quelorior | **Quelorior** lance la capacité | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
 | `pantomime.png` | Pantomime | Fée · Talent | M. Mime | **M. Mime** lance la capacité | lumière rose et blanche, étoiles, paillettes | ☐ |
@@ -1037,6 +1048,7 @@ Mew utilise les cartes de tous les personnages : une capacité que seuls Riolu e
 | `pas-fantome.png` | Pas Fantôme | Spectre · Technique | Munja | **Munja** lance la capacité | ombres violettes, flammes fantomatiques | ☐ |
 | `pas-furtif.png` | Pas Furtif | Ténèbres · Technique | Zorua | **Zorua** lance la capacité | ténèbres, griffes d’ombre, lueurs rouges | ☐ |
 | `pas-lunaire.png` | Pas Lunaire | Normal · Technique | Évoli | **Évoli** lance la capacité | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
+| `pate-feuilletee.png` | Pâte Feuilletée | Normal · Technique | Crèmy | **Crèmy** lance la capacité | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
 | `patience.png` | Patience | Normal · Technique | Brindibou | **Brindibou** lance la capacité | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
 | `patte-agile.png` | Patte Agile | Normal · Attaque | Évoli | **Évoli** lance la capacité | impact puissant, traînées de vitesse, onde de choc blanche | ☐ |
 | `peau-dure.png` | Peau Dure | Plante · Talent | Vipélierre | **Vipélierre** lance la capacité | lianes, feuilles, graines et lumière verte | ☐ |
@@ -1059,7 +1071,8 @@ Mew utilise les cartes de tous les personnages : une capacité que seuls Riolu e
 | `picore.png` | Picore | Vol · Attaque | Brindibou | **Brindibou** lance la capacité | bourrasques, plumes, courants d’air | ☐ |
 | `picpic.png` | Picpic | Vol · Attaque | Munja, Brindibou | Aucun (capacité seule) | bourrasques, plumes, courants d’air | ☐ |
 | `pics-toxik.png` | Pics Toxik | Poison · Talent | Neutre | Aucun (capacité seule) | liquide et fumée violets, bulles toxiques | ☐ |
-| `piece-montee.png` | Pièce Montée | Fée · Technique | Crèmy | **Crèmy** lance la capacité | lumière rose et blanche, étoiles, paillettes | ☐ |
+| `piece-de-resistance.png` | Pièce de Résistance | Feu · Technique | Crèmy | **Crèmy** lance la capacité | flammes orange et rouges, braises, chaleur | ☐ |
+| `piece-montee.png` | Pièce Montée | Fée · Talent | Crèmy | **Crèmy** lance la capacité | lumière rose et blanche, étoiles, paillettes | ☐ |
 | `piece-montee-spatiale.png` | Pièce Montée Spatiale | Fée · Technique | Crèmy | **Crèmy** lance la capacité | lumière rose et blanche, étoiles, paillettes | ☐ |
 | `pied-bruleur.png` | Pied Brûleur | Feu · Attaque | Riolu | **Riolu** lance la capacité | flammes orange et rouges, braises, chaleur | ☐ |
 | `pied-voltige.png` | Pied Voltige | Combat · Attaque | Riolu, Zeraora | Aucun (capacité seule) | poings et coups, aura bleue, impact martial | ☐ |
@@ -1144,6 +1157,7 @@ Mew utilise les cartes de tous les personnages : une capacité que seuls Riolu e
 | `poussiere-de-lune.png` | Poussière de Lune | Fée · Attaque | Mew | **Mew** lance la capacité | lumière rose et blanche, étoiles, paillettes | ☐ |
 | `pouvoir-antique.png` | Pouvoir Antique | Roche · Attaque | Neutre | Aucun (capacité seule) | blocs de pierre, éclats de roche, poussière | ☐ |
 | `pouvoir-lunaire.png` | Pouvoir Lunaire | Fée · Attaque | Neutre | Aucun (capacité seule) | lumière rose et blanche, étoiles, paillettes | ☐ |
+| `prechauffage.png` | Préchauffage | Feu · Technique | Crèmy | **Crèmy** lance la capacité | flammes orange et rouges, braises, chaleur | ☐ |
 | `precipite.png` | Précipité | Poison · Technique | Vipélierre | **Vipélierre** lance la capacité | liquide et fumée violets, bulles toxiques | ☐ |
 | `predateur.png` | Prédateur | Ténèbres · Attaque | Zeraora | **Zeraora** lance la capacité | ténèbres, griffes d’ombre, lueurs rouges | ☐ |
 | `premonition.png` | Prémonition | Psy · Attaque | Évoli | **Évoli** lance la capacité | ondes psychiques roses et violettes, distorsion | ☐ |
@@ -1373,6 +1387,7 @@ Mew utilise les cartes de tous les personnages : une capacité que seuls Riolu e
 | `taillade.png` | Taillade | Insecte · Attaque | Munja | **Munja** lance la capacité | élytres, fils de soie, nuée verte | ☐ |
 | `tapisserie-celeste.png` | Tapisserie Céleste | Psy · Technique | Vipélierre | **Vipélierre** lance la capacité | ondes psychiques roses et violettes, distorsion | ☐ |
 | `tarte-infinimax.png` | Tarte Infinimax | Fée · Technique | Crèmy | **Crèmy** lance la capacité | lumière rose et blanche, étoiles, paillettes | ☐ |
+| `tarte-tatin.png` | Tarte Tatin | Feu · Attaque | Crèmy | **Crèmy** lance la capacité | flammes orange et rouges, braises, chaleur | ☐ |
 | `telekinesie.png` | Télékinésie | Psy · Talent | Mew | **Mew** lance la capacité | ondes psychiques roses et violettes, distorsion | ☐ |
 | `telluriforce.png` | Telluriforce | Sol · Attaque | Neutre | Aucun (capacité seule) | terre, sable, roches qui jaillissent du sol | ☐ |
 | `tempete-de-neige.png` | Tempête de Neige | Glace · Attaque | M. Mime | **M. Mime** lance la capacité | cristaux de glace, givre, brume froide bleutée | ☐ |

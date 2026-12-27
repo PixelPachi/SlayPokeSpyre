@@ -1,5 +1,6 @@
 // Cartes : coût, jouabilité, jouer une carte, pioche, choix, baies, PA.
 import { REVANCHE_ID, nextRancune } from '../../data/cards-quetes';
+import { bake } from './cremy';
 import { zeraoraCardPlayed } from './zeraora';
 import { addPlumes, brindibouHit, observedDiscard, PLUME_ID } from './brindibou';
 import { poser } from './cremy';
@@ -61,13 +62,14 @@ export function def(c: Combat, card: Card): CardDef {
 }
 
 function defBase(c: Combat, card: Card): CardDef {
+  const up = card.upgraded || c.goldUids.has(card.uid); // Dorée (le Four de Crèmy) : améliorée pour le combat
   // Carte Rêve (Mew Onirique) : valeurs doublées
   // Carte glitchée (MissingNo.) : la version tirée au hasard à la pioche
   if (c.tempGlitch.has(card.uid) && !c.hand.includes(card) && c.playingCard !== card) { c.tempGlitch.delete(card.uid); c.glitchDefs.delete(card.uid); } // Disque Étrange : redevient normale
   const g = c.glitchDefs.get(card.uid); if (g) return g;
   // Carte Glitchée arrivée en main sans passer par la pioche (copiée, ajoutée, ramenée de la défausse…) : elle tire ses valeurs maintenant
   if (!c.glitchFixed.has(card.uid) && (c.playingCard === card || c.hand.includes(card))) {
-    const b = cardDef(card.defId, card.upgraded);
+    const b = cardDef(card.defId, up);
     if (b.glitch) {
       let r = glitchRoll(c, b);
       if (c.dreamUids.has(card.uid)) r = scaleX({ ...r, name: `${r.name} (Rêve)`, dream: true, artName: r.artName ?? r.name.replace(/\+$/, '') }, 2, true);
@@ -75,10 +77,10 @@ function defBase(c: Combat, card: Card): CardDef {
       return r;
     }
   }
-  if (c.dreamUids.has(card.uid)) { const base = cardDef(card.defId, card.upgraded); return scaleX({ ...base, name: `${base.name} (Rêve)`, dream: true, artName: base.artName ?? base.name.replace(/\+$/, '') }, 2, true); } // garde l'illustration de la carte imitée
+  if (c.dreamUids.has(card.uid)) { const base = cardDef(card.defId, up); return scaleX({ ...base, name: `${base.name} (Rêve)`, dream: true, artName: base.artName ?? base.name.replace(/\+$/, '') }, 2, true); } // garde l'illustration de la carte imitée
   // Trame du Destin : les enchantements ont +N à leurs valeurs
   const eb = c.player.powers['trame-destin'] ?? 0;
-  const d0 = eb > 0 && card.defId.includes('ench:') ? withEnchantBonus(eb, () => cardDef(card.defId, card.upgraded)) : cardDef(card.defId, card.upgraded);
+  const d0 = eb > 0 && card.defId.includes('ench:') ? withEnchantBonus(eb, () => cardDef(card.defId, up)) : cardDef(card.defId, up);
   const rt = d0.typeHasard ? c.rolledTypes.get(card.uid) : undefined;
   const d = rt ? { ...d0, pokeType: rt } : d0; // Puissance Cachée copiée : type tiré à la pioche
   // Feu de Charbon (Munja Noël) : le Charbon se joue, 1 PA, 3 Brûlure à la cible
@@ -121,6 +123,7 @@ export function costOf(c: Combat, card: Card, dIn?: CardDef): number {
   if (d.freeIfCourant && (c.player.statuses.courant ?? 0) >= d.freeIfCourant) return 0; // Charge Foudre (Zeraora)
   if (d.freeIfEnemyStatus && c.aliveEnemies().some((e) => (e.statuses[d.freeIfEnemyStatus!] ?? 0) > 0)) return 0; // Illusion Ultime
   let cost = Math.max(0, d.cost - (c.turnDiscount.get(card.uid) ?? 0)); // Contrefaçon
+  if (c.goldUids.has(card.uid)) cost = Math.max(0, cost - 1); // Dorée (le Four de Crèmy)
   // Rêve Lucide (Mew Onirique) : les cartes Rêve coûtent moins
   if (c.dreamUids.has(card.uid) && c.player.powers['reve-lucide']) cost = Math.max(0, cost - c.player.powers['reve-lucide']);
   // Zorua : capacités imitées (Herbe Miroir : la première de chaque tour est gratuite ; Fausse Identité : moins chères)
@@ -747,6 +750,16 @@ export function pickCard(c: Combat, uid: number): void {
     c.pendingPick = null;
     const have = c.def(k).tags ?? [];
     c.pendingTag = { inner: k.defId, options: Object.keys(TAG_COLORS).filter((fx) => WEAVE_FX[fx] && !TRAME_EXCLUDE.includes(fx) && !have.includes(fx)), upgraded: k.upgraded, uid: k.uid };
+    return;
+  }
+  if (p.bake) { // Le Four : la carte choisie (main ou défausse) part au four
+    const pile = p.from === 'defausse' ? c.discardPile : c.hand;
+    const i = pile.findIndex((x) => x.uid === uid);
+    if (i < 0) return;
+    const [k] = pile.splice(i, 1);
+    bake(c, k);
+    p.count--;
+    if (p.count <= 0 || !pile.length) finishPick(c);
     return;
   }
   if (p.scry) { // Observer : la carte choisie est défaussée

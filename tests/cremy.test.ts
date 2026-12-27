@@ -18,6 +18,27 @@ const setup = (ids: string[], opts: Record<string, unknown> = {}) => {
 };
 
 describe('Crèmy', () => {
+  it('Ruban en Sucre (orbe Obscure) : accumule 4 dégâts par fin de tour, dégusté sur l’ennemi le plus faible', () => {
+    const { c } = setup(['crem-noeud-ruban', 'crem-degustation'], { enemies: ['rattata', 'rattata'] });
+    for (const e of c.enemies) { e.hp = e.maxHp = 300; e.statuses = {}; }
+    c.enemies[1].hp = 200;
+    c.crem.orbs = []; c.crem.charges = [];
+    c.playCard(1);
+    expect(c.crem.orbs).toEqual(['ruban']);
+    expect(c.crem.charges).toEqual([6]);
+    c.endPlayerTurn();
+    expect(c.crem.charges).toEqual([10]);
+    for (const e of c.aliveEnemies()) if (c.phase === 'ennemi') c.enemyAct(e.uid);
+    if (c.phase === 'ennemi') c.endEnemyTurn();
+    expect(c.crem.charges[0]).toBe(10);
+    const k = { uid: 900, defId: 'crem-degustation', upgraded: false };
+    c.hand.push(k); c.player.energy = 5;
+    const weak = c.enemies[1].hp;
+    c.play(k.uid);
+    expect(c.enemies[1].hp).toBe(weak - 20); // dégusté 2 fois : 10 + 10
+    expect(c.crem.charges).toEqual([]);
+  });
+
   it('commence avec une Étoile, qui frappe à la fin du tour', () => {
     const { c, e } = setup([]);
     expect(c.crem.orbs).toEqual(['etoile']);
@@ -140,3 +161,58 @@ describe('Crèmy', () => {
     expect(run.cremyFav).toBe('baie');
   });
 });
+
+describe('Crèmy : le Four', () => {
+  const nextTurn = (c: Combat) => {
+    c.endPlayerTurn();
+    for (const e of c.aliveEnemies()) if (c.phase === 'ennemi') c.enemyAct(e.uid);
+    if (c.phase === 'ennemi') c.endEnemyTurn();
+  };
+  it('Enfourner : la carte cuit un tour puis revient Dorée (améliorée, 1 PA de moins)', () => {
+    const { c } = setup(['crem-enfourner', 'crem-eclat-sucre']);
+    c.playCard(1);
+    expect(c.pendingPick?.bake).toBe(true);
+    c.pickCard(2);
+    expect(c.crem.oven.map((x) => x.card.uid)).toEqual([2]);
+    expect(c.hand.some((k) => k.uid === 2)).toBe(false);
+    nextTurn(c);
+    const k = c.hand.find((x) => x.uid === 2)!;
+    expect(k).toBeTruthy();
+    expect(c.goldUids.has(2)).toBe(true);
+    expect(c.def(k).name).toBe('Éclat Sucré+');
+    expect(c.costOf(k)).toBe(1);
+    expect(k.upgraded).toBe(false); // le deck de la run ne change pas
+    expect(c.crem.baked).toBe(1);
+  });
+  it('Minuteur : sortie immédiate ; Fournée Express frappe selon les cartes cuites', () => {
+    const { c, e } = setup(['crem-pate-feuilletee', 'crem-charge', 'crem-minuteur', 'crem-fournee-express']);
+    c.playCard(1); c.pickCard(2);
+    c.playCard(3);
+    expect(c.crem.oven).toHaveLength(0);
+    expect(c.goldUids.has(2)).toBe(true);
+    const hp = e.hp;
+    c.playCard(4);
+    expect(hp - e.hp).toBe(7); // 5 + 2 × 1 carte cuite
+  });
+  it('Tarte Tatin : enfourne une copie d’elle-même, mais pas les copies', () => {
+    const { c } = setup(['crem-tarte-tatin']);
+    c.playCard(1, c.enemies[0].uid);
+    expect(c.crem.oven).toHaveLength(1);
+    const copy = c.crem.oven[0].card;
+    expect(copy.defId).toBe('crem-tarte-tatin');
+    nextTurn(c);
+    c.player.energy = 9;
+    c.playCard(copy.uid, c.enemies[0].uid);
+    expect(c.crem.oven).toHaveLength(0);
+  });
+  it('Chef Pâtissier : une carte de la main part au four après la pioche', () => {
+    const { c } = setup(['crem-chef-patissier', 'crem-charge', 'crem-charge', 'crem-charge', 'crem-charge', 'crem-charge', 'crem-charge', 'crem-charge']);
+    c.playCard(1);
+    nextTurn(c);
+    expect(c.crem.oven).toHaveLength(1);
+  });
+  it('Pièce Montée est un talent', () => {
+    expect(CREMY_CARDS.find((d) => d.id === 'crem-piece-montee')!.category).toBe('talent');
+  });
+});
+

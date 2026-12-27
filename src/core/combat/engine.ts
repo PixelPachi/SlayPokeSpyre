@@ -637,6 +637,8 @@ export class Combat {
   /** @internal */ auraSpark = 0;
   /** Cartes gratuites jusqu'à la fin du tour (Machination de Mew). @internal */
   freeUids = new Set<number>();
+  /** Le Four (Crèmy) : cartes Dorées, 1 PA de moins pour le combat. */
+  goldUids = new Set<number>();
   /** Mordudor : la carte qu'il t'a volée (retirée du combat), et s'il s'est enfui avec. */
   stolen: Card | null = null;
   escapedWith: Card | null = null;
@@ -873,6 +875,8 @@ export class Combat {
     recoverFree?: boolean;
     /** Fresque Murale : la carte choisie reçoit un tag (choix de la bombe ensuite). */
     tagHand?: boolean;
+    /** Le Four (Crèmy) : la carte choisie part au four. */
+    bake?: boolean;
   } | null = null;
   /** Imposteur : la carte src devient une copie de la carte target de la main. */
   imitateCard(srcUid: number, targetUid: number): boolean { return imitateCardFn(this, srcUid, targetUid); }
