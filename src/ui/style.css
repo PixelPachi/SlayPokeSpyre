@@ -2763,7 +2763,6 @@ html.mobile, html.mobile body { overscroll-behavior: none; -webkit-touch-callout
 .sweet.orb .orb-shell { position: absolute; inset: 0; width: 52px; height: 52px; image-rendering: auto; filter: drop-shadow(0 0 6px color-mix(in srgb, var(--c, #fff) 70%, transparent)) drop-shadow(0 2px 3px #0007); }
 .sweet.orb.next .orb-shell { filter: drop-shadow(0 0 3px #fff) drop-shadow(0 0 9px color-mix(in srgb, var(--c, #fff) 80%, transparent)); }
 /* la sucrerie : exactement son sprite pixel art, au centre de l'orbe */
-.sweet.orb .orb-sweet { position: relative; z-index: 1; width: 36px; height: 36px; image-rendering: pixelated; }
 .sweet.orb.next { outline: none; }
 .sweet.empty { background: rgba(255,255,255,.08); border: 2px dashed rgba(255,255,255,.35); box-shadow: none; animation: none; }
 .sweet.next { outline: 2px solid #fff; outline-offset: 2px; }

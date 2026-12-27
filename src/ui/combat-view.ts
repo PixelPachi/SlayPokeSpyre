@@ -1,4 +1,4 @@
-import { ORN_SPRITE, ORNS } from '../data/cremy';
+import { ORNS } from '../data/cremy';
 import { sweetText } from '../core/combat/cremy';
 import { ENEMY_TALENTS } from '../data/enemy-openers';
 import { plasmaCards } from '../core/combat/zeraora';
@@ -482,7 +482,7 @@ export class CombatView {
       const d = ORNS[o];
       const fav = c.crem.fav === o;
       const tip = `<b>${esc(d.name)}${fav ? ' ★ favori' : ''}</b><br>Posée : ${esc(sweetText(c, o, 'pose'))}<br>Dégustée : ${esc(sweetText(c, o, 'deguste', i))}${i === 0 ? '<br><i>Prochaine à être dégustée.</i>' : ''}`;
-      return `<span class="sweet orb ${i === 0 ? 'next' : ''} ${fav ? 'fav' : ''}" style="--c:${d.color};--i:${i};${pos(i)}" data-tip="${esc(tip)}"><img class="orb-shell" src="${asset(`ui/cremy/orbe-${o}.webp`)}" alt=""><img class="orb-sweet" src="${asset(`sprites/items/${ORN_SPRITE[o]}.png`)}" alt="">${o === 'ruban' ? `<b class="sweet-charge">${c.crem.charges[i] ?? 0}</b>` : ''}</span>`;
+      return `<span class="sweet orb ${i === 0 ? 'next' : ''} ${fav ? 'fav' : ''}" style="--c:${d.color};--i:${i};${pos(i)}" data-tip="${esc(tip)}"><img class="orb-shell" src="${asset(`ui/cremy/orbe-${o}.webp`)}" alt="">${o === 'ruban' ? `<b class="sweet-charge">${c.crem.charges[i] ?? 0}</b>` : ''}</span>`;
     }).join('');
     const ar = c.player.statuses.arome ?? 0;
     return `<div class="sweets-gauge">${slots}${ar ? `<span class="sweet-arome" data-tip="<b>Arôme ${ar}</b><br>Les effets de tes sucreries gagnent ${ar > 0 ? '+' : ''}${ar} (sauf Trèfle).">✿ ${ar}</span>` : ''}</div>`;
@@ -886,7 +886,7 @@ export class CombatView {
           break;
         case 'sweet': { // Crèmy : la sucrerie quitte l'arc au-dessus de sa tête et file vers sa cible
           const d = ORNS[ev.o];
-          const img = asset(`sprites/items/${ORN_SPRITE[ev.o]}.png`);
+          const img = asset(`ui/cremy/orbe-${ev.o}.webp`);
           this.fxAt('player', (px, py) => this.fxAt(ev.target, (tx, ty) => {
             const sx = px, sy = py - 150;
             playSweet(this.fx, sx, sy, ev.target === 'player' ? px : tx, ev.target === 'player' ? py : ty, img, d.color, ev.eaten);
