@@ -3,6 +3,17 @@ export interface PatchNote { date: string; title: string; items: string[] }
 
 export const PATCH_NOTES: PatchNote[] = [
   {
+    date: '27 décembre 2026',
+    title: 'Brindibou d’Hisui',
+    items: [
+      'Nouveau skin de Brindibou : Brindibou d’Hisui (Plante/Vol), qui évolue en Efflèche d’Hisui puis en Archéduc d’Hisui (Plante/Combat). Pour le débloquer, mets K.O. 15 Pokémon de type Combat en jouant Brindibou.',
+      'Nouveau statut Saignement : il n’agit que sur un ennemi où une Flèche-Plume est plantée (il fait perdre ses points en PV, puis baisse de 1). Arracher la Flèche en 3 coups double le Saignement de l’ennemi.',
+      'Il se bat surtout au corps à corps, avec 25 cartes à lui (plus que les autres skins), dont les talents Plumes Barbelées, Instinct du Chasseur, Sang Tenace et Voie de l’Archer d’Hisui, et la carte pleine illustration « Triple Flèche ».',
+      'Ses plumes sont des Plumes Écarlates (Combat, 1 Saignement), et l’Arc d’Hisui remplace l’Arc-Feuille (chaque tir ajoute 2 Saignement). Il peut apprendre toutes les cartes Combat du jeu.',
+      'Nouveau succès « Saignée d’Hisui » : faire monter le Saignement d’un ennemi à 20 en arrachant une Flèche.',
+    ],
+  },
+  {
     date: '26 décembre 2026',
     title: 'Appel du Plasma',
     items: [

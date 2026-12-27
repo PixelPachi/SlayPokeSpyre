@@ -72,6 +72,7 @@ export function playerOrbKey(character: string): string {
   if (cardSkin === 'hisui' && character === 'caninos') return 'can-hisui';
   if (cardSkin === 'galar' && character === 'mime') return 'mime-galar';
   if (cardSkin === 'zhisui' && character === 'zorua') return 'zor-hisui';
+  if (cardSkin === 'bhisui' && character === 'brindibou') return 'brin-hisui';
   if (cardSkin === 'glitch' && character === 'mew') return 'mew-glitch';
   if (cardSkin === 'dragon' && character === 'kangourex') return 'kan-dragon';
   if (cardSkin === 'noel' && character === 'munja') return 'mun-noel';

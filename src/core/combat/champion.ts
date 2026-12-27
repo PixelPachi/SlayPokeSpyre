@@ -290,6 +290,7 @@ function skinTalent(c: Combat, e: EnemyState, s: ChampionSetup, chosen: EnemyMov
     case 'feerique': each((m) => (atk(m) && m.pokeType === 'normal' ? { ...m, pokeType: 'fee' } : m)); break;
     case 'oceanique': each((m) => (atk(m) && m.pokeType === 'normal' ? { ...m, pokeType: 'eau' } : m)); break;
     case 'hisui': each((m) => (atk(m) ? { ...m, pokeType: 'roche' } : m)); break;
+    case 'bhisui': each((m) => (atk(m) ? { ...m, pokeType: 'combat', damage: (m.damage ?? 0) + 2 } : m)); break;
     case 'alchimiste': each((m) => (m.playerStatus?.status === 'vampigraine' ? { ...m, playerStatus: { status: 'poison', stacks: m.playerStatus.stacks * 2 } } : m)); break;
     case 'tisserand': each((m) => ({ ...m, damage: m.damage ? m.damage + 2 : m.damage, block: m.block ? m.block + 2 : m.block })); break;
     case 'dragon': each((m) => (m.id === 'bebe-champion' ? { ...m, name: 'Draby : Lance-Flammes', pokeType: 'feu', damage: (m.damage ?? 0) + 2 } : m)); break;

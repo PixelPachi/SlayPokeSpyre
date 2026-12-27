@@ -34,6 +34,12 @@ const zor = cardMaker('zorua', 'zor');
 const nin = cardMaker('munja', 'nin');
 const zer = cardMaker('zeraora', 'zer');
 const noe = cardMaker('munja', 'noe');
+const bhi = cardMaker('brindibou', 'bhi');
+/** Brindibou d'Hisui : Saignement, Tirs (Flèche-Plume), effets propres à Brindibou. */
+const sg = (n: number, on: 'cible' | 'tous' = 'cible'): Effect => st('saignement', n, on);
+const btir = (n: number): Effect => dmg(n, { tir: true });
+const bfx = (id: string, n: number): Effect => ({ kind: 'brindibou', id, n });
+const ecarlate = (n: number): Effect => bfx('plume-ecarlate', n);
 const grief = (n: number, on: 'cible' | 'soi' | 'tous' = 'cible'): Effect => st('rancoeur', n, on);
 /** Carte signature full art d'un skin (bénédiction de Célébi) : jamais proposée en récompense. */
 const sig = (d: CardDef, skinId: string): CardDef => ({ ...d, skin: skinId, fullArt: true, special: true });
@@ -324,6 +330,41 @@ export const SKIN_CARDS: CardDef[] = [
     zor('grief-absolu', 'Grief Absolu', 'spectre', 'talent', 'legendaire', 3, 'soi', [power('grief-absolu', 1)], { cost: 2 }),
   ]),
   sig({ ...zor('masque-de-rancune', 'Masque de la Rancune', 'spectre', 'technique', 'rare', 2, 'tous', [grief(8, 'tous'), { kind: 'execute-rancoeur' }], { cost: 1 }) }, 'zhisui'),
+  // ——— Brindibou d'Hisui : Saignement (seulement avec une Flèche plantée), corps à corps, Flèche arrachée en 3 coups = Saignement doublé ———
+  // Plume Écarlate (créée par l'Archéduc d'Hisui et les cartes de Plumes ; jamais en récompense)
+  { ...bhi('plume-ecarlate', 'Plume Écarlate', 'combat', 'attaque', 'rare', 0, 'ennemi', [dmg(2), bfx('saigne-plume', 1)], { effects: [dmg(4), bfx('saigne-plume', 1)] }, ['ephemere', 'epuisee']), skin: 'bhisui', special: true },
+  ...skin('brindibou', 'bhi', 'bhisui', [
+    // Départ
+    bhi('serres-d-hisui', 'Serres d’Hisui', 'vol', 'attaque', 'depart', 1, 'ennemi', [dmg(5), sg(1)], { effects: [dmg(7), sg(2)] }),
+    bhi('garde-d-hisui', 'Garde d’Hisui', 'plante', 'technique', 'depart', 1, 'soi', [prot(5)], { effects: [prot(8)] }),
+    bhi('tir-ecarlate', 'Tir Écarlate', 'vol', 'attaque', 'depart', 1, 'ennemi', [btir(4), sg(2)], { effects: [btir(6), sg(3)] }),
+    // Communes : plusieurs coups pour arracher la Flèche, Saignement, Plumes Écarlates
+    bhi('griffes-croisees', 'Griffes Croisées', 'vol', 'attaque', 'commune', 1, 'ennemi', [multi(2, 3)], { effects: [multi(3, 3)] }),
+    bhi('entaille', 'Entaille', 'normal', 'attaque', 'commune', 1, 'ennemi', [dmg(6), sg(2)], { effects: [dmg(8), sg(3)] }),
+    bhi('remiges-ecarlates', 'Rémiges Écarlates', 'combat', 'technique', 'commune', 1, 'soi', [ecarlate(2)], { effects: [ecarlate(3)] }),
+    bhi('saignee', 'Saignée', 'combat', 'technique', 'commune', 1, 'ennemi', [sg(4)], { effects: [sg(6)] }),
+    bhi('tir-barbele', 'Tir Barbelé', 'vol', 'attaque', 'commune', 1, 'ennemi', [btir(3), sg(3)], { effects: [btir(5), sg(4)] }),
+    bhi('posture-du-ronin', 'Posture du Rōnin', 'combat', 'technique', 'commune', 1, 'soi', [prot(6), ecarlate(1)], { effects: [prot(9), ecarlate(1)] }),
+    bhi('double-pied', 'Double Pied', 'combat', 'attaque', 'commune', 1, 'ennemi', [multi(4, 2), { kind: 'si', cond: { cible: 'saignement' }, fx: [draw(1)] }], { effects: [multi(6, 2), { kind: 'si', cond: { cible: 'saignement' }, fx: [draw(1)] }] }),
+    bhi('feuille-aceree', 'Feuille Acérée', 'plante', 'attaque', 'commune', 1, 'ennemi', [dmg(5), sg(1), prot(3)], { effects: [dmg(7), sg(2), prot(4)] }),
+    // Peu communes
+    bhi('hemorragie', 'Hémorragie', 'combat', 'technique', 'peu-commune', 1, 'ennemi', [smult('saignement', 2)], { cost: 0 }, ['epuisee']),
+    bhi('arrachage', 'Arrachage', 'vol', 'attaque', 'peu-commune', 2, 'ennemi', [multi(2, 5)], { effects: [multi(3, 5)] }),
+    bhi('lame-sanglante', 'Lame Sanglante', 'combat', 'attaque', 'peu-commune', 1, 'ennemi', [dmg(4, { parStatut: 'saignement', parStatutX: 1 })], { effects: [dmg(6, { parStatut: 'saignement', parStatutX: 2 })] }),
+    bhi('plumes-barbelees', 'Plumes Barbelées', 'combat', 'talent', 'peu-commune', 1, 'soi', [power('bhi-plumes-sang', 1)], { effects: [power('bhi-plumes-sang', 2)] }),
+    bhi('instinct-du-chasseur', 'Instinct du Chasseur', 'combat', 'talent', 'peu-commune', 1, 'soi', [power('bhi-instinct', 1)], { cost: 0 }),
+    bhi('fleche-barbelee', 'Flèche Barbelée', 'vol', 'attaque', 'peu-commune', 2, 'ennemi', [btir(8), sg(4)], { effects: [btir(11), sg(5)] }),
+    bhi('ronde-des-serres', 'Ronde des Serres', 'vol', 'attaque', 'peu-commune', 1, 'tous', [dmg(4), sg(2, 'tous')], { effects: [dmg(6), sg(3, 'tous')] }),
+    // Rares
+    bhi('serres-du-ronin', 'Serres du Rōnin', 'combat', 'attaque', 'rare', 2, 'ennemi', [multi(4, 3), st('defense', -1)], { effects: [multi(5, 3), st('defense', -1)] }),
+    bhi('exsanguination', 'Exsanguination', 'combat', 'technique', 'rare', 2, 'ennemi', [bfx('saigner', 2)], { effects: [bfx('saigner', 3)] }),
+    bhi('sang-tenace', 'Sang Tenace', 'combat', 'talent', 'rare', 2, 'soi', [power('bhi-sang-tenace', 1)], { cost: 1 }),
+    bhi('pluie-ecarlate', 'Pluie Écarlate', 'plante', 'attaque', 'rare', 2, 'tous', [multi(3, 2), sg(3, 'tous')], { effects: [multi(4, 2), sg(4, 'tous')] }),
+    // Légendaire
+    bhi('voie-de-l-archer', 'Voie de l’Archer d’Hisui', 'combat', 'talent', 'legendaire', 3, 'soi', [power('bhi-voie', 1)], { cost: 2 }, ['innee']),
+  ]),
+  // Carte signature full art : Triple Flèche, la capacité de l'Archéduc d'Hisui
+  sig(bhi('triple-fleche', 'Triple Flèche', 'combat', 'attaque', 'rare', 2, 'ennemi', [multi(5, 3), sg(3), st('defense', -1)], { cost: 1 }), 'bhisui'),
   // ——— Munja · Ningale → Ninjask : PV normaux, les Mues donnent +1 Attaque (−1 Mue par perte de PV), la Vitesse rend une carte gratuite ———
   ...skin('munja', 'nin', 'ningale', [
     nin('combo-griffe', 'Combo-Griffe', 'normal', 'attaque', 'depart', 1, 'ennemi', [multi(2, 3)], { effects: [multi(3, 3)] }),

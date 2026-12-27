@@ -8,6 +8,8 @@ import type { EffectHandlers } from './effects/types';
 import { MAX_HAND } from './constants';
 
 export const PLUME_ID = 'brin-plume-spectrale';
+/** Brindibou d'Hisui : la Plume Écarlate (Combat) remplace la Plume Spectrale. */
+export const PLUME_ECARLATE = 'bhi-plume-ecarlate';
 /** Coups à porter sur une cible Clouée pour récupérer la Flèche. */
 export const HITS_TO_RECOVER = 3;
 
@@ -29,7 +31,8 @@ export const isDecidueye = (c: Combat) => isBrin(c) && (c.player.dex === 724 || 
 /** Début du combat : Longue Portée (1 Flèche-Plume et 6 Visée). */
 export function brindibouStart(c: Combat): void {
   if (c.has('carquois')) c.brin.arrows += 1;
-  const v = (isBrin(c) ? 6 : 0) + (c.has('lentille-visee') ? 6 : 0);
+  // Archer d'Hisui : 3 Visée seulement (il se bat au corps à corps)
+  const v = (isBrin(c) ? (c.archer ? 3 : 6) : 0) + (c.has('lentille-visee') ? 6 : 0);
   if (v) c.player.statuses.visee = (c.player.statuses.visee ?? 0) + v;
 }
 
@@ -55,12 +58,14 @@ export function brindibouAfterDraw(c: Combat): void {
 /** Plumes Spectrales : cartes à 0 PA, Éphémères, qui disparaissent une fois jouées. */
 export function addPlumes(c: Combat, n: number, why?: string): void {
   let added = 0;
+  const id = c.archer ? PLUME_ECARLATE : PLUME_ID; // Brindibou d'Hisui : Plumes Écarlates
   for (let i = 0; i < n; i++) {
     if (c.hand.length >= MAX_HAND) break;
-    c.hand.push({ uid: c.nextTempUid++, defId: PLUME_ID, upgraded: !!c.player.powers['brin-plumes-aiguisees'] });
+    c.hand.push({ uid: c.nextTempUid++, defId: id, upgraded: !!c.player.powers['brin-plumes-aiguisees'] });
     added++;
   }
-  if (added) c.events.push({ type: 'player-move', name: `${why ? `${why} : ` : ''}+${added} Plume${added > 1 ? 's' : ''} Spectrale${added > 1 ? 's' : ''}` });
+  if (added && c.archer) c.events.push({ type: 'player-move', name: `${why ? `${why} : ` : ''}+${added} Plume${added > 1 ? 's' : ''} Écarlate${added > 1 ? 's' : ''}` });
+  else if (added) c.events.push({ type: 'player-move', name: `${why ? `${why} : ` : ''}+${added} Plume${added > 1 ? 's' : ''} Spectrale${added > 1 ? 's' : ''}` });
 }
 
 /** Un Tir part : la Visée s'ajoute aux dégâts (calculée avant), la Flèche se plante dans la cible. */
@@ -79,6 +84,8 @@ export function afterShot(c: Combat, t: EnemyState | undefined, hadArrow: boolea
   t.flags.cloueTurn = c.turn;
   c.events.push({ type: 'status', target: t.uid, status: 'cloue', stacks: 1 });
   c.events.push({ type: 'enemy-move', uid: t.uid, name: 'Clouée par la Flèche-Plume !' });
+  // Arc d'Hisui : la Flèche qui se plante fait saigner
+  if (c.has('arc-hisui')) c.relicFired('arc-hisui', () => c.addStatus(t, t.uid, 'saignement', 2));
 }
 
 /** Récupère des Flèches plantées dans un ennemi. */
@@ -99,7 +106,16 @@ export function recover(c: Combat, e: EnemyState, n = 99, why = 'La Flèche-Plum
 export function brindibouHit(c: Combat, t: EnemyState): void {
   if (!(t.statuses.cloue ?? 0) || t.hp <= 0) return;
   t.flags.brinHits = (t.flags.brinHits ?? 0) + 1;
-  if (t.flags.brinHits >= HITS_TO_RECOVER) recover(c, t, 1);
+  if (t.flags.brinHits < HITS_TO_RECOVER) return;
+  // Brindibou d'Hisui : arracher la Flèche en 3 coups double le Saignement de la cible
+  const bleed = c.archer ? t.statuses.saignement ?? 0 : 0;
+  if (bleed > 0) {
+    c.addStatus(t, t.uid, 'saignement', bleed);
+    c.events.push({ type: 'enemy-move', uid: t.uid, name: 'Flèche arrachée : le Saignement double !' });
+    c.achPeak('bhiSaignement', t.statuses.saignement ?? 0);
+  }
+  recover(c, t, 1);
+  if (c.archer && c.player.powers['bhi-instinct']) addPlumes(c, c.player.powers['bhi-instinct'], 'Instinct du Chasseur');
 }
 
 /** Un ennemi Cloué est mis K.O. : toutes ses Flèches reviennent. */
@@ -131,7 +147,7 @@ export function observedDiscard(c: Combat, d: CardDef): void {
 export const BRINDIBOU_EFFECTS: EffectHandlers = {
   brindibou: (c, eff, d, target, p) => {
     switch (eff.id) {
-      case 'plume': addPlumes(c, eff.n); break;
+      case 'plume': case 'plume-ecarlate': addPlumes(c, eff.n); break;
       case 'fleche': c.brin.arrows += eff.n; c.events.push({ type: 'player-move', name: `+${eff.n} Flèche-Plume` }); break;
       case 'arracher': { // Rappel : les Flèches plantées reviennent (toutes, ou celles de la cible)
         const list = d.target === 'ennemi' && target ? [target] : c.enemies;
@@ -154,6 +170,17 @@ export const BRINDIBOU_EFFECTS: EffectHandlers = {
         break;
       case 'si-observe': if (c.brin.observeTurn === c.turn) for (const f of eff.fx ?? []) if (c.phase === 'joueur') c.resolve(f, d, target && target.hp > 0 ? target : c.aliveEnemies()[0]); break;
       case 'si-fleche': if (c.brin.arrows > 0) for (const f of eff.fx ?? []) if (c.phase === 'joueur') c.resolve(f, d, target); break;
+      case 'saigne-plume': { // Plume Écarlate : Saignement (+ Plumes Barbelées)
+        const n = eff.n + (p.powers['bhi-plumes-sang'] ?? 0);
+        if (target && target.hp > 0 && n > 0) c.addStatus(target, target.uid, 'saignement', n);
+        break;
+      }
+      case 'saigner': { // Exsanguination : la cible subit son Saignement n fois tout de suite (même sans Flèche, sans le faire baisser)
+        const s = target?.statuses.saignement ?? 0;
+        if (target && s > 0) for (let i = 0; i < eff.n && target.hp > 0; i++) c.loseHp(target, target.uid, s, 'saignement');
+        c.checkEnd();
+        break;
+      }
       case 'par-observee': { // dégâts + n par carte défaussée par Observer ce tour
         const bonus = eff.n * c.brin.observedTurn;
         if (bonus && target && target.hp > 0) { c.strike(target, bonus, d); c.checkEnd(); }
@@ -167,6 +194,7 @@ export const BRINDIBOU_EFFECTS: EffectHandlers = {
 export function brindibouFxText(e: Extract<Effect, { kind: 'brindibou' }>, sub: (fx: Effect[]) => string): string {
   switch (e.id) {
     case 'plume': return `Ajoute ${e.n > 1 ? `${e.n} <b>Plumes Spectrales</b>` : 'une <b>Plume Spectrale</b>'} à ta main.`;
+    case 'plume-ecarlate': return `Ajoute ${e.n > 1 ? `${e.n} <b>Plumes Écarlates</b>` : 'une <b>Plume Écarlate</b>'} à ta main.`;
     case 'fleche': return `Gagne ${e.n > 1 ? `${e.n} Flèches-Plumes` : 'une Flèche-Plume'} pour ce combat.`;
     case 'arracher': return `<b>Rappel</b> : ${e.n ? 'les Flèches plantées dans la cible reviennent' : 'toutes tes Flèches plantées reviennent'}.${e.fx ? ` Par Flèche rappelée : ${sub(e.fx)}` : ''}`;
     case 'sans-attaque': return 'Tu ne peux plus jouer d’attaque ce tour.';
@@ -177,6 +205,8 @@ export function brindibouFxText(e: Extract<Effect, { kind: 'brindibou' }>, sub: 
     case 'si-observe': return `Si tu as Observé ce tour : ${sub(e.fx ?? [])}`;
     case 'si-fleche': return `Si tu as une Flèche-Plume : ${sub(e.fx ?? [])}`;
     case 'par-observee': return `Inflige ${e.n} dégâts de plus par carte défaussée par Observer ce tour.`;
+    case 'saigne-plume': return `Applique ${e.n} <b>Saignement</b>.`;
+    case 'saigner': return `La cible subit ${e.n > 1 ? `${e.n} fois ` : ''}son <b>Saignement</b> tout de suite, même sans Flèche plantée (il ne baisse pas).`;
     default: return '';
   }
 }

@@ -183,7 +183,15 @@ export const SKINS: Record<CharacterId, SkinDef[]> = {
     deck: ['noe-ball-glace', 'noe-ball-glace', 'noe-ball-glace', 'noe-guirlande', 'noe-guirlande', 'noe-guirlande', 'noe-faux-chage', 'noe-faux-chage', 'noe-depit-mere-noel', 'noe-depit-mere-noel'],
   }],
   cremy: [shinyPassive('Crème Scintillante : garde Voile Sucré ; +1 Étincelle par sucrerie dégustée ; une carte chromatique pose une sucrerie au hasard.'), primordial('Crèmy', [868, 869], { perks: ['Gagne le type Dragon.', 'Charmilly Primordial n’a qu’une seule forme, quelle que soit sa crème.'] })],
-  brindibou: [shinyPassive('Plumes Dorées : garde Longue Portée ; +1 Étincelle par Flèche-Plume qui revient ; une carte chromatique crée une Plume Spectrale.'), primordial('Brindibou', [722, 723, 724])],
+  brindibou: [shinyPassive('Plumes Dorées : garde Longue Portée ; +1 Étincelle par Flèche-Plume qui revient ; une carte chromatique crée une Plume Spectrale.'), primordial('Brindibou', [722, 723, 724]), {
+    id: 'bhisui', name: 'Brindibou d’Hisui', stat: 'bosses', goal: 1, bosses: [], kills: { type: 'combat', goal: 15 }, dex: [722, 723, 724], types: ['plante', 'vol'],
+    evolutions: [{ act: 2, dex: 723, name: 'Efflèche d’Hisui', types: ['plante', 'vol'], hp: 6 }, { act: 3, dex: 724, name: 'Archéduc d’Hisui', types: ['plante', 'combat'], hp: 8 }],
+    goalText: 'Mettre K.O. 15 Pokémon de type Combat en jouant Brindibou. Il se bat au corps à corps : ses cartes infligent du Saignement, qui n’agit que sur un ennemi où une Flèche-Plume est plantée, et arracher la Flèche en 3 coups double ce Saignement. L’Arc d’Hisui remplace l’Arc-Feuille, les Plumes Écarlates (Combat, Saignement) remplacent les Plumes Spectrales, il peut apprendre toutes les cartes Combat du jeu et évolue en Archéduc d’Hisui (Plante/Combat).',
+    talent: { name: 'Archer d’Hisui', text: 'Chaque combat commence avec 1 Flèche-Plume et 3 Visée. Le Saignement n’agit que si une Flèche est plantée dans l’ennemi, et arracher la Flèche en 3 coups double son Saignement. Archéduc d’Hisui : chaque tour commence avec une Plume Écarlate en main. Remplace Longue Portée.' },
+    perks: ['Peut obtenir toutes les cartes Combat du jeu.', 'Ses Plumes sont des Plumes Écarlates (Combat, 1 Saignement).', 'Évolue en Efflèche d’Hisui puis en Archéduc d’Hisui (Plante/Combat).'],
+    relic: 'arc-hisui', typeCards: ['combat'],
+    deck: ['bhi-serres-d-hisui', 'bhi-serres-d-hisui', 'bhi-serres-d-hisui', 'bhi-serres-d-hisui', 'bhi-garde-d-hisui', 'bhi-garde-d-hisui', 'bhi-garde-d-hisui', 'bhi-garde-d-hisui', 'bhi-tir-ecarlate', 'bhi-griffes-croisees'],
+  }],
   zeraora: [shinyPassive('Survoltage Doré : garde Absorb-Volt ; +1 Étincelle chaque fois que tu atteins 5 Courant ; une carte chromatique donne 3 Courant.'), primordial('Zeraora', [807, 10319])],
   evoli: [shinyPassive('Évolution Prismatique : garde Adaptabilité ; +1 Étincelle par effet Adaptable ; une carte chromatique déclenche aussi l’effet d’une autre évolution au hasard.'), primordial('Évoli', [133, 134, 135, 136, 196, 197, 470, 471, 700]), {
     id: 'eclipse', name: 'Évoli Éclipse', stat: 'astral', goal: 10, dex: [133, 196, 197],

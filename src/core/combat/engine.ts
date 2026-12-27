@@ -313,6 +313,7 @@ export class Combat {
     this.rockHead = ch.id === 'caninos' && opts.skin === 'hisui';
     this.iceWalls = ch.id === 'mime' && opts.skin === 'galar';
     this.grudge = ch.id === 'zorua' && opts.skin === 'zhisui';
+    this.archer = ch.id === 'brindibou' && opts.skin === 'bhisui';
     this.ninja = ch.id === 'munja' && opts.skin === 'ningale';
     this.noel = ch.id === 'munja' && opts.skin === 'noel';
     if (this.ninja) this.player.mueAttaque = 1;
@@ -565,6 +566,8 @@ export class Combat {
   iceWalls = false;
   /** Zorua d'Hisui : chaque effet Imposteur donne 2 Rancœur à tous les ennemis. */
   grudge = false;
+  /** Brindibou d’Hisui : Saignement, Plumes Écarlates, Flèche arrachée en 3 coups = Saignement doublé. */
+  archer = false;
   /** Munja · Ningale / Ninjask : Mues = Attaque, Turbo (Vitesse). */
   ninja = false;
   /** Grande Éclipse : cartes gratuites en attente (la prochaine jouée). */

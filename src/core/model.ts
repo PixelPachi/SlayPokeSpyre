@@ -47,6 +47,7 @@ export type StatusId =
   | 'charge-plus' | 'charge-moins' // Duo : charges posées sur un ennemi (les deux ensemble = Court-circuit)
   | 'arome' // Crèmy : +1 aux valeurs de ses sucreries par stack
   | 'cloue' // Brindibou : Flèches-Plumes plantées ; +25 % de dégâts subis
+  | 'saignement' // Brindibou d'Hisui : au début de son tour, perte de X PV (si une Flèche est plantée), puis −1
   | 'marque' // Zeraora : à chaque Marque reçue, perd autant de PV que sa Marque totale ; ne disparaît pas
   | 'anti-soin' // Anti-Soin : ne peut plus se soigner ni gagner de Protection (1 tour par cumul)
   | 'simple' // Rayon Simple : talent annulé (1 tour par cumul)
@@ -62,6 +63,7 @@ export type PowerId =
   | 'glitch-amplifie' // Mew Glitch : Erreur Fatale
   | 'zer-reacteur' | 'zer-champ-magnetique' | 'zer-traqueur' | 'zer-danse-plasma' | 'zer-surtension' | 'zer-foudre-latente' | 'zer-appel-plasma' // Zeraora
   | 'brin-plumage' | 'brin-concentration' | 'brin-vol-plane' | 'brin-tisse-ombre' | 'brin-retour' | 'brin-vision-nocturne' | 'brin-plumes-aiguisees' // Brindibou
+  | 'bhi-plumes-sang' | 'bhi-instinct' | 'bhi-sang-tenace' | 'bhi-voie' // Brindibou d'Hisui
   | 'crem-recette' | 'crem-voile-aroma' | 'crem-boucle' | 'crem-montee' | 'crem-double' | 'crem-constellation' | 'crem-piece-montee' | 'crem-aura-sucree' // Crèmy
   | 'duo-surcharge-polaire' | 'duo-champ-plus' | 'duo-moins-absolu' // Duo : Court-circuit
   | 'champ-herbu' | 'racines' | 'zenith-plante' | 'peau-dure' // Vipélierre

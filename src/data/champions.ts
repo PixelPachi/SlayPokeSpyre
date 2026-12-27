@@ -116,6 +116,7 @@ export const CHAMPION_SKIN_TALENT: Record<string, { name: string; text: string }
   ningale: { name: 'Turbo', text: 'Gagne 1 PA de plus tous les 2 tours.' },
   noel: { name: 'Esprit de Noël', text: 'Ouvre un Cadeau à chaque tour : soin, Protection ou dégâts.' },
   eclipse: { name: 'Cycle Astral', text: 'Sous la moitié de ses PV, évolue en Mentali Solaire ou en Noctali Lunaire.' },
+  bhisui: { name: 'Archer d’Hisui', text: 'Ses attaques deviennent Combat et infligent 2 dégâts de plus.' },
   zhisui: { name: 'Rancœur', text: 'Gagne 1 Attaque à chaque tour où il a moins de la moitié de ses PV.' },
   flambeur: { name: 'Flambeur', text: 'Te vole 5 ₽ à chaque tour et les transforme en Protection.' },
   tag: { name: 'Lunatique', text: 'Ses cartes changent de type à chaque tour.' },

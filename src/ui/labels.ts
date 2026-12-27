@@ -68,6 +68,7 @@ export const STATUS_INFO: Record<StatusId, { label: string; color: string; text:
   'charge-plus': { label: 'Charge +', color: '#ff5a5a', text: (n) => `${n} charge(s) positive(s). Si l’ennemi reçoit aussi une Charge −, Court-circuit : 3 dégâts par charge.` },
   'charge-moins': { label: 'Charge −', color: '#4fa8ff', text: (n) => `${n} charge(s) négative(s). Si l’ennemi reçoit aussi une Charge +, Court-circuit : 3 dégâts par charge.` },
   arome: { label: 'Arôme', color: '#ffb3d9', text: (n) => `Les effets de tes sucreries gagnent ${n > 0 ? '+' : ''}${n} (sauf Trèfle et Ruban).` },
+  saignement: { label: 'Saignement', color: '#c8322a', text: (n) => `Au début de son tour, s’il a une Flèche-Plume plantée, perd ${n} PV puis le Saignement baisse de 1. Sans Flèche plantée, il ne fait rien. Arracher la Flèche en 3 coups double le Saignement.` },
   cloue: { label: 'Clouée', color: '#c9a36b', text: (n) => `${n} Flèche${n > 1 ? 's' : ''}-Plume${n > 1 ? 's' : ''} plantée${n > 1 ? 's' : ''} : subit 25 % de dégâts en plus. 3 coups sur elle (ou un K.O.) font revenir une Flèche.` },
   courant: { label: 'Courant', color: '#ffe14a', text: (n) => `${n} Courant. Chaque carte jouée en donne 1 ; il retombe à 0 à la fin de ton tour. À 10 Courant, le Poing Plasma se forge (une fois par tour).` },
   marque: { label: 'Marque', color: '#ffc61a', text: (n) => `${n} Marque. Chaque fois que tu appliques des Marques (à n’importe quel ennemi), tous les ennemis marqués perdent autant de PV que leur Marque (la Protection ne compte pas). Ne disparaît pas.` },
@@ -93,6 +94,10 @@ export const POWER_INFO: Record<PowerId, { label: string; text: (n: number) => s
   'brin-tisse-ombre': { label: 'Tisse Ombre', text: (n) => `Chaque Tir avec une Flèche-Plume crée ${n > 1 ? `${n} Plumes Spectrales` : 'une Plume Spectrale'}.` },
   'brin-retour': { label: 'Retour de Flèche', text: (n) => `Chaque Flèche-Plume qui revient donne ${3 * n} Visée.` },
   'brin-vision-nocturne': { label: 'Vision Nocturne', text: (n) => `Chaque carte défaussée par Observer donne ${n} Visée.` },
+  'bhi-plumes-sang': { label: 'Plumes Barbelées', text: (n) => `Tes Plumes Écarlates infligent ${n} Saignement de plus.` },
+  'bhi-instinct': { label: 'Instinct du Chasseur', text: (n) => `Chaque Flèche arrachée en 3 coups : ${n > 1 ? `${n} Plumes Écarlates arrivent` : 'une Plume Écarlate arrive'} en main.` },
+  'bhi-sang-tenace': { label: 'Sang Tenace', text: () => 'Le Saignement des ennemis ne baisse plus.' },
+  'bhi-voie': { label: 'Voie de l’Archer d’Hisui', text: () => 'Le Saignement agit même sans Flèche plantée, et deux fois avec.' },
   'brin-plumes-aiguisees': { label: 'Plumes Aiguisées', text: () => 'Tes Plumes Spectrales arrivent améliorées.' },
   'peur-terrifiante': { label: 'Aura Terrifiante', text: (n) => `Les ennemis sous Peur subissent ${25 + 25 * n} % de dégâts en plus (au lieu de 25 %).` },
   'zer-reacteur': { label: 'Réacteur Plasma', text: (n) => `Au début de chaque tour, gagne ${n} Courant.` },
@@ -514,7 +519,7 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
         parts.push(`<b>${TRIGGERS[e.trigger]}</b> : ${inner.replace(/<br>/g, ' ')}`);
         break;
       }
-      case 'statut-mult': parts.push(`${e.mult === 2 ? 'Double' : `Multiplie par ${e.mult}`} la ${STATUS_INFO[e.status].label} ${e.on === 'tous' ? 'de tous les ennemis' : 'de la cible'}.`); break;
+      case 'statut-mult': { const masc = ['saignement', 'poison', 'gel', 'courant'].includes(e.status); parts.push(`${e.mult === 2 ? 'Double' : `Multiplie par ${e.mult}`} ${masc ? 'le' : 'la'} ${STATUS_INFO[e.status].label} ${e.on === 'tous' ? 'de tous les ennemis' : 'de la cible'}.`); break; }
       case 'ajoute-bad-egg': parts.push(`Ajoute ${e.count} Bad Egg${e.count > 1 ? 's' : ''} au hasard dans ta main : ${e.count > 1 ? 'ils coûtent' : 'il coûte'} 0 PA pour ce combat.`); break;
       case 'ajoute-carte': parts.push(`Ajoute ${e.count} carte${e.count > 1 ? 's' : ''} ${e.from === 'neutre' ? 'neutre' : 'de n’importe quel Pokémon'} au hasard dans ta main${e.free ? ' (elles coûtent 0 PA ce tour)' : ''}.`); break;
       case 'bebe-attaque': parts.push(`${e.times > 1 ? `Le Bébé attaque ${e.times} fois` : 'Le Bébé attaque'}${e.status ? ` et inflige ${e.stacks} ${STATUS_INFO[e.status].label}` : ''}.`); break;

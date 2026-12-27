@@ -50,6 +50,7 @@ function frameKey(d: CardDef): string {
   if (d.skin === 'hisui') return 'can-hisui';
   if (d.skin === 'galar') return 'mime-galar';
   if (d.skin === 'zhisui') return 'zor-hisui';
+  if (d.skin === 'bhisui') return 'brin-hisui';
   if (d.skin === 'oceanique') return 'kan-oceanique';
   if (d.skin === 'dragon') return 'kan-dragon';
   if (d.skin === 'feerique') return 'rio-feerique';

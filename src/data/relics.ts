@@ -251,6 +251,8 @@ export const RELICS: RelicDef[] = [
     text: 'Une fois par combat, la 4e carte jouée dans un tour compte comme Solaire et Lunaire (bonus des deux, sans cumul).', shared: true },
   { id: 'mue-de-ningale', name: 'Mue de Ningale', sprite: 'mue-de-ningale', rarity: 'quete', owner: 'munja', free: true,
     text: 'Commence chaque combat avec 1 Mue (+1 Attaque pour Ningale ; sinon, annule ta prochaine perte de PV).', shared: true },
+  { id: 'arc-hisui', name: 'Arc d’Hisui', sprite: 'arc-hisui', rarity: 'quete', owner: 'brindibou', free: true,
+    text: 'Brindibou d’Hisui : quand une Flèche-Plume se plante dans un ennemi, il gagne 2 Saignement.' },
   { id: 'pierre-dure', name: 'Pierre Dure', sprite: 'pierre-dure', rarity: 'quete', owner: 'caninos', free: true,
     text: 'Tes attaques de type Normal deviennent de type Roche.', shared: true },
   { id: 'plaque-toxik', name: 'Plaque Toxik', sprite: 'toxic-plate', rarity: 'quete', owner: 'vipelierre', free: true,

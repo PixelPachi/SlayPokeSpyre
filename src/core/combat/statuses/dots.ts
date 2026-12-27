@@ -17,7 +17,7 @@ export interface DotDef {
 }
 
 /** Ordre de résolution au début du tour. */
-export const DOT_ORDER: StatusId[] = ['poison', 'brulure', 'magma', 'vampigraine'];
+export const DOT_ORDER: StatusId[] = ['poison', 'brulure', 'magma', 'vampigraine', 'saignement'];
 
 export const DOT_DEFS: Partial<Record<StatusId, DotDef>> = {
   poison: {
@@ -40,6 +40,19 @@ export const DOT_DEFS: Partial<Record<StatusId, DotDef>> = {
   magma: {
     extraDamage: (c, who) => (who !== 'player' && c.has('charbon') ? 1 : 0),
     keepsStacks: (c, who) => who !== 'player' && !!c.player.powers['brasier-eternel'],
+  },
+  // Saignement (Brindibou d'Hisui) : n'agit que si une Flèche-Plume est plantée (Clouée) ;
+  // Voie de l'Archer d'Hisui : agit aussi sans Flèche, et deux fois avec ; Sang Tenace : ne baisse plus
+  saignement: {
+    replaceTick: (c, f, who, n) => {
+      const nailed = (f.statuses.cloue ?? 0) > 0;
+      const voie = who !== 'player' && !!c.player.powers['bhi-voie'];
+      if (!nailed && !voie) return true; // sans Flèche plantée : rien, et il ne baisse pas
+      const times = nailed && voie ? 2 : 1;
+      for (let i = 0; i < times && f.hp > 0; i++) c.loseHp(f, who, n, 'saignement');
+      if (!(who !== 'player' && c.player.powers['bhi-sang-tenace'])) decrement(f, 'saignement');
+      return true;
+    },
   },
   vampigraine: {
     extraDamage: (c, who) => (who !== 'player' && c.has('bande-etreinte') ? 1 : 0), // Bande Étreinte
