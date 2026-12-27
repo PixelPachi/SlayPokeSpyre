@@ -1,4 +1,5 @@
 // Carte de l'acte, façon Slay the Spire : on monte de nœud en nœud jusqu'au gardien.
+import { lang } from '../core/i18n';
 import { rocketSpot } from '../data/events-quetes';
 import { LAC_GUIDES, type LacGuide } from '../data/events-lacs';
 import { BOSS_ROW, CELL_HP, CELLS_FOR_CARD, MAP_COLS, MAP_ROWS, type MapNode, type NodeType, type Run } from '../core/run';
@@ -19,6 +20,10 @@ let START = 0;
 let ROWS = MAP_ROWS;
 let HEIGHT = BOTTOM + (ROWS - 1) * ROW_H + BOSS_GAP + 150;
 
+/** Nom d'une case : en anglais, « Combat » se traduirait par le type Combat (« Fighting »), alors la case devient « Battle ». */
+export function nodeLabel(t: NodeType): string {
+  return t === 'combat' && lang() === 'en' ? 'Battle' : nodeLabel(t);
+}
 export const NODE_INFO: Record<NodeType, { label: string; text: string }> = {
   combat: { label: 'Combat', text: 'Des Pokémon sauvages de la zone.' },
   evenement: { label: 'Événement', text: 'Une rencontre mystère, avec des choix.' },
@@ -97,7 +102,7 @@ export function renderMap(root: HTMLElement, run: Run, onPick: (row: number, col
       current && current.row === n.row && current.col === n.col ? 'current' : '',
     ].join(' ');
     return `<button class="${cls}" style="left:${p.x}px;top:${p.y}px" data-row="${n.row}" data-col="${n.col}"
-              data-tip="<b>${n.type === 'elite' && zone.eliteLabel ? zone.eliteLabel : NODE_INFO[n.type].label}</b><br>${n.type === 'elite' && zone.eliteLabel ? 'Un Pokémon Dynamax géant garde sa tanière.' : NODE_INFO[n.type].text}${cell(n) ? '<br>🟩 Une Cellule Zygarde : +2 PV max.' : ''}${isRocket(n) ? '<br>🎈 <b>La Team Rocket</b> plane au-dessus de cette case…' : ''}${n.legend ? `<br><b>${n.legend === 'zacian' ? 'Zacian' : 'Zamazenta'}</b> : ${n.legend === 'zacian' ? 'Gladius Maximus frappe un ennemi à chaque tour' : 'Aegis Maxima frappe un ennemi et te protège à chaque tour'}.` : ''}">${n.legend ? `<img src="${asset(`sprites/pokemon/front/${n.legend === 'zacian' ? 888 : 889}.png`)}" alt="">` : nodeIcon(n.type)}${cell(n) ? `<img class="zcell" src="${asset('sprites/items/zygarde-cell.png')}" alt="">` : ''}${isRocket(n) ? `<img class="rocket-balloon" src="${asset('ui/carte/ballon-rocket.webp')}" alt="">` : ''}</button>`;
+              data-tip="<b>${n.type === 'elite' && zone.eliteLabel ? zone.eliteLabel : nodeLabel(n.type)}</b><br>${n.type === 'elite' && zone.eliteLabel ? 'Un Pokémon Dynamax géant garde sa tanière.' : NODE_INFO[n.type].text}${cell(n) ? '<br>🟩 Une Cellule Zygarde : +2 PV max.' : ''}${isRocket(n) ? '<br>🎈 <b>La Team Rocket</b> plane au-dessus de cette case…' : ''}${n.legend ? `<br><b>${n.legend === 'zacian' ? 'Zacian' : 'Zamazenta'}</b> : ${n.legend === 'zacian' ? 'Gladius Maximus frappe un ennemi à chaque tour' : 'Aegis Maxima frappe un ennemi et te protège à chaque tour'}.` : ''}">${n.legend ? `<img src="${asset(`sprites/pokemon/front/${n.legend === 'zacian' ? 888 : 889}.png`)}" alt="">` : nodeIcon(n.type)}${cell(n) ? `<img class="zcell" src="${asset('sprites/items/zygarde-cell.png')}" alt="">` : ''}${isRocket(n) ? `<img class="rocket-balloon" src="${asset('ui/carte/ballon-rocket.webp')}" alt="">` : ''}</button>`;
   });
   const act = run.mode === 'nuit' ? 1 : run.act; // la Nuit Noire garde l'accueil de la Guilde
   if (START) nodes.unshift(`<button class="map-node node-start ${act === 2 ? 'celebi-start' : act === 3 ? 'celebi-start lacs-start' : ''} ${run.needsWelcome ? 'available' : 'visited'}" style="left:${startPos.x}px;top:${startPos.y}px" data-start="1"
@@ -125,7 +130,7 @@ export function renderMap(root: HTMLElement, run: Run, onPick: (row: number, col
         ${zone.rule === 'zygarde' ? `<p class="zone-rule"><b>🟩 Cellules Zygarde : ${run.cellsGot} / ${CELLS_FOR_CARD}</b><br><small>Chaque Cellule donne +${CELL_HP} PV max. À ${CELLS_FOR_CARD}, la carte signature de Zygarde rejoint ton deck.</small></p>` : ''}
         ${zone.rule === 'meteo-sauvage' ? '<p class="zone-rule"><b>🌦 Météo sauvage</b><br><small>Pluie, tempête de sable ou neige : la météo change à chaque combat.</small></p>' : ''}
         ${(['combat', 'evenement', 'centre', 'boutique', 'elite', 'tresor', 'coffre', 'pension', 'ct'] as NodeType[])
-          .map((t) => `<div class="legend-row"><span class="legend-icon node-${t}">${nodeIcon(t)}</span>${NODE_INFO[t].label}</div>`).join('')}
+          .map((t) => `<div class="legend-row"><span class="legend-icon node-${t}">${nodeIcon(t)}</span>${nodeLabel(t)}</div>`).join('')}
         <p class="legend-hint">Clique sur un nœud qui brille pour avancer.</p>
       </div>
     </div>`;
@@ -153,7 +158,7 @@ export function renderMap(root: HTMLElement, run: Run, onPick: (row: number, col
     if (node && run.relics.includes('kit-developpeur') && left > 0 && node.type !== 'boss' && node.type !== 'legende' && !node.legend) {
       root.onclick = null;
       return openDevKit(root, node, left, (type) => {
-        if (type && type !== node.type) { node.type = type; run.devKitUses = (run.devKitUses ?? 0) + 1; const rem = 3 - run.devKitUses; toast(`Kit du Développeur : la case devient ${NODE_INFO[type].label}${rem ? ` (encore ${rem} utilisation${rem > 1 ? 's' : ''})` : ' (dernière utilisation)'}`); }
+        if (type && type !== node.type) { node.type = type; run.devKitUses = (run.devKitUses ?? 0) + 1; const rem = 3 - run.devKitUses; toast(`Kit du Développeur : la case devient ${nodeLabel(type)}${rem ? ` (encore ${rem} utilisation${rem > 1 ? 's' : ''})` : ' (dernière utilisation)'}`); }
         onPick(row, col);
       }, () => renderMap(root, run, onPick, onStart));
     }
@@ -169,8 +174,8 @@ function openDevKit(root: HTMLElement, node: MapNode, left: number, done: (t: No
   layer.className = 'weave-layer devkit-layer';
   layer.innerHTML = `<div class="weave-box"><h2>Kit du Développeur</h2>
     <p>Changer la rencontre de cette case ? Encore <b>${left}</b> utilisation${left > 1 ? 's' : ''} pour la run.</p>
-    <div class="devkit-types">${DEV_TYPES.map((t) => `<button class="devkit-type ${t === node.type ? 'on' : ''}" data-t="${t}" data-tip="<b>${NODE_INFO[t].label}</b><br>${NODE_INFO[t].text}"><span class="legend-icon node-${t}">${nodeIcon(t)}</span><b>${NODE_INFO[t].label}</b></button>`).join('')}</div>
-    <div class="shop-actions"><button class="btn primary devkit-keep">Garder : ${NODE_INFO[node.type].label}</button><button class="btn devkit-cancel">Annuler</button></div></div>`;
+    <div class="devkit-types">${DEV_TYPES.map((t) => `<button class="devkit-type ${t === node.type ? 'on' : ''}" data-t="${t}" data-tip="<b>${nodeLabel(t)}</b><br>${NODE_INFO[t].text}"><span class="legend-icon node-${t}">${nodeIcon(t)}</span><b>${nodeLabel(t)}</b></button>`).join('')}</div>
+    <div class="shop-actions"><button class="btn primary devkit-keep">Garder : ${nodeLabel(node.type)}</button><button class="btn devkit-cancel">Annuler</button></div></div>`;
   (root.querySelector('.map-screen') ?? root).appendChild(layer);
   layer.querySelector('.devkit-keep')!.addEventListener('click', () => { layer.remove(); done(null); });
   layer.querySelector('.devkit-cancel')!.addEventListener('click', () => { layer.remove(); cancel(); });

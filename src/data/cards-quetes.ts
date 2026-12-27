@@ -39,7 +39,7 @@ export const QUEST_CARDS: CardDef[] = [
   // Branette : la malédiction qui se joue (et fait mal), 5 étapes
   ...RANCUNE_IDS.map((id, i): CardDef => ({
     id, name: `Rancune de Branette (${i}/${RANCUNE_USES})`, artName: 'Rancune de Branette', character: 'normal', pokeType: 'spectre', category: 'technique', rarity: 'depart',
-    cost: 1, target: 'ennemi', effects: [hpLoss(7), dmg(4)], upgrade: {}, special: true,
+    cost: 1, target: 'ennemi', effects: [hpLoss(7), dmg(4)], upgrade: { effects: [hpLoss(5), dmg(7)] }, special: true,
   })),
   // … qui devient une carte terrible
   {

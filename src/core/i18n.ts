@@ -19,6 +19,9 @@ const SKIP = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'INPUT']);
 const done = new WeakMap<Text, string>();
 
 /** Traduit un morceau de texte (garde les espaces autour et remet les nombres à leur place). */
+/** Mots français qui ne doivent pas rester dans une phrase traduite. */
+const FRW_LEFT = /\b(Inflige|Applique|Gagne|Pioche|Perds?|Récupère|dégâts|ennemis?|cartes?|par|coups?|subis?|les?|la|des?|du|et|une?|tours?)\b/;
+
 export function tr(s: string): string {
   const m = /^(\s*)([\s\S]*?)(\s*)$/.exec(s);
   if (!m || !m[2]) return s;
@@ -31,10 +34,18 @@ export function tr(s: string): string {
     const t = EN[key];
     if (t !== undefined) { let i = 0; return pre + t.replace(/#/g, () => nums[i++] ?? '') + post; }
   }
+  // plusieurs phrases (« Inflige 9 dégâts. Pioche 1 carte. ») : chacune à part, avant les gabarits avec « * »
+  // (sinon « * dégâts » avalerait « Gagne 5 Protection. Inflige 7 dégâts » et laisserait « Inflige » en français)
+  const parts = core.split(/(?<=[.!?…:])\s+(?=[A-ZÀ-ÖØ-Þ\d\uE000-\uE0FF+−(«•·])/);
+  if (parts.length > 1) {
+    const outs = parts.map((x) => tr(x));
+    if (outs.some((o, i) => o !== parts[i]) && !outs.some((o, i) => (o === parts[i] && FR.test(o)) || FRW_LEFT.test(o.replace(/Pok[ée](?:mon|dollars?|dex|ball)/gi, '')))) return pre + outs.join(' ') + post;
+  }
+  // tiret ou puce devant (« — Au début de chaque combat… ») : traduit la phrase derrière
+  const lead = /^([—–•·]\s+)([\s\S]+)$/.exec(core);
+  if (lead) { const inner = tr(lead[2]); if (inner !== lead[2]) return pre + lead[1] + inner + post; }
   const w = wild(core);
   if (w !== undefined) return pre + w + post;
-  // plusieurs phrases (« Inflige 9 dégâts. Pioche 1 carte. ») : chacune à part
-  const parts = core.split(/(?<=[.!?…:])\s+(?=[A-ZÀ-ÖØ-Þ\d\uE000-\uE0FF+−(«•·])/);
   if (parts.length > 1) {
     const outs = parts.map((x) => tr(x));
     if (outs.some((o, i) => o !== parts[i]) && !outs.some((o, i) => o === parts[i] && FR.test(o))) return pre + outs.join(' ') + post;

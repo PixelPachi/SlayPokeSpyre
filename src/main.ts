@@ -1,5 +1,5 @@
 import { cardDef } from './data/cards';
-import { installTranslator } from './core/i18n';
+import { installTranslator, lang } from './core/i18n';
 import { openDeckOverlay } from './ui/run-ui';
 import { setShownCreme } from './data/cremy';
 import { setAdaptableOwner, setEeveeForm } from './data/evoli';
@@ -873,7 +873,7 @@ function mysteryIntro(run: Run, title: string, text: string, go: () => void): vo
 
 function fight(run: Run, type: 'combat' | 'elite' | 'boss'): void {
   clear();
-  const labels = { combat: 'Combat', elite: run.zone.eliteLabel ?? 'Pokémon dominant', boss: 'Gardien' };
+  const labels = { combat: lang() === 'en' ? 'Battle' : 'Combat', elite: run.zone.eliteLabel ?? 'Pokémon dominant', boss: 'Gardien' };
   // Run du jour : un Pokémon jouable peut remplacer Dialga Primal, comme un champion du tournoi (en plus costaud)
   const champ = type === 'boss' && run.act === LAST_ACT && run.finalChampion ? finalChampionSetup(run) : undefined;
   const enemies = champ ? championEnemies(run.finalChampion!) : run.encounter(type);

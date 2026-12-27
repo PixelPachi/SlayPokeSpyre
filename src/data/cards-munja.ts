@@ -125,7 +125,7 @@ export const MUNJA_CARDS: CardDef[] = [
   c('roi-maledictions', 'Roi des Malédictions', 'spectre', 'talent', 'legendaire', 3, 'soi', [power('roi-maudit', 1)], { cost: 2 }),
   c('ningale-eternel', 'Ningale Éternel', 'insecte', 'talent', 'legendaire', 3, 'soi', [power('ningale-eternel', 1)], { keywords: ['innee'] }),
   // Âme (Nuée d'Esprits) : gratuite, pioche 2 cartes, épuisée
-  { ...c('ame', 'Âme', 'spectre', 'technique', 'depart', 0, 'soi', [draw(2)], {}, ['epuisee']), special: true },
+  { ...c('ame', 'Âme', 'spectre', 'technique', 'depart', 0, 'soi', [draw(2)], { effects: [draw(3)] }, ['epuisee']), special: true },
   // ——— Carte signature full art (bénédiction de Célébi) ———
   { ...c('eclosion-fantome', 'Éclosion Fantôme', 'spectre', 'talent', 'rare', 3, 'soi', [power('eclosion-fantome', 1)], { keywords: ['innee'] }), fullArt: true, special: true },
 ];

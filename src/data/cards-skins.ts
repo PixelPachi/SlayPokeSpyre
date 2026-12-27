@@ -303,7 +303,7 @@ export const SKIN_CARDS: CardDef[] = [
     PF('voile-nacre', 'Voile Nacré', 'fee', 'technique', 'depart', 1, 'soi', [prot(5), heal(1)], { effects: [prot(8), heal(2)] }),
     PF('doux-parfum', 'Doux Parfum', 'fee', 'technique', 'depart', 0, 'soi', [heal(1), draw(1)], { effects: [heal(2), draw(1)] }),
     NP('puredpois', 'Purédpois', 'poison', 'attaque', 'depart', 1, 'tous', [dmg(1), st('poison', 2, 'tous')], { effects: [dmg(2), st('poison', 3, 'tous')] }),
-    { ...duo('decharge-relais', 'Décharge Relais', 'poison', 'attaque', 'depart', 0, 'tous', [{ kind: 'declenche-poison' }], {}, ['epuisee']), special: true },
+    { ...duo('decharge-relais', 'Décharge Relais', 'poison', 'attaque', 'depart', 0, 'tous', [{ kind: 'declenche-poison' }], { effects: [st('poison', 2, 'tous'), { kind: 'declenche-poison' }] }, ['epuisee']), special: true },
     PF('aromatherapie', 'Aromathérapie', 'plante', 'technique', 'commune', 1, 'soi', [purge, { kind: 'decouverte', pool: 'aromates', count: 3 }], { effects: [purge, { kind: 'decouverte', pool: 'aromates', count: 3, upgraded: true }] }),
     PF('voeu-nacre', 'Vœu Nacré', 'fee', 'technique', 'commune', 1, 'soi', [heal(3), prot(3)], { effects: [heal(5), prot(5)] }),
     PF('garde-feerique', 'Garde Féerique', 'fee', 'technique', 'commune', 1, 'soi', [prot(6), st('epine', 2, 'soi')], { effects: [prot(9), st('epine', 3, 'soi')] }),
@@ -436,9 +436,9 @@ export const SKIN_CARDS: CardDef[] = [
     noe('neige-eternelle', 'Neige Éternelle', 'glace', 'attaque', 'peu-commune', 0, 'tous', [{ kind: 'gel-degats', amount: 6 }], { effects: [{ kind: 'gel-degats', amount: 9 }] }),
     sig(noe('nuit-de-noel', 'Nuit de Noël', 'glace', 'technique', 'legendaire', 3, 'soi', [{ kind: 'ouvre-cadeaux-main' }, { kind: 'ajoute-cadeaux', count: 3 }], { cost: 2, effects: [{ kind: 'ouvre-cadeaux-main' }, { kind: 'ajoute-cadeaux', count: 4 }] }, ['epuisee']), 'noel'),
     // Le Cadeau reçu à chaque tour (pas dans les récompenses)
-    { ...noe('liste-sage', 'Sage', 'fee', 'technique', 'depart', 0, 'soi', [{ kind: 'point-noel', side: 'sage' }], {}), special: true },
-    { ...noe('liste-turbulent', 'Turbulent', 'tenebres', 'technique', 'depart', 0, 'soi', [{ kind: 'point-noel', side: 'turbulent' }], {}), special: true },
-    { ...noe('cadeau-surprise', 'Cadeau Surprise', 'normal', 'technique', 'depart', 1, 'ennemi', [{ kind: 'ouvre-cadeau' }], {}, ['epuisee']), special: true },
+    { ...noe('liste-sage', 'Sage', 'fee', 'technique', 'depart', 0, 'soi', [{ kind: 'point-noel', side: 'sage' }], { effects: [{ kind: 'point-noel', side: 'sage' }, draw(1)] }), special: true },
+    { ...noe('liste-turbulent', 'Turbulent', 'tenebres', 'technique', 'depart', 0, 'soi', [{ kind: 'point-noel', side: 'turbulent' }], { effects: [{ kind: 'point-noel', side: 'turbulent' }, draw(1)] }), special: true },
+    { ...noe('cadeau-surprise', 'Cadeau Surprise', 'normal', 'technique', 'depart', 1, 'ennemi', [{ kind: 'ouvre-cadeau' }], { cost: 0 }, ['epuisee']), special: true },
   ]),
   // ——— Évoli Éclipse : cartes Solaires (1re carte du tour) et Lunaires (2e carte du tour) ———
   ...skin('evoli', 'ecl', 'eclipse', [

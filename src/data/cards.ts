@@ -148,13 +148,13 @@ CARDS.push(
   bossCard('g-felure-temporelle', 'Fêlure Temporelle', 'dragon', [{ kind: 'pa', amount: -1 }]),
 );
 // Cartes de zone : données au début d'un combat, pour ce combat seulement (jamais en récompense)
-const zoneCard = (d: Omit<CardDef, 'character' | 'rarity' | 'upgrade'>): CardDef => ({ ...d, character: 'normal', rarity: 'depart', upgrade: {}, special: true });
+const zoneCard = (d: Omit<CardDef, 'character' | 'rarity' | 'upgrade'>, upgrade: CardDef['upgrade'] = {}): CardDef => ({ ...d, character: 'normal', rarity: 'depart', upgrade, special: true });
 CARDS.push(
   // Parc Safari : l'ennemi qui allait attaquer se jette sur l'Appât (il se met en défense)
-  zoneCard({ id: 'z-appat', name: 'Appât', pokeType: 'normal', category: 'technique', cost: 1, target: 'ennemi', effects: [{ kind: 'appat', block: 6 }] }),
-  zoneCard({ id: 'z-caillou', name: 'Caillou', pokeType: 'normal', category: 'attaque', cost: 0, target: 'ennemi', effects: [{ kind: 'degats', amount: 3 }] }),
+  zoneCard({ id: 'z-appat', name: 'Appât', pokeType: 'normal', category: 'technique', cost: 1, target: 'ennemi', effects: [{ kind: 'appat', block: 6 }] }, { effects: [{ kind: 'appat', block: 9 }] }),
+  zoneCard({ id: 'z-caillou', name: 'Caillou', pokeType: 'normal', category: 'attaque', cost: 0, target: 'ennemi', effects: [{ kind: 'degats', amount: 3 }] }, { effects: [{ kind: 'degats', amount: 5 }] }),
   // Plaine Obsidienne : apaise le Seigneur frénétique pour ce tour
-  zoneCard({ id: 'z-baume', name: 'Baume', pokeType: 'plante', category: 'technique', cost: 1, target: 'ennemi', effects: [{ kind: 'baume' }] }),
+  zoneCard({ id: 'z-baume', name: 'Baume', pokeType: 'plante', category: 'technique', cost: 1, target: 'ennemi', effects: [{ kind: 'baume' }] }, { cost: 0 }),
 );
 CARDS.push(...RIOLU_CARDS, ...VIPELIERRE_CARDS, ...KANGOUREX_CARDS, ...CANINOS_CARDS, ...MEW_CARDS, ...NEUTRAL_CARDS, ...RONDOUDOU_CARDS, ...QUELORIOR_CARDS, ...DUO_CARDS, ...SKIN_CARDS, ...LAC_CARDS, ...CHROMA_CARDS, ...MIME_CARDS, ...MUNJA_CARDS, ...ZORUA_CARDS, ...ZERAORA_CARDS, ...BRINDIBOU_CARDS, ...CREMY_CARDS, ...PORYGON_CARDS, ...EVOLI_CARDS, ...EVOLUTION_CARDS, ...PRIMORDIAL_CARDS, ...SPIRITOMB_CARDS, ...QUEST_CARDS, ...TOURNOI_CARDS, ...NUIT_CARDS, ...RUSH_CARDS);
 // Ronflement et Blabla Dodo ne se jouent qu'endormi

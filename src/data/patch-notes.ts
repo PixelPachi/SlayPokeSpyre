@@ -4,6 +4,14 @@ export interface PatchNote { date: string; title: string; items: string[] }
 export const PATCH_NOTES: PatchNote[] = [
   {
     date: '27 décembre 2026',
+    title: 'Traductions et améliorations',
+    items: [
+      'Version anglaise : plus de 450 descriptions qui mélangeaient anglais et français sont maintenant entièrement traduites (Bad Eggs, cartes à plusieurs effets, Mur Lumière et Protection, glossaire…). Les cases « Combat » de la carte s’appellent « Battle » au lieu du type « Fighting ».',
+      'Toutes les cartes ont maintenant une amélioration : Appât, Caillou et Baume du Parc Safari, Décharge Synchro et Décharge Relais, Sage, Turbulent et Cadeau Surprise de Munja Noël, Âme, et la Rancune de Branette (5 PV perdus au lieu de 7, 7 dégâts).',
+    ],
+  },
+  {
+    date: '27 décembre 2026',
     title: 'Crèmy : le Four',
     items: [
       'Nouvel archétype pour Crèmy, le Four (15 nouvelles cartes) : enfourne une carte de ta main, elle cuit pendant un tour, puis revient Dorée (améliorée pour le combat, et 1 PA de moins), avec son propre cadre doré « sorti du four ».',

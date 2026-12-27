@@ -25,7 +25,7 @@ export const DUO_CARDS: CardDef[] = [
   P('coup-main', "Coup d'Main", 'normal', 'technique', 'commune', 0, 'soi', [draw(1)], { effects: [draw(2)] }),
   N('etincelle', 'Étincelle', 'electrik', 'attaque', 'commune', 1, 'ennemi', [dmg(0, { parProtection: true })], { effects: [dmg(3, { parProtection: true })] }),
   // Surcharge : créée quand on alterne Posipi → Négapi → Posipi → Négapi dans le même tour
-  c('decharge-synchro', 'Décharge Synchro', 'electrik', 'attaque', 'depart', 0, 'tous', [dmg(15), st('etourdi', 1, 'tous')], {}, ['epuisee']),
+  c('decharge-synchro', 'Décharge Synchro', 'electrik', 'attaque', 'depart', 0, 'tous', [dmg(15), st('etourdi', 1, 'tous')], { effects: [dmg(20), st('etourdi', 1, 'tous')] }, ['epuisee']),
 
   // ——— Posipi : communes ———
   P('etincelle-relais', 'Étincelle Relais', 'electrik', 'attaque', 'commune', 1, 'ennemi', [dmg(6), { kind: 'si-relais', fx: [draw(1), pa(1)] }], { effects: [dmg(9), { kind: 'si-relais', fx: [draw(1), pa(1)] }] }),
