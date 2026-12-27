@@ -4,6 +4,14 @@ export interface PatchNote { date: string; title: string; items: string[] }
 export const PATCH_NOTES: PatchNote[] = [
   {
     date: '27 décembre 2026',
+    title: 'Tarot en haute définition',
+    items: [
+      'Les 22 arcanes du Tarot ont été redessinées en haute définition : elles ne sont plus floues en grand écran. Chaque carte garde son Pokémon.',
+      'Les cadres de Brindibou d’Hisui et de Porygon ont été refaits au bon format : le texte des cartes ne déborde plus.',
+    ],
+  },
+  {
+    date: '27 décembre 2026',
     title: 'Brindibou d’Hisui',
     items: [
       'Nouveau skin de Brindibou : Brindibou d’Hisui (Plante/Vol), qui évolue en Efflèche d’Hisui puis en Archéduc d’Hisui (Plante/Combat). Pour le débloquer, mets K.O. 15 Pokémon de type Combat en jouant Brindibou.',
