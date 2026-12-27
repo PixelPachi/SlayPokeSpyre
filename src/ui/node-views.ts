@@ -367,7 +367,9 @@ export function renderShop(root: HTMLElement, run: Run, done: Done, onAttack?: (
   /** Ristourne du Flambeur : −5 % sur tout le marché par tranche de 50 ₽ placés (−50 % au plus). */
   const rebate = () => (run.gambler ? Math.min(0.5, Math.floor(run.kecleonInvest / 50) * 0.05) : 0);
   // Kecleon chromatique : moitié prix ; Flambeur : la ristourne de ses placements
-  const price = (p: number) => Math.floor(p * (shiny ? 0.5 : 1) * (1 - rebate()));
+  // Carte Membre : −20 % sur tout le marché, et chaque article acheté est aussitôt remplacé
+  const member = run.relics.includes('carte-membre');
+  const price = (p: number) => Math.floor(p * (shiny ? 0.5 : 1) * (1 - rebate()) * (member ? 0.8 : 1));
   // Quelorior : les cartes sont exposées mais grisées, il ne peut pas les acheter
   // Boss Rush : Quelorior trouve chez Kecleon des capacités d'ennemis copiées (et, rarement, une signature)
   const rushCopies = run.mode === 'rush' && run.noCardGain;
@@ -384,11 +386,29 @@ export function renderShop(root: HTMLElement, run: Run, done: Done, onAttack?: (
   let pickedItem: number | null = null;
   let pickedBerry: number | null = null;
   let looted = false;
-  const sale = run.rng.int(0, 4);
+  let sale = run.rng.int(0, 4);
   if (offers[sale]) offers[sale].base = Math.floor(offers[sale].base / 2);
   if (offers[sale]) offers[sale].price = price(offers[sale].base);
   let removed = false;
   let picked: number | null = null;
+  /** Carte Membre : un nouvel article remplace celui qu'on vient d'acheter (pas quand le marché est pillé). */
+  const restock = (kind: 'carte' | 'objet' | 'baie', i: number) => {
+    if (!member || looted) return;
+    if (kind === 'carte') {
+      const shown = new Set(offers.map((o) => o.id));
+      const pool = i >= 5 ? run.neutralChoices(4) : run.cardChoices('boutique', 4);
+      const id = pool.find((x) => !shown.has(x)) ?? pool[0];
+      if (id) offers[i] = { id, base: cardPrice(id), price: price(cardPrice(id)), sold: false };
+      if (i === sale) sale = -1; // la promo à −50 % était sur la carte achetée
+    } else if (kind === 'objet') {
+      const shown = new Set(items.map((o) => o.id));
+      const id = run.rollRelics(4).find((x) => !shown.has(x) && !run.relics.includes(x));
+      if (id) items[i] = { id, base: relicPrice(id), price: price(relicPrice(id)), sold: false };
+    } else {
+      const id = run.rollBerry();
+      berries[i] = { id, base: berryPrice(id), price: price(berryPrice(id)), sold: false };
+    }
+  };
 
   let carpetOpen = false;
   let rushTab: 'menu' | 'cartes' | 'objets' = 'menu';
@@ -408,7 +428,7 @@ export function renderShop(root: HTMLElement, run: Run, done: Done, onAttack?: (
     const priceTag = (o: { price: number; sold: boolean }, extra = '') => `<div class="price ${!o.sold && run.money < o.price ? 'too-expensive' : ''}">${o.sold ? 'Vendu' : `${o.price} ₽`}${extra}</div>`;
     const carpetHead = `
       <div class="carpet-head">
-        <h2>${looted ? 'Sers-toi : tout est gratuit !' : shiny ? '★ Tout est à moitié prix !' : run.gambler && rebate() ? `💼 Ristourne de l’associé : −${Math.round(rebate() * 100)} % !` : 'Les articles de Kecleon'}</h2>
+        <h2>${looted ? 'Sers-toi : tout est gratuit !' : shiny ? `★ Tout est à moitié prix !${member ? ' Et −20 % de plus (Carte Membre) !' : ''}` : member ? '💳 Carte Membre : −20 % sur tout, et Kecleon remplace tout ce que tu achètes !' : run.gambler && rebate() ? `💼 Ristourne de l’associé : −${Math.round(rebate() * 100)} % !` : 'Les articles de Kecleon'}</h2>
         <span class="carpet-money">${run.money} ₽</span>
         <button class="btn close-carpet">← Retour à l’échoppe</button>
       </div>
@@ -524,6 +544,7 @@ export function renderShop(root: HTMLElement, run: Run, done: Done, onAttack?: (
           run.addBerry(o.id);
           o.sold = true;
           pickedBerry = null;
+          restock('baie', i);
         } else {
           pickedBerry = pickedBerry === i ? null : i;
         }
@@ -557,6 +578,7 @@ export function renderShop(root: HTMLElement, run: Run, done: Done, onAttack?: (
           run.addCard(o.id);
           o.sold = true;
           picked = null;
+          if (!rushCopies) restock('carte', i);
         } else {
           picked = picked === i ? null : i;
         }
@@ -574,6 +596,7 @@ export function renderShop(root: HTMLElement, run: Run, done: Done, onAttack?: (
           sfx('tenu');
           o.sold = true;
           pickedItem = null;
+          restock('objet', i);
         } else {
           pickedItem = pickedItem === i ? null : i;
         }

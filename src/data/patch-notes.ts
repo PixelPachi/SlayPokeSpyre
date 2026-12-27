@@ -13,6 +13,7 @@ export const PATCH_NOTES: PatchNote[] = [
       'Pension : nouvelle option « Laisser une carte pour plus tard ». La carte reste à la Pension, même pour tes prochaines parties et avec n’importe quel Pokémon, et gagne une amélioration à chaque visite d’une Pension (d’abord +, puis +1 à toutes ses valeurs).',
       'Pension : pour la fusion, les cartes choisies restent en surbrillance (clique dessus pour changer d’avis), puis appuie sur « Fusionner ».',
       'Nouvel objet tenu rare : le Protecteur. Tu ne peux pas perdre plus de 20 PV par tour.',
+      'Nouvel objet tenu rare : la Carte Membre. Au Marché Kecleon, tout coûte 20 % de moins, et chaque article acheté est aussitôt remplacé par un nouveau.',
       'Album photo (Historique) : tes plus beaux moments s’y collent tout seuls, comme les Pokémon chromatiques croisés, les gardiens vaincus, les coups records, les quêtes, les victoires et les nouveaux Pokémon.',
     ],
   },

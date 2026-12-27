@@ -377,6 +377,8 @@ export const RELICS: RelicDef[] = [
     text: 'Commence chaque combat avec 5 Clone (Protection persistante, elle ne disparaît que cassée).' },
   { id: 'lunettes-noires', name: 'Lunettes Noires', sprite: 'lunettes-noires', rarity: 'commun', owner: 'commun',
     text: 'Au début de chaque combat, tous les ennemis ont Défense −1.' },
+  { id: 'carte-membre', name: 'Carte Membre', sprite: 'member-card', rarity: 'rare', owner: 'commun',
+    text: 'Marché Kecleon : −20 % sur tout, et chaque article acheté est aussitôt remplacé par un nouveau.' },
   { id: 'protecteur', name: 'Protecteur', sprite: 'protector', rarity: 'rare', owner: 'commun',
     text: 'Tu ne peux pas perdre plus de 20 PV par tour.' },
   { id: 'restes', name: 'Restes', sprite: 'leftovers', rarity: 'commun', owner: 'commun',

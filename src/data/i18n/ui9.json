@@ -855,5 +855,13 @@
 "Protecteur : aucun dégât de plus ce tour !": "Protector: no more damage this turn!",
 "Protecteur : pas plus de * PV perdus ce tour !": "Protector: no more than * HP lost this turn!",
 "Nouvel objet tenu rare : le Protecteur. Tu ne peux pas perdre plus de # PV par tour.": "New rare held item: the Protector. You can't lose more than # HP per turn.",
-"Nouvel événement : la poupée abandonnée. Branette te confie sa Rancune, une malédiction qui se joue mais te fait mal… Joue-la # fois et elle devient Revanche Maudite (# dégâts à tous les ennemis et Peur, Épuisée).": "New event: the abandoned doll. Banette gives you its Grudge, a curse you can play but that hurts you... Play it # times and it becomes Cursed Revenge (# damage to all enemies and Fear, Exhaust)."
+"Nouvel événement : la poupée abandonnée. Branette te confie sa Rancune, une malédiction qui se joue mais te fait mal… Joue-la # fois et elle devient Revanche Maudite (# dégâts à tous les ennemis et Peur, Épuisée).": "New event: the abandoned doll. Banette gives you its Grudge, a curse you can play but that hurts you... Play it # times and it becomes Cursed Revenge (# damage to all enemies and Fear, Exhaust).",
+"Carte Membre": "Member Card",
+"Marché Kecleon : −# % sur tout, et chaque article acheté est aussitôt remplacé par un nouveau.": "Kecleon Market: −# % on everything, and every item you buy is instantly replaced by a new one.",
+"Marché Kecleon : # % sur tout, et chaque article acheté est aussitôt remplacé par un nouveau.": "Kecleon Market: # % on everything, and every item you buy is instantly replaced by a new one.",
+"💳 Carte Membre : −# % sur tout, et Kecleon remplace tout ce que tu achètes !": "💳 Member Card: −# % on everything, and Kecleon replaces everything you buy!",
+"💳 Carte Membre : # % sur tout, et Kecleon remplace tout ce que tu achètes !": "💳 Member Card: # % on everything, and Kecleon replaces everything you buy!",
+"★ Tout est à moitié prix ! Et −# % de plus (Carte Membre) !": "★ Everything is half price! And −# % more (Member Card)!",
+"★ Tout est à moitié prix ! Et # % de plus (Carte Membre) !": "★ Everything is half price! And # % more (Member Card)!",
+"Nouvel objet tenu rare : la Carte Membre. Au Marché Kecleon, tout coûte # % de moins, et chaque article acheté est aussitôt remplacé par un nouveau.": "New rare held item: the Member Card. At the Kecleon Market, everything costs # % less, and every item you buy is instantly replaced by a new one."
 }
