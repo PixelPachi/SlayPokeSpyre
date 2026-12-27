@@ -16,7 +16,7 @@ const FILE_TRACKS: Record<string, string> = {
   'terres-sauvages': 'music/terres-sauvages.mp3', // Épée et Bouclier : Terres Sauvages
   'zone-zero': 'music/zone-zero.mp3', // Écarlate et Violet : Zone Zéro
   'ultra-breche': 'music/ultra-breche.mp3', // Ultra-Soleil et Ultra-Lune : Ultra-Dimension (Zéroïd)
-  'monde-glitche': 'music/monde-glitche.mp3', // Ultra-Soleil et Ultra-Lune : Ultra-Ruine
+  'monde-glitche': 'music/monde-glitche.mp3', // Ultra-Soleil et Ultra-Lune : Ultra-Centrale
   'monde-distorsion': 'music/monde-distorsion.mp3', // Platine : Monde Distorsion
   giratina: 'music/giratina.mp3', // Diamant Étincelant et Perle Scintillante : combat contre Giratina
   'puits-ramoloss': 'music/puits-ramoloss.mp3', // Slowpoke Well
@@ -40,6 +40,10 @@ const FILE_TRACKS: Record<string, string> = {
   'foret-de-neuvartault': 'music/foret-de-neuvartault.mp3', // Forêt de Neuvartault (X / Y)
   'grotte-taupiqueur': 'music/grotte-taupiqueur.mp3', // Grottes (X / Y)
   'tour-carillon': 'music/tour-carillon.mp3', // Tour Carillon (Or HeartGold / Argent SoulSilver)
+  'parc-safari': 'music/parc-safari.mp3', // Parc Naturel (Or HeartGold / Argent SoulSilver, remasterisé)
+  'plaine-obsidienne': 'music/plaine-obsidienne.mp3', // Légendes Pokémon Arceus : Plaine Obsidienne
+  'grotte-termi': 'music/grotte-termi.mp3', // X / Y : Centrale de Kalos
+  'bosquet-tague': 'music/bosquet-tague.mp3',
   'sommet-tour-du-temps': 'music/sommet-tour-du-temps.mp3', // Tour du Temps (Explorateurs du Ciel)
   // Combats de gardiens des actes 1, 2 et 3 : Boss Battle (Explorateurs du Ciel)
   // Tournoi des Champions : Épée et Bouclier, combat contre un champion d'arène, et combat contre le Maître

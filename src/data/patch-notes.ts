@@ -7,6 +7,7 @@ export const PATCH_NOTES: PatchNote[] = [
     title: 'Tarot en haute définition',
     items: [
       'Les 22 arcanes du Tarot ont été redessinées en haute définition : elles ne sont plus floues en grand écran. Chaque carte garde son Pokémon.',
+      'Nouvelles musiques : Parc Safari, Plaine Obsidienne, Grotte Termi et Bosquet Tagué ont maintenant leur vraie musique, et le Monde Glitché passe à la musique de l’Ultra-Centrale. Toutes les zones ont désormais une vraie musique.',
       '8 illustrations d’événements redessinées, avec des Pokémon fidèles à leur vrai design : Méditikka, Kangourex, Exagide, Rhinocorne, Cerbyllin, Manternel, Chartor et Xatu.',
       'Les cadres de Brindibou d’Hisui et de Porygon ont été refaits au bon format : le texte des cartes ne déborde plus.',
     ],
