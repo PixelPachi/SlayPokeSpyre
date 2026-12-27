@@ -2952,10 +2952,10 @@ html[lang="en"] .field.drop-zone::after { content: 'Release to play'; }
 
 /* Le Four de Crèmy : les cartes qui cuisent, et les cartes Dorées en main */
 .cremy-oven { position: absolute; right: -58px; bottom: 70px; display: flex; align-items: center; gap: 4px; padding: 4px 10px 4px 6px; border-radius: 18px; background: linear-gradient(#5a2d1a, #2e150b); border: 2px solid #b8642c; color: #ffe2b8; font: 800 16px var(--font-title, sans-serif); box-shadow: 0 3px 8px #0008; cursor: help; pointer-events: auto; z-index: 3; }
-.cremy-oven .oven-ico { font-size: 20px; filter: grayscale(0.8) brightness(0.8); }
+.cremy-oven .oven-ico { width: 40px; height: 40px; margin: -10px 0 -10px -8px; filter: grayscale(0.7) brightness(0.75); }
 .cremy-oven.on { border-color: #ff9a3c; box-shadow: 0 0 14px #ff8a2a99, 0 3px 8px #0008; }
-.cremy-oven.on .oven-ico { filter: none; animation: oven-flame 0.9s ease-in-out infinite alternate; }
+.cremy-oven.on .oven-ico { filter: drop-shadow(0 0 6px #ff9a3c); animation: oven-flame 0.9s ease-in-out infinite alternate; }
 .cremy-oven small { font-size: 12px; color: #ffd76a; }
-@keyframes oven-flame { from { transform: scale(1) rotate(-4deg); } to { transform: scale(1.18) rotate(4deg); } }
+@keyframes oven-flame { from { transform: scale(1) rotate(-3deg); } to { transform: scale(1.1) rotate(3deg); } }
 .hand .card.doree { box-shadow: 0 0 0 3px #ffd84a, 0 0 22px #ffcc33cc, 0 6px 14px #0009; }
 .hand .card.doree::after { content: '✨ Dorée'; position: absolute; top: -12px; left: 50%; transform: translateX(-50%); padding: 1px 8px; border-radius: 8px; background: linear-gradient(#ffe48a, #d9a520); color: #4a2e00; font: 800 11px var(--font-title, sans-serif); white-space: nowrap; pointer-events: none; z-index: 5; }

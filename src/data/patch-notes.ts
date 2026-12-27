@@ -6,7 +6,7 @@ export const PATCH_NOTES: PatchNote[] = [
     date: '27 décembre 2026',
     title: 'Crèmy : le Four',
     items: [
-      'Nouvel archétype pour Crèmy, le Four (15 nouvelles cartes) : enfourne une carte de ta main, elle cuit pendant un tour, puis revient Dorée (améliorée pour le combat, et 1 PA de moins).',
+      'Nouvel archétype pour Crèmy, le Four (15 nouvelles cartes) : enfourne une carte de ta main, elle cuit pendant un tour, puis revient Dorée (améliorée pour le combat, et 1 PA de moins), avec son propre cadre doré « sorti du four ».',
       'Parmi les cartes du Four : Enfourner, Tarte Tatin (qui enfourne une copie d’elle-même), Minuteur, Fournée Royale, et les talents Four à Bois, Grand Four et Chef Pâtissier. Les cartes se débloquent avec les niveaux de Crèmy.',
       'Le Ruban en Sucre fonctionne maintenant comme l’orbe Obscure du Défectueux : il commence à 6 dégâts et en gagne 4 à chaque fin de tour (avec l’Arôme). Dégusté, il inflige tous ses dégâts à l’ennemi qui a le moins de PV.',
       'Pièce Montée devient un talent.',

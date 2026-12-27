@@ -465,8 +465,8 @@ export class CombatView {
   private ovenGauge(): string {
     const c = this.combat;
     const list = c.crem.oven.map((x) => `${esc(c.def(x.card).name)}${x.turns > 1 ? ` (encore ${x.turns} tours)` : ''}`);
-    const tip = `<b>🔥 Le Four</b><br>${list.length ? `En train de cuire : ${list.join(', ')}.<br>Elles reviennent dans ta main au début de ton prochain tour, <b>Dorées</b> : améliorées pour le combat, et 1 PA de moins.` : 'Vide. Enfourne une carte : elle cuit pendant un tour et revient Dorée (améliorée pour le combat, 1 PA de moins).'}${c.crem.baked ? `<br>Cartes sorties du four ce combat : ${c.crem.baked}.` : ''}`;
-    return `<div class="cremy-oven ${list.length ? 'on' : ''}" data-tip="${esc(tip)}"><span class="oven-ico">🔥</span><b>${list.length}</b>${c.crem.baked ? `<small>✨${c.crem.baked}</small>` : ''}</div>`;
+    const tip = `<b>Le Four</b><br>${list.length ? `En train de cuire : ${list.join(', ')}.<br>Elles reviennent dans ta main au début de ton prochain tour, <b>Dorées</b> : améliorées pour le combat, et 1 PA de moins.` : 'Vide. Enfourne une carte : elle cuit pendant un tour et revient Dorée (améliorée pour le combat, 1 PA de moins).'}${c.crem.baked ? `<br>Cartes sorties du four ce combat : ${c.crem.baked}.` : ''}`;
+    return `<div class="cremy-oven ${list.length ? 'on' : ''}" data-tip="${esc(tip)}"><img class="oven-ico" src="${asset('ui/cremy/four.webp')}" alt=""><b>${list.length}</b>${c.crem.baked ? `<small>✨${c.crem.baked}</small>` : ''}</div>`;
   }
 
   /** Crèmy : sucreries posées au-dessus de sa tête (la première est la prochaine dégustée). */
@@ -691,7 +691,7 @@ export class CombatView {
     const astral = `${fl.sol ? 'astral-sol' : ''} ${fl.lun ? 'astral-lun' : ''} ${c.isCopy(card) ? 'usurpee' : ''}`;
     const html = renderCard(d, {
       uid: card.uid,
-      frame: c.isCopy(card) ? 'usurpee' : undefined,
+      frame: c.isCopy(card) ? 'usurpee' : c.goldUids.has(card.uid) ? 'doree' : undefined, // Dorée : le cadre « sorti du four »
       classes: `${astral} ${playable ? 'playable' : 'unplayable'} ${this.selected === card.uid ? 'selected' : ''} ${eff} ${c.duo && d.duoSide && d.duoSide !== c.duo.front && playable ? `duo-relay ${c.nectar ? `relay-${d.duoSide}` : ''}` : ''} ${c.chromaCharm && ((c.player.statuses.etincelle ?? 0) >= 5 || c.isChromaCard(card.uid)) && playable ? 'chroma-next' : ''} ${c.dreamUids.has(card.uid) ? 'dream-card' : ''} ${c.goldUids.has(card.uid) ? 'doree' : ''}`,
       style: `--rot:${(i - mid) * 4}deg;--lift:${Math.abs(i - mid) * 6}px`,
       text: cardText(d, dmg, base && base.kind === 'degats' ? base.amount : null),
