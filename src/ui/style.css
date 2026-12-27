@@ -2950,12 +2950,11 @@ html[lang="en"] .field.drop-zone::after { content: 'Release to play'; }
 /* Ruban en Sucre (orbe Obscure) : ses dégâts accumulés */
 .sweet .sweet-charge { position: absolute; bottom: -6px; right: -8px; min-width: 20px; padding: 0 4px; border-radius: 10px; background: #3b1f5c; color: #f3dcff; font: 800 13px/20px var(--font-title, sans-serif); text-align: center; box-shadow: 0 0 0 2px #b77cff; pointer-events: none; }
 
-/* Le Four de Crèmy : les cartes qui cuisent, et les cartes Dorées en main */
-.cremy-oven { position: absolute; right: -58px; bottom: 70px; display: flex; align-items: center; gap: 4px; padding: 4px 10px 4px 6px; border-radius: 18px; background: linear-gradient(#5a2d1a, #2e150b); border: 2px solid #b8642c; color: #ffe2b8; font: 800 16px var(--font-title, sans-serif); box-shadow: 0 3px 8px #0008; cursor: help; pointer-events: auto; z-index: 3; }
-.cremy-oven .oven-ico { width: 40px; height: 40px; margin: -10px 0 -10px -8px; filter: grayscale(0.7) brightness(0.75); }
-.cremy-oven.on { border-color: #ff9a3c; box-shadow: 0 0 14px #ff8a2a99, 0 3px 8px #0008; }
-.cremy-oven.on .oven-ico { filter: drop-shadow(0 0 6px #ff9a3c); animation: oven-flame 0.9s ease-in-out infinite alternate; }
-.cremy-oven small { font-size: 12px; color: #ffd76a; }
-@keyframes oven-flame { from { transform: scale(1) rotate(-3deg); } to { transform: scale(1.1) rotate(3deg); } }
+/* Le Four de Crèmy : juste le four, avec le nombre de cartes qui cuisent dessus */
+.cremy-oven { position: absolute; right: -62px; bottom: 60px; width: 58px; height: 58px; cursor: help; pointer-events: auto; z-index: 3; }
+.cremy-oven .oven-ico { width: 58px; height: 58px; filter: grayscale(0.6) brightness(0.8) drop-shadow(0 3px 4px #0008); }
+.cremy-oven.on .oven-ico { filter: drop-shadow(0 0 8px #ff9a3c) drop-shadow(0 3px 4px #0008); animation: oven-flame 0.9s ease-in-out infinite alternate; }
+.cremy-oven .oven-num { position: absolute; right: -4px; bottom: -2px; min-width: 22px; height: 22px; padding: 0 5px; border-radius: 11px; background: #3a1c0e; border: 2px solid #ff9a3c; color: #ffe2b8; font: 800 14px/18px var(--font-title, sans-serif); text-align: center; box-sizing: border-box; }
+@keyframes oven-flame { from { transform: scale(1) rotate(-3deg); } to { transform: scale(1.08) rotate(3deg); } }
 .hand .card.doree { box-shadow: 0 0 0 3px #ffd84a, 0 0 22px #ffcc33cc, 0 6px 14px #0009; }
 .hand .card.doree::after { content: '✨ Dorée'; position: absolute; top: -12px; left: 50%; transform: translateX(-50%); padding: 1px 8px; border-radius: 8px; background: linear-gradient(#ffe48a, #d9a520); color: #4a2e00; font: 800 11px var(--font-title, sans-serif); white-space: nowrap; pointer-events: none; z-index: 5; }

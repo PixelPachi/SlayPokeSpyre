@@ -466,7 +466,7 @@ export class CombatView {
     const c = this.combat;
     const list = c.crem.oven.map((x) => `${esc(c.def(x.card).name)}${x.turns > 1 ? ` (encore ${x.turns} tours)` : ''}`);
     const tip = `<b>Le Four</b><br>${list.length ? `En train de cuire : ${list.join(', ')}.<br>Elles reviennent dans ta main au début de ton prochain tour, <b>Dorées</b> : améliorées pour le combat, et 1 PA de moins.` : 'Vide. Enfourne une carte : elle cuit pendant un tour et revient Dorée (améliorée pour le combat, 1 PA de moins).'}${c.crem.baked ? `<br>Cartes sorties du four ce combat : ${c.crem.baked}.` : ''}`;
-    return `<div class="cremy-oven ${list.length ? 'on' : ''}" data-tip="${esc(tip)}"><img class="oven-ico" src="${asset('ui/cremy/four.webp')}" alt=""><b>${list.length}</b>${c.crem.baked ? `<small>✨${c.crem.baked}</small>` : ''}</div>`;
+    return `<div class="cremy-oven ${list.length ? 'on' : ''}" data-tip="${esc(tip)}"><img class="oven-ico" src="${asset('ui/cremy/four.webp')}" alt=""><b class="oven-num">${list.length}</b></div>`;
   }
 
   /** Crèmy : sucreries posées au-dessus de sa tête (la première est la prochaine dégustée). */
