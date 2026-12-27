@@ -4,6 +4,19 @@ export interface PatchNote { date: string; title: string; items: string[] }
 export const PATCH_NOTES: PatchNote[] = [
   {
     date: '27 décembre 2026',
+    title: 'Quêtes, Team Rocket et album photo',
+    items: [
+      'Trois quêtes rares en deux temps : aide Shaymin à faire refleurir un champ, défends un Magicarpe moqué, ou écoute le présage d’Absol. À l’acte suivant, ils reviennent… avec une carte full art à la clé (Fulmigraine, Colère du Léviator, Psycho Boost).',
+      'Le présage d’Absol annonce une catastrophe : à l’acte 2, Deoxys tombe du ciel et tu dois l’affronter avec Absol sous son emprise !',
+      'La Team Rocket ! Une fois par run, sur un des trois premiers actes, leur montgolfière Miaouss plane au-dessus d’une case de la carte. Affronte deux Pokémon de Jessie et James pour gagner la carte full art Double Ennuis.',
+      'Nouvel événement : la poupée abandonnée. Branette te confie sa Rancune, une malédiction qui se joue mais te fait mal… Joue-la 5 fois et elle devient Revanche Maudite (20 dégâts à tous les ennemis et Peur).',
+      'Pension : nouvelle option « Laisser une carte pour plus tard ». La carte reste à la Pension, même pour tes prochaines parties et avec n’importe quel Pokémon, et gagne une amélioration à chaque visite d’une Pension (d’abord +, puis +1 à toutes ses valeurs).',
+      'Pension : pour la fusion, les cartes choisies restent en surbrillance (clique dessus pour changer d’avis), puis appuie sur « Fusionner ».',
+      'Album photo (Historique) : tes plus beaux moments s’y collent tout seuls, comme les Pokémon chromatiques croisés, les gardiens vaincus, les coups records, les quêtes, les victoires et les nouveaux Pokémon.',
+    ],
+  },
+  {
+    date: '27 décembre 2026',
     title: 'Tarot en haute définition',
     items: [
       'Les 22 arcanes du Tarot ont été redessinées en haute définition : elles ne sont plus floues en grand écran. Chaque carte garde son Pokémon.',

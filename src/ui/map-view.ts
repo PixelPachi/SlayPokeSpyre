@@ -1,4 +1,5 @@
 // Carte de l'acte, façon Slay the Spire : on monte de nœud en nœud jusqu'au gardien.
+import { rocketSpot } from '../data/events-quetes';
 import { LAC_GUIDES, type LacGuide } from '../data/events-lacs';
 import { BOSS_ROW, CELL_HP, CELLS_FOR_CARD, MAP_COLS, MAP_ROWS, type MapNode, type NodeType, type Run } from '../core/run';
 import { openTeraPicker } from './tera-picker';
@@ -84,6 +85,9 @@ export function renderMap(root: HTMLElement, run: Run, onPick: (row: number, col
     lines.unshift(`<line x1="${startPos.x}" y1="${startPos.y}" x2="${b.x}" y2="${b.y}" class="path ${!run.needsWelcome && visited(0, n.col) ? 'walked' : ''} ${run.needsWelcome ? '' : !current ? 'open' : ''}"/>`);
   }
   const cell = (n: MapNode) => zone.rule === 'zygarde' && run.zygardeCells.includes(`${n.row}-${n.col}`);
+  // Team Rocket : la montgolfière Miaouss plane au-dessus d'une case (une seule fois par run)
+  const rocket = rocketSpot(run);
+  const isRocket = (n: MapNode) => rocket === `${n.row}-${n.col}`;
   const nodes = run.map.flat().map((n) => {
     const p = pos(n);
     const cls = [
@@ -93,7 +97,7 @@ export function renderMap(root: HTMLElement, run: Run, onPick: (row: number, col
       current && current.row === n.row && current.col === n.col ? 'current' : '',
     ].join(' ');
     return `<button class="${cls}" style="left:${p.x}px;top:${p.y}px" data-row="${n.row}" data-col="${n.col}"
-              data-tip="<b>${n.type === 'elite' && zone.eliteLabel ? zone.eliteLabel : NODE_INFO[n.type].label}</b><br>${n.type === 'elite' && zone.eliteLabel ? 'Un Pokémon Dynamax géant garde sa tanière.' : NODE_INFO[n.type].text}${cell(n) ? '<br>🟩 Une Cellule Zygarde : +2 PV max.' : ''}${n.legend ? `<br><b>${n.legend === 'zacian' ? 'Zacian' : 'Zamazenta'}</b> : ${n.legend === 'zacian' ? 'Gladius Maximus frappe un ennemi à chaque tour' : 'Aegis Maxima frappe un ennemi et te protège à chaque tour'}.` : ''}">${n.legend ? `<img src="${asset(`sprites/pokemon/front/${n.legend === 'zacian' ? 888 : 889}.png`)}" alt="">` : nodeIcon(n.type)}${cell(n) ? `<img class="zcell" src="${asset('sprites/items/zygarde-cell.png')}" alt="">` : ''}</button>`;
+              data-tip="<b>${n.type === 'elite' && zone.eliteLabel ? zone.eliteLabel : NODE_INFO[n.type].label}</b><br>${n.type === 'elite' && zone.eliteLabel ? 'Un Pokémon Dynamax géant garde sa tanière.' : NODE_INFO[n.type].text}${cell(n) ? '<br>🟩 Une Cellule Zygarde : +2 PV max.' : ''}${isRocket(n) ? '<br>🎈 <b>La Team Rocket</b> plane au-dessus de cette case…' : ''}${n.legend ? `<br><b>${n.legend === 'zacian' ? 'Zacian' : 'Zamazenta'}</b> : ${n.legend === 'zacian' ? 'Gladius Maximus frappe un ennemi à chaque tour' : 'Aegis Maxima frappe un ennemi et te protège à chaque tour'}.` : ''}">${n.legend ? `<img src="${asset(`sprites/pokemon/front/${n.legend === 'zacian' ? 888 : 889}.png`)}" alt="">` : nodeIcon(n.type)}${cell(n) ? `<img class="zcell" src="${asset('sprites/items/zygarde-cell.png')}" alt="">` : ''}${isRocket(n) ? `<img class="rocket-balloon" src="${asset('ui/carte/ballon-rocket.webp')}" alt="">` : ''}</button>`;
   });
   const act = run.mode === 'nuit' ? 1 : run.act; // la Nuit Noire garde l'accueil de la Guilde
   if (START) nodes.unshift(`<button class="map-node node-start ${act === 2 ? 'celebi-start' : act === 3 ? 'celebi-start lacs-start' : ''} ${run.needsWelcome ? 'available' : 'visited'}" style="left:${startPos.x}px;top:${startPos.y}px" data-start="1"

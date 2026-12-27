@@ -114,6 +114,14 @@ export interface DeckPickOptions {
   onPick?: (uid: number) => void;
   cancelLabel?: string;
   onCancel?: () => void;
+  /** Sélection de plusieurs cartes : un clic met une carte en surbrillance (un second clic l'enlève), puis un bouton valide. */
+  multi?: {
+    count: number; confirmLabel: string; onConfirm: (uids: number[]) => void;
+    /** Peut-on ajouter cette carte à la sélection actuelle ? (les autres sont grisées) */
+    allowed?: (selected: number[], uid: number) => boolean;
+    /** Texte du titre selon la sélection actuelle. */
+    title?: (selected: number[]) => string;
+  };
 }
 
 /** Fenêtre qui montre des cartes du deck ; un clic sur une carte la choisit. */
@@ -145,8 +153,10 @@ export function openDeckOverlay(host: HTMLElement, o: DeckPickOptions, run: Run)
     cards = list;
   };
   apply();
+  const sel: number[] = [];
+  const multiCls = (uid: number) => !o.multi ? '' : sel.includes(uid) ? 'pickable multi-on' : sel.length >= o.multi.count || (o.multi.allowed && !o.multi.allowed(sel, uid)) ? 'multi-off' : 'pickable';
   const gridHtml = () => cards.length
-    ? cards.map((c) => renderCard(cardDef(c.defId, up || c.upgraded), { uid: c.uid, frame: o.usurped?.has(c.uid) ? 'usurpee' : undefined, classes: o.onPick ? 'pickable' : up && !c.upgraded ? 'preview-up' : '' })).join('')
+    ? cards.map((c) => renderCard(cardDef(c.defId, up || c.upgraded), { uid: c.uid, frame: o.usurped?.has(c.uid) ? 'usurpee' : undefined, classes: o.multi ? multiCls(c.uid) : o.onPick ? 'pickable' : up && !c.upgraded ? 'preview-up' : '' })).join('')
     : '<p class="deck-empty">Aucune carte ne correspond à ces filtres.</p>';
   const chip = (k: string, label: string, on: boolean, attr: string) => `<button class="deck-chip ${on ? 'on' : ''}" data-${attr}="${k}">${label}</button>`;
   const tools = () => `
@@ -160,13 +170,21 @@ export function openDeckOverlay(host: HTMLElement, o: DeckPickOptions, run: Run)
   el.className = 'overlay deck-overlay';
   el.innerHTML = `
     <div class="deck-panel">
-      <h2>${esc(o.title)}</h2>
-      ${o.onPick ? '' : '<label class="deck-up-toggle"><input type="checkbox"> Voir les versions améliorées</label>'}
+      <h2>${esc(o.multi?.title?.(sel) ?? o.title)}</h2>
+      ${o.onPick || o.multi ? '' : '<label class="deck-up-toggle"><input type="checkbox"> Voir les versions améliorées</label>'}
       ${all.length > 1 ? `<div class="deck-tools">${tools()}</div>` : ''}
       <div class="deck-grid">${gridHtml()}</div>
-      <button class="btn close">${esc(o.cancelLabel ?? 'Fermer')}</button>
+      <div class="deck-actions">${o.multi ? `<button class="btn primary multi-ok" disabled>${esc(o.multi.confirmLabel)} (0/${o.multi.count})</button>` : ''}<button class="btn close">${esc(o.cancelLabel ?? 'Fermer')}</button></div>
     </div>`;
   host.appendChild(el);
+  const refreshMulti = () => {
+    if (!o.multi) return;
+    el.querySelector('.deck-grid')!.innerHTML = gridHtml();
+    const ok = el.querySelector<HTMLButtonElement>('.multi-ok')!;
+    ok.disabled = sel.length !== o.multi.count;
+    ok.textContent = `${o.multi.confirmLabel} (${sel.length}/${o.multi.count})`;
+    if (o.multi.title) el.querySelector('.deck-panel > h2')!.textContent = o.multi.title(sel);
+  };
   // Aperçu des améliorations : chaque carte montre sa version + (pour envisager un entraînement)
   el.querySelector<HTMLInputElement>('.deck-up-toggle input')?.addEventListener('change', (ev) => {
     up = (ev.target as HTMLInputElement).checked;
@@ -211,6 +229,18 @@ export function openDeckOverlay(host: HTMLElement, o: DeckPickOptions, run: Run)
       const sc = [el, ...el.querySelectorAll<HTMLElement>('*')].find((x) => x !== box && !box.contains(x) && x.scrollTop > 0 && x.contains(box)) ?? (el.scrollTop > 0 ? el : null);
       if (sc) { box.style.top = `${sc.scrollTop}px`; box.style.bottom = 'auto'; box.style.height = `${sc.clientHeight}px`; }
       return;
+    }
+    if (o.multi && t.closest('.multi-ok')) {
+      if (sel.length !== o.multi.count) return;
+      el.remove();
+      return o.multi.onConfirm([...sel]);
+    }
+    if (card && o.multi) {
+      const uid = Number(card.dataset.uid);
+      const i = sel.indexOf(uid);
+      if (i >= 0) sel.splice(i, 1);
+      else if (card.classList.contains('pickable')) sel.push(uid);
+      return refreshMulti();
     }
     if (card && o.onPick) {
       el.remove();

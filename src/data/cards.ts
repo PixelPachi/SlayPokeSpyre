@@ -25,6 +25,7 @@ import { PORYGON_CARDS } from './cards-porygon';
 import { EVOLI_CARDS, EVOLUTION_CARDS } from './cards-evoli';
 import { PRIMORDIAL_CARDS } from './cards-primordial';
 import { SPIRITOMB_CARDS } from './cards-spiritomb';
+import { QUEST_CARDS } from './cards-quetes';
 import { TOURNOI_CARDS } from './cards-tournoi';
 import { NUIT_CARDS } from './cards-nuit';
 import { RUSH_CARDS } from './cards-rush';
@@ -155,7 +156,7 @@ CARDS.push(
   // Plaine Obsidienne : apaise le Seigneur frénétique pour ce tour
   zoneCard({ id: 'z-baume', name: 'Baume', pokeType: 'plante', category: 'technique', cost: 1, target: 'ennemi', effects: [{ kind: 'baume' }] }),
 );
-CARDS.push(...RIOLU_CARDS, ...VIPELIERRE_CARDS, ...KANGOUREX_CARDS, ...CANINOS_CARDS, ...MEW_CARDS, ...NEUTRAL_CARDS, ...RONDOUDOU_CARDS, ...QUELORIOR_CARDS, ...DUO_CARDS, ...SKIN_CARDS, ...LAC_CARDS, ...CHROMA_CARDS, ...MIME_CARDS, ...MUNJA_CARDS, ...ZORUA_CARDS, ...ZERAORA_CARDS, ...BRINDIBOU_CARDS, ...CREMY_CARDS, ...PORYGON_CARDS, ...EVOLI_CARDS, ...EVOLUTION_CARDS, ...PRIMORDIAL_CARDS, ...SPIRITOMB_CARDS, ...TOURNOI_CARDS, ...NUIT_CARDS, ...RUSH_CARDS);
+CARDS.push(...RIOLU_CARDS, ...VIPELIERRE_CARDS, ...KANGOUREX_CARDS, ...CANINOS_CARDS, ...MEW_CARDS, ...NEUTRAL_CARDS, ...RONDOUDOU_CARDS, ...QUELORIOR_CARDS, ...DUO_CARDS, ...SKIN_CARDS, ...LAC_CARDS, ...CHROMA_CARDS, ...MIME_CARDS, ...MUNJA_CARDS, ...ZORUA_CARDS, ...ZERAORA_CARDS, ...BRINDIBOU_CARDS, ...CREMY_CARDS, ...PORYGON_CARDS, ...EVOLI_CARDS, ...EVOLUTION_CARDS, ...PRIMORDIAL_CARDS, ...SPIRITOMB_CARDS, ...QUEST_CARDS, ...TOURNOI_CARDS, ...NUIT_CARDS, ...RUSH_CARDS);
 // Ronflement et Blabla Dodo ne se jouent qu'endormi
 for (const d of CARDS) if (/-(ronflement|blabla-dodo)$/.test(d.id) || ['n-devoreve', 'n-cauchemar', 'n-baillement'].includes(d.id)) d.requires = { ...d.requires, asleep: true };
 
@@ -409,12 +410,26 @@ export function cardDef(defId: string, upgraded = false): CardDef {
     const inner = cardDef(defId.slice('copie:carte:'.length), upgraded);
     return { ...inner, id: defId, artName: inner.artName ?? inner.name.replace(/\+$/, ''), copiedFrom: inner.copiedFrom ?? 'un champion' };
   }
+  if (defId.startsWith('garde:')) return gardeDef(defId, upgraded); // Pension : carte gardée pour plus tard (+N à toutes ses valeurs)
   if (defId.startsWith('plasma:')) return plasmaDef(defId, upgraded, cardDef(PLASMA_ID, upgraded)); // Poing Plasma renforcé (Zeraora)
   if (isCopy(defId)) { const cp = copyDef(defId, upgraded); if (cp) return cp; }
   const base = CARD_DEFS[defId];
   if (!base) throw new Error(`Carte inconnue : ${defId}`);
   if (!upgraded) return base;
   return { ...base, ...base.upgrade, name: `${base.name}+` };
+}
+
+/** Pension : « garde:N:<carte> » = la carte avec +N à ses dégâts, sa Protection, ses soins et ses statuts. */
+function gardeDef(defId: string, upgraded: boolean): CardDef {
+  const m = /^garde:(\d+):(.+)$/.exec(defId)!;
+  const n = parseInt(m[1], 10) || 0;
+  const inner = cardDef(m[2], upgraded);
+  const bump = (e: Effect): Effect => {
+    if (e.kind === 'degats' || e.kind === 'protection' || e.kind === 'soin') return { ...e, amount: e.amount + n };
+    if (e.kind === 'statut' && e.stacks > 0) return { ...e, stacks: e.stacks + n };
+    return e;
+  };
+  return { ...inner, id: defId, effects: inner.effects.map(bump), name: `${inner.name}${n ? ` (+${n})` : ''}`, artName: inner.artName ?? inner.name.replace(/\+$/, '') };
 }
 
 /** Cartes qu'un personnage peut obtenir en récompense (hors cartes de départ), limitées aux cartes débloquées. */

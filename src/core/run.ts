@@ -401,6 +401,12 @@ export class Run {
   dragonEgg = 0;
   /** Première case de l'acte 3 : les Pokémon des lacs (et lequel des trois te parle). */
   lacsDone = false;
+  /** Quêtes en deux temps : acte où chaque quête a commencé (Shaymin, Magicarpe, Absol). */
+  questActs: Record<string, number> = {};
+  /** La montgolfière de la Team Rocket : déjà rencontrée cette run. */
+  rocketDone = false;
+  /** Album photo : cartes full art de quête déjà photographiées cette run. */
+  albumCards: string[] = [];
   lacGuide?: string;
   /** Première case de l'acte 1 : l'accueil de la Guilde (Grodoudou et Pijako), d'où partent tous les chemins. */
   welcomeDone = false;

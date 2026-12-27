@@ -1,7 +1,7 @@
 // Nouveaux nœuds de la carte : Coffre mystère, Pension Pokémon (fusion de cartes), Marchand de CT.
 import type { Run } from '../core/run';
 import { cardPrice } from '../core/run';
-import { ENCHANTS, canFuse, cardDef, enchantId, fusionId, randomBadEgg, rollEnchant } from '../data/cards';
+import { CURSES, ENCHANTS, canFuse, cardDef, enchantId, fusionId, randomBadEgg, rollEnchant } from '../data/cards';
 import { CHARACTERS } from '../data/characters';
 import { isCopy } from '../data/copies';
 import { allRelics } from '../data/relics';
@@ -11,6 +11,7 @@ import { bindDeck, nameCreatedCard, renderReward, shell, shopScene, treasureLoot
 import { heroImgs, openDeckOverlay, topbar } from './run-ui';
 import { asset, esc } from './util';
 import { sfx } from '../audio/audio';
+import { pensionResult, pensionVisit, saveHooks } from '../core/save';
 
 type Done = () => void;
 
@@ -83,39 +84,88 @@ export function renderPension(root: HTMLElement, run: Run, done: Done): void {
   // Quelorior : seulement des fusions qui contiennent au moins une capacité copiée avec Gribouille
   const pairOk = (a: Card, b: Card) => canFuse(cardDef(a.defId, a.upgraded), cardDef(b.defId, b.upgraded)) && (!run.noCardGain || isCopy(a.defId) || isCopy(b.defId));
   const eligible = () => run.deck.filter((c) => run.deck.some((o) => o.uid !== c.uid && pairOk(c, o)));
+  // Carte laissée pour plus tard : gardée d'une run à l'autre, elle gagne une amélioration à chaque visite d'une Pension
+  const hook = saveHooks.pension;
+  let kept = hook?.get();
+  if (kept && hook) { const v = pensionVisit(kept, `${run.seed}:${run.act}:${run.pos?.row ?? 0}-${run.pos?.col ?? 0}`); if (v !== kept) { hook.set(v); kept = v; } }
+  const keptCard = () => kept && pensionResult(kept);
+  const keptName = () => { const k = keptCard(); if (!k) return ''; try { return cardDef(k.defId, k.upgraded).name; } catch { return ''; } };
+  const canKeep = () => run.deck.filter((c) => { const d = cardDef(c.defId, c.upgraded); return d.category !== 'statut' && !CURSES.includes(c.defId) && c.defId !== 'charbon'; });
+  const keepBtn = () => !hook ? '' : kept && keptName()
+    ? `<button class="choice centre-act keep-get" ${run.noCardGain ? 'disabled' : ''} data-tip="La carte que tu as laissée ici, même pendant une autre partie. Laisse-la encore et elle gagnera une amélioration de plus à ta prochaine visite d’une Pension."><img src="${asset('ui/pension/reprendre.webp')}" alt=""><b>Reprendre ta carte</b><span>${esc(keptName())}</span></button>`
+    : `<button class="choice centre-act keep-put" ${canKeep().length ? '' : 'disabled'} data-tip="La carte quitte ton deck et reste à la Pension, même pour tes prochaines parties (avec n’importe quel Pokémon). À chaque visite d’une Pension, elle gagne une amélioration : d’abord « + », puis +1 à toutes ses valeurs à chaque fois."><img src="${asset('ui/pension/garder.webp')}" alt=""><b>Laisser une carte pour plus tard</b><span>Elle s’améliore à chaque visite</span></button>`;
+  const bindKeep = () => {
+    root.querySelector('.keep-get')?.addEventListener('click', () => {
+      const k = keptCard();
+      if (!k || !hook) return;
+      run.addCard(k.defId, k.upgraded);
+      hook.set(undefined);
+      sfx('soin');
+      root.querySelector('.node-body')!.innerHTML = `
+        <h1 class="node-title">Te revoilà !</h1>
+        <p class="node-sub">« On a bien pris soin de ta carte. Elle rejoint ton deck ! »</p>
+        <div class="fusion-result">${renderCard(cardDef(k.defId, k.upgraded))}</div>
+        <div class="choice-row"><button class="btn primary keep-ok">Continuer</button></div>`;
+      refreshBar(root, run, label);
+      root.querySelector('.keep-ok')!.addEventListener('click', done);
+    });
+    root.querySelector('.keep-put')?.addEventListener('click', () => {
+      openDeckOverlay(root, {
+        title: 'Quelle carte laisses-tu à la Pension ?', cards: canKeep(), cancelLabel: 'Retour',
+        onPick: (uid) => {
+          const c = run.deck.find((x) => x.uid === uid)!;
+          if (!hook) return;
+          hook.set({ defId: c.defId, upgraded: c.upgraded, level: 0, from: run.character, visit: `${run.seed}:${run.act}:${run.pos?.row ?? 0}-${run.pos?.col ?? 0}` });
+          run.removeCard(uid);
+          sfx('soin');
+          root.querySelector('.node-body')!.innerHTML = `
+            <h1 class="node-title">À plus tard !</h1>
+            <p class="node-sub">« On la garde au chaud. Reviens la chercher quand tu veux, même dans une autre aventure : elle sera encore meilleure ! »</p>
+            <div class="fusion-result">${renderCard(cardDef(c.defId, c.upgraded))}</div>
+            <div class="choice-row"><button class="btn primary keep-ok">Continuer</button></div>`;
+          refreshBar(root, run, label);
+          root.querySelector('.keep-ok')!.addEventListener('click', done);
+        },
+      }, run);
+    });
+  };
   root.innerHTML = shell(run, label, `
     <h1 class="node-title">Pension Pokémon</h1>
     <p class="node-sub">« On s’occupe de tes capacités ! Confie-m’en deux, elles n’en feront plus qu’une. »</p>
     <div class="choice-row centre-row">
       <button class="choice centre-act fuse" ${eligible().length >= 2 ? '' : 'disabled'} data-tip="La carte fusionnée a les effets des deux cartes et coûte la somme des deux moins 1 (au moins le coût de la plus chère). Pas de talent ni de malédiction, et pas une attaque « tous les ennemis » avec une attaque « un ennemi »."><img src="${asset('ui/pension/fusion.webp')}" alt=""><b>Fusionner deux cartes</b><span>Ton deck perd une carte, mais elle devient plus forte</span></button>
+      ${keepBtn()}
       <button class="choice centre-act leave-p"><img src="${asset('ui/pension/repartir.webp')}" alt=""><b>Repartir</b><span>Pas aujourd’hui</span></button>
     </div>`, 'centre pension');
   pensionBg(root);
   bindDeck(root, run);
   root.querySelector('.leave-p')!.addEventListener('click', done);
+  bindKeep();
   root.querySelector('.fuse')!.addEventListener('click', () => {
     openDeckOverlay(root, {
-      title: 'Choisis la première carte', cards: eligible(), cancelLabel: 'Retour',
-      onPick: (uidA) => {
-        const a = run.deck.find((c) => c.uid === uidA)!;
-        const da = cardDef(a.defId, a.upgraded);
-        const partners = run.deck.filter((o) => o.uid !== uidA && pairOk(a, o));
-        openDeckOverlay(root, {
-          title: `${da.name} + … ? Choisis la deuxième carte`, cards: partners, cancelLabel: 'Retour',
-          onPick: (uidB) => {
-            const b = run.deck.find((c) => c.uid === uidB)!;
-            const id = fusionId(a.defId, a.upgraded, b.defId, b.upgraded);
-            run.removeCard(uidA);
-            run.removeCard(uidB);
-            run.addCard(id);
-            sfx('soin');
-            root.querySelector('.node-body')!.innerHTML = `
-              <h1 class="node-title">Fusion réussie !</h1>
-              <div class="fusion-result"></div>`;
-            refreshBar(root, run, label);
-            nameCreatedCard(root.querySelector('.fusion-result')!, run, run.deck[run.deck.length - 1].uid, done, 'Continuer');
-          },
-        }, run);
+      title: 'Choisis deux cartes à fusionner', cards: eligible(), cancelLabel: 'Retour',
+      multi: {
+        count: 2, confirmLabel: 'Fusionner',
+        // La deuxième carte doit pouvoir fusionner avec la première (les autres sont grisées)
+        allowed: (sel, uid) => {
+          if (!sel.length) return true;
+          const a = run.deck.find((c) => c.uid === sel[0])!, b = run.deck.find((c) => c.uid === uid)!;
+          return pairOk(a, b);
+        },
+        title: (sel) => sel.length === 1 ? `${cardDef(run.deck.find((c) => c.uid === sel[0])!.defId, run.deck.find((c) => c.uid === sel[0])!.upgraded).name} + … ? Choisis la deuxième carte` : sel.length === 2 ? 'Prêt à fusionner !' : 'Choisis deux cartes à fusionner',
+        onConfirm: ([uidA, uidB]) => {
+          const a = run.deck.find((c) => c.uid === uidA)!, b = run.deck.find((c) => c.uid === uidB)!;
+          const id = fusionId(a.defId, a.upgraded, b.defId, b.upgraded);
+          run.removeCard(uidA);
+          run.removeCard(uidB);
+          run.addCard(id);
+          sfx('soin');
+          root.querySelector('.node-body')!.innerHTML = `
+            <h1 class="node-title">Fusion réussie !</h1>
+            <div class="fusion-result"></div>`;
+          refreshBar(root, run, label);
+          nameCreatedCard(root.querySelector('.fusion-result')!, run, run.deck[run.deck.length - 1].uid, done, 'Continuer');
+        },
       },
     }, run);
   });

@@ -6,6 +6,7 @@ import { setAdaptableOwner, setEeveeForm } from './data/evoli';
 import { UNREMOVABLE } from './data/cards-spiritomb';
 import { SKINS, skinDef, skinSprite } from './data/skins';
 import { RELIC_DEFS, allRelics } from './data/relics';
+import { rocketSpot } from './data/events-quetes';
 import { mysteryScreen, renderBlackMarket, renderChest, renderPension, renderTmShop } from './ui/nodes-extra';
 import { ZONES } from './data/zones';
 import { hasTrack, installAudioUnlock, playCry, playTheme, setSoundMode, setVolume, sfx, soundIcon, soundMode, volumes } from './audio/audio';
@@ -34,7 +35,7 @@ import { asset, fitStage, installTooltips, showAchievement, toast } from './ui/u
 import { installMobile } from './ui/mobile';
 import { checkAchievements, setSkinCounter, type AchievementDef } from './core/achievements';
 import { CHARACTERS } from './data/characters';
-import { testMode, addHistory, beatenBosses, equippedSkin, skinUnlocked, recordRunStats, characterRelics, characterUnlocks, playableCharacters, clearRun, exportAll, grantExp, importAll, loadRunData, loadSave, recordEncounter, saveHooks, saveRun, unlockCharacters, writeSave } from './core/save';
+import { testMode, addHistory, beatenBosses, equippedSkin, skinUnlocked, recordRunStats, characterRelics, characterUnlocks, playableCharacters, clearRun, exportAll, grantExp, importAll, loadRunData, loadSave, recordEncounter, saveHooks, addAlbum, saveRun, unlockCharacters, writeSave } from './core/save';
 import { confirmBox, renderGlossary, renderSaveScreen, renderTitle } from './ui/title-view';
 import { expBreakdown } from './data/unlocks';
 import { ENEMY_DEFS } from './data/enemies';
@@ -219,7 +220,53 @@ stage.addEventListener('click', (ev) => {
   stage.appendChild(menu);
 });
 const save = loadSave();
-saveHooks.encounter = (list) => recordEncounter(save, list);
+saveHooks.encounter = (list) => {
+  // Album photo : première rencontre de chaque Pokémon chromatique
+  const before = new Set(save.seenShiny ?? []);
+  recordEncounter(save, list);
+  const fresh = [...new Set(list.filter((e) => e.shiny && !before.has(e.dex)).map((e) => e.dex))];
+  if (!fresh.length) return;
+  const who = activeRun ? CHARACTERS[activeRun.character].name : '';
+  for (const dex of fresh) {
+    const name = Object.values(ENEMY_DEFS).find((e) => e.dex === dex)?.name.replace(/ \(.*\)$/, '') ?? 'Un Pokémon';
+    addAlbum(save, { kind: 'shiny', title: 'Rencontre chromatique !', text: `${name} chromatique${who ? `, croisé avec ${who}` : ''}`, img: `sprites/pokemon/shiny/${dex}.png`, char: activeRun?.character });
+  }
+  writeSave(save);
+};
+
+/** Sprite du Pokémon joué (avec son skin et sa forme du moment). */
+const heroSprite = (run: Run) => skinSprite(run.form?.dex ?? CHARACTERS[run.character].dex[0], run.skin);
+/** Cartes full art des quêtes et de la Team Rocket, et le souvenir qui va avec. */
+const QUEST_PHOTOS: Record<string, string> = { 'n-fulmigraine': 'Quête de Shaymin accomplie', 'n-colere-leviator': 'Quête de Magicarpe accomplie', 'n-psycho-boost': 'Deoxys et Absol vaincus', 'n-double-ennuis': 'La Team Rocket s’envole vers d’autres cieux' };
+/** Album photo : les moments forts après un combat (coup record, premier gardien vaincu, quête, nouveau Pokémon). */
+function albumAfter(run: Run, charsBefore: Set<string>): void {
+  const who = CHARACTERS[run.character].name;
+  const f = run.lastFight;
+  if (f?.won && f.maxHit >= 40 && f.maxHit > (save.bestHit ?? 0)) {
+    save.bestHit = f.maxHit;
+    addAlbum(save, { kind: 'record', title: 'Coup record !', text: `${f.maxHit} dégâts en un seul coup avec ${who}`, img: heroSprite(run), char: run.character });
+  }
+  if (f?.won && f.boss) for (const id of f.enemies) {
+    const e = ENEMY_DEFS[id];
+    if (!e || (save.albumBosses ?? []).includes(id)) continue;
+    save.albumBosses = [...(save.albumBosses ?? []), id];
+    addAlbum(save, { kind: 'gardien', title: `${e.name.replace(/ \(.*\)$/, '')} vaincu !`, text: `Premier triomphe sur ce gardien, avec ${who}`, img: `sprites/pokemon/front/${e.dex}.png`, char: run.character });
+  }
+  for (const k of run.deck) {
+    const id = Object.keys(QUEST_PHOTOS).find((q) => k.defId.endsWith(q));
+    if (!id || run.albumCards.includes(id)) continue;
+    run.albumCards.push(id);
+    addAlbum(save, { kind: 'quete', title: QUEST_PHOTOS[id], text: `${cardDef(id).name} rejoint le deck de ${who}`, img: id, card: true, char: run.character });
+  }
+  for (const c of save.characters ?? []) if (!charsBefore.has(c)) {
+    const ch = CHARACTERS[c as CharacterId];
+    if (ch) addAlbum(save, { kind: 'perso', title: `${ch.name} rejoint l’équipe !`, text: `Nouveau Pokémon jouable, débloqué avec ${who}`, img: `sprites/pokemon/front/${ch.dex[0]}.png`, char: c });
+  }
+}
+saveHooks.pension = {
+  get: () => save.pensionCard,
+  set: (c) => { save.pensionCard = c; writeSave(save); },
+};
 saveHooks.toiles = {
   list: () => save.toiles ?? [],
   sell: (c) => { save.toiles = [{ defId: c.defId, upgraded: c.upgraded }, ...(save.toiles ?? [])].slice(0, 3); writeSave(save); },
@@ -486,6 +533,7 @@ function berryEaten(): void {
 }
 
 runHooks.fightEnded = (run) => {
+  const charsBefore = new Set<string>(save.characters ?? []);
   // M. Mime : se débloque après avoir posé 5 murs (Mur Protection ou Mur Lumière), toutes runs confondues
   const c = run.lastFight?.c ?? {};
   save.wallsPosed = (save.wallsPosed ?? 0) + (c['murs-poses'] ?? 0);
@@ -521,6 +569,7 @@ runHooks.fightEnded = (run) => {
     save.characters = [...(save.characters ?? []), 'munja'];
     showAchievement({ name: 'Nouveau Pokémon : Munja', icon: '👻', text: 'Victoire à 1 PV : Munja rejoint l’équipe !', hard: true }, 300);
   }
+  albumAfter(run, charsBefore);
   writeSave(save);
   announce(checkAchievements({ save, run, fight: run.lastFight }));
 };
@@ -755,6 +804,12 @@ function enterNode(run: Run, row: number, col: number): void {
     const node = run.nodeAt(row, col)!;
     const back = () => showMap(run);
     clear();
+    // Team Rocket : la montgolfière plane au-dessus de cette case (une fois par run)
+    if (rocketSpot(run) === `${row}-${col}`) {
+      run.rocketDone = true;
+      playTheme('repaire-rocket');
+      return renderEvent(screen, run, back, 'team-rocket', (f) => duel(run, f));
+    }
     switch (node.type) {
       case 'combat':
       case 'elite':
@@ -937,10 +992,11 @@ function duel(run: Run, f: EventFight): void {
   const scale = (a: number) => [1, 1, 1.7, 2.3, 2.6][a] ?? 2.6;
   // Écho d'un gardien : puissance relative à son acte d'origine (un gardien de l'acte 1 croisé à l'acte 2 = ×1,7)
   const power = (f.echo ? scale(run.act) / scale(f.echo.bossAct) : scale(run.act)) * (f.power ?? 1);
-  run.lastEnemies = [f.fight];
+  const foes = f.enemies ?? [f.fight];
+  run.lastEnemies = foes;
   view = new CombatView(
     screen, run,
-    { seed: `${run.seed}-${run.floor}-duel`, enemies: [f.fight], label: f.echo ? 'Fantôme du gardien' : 'Duel', enemyPower: power, echo: !!f.echo },
+    { seed: `${run.seed}-${run.floor}-duel`, enemies: foes, label: f.echo ? 'Fantôme du gardien' : 'Duel', enemyPower: power, echo: !!f.echo },
     (r) => {
       clear();
       run.hp = r.hp;
@@ -951,8 +1007,8 @@ function duel(run: Run, f: EventFight): void {
       run.shiniesMet += r.shinies;
       // Récompense précise (carte signature du gardien) : ajoutée directement au deck
       if (f.reward) {
-        run.addCard(f.reward.card, !!f.reward.upgraded);
-        return renderReward(screen, run, { money: run.moneyReward('elite', r.shinies), cards: [], label: 'Fantôme du gardien', title: `L’écho s’apaise et te lègue ${cardDef(f.reward.card, !!f.reward.upgraded).name} !` }, () => showMap(run));
+        run.addCard(f.reward.card, !!f.reward.upgraded, !!f.reward.title);
+        return renderReward(screen, run, { money: run.moneyReward('elite', r.shinies), cards: [], label: f.echo ? 'Fantôme du gardien' : 'Duel', title: f.reward.title ?? `L’écho s’apaise et te lègue ${cardDef(f.reward.card, !!f.reward.upgraded).name} !` }, () => showMap(run));
       }
       renderReward(
         screen, run,
@@ -993,6 +1049,7 @@ function summitStep(run: Run): void {
 function endRun(run: Run, victory: boolean): void {
   clearRun();
   activeRun = null;
+  const charsBefore = new Set<string>(save.characters ?? []);
   // Dialga Primal apaisé : la run compte comme terminée (succès, complétion, déblocages) même si on tombe dans l'acte secret
   const cleared = run.mode === 'rush' || run.mode === 'tournoi' || run.mode === 'nuit' || run.mode === 'perso' || run.mode === 'jour' ? false : victory || run.bossIds.includes('dialga-primal');
   let { lines, total: exp } = expBreakdown(run, victory);
@@ -1070,6 +1127,14 @@ function endRun(run: Run, victory: boolean): void {
   const fresh = run.mode === 'perso' ? [] : unlockCharacters(save, run.bossesDefeated, cleared, run.bossIds.includes('arceus'));
   // Porygon : une partie personnalisée gagnée avec lui le débloque dans tous les modes
   if (run.mode === 'perso' && victory && run.character === 'porygon' && !(save.characters ?? []).includes('porygon')) { save.characters = [...(save.characters ?? []), 'porygon']; writeSave(save); fresh.push('porygon'); }
+  // Album photo : la victoire, et les Pokémon débloqués à la fin de la run
+  if (victory) {
+    const who = CHARACTERS[run.character].name, sk = run.skin ? skinDef(run.character, run.skin)?.name : undefined;
+    const title = run.mode === 'tournoi' ? 'Champion du Tournoi !' : run.mode === 'rush' ? 'Boss Rush terminé !' : run.mode === 'nuit' ? 'La Nuit Noire est dissipée !' : run.bossIds.includes('arceus') ? 'Arceus vaincu !' : 'La Tour du Temps conquise !';
+    addAlbum(save, { kind: 'victoire', title, text: `Avec ${who}${sk ? ` (${sk})` : ''}${run.mode === 'jour' ? ' · Run du jour' : run.mode === 'perso' ? ' · Partie personnalisée' : ''}`, img: heroSprite(run), char: run.character });
+  }
+  albumAfter(run, charsBefore);
+  writeSave(save);
   announce(checkAchievements({ save, run, runEnd: { victory: cleared } }));
   if (fresh.length) toast(`Nouveau Pokémon jouable : ${fresh.map((c) => CHARACTERS[c].name).join(', ')} !`);
   renderRunEnd(screen, run, victory, { exp, lines, ...result, total: save.exp[run.character] ?? 0 }, title, () => (run.mode === 'jour' ? startRun(run.character, 'jour', dailySetup(run.dailyDate ?? undefined)) : run.mode === 'perso' ? customConfig(run.character, lastCustom ?? undefined) : startRun(run.character, run.mode)),

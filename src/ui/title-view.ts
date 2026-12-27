@@ -111,13 +111,13 @@ export function confirmBox(root: HTMLElement, title: string, text: string, ok: s
   root.appendChild(box);
 }
 
-type Tab = 'cartes' | 'motscles' | 'objets' | 'baies' | 'pokemon' | 'succes' | 'completion' | 'historique' | 'champions' | 'rush';
-const TAB_LABELS: Record<Tab, string> = { cartes: 'Cartes', motscles: 'Mots-clés', objets: 'Objets tenus', baies: 'Baies', pokemon: 'Pokémon', succes: 'Succès', completion: 'Complétion', historique: 'Parties', champions: 'Galerie des champions', rush: 'Boss Rush' };
+type Tab = 'cartes' | 'motscles' | 'objets' | 'baies' | 'pokemon' | 'succes' | 'completion' | 'historique' | 'champions' | 'rush' | 'album';
+const TAB_LABELS: Record<Tab, string> = { cartes: 'Cartes', motscles: 'Mots-clés', objets: 'Objets tenus', baies: 'Baies', pokemon: 'Pokémon', succes: 'Succès', completion: 'Complétion', historique: 'Parties', album: 'Album photo', champions: 'Galerie des champions', rush: 'Boss Rush' };
 /** Écrans ouverts depuis l'écran titre : le Glossaire, les Succès (avec la Complétion) et l'Historique. */
 const SECTIONS = {
   glossaire: { title: 'Glossaire', tabs: ['cartes', 'motscles', 'objets', 'baies', 'pokemon'] as Tab[] },
   succes: { title: 'Succès', tabs: ['succes', 'completion'] as Tab[] },
-  historique: { title: 'Historique', tabs: ['historique', 'rush', 'champions'] as Tab[] },
+  historique: { title: 'Historique', tabs: ['historique', 'album', 'rush', 'champions'] as Tab[] },
 };
 
 export function renderGlossary(root: HTMLElement, save: SaveData, onBack: () => void, section: keyof typeof SECTIONS = 'glossaire'): void {
@@ -150,6 +150,7 @@ export function renderGlossary(root: HTMLElement, save: SaveData, onBack: () => 
       }).join('');
     }
     if (tab === 'historique') return historyHtml(save, openDeck);
+    if (tab === 'album') return albumHtml(save);
     if (tab === 'champions') return historyHtml(save, openDeck, true);
     if (tab === 'rush') return rushRecordsHtml(save) + historyHtml(save, openDeck, false, true);
     if (tab === 'completion') return completionHtml(save);
@@ -253,6 +254,26 @@ function completionHtml(save: SaveData): string {
 const COMP_ICONS = new Set(['cremy', 'cremy:shiny']);
 
 const ROSTER: CharacterId[] = ['riolu', 'vipelierre', 'kangourex', 'caninos', 'mew', 'quelorior', 'duo', 'mime', 'munja', 'zorua', 'evoli', 'zeraora', 'brindibou', 'cremy', 'porygon'];
+
+/** Album photo : les moments forts des runs, comme des photos-souvenirs. */
+const ALBUM_KINDS: Record<string, { label: string; icon: string }> = {
+  victoire: { label: 'Victoire', icon: '🏆' }, gardien: { label: 'Gardien vaincu', icon: '⚔️' }, shiny: { label: 'Chromatique', icon: '✨' },
+  record: { label: 'Record', icon: '💥' }, quete: { label: 'Quête', icon: '📜' }, perso: { label: 'Nouveau Pokémon', icon: '🎉' },
+};
+function albumHtml(save: SaveData): string {
+  const list = save.album ?? [];
+  if (!list.length) return '<p class="gl-note">Ton album est encore vide. Tes plus beaux moments s’y colleront tout seuls : Pokémon chromatiques croisés, gardiens vaincus, coups records, quêtes accomplies, victoires et nouveaux Pokémon !</p>';
+  return `<p class="gl-note">${list.length} souvenir${list.length > 1 ? 's' : ''} · les plus récents en premier</p>
+    <div class="album-grid">${list.map((e, i) => {
+      const k = ALBUM_KINDS[e.kind] ?? ALBUM_KINDS.victoire;
+      let pic = `<img class="album-sprite ${e.kind === 'shiny' ? 'shiny' : ''}" src="${asset(e.img)}" alt="">`;
+      if (e.card) { try { pic = `<div class="album-card">${renderCard(cardDef(e.img))}</div>`; } catch { /* carte disparue */ } }
+      return `<div class="album-photo kind-${e.kind}" style="--tilt:${((i * 37) % 7) - 3}deg">
+        <div class="album-pic">${pic}</div>
+        <b>${k.icon} ${esc(e.title)}</b><span>${esc(e.text)}</span><small>${new Date(e.date).toLocaleDateString('fr-FR')}</small>
+      </div>`;
+    }).join('')}</div>`;
+}
 
 /** Glossaire › Cartes : par Pokémon (et skin), les cartes neutres, et les capacités des ennemis croisés. */
 /** Gardiens et dominants, d'après les zones (le reste : Pokémon sauvages). */

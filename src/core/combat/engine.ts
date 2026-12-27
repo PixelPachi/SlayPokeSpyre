@@ -1039,6 +1039,7 @@ export class Combat {
     else if (this.aliveEnemies().length === 0) {
       this.phase = 'victoire';
       if (this.has('restes') && this.player.hp < this.player.maxHp) this.relicFired('restes', () => this.healPlayer(3));
+      if (this.has('gracidee-fleur') && this.player.hp < this.player.maxHp) this.relicFired('gracidee-fleur', () => this.healPlayer(4));
     }
   }
 }

@@ -1,6 +1,7 @@
 // Événements mystères (nœuds « ? » de la carte).
 import type { Run } from '../core/run';
 import { POKEMON_EVENTS } from './events-pokemon';
+import { CURSE_EVENTS } from './events-quetes';
 import { PSY_EVENTS } from './events-psy';
 import { ZONE_EVENTS } from './events-zones';
 import { SIGNATURE_EVENTS } from './events-signatures';
@@ -33,7 +34,9 @@ export interface EventFight {
   /** Écho spectral d'un gardien : 60 % de PV, type Spectre en plus, puissance relative à son acte d'origine. */
   echo?: { bossAct: number };
   /** Récompense précise à la place de la carte au choix (ex. la carte signature du gardien). */
-  reward?: { card: string; upgraded?: boolean };
+  reward?: { card: string; upgraded?: boolean; /** Titre de l'écran de récompense (sinon celui du Fantôme du gardien). */ title?: string };
+  /** Plusieurs adversaires à la fois (Team Rocket, Deoxys et Absol). */
+  enemies?: string[];
 }
 /** Étape suivante d'un événement à plusieurs étapes (Mur des Zarbi) : nouveau texte et nouveaux choix. */
 export interface EventStep { step: { text: string; choices: EventChoice[] } }
@@ -96,6 +99,7 @@ export const EVENTS: GameEvent[] = [
     ],
   },
   ...POKEMON_EVENTS,
+  ...CURSE_EVENTS,
   ...PSY_EVENTS,
   ...ZONE_EVENTS,
   ...SIGNATURE_EVENTS,

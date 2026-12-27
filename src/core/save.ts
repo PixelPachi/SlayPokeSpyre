@@ -40,6 +40,13 @@ export interface SaveData {
   completions?: Record<string, number>;
   /** Étal de Quelorior : ses 3 dernières toiles vendues (achetables par tous au Marché Kecleon). */
   toiles?: { defId: string; upgraded: boolean }[];
+  /** Album photo : les moments forts de tes runs (le plus récent en premier). */
+  album?: AlbumEntry[];
+  /** Album : plus gros coup jamais porté, et gardiens déjà photographiés. */
+  bestHit?: number;
+  albumBosses?: string[];
+  /** Pension : la carte laissée « pour plus tard » (gardée d'une run à l'autre, +1 à chaque visite d'une Pension). */
+  pensionCard?: PensionCard;
   /** Boss Rush remportés (Palkia vaincu), tous Pokémon confondus. */
   rushWins?: number;
   /** Paralysie infligée aux ennemis, toutes runs confondues (déblocage de Zeraora à 30). */
@@ -273,7 +280,46 @@ export const saveHooks: {
   encounter?: (list: { dex: number; shiny: boolean }[]) => void;
   /** Étal de Quelorior (toiles vendues, gardées d'une run à l'autre). */
   toiles?: { list: () => { defId: string; upgraded: boolean }[]; sell: (c: { defId: string; upgraded: boolean }) => void; buy: (i: number) => void };
+  /** Pension : la carte laissée pour plus tard (lire, poser, reprendre). */
+  pension?: { get: () => PensionCard | undefined; set: (c: PensionCard | undefined) => void };
 } = {};
+
+/** Un souvenir de l'album photo. */
+export interface AlbumEntry {
+  date: number;
+  kind: 'shiny' | 'record' | 'gardien' | 'victoire' | 'perso' | 'quete';
+  title: string;
+  text: string;
+  /** Image : sprite (chemin dans public/) ou carte (id), selon `card`. */
+  img: string;
+  card?: boolean;
+  char?: string;
+}
+export const ALBUM_MAX = 300;
+/** Ajoute un souvenir en tête de l'album. */
+export function addAlbum(s: SaveData, e: Omit<AlbumEntry, 'date'>): void {
+  s.album = [{ ...e, date: Date.now() }, ...(s.album ?? [])].slice(0, ALBUM_MAX);
+}
+
+/** Carte laissée à la Pension : sa carte d'origine, ses améliorations gagnées, la dernière visite comptée. */
+export interface PensionCard { defId: string; upgraded: boolean; level: number; from?: string; visit?: string }
+
+/** Une visite de plus : la carte gagne une amélioration (la 1re la rend « + », les suivantes +1 à toutes ses valeurs). */
+export function pensionVisit(c: PensionCard, visitKey: string): PensionCard {
+  if (c.visit === visitKey) return c;
+  return { ...c, level: c.level + 1, visit: visitKey };
+}
+
+/** La carte telle qu'on la récupère : améliorée, puis « garde:N: » pour les niveaux en plus. */
+export function pensionResult(c: PensionCard): { defId: string; upgraded: boolean } {
+  let n = c.level;
+  let upgraded = c.upgraded;
+  if (!upgraded && n > 0) { upgraded = true; n--; }
+  const m = /^garde:(\d+):(.+)$/.exec(c.defId);
+  const base = m ? m[2] : c.defId;
+  const total = (m ? parseInt(m[1], 10) : 0) + n;
+  return { defId: total > 0 ? `garde:${total}:${base}` : base, upgraded };
+}
 
 /** Personnages jouables. `?tous` dans l'adresse les débloque tous (pour tester). */
 export function playableCharacters(s: SaveData): CharacterId[] {

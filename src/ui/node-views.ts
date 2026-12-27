@@ -27,6 +27,7 @@ import { CHARACTERS } from '../data/characters';
 import { EVENTS, type EventFight, type EventChoice, type EventPick, type GameEvent } from '../data/events';
 import { TAROT_EVENTS } from '../data/events-tarot';
 import { RARE_EVENTS } from '../data/events-rares';
+import { QUEST_EVENTS, QUEST_FOLLOWUPS, pendingQuest, rocketEvent } from '../data/events-quetes';
 /** Illustrations de scène des événements (src/assets/evenements/<id>.webp). */
 const EVENT_SCENES = new Map(Object.entries(import.meta.glob<string>('../assets/evenements/*.{webp,png,jpg}', { eager: true, query: '?url', import: 'default' }))
   .map(([path, url]) => [path.split('/').pop()!.replace(/\.(webp|png|jpg)$/, ''), url]));
@@ -689,14 +690,16 @@ export function renderEvent(root: HTMLElement, run: Run, done: Done, forcedId?: 
   // Ruines Alpha : les événements des Zarbi sortent bien plus souvent (1 chance sur 2 tant qu'il en reste)
   const unown = run.zone.id === 'ruines-alpha' ? classic.filter((e) => e.id === 'zarbi-mots' || e.id === 'miroir-zarbi' || e.id === 'zarbi-mur') : [];
   // Événements rares : 8 % des cases « ? », jamais deux fois le même
-  const rares = fresh(RARE_EVENTS);
+  const rares = fresh([...RARE_EVENTS, ...QUEST_EVENTS]).filter((e) => (!e.acts || e.acts.includes(run.act)) && (!e.when || e.when(run)));
   // Monde Glitché : MissingNo. surgit très souvent (et peut revenir)
   const glitchy = run.zone.id === 'monde-glitche' && run.rng.next() < 0.45 ? EVENTS.filter((e) => e.id === 'missingno') : [];
   const pool = glitchy.length ? glitchy : rares.length && run.rng.next() < 0.08 ? rares : unown.length && run.rng.next() < 0.5 ? unown : tarot.length && (run.rng.next() < 0.4 || !classic.length) ? tarot : classic.length ? classic : EVENTS.filter((e) => !e.zone);
   const forced = forcedId?.replace(/-inverse$/, '');
   // Quelorior Flambeur : le Casino de Léopardus tombe souvent (et peut revenir)
   const casino = forced === 'casino' || (!forced && run.gambler && run.rng.next() < 0.35);
-  const ev: GameEvent = casino ? casinoEvent(run) : forced === 'accueil' ? welcomeEvent(run) : forced === 'celebi' ? celebiEvent(run) : forced === 'lacs' ? lacsEvent(run) : forced === 'spiritomb' || (!forced && run.relics.includes('cle-de-voute') && !run.seenEvents.includes('spiritomb')) ? spiritombEvent() : forced === 'photo-ningale' || (!forced && run.shedinja && run.act === 2 && run.relics.includes('photo-ningale') && !run.seenEvents.includes('photo-ningale')) ? photoEvent() : [...TAROT_EVENTS, ...EVENTS, ...RARE_EVENTS].find((e) => e.id === forced) ?? run.rng.pick(pool);
+  // Quêtes en deux temps : la suite arrive à la première case « ? » de l'acte suivant
+  const quest = forced ? QUEST_FOLLOWUPS.find((e) => e.id === forced)?.id : pendingQuest(run);
+  const ev: GameEvent = forced === 'team-rocket' ? rocketEvent(run) : quest && !casino ? QUEST_FOLLOWUPS.find((e) => e.id === quest)! : casino ? casinoEvent(run) : forced === 'accueil' ? welcomeEvent(run) : forced === 'celebi' ? celebiEvent(run) : forced === 'lacs' ? lacsEvent(run) : forced === 'spiritomb' || (!forced && run.relics.includes('cle-de-voute') && !run.seenEvents.includes('spiritomb')) ? spiritombEvent() : forced === 'photo-ningale' || (!forced && run.shedinja && run.act === 2 && run.relics.includes('photo-ningale') && !run.seenEvents.includes('photo-ningale')) ? photoEvent() : [...TAROT_EVENTS, ...EVENTS, ...RARE_EVENTS, ...QUEST_EVENTS].find((e) => e.id === forced) ?? run.rng.pick(pool);
   run.seenEvents.push(ev.id);
   // Arcane inversé (1 chance sur 4) : la carte est retournée, avec des effets extrêmes
   const reversed = !!ev.reversed && (forcedId ? forcedId.endsWith('-inverse') : run.rng.next() < 0.25);

@@ -1,4 +1,5 @@
 // Cartes : coût, jouabilité, jouer une carte, pioche, choix, baies, PA.
+import { REVANCHE_ID, nextRancune } from '../../data/cards-quetes';
 import { zeraoraCardPlayed } from './zeraora';
 import { addPlumes, brindibouHit, observedDiscard, PLUME_ID } from './brindibou';
 import { poser } from './cremy';
@@ -314,6 +315,14 @@ function playCardInner(self: Combat, cardUid: number, targetUid?: number): boole
       self.enchantedCards.push({ uid: card.uid, defId: card.defId });
       self.events.push({ type: 'player-move', name: `L’Arme de la Destinée s’aiguise (+${ko} K.O.) !` });
     }
+  }
+  // Rancune de Branette : chaque utilisation la rapproche de Revanche Maudite (gardé dans le deck de la run)
+  const rancune = nextRancune(card.defId);
+  if (rancune) {
+    card.defId = rancune;
+    self.enchantedCards.push({ uid: card.uid, defId: card.defId });
+    self.events.push({ type: 'player-move', name: rancune.endsWith(REVANCHE_ID) ? 'La Rancune de Branette se transforme en Revanche Maudite !' : 'La rancune de Branette grandit…' });
+    if (rancune.endsWith(REVANCHE_ID)) self.events.push({ type: 'card-added', def: self.def(card), to: 'defausse', label: 'Revanche Maudite : la poupée prend sa revanche (gardée dans ton deck) !', big: true });
   }
   if (!d.effects.some((e) => e.kind === 'copie')) self.lastPlayed = d;
   if (self.phase === 'joueur') { self.lastPlayedCard = { uid: card.uid, defId: card.defId, upgraded: card.upgraded }; self.lastPlayedTurn = self.turn; }
