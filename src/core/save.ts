@@ -45,6 +45,9 @@ export interface SaveData {
   /** Album : plus gros coup jamais porté, et gardiens déjà photographiés. */
   bestHit?: number;
   albumBosses?: string[];
+  /** Album : records déjà photographiés (cartes jouées en un tour, Protection). */
+  bestCombo?: number;
+  bestBlock?: number;
   /** Pension : la carte laissée « pour plus tard » (gardée d'une run à l'autre, +1 à chaque visite d'une Pension). */
   pensionCard?: PensionCard;
   /** Boss Rush remportés (Palkia vaincu), tous Pokémon confondus. */
@@ -282,18 +285,22 @@ export const saveHooks: {
   toiles?: { list: () => { defId: string; upgraded: boolean }[]; sell: (c: { defId: string; upgraded: boolean }) => void; buy: (i: number) => void };
   /** Pension : la carte laissée pour plus tard (lire, poser, reprendre). */
   pension?: { get: () => PensionCard | undefined; set: (c: PensionCard | undefined) => void };
+  /** Album photo : un souvenir ajouté depuis un écran de la run (Pension…). */
+  album?: (e: Omit<AlbumEntry, 'date'>) => void;
 } = {};
 
 /** Un souvenir de l'album photo. */
 export interface AlbumEntry {
   date: number;
-  kind: 'shiny' | 'record' | 'gardien' | 'victoire' | 'perso' | 'quete';
+  kind: 'shiny' | 'record' | 'gardien' | 'victoire' | 'perso' | 'quete' | 'skin' | 'intact' | 'pension' | 'combo' | 'forteresse';
   title: string;
   text: string;
   /** Image : sprite (chemin dans public/) ou carte (id), selon `card`. */
   img: string;
   card?: boolean;
   char?: string;
+  /** Illustration du souvenir (nom dans src/assets/album), à la place de l'image. */
+  scene?: string;
 }
 export const ALBUM_MAX = 300;
 /** Ajoute un souvenir en tête de l'album. */

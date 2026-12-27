@@ -383,6 +383,7 @@ export class Combat {
     if (opts.champion) initChampions(this, opts.champion);
     // La Nuit Noire : le légendaire allié, et le Dynamax pour le combat final
     if (opts.ally) this.ally = newAlly(opts.ally);
+    else if (this.has('togepi')) this.ally = newAlly('togepi'); // Togepi éclos de l'Œuf : il combat à tes côtés
     this.canDynamax = !!opts.dynamax;
     // Plaine Obsidienne : 5 Baumes pour apaiser le Seigneur frénétique
     if (this.enemies.some((e) => this.gimmickOf(e) === 'frenetique')) this.addBossCards('z-baume', 5, 'pioche');

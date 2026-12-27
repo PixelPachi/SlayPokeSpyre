@@ -164,6 +164,12 @@ export function gainBlock(c: Combat, f: Fighter, who: Who, amount: number): void
     fam.block += n;
     c.events.push({ type: 'block', target: 'bebe', amount: n });
   }
+  // Togepi : la Protection que tu gagnes, il en gagne autant
+  const al = c.ally;
+  if (who === 'player' && n > 0 && al && al.kind === 'togepi' && al.hp > 0) {
+    al.block += n;
+    c.events.push({ type: 'block', target: 'allie', amount: n });
+  }
 }
 
 /** `fromCard` : une carte (ou un objet) qui donne de l'Aura en donne à tous les Pokémon ; le reste (PV perdus…) seulement à Riolu. */

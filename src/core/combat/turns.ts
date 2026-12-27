@@ -46,6 +46,7 @@ export function startPlayerTurn(self: Combat): void {
   self.pileAtk = false; self.pileDef = false; self.fusedSeq = [];
   if (self.tempEpine) { self.player.statuses.epine = Math.max(0, (self.player.statuses.epine ?? 0) - self.tempEpine); self.tempEpine = 0; }
   if (self.player.familiar) self.player.familiar.block = 0;
+  if (self.ally?.kind === 'togepi') self.ally.block = 0; // la Protection de Togepi retombe avec la tienne
   // Corail (Gardien Océanique) : le Bébé se protège à chaque tour
   if (self.has('corail') && self.player.familiar && self.player.familiar.hp > 0) self.player.familiar.block += 3;
   if (self.dragonStage() >= 2 && self.player.familiar && self.player.familiar.hp > 0) self.player.familiar.block += 3; // Drackhaus : carapace

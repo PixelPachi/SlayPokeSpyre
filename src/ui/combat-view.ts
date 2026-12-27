@@ -379,6 +379,16 @@ export class CombatView {
     const a = this.combat.ally!;
     const s = ALLY_STATS[a.kind];
     if (a.hp <= 0) return `<div class="fighter allie dead ${withBaby ? 'with-bebe' : ''}" data-who="allie"><span class="bebe-ko">${a.name} K.O.</span></div>`;
+    if (a.kind === 'togepi') return `
+      <div class="fighter allie togepi ${withBaby ? 'with-bebe' : ''}" data-who="allie" data-tip="<b>Togepi</b> (allié)<br>• <b>Fin de ton tour</b> : Métronome joue une carte au hasard parmi toutes les cartes du jeu.<br>• Les ennemis l’attaquent une fois sur deux à ta place.<br>• Quand tu gagnes de la Protection, il en gagne autant.">
+        <div class="bebe-tags"><span class="bebe-tag atk">🎲<small>Métronome</small></span></div>
+        <img class="sprite allie-sprite" src="${asset(`sprites/pokemon/front/${s.sprite}.png`)}" alt="Togepi">
+        <div class="hpbar small">
+          ${a.block > 0 ? `<div class="block-badge">${a.block}</div>` : ''}
+          <div class="hp-track"><div class="hp-fill" style="width:${(a.hp / a.maxHp) * 100}%;background:var(--hp-green)"></div></div>
+          <div class="hp-text">${a.hp}/${a.maxHp}</div>
+        </div>
+      </div>`;
     return `
       <div class="fighter allie ${withBaby ? 'with-bebe' : ''}" data-who="allie" data-tip="<b>${a.name}</b> (allié)<br>• <b>Fin de ton tour</b> : ${s.move} frappe l’ennemi le plus abîmé (${s.dmg} dégâts${s.block ? `, puis te donne ${s.block} Protection` : ''}).<br>• Seules les attaques d’Éthernatos le touchent.">
         <div class="bebe-tags"><span class="bebe-tag atk">⚔ ${s.dmg}<small>${s.move}</small></span>${s.block ? `<span class="bebe-tag shield">🛡 ${s.block}<small>pour toi</small></span>` : ''}</div>
@@ -478,7 +488,7 @@ export class CombatView {
     const pos = (i: number) => { const a = ((n > 1 ? -spread / 2 + (spread * i) / (n - 1) : 0) * Math.PI) / 180; return `left:calc(50% + ${Math.round(Math.sin(a) * 96) - 22}px);top:${Math.round(-Math.cos(a) * 96) + 96}px`; };
     const slots = Array.from({ length: n }, (_, i) => {
       const o = c.crem.orbs[i];
-      if (!o) return `<span class="sweet empty" style="${pos(i)}" data-tip="Emplacement de sucrerie libre"></span>`;
+      if (!o) return `<span class="sweet orb empty" style="${pos(i)}" data-tip="Emplacement de sucrerie libre"><img class="orb-shell" src="${asset('ui/cremy/orbe-vide.webp')}" alt=""></span>`;
       const d = ORNS[o];
       const fav = c.crem.fav === o;
       const tip = `<b>${esc(d.name)}${fav ? ' ★ favori' : ''}</b><br>Posée : ${esc(sweetText(c, o, 'pose'))}<br>Dégustée : ${esc(sweetText(c, o, 'deguste', i))}${i === 0 ? '<br><i>Prochaine à être dégustée.</i>' : ''}`;

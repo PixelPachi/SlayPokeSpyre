@@ -98,8 +98,12 @@ export function renderPension(root: HTMLElement, run: Run, done: Done): void {
     root.querySelector('.keep-get')?.addEventListener('click', () => {
       const k = keptCard();
       if (!k || !hook) return;
+      const keptName0 = keptName();
       run.addCard(k.defId, k.upgraded);
       hook.set(undefined);
+      // Album photo : une carte bien gardée (au moins +5)
+      const lv = /^garde:(\d+):/.exec(k.defId);
+      if (lv && parseInt(lv[1], 10) >= 4) saveHooks.album?.({ kind: 'pension', title: 'Pensionnaire modèle !', text: `${keptName0} revient de la Pension à +${parseInt(lv[1], 10) + 1}, avec ${CHARACTERS[run.character].name}`, img: k.defId, card: true, char: run.character });
       sfx('soin');
       root.querySelector('.node-body')!.innerHTML = `
         <h1 class="node-title">Te revoilà !</h1>

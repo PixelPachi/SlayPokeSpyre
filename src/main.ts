@@ -258,11 +258,34 @@ function albumAfter(run: Run, charsBefore: Set<string>): void {
     run.albumCards.push(id);
     addAlbum(save, { kind: 'quete', title: QUEST_PHOTOS[id], text: `${cardDef(id).name} rejoint le deck de ${who}`, img: id, card: true, char: run.character });
   }
+  // Gardien vaincu sans perdre un seul PV
+  if (f?.won && f.boss && f.hpLost === 0) {
+    const e = ENEMY_DEFS[f.enemies[0]];
+    if (e) addAlbum(save, { kind: 'intact', title: 'Sans une égratignure !', text: `${e.name.replace(/ \(.*\)$/, '')} vaincu sans perdre un seul PV, avec ${who}`, img: heroSprite(run), char: run.character, scene: 'intact' });
+  }
+  // Records : cartes jouées en un seul tour, Protection accumulée
+  if (f?.won && f.maxCardsTurn >= 10 && f.maxCardsTurn > (save.bestCombo ?? 0)) {
+    save.bestCombo = f.maxCardsTurn;
+    addAlbum(save, { kind: 'combo', title: 'Tempête de cartes !', text: `${f.maxCardsTurn} cartes jouées en un seul tour avec ${who}`, img: heroSprite(run), char: run.character, scene: 'combo' });
+  }
+  if (f?.won && f.peakBlock >= 80 && f.peakBlock > (save.bestBlock ?? 0)) {
+    save.bestBlock = f.peakBlock;
+    addAlbum(save, { kind: 'forteresse', title: 'Forteresse imprenable !', text: `${f.peakBlock} Protection d’un coup avec ${who}`, img: heroSprite(run), char: run.character, scene: 'forteresse' });
+  }
+  // Quêtes accomplies sans carte : Togepi éclos, Gracidée en Fleur
+  for (const [relic, title, text, scene] of [
+    ['togepi', 'Togepi est né !', `L’Œuf Mystère a éclos : Togepi voyage maintenant avec ${who}`, 'togepi'],
+    ['gracidee-fleur', 'Quête de Shaymin accomplie', `Shaymin a confié sa Gracidée en Fleur à ${who}`, 'shaymin'],
+  ] as const) if (run.relics.includes(relic) && !run.albumCards.includes(relic)) {
+    run.albumCards.push(relic);
+    addAlbum(save, { kind: 'quete', title, text, img: relic === 'togepi' ? 'sprites/pokemon/front/175.png' : 'sprites/pokemon/front/10006.png', char: run.character, scene });
+  }
   for (const c of save.characters ?? []) if (!charsBefore.has(c)) {
     const ch = CHARACTERS[c as CharacterId];
     if (ch) addAlbum(save, { kind: 'perso', title: `${ch.name} rejoint l’équipe !`, text: `Nouveau Pokémon jouable, débloqué avec ${who}`, img: `sprites/pokemon/front/${ch.dex[0]}.png`, char: c });
   }
 }
+saveHooks.album = (e) => { addAlbum(save, e); writeSave(save); };
 saveHooks.pension = {
   get: () => save.pensionCard,
   set: (c) => { save.pensionCard = c; writeSave(save); },
@@ -1140,6 +1163,8 @@ function endRun(run: Run, victory: boolean): void {
   renderRunEnd(screen, run, victory, { exp, lines, ...result, total: save.exp[run.character] ?? 0 }, title, () => (run.mode === 'jour' ? startRun(run.character, 'jour', dailySetup(run.dailyDate ?? undefined)) : run.mode === 'perso' ? customConfig(run.character, lastCustom ?? undefined) : startRun(run.character, run.mode)),
     rs ? { score: rs.total, time: run.rushTime, newScore: rs.total > 0 && rs.total > (prevBest?.score ?? 0), newTime: victory && (!prevBest?.time || run.rushTime < prevBest.time) } : undefined);
   // Skin débloqué : un grand cadre avec le visuel du skin, par-dessus l'écran de fin
+  for (const k of newSkins) addAlbum(save, { kind: 'skin', title: 'Nouveau skin !', text: `${CHARACTERS[run.character].name} · ${k.name}`, img: skinSprite(k.dex?.[0] ?? CHARACTERS[run.character].dex[0], k.id), char: run.character });
+  if (newSkins.length) writeSave(save);
   showSkinUnlocks(run.character, newSkins);
 }
 

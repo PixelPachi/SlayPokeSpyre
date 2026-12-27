@@ -4,16 +4,20 @@ import type { PokeType } from '../types';
 import type { Combat } from './engine';
 import type { EnemyState, Fighter } from './types';
 import { computeDamage } from './damage';
+import { CARD_DEFS } from '../../data/cards';
 
-export interface AllyState { kind: 'zacian' | 'zamazenta'; name: string; dex: number; hp: number; maxHp: number; block: number }
+export type AllyKind = 'zacian' | 'zamazenta' | 'togepi';
+export interface AllyState { kind: AllyKind; name: string; dex: number; hp: number; maxHp: number; block: number }
 
 /** Statistiques de l'allié : PV, dégâts de sa capacité signature (et Protection donnée par Zamazenta). */
 export const ALLY_STATS = {
   zacian: { name: 'Zacian Épée Suprême', dex: 888, sprite: '10188', hp: 100, move: 'Gladius Maximus', type: 'acier' as PokeType, types: ['fee'] as PokeType[], dmg: 9, block: 0 },
   zamazenta: { name: 'Zamazenta Bouclier Suprême', dex: 889, sprite: '10189', hp: 100, move: 'Aegis Maxima', type: 'acier' as PokeType, types: ['combat'] as PokeType[], dmg: 6, block: 6 },
+  // Quête de l'Œuf : Togepi (objet tenu) lance Métronome à la fin de chaque tour
+  togepi: { name: 'Togepi', dex: 175, sprite: '175', hp: 20, move: 'Métronome', type: 'normal' as PokeType, types: ['fee'] as PokeType[], dmg: 0, block: 0 },
 };
 
-export function newAlly(kind: 'zacian' | 'zamazenta'): AllyState {
+export function newAlly(kind: AllyKind): AllyState {
   const s = ALLY_STATS[kind];
   return { kind, name: s.name, dex: s.dex, hp: s.hp, maxHp: s.hp, block: 0 };
 }
@@ -27,6 +31,7 @@ function allyFighter(a: AllyState): Fighter {
 export function allyAttack(c: Combat): void {
   const a = c.ally;
   if (!a || a.hp <= 0) return;
+  if (a.kind === 'togepi') { togepiMetronome(c); return; }
   const s = ALLY_STATS[a.kind];
   const alive = c.aliveEnemies();
   if (!alive.length) return;
@@ -37,6 +42,51 @@ export function allyAttack(c: Combat): void {
   c.dealDamage(t, t.uid, amount, effectiveness);
   if (s.block) c.gainBlock(c.player, 'player', s.block);
   c.checkEnd();
+}
+
+/** Effets qu'on peut tirer au Métronome de Togepi : ceux qui marchent avec n'importe quel Pokémon. */
+const METRONOME_OK = new Set(['degats', 'statut', 'protection', 'pioche', 'soin', 'mur', 'meteo', 'casse-protection', 'affaiblit']);
+let metronomePool: CardDef[] | null = null;
+/** Les cartes du Métronome de Togepi : n'importe quelle attaque ou technique du jeu, tous Pokémon confondus. */
+export function togepiPool(): CardDef[] {
+  return (metronomePool ??= Object.values(CARD_DEFS).filter((d) => (d.category === 'attaque' || d.category === 'technique') && !d.requires && !d.special
+    && d.effects.length > 0 && !d.onDraw && d.rarity !== 'depart' && d.effects.every((e) => METRONOME_OK.has(e.kind)) && !d.id.startsWith('z-')));
+}
+
+/** Togepi : Métronome joue une carte au hasard parmi toutes celles du jeu (sur un ennemi au hasard). */
+function togepiMetronome(c: Combat): void {
+  if (!c.aliveEnemies().length) return;
+  const pick = c.rng.pick(togepiPool());
+  c.events.push({ type: 'player-move', name: `Togepi utilise Métronome : ${pick.name} !` });
+  c.events.push({ type: 'show-card', def: pick, label: 'Métronome de Togepi' });
+  const t = c.rng.pick(c.aliveEnemies());
+  for (const e of pick.effects) {
+    if ((c.phase as string) === 'victoire' || (c.phase as string) === 'defaite') break;
+    c.resolve(e, pick, t && t.hp > 0 ? t : c.aliveEnemies()[0]);
+  }
+  c.checkEnd();
+}
+
+/** Les ennemis visent Togepi une fois sur deux : il encaisse toute l'attaque (sa Protection d'abord). */
+export function togepiTakesHit(c: Combat): boolean {
+  const a = c.ally;
+  return !!a && a.kind === 'togepi' && a.hp > 0 && c.rng.next() < 0.5;
+}
+export function hitTogepi(c: Combat, e: EnemyState, m: EnemyMove, extra: number): number {
+  const a = c.ally!;
+  let dealt = 0;
+  for (let i = 0; i < (m.hits ?? 1) && a.hp > 0; i++) {
+    const r = computeDamage(m.damage! + extra, e, allyFighter(a), m.pokeType ?? 'normal');
+    const amount = Math.floor(r.amount * c.fieldMult(m.pokeType ?? 'normal', c.has('lunettes-filtre')));
+    const blocked = m.pierce ? 0 : Math.min(a.block, amount);
+    a.block -= blocked;
+    const rest = Math.min(a.hp, amount - blocked);
+    a.hp -= rest;
+    dealt += amount;
+    c.events.push({ type: 'damage', target: 'allie', amount: rest, blocked, effectiveness: r.effectiveness });
+    if (a.hp <= 0) { c.events.push({ type: 'ko', target: 'allie' }); c.events.push({ type: 'player-move', name: 'Togepi est K.O. !' }); }
+  }
+  return dealt;
 }
 
 /** Éthernatos : chacune de ses attaques touche aussi ton allié. */

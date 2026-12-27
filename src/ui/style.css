@@ -2765,6 +2765,8 @@ html.mobile, html.mobile body { overscroll-behavior: none; -webkit-touch-callout
 /* la sucrerie : exactement son sprite pixel art, au centre de l'orbe */
 .sweet.orb.next { outline: none; }
 .sweet.empty { background: rgba(255,255,255,.08); border: 2px dashed rgba(255,255,255,.35); box-shadow: none; animation: none; }
+.sweet.orb.empty { background: none; border: none; opacity: .78; }
+.sweet.orb.empty .orb-shell { filter: drop-shadow(0 2px 3px #0007); }
 .sweet.next { outline: 2px solid #fff; outline-offset: 2px; }
 .sweet.fav::after { content: '★'; position: absolute; transform: translate(16px, -16px); color: #ffd23f; font-size: 13px; text-shadow: 0 0 3px #000; }
 .sweet-arome { position: absolute; left: calc(50% + 100px); top: 96px; pointer-events: auto; font-weight: 900; color: #ffb3d9; text-shadow: 0 1px 2px #000, 0 0 3px #000; margin-left: 4px; }
@@ -2862,6 +2864,9 @@ html[lang="en"] .field.drop-zone::after { content: 'Release to play'; }
 .fighter.allie.with-bebe { left: 440px; }
 .fighter.allie.dead { bottom: 250px; }
 .allie-sprite { width: 170px; height: 170px; margin: -20px 0 -34px; transform: scaleX(-1); filter: drop-shadow(0 0 8px #ffd96a88); }
+.fighter.allie.togepi { width: 130px; left: 360px; bottom: 250px; }
+.fighter.allie.togepi .allie-sprite { width: 200px; height: 200px; margin: -70px -35px -62px; filter: drop-shadow(0 0 6px #ffe9a888); }
+.fighter.allie.togepi .bebe-tags { position: relative; z-index: 2; }
 .player .sprite.player-sprite.dyna { transform: scale(1.45); transform-origin: 50% 90%; filter: drop-shadow(0 0 14px #ff2a4a) drop-shadow(0 0 30px #ff2a4a99); transition: transform .6s; }
 .dyna-btn { position: absolute; right: 30px; bottom: 150px; padding: 9px 18px; border-radius: 14px; border: 2px solid #ff5470; cursor: pointer; z-index: 6;
   background: linear-gradient(180deg, #e0244a, #7a0a24); color: #fff; font-weight: 900; letter-spacing: 1px; font-size: 16px; box-shadow: 0 0 16px #ff2a4a99; text-shadow: 0 1px 2px #000; }
@@ -2948,6 +2953,15 @@ html[lang="en"] .field.drop-zone::after { content: 'Release to play'; }
 .album-photo.kind-perso .album-pic { background: radial-gradient(circle at 50% 40%, #e6ffef, #8fe0ad 60%, #3fa86b); }
 .album-sprite { width: 150px; height: 150px; image-rendering: pixelated; filter: drop-shadow(0 4px 3px #0005); }
 .album-card { transform: scale(0.56); transform-origin: center; }
+.album-pic { position: relative; }
+.album-scene { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.album-mini { position: absolute; right: 2px; bottom: 0; width: 64px; height: 64px; image-rendering: pixelated; filter: drop-shadow(0 0 2px #fff) drop-shadow(0 2px 3px #0008); }
+.album-photo.kind-skin .album-pic { background: radial-gradient(circle at 50% 40%, #fde8ff, #e99be0 60%, #b0509f); }
+.album-photo.kind-intact .album-pic { background: radial-gradient(circle at 50% 40%, #e8f6ff, #8cc8f0 60%, #3f86c0); }
+.album-photo.kind-pension .album-pic { background: radial-gradient(circle at 50% 40%, #fff4e0, #f3c98f 60%, #c98a45); }
+.album-photo.kind-combo .album-pic { background: radial-gradient(circle at 50% 40%, #fffbe0, #f2e27a 60%, #b9a232); }
+.album-photo.kind-forteresse .album-pic { background: radial-gradient(circle at 50% 40%, #eef0f4, #b8c0cc 60%, #6c7686); }
+.album-photo.kind-quete .album-pic { background: radial-gradient(circle at 50% 40%, #fff3e6, #e8c09a 60%, #a8754a); }
 .album-photo b { font-size: 15px; }
 .album-photo span { font-size: 13px; line-height: 1.25; }
 .album-photo small { font-size: 11px; color: #8a7a68; font-style: italic; }

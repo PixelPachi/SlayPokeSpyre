@@ -3,7 +3,7 @@ import { activateTalent, talentOnTurn } from './enemy-talents';
 import { championMove, GRIBOUILLE, resolveGribouille } from './champion';
 import type { Combat } from './engine';
 import { teraIntent, zones4EnemyTurn } from './zones4';
-import { hitAlly } from './nuit';
+import { hitAlly, togepiTakesHit, hitTogepi } from './nuit';
 import { thawEnemy, enemyIncapacitated } from './statuses/skip-turn';
 import type { EnemyState } from './types';
 import type { EnemyMove, CardDef, Card, StatusId } from '../model';
@@ -129,7 +129,13 @@ export function runMove(c: Combat, e: EnemyState, uid: number, mv: EnemyMove, fr
     c.attacker = null;
     return;
   }
-  if (m.damage !== undefined && !sheltered) {
+  // Togepi : une attaque sur deux le vise lui plutôt que toi
+  if (m.damage !== undefined && !sheltered && togepiTakesHit(c)) {
+    c.events.push({ type: 'enemy-move', uid, name: `${e.name} attaque Togepi !` });
+    const dealt = hitTogepi(c, e, m, extra);
+    if (m.drain && e.hp > 0 && dealt > 0) c.healEnemy(e, Math.floor(dealt / 2));
+    if (m.recoil && e.hp > 0) c.dealDamage(e, uid, m.recoil, 'normal');
+  } else if (m.damage !== undefined && !sheltered) {
     // Le Bébé Kangourex peut être visé (3 chances sur 10)
     const fam = c.player.familiar;
     let dealt = 0;

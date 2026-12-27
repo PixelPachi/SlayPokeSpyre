@@ -4,6 +4,16 @@ export interface PatchNote { date: string; title: string; items: string[] }
 export const PATCH_NOTES: PatchNote[] = [
   {
     date: '27 décembre 2026',
+    title: 'L’Œuf Mystère et l’album illustré',
+    items: [
+      'Nouvelle quête rare : un œuf abandonné aux actes 1 et 2. Emporte-le, et il éclot à l’acte suivant : Togepi devient un objet tenu et combat à tes côtés (20 PV) dans chaque combat.',
+      'Togepi lance Métronome à la fin de chaque tour : une carte au hasard parmi toutes celles du jeu, tous Pokémon confondus. Les ennemis l’attaquent une fois sur deux à ta place, et il gagne autant de Protection que toi.',
+      'Album photo : de nouveaux souvenirs (nouveau skin, gardien vaincu sans perdre un PV, 10 cartes ou plus jouées en un tour, énorme Protection, carte de Pension à +5, Togepi né, Gracidée en Fleur) et des illustrations pour les victoires de chaque Pokémon et pour les quêtes, même pour tes anciens souvenirs.',
+      'Crèmy : les emplacements de sucrerie vides ont maintenant leur propre orbe en verre.',
+    ],
+  },
+  {
+    date: '27 décembre 2026',
     title: 'Traductions et améliorations',
     items: [
       'Version anglaise : plus de 450 descriptions qui mélangeaient anglais et français sont maintenant entièrement traduites (Bad Eggs, cartes à plusieurs effets, Mur Lumière et Protection, glossaire…). Les cases « Combat » de la carte s’appellent « Battle » au lieu du type « Fighting ».',

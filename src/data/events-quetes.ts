@@ -12,6 +12,7 @@ export const QUESTS = [
   { id: 'shaymin', relic: 'gracidee', next: 'quete-shaymin-2' },
   { id: 'magicarpe', relic: 'ecaille-magicarpe', next: 'quete-leviator-2' },
   { id: 'absol', relic: 'presage-absol', next: 'quete-deoxys-2' },
+  { id: 'togepi', relic: 'oeuf-togepi', next: 'quete-togepi-2' },
 ] as const;
 
 /** Commence une quête : l'objet de quête et l'acte où elle a commencé (la suite vient à l'acte d'après). */
@@ -74,6 +75,20 @@ export const QUEST_EVENTS: GameEvent[] = [
       { label: 'Le chasser', detail: 'Rien ne se passe', apply: () => 'Absol recule sans un bruit et s’évanouit dans l’ombre. Le ciel semble un peu plus sombre…' },
     ],
   },
+  {
+    id: 'quete-togepi-1', rare: true, acts: [1, 2], title: 'L’œuf abandonné', image: 'sprites/pokemon/front/175.png',
+    text: 'Dans un nid de paille, au pied d’un escalier, un œuf blanc couvert de taches rouges et bleues est resté tout seul. Il est encore tiède… et il vient de bouger. Personne ne semble revenir le chercher.',
+    choices: [
+      {
+        label: 'Emporter l’œuf', detail: 'Quête : l’Œuf Mystère. Garde-le au chaud : il éclora à l’acte suivant',
+        apply: (r) => { startQuest(r, 'togepi'); return 'Tu enveloppes l’œuf dans ton écharpe et le glisses contre toi. De temps en temps, tu sens un petit « toc toc » contre la coquille.'; },
+      },
+      {
+        label: 'Le couver un moment avant de repartir', detail: '+5 PV · Rien d’autre',
+        apply: (r) => { r.hp = Math.min(r.maxHp, r.hp + 5); return 'Tu t’assois près du nid et la chaleur de l’œuf te réconforte (+5 PV). Quand tu repars, une Leveinard vient prendre ta place.'; },
+      },
+    ],
+  },
 ];
 
 /** Suites des quêtes : forcées à la première case « ? » de l'acte suivant. */
@@ -117,6 +132,16 @@ export const QUEST_FOLLOWUPS: GameEvent[] = [
       {
         label: 'Fuir la catastrophe', detail: '−15 PV · Perds le Présage d’Absol',
         apply: (r) => { endQuest(r, 'absol'); const n = hurt(r, 15); return `Tu fuis à travers les débris (−${n} PV). Derrière toi, Deoxys et Absol disparaissent dans le ciel…`; },
+      },
+    ],
+  },
+  {
+    id: 'quete-togepi-2', rare: true, title: 'L’œuf éclot !', image: 'sprites/pokemon/front/175.png',
+    text: 'Crac ! Crac ! La coquille de l’Œuf Mystère se fend de partout… et une petite tête ronde en sort, avec trois piques sur le crâne. « Togi togi ! » Togepi te regarde avec de grands yeux et lève ses petits bras : pour lui, c’est toi, sa famille.',
+    choices: [
+      {
+        label: 'Accueillir Togepi', detail: 'Perds l’Œuf Mystère · Objet tenu Togepi : il combat à tes côtés (20 PV), lance Métronome à chaque tour et gagne autant de Protection que toi',
+        apply: (r) => { endQuest(r, 'togepi'); r.addRelic('togepi'); return 'Togepi grimpe sur ton épaule en gazouillant. Il agite ses petits doigts de droite à gauche… Personne ne sait jamais ce que va donner son Métronome !'; },
       },
     ],
   },

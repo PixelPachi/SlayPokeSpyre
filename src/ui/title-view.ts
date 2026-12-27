@@ -4,7 +4,7 @@ import { SIGNATURE_CARDS } from '../data/events-celebi';
 import { EEVEE_EVOS } from '../data/evoli';
 import { soundIcon } from '../audio/audio';
 // Écran titre et Glossaire (objets tenus, baies, Pokémon croisés et leur version chromatique).
-import type { SaveData } from '../core/save';
+import type { SaveData, AlbumEntry } from '../core/save';
 import { allRelics } from '../data/relics';
 import { BERRIES } from '../data/berries';
 import { ENEMY_DEFS } from '../data/enemies';
@@ -259,7 +259,20 @@ const ROSTER: CharacterId[] = ['riolu', 'vipelierre', 'kangourex', 'caninos', 'm
 const ALBUM_KINDS: Record<string, { label: string; icon: string }> = {
   victoire: { label: 'Victoire', icon: '🏆' }, gardien: { label: 'Gardien vaincu', icon: '⚔️' }, shiny: { label: 'Chromatique', icon: '✨' },
   record: { label: 'Record', icon: '💥' }, quete: { label: 'Quête', icon: '📜' }, perso: { label: 'Nouveau Pokémon', icon: '🎉' },
+  skin: { label: 'Nouveau skin', icon: '🎨' }, intact: { label: 'Sans une égratignure', icon: '🛡️' }, pension: { label: 'Pension', icon: '🏡' },
+  combo: { label: 'Tempête de cartes', icon: '🃏' }, forteresse: { label: 'Forteresse', icon: '🏰' },
 };
+/** Illustrations des souvenirs (src/assets/album) : victoire de chaque Pokémon, quêtes, exploits. */
+const ALBUM_SCENES = import.meta.glob<string>('../assets/album/*.webp', { eager: true, query: '?url', import: 'default' });
+const albumScene = (name: string): string | undefined => ALBUM_SCENES[`../assets/album/${name}.webp`];
+const QUEST_SCENES: Record<string, string> = { 'n-fulmigraine': 'shaymin', 'n-colere-leviator': 'leviator', 'n-psycho-boost': 'deoxys', 'n-double-ennuis': 'team-rocket' };
+/** L'illustration d'un souvenir (aussi pour les anciens souvenirs, d'après leur type et leur Pokémon). */
+function sceneFor(e: AlbumEntry): string | undefined {
+  if (e.scene) return albumScene(e.scene) ?? (e.char ? albumScene(`${e.scene}-${e.char}`) : undefined);
+  if (e.kind === 'victoire' && e.char) return albumScene(`victoire-${e.char}`);
+  if (e.kind === 'quete' && e.card) { const q = Object.keys(QUEST_SCENES).find((id) => e.img.endsWith(id)); return q ? albumScene(QUEST_SCENES[q]) : undefined; }
+  return undefined;
+}
 function albumHtml(save: SaveData): string {
   const list = save.album ?? [];
   if (!list.length) return '<p class="gl-note">Ton album est encore vide. Tes plus beaux moments s’y colleront tout seuls : Pokémon chromatiques croisés, gardiens vaincus, coups records, quêtes accomplies, victoires et nouveaux Pokémon !</p>';
@@ -268,6 +281,8 @@ function albumHtml(save: SaveData): string {
       const k = ALBUM_KINDS[e.kind] ?? ALBUM_KINDS.victoire;
       let pic = `<img class="album-sprite ${e.kind === 'shiny' ? 'shiny' : ''}" src="${asset(e.img)}" alt="">`;
       if (e.card) { try { pic = `<div class="album-card">${renderCard(cardDef(e.img))}</div>`; } catch { /* carte disparue */ } }
+      const sc = sceneFor(e);
+      if (sc) pic = `<img class="album-scene" src="${sc}" alt="">${e.card ? '' : `<img class="album-mini ${e.kind === 'shiny' ? 'shiny' : ''}" src="${asset(e.img)}" alt="">`}`;
       return `<div class="album-photo kind-${e.kind}" style="--tilt:${((i * 37) % 7) - 3}deg">
         <div class="album-pic">${pic}</div>
         <b>${k.icon} ${esc(e.title)}</b><span>${esc(e.text)}</span><small>${new Date(e.date).toLocaleDateString('fr-FR')}</small>
