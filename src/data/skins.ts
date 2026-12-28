@@ -187,13 +187,13 @@ export const SKINS: Record<CharacterId, SkinDef[]> = {
     goalText: 'Gagner 2 parties avec Crèmy. Ses sucreries deviennent des pâtisseries japonaises (Mochi Fraise, Dorayaki, Nerikiri, Konpeitō, Dango, Sakura Mochi, Taiyaki), et la Cérémonie du Thé récompense la variété.',
     talent: { name: 'Cérémonie du Thé', text: 'Garde Voile Sucré. La première fois de chaque tour que tu dégustes 3 sortes de sucreries différentes : pioche 2 cartes et gagne 1 PA. Charmilly a le choix entre 3 crèmes : Sakura, Matcha et Yuzu.' },
     perks: ['Ses sucreries sont des wagashi : mêmes effets, nouveaux noms et nouvelles orbes.', 'Charmilly Wagashi : crème Sakura, Matcha ou Yuzu.'],
-    deck: ['wag-coup-d-eventail', 'wag-coup-d-eventail', 'wag-coup-d-eventail', 'wag-coup-d-eventail', 'wag-garde-du-salon', 'wag-garde-du-salon', 'wag-garde-du-salon', 'wag-garde-du-salon', 'wag-plateau-de-the', 'crem-degustation'],
+    deck: ['wag-coup-d-eventail', 'wag-coup-d-eventail', 'wag-coup-d-eventail', 'wag-coup-d-eventail', 'wag-garde-du-salon', 'wag-garde-du-salon', 'wag-garde-du-salon', 'wag-garde-du-salon', 'wag-plateau-de-the', 'wag-degustation-du-the'],
   }, {
     id: 'chocolatiere', name: 'Chocolatière', stat: 'elites', goal: 15, dex: [868, 86970, 86971, 86972, 86973, 86974, 86975, 86976, 86900, 86901, 86902, 86903, 86904, 86905, 86906, 86950, 86951, 86952, 86953, 86954, 86955, 86956],
     goalText: 'Vaincre 15 Pokémon dominants avec Crèmy. Ses sucreries deviennent des pralinés (Praliné Cerise, Truffe Noire, Cœur Praliné, Étoile Dorée, Palet Menthe, Fleur de Cacao, Ruban Caramel), et c’est toi qui choisis lesquels poser.',
     talent: { name: 'Coffret de Pralinés', text: 'Garde Voile Sucré, avec un emplacement de moins (2). Au début de ton tour, choisis 1 praliné parmi 3 : il rejoint ta main (0 PA) et pose sa sucrerie. Charmilly a le choix entre 3 crèmes : Chocolat Noir, au Lait et Blanc.' },
     perks: ['Ses sucreries sont des pralinés : mêmes effets, nouveaux noms et nouvelles orbes.', 'Charmilly Chocolatière : Chocolat Noir, au Lait ou Blanc.'],
-    deck: ['choc-coup-de-spatule', 'choc-coup-de-spatule', 'choc-coup-de-spatule', 'choc-coup-de-spatule', 'choc-garde-cacao', 'choc-garde-cacao', 'choc-garde-cacao', 'choc-garde-cacao', 'choc-boite-de-chocolats', 'crem-degustation'],
+    deck: ['choc-coup-de-spatule', 'choc-coup-de-spatule', 'choc-coup-de-spatule', 'choc-coup-de-spatule', 'choc-garde-cacao', 'choc-garde-cacao', 'choc-garde-cacao', 'choc-garde-cacao', 'choc-boite-de-chocolats', 'choc-degustation-de-pralines'],
   }],
   brindibou: [shinyPassive('Plumes Dorées : garde Longue Portée ; +1 Étincelle par Flèche-Plume qui revient ; une carte chromatique crée une Plume Spectrale.'), primordial('Brindibou', [722, 723, 724]), {
     id: 'bhisui', name: 'Brindibou d’Hisui', stat: 'bosses', goal: 1, bosses: [], kills: { type: 'combat', goal: 15 }, dex: [722, 723, 724], types: ['plante', 'vol'],

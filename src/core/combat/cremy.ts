@@ -40,14 +40,23 @@ const isCremy = (c: Combat) => c.player.character === 'cremy';
 /** La carte pose ou déguste des sucreries. */
 const usesSweets = (c: Combat, id: string, up: boolean) => { try { return JSON.stringify(c.def({ uid: -1, defId: id, upgraded: up }).effects).includes('"kind":"cremy"'); } catch { return false; } };
 
+/** Skins de Crèmy : leurs sucreries ont leurs propres effets (valeurs de base posé / dégusté). */
+const WAG_BASE: Record<OrnId, [number, number]> = { fraise: [0, 3], baie: [2, 4], coeur: [1, 4], etoile: [1, 3], trefle: [1, 2], fleur: [2, 0], ruban: [3, 6] };
+const CHOC_BASE: Record<OrnId, [number, number]> = { fraise: [1, 6], baie: [1, 4], coeur: [1, 0], etoile: [3, 8], trefle: [1, 3], fleur: [2, 3], ruban: [1, 2] };
+/** Skin de Crèmy qui change l'effet des sucreries (seulement pour Crèmy lui-même). */
+export const sweetSkin = (c: Combat): 'wagashi' | 'chocolatiere' | undefined => (c.player.character === 'cremy' && (c.skin === 'wagashi' || c.skin === 'chocolatiere') ? c.skin : undefined);
+
 /** Ruban en Sucre : dégâts accumulés au moment où on le pose. */
 export const RUBAN_START = 6;
 /** Valeur d'une sucrerie : base + Arôme (sauf Trèfle) + 1 si c'est le favori.
  *  Ruban : « posé » = dégâts qu'il accumule à chaque fin de tour ; « dégusté » = ses dégâts de départ. */
 export function ornValue(c: Combat, o: OrnId, kind: 'pose' | 'deguste'): number {
-  const base: Record<OrnId, [number, number]> = { fraise: [2, 5], baie: [3, 8], coeur: [1, 3], etoile: [3, 6], trefle: [1, 1], fleur: [2, 4], ruban: [4, RUBAN_START] };
+  const sk = sweetSkin(c);
+  const base: Record<OrnId, [number, number]> = sk === 'wagashi' ? WAG_BASE : sk === 'chocolatiere' ? CHOC_BASE
+    : { fraise: [2, 5], baie: [3, 8], coeur: [1, 3], etoile: [3, 6], trefle: [1, 1], fleur: [2, 4], ruban: [4, RUBAN_START] };
   let v = base[o][kind === 'pose' ? 0 : 1];
-  if (o !== 'trefle' && !(o === 'ruban' && kind === 'deguste')) v += c.player.statuses.arome ?? 0;
+  const noArome = o === 'trefle' || (o === 'ruban' && kind === 'deguste') || (sk === 'wagashi' && o === 'fleur' && kind === 'deguste') || (sk === 'chocolatiere' && o === 'coeur' && kind === 'deguste');
+  if (!noArome) v += c.player.statuses.arome ?? 0;
   if (c.crem.fav === o) v += 1;
   if (o === 'etoile' && c.crem.creme === 'rubis' && c.player.powers['crem-recette']) v += 3;
   return Math.max(0, v);
@@ -57,6 +66,8 @@ export function ornValue(c: Combat, o: OrnId, kind: 'pose' | 'deguste'): number 
 export function sweetText(c: Combat, o: OrnId, kind: 'pose' | 'deguste', i?: number): string {
   const v = ornValue(c, o, kind);
   const fav = c.crem.fav === o ? 1 : 0;
+  const sk = sweetSkin(c);
+  if (sk) return skinSweetText(c, sk, o, kind, v, i);
   if (kind === 'pose') switch (o) {
     case 'fraise': return `soigne ${v} PV à la fin de ton tour`;
     case 'baie': return `${v} Protection à la fin de ton tour`;
@@ -74,6 +85,29 @@ export function sweetText(c: Combat, o: OrnId, kind: 'pose' | 'deguste', i?: num
     case 'trefle': return `+${1 + fav} PA et pioche ${2 + fav} cartes`;
     case 'fleur': return `${v} Vampigraine à tous les ennemis`;
     case 'ruban': return `${i !== undefined ? c.crem.charges[i] ?? v : v} dégâts à l’ennemi qui a le moins de PV`;
+  }
+}
+
+/** Textes des sucreries des skins, avec leurs valeurs actuelles. */
+function skinSweetText(c: Combat, sk: 'wagashi' | 'chocolatiere', o: OrnId, kind: 'pose' | 'deguste', v: number, i?: number): string {
+  const w = sk === 'wagashi';
+  if (kind === 'pose') switch (o) {
+    case 'fraise': return w ? `soigne ${v + variety(c)} PV à la fin de ton tour (1 par sorte de sucrerie posée)` : `soigne ${v} PV à la fin de ton tour`;
+    case 'baie': return w ? `${v} Protection à la fin de ton tour` : `${v} Poison à un ennemi au hasard à la fin de ton tour`;
+    case 'coeur': return w ? `${v} Attraction à tous les ennemis à la fin de ton tour` : `${v} Attraction à un ennemi au hasard à la fin de ton tour`;
+    case 'etoile': return w ? `3 coups de ${v} dégâts au hasard à la fin de ton tour` : `+${v} ₽ à la fin de ton tour`;
+    case 'trefle': return `pioche ${v} carte${v > 1 ? 's' : ''} au début de ton tour`;
+    case 'fleur': return w ? `${v} Vampigraine à tous les ennemis à la fin de ton tour` : `${v} Brûlure à un ennemi au hasard à la fin de ton tour`;
+    case 'ruban': return w ? `ses dégâts augmentent de ${v} à la fin de ton tour` : `−${v} Attaque à un ennemi au hasard à la fin de ton tour`;
+  }
+  switch (o) {
+    case 'fraise': return w ? `soigne ${v + variety(c)} PV` : `soigne ${v} PV et +1 Arôme pour le combat`;
+    case 'baie': return w ? `${v + 2 * c.crem.orbs.length} Protection (2 de plus par sucrerie posée)` : `${v} Poison à un ennemi au hasard`;
+    case 'coeur': return w ? `retire l’Attraction de l’ennemi le plus charmé : ${v} dégâts par Attraction retirée` : `soigne autant de PV que l’Attraction de l’ennemi le plus charmé`;
+    case 'etoile': return w ? `3 coups de ${v} dégâts au hasard` : `${v} dégâts à un ennemi au hasard et +5 ₽`;
+    case 'trefle': return w ? `+${v} PA` : `pioche ${v} cartes`;
+    case 'fleur': return w ? 'soigne la moitié de la Vampigraine des ennemis' : `${v} Brûlure à tous les ennemis`;
+    case 'ruban': return w ? `${i !== undefined ? c.crem.charges[i] ?? v : v} dégâts à tous les ennemis` : `−${v} Attaque à tous les ennemis`;
   }
 }
 
@@ -114,7 +148,7 @@ export function poser(c: Combat, o: OrnId | 'hasard', counts = true): void {
   if (counts) c.achAdd(`crem-${id}`); // l'ornement le plus posé à l'acte 1 devient le favori de Charmilly
   if (counts) c.achAdd('crem-pose');
   c.achPeak('crem-orbs', c.crem.orbs.length);
-  c.events.push({ type: 'player-move', name: `${ORNS[id].icon} ${ORNS[id].name} posée` });
+  c.events.push({ type: 'player-move', name: `${ORNS[id].icon} ${ORNS[id].name} posé${ornMasc(id) ? '' : 'e'}` });
 }
 
 /** Déguste la première sucrerie, n fois (elle part après la dernière fois). */
@@ -132,8 +166,10 @@ export function eatEffect(c: Combat, o: OrnId, charge?: number): void {
   c.crem.eaten++;
   c.achAdd('crem-deguste');
   if (c.shinySkin && isCremy(c)) c.gainSpark(1); // Crème Scintillante
-  c.events.push({ type: 'player-move', name: `${ORNS[o].icon} ${ORNS[o].name} dégustée !` });
-  switch (o) {
+  c.events.push({ type: 'player-move', name: `${ORNS[o].icon} ${ORNS[o].name} dégusté${ornMasc(o) ? '' : 'e'} !` });
+  const sk = sweetSkin(c);
+  if (sk) skinEat(c, sk, o, v, charge);
+  else switch (o) {
     case 'fraise': fx(c, o, true, 'player'); c.healPlayer(v); break;
     case 'baie': fx(c, o, true, 'player'); c.gainBlock(p, 'player', v); break;
     case 'coeur': {
@@ -199,10 +235,59 @@ export function cremyAfterDraw(c: Combat): void {
   if (isCremy(c) && c.skin === 'chocolatiere' && !c.pendingChoice && c.phase === 'joueur') offerPralines(c);
 }
 
+/** Sucreries des skins : effet dégusté. */
+function skinEat(c: Combat, sk: 'wagashi' | 'chocolatiere', o: OrnId, v: number, charge?: number): void {
+  const p = c.player;
+  const hits = (n: number, dmg: number) => { for (let k = 0; k < n; k++) { const t = randomFoe(c); if (!t) break; fx(c, o, true, t.uid); c.dealDamage(t, t.uid, dmg, 'normal'); } };
+  if (sk === 'wagashi') switch (o) {
+    case 'fraise': fx(c, o, true, 'player'); c.healPlayer(v + variety(c)); break;
+    case 'baie': fx(c, o, true, 'player'); c.gainBlock(p, 'player', v + 2 * c.crem.orbs.length); break;
+    case 'coeur': { const t = mostCharmed(c); const k = t?.statuses.attraction ?? 0; if (t && k > 0) { fx(c, o, true, t.uid); t.statuses.attraction = 0; c.dealDamage(t, t.uid, v * k, 'normal'); } break; }
+    case 'etoile': hits(3, v); break;
+    case 'trefle': fx(c, o, true, 'player'); p.energy += v; break;
+    case 'fleur': { const tot = c.aliveEnemies().reduce((a, e) => a + (e.statuses.vampigraine ?? 0), 0); fx(c, o, true, 'player'); if (tot > 1) c.healPlayer(Math.floor(tot / 2) + v); break; }
+    case 'ruban': for (const e of c.aliveEnemies()) { fx(c, o, true, e.uid); c.dealDamage(e, e.uid, charge ?? v, 'normal'); } break;
+  }
+  else switch (o) {
+    case 'fraise': fx(c, o, true, 'player'); c.healPlayer(v); c.addStatus(p, 'player', 'arome', 1); break;
+    case 'baie': { const t = randomFoe(c); if (t) { fx(c, o, true, t.uid); c.addStatus(t, t.uid, 'poison', v); } break; }
+    case 'coeur': { const t = mostCharmed(c); const k = (t?.statuses.attraction ?? 0) + v; fx(c, o, true, 'player'); if (k > 0) c.healPlayer(k); break; }
+    case 'etoile': hits(1, v); c.moneyGained += 5; c.events.push({ type: 'player-move', name: '+5 ₽ !' }); break;
+    case 'trefle': fx(c, o, true, 'player'); c.draw(v); break;
+    case 'fleur': for (const e of c.aliveEnemies()) { fx(c, o, true, e.uid); c.addStatus(e, e.uid, 'brulure', v); } break;
+    case 'ruban': for (const e of c.aliveEnemies()) { fx(c, o, true, e.uid); c.addStatus(e, e.uid, 'attaque', -v); } break;
+  }
+}
+
+/** Sucreries des skins : effet posé (fin de ton tour). */
+function skinPassive(c: Combat, sk: 'wagashi' | 'chocolatiere', o: OrnId, v: number, i: number): void {
+  const p = c.player;
+  if (sk === 'wagashi') switch (o) {
+    case 'fraise': fx(c, o, false, 'player'); c.healPlayer(v + variety(c)); break;
+    case 'baie': fx(c, o, false, 'player'); c.gainBlock(p, 'player', v); break;
+    case 'coeur': for (const e of c.aliveEnemies()) { fx(c, o, false, e.uid); c.addStatus(e, e.uid, 'attraction', v); } break;
+    case 'etoile': for (let k = 0; k < 3; k++) { const t = randomFoe(c); if (!t) break; fx(c, o, false, t.uid); c.dealDamage(t, t.uid, v, 'normal'); } break;
+    case 'fleur': for (const e of c.aliveEnemies()) { fx(c, o, false, e.uid); c.addStatus(e, e.uid, 'vampigraine', v); } break;
+    case 'ruban': fx(c, o, false, 'player'); c.crem.charges[i] = (c.crem.charges[i] ?? RUBAN_START) + v; break;
+    case 'trefle': break;
+  }
+  else switch (o) {
+    case 'fraise': fx(c, o, false, 'player'); c.healPlayer(v); break;
+    case 'baie': { const t = randomFoe(c); if (t) { fx(c, o, false, t.uid); c.addStatus(t, t.uid, 'poison', v); } break; }
+    case 'coeur': { const t = randomFoe(c); if (t) { fx(c, o, false, t.uid); c.addStatus(t, t.uid, 'attraction', v); } break; }
+    case 'etoile': fx(c, o, false, 'player'); c.moneyGained += v; c.events.push({ type: 'player-move', name: `+${v} ₽ !` }); break;
+    case 'fleur': { const t = randomFoe(c); if (t) { fx(c, o, false, t.uid); c.addStatus(t, t.uid, 'brulure', v); } break; }
+    case 'ruban': { const t = randomFoe(c); if (t) { fx(c, o, false, t.uid); c.addStatus(t, t.uid, 'attaque', -v); } break; }
+    case 'trefle': break;
+  }
+}
+
 /** Effet posé d'une sucrerie (fin de ton tour ; le Trèfle au début). */
 function passive(c: Combat, o: OrnId, i = 0): void {
   const p = c.player;
   const v = ornValue(c, o, 'pose');
+  const sk = sweetSkin(c);
+  if (sk) { skinPassive(c, sk, o, v, i); return; }
   switch (o) {
     case 'fraise': fx(c, o, false, 'player'); c.healPlayer(v); break;
     case 'baie': fx(c, o, false, 'player'); c.gainBlock(p, 'player', v); break;
@@ -242,7 +327,8 @@ export function cremyTurnStart(c: Combat): void {
   if (c.crem.teaArome) { c.addStatus(p, 'player', 'arome', -Math.min(c.crem.teaArome, p.statuses.arome ?? 0)); c.crem.teaArome = 0; }
   if (pw['choc-maitre']) for (let i = 0; i < pw['choc-maitre']; i++) poser(c, 'hasard'); // Maître Chocolatier
   const trefles = c.crem.orbs.filter((o) => o === 'trefle').length;
-  if (trefles) { p.energy += trefles * ornValue(c, 'trefle', 'pose'); c.events.push({ type: 'player-move', name: `🍀 Trèfle : +${trefles} PA` }); if (c.crem.fav === 'trefle') c.draw(trefles); }
+  if (trefles && sweetSkin(c)) { const n = trefles * ornValue(c, 'trefle', 'pose'); c.draw(n); c.events.push({ type: 'player-move', name: `${ORNS.trefle.icon} ${ORNS.trefle.name} : pioche ${n}` }); }
+  else if (trefles) { p.energy += trefles * ornValue(c, 'trefle', 'pose'); c.events.push({ type: 'player-move', name: `🍀 Trèfle : +${trefles} PA` }); if (c.crem.fav === 'trefle') c.draw(trefles); }
   if (pw['crem-recette']) {
     switch (c.crem.creme) {
       case null: poser(c, 'etoile'); break;

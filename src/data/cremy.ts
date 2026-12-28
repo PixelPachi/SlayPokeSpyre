@@ -68,24 +68,24 @@ export function currentCreme(): CremeId | null { return shownCreme; }
 // ——— Skins de Crèmy : sucreries et crèmes propres au skin ———
 // Les 7 emplacements gardent leurs effets (fraise = soin, baie = Protection…), mais changent de nom, de
 // couleur, d'orbe et de sprite. Chaque skin propose 3 crèmes (des crèmes de base renommées).
-export interface SkinOrn { name: string; plural: string; icon: string; color: string; masc: boolean }
+export interface SkinOrn { name: string; plural: string; icon: string; color: string; masc: boolean; pose: string; deguste: string }
 export interface CremySkinDef {
   orns: Record<OrnId, SkinOrn>;
   /** Crèmes proposées à l'évolution : crème de base (passif, Recette) → nom et couleur du skin. */
   cremes: { id: CremeId; name: string; color: string; passive: string }[];
 }
-const so = (name: string, icon: string, color: string, masc: boolean, plural = `${name}s`): SkinOrn => ({ name, plural, icon, color, masc });
+const so = (name: string, icon: string, color: string, masc: boolean, pose: string, deguste: string, plural = `${name}s`): SkinOrn => ({ name, plural, icon, color, masc, pose, deguste });
 
 export const CREMY_SKINS: Record<string, CremySkinDef> = {
   wagashi: {
     orns: {
-      fraise: so('Mochi Fraise', '🍓', '#ff7f9a', true, 'Mochis Fraise'),
-      baie: so('Dorayaki', '🥞', '#d1914a', true),
-      coeur: so('Nerikiri', '💗', '#ff8fc8', true),
-      etoile: so('Konpeitō', '⭐', '#f5c542', true),
-      trefle: so('Dango', '🍡', '#6dc06a', true),
-      fleur: so('Sakura Mochi', '🌸', '#ff9fbf', true, 'Sakura Mochis'),
-      ruban: so('Taiyaki', '🐟', '#e0a24e', true),
+      fraise: so('Mochi Fraise', '🍓', '#ff7f9a', true, 'soigne 1 PV par sorte de sucrerie posée à la fin de ton tour', 'soigne 3 PV + 1 par sorte de sucrerie posée', 'Mochis Fraise'),
+      baie: so('Dorayaki', '🥞', '#d1914a', true, '2 Protection à la fin de ton tour', '4 Protection + 2 par sucrerie posée'),
+      coeur: so('Nerikiri', '💗', '#ff8fc8', true, '1 Attraction à tous les ennemis à la fin de ton tour', 'retire l’Attraction de l’ennemi le plus charmé : 4 dégâts par Attraction retirée'),
+      etoile: so('Konpeitō', '⭐', '#f5c542', true, '3 coups de 1 dégât au hasard à la fin de ton tour', '3 coups de 3 dégâts au hasard'),
+      trefle: so('Dango', '🍡', '#6dc06a', true, 'pioche 1 carte au début de ton tour', '+2 PA'),
+      fleur: so('Sakura Mochi', '🌸', '#ff9fbf', true, '2 Vampigraine à tous les ennemis à la fin de ton tour', 'soigne la moitié de la Vampigraine des ennemis', 'Sakura Mochis'),
+      ruban: so('Taiyaki', '🐟', '#e0a24e', true, 'ses dégâts augmentent de 3 à la fin de ton tour (commence à 6)', 'ses dégâts accumulés à tous les ennemis'),
     },
     cremes: [
       { id: 'rubis', name: 'Crème Sakura', color: '#ffb7c9', passive: 'Chaque combat commence avec 2 Konpeitōs.' },
@@ -95,13 +95,13 @@ export const CREMY_SKINS: Record<string, CremySkinDef> = {
   },
   chocolatiere: {
     orns: {
-      fraise: so('Praliné Cerise', '🍒', '#e0405e', true, 'Pralinés Cerise'),
-      baie: so('Truffe Noire', '🟤', '#a07050', false, 'Truffes Noires'),
-      coeur: so('Cœur Praliné', '💝', '#ff7fa8', true, 'Cœurs Pralinés'),
-      etoile: so('Étoile Dorée', '✨', '#f2c14e', false, 'Étoiles Dorées'),
-      trefle: so('Palet Menthe', '🌿', '#4fd1a0', true, 'Palets Menthe'),
-      fleur: so('Fleur de Cacao', '🌺', '#ff9a5c', false, 'Fleurs de Cacao'),
-      ruban: so('Ruban Caramel', '🍬', '#e8a63c', true, 'Rubans Caramel'),
+      fraise: so('Praliné Cerise', '🍒', '#e0405e', true, 'soigne 1 PV à la fin de ton tour', 'soigne 6 PV et +1 Arôme pour le combat', 'Pralinés Cerise'),
+      baie: so('Truffe Noire', '🟤', '#a07050', false, '1 Poison à un ennemi au hasard à la fin de ton tour', '4 Poison à un ennemi au hasard', 'Truffes Noires'),
+      coeur: so('Cœur Praliné', '💝', '#ff7fa8', true, '1 Attraction à un ennemi au hasard à la fin de ton tour', 'soigne autant de PV que l’Attraction de l’ennemi le plus charmé', 'Cœurs Pralinés'),
+      etoile: so('Étoile Dorée', '✨', '#f2c14e', false, '+3 ₽ à la fin de ton tour', '8 dégâts à un ennemi au hasard et +5 ₽', 'Étoiles Dorées'),
+      trefle: so('Palet Menthe', '🌿', '#4fd1a0', true, 'pioche 1 carte au début de ton tour', 'pioche 3 cartes', 'Palets Menthe'),
+      fleur: so('Fleur de Cacao', '🌺', '#ff9a5c', false, '2 Brûlure à un ennemi au hasard à la fin de ton tour', '3 Brûlure à tous les ennemis', 'Fleurs de Cacao'),
+      ruban: so('Ruban Caramel', '🍬', '#e8a63c', true, '−1 Attaque à un ennemi au hasard à la fin de ton tour', '−2 Attaque à tous les ennemis', 'Rubans Caramel'),
     },
     cremes: [
       { id: 'melange-caramel', name: 'Chocolat Noir', color: '#7a4a32', passive: 'Chaque combat commence avec un Ruban Caramel.' },
@@ -111,7 +111,7 @@ export const CREMY_SKINS: Record<string, CremySkinDef> = {
   },
 };
 
-const BASE_ORNS: Record<OrnId, { name: string; icon: string; color: string }> = Object.fromEntries(ORN_IDS.map((o) => [o, { name: ORNS[o].name, icon: ORNS[o].icon, color: ORNS[o].color }])) as never;
+const BASE_ORNS: Record<OrnId, { name: string; icon: string; color: string; pose: string; deguste: string }> = Object.fromEntries(ORN_IDS.map((o) => [o, { name: ORNS[o].name, icon: ORNS[o].icon, color: ORNS[o].color, pose: ORNS[o].pose, deguste: ORNS[o].deguste }])) as never;
 const BASE_CREMES = CREMES.map((k) => ({ name: k.name, color: k.color, passive: k.passive }));
 const BASE_MASC = new Set<OrnId>(['coeur', 'trefle', 'ruban']);
 let cremySkin: string | undefined;
@@ -120,7 +120,7 @@ let cremySkin: string | undefined;
 export function setCremySkin(skin: string | undefined): void {
   const sk = skin ? CREMY_SKINS[skin] : undefined;
   cremySkin = sk ? skin : undefined;
-  for (const o of ORN_IDS) Object.assign(ORNS[o], sk ? { name: sk.orns[o].name, icon: sk.orns[o].icon, color: sk.orns[o].color } : BASE_ORNS[o]);
+  for (const o of ORN_IDS) Object.assign(ORNS[o], sk ? { name: sk.orns[o].name, icon: sk.orns[o].icon, color: sk.orns[o].color, pose: sk.orns[o].pose, deguste: sk.orns[o].deguste } : BASE_ORNS[o]);
   CREMES.forEach((k, i) => {
     const s = sk?.cremes.find((x) => x.id === k.id);
     Object.assign(k, s ? { name: s.name, color: s.color, passive: s.passive } : BASE_CREMES[i]);

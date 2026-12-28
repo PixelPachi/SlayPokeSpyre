@@ -1,5 +1,5 @@
 // Cartes des skins de Crèmy : Wagashi (la Cérémonie du Thé, la variété des sucreries) et Chocolatière
-// (le Coffret de Pralinés : on choisit ses sucreries). 3 cartes de départ + 25 cartes chacun.
+// (le Coffret de Pralinés : on choisit ses sucreries). 4 cartes de départ + 25 cartes chacun.
 import type { CardDef, Effect } from '../core/model';
 import { cardMaker, dmg, draw, heal, multi, pa, power, prot, st } from './card-kit';
 
@@ -8,12 +8,14 @@ const cr = (id: string, n = 0, o?: string, fx?: Effect[]): Effect => ({ kind: 'c
 const pose = (o: string, n = 1): Effect => cr('poser', n, o);
 const deg = (n = 1): Effect => cr('deguster', n);
 const arome = (n: number): Effect => st('arome', n, 'soi');
+const argent = (amount: number): Effect => ({ kind: 'argent', amount });
 const skin = (id: string, cards: CardDef[]): CardDef[] => cards.map((d) => ({ ...d, id: d.id.replace(/^crem-/, `${id === 'wagashi' ? 'wag' : 'choc'}-`), skin: id }));
 
 export const WAGASHI_CARDS: CardDef[] = skin('wagashi', [
   // ——— Départ ———
-  c('coup-d-eventail', 'Coup d’Éventail', 'normal', 'attaque', 'depart', 1, 'ennemi', [dmg(6)], { effects: [dmg(9)] }),
-  c('garde-du-salon', 'Garde du Salon', 'fee', 'technique', 'depart', 1, 'soi', [prot(5)], { effects: [prot(8)] }),
+  c('coup-d-eventail', 'Coup d’Éventail', 'normal', 'attaque', 'depart', 1, 'ennemi', [dmg(4), st('attraction', 1)], { effects: [dmg(6), st('attraction', 2)] }),
+  c('garde-du-salon', 'Garde du Salon', 'fee', 'technique', 'depart', 1, 'soi', [prot(4), heal(1)], { effects: [prot(6), heal(2)] }),
+  c('degustation-du-the', 'Dégustation du Thé', 'fee', 'technique', 'depart', 1, 'soi', [deg(2)], { cost: 0 }),
   c('plateau-de-the', 'Plateau de Thé', 'fee', 'technique', 'depart', 1, 'soi', [pose('hasard'), draw(1)], { cost: 0 }),
   // ——— Communes ———
   c('baguettes-agiles', 'Baguettes Agiles', 'normal', 'attaque', 'commune', 1, 'ennemi', [multi(3, 2), pose('fraise')], { effects: [multi(4, 2), pose('fraise')] }),
@@ -48,19 +50,20 @@ export const WAGASHI_CARDS: CardDef[] = skin('wagashi', [
 
 export const CHOCOLATIERE_CARDS: CardDef[] = skin('chocolatiere', [
   // ——— Départ ———
-  c('coup-de-spatule', 'Coup de Spatule', 'normal', 'attaque', 'depart', 1, 'ennemi', [dmg(6)], { effects: [dmg(9)] }),
-  c('garde-cacao', 'Garde Cacao', 'fee', 'technique', 'depart', 1, 'soi', [prot(5)], { effects: [prot(8)] }),
+  c('coup-de-spatule', 'Coup de Spatule', 'normal', 'attaque', 'depart', 1, 'ennemi', [dmg(4), st('poison', 1)], { effects: [dmg(6), st('poison', 2)] }),
+  c('garde-cacao', 'Garde Cacao', 'fee', 'technique', 'depart', 1, 'soi', [prot(4), argent(2)], { effects: [prot(6), argent(3)] }),
+  c('degustation-de-pralines', 'Dégustation de Pralinés', 'fee', 'technique', 'depart', 1, 'soi', [deg(2)], { cost: 0 }),
   c('boite-de-chocolats', 'Boîte de Chocolats', 'fee', 'technique', 'depart', 1, 'soi', [cr('coffret', 3)], { cost: 0 }),
   // ——— Communes ———
   c('eclat-de-cacao', 'Éclat de Cacao', 'normal', 'attaque', 'commune', 1, 'ennemi', [dmg(6), pose('baie')], { effects: [dmg(9), pose('baie')] }),
   c('ganache', 'Ganache', 'fee', 'technique', 'commune', 1, 'soi', [prot(6), cr('si-orn', 2, undefined, [prot(3)])], { effects: [prot(9), cr('si-orn', 2, undefined, [prot(4)])] }),
   c('cerise-confite', 'Cerise Confite', 'plante', 'technique', 'commune', 1, 'soi', [heal(3), pose('fraise')], { effects: [heal(5), pose('fraise')] }),
   c('bonbon-coeur', 'Bonbon Cœur', 'fee', 'technique', 'commune', 1, 'ennemi', [st('attraction', 1), pose('coeur')], { effects: [st('attraction', 2), pose('coeur')] }),
-  c('feuille-d-or', 'Feuille d’Or', 'fee', 'attaque', 'commune', 1, 'ennemi', [dmg(5), pose('etoile')], { effects: [dmg(8), pose('etoile')] }),
+  c('feuille-d-or', 'Feuille d’Or', 'fee', 'attaque', 'commune', 1, 'ennemi', [dmg(5), pose('etoile'), argent(2)], { effects: [dmg(8), pose('etoile'), argent(3)] }),
   c('tablette', 'Tablette', 'normal', 'attaque', 'commune', 2, 'tous', [dmg(8)], { effects: [dmg(11)] }),
   c('fondue', 'Fondue', 'feu', 'attaque', 'commune', 1, 'ennemi', [dmg(4), st('brulure', 2)], { effects: [dmg(6), st('brulure', 3)] }),
   c('mendiant', 'Mendiant', 'normal', 'technique', 'commune', 0, 'soi', [pose('hasard')], { effects: [pose('hasard'), draw(1)] }),
-  c('cacao-amer', 'Cacao Amer', 'plante', 'attaque', 'commune', 1, 'ennemi', [dmg(5), st('vampigraine', 2)], { effects: [dmg(7), st('vampigraine', 3)] }),
+  c('cacao-amer', 'Cacao Amer', 'plante', 'attaque', 'commune', 1, 'ennemi', [dmg(5), st('poison', 2)], { effects: [dmg(7), st('poison', 3)] }),
   c('papillote', 'Papillote', 'fee', 'technique', 'commune', 1, 'soi', [cr('coffret', 2), draw(1)], { effects: [cr('coffret', 3), draw(1)] }),
   c('brisures', 'Brisures de Chocolat', 'normal', 'attaque', 'commune', 0, 'ennemi', [dmg(3), cr('si-orn', 1, undefined, [draw(1)])], { effects: [dmg(5), cr('si-orn', 1, undefined, [draw(1)])] }),
   // ——— Peu communes ———
@@ -77,7 +80,7 @@ export const CHOCOLATIERE_CARDS: CardDef[] = skin('chocolatiere', [
   c('fondant-noir', 'Fondant Noir', 'tenebres', 'attaque', 'rare', 2, 'ennemi', [dmg(14), deg()], { effects: [dmg(19), deg()] }),
   c('vitrine-doree', 'Vitrine Dorée', 'fee', 'talent', 'rare', 1, 'soi', [cr('slot', 1), arome(1)], { cost: 0 }),
   c('grand-cru', 'Grand Cru', 'fee', 'technique', 'rare', 2, 'soi', [cr('deguster-tout'), arome(1)], { cost: 1 }),
-  c('pluie-de-cacao', 'Pluie de Cacao', 'plante', 'attaque', 'rare', 2, 'tous', [dmg(6), st('vampigraine', 3, 'tous')], { effects: [dmg(9), st('vampigraine', 4, 'tous')] }),
+  c('pluie-de-cacao', 'Pluie de Cacao', 'plante', 'attaque', 'rare', 2, 'tous', [dmg(6), st('brulure', 2, 'tous')], { effects: [dmg(9), st('brulure', 3, 'tous')] }),
   // ——— Légendaire ———
   c('la-chocolaterie', 'La Chocolaterie', 'fee', 'talent', 'legendaire', 3, 'soi', [power('choc-chocolaterie', 1)], { cost: 2 }, ['innee']),
 ]);

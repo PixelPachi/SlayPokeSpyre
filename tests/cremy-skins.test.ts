@@ -22,9 +22,9 @@ const setup = (ids: string[], skin: string, opts: Record<string, unknown> = {}) 
 afterEach(() => setCremySkin(undefined));
 
 describe('Crèmy Wagashi et Chocolatière', () => {
-  it('3 cartes de départ + 25 cartes par skin, toutes avec une amélioration', () => {
+  it('4 cartes de départ + 25 cartes par skin, toutes avec une amélioration', () => {
     for (const set of [WAGASHI_CARDS, CHOCOLATIERE_CARDS]) {
-      expect(set.filter((d) => d.rarity === 'depart')).toHaveLength(3);
+      expect(set.filter((d) => d.rarity === 'depart')).toHaveLength(4);
       expect(set.filter((d) => d.rarity !== 'depart')).toHaveLength(25);
       for (const d of set) expect(JSON.stringify(cardDef(d.id, true))).not.toBe(JSON.stringify(cardDef(d.id, false)));
     }
@@ -49,7 +49,7 @@ describe('Crèmy Wagashi et Chocolatière', () => {
   });
 
   it('Cérémonie du Thé : 3 sucreries différentes dégustées dans le tour → pioche 2 et +1 PA, une fois par tour', () => {
-    const { c } = setup(['wag-the-ceremoniel', 'crem-degustation'], 'wagashi');
+    const { c } = setup(['wag-the-ceremoniel', 'wag-degustation-du-the'], 'wagashi');
     c.crem.orbs = ['fraise', 'baie', 'etoile']; c.crem.charges = [0, 0, 0];
     const hand = c.hand.length, pa = c.player.energy;
     c.playCard(1);
@@ -80,5 +80,27 @@ describe('Crèmy Wagashi et Chocolatière', () => {
     c.playCard(1, e.uid);
     expect(300 - e.hp).toBeGreaterThanOrEqual(8);
     expect(300 - e.hp).toBeLessThan(12);
+  });
+});
+
+describe('Sucreries des skins : leurs propres effets', () => {
+  it('Wagashi : Dorayaki dégusté = 4 + 2 par sucrerie posée ; Konpeitō = 3 coups', () => {
+    const { c } = setup(['wag-degustation-du-the'], 'wagashi');
+    c.crem.orbs = ['baie', 'fraise', 'etoile']; c.crem.charges = [0, 0, 0];
+    c.player.block = 0;
+    c.playCard(1);
+    expect(c.player.block).toBe(2 * (4 + 2 * 3)); // dégusté 2 fois, 3 sucreries posées (lui compris)
+  });
+  it('Chocolatière : Truffe Noire empoisonne, Étoile Dorée rapporte des ₽', () => {
+    const { c, e } = setup(['choc-degustation-de-pralines'], 'chocolatiere');
+    c.pendingChoice = null;
+    c.crem.orbs = ['baie']; c.crem.charges = [0];
+    c.playCard(1);
+    expect(e.statuses.poison).toBe(8);
+    c.crem.orbs = ['etoile']; c.crem.charges = [0];
+    const m = c.moneyGained;
+    c.player.energy = 9; c.hand.push({ uid: 99, defId: 'choc-degustation-de-pralines', upgraded: false });
+    c.playCard(99);
+    expect(c.moneyGained - m).toBe(10);
   });
 });
