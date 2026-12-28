@@ -469,16 +469,19 @@ export function renderShop(root: HTMLElement, run: Run, done: Done, onAttack?: (
           </div>`; }).join('')}
         </div></div>`}
         <div class="carpet-sec services"><h3 class="carpet-sec-title">Services</h3>
-        ${run.character === 'quelorior' && !run.gambler ? `<button class="choice sell-art" ${artSold < 3 && run.deck.some((c) => isCopy(c.defId)) ? '' : 'disabled'}><b>Vendre des toiles</b><span>${artSold >= 3 ? 'Déjà 3 toiles vendues ici' : `Lunatique : vends une carte copiée (${TOILE_PRICE} ₽, ${TOILE_PRICE * 2} ₽ si elle coûte 2 PA ou plus, +15 ₽ améliorée${run.skin === 'tag' ? `, +${TAG_SELL} ₽ par couleur de tag` : ''}) — encore ${3 - artSold}`}</span></button>` : ''}
         ${run.gambler && !looted ? `<div class="choice invest-box"><b>💼 Placer chez Kecleon</b><span data-tip="Chaque prochain passage chez Kecleon rapporte 25 % de ce que tu as placé. −5 % sur tout le marché par tranche de 50 ₽ placés (−50 % au plus).">Placé ${run.kecleonInvest} ₽ · +${Math.floor(run.kecleonInvest * 0.25)} ₽/passage · ristourne −${Math.round(rebate() * 100)} %</span>
           <div class="invest-btns">${[50, 100].map((v) => `<button class="btn invest" data-v="${v}" ${run.money < v ? 'disabled' : ''}>+${v} ₽</button>`).join('')}<button class="btn invest" data-v="all" ${run.money <= 0 ? 'disabled' : ''}>Tout (${run.money} ₽)</button></div></div>` : ''}
-        ${toiles().length ? `<button class="choice open-stall ${stallOpen ? 'on' : ''}"><b>🎨 Étal de Quelorior</b><span>Ses ${toiles().length} dernières toiles vendues</span></button>` : ''}
-        ${run.mode === 'rush' ? `<button class="choice rush-upgrade ${run.money < upCost || !run.deck.some((c) => !c.upgraded && !CURSES.includes(c.defId)) ? 'poor' : ''}" ${run.money < upCost || !run.deck.some((c) => !c.upgraded && !CURSES.includes(c.defId)) ? 'disabled' : ''}>
-          <b>Améliorer une capacité</b><span class="${run.money < upCost ? 'too-expensive' : ''}">${upCost} ₽ — le prix monte de 25 ₽ à chaque fois</span>
-        </button>` : ''}
-        <button class="choice remove ${removed || run.money < removeCost ? 'poor' : ''}" ${removed || run.money < removeCost ? 'disabled' : ''}>
-          <b>Oublier une capacité</b><span class="${!removed && run.money < removeCost ? 'too-expensive' : ''}">${removed ? 'Déjà fait ici' : `${removeCost} ₽ — retire une carte du deck`}</span>
+        <div class="carpet-tiles svc-tiles">
+        ${run.character === 'quelorior' && !run.gambler ? (() => { const off = !(artSold < 3 && run.deck.some((c) => isCopy(c.defId))); return `<button class="shop-tile svc-tile sell-art ${off ? 'poor' : ''}" ${off ? 'disabled' : ''} ${tip('Vendre des toiles', `Lunatique : vends une carte copiée (${TOILE_PRICE} ₽, ${TOILE_PRICE * 2} ₽ si elle coûte 2 PA ou plus, +15 ₽ améliorée${run.skin === 'tag' ? `, +${TAG_SELL} ₽ par couleur de tag` : ''}). 3 toiles au plus par marché.`)}>
+          <img src="${asset('sprites/items/pinceau.png')}" alt=""><span class="tile-name">Vendre des toiles</span><div class="price svc-sub">${artSold >= 3 ? 'Fini ici' : `encore ${3 - artSold}`}</div></button>`; })() : ''}
+        ${toiles().length ? `<button class="shop-tile svc-tile open-stall ${stallOpen ? 'picked' : ''}" ${tip('Étal de Quelorior', `Ses ${toiles().length} dernières toiles vendues, à acheter.`)}>
+          <img src="${asset('sprites/items/pinceau.png')}" alt=""><span class="tile-name">Étal de Quelorior</span><div class="price svc-sub">${toiles().length} toile${toiles().length > 1 ? 's' : ''}</div></button>` : ''}
+        ${run.mode === 'rush' ? (() => { const off = run.money < upCost || !run.deck.some((c) => !c.upgraded && !CURSES.includes(c.defId)); return `<button class="shop-tile svc-tile rush-upgrade ${off ? 'poor' : ''}" ${off ? 'disabled' : ''} ${tip('Améliorer une capacité', 'Le prix monte de 25 ₽ à chaque fois.')}>
+          <img src="${asset('ui/kecleon/ameliorer.webp')}" alt=""><span class="tile-name">Améliorer une capacité</span><div class="price ${run.money < upCost ? 'too-expensive' : ''}">${upCost} ₽</div></button>`; })() : ''}
+        <button class="shop-tile svc-tile remove ${removed || run.money < removeCost ? 'poor' : ''}" ${removed || run.money < removeCost ? 'disabled' : ''} ${tip('Oublier une capacité', 'Retire une carte de ton deck. Une seule fois par marché.')}>
+          <img src="${asset('ui/kecleon/retirer.webp')}" alt=""><span class="tile-name">Oublier une capacité</span><div class="price ${!removed && run.money < removeCost ? 'too-expensive' : ''}">${removed ? 'Déjà fait' : `${removeCost} ₽`}</div>
         </button>
+        </div>
         </div>
       </div>`;
     // Boss Rush : quatre gros boutons (retirer, améliorer, cartes, objets tenus) à la place du tapis complet

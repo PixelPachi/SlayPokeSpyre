@@ -2982,3 +2982,11 @@ html[lang="en"] .field.drop-zone::after { content: 'Release to play'; }
 .shop-item.own-art { position: relative; }
 .shop-item.own-art::before { content: ''; position: absolute; inset: -6px; border-radius: 14px; background: conic-gradient(#ff6b6b, #ffd93d, #6bcB77, #4d96ff, #c77dff, #ff6b6b); opacity: .55; filter: blur(8px); z-index: -1; }
 .own-art-tag { position: absolute; top: -30px; left: 50%; transform: translateX(-50%); z-index: 3; white-space: nowrap; background: #2a1d3a; color: #ffe08a; border: 1px solid #ffe08a; border-radius: 999px; padding: 2px 10px; font-size: 12px; font-weight: 700; }
+
+/* Services de Kecleon : des cases carrées comme les objets tenus */
+.svc-tiles { flex-wrap: nowrap; }
+.svc-tile { font: inherit; color: inherit; }
+.svc-tile img[src*='ui/kecleon'] { image-rendering: auto; object-fit: contain; }
+.svc-tile[disabled] { cursor: default; }
+.svc-tile[disabled]:hover { transform: none; }
+.svc-tile .svc-sub { font-size: 14px; }

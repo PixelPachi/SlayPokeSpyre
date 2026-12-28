@@ -1014,5 +1014,17 @@
 "🎨 Œuvre originale": "🎨 Original Work",
 "Une de tes cartes débloquées : choisis # carte parmi #": "One of your unlocked cards: pick # card among #",
 "<b>Œuvre originale</b><br>Édition limitée : une de tes propres cartes débloquées. Une seule par marché.": "<b>Original Work</b><br>Limited edition: one of your own unlocked cards. Only one per market.",
-"Édition limitée : une de tes propres cartes débloquées. Une seule par marché.": "Limited edition: one of your own unlocked cards. Only one per market."
+"Édition limitée : une de tes propres cartes débloquées. Une seule par marché.": "Limited edition: one of your own unlocked cards. Only one per market.",
+"Vendre des toiles": "Sell paintings",
+"Fini ici": "Done here",
+"encore #": "# left",
+"Étal de Quelorior": "Smeargle's Stall",
+"# toile": "# painting",
+"# toiles": "# paintings",
+"Déjà fait": "Already done",
+"Lunatique : vends une carte copiée (# ₽, # ₽ si elle coûte # PA ou plus, +# ₽ améliorée). # toiles au plus par marché.": "Moody: sell a copied card (# ₽, # ₽ if it costs # EP or more, +# ₽ if upgraded). # paintings at most per market.",
+"Lunatique : vends une carte copiée (# ₽, # ₽ si elle coûte # PA ou plus, +# ₽ améliorée, +# ₽ par couleur de tag). # toiles au plus par marché.": "Moody: sell a copied card (# ₽, # ₽ if it costs # EP or more, +# ₽ if upgraded, +# ₽ per tag color). # paintings at most per market.",
+"Ses # dernières toiles vendues, à acheter.": "Its last # sold paintings, for sale.",
+"Le prix monte de # ₽ à chaque fois.": "The price goes up by # ₽ each time.",
+"Retire une carte de ton deck. Une seule fois par marché.": "Removes a card from your deck. Only once per market."
 }
