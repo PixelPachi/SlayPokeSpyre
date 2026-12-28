@@ -3,6 +3,14 @@ export interface PatchNote { date: string; title: string; items: string[] }
 
 export const PATCH_NOTES: PatchNote[] = [
   {
+    date: '28 décembre 2026',
+    title: 'Les Œuvres originales de Quelorior',
+    items: [
+      'Quelorior peut enfin obtenir ses propres cartes débloquées (niveau, Tournoi des Champions, Nuit Noire, Boss Rush) : après chaque gardien, il choisit une Œuvre originale parmi 3.',
+      'Chez Kecleon, Quelorior trouve aussi une Œuvre originale en édition limitée : une de ses cartes débloquées, une seule par marché.',
+    ],
+  },
+  {
     date: '27 décembre 2026',
     title: 'L’Œuf Mystère et l’album illustré',
     items: [

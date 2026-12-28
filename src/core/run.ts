@@ -679,6 +679,27 @@ export class Run {
   /** Quelorior ne gagne pas de nouvelles cartes : seulement ses copies (Gribouille) et des doubles de ses cartes. */
   get noCardGain(): boolean { return this.character === 'quelorior'; }
 
+  /** Quelorior : ses propres cartes débloquées (niveaux, Tournoi, Nuit Noire, Boss Rush). Il peut les obtenir
+   *  après un gardien ou dans l'emplacement « Œuvre originale » de Kecleon. */
+  ownArt(): string[] {
+    if (this.character !== 'quelorior') return [];
+    const start = new Set(CHARACTERS.quelorior.starterDeck);
+    return [...new Set(this.unlocked ?? [])].filter((id) => {
+      if (start.has(id)) return false;
+      try { const d = cardDef(id); return d.character === 'quelorior' && !(d as { special?: boolean }).special && d.rarity !== 'depart'; } catch { return false; }
+    });
+  }
+
+  /** n cartes « Œuvre originale » au hasard, celles qui ne sont pas déjà dans le deck d'abord. */
+  ownArtChoices(n: number): string[] {
+    const all = this.ownArt();
+    const fresh = all.filter((id) => !this.deck.some((c) => c.defId === id));
+    const pool = [...(fresh.length >= n ? fresh : all)];
+    const out: string[] = [];
+    while (out.length < n && pool.length) out.push(pool.splice(this.rng.int(0, pool.length - 1), 1)[0]);
+    return out;
+  }
+
   /** Peut-on retirer une carte du deck ? (assez de cartes, ou Quelorior avec des toiles copiées à oublier) */
   canThin(min: number): boolean {
     return this.deck.length > min || (this.noCardGain && this.deck.length > 1 && this.deck.some((c) => isCopy(c.defId)));
@@ -687,7 +708,7 @@ export class Run {
   /** Cette carte peut-elle rejoindre le deck ? (Quelorior : copies, doubles de ses cartes et malédictions seulement) */
   canGainCard(defId: string): boolean {
     if (!this.noCardGain || this.building) return true;
-    if (isCopy(defId) || this.deck.some((c) => c.defId === defId)) return true;
+    if (isCopy(defId) || this.deck.some((c) => c.defId === defId) || this.ownArt().includes(defId)) return true;
     const d = cardDef(defId);
     return d.category === 'statut' || (d.rarity as string) === 'malediction';
   }

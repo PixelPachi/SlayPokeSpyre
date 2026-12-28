@@ -2977,3 +2977,8 @@ html[lang="en"] .field.drop-zone::after { content: 'Release to play'; }
 @keyframes oven-flame { from { transform: scale(1); } to { transform: scale(1.05); } }
 .hand .card.doree { box-shadow: 0 0 0 3px #ffd84a, 0 0 22px #ffcc33cc, 0 6px 14px #0009; }
 .hand .card.doree::after { content: '✨ Dorée'; position: absolute; top: -12px; left: 50%; transform: translateX(-50%); padding: 1px 8px; border-radius: 8px; background: linear-gradient(#ffe48a, #d9a520); color: #4a2e00; font: 800 11px var(--font-title, sans-serif); white-space: nowrap; pointer-events: none; z-index: 5; }
+
+/* Quelorior : l'Œuvre originale de Kecleon (une de ses cartes débloquées, édition limitée) */
+.shop-item.own-art { position: relative; }
+.shop-item.own-art::before { content: ''; position: absolute; inset: -6px; border-radius: 14px; background: conic-gradient(#ff6b6b, #ffd93d, #6bcB77, #4d96ff, #c77dff, #ff6b6b); opacity: .55; filter: blur(8px); z-index: -1; }
+.own-art-tag { position: absolute; top: -30px; left: 50%; transform: translateX(-50%); z-index: 3; white-space: nowrap; background: #2a1d3a; color: #ffe08a; border: 1px solid #ffe08a; border-radius: 999px; padding: 2px 10px; font-size: 12px; font-weight: 700; }

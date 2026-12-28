@@ -59,7 +59,7 @@ export function bindDeck(root: HTMLElement, run: Run): void {
 
 /** Récompenses après un combat : Pokédollars puis 1 carte parmi 3 (ou passer). */
 export function renderReward(
-  root: HTMLElement, run: Run, o: { money: number; cards: string[]; shinyUp?: boolean; title: string; label: string; relic?: string; relicChoices?: string[]; relicPools?: string[][]; berry?: string }, done: Done,
+  root: HTMLElement, run: Run, o: { money: number; cards: string[]; ownArt?: boolean; shinyUp?: boolean; title: string; label: string; relic?: string; relicChoices?: string[]; relicPools?: string[][]; berry?: string }, done: Done,
 ): void {
   // Butin façon Slay the Spire : une liste de récompenses, on clique sur chacune pour la prendre
   const loot: { kind: 'money' | 'relic' | 'relics' | 'pools' | 'berry' | 'cards'; taken: boolean; berry?: string }[] = [];
@@ -70,7 +70,8 @@ export function renderReward(
   // Baies : celle du butin + celles trouvées sans place pendant le combat (Don Naturel…)
   for (const b of [...(o.berry ? [o.berry] : []), ...run.pendingBerries.splice(0)]) loot.push({ kind: 'berry', taken: false, berry: b });
   // Quelorior n'apprend pas de cartes : il ne fait que copier (Gribouille)
-  if (o.cards.length && !run.noCardGain) loot.push({ kind: 'cards', taken: false });
+  // … sauf ses propres cartes débloquées, proposées après un gardien (« Œuvre originale »)
+  if (o.cards.length && (!run.noCardGain || o.ownArt)) loot.push({ kind: 'cards', taken: false });
   // Pokémon chromatique vaincu : une des capacités proposées est déjà améliorée
   // Munja Noël sage : une des capacités proposées est déjà améliorée
   const nice = run.niceReward && o.cards.length > 0;
@@ -96,7 +97,9 @@ export function renderReward(
           : `${berryIcon(l.berry!, 'loot-icon')}<span><b>${esc(b.name)}</b><small>${esc(b.text)}</small></span>`;
       }
       case 'cards':
-        return `<span class="loot-icon cards">🂠</span><span><b>Apprendre une capacité</b><small>Choisis 1 carte parmi ${o.cards.length}</small></span>`;
+        return o.ownArt
+          ? `<span class="loot-icon cards">🎨</span><span><b>Œuvre originale</b><small>Une de tes cartes débloquées : choisis 1 carte parmi ${o.cards.length}</small></span>`
+          : `<span class="loot-icon cards">🂠</span><span><b>Apprendre une capacité</b><small>Choisis 1 carte parmi ${o.cards.length}</small></span>`;
     }
   };
   // Après un combat gagné, le butin s'affiche par-dessus la scène (Pokémon, zone) au lieu d'un nouvel écran
@@ -378,8 +381,12 @@ export function renderShop(root: HTMLElement, run: Run, done: Done, onAttack?: (
     : [...run.cardChoices('boutique', 5), ...run.neutralChoices(2)];
   let sigSlot = -1;
   if (rushCopies && run.rng.next() < 0.2) { const sig = rollSigs(run, 'dominant', 1)[0]; if (sig) { sigSlot = run.rng.int(0, offerIds.length - 1); offerIds[sigSlot] = sig; } } // rarement, une signature (plus chère)
-  const offers = offerIds.map((id, i) => { const base = cardPrice(id) * (i === sigSlot ? 2 : 1); return { id, base, price: price(base), sold: false }; });
+  const offers: { id: string; base: number; price: number; sold: boolean; own?: boolean }[] = offerIds.map((id, i) => { const base = cardPrice(id) * (i === sigSlot ? 2 : 1); return { id, base, price: price(base), sold: false }; });
   const cardsLocked = run.noCardGain && !rushCopies;
+  // Quelorior : une « Œuvre originale » en édition limitée, une de ses propres cartes débloquées (1 par marché)
+  const own = cardsLocked ? run.ownArtChoices(1)[0] : undefined;
+  if (own) { const base = Math.round(cardPrice(own) * 1.2); offers[0] = { id: own, base, price: price(base), sold: false, own: true }; }
+  const locked = (o: { own?: boolean }) => cardsLocked && !o.own;
   if (offers.some((x) => x.id.includes('chroma:'))) setTimeout(() => sfx('shiny'), 400); // une carte chromatique en vitrine
   const items = run.rollRelics(2).map((id) => ({ id, base: relicPrice(id), price: price(relicPrice(id)), sold: false }));
   const berries = Array.from({ length: 3 }, () => run.rollBerry()).map((id) => ({ id, base: berryPrice(id), price: price(berryPrice(id)), sold: false }));
@@ -437,10 +444,11 @@ export function renderShop(root: HTMLElement, run: Run, done: Done, onAttack?: (
       <h3 class="carpet-sec-title">Capacités</h3>
       <div class="card-row shop">
         ${offers.map((o, i) => `
-          <div class="shop-item ${o.sold ? 'sold' : ''} ${cardsLocked || (!o.sold && run.money < o.price) ? 'poor' : ''} ${cardsLocked ? 'locked-card' : ''} ${picked === i ? 'picked' : ''}" data-i="${i}" ${cardsLocked ? 'data-tip="Quelorior n’apprend pas de capacités : il ne peut que les copier avec Gribouille."' : ''}>
+          <div class="shop-item ${o.sold ? 'sold' : ''} ${locked(o) || (!o.sold && run.money < o.price) ? 'poor' : ''} ${locked(o) ? 'locked-card' : ''} ${o.own ? 'own-art' : ''} ${picked === i ? 'picked' : ''}" data-i="${i}" ${locked(o) ? 'data-tip="Quelorior n’apprend pas de capacités : il ne peut que les copier avec Gribouille."' : o.own ? 'data-tip="<b>Œuvre originale</b><br>Édition limitée : une de tes propres cartes débloquées. Une seule par marché."' : ''}>
+            ${o.own ? '<div class="own-art-tag">🎨 Œuvre originale</div>' : ''}
             ${renderCard(cardDef(o.id))}
-            ${cardsLocked ? '<div class="price too-expensive">Indisponible</div>' : priceTag(o, i === sale && !o.sold ? ' <span class="sale">-50 %</span>' : '')}
-            ${!cardsLocked && picked === i && !o.sold && run.money >= o.price ? '<button class="btn primary buy">Acheter</button>' : ''}
+            ${locked(o) ? '<div class="price too-expensive">Indisponible</div>' : priceTag(o, i === sale && !o.sold ? ' <span class="sale">-50 %</span>' : '')}
+            ${!locked(o) && picked === i && !o.sold && run.money >= o.price ? '<button class="btn primary buy">Acheter</button>' : ''}
           </div>`).join('')}
       </div>
       <div class="carpet-bottom v2">
@@ -571,14 +579,14 @@ export function renderShop(root: HTMLElement, run: Run, done: Done, onAttack?: (
       el.addEventListener('click', (ev) => {
         const i = Number(el.dataset.i);
         const o = offers[i];
-        if (o.sold || cardsLocked) return;
+        if (o.sold || locked(o)) return;
         if ((ev.target as HTMLElement).closest('.buy')) {
           if (run.money < o.price) return;
           run.money -= o.price;
           run.addCard(o.id);
           o.sold = true;
           picked = null;
-          if (!rushCopies) restock('carte', i);
+          if (!rushCopies && !o.own) restock('carte', i); // l'Œuvre originale est en édition limitée
         } else {
           picked = picked === i ? null : i;
         }

@@ -799,8 +799,10 @@ function rushFight(run: Run, kind: 'elite' | 'boss' | 'final'): void {
       const bossCards = run.cardChoices('boss');
       const sig = run.duoFused ? 'duo-surtension' : (run.skin && SKIN_SIGNATURE_CARDS[run.skin]) || SIGNATURE_CARDS[run.character];
       if (sig && !run.noCardGain && !run.deck.some((c) => c.defId === sig) && run.rng.next() < 0.06) bossCards[run.rng.int(0, bossCards.length - 1)] = sig;
+      // Quelorior : après un gardien, une « Œuvre originale » (une de ses propres cartes débloquées)
+      const ownArt = run.noCardGain ? run.ownArtChoices(3) : [];
       renderReward(screen, run, {
-        money: Math.floor(run.moneyReward('boss', r.shinies) * 1.5), cards: bossCards, shinyUp: r.shinies > 0, label,
+        money: Math.floor(run.moneyReward('boss', r.shinies) * 1.5), cards: ownArt.length ? ownArt : bossCards, ownArt: ownArt.length > 0, shinyUp: r.shinies > 0, label,
         title: `${ENEMY_DEFS[enemies[0]]?.name ?? 'Le gardien'} est vaincu !`, relicChoices: run.bossRelicChoices(), berry: run.rollBerry(),
       }, () => showMap(run));
     },
