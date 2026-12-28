@@ -65,6 +65,7 @@ export type PowerId =
   | 'brin-plumage' | 'brin-concentration' | 'brin-vol-plane' | 'brin-tisse-ombre' | 'brin-retour' | 'brin-vision-nocturne' | 'brin-plumes-aiguisees' // Brindibou
   | 'bhi-plumes-sang' | 'bhi-instinct' | 'bhi-sang-tenace' | 'bhi-voie' // Brindibou d'Hisui
   | 'crem-recette' | 'crem-voile-aroma' | 'crem-boucle' | 'crem-montee' | 'crem-double' | 'crem-constellation' | 'crem-piece-montee' | 'crem-aura-sucree' | 'crem-four-bois' | 'crem-grand-four' | 'crem-chef' // Crèmy
+  | 'wag-zen' | 'wag-maitre' | 'wag-voie' | 'choc-temperage' | 'choc-maitre' | 'choc-chocolaterie' // Crèmy Wagashi / Chocolatière
   | 'duo-surcharge-polaire' | 'duo-champ-plus' | 'duo-moins-absolu' // Duo : Court-circuit
   | 'champ-herbu' | 'racines' | 'zenith-plante' | 'peau-dure' // Vipélierre
   | 'amour-filial' | 'eveil' | 'rancune' | 'croissance' | 'furie-maternelle' | 'garde-parentale' | 'duo-de-choc' | 'courant-marin' // Kangourex

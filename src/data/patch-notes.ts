@@ -4,6 +4,15 @@ export interface PatchNote { date: string; title: string; items: string[] }
 export const PATCH_NOTES: PatchNote[] = [
   {
     date: '28 décembre 2026',
+    title: 'Crèmy : skins Wagashi et Chocolatière',
+    items: [
+      'Nouveau skin Wagashi (gagner 2 parties avec Crèmy) : ses sucreries deviennent des pâtisseries japonaises (Mochi Fraise, Dorayaki, Nerikiri, Konpeitō, Dango, Sakura Mochi, Taiyaki). Cérémonie du Thé : déguster 3 sortes de sucreries dans le même tour pioche 2 cartes et donne 1 PA.',
+      'Nouveau skin Chocolatière (vaincre 15 Pokémon dominants avec Crèmy) : ses sucreries deviennent des pralinés (Praliné Cerise, Truffe Noire, Cœur Praliné, Étoile Dorée, Palet Menthe, Fleur de Cacao, Ruban Caramel). Coffret de Pralinés : 2 emplacements, mais au début de chaque tour tu choisis 1 praliné parmi 3.',
+      'Chaque skin a ses 25 cartes et ses 3 cartes de départ illustrées, son cadre, son dos de carte, ses orbes, et 3 nouvelles crèmes pour Charmilly (Sakura, Matcha, Yuzu ; Chocolat Noir, au Lait, Blanc), avec un sprite pour chaque ornement.',
+    ],
+  },
+  {
+    date: '28 décembre 2026',
     title: 'Les Œuvres originales de Quelorior',
     items: [
       'Quelorior peut enfin obtenir ses propres cartes débloquées (niveau, Tournoi des Champions, Nuit Noire, Boss Rush) : après chaque gardien, il choisit une Œuvre originale parmi 3.',

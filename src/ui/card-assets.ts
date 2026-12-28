@@ -28,6 +28,7 @@ const BACK_URLS = byName(BACKS);
 /** Dos de carte Gemini d'un personnage (pour la pioche). */
 export function backUrl(character: string): string | undefined {
   if (cardSkin === 'tisserand' && character === 'vipelierre') return BACK_URLS.get('dos-vip-tisserand');
+  if ((cardSkin === 'wagashi' || cardSkin === 'chocolatiere') && character === 'cremy') return BACK_URLS.get(`dos-crem-${cardSkin}`) ?? BACK_URLS.get('dos-cremy');
   return BACK_URLS.get(`dos-${character}`);
 }
 
@@ -73,6 +74,7 @@ export function playerOrbKey(character: string): string {
   if (cardSkin === 'galar' && character === 'mime') return 'mime-galar';
   if (cardSkin === 'zhisui' && character === 'zorua') return 'zor-hisui';
   if (cardSkin === 'bhisui' && character === 'brindibou') return 'brin-hisui';
+  if ((cardSkin === 'wagashi' || cardSkin === 'chocolatiere') && character === 'cremy' && ORB_URLS.has(`crem-${cardSkin}`)) return `crem-${cardSkin}`;
   if (cardSkin === 'glitch' && character === 'mew') return 'mew-glitch';
   if (cardSkin === 'dragon' && character === 'kangourex') return 'kan-dragon';
   if (cardSkin === 'noel' && character === 'munja') return 'mun-noel';

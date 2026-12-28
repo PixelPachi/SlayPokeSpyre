@@ -1,0 +1,84 @@
+// Skins de Crèmy : Wagashi (Cérémonie du Thé) et Chocolatière (Coffret de Pralinés).
+import { describe, expect, it, afterEach } from 'vitest';
+import { Combat } from '../src/core/combat';
+import { cardDef } from '../src/data/cards';
+import { WAGASHI_CARDS, CHOCOLATIERE_CARDS } from '../src/data/cards-cremy-skins';
+import { ORNS, setCremySkin, evolutionCremes } from '../src/data/cremy';
+import { SKINS } from '../src/data/skins';
+import { cardText } from '../src/ui/labels';
+// @ts-ignore (module Node, utilisé seulement par les tests)
+import { existsSync } from 'fs';
+
+type Card = { uid: number; defId: string; upgraded: boolean };
+const setup = (ids: string[], skin: string, opts: Record<string, unknown> = {}) => {
+  const deck: Card[] = ids.map((id, i) => ({ uid: i + 1, defId: id, upgraded: false }));
+  const c = new Combat({ character: 'cremy', deck, enemies: ['rattata'], seed: 'W', relics: [], skin, ...opts } as never);
+  c.hand = deck.map((k) => [...c.hand, ...c.drawPile].find((x) => x.uid === k.uid)!);
+  c.drawPile = Array.from({ length: 10 }, (_, i) => ({ uid: 500 + i, defId: 'wag-coup-d-eventail', upgraded: false }));
+  for (const e of c.enemies) { e.hp = e.maxHp = 300; e.statuses = {}; }
+  c.player.energy = 9;
+  return { c, e: c.enemies[0] };
+};
+afterEach(() => setCremySkin(undefined));
+
+describe('Crèmy Wagashi et Chocolatière', () => {
+  it('3 cartes de départ + 25 cartes par skin, toutes avec une amélioration', () => {
+    for (const set of [WAGASHI_CARDS, CHOCOLATIERE_CARDS]) {
+      expect(set.filter((d) => d.rarity === 'depart')).toHaveLength(3);
+      expect(set.filter((d) => d.rarity !== 'depart')).toHaveLength(25);
+      for (const d of set) expect(JSON.stringify(cardDef(d.id, true))).not.toBe(JSON.stringify(cardDef(d.id, false)));
+    }
+    for (const id of ['wagashi', 'chocolatiere']) {
+      const sk = SKINS.cremy.find((k) => k.id === id)!;
+      for (const k of sk.deck!) expect(() => cardDef(k)).not.toThrow();
+      for (const dex of sk.dex!) expect(existsSync(`public/sprites/pokemon/skins/${id}/${dex}.png`)).toBe(true);
+    }
+  });
+
+  it('les sucreries prennent les noms du skin, et reviennent aux noms de base', () => {
+    setCremySkin('wagashi');
+    expect(ORNS.etoile.name).toBe('Konpeitō');
+    expect(evolutionCremes().map((k) => k.name)).toEqual(['Crème Sakura', 'Crème Matcha', 'Crème Yuzu']);
+    setCremySkin(undefined);
+    expect(ORNS.etoile.name).toBe('Étoile en Sucre');
+    expect(evolutionCremes()).toHaveLength(9);
+    // une carte du skin affiche toujours les noms du skin, même hors run
+    expect(cardText(cardDef('choc-feuille-d-or'), null, null)).toContain('Étoile Dorée');
+    expect(cardText(cardDef('wag-feuille-de-cerisier'), null, null)).toContain('Sakura Mochi');
+    expect(ORNS.fleur.name).toBe('Fleur en Sucre');
+  });
+
+  it('Cérémonie du Thé : 3 sucreries différentes dégustées dans le tour → pioche 2 et +1 PA, une fois par tour', () => {
+    const { c } = setup(['wag-the-ceremoniel', 'crem-degustation'], 'wagashi');
+    c.crem.orbs = ['fraise', 'baie', 'etoile']; c.crem.charges = [0, 0, 0];
+    const hand = c.hand.length, pa = c.player.energy;
+    c.playCard(1);
+    expect(c.crem.ceremonies).toBe(1);
+    expect(c.hand.length).toBe(hand - 1 + 2);
+    expect(c.player.energy).toBe(pa - 2 + 1);
+    c.crem.orbs = ['coeur', 'fleur', 'ruban']; c.crem.charges = [0, 0, 6];
+    c.playCard(2); c.playCard(2);
+    expect(c.crem.ceremonies).toBe(1);
+  });
+
+  it('Coffret de Pralinés : 2 emplacements, 3 pralinés proposés après la pioche, le praliné pose sa sucrerie', () => {
+    const { c } = setup(['choc-boite-de-chocolats'], 'chocolatiere');
+    expect(c.crem.slots).toBe(2);
+    expect(c.pendingChoice?.ids).toHaveLength(3);
+    const id = c.pendingChoice!.ids[0];
+    c.chooseCard(id);
+    const k = c.hand.find((x) => x.defId === id)!;
+    const n = c.crem.orbs.length;
+    c.playCard(k.uid);
+    expect(c.crem.orbs.length).toBe(Math.min(2, n + 1));
+    expect(c.crem.orbs.at(-1)).toBe(id.replace('choc-praline-', ''));
+  });
+
+  it('Harmonie des Saveurs : dégâts par sorte de sucrerie posée', () => {
+    const { c, e } = setup(['wag-harmonie-des-saveurs'], 'wagashi');
+    c.crem.orbs = ['fraise', 'fraise', 'etoile']; c.crem.charges = [0, 0, 0];
+    c.playCard(1, e.uid);
+    expect(300 - e.hp).toBeGreaterThanOrEqual(8);
+    expect(300 - e.hp).toBeLessThan(12);
+  });
+});

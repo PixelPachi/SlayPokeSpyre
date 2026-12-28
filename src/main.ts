@@ -1,7 +1,7 @@
 import { cardDef } from './data/cards';
 import { installTranslator, lang } from './core/i18n';
 import { openDeckOverlay } from './ui/run-ui';
-import { setShownCreme } from './data/cremy';
+import { setCremySkin, setShownCreme } from './data/cremy';
 import { setAdaptableOwner, setEeveeForm } from './data/evoli';
 import { UNREMOVABLE } from './data/cards-spiritomb';
 import { SKINS, skinDef, skinSprite } from './data/skins';
@@ -121,6 +121,7 @@ function syncSkinLabels(run: Run): void {
   setCardSkin(run.skin);
   setEeveeForm(run.character === 'evoli' ? run.eeveeEvo : null);
   setShownCreme(run.character === 'cremy' ? run.cremyCreme : null);
+  setCremySkin(run.character === 'cremy' ? run.skin : undefined);
   setAdaptableOwner(run.character);
 }
 
@@ -347,6 +348,7 @@ function title(): void {
   playTheme('titre');
   activeRun = null;
   setCardSkin(undefined); // hors run : chaque carte garde son propre cadre
+  setCremySkin(undefined);
   setEeveeForm(null);
   setAdaptableOwner(null);
   const resume = savedRunSummary();

@@ -4,7 +4,7 @@ import { zeraoraFxText } from '../core/combat/zeraora';
 import { brindibouFxText } from '../core/combat/brindibou';
 import { neutresPlusText } from '../core/combat/neutres-plus';
 import { cremyFxText, recetteText, sweetTipAttr } from '../core/combat/cremy';
-import { currentCreme, ORNS, type OrnId } from '../data/cremy';
+import { CREMY_SKINS, currentCreme, currentCremySkin, ornMasc, ornShort, ORNS, setCremySkin, type OrnId } from '../data/cremy';
 import { adaptableText } from '../data/evoli';
 import { TERRAINS, WEATHER, isWeather } from '../core/weather';
 // Textes et couleurs affichés à l'écran.
@@ -90,6 +90,12 @@ export const POWER_INFO: Record<PowerId, { label: string; text: (n: number) => s
   'crem-aura-sucree': { label: 'Aura Sucrée', text: (n) => `Au début de ton tour, gagne ${n} Arôme.` },
   'crem-four-bois': { label: 'Four à Bois', text: (n) => `Chaque carte qui sort du four te donne ${4 * n} Protection.` },
   'crem-grand-four': { label: 'Grand Four', text: () => 'Les cartes qui sortent du four sont gratuites ce tour.' },
+  'wag-zen': { label: 'Jardin Zen', text: (n) => `À la fin de ton tour, si tu as 3 sortes de sucreries posées ou plus, gagne ${4 * n} Protection.` },
+  'wag-maitre': { label: 'Maître de Thé', text: (n) => `Chaque Cérémonie du Thé donne aussi ${n} Arôme pour le tour.` },
+  'wag-voie': { label: 'Voie du Thé', text: () => 'La Cérémonie du Thé se déclenche à chaque fois que tu dégustes 3 nouvelles sortes de sucreries, sans limite par tour.' },
+  'choc-temperage': { label: 'Tempérage', text: (n) => `Chaque sucrerie dégustée donne ${2 * n} Protection.` },
+  'choc-maitre': { label: 'Maître Chocolatier', text: (n) => `Au début de ton tour, pose ${n > 1 ? `${n} sucreries` : 'une sucrerie'} au hasard.` },
+  'choc-chocolaterie': { label: 'La Chocolaterie', text: (n) => `Tes pralinés posent ${n + 1} sucreries au lieu d’une.` },
   'crem-chef': { label: 'Chef Pâtissier', text: (n) => `Au début de ton tour, enfourne ${n > 1 ? `${n} cartes` : 'une carte'} de ta main au hasard.` },
   'crem-piece-montee': { label: 'Pièce Montée', text: (n) => `Perd ${n} Arôme au début de ton tour.` },
   'brin-concentration': { label: 'Œil de Lynx', text: (n) => `Au début de ton tour, gagne ${n} Visée.` },
@@ -257,6 +263,15 @@ const signed = (n: number) => (n > 0 ? `+${n}` : `−${-n}`);
 const lcFirst = (t: string) => t.replace(/^((?:<[^>]+>|\s)*)(\p{Lu})(?!\p{Lu})/u, (_m, a: string, c: string) => a + c.toLowerCase());
 
 export function cardText(d: CardDef, dmgIn: number | null, base: number | null): string {
+  // Carte d'un skin de Crèmy (Wagashi, Chocolatière) : ses sucreries portent toujours les noms du skin
+  const cur = currentCremySkin();
+  if (d.skin && CREMY_SKINS[d.skin] && d.skin !== cur) {
+    setCremySkin(d.skin);
+    try { return cardTextInner(d, dmgIn, base); } finally { setCremySkin(cur); }
+  }
+  return cardTextInner(d, dmgIn, base);
+}
+function cardTextInner(d: CardDef, dmgIn: number | null, base: number | null): string {
   const parts: string[] = [];
   const hl = (v: number, b: number) => `<b class="${v > b ? 'up' : v < b ? 'down' : ''}">${v}</b>`;
   // Les dégâts calculés (Aura, types…) ne valent que pour le premier effet de dégâts de la carte :
@@ -648,6 +663,12 @@ export function cardText(d: CardDef, dmgIn: number | null, base: number | null):
   for (const [i, n] of times) parts[i] = parts[i].startsWith('Pose le mur qui te manque') ? 'Pose les murs qui te manquent (5 tours).' : parts[i].replace(/\.?$/, ` (×${n}).`);
   const out = parts.join(' ').replace(/(?<![-\wÀ-ÿ"])Courant(?! Marin)(?![^<]*<\/span>)/g, '<span class="kw-courant">Courant</span>');
   // Crèmy : les noms des sucreries de leur couleur (hors texte déjà coloré)
+  // Skin de Crèmy : les noms de base écrits dans un texte (« une Étoile », « tes Baies ») deviennent ceux du skin
+  if (currentCremySkin() && (d.character === 'cremy' || d.id.startsWith('crem-'))) return out.replace(/(?<![-\wÀ-ÿ'’])(?:(une?|des|les|tes|ses) )?(Fraise|Baie|Cœur|Étoile|Trèfle|Fleur|Ruban)(s?)(?![\wÀ-ÿ])(?![^<]*<\/b>)/g, (_, art: string | undefined, w: string, s: string) => {
+    const o = SWEET_IDS[w];
+    const a = art === 'un' || art === 'une' ? (ornMasc(o) ? 'un ' : 'une ') : art ? `${art} ` : '';
+    return `${a}<b class="sweet-name kw" style="color:${ORNS[o].color};--c:${ORNS[o].color}" data-tip="${sweetTipAttr(o)}">${ornShort(o, !!s)}</b>`;
+  });
   if (d.character === 'cremy' || d.id.startsWith('crem-')) return out.replace(/(?<![-\wÀ-ÿ'’])(Fraise|Baie|Cœur|Étoile|Trèfle|Fleur|Ruban)(s?)(?![\wÀ-ÿ])(?![^<]*<\/b>)/g, (_, w: string, s: string) => { const o = SWEET_IDS[w]; return `<b class="sweet-name kw" style="color:${ORNS[o].color};--c:${ORNS[o].color}" data-tip="${sweetTipAttr(o)}">${w}${s}</b>`; });
   return out;
 }

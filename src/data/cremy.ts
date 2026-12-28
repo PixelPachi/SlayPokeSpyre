@@ -64,3 +64,80 @@ export const cremeDef = (id: CremeId | null | undefined): CremeDef | undefined =
 let shownCreme: CremeId | null = null;
 export function setShownCreme(k: CremeId | null | undefined): void { shownCreme = k ?? null; }
 export function currentCreme(): CremeId | null { return shownCreme; }
+
+// ——— Skins de Crèmy : sucreries et crèmes propres au skin ———
+// Les 7 emplacements gardent leurs effets (fraise = soin, baie = Protection…), mais changent de nom, de
+// couleur, d'orbe et de sprite. Chaque skin propose 3 crèmes (des crèmes de base renommées).
+export interface SkinOrn { name: string; plural: string; icon: string; color: string; masc: boolean }
+export interface CremySkinDef {
+  orns: Record<OrnId, SkinOrn>;
+  /** Crèmes proposées à l'évolution : crème de base (passif, Recette) → nom et couleur du skin. */
+  cremes: { id: CremeId; name: string; color: string; passive: string }[];
+}
+const so = (name: string, icon: string, color: string, masc: boolean, plural = `${name}s`): SkinOrn => ({ name, plural, icon, color, masc });
+
+export const CREMY_SKINS: Record<string, CremySkinDef> = {
+  wagashi: {
+    orns: {
+      fraise: so('Mochi Fraise', '🍓', '#ff7f9a', true, 'Mochis Fraise'),
+      baie: so('Dorayaki', '🥞', '#d1914a', true),
+      coeur: so('Nerikiri', '💗', '#ff8fc8', true),
+      etoile: so('Konpeitō', '⭐', '#f5c542', true),
+      trefle: so('Dango', '🍡', '#6dc06a', true),
+      fleur: so('Sakura Mochi', '🌸', '#ff9fbf', true, 'Sakura Mochis'),
+      ruban: so('Taiyaki', '🐟', '#e0a24e', true),
+    },
+    cremes: [
+      { id: 'rubis', name: 'Crème Sakura', color: '#ffb7c9', passive: 'Chaque combat commence avec 2 Konpeitōs.' },
+      { id: 'matcha', name: 'Crème Matcha', color: '#9fd07a', passive: 'Chaque combat commence avec un Sakura Mochi et un Mochi Fraise.' },
+      { id: 'citron', name: 'Crème Yuzu', color: '#f6d64a', passive: 'Chaque combat commence avec un Dango.' },
+    ],
+  },
+  chocolatiere: {
+    orns: {
+      fraise: so('Praliné Cerise', '🍒', '#e0405e', true, 'Pralinés Cerise'),
+      baie: so('Truffe Noire', '🟤', '#a07050', false, 'Truffes Noires'),
+      coeur: so('Cœur Praliné', '💝', '#ff7fa8', true, 'Cœurs Pralinés'),
+      etoile: so('Étoile Dorée', '✨', '#f2c14e', false, 'Étoiles Dorées'),
+      trefle: so('Palet Menthe', '🌿', '#4fd1a0', true, 'Palets Menthe'),
+      fleur: so('Fleur de Cacao', '🌺', '#ff9a5c', false, 'Fleurs de Cacao'),
+      ruban: so('Ruban Caramel', '🍬', '#e8a63c', true, 'Rubans Caramel'),
+    },
+    cremes: [
+      { id: 'melange-caramel', name: 'Chocolat Noir', color: '#7a4a32', passive: 'Chaque combat commence avec un Ruban Caramel.' },
+      { id: 'vanille', name: 'Chocolat au Lait', color: '#b07d55', passive: 'Chaque combat commence avec une Étoile Dorée et une sucrerie de ton favori.' },
+      { id: 'salee', name: 'Chocolat Blanc', color: '#f1e4cc', passive: 'Un emplacement de sucrerie de plus ; chaque combat commence avec une Truffe Noire.' },
+    ],
+  },
+};
+
+const BASE_ORNS: Record<OrnId, { name: string; icon: string; color: string }> = Object.fromEntries(ORN_IDS.map((o) => [o, { name: ORNS[o].name, icon: ORNS[o].icon, color: ORNS[o].color }])) as never;
+const BASE_CREMES = CREMES.map((k) => ({ name: k.name, color: k.color, passive: k.passive }));
+const BASE_MASC = new Set<OrnId>(['coeur', 'trefle', 'ruban']);
+let cremySkin: string | undefined;
+
+/** Applique (ou retire) les sucreries et crèmes d'un skin de Crèmy : noms, couleurs, icônes. */
+export function setCremySkin(skin: string | undefined): void {
+  const sk = skin ? CREMY_SKINS[skin] : undefined;
+  cremySkin = sk ? skin : undefined;
+  for (const o of ORN_IDS) Object.assign(ORNS[o], sk ? { name: sk.orns[o].name, icon: sk.orns[o].icon, color: sk.orns[o].color } : BASE_ORNS[o]);
+  CREMES.forEach((k, i) => {
+    const s = sk?.cremes.find((x) => x.id === k.id);
+    Object.assign(k, s ? { name: s.name, color: s.color, passive: s.passive } : BASE_CREMES[i]);
+  });
+}
+export const currentCremySkin = (): string | undefined => cremySkin;
+export const cremySkinDef = (): CremySkinDef | undefined => (cremySkin ? CREMY_SKINS[cremySkin] : undefined);
+/** Nom masculin (« un Dango ») ou féminin (« une Fraise ») ? */
+export const ornMasc = (o: OrnId): boolean => cremySkinDef()?.orns[o].masc ?? BASE_MASC.has(o);
+/** Nom court d'une sucrerie (sans « en Sucre »), au pluriel si demandé. */
+export function ornShort(o: OrnId, plural = false): string {
+  const sk = cremySkinDef()?.orns[o];
+  if (sk) return plural ? sk.plural : sk.name;
+  const n = ORNS[o].name.replace(' en Sucre', '');
+  return plural && !n.endsWith('s') ? `${n}s` : n;
+}
+/** Crèmes proposées à l'évolution (celles du skin, ou les 9 de base). */
+export const evolutionCremes = (): CremeDef[] => { const sk = cremySkinDef(); return sk ? sk.cremes.map((s) => CREMES.find((k) => k.id === s.id)!) : CREMES; };
+/** Image d'orbe d'une sucrerie (ou de l'emplacement vide) selon le skin. */
+export const orbImage = (o: OrnId | 'vide'): string => `ui/cremy/${cremySkin ? `${cremySkin}/` : ''}orbe-${o}.webp`;

@@ -18,7 +18,7 @@ import type { CardDef } from '../model';
 import { championRelicsTurn } from './champion-relics';
 import { zeraoraTurnEnd, zeraoraTurnStart } from './zeraora';
 import { brindibouAfterDraw, brindibouTurnStart } from './brindibou';
-import { cremyTurnEnd, cremyTurnStart, ovenAfterDraw } from './cremy';
+import { cremyAfterDraw, cremyTurnEnd, cremyTurnStart, ovenAfterDraw } from './cremy';
 import { polesTurnStart } from './effects/duo-poles';
 
 export function startPlayerTurn(self: Combat): void {
@@ -184,6 +184,7 @@ export function startPlayerTurn(self: Combat): void {
   if (self.dreamWake) { self.dreamWake = false; self.player.energy += 2; self.draw(2); self.events.push({ type: 'player-move', name: 'Mew se réveille, plein d’énergie ! (+2 PA, +2 cartes)' }); }
   brindibouAfterDraw(self); // Vol Plané : Observer après la pioche du tour
   ovenAfterDraw(self); // Chef Pâtissier (Crèmy) : une carte de la main part au four
+  cremyAfterDraw(self); // Chocolatière : le Coffret de Pralinés
   if (self.disguise) self.giveDisguiseCard(); // Zorua déguisé : une capacité du Pokémon imité
   self.imitatedTurn = 0;
   self.mirrorTurn = false;

@@ -1,4 +1,4 @@
-import { ORNS } from '../data/cremy';
+import { orbImage, ORNS } from '../data/cremy';
 import { sweetText } from '../core/combat/cremy';
 import { ENEMY_TALENTS } from '../data/enemy-openers';
 import { plasmaCards } from '../core/combat/zeraora';
@@ -120,6 +120,7 @@ export class CombatView {
     this.fx = root.querySelector('.fx-layer')!;
     this.bind();
     this.render();
+    if (this.combat.pendingChoice) setTimeout(() => this.showChoice(), 600); // Coffret de Pralinés dès le premier tour
     // Le fond Gemini de la zone remplace le décor de secours dès qu'il existe
     const bg = this.run.zone.background;
     if (!BG_LOADED.has(bg)) {
@@ -488,11 +489,11 @@ export class CombatView {
     const pos = (i: number) => { const a = ((n > 1 ? -spread / 2 + (spread * i) / (n - 1) : 0) * Math.PI) / 180; return `left:calc(50% + ${Math.round(Math.sin(a) * 96) - 22}px);top:${Math.round(-Math.cos(a) * 96) + 96}px`; };
     const slots = Array.from({ length: n }, (_, i) => {
       const o = c.crem.orbs[i];
-      if (!o) return `<span class="sweet orb empty" style="${pos(i)}" data-tip="Emplacement de sucrerie libre"><img class="orb-shell" src="${asset('ui/cremy/orbe-vide.webp')}" alt=""></span>`;
+      if (!o) return `<span class="sweet orb empty" style="${pos(i)}" data-tip="Emplacement de sucrerie libre"><img class="orb-shell" src="${asset(orbImage('vide'))}" alt=""></span>`;
       const d = ORNS[o];
       const fav = c.crem.fav === o;
       const tip = `<b>${esc(d.name)}${fav ? ' ★ favori' : ''}</b><br>Posée : ${esc(sweetText(c, o, 'pose'))}<br>Dégustée : ${esc(sweetText(c, o, 'deguste', i))}${i === 0 ? '<br><i>Prochaine à être dégustée.</i>' : ''}`;
-      return `<span class="sweet orb ${i === 0 ? 'next' : ''} ${fav ? 'fav' : ''}" style="--c:${d.color};--i:${i};${pos(i)}" data-tip="${esc(tip)}"><img class="orb-shell" src="${asset(`ui/cremy/orbe-${o}.webp`)}" alt="">${o === 'ruban' ? `<b class="sweet-charge">${c.crem.charges[i] ?? 0}</b>` : ''}</span>`;
+      return `<span class="sweet orb ${i === 0 ? 'next' : ''} ${fav ? 'fav' : ''}" style="--c:${d.color};--i:${i};${pos(i)}" data-tip="${esc(tip)}"><img class="orb-shell" src="${asset(orbImage(o))}" alt="">${o === 'ruban' ? `<b class="sweet-charge">${c.crem.charges[i] ?? 0}</b>` : ''}</span>`;
     }).join('');
     const ar = c.player.statuses.arome ?? 0;
     return `<div class="sweets-gauge">${slots}${ar ? `<span class="sweet-arome" data-tip="<b>Arôme ${ar}</b><br>Les effets de tes sucreries gagnent ${ar > 0 ? '+' : ''}${ar} (sauf Trèfle).">✿ ${ar}</span>` : ''}</div>`;

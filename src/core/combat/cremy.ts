@@ -6,7 +6,7 @@ import type { Effect } from '../model';
 import type { Combat } from './engine';
 import type { EnemyState } from './types';
 import type { EffectHandlers } from './effects/types';
-import { CREMES, ORN_IDS, ORNS, type CremeId, type OrnId } from '../../data/cremy';
+import { CREMES, ORN_IDS, ORNS, ornMasc, ornShort, type CremeId, type OrnId } from '../../data/cremy';
 
 export interface CremState {
   /** Sucreries posées, la plus ancienne en premier (c'est elle qu'on déguste). */
@@ -27,8 +27,13 @@ export interface CremState {
   oven: { card: import('../model').Card; turns: number }[];
   /** Cartes sorties du four ce combat. */
   baked: number;
+  /** Wagashi : sucreries différentes dégustées ce tour (Cérémonie du Thé) et Cérémonies faites ce tour. */
+  turnEaten: OrnId[];
+  ceremonies: number;
+  /** Maître de Thé : Arôme gagné pour le tour, retiré au tour suivant. */
+  teaArome: number;
 }
-export const newCremState = (): CremState => ({ orbs: [], slots: 3, eaten: 0, creme: null, fav: null, spoon: false, tempArome: 0, charges: [], oven: [], baked: 0 });
+export const newCremState = (): CremState => ({ orbs: [], slots: 3, eaten: 0, creme: null, fav: null, spoon: false, tempArome: 0, charges: [], oven: [], baked: 0, turnEaten: [], ceremonies: 0, teaArome: 0 });
 export const MAX_SLOTS = 8;
 
 const isCremy = (c: Combat) => c.player.character === 'cremy';
@@ -80,6 +85,7 @@ export function cremyStart(c: Combat, creme: CremeId | null | undefined, fav: Or
   if (!isCremy(c)) c.crem.slots = c.drawPile.some((k) => usesSweets(c, k.defId, k.upgraded)) ? 1 : 0;
   if (c.has('vitrine-sucree') && (isCremy(c) || c.crem.slots > 0)) c.crem.slots += 1;
   if (!isCremy(c)) return;
+  if (c.skin === 'chocolatiere') c.crem.slots -= 1; // Coffret de Pralinés : un emplacement de moins
   const start: OrnId[] = [];
   switch (creme) {
     case undefined: case null: start.push('etoile'); break;
@@ -154,9 +160,43 @@ export function eatEffect(c: Combat, o: OrnId, charge?: number): void {
     }
   }
   if (p.powers['crem-voile-aroma']) c.gainBlock(p, 'player', 3 * p.powers['crem-voile-aroma']);
+  if (p.powers['choc-temperage']) c.gainBlock(p, 'player', 2 * p.powers['choc-temperage']); // Tempérage
+  if (isCremy(c) && c.skin === 'wagashi') ceremony(c, o);
   if (p.powers['crem-recette'] && c.crem.creme === 'menthe') c.gainBlock(p, 'player', 4);
   if (p.powers['crem-recette'] && c.crem.creme === 'melange-caramel') c.addStatus(p, 'player', 'attaque', 1);
   c.checkEnd();
+}
+
+/** Wagashi : la Cérémonie du Thé. Déguster 3 sucreries différentes dans le même tour pioche 2 cartes et donne 1 PA
+ *  (une fois par tour ; à chaque fois avec la Voie du Thé). */
+function ceremony(c: Combat, o: OrnId): void {
+  const p = c.player;
+  if (c.crem.ceremonies > 0 && !p.powers['wag-voie']) return;
+  if (!c.crem.turnEaten.includes(o)) c.crem.turnEaten.push(o);
+  if (c.crem.turnEaten.length < 3) return;
+  c.crem.turnEaten = [];
+  c.crem.ceremonies++;
+  c.events.push({ type: 'player-move', name: '🍵 Cérémonie du Thé : pioche 2, +1 PA !' });
+  p.energy += 1;
+  c.draw(2);
+  if (p.powers['wag-maitre']) { c.addStatus(p, 'player', 'arome', p.powers['wag-maitre']); c.crem.teaArome += p.powers['wag-maitre']; } // Maître de Thé : Arôme pour le tour
+  c.achAdd('wag-ceremonie');
+}
+
+/** Sucreries différentes posées. */
+export const variety = (c: Combat): number => new Set(c.crem.orbs).size;
+
+/** Chocolatière : le Coffret de Pralinés propose 3 pralinés (cartes à 0 PA qui posent leur sucrerie). */
+export function offerPralines(c: Combat, n = 3, title = 'Coffret de Pralinés : choisis un praliné'): void {
+  const pool = [...ORN_IDS];
+  const ids: string[] = [];
+  while (ids.length < n && pool.length) ids.push(`choc-praline-${pool.splice(c.rng.int(0, pool.length - 1), 1)[0]}`);
+  c.pendingChoice = { ids, upgraded: false, title, hint: 'Le praliné choisi rejoint ta main : 0 PA, il pose sa sucrerie.' };
+}
+
+/** Après la pioche : Chocolatière, le Coffret de Pralinés. */
+export function cremyAfterDraw(c: Combat): void {
+  if (isCremy(c) && c.skin === 'chocolatiere' && !c.pendingChoice && c.phase === 'joueur') offerPralines(c);
 }
 
 /** Effet posé d'une sucrerie (fin de ton tour ; le Trèfle au début). */
@@ -188,6 +228,7 @@ export function cremyTurnEnd(c: Combat): void {
     for (let k = 0; k < times && c.phase === 'joueur'; k++) passive(c, o, i);
   });
   if (pw['crem-recette'] && c.crem.creme === 'matcha' && c.phase === 'joueur') c.healPlayer(c.crem.orbs.length);
+  if (pw['wag-zen'] && variety(c) >= 3 && c.phase === 'joueur') c.gainBlock(c.player, 'player', 4 * pw['wag-zen']); // Jardin Zen
   c.checkEnd();
 }
 
@@ -196,6 +237,10 @@ export function cremyTurnStart(c: Combat): void {
   const p = c.player;
   ovenTurnStart(c); // le Four : les cartes cuites reviennent Dorées
   const pw = p.powers;
+  c.crem.turnEaten = [];
+  c.crem.ceremonies = 0;
+  if (c.crem.teaArome) { c.addStatus(p, 'player', 'arome', -Math.min(c.crem.teaArome, p.statuses.arome ?? 0)); c.crem.teaArome = 0; }
+  if (pw['choc-maitre']) for (let i = 0; i < pw['choc-maitre']; i++) poser(c, 'hasard'); // Maître Chocolatier
   const trefles = c.crem.orbs.filter((o) => o === 'trefle').length;
   if (trefles) { p.energy += trefles * ornValue(c, 'trefle', 'pose'); c.events.push({ type: 'player-move', name: `🍀 Trèfle : +${trefles} PA` }); if (c.crem.fav === 'trefle') c.draw(trefles); }
   if (pw['crem-recette']) {
@@ -296,6 +341,15 @@ export const CREMY_EFFECTS: EffectHandlers = {
       }
       case 'par-attraction': if (target && target.hp > 0) { const k = target.statuses.attraction ?? 0; if (k) { c.strike(target, eff.n * k, d); c.checkEnd(); } } break;
       case 'par-deguste': { const k = c.crem.eaten; for (let i = 0; i < k && c.aliveEnemies().length; i++) { const t = randomFoe(c); if (t) c.strike(t, eff.n, d); } c.checkEnd(); break; }
+      // ——— Wagashi : la variété ———
+      case 'deguster-suite': for (let i = 0; i < eff.n && c.crem.orbs.length && c.phase === 'joueur'; i++) deguster(c, 1); break;
+      case 'par-variete': { const k = variety(c); if (k && target && target.hp > 0) { c.strike(target, eff.n * k, d); c.checkEnd(); } break; }
+      case 'si-variete': if (variety(c) >= eff.n) for (const f of eff.fx ?? []) if (c.phase === 'joueur') c.resolve(f, d, target && target.hp > 0 ? target : c.aliveEnemies()[0]); break;
+      case 'poser-diff': { const pool = ORN_IDS.filter((x) => !c.crem.orbs.includes(x)); for (let i = 0; i < eff.n; i++) { const from = pool.length ? pool : [...ORN_IDS]; const x = from.splice(c.rng.int(0, from.length - 1), 1)[0]; poser(c, x); } break; }
+      // ——— Chocolatière : le Coffret ———
+      case 'coffret': offerPralines(c, eff.n, `${d.name} : choisis un praliné`); break;
+      case 'praline': c.achAdd('choc-praline'); for (let i = 0; i < 1 + (p.powers['choc-chocolaterie'] ?? 0); i++) poser(c, o ?? 'hasard'); break;
+      case 'par-arome': { const k = p.statuses.arome ?? 0; if (k > 0 && target && target.hp > 0) { c.strike(target, eff.n * k, d); c.checkEnd(); } break; }
       case 'si-orn': if (c.crem.orbs.length >= eff.n) for (const f of eff.fx ?? []) if (c.phase === 'joueur') c.resolve(f, d, target && target.hp > 0 ? target : c.aliveEnemies()[0]); break;
       // ——— Le Four ———
       case 'enfourner': if (c.hand.length) c.pendingPick = { from: 'main', count: Math.min(eff.n, c.hand.length), title: `${d.name} : quelle carte enfourner ?`, bake: true }; break;
@@ -317,13 +371,13 @@ export const CREMY_EFFECTS: EffectHandlers = {
   },
 };
 
-const MASC = new Set(['coeur', 'trefle', 'ruban']);
-const ornName = (o?: string) => (o && o !== 'hasard' ? ORNS[o as OrnId].name.replace(' en Sucre', '') : 'sucrerie au hasard');
+const MASC = { has: (o: string) => o !== 'hasard' && !!o && ornMasc(o as OrnId) };
+const ornName = (o?: string) => (o && o !== 'hasard' ? ornShort(o as OrnId) : 'sucrerie au hasard');
 /** Nom d'une sucrerie écrit de sa couleur (sur les cartes). */
 export const sweetTip = (o: OrnId) => `<b>${ORNS[o].icon} ${ORNS[o].name}</b><br>Posée : ${ORNS[o].pose}.<br>Dégustée : ${ORNS[o].deguste}.`;
 /** Infobulle d'une sucrerie, prête à mettre dans un attribut data-tip (balises échappées). */
 export const sweetTipAttr = (o: OrnId) => sweetTip(o).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-export const sweetName = (o: OrnId, plural = false) => `<b class="sweet-name kw" style="color:${ORNS[o].color};--c:${ORNS[o].color}" data-tip="${sweetTipAttr(o)}">${ornName(o)}${plural && !ornName(o).endsWith('s') ? 's' : ''}</b>`;
+export const sweetName = (o: OrnId, plural = false) => `<b class="sweet-name kw" style="color:${ORNS[o].color};--c:${ORNS[o].color}" data-tip="${sweetTipAttr(o)}">${plural ? ornShort(o, true) : ornName(o)}</b>`;
 
 /** Texte des effets de Crèmy. */
 export function cremyFxText(e: Extract<Effect, { kind: 'cremy' }>, sub: (fx: Effect[]) => string): string {
@@ -341,6 +395,13 @@ export function cremyFxText(e: Extract<Effect, { kind: 'cremy' }>, sub: (fx: Eff
     case 'par-orn': return `Inflige ${e.n} dégâts par sucrerie posée.`;
     case 'par-attraction': return `Inflige ${e.n} dégâts par Attraction de la cible.`;
     case 'par-deguste': return `Inflige ${e.n} dégâts à un ennemi au hasard par sucrerie dégustée ce combat.`;
+    case 'deguster-suite': return `<b>Déguste</b> tes ${e.n} premières sucreries.`;
+    case 'par-variete': return `Inflige ${e.n} dégâts par sorte de sucrerie posée.`;
+    case 'si-variete': return `Si tu as ${e.n} sortes de sucreries posées ou plus : ${sub(e.fx ?? [])}`;
+    case 'poser-diff': return `<b>Pose</b> ${e.n} sucreries différentes au hasard (celles que tu n’as pas d’abord).`;
+    case 'coffret': return `<b>Coffret</b> : choisis 1 praliné parmi ${e.n}.`;
+    case 'praline': return `<b>Pose</b> ${o && o !== 'hasard' ? `${MASC.has(o) ? 'un ' : 'une '}${sweetName(o as OrnId)}` : 'une sucrerie au hasard'}.`;
+    case 'par-arome': return `Inflige ${e.n} dégâts par <b>Arôme</b>.`;
     case 'si-orn': return `${e.n <= 1 ? 'Si au moins une sucrerie est posée' : `Si tu as ${e.n} sucreries posées ou plus`} : ${sub(e.fx ?? [])}`;
     case 'enfourner': return `<b>Enfourne</b> ${e.n > 1 ? `${e.n} cartes` : 'une carte'} de ta main.`;
     case 'enfourner-defausse': return '<b>Enfourne</b> une carte de ta défausse.';
