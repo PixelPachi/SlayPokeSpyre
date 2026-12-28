@@ -16,6 +16,29 @@ const RUNS = Number(process.argv[3] ?? 6);
 const tick = async (n = 20) => { for (let i = 0; i < n; i++) await new Promise((r) => setTimeout(r, 0)); };
 
 /** Le joueur automatique : il joue ce qu'il peut, sur l'ennemi le plus abîmé. */
+async function playTurnAsync(c: Combat): Promise<void> {
+  for (let n = 0; n < 15; n++) {
+    if (c.phase !== 'joueur') return;
+    const before = c.hand.length + c.player.energy * 100 + (c.pendingPick ? 1000 : 0);
+    playOne(c);
+    await tick(4);
+    if (c.hand.length + c.player.energy * 100 + (c.pendingPick ? 1000 : 0) === before) return;
+  }
+}
+function playOne(c: Combat): void {
+  for (let n = 0; n < 1; n++) {
+    if (c.phase !== 'joueur') return;
+    if (c.pendingPick) { const k = c.hand[0]; if (k) c.pickCard(k.uid); if (c.pendingPick) c.finishPick(); continue; }
+    if (c.pendingChoice) { c.chooseCard(c.pendingChoice.ids[0]); continue; }
+    if (c.pendingTag) { c.chooseTag(c.pendingTag.options[0]); continue; }
+    if (c.pendingTop) { const k = c.drawPile[0] ?? c.hand[0]; if (k) c.chooseTop(k.uid); else c.pendingTop = false; continue; }
+    if (c.pendingType) { c.chooseType('feu'); continue; }
+    const card = c.hand.find((x) => c.canPlay(x));
+    if (!card) return;
+    const t = [...c.aliveEnemies()].sort((a, b) => a.hp - b.hp)[0];
+    c.play(card.uid, t?.uid);
+  }
+}
 function playTurn(c: Combat): void {
   for (let n = 0; n < 15; n++) {
     if (c.phase !== 'joueur') return;
@@ -64,7 +87,7 @@ async function duo(runs: [Run, Run], enemies: string[], seed: string): Promise<{
     for (const i of [0, 1]) {
       if (!(co[i] as unknown as { myTurn(): boolean }).myTurn()) continue;
       acted = true;
-      playTurn(cs[i]);
+      await playTurnAsync(cs[i]);
       await vs[i].endTurn();
       await tick();
     }

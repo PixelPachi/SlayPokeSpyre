@@ -34,7 +34,7 @@ function fakeView(combat: () => import('../src/core/combat/engine').Combat) {
   };
 }
 
-async function duel(chars: [CharacterId, CharacterId], enemies: string[], rounds: number) {
+async function duel(chars: [CharacterId, CharacterId], enemies: string[], rounds: number, mixed = false) {
   const [l0, l1] = pair();
   const runs = [new Run('COOP-T', chars[0]), new Run('COOP-T', chars[1])];
   const opts = { seed: 'COOP-T-1', enemies, label: 'Test' };
@@ -47,6 +47,20 @@ async function duel(chars: [CharacterId, CharacterId], enemies: string[], rounds
     return { phase: c.phase, enemies: c.enemies.map((e) => `${e.hp}/${e.block}`).join(' '), rng: c.rng.snapshot, me: c.player.hp, partner: k.partnerFighter().hp };
   };
   for (let r = 0; r < rounds; r++) {
+    // En même temps : les deux joueurs posent leurs cartes en alternance, sans attendre que l'autre ait fini
+    if (mixed) {
+      for (let n = 0; n < 6; n++) {
+        for (const i of [1, 0]) {
+          const c = cs[i], k = co[i] as unknown as { myTurn(): boolean };
+          if (!k.myTurn() || c.pendingPick || c.pendingChoice) continue;
+          const card = c.hand.find((x) => c.canPlay(x));
+          if (card) c.play(card.uid, c.aliveEnemies()[0]?.uid);
+        }
+        await tick(3);
+      }
+      for (const i of [1, 0]) if (cs[i].pendingPick) cs[i].finishPick();
+      await tick(3);
+    }
     for (const i of [0, 1]) {
       const k = co[i] as unknown as { myTurn(): boolean };
       if (!k.myTurn()) continue;
@@ -55,8 +69,9 @@ async function duel(chars: [CharacterId, CharacterId], enemies: string[], rounds
         const card = c.hand.find((x) => c.canPlay(x));
         if (!card || c.phase !== 'joueur' || c.pendingPick || c.pendingChoice) break;
         c.play(card.uid, c.aliveEnemies()[0]?.uid);
+        await tick(5); // l'invité attend que l'hôte renvoie son coup
       }
-      if (c.pendingPick) c.finishPick();
+      if (c.pendingPick) { c.finishPick(); await tick(5); }
       await views[i].endTurn();
       await tick();
     }
@@ -121,6 +136,10 @@ describe('Multijoueur : combat à deux', () => {
       expect(c.enemies[0].maxHp - c.enemies[0].hp).toBe(5);
     }
   });
+  it('en même temps : les coups croisés des deux joueurs restent synchronisés', async () => {
+    const all: CharacterId[] = ['riolu', 'caninos', 'mew', 'cremy', 'zorua', 'zeraora', 'duo', 'munja', 'brindibou', 'evoli', 'quelorior', 'mime', 'vipelierre', 'porygon'];
+    for (let i = 0; i < all.length; i++) await duel([all[i], all[(i + 3) % all.length]], ['rattatac', 'zigzaton', 'rattata'], 8, true);
+  }, 60000);
   it('les ennemis ont plus de PV à deux', () => {
     const [l0] = pair();
     const run = new Run('COOP-T', 'riolu');

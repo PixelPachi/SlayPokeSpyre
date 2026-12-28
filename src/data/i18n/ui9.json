@@ -1328,5 +1328,11 @@
 "Multijoueur : le bouton « Fin du tour » se débloque dès que c’est ton tour, sans devoir jouer une carte.": "Multiplayer: the “End turn” button unlocks as soon as it’s your turn, without having to play a card.",
 "Multijoueur : équilibrage": "Multiplayer: balance",
 "Multijoueur : les ennemis ont maintenant ×2 PV, et leurs attaques font 40 % de dégâts en plus (au lieu de 80 %) : les coups super efficaces de l’acte 1 piquaient vraiment trop.": "Multiplayer: enemies now have ×2 HP, and their attacks deal 40% more damage (instead of 80%): act 1 super-effective hits stung way too much.",
-"Multijoueur : les cartes de coopération tombent moins souvent (10 % des récompenses de combat, 20 % après un dominant ou un gardien).": "Multiplayer: co-op cards drop less often (10% of battle rewards, 20% after a Totem Pokémon or a guardian)."
+"Multijoueur : les cartes de coopération tombent moins souvent (10 % des récompenses de combat, 20 % après un dominant ou un gardien).": "Multiplayer: co-op cards drop less often (10% of battle rewards, 20% after a Totem Pokémon or a guardian).",
+"Multijoueur : tours simultanés": "Multiplayer: simultaneous turns",
+"Multijoueur : les deux joueurs jouent maintenant leur tour en même temps ! Les ennemis agissent quand vous avez tous les deux cliqué sur « Fin du tour ».": "Multiplayer: both players now play their turn at the same time! Enemies act once you have both clicked “End turn”.",
+"L’hôte fixe l’ordre des coups pour que les deux écrans restent identiques : si l’ennemi visé est tombé entre-temps, ta carte frappe un autre ennemi.": "The host sets the order of moves so both screens stay identical: if the targeted enemy fell in the meantime, your card hits another enemy.",
+"Les cartes jouées par ton partenaire apparaissent en petit au-dessus de son Pokémon, sans cacher le terrain.": "Cards played by your partner appear small above their Pokémon, without hiding the battlefield.",
+"À vous deux de jouer ! (* joue aussi)": "Both of you play! (* is playing too)",
+"Tour terminé : * finit le sien…": "Turn over: * is finishing theirs…"
 }

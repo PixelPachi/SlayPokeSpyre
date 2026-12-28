@@ -3099,3 +3099,6 @@ html[lang="en"] .field.drop-zone::after { content: 'Release to play'; }
 /* Code de partie : une police à chasse fixe, où chaque lettre se distingue bien */
 .coop-bigcode, .coop-code { font-family: 'Consolas', 'Menlo', 'DejaVu Sans Mono', 'Courier New', monospace !important; font-weight: 800; }
 .coop-bigcode { letter-spacing: 22px; padding-right: 8px; }
+.coop-played { position: absolute; transform: translate(-50%, -100%) scale(0.5); transform-origin: bottom center; z-index: 30; pointer-events: none; animation: coop-played-in 0.25s ease-out; transition: opacity 0.4s, transform 0.4s; filter: drop-shadow(0 6px 10px #000a); }
+.coop-played.out { opacity: 0; transform: translate(-50%, -110%) scale(0.5); }
+@keyframes coop-played-in { from { opacity: 0; transform: translate(-50%, -90%) scale(0.4); } }

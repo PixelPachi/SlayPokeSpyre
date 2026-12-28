@@ -6,7 +6,7 @@ const CHEAT = process.argv[4] === 'cheat';
 const { b, A, B, errs } = await setup(chars);
 if (CHEAT) { await A.evaluate(()=>{ window.__cheat = true; }); await B.evaluate(()=>{ window.__cheat = true; }); }
 const cheatBoth = async () => {
-  const ok = await Promise.all([A,B].map(p=>p.evaluate(()=>{ const v=window.__test, c=v?.combat, co=v?.opts?.coop; return !!(co && c.phase==='joueur' && !co.anim && !co.queue.length && document.querySelector('.combat:not(.rewarding) .end-turn')); })));
+  const ok = await Promise.all([A,B].map(p=>p.evaluate(()=>{ const v=window.__test, c=v?.combat, co=v?.opts?.coop; return !!(co && c.phase==='joueur' && !co.anim && !co.queue.length && c.cardsThisTurn === 0 && !co.done[0] && !co.done[1] && document.querySelector('.combat:not(.rewarding) .end-turn')); })));
   if (!ok[0] || !ok[1]) return;
   for (const p of [A,B]) await p.evaluate(()=>{ const v=window.__test, c=v.combat, co=v.opts.coop; for (const e of c.enemies) if (e.hp > 1) e.hp = 1; c.player.hp = c.player.maxHp; const pf = co.partnerFighter(); pf.hp = pf.maxHp; });
 };

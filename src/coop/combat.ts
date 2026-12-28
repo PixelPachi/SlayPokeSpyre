@@ -2,7 +2,8 @@
 // Le moteur ne connaît qu'un joueur : chaque joueur a son « contexte » (Pokémon, main, pioche, pouvoirs…)
 // qu'on charge dans le combat quand c'est à lui d'agir. Les ennemis, le terrain et le hasard sont partagés.
 // Les deux écrans font exactement le même calcul (même graine, mêmes coups dans le même ordre) :
-// on n'échange que les coups joués. Chacun son tour : l'hôte, puis l'invité, puis les ennemis.
+// on n'échange que les coups joués. Les deux joueurs jouent en même temps : l'hôte fixe l'ordre des coups
+// (ceux de l'invité passent par lui), puis les ennemis agissent quand vous avez tous les deux fini votre tour.
 import { Combat } from '../core/combat/engine';
 import type { CombatEvent } from '../core/combat/types';
 import { tickWalls } from '../core/combat/statuses/walls';
@@ -14,6 +15,7 @@ import { skinSprite } from '../data/skins';
 import { combatOptions, type CombatViewOpts } from '../core/combat-options';
 import type { CombatView, CoopHook } from '../ui/combat-view';
 import { asset, esc } from '../ui/util';
+import { renderCard } from '../ui/card';
 import type { CoopLink } from './link';
 import type { Msg } from './net';
 
@@ -53,7 +55,8 @@ export class CoopCombat implements CoopHook {
   private ctx: [Ctx, Ctx] = [{}, {}];
   private loaded: 0 | 1 = 0;
   /** À qui de jouer (0 = hôte, 1 = invité). */
-  private active: 0 | 1 = 0;
+  /** L'invité a demandé la fin de son tour (en attente de l'hôte). */
+  private endSent = false;
   private done = [false, false];
   private ko = [false, false];
   private gone = false;
@@ -148,7 +151,7 @@ export class CoopCombat implements CoopHook {
     const destroy = v.destroy.bind(v);
     v.destroy = () => { this.detach(); destroy(); };
     this.unlisten = this.link.listen((m) => {
-      if (m.t !== 'cb' || m.k !== this.key) return false;
+      if ((m.t !== 'cb' && m.t !== 'req') || m.k !== this.key) return false;
       this.queue.push(m);
       void this.pump();
       return true;
@@ -169,11 +172,15 @@ export class CoopCombat implements CoopHook {
     for (const name of ACTIONS) {
       c[name] = (...args: unknown[]) => {
         if (this.applying || this.depth > 0) return this.orig[name](...args);
-        if (!this.myTurn()) return name === 'play' || name === 'useBerry' || name === 'disguiseAs' || name === 'imitateCard' ? false : undefined;
+        const yes = name === 'play' || name === 'useBerry' || name === 'disguiseAs' || name === 'imitateCard';
+        if (!this.myTurn()) return yes ? false : undefined;
+        const pre = { gribouillePick: this.c.gribouillePick };
+        // Invité : l'hôte décide de l'ordre des coups ; le coup s'appliquera quand il le renverra
+        if (!this.authority()) { this.link.send({ t: 'req', k: this.key, fn: name, args, pre }); return yes ? true : undefined; }
         this.depth++;
         let r: unknown;
         try { r = this.orig[name](...args); } finally { this.depth--; }
-        this.link.send({ t: 'cb', k: this.key, fn: name, args });
+        this.link.send({ t: 'cb', k: this.key, actor: this.me, fn: name, args, pre });
         this.victoryRevive();
         return r;
       };
@@ -181,7 +188,8 @@ export class CoopCombat implements CoopHook {
     c.endPlayerTurn = () => {
       if (!this.applying) {
         if (!this.myTurn()) return;
-        this.link.send({ t: 'cb', k: this.key, fn: 'end', args: [] });
+        if (!this.authority()) { this.link.send({ t: 'req', k: this.key, fn: 'end', args: [] }); this.endSent = true; this.updateTurn(); return; }
+        this.link.send({ t: 'cb', k: this.key, actor: this.me, fn: 'end', args: [] });
       }
       this.turnEnd();
       this.victoryRevive();
@@ -234,8 +242,8 @@ export class CoopCombat implements CoopHook {
         this.asActor(i, () => this.orig.startPlayerTurn());
         if (this.c.phase === 'defaite' || this.c.phase === 'victoire') break;
       }
-      this.done = [false, false];
-      this.active = ([0, 1] as const).find((i) => this.alive(i)) ?? this.me;
+      this.done = [!this.alive(0), !this.alive(1)];
+      this.endSent = false;
       if (this.c.phase !== 'defaite' && this.c.phase !== 'victoire') this.c.phase = 'joueur';
       this.home();
     };
@@ -305,13 +313,15 @@ export class CoopCombat implements CoopHook {
     if (this.alive(next) && !this.done[next]) {
       this.c.enemies.forEach((e, k) => { e.block = blocks[k]; }); // la Protection des ennemis tient jusqu'à leur tour
       this.c.phase = 'joueur';
-      this.active = next;
     }
   }
 
   private myTurn(): boolean {
-    return this.c.phase === 'joueur' && this.active === this.me && this.alive(this.me) && this.loaded === this.me;
+    return this.c.phase === 'joueur' && !this.done[this.me] && !this.endSent && this.alive(this.me) && this.loaded === this.me;
   }
+
+  /** Qui fixe l'ordre des coups : l'hôte (ou toi, si ton partenaire est parti). */
+  private authority(): boolean { return this.me === 0 || this.gone; }
 
   // ——— Coups du partenaire ———
 
@@ -320,6 +330,8 @@ export class CoopCombat implements CoopHook {
     this.pumping = true;
     try {
       while (this.queue.length && !this.anim) {
+        // Tu es en train de viser avec une carte : le coup du partenaire attend que tu la lâches
+        if ((this.view as unknown as { drag?: unknown }).drag) { setTimeout(() => void this.pump(), 150); break; }
         const m = this.queue.shift()!;
         await this.apply(m);
       }
@@ -329,22 +341,38 @@ export class CoopCombat implements CoopHook {
   private async apply(m: Msg): Promise<void> {
     const c = this.c as unknown as Record<string, AnyFn>;
     if (this.c.phase === 'victoire' || this.c.phase === 'defaite') return;
-    const fn = String(m.fn), args = (m.args as unknown[]) ?? [];
+    const fn = String(m.fn), args = [...((m.args as unknown[]) ?? [])];
+    const actor: 0 | 1 = m.t === 'req' ? 1 : (Number(m.actor) === 1 ? 1 : 0);
+    if (m.t === 'req' && !this.authority()) return;
+    if (m.t === 'cb' && this.me === 0 && !this.gone) return; // l'hôte a déjà joué ces coups
+    if (m.t === 'req' && this.done[actor] && fn !== 'end') return;
     let played: import('../core/model').CardDef | null = null;
+    // Coup demandé par l'invité : l'hôte vérifie qu'il est encore possible (la cible a pu tomber entre-temps)
+    this.swapTo(actor);
+    let ok = true;
     if (fn === 'play') {
-      this.swapTo(this.other);
       const k = this.c.hand.find((x) => x.uid === args[0]);
       if (k) played = this.c.def(k);
-      this.swapTo(this.me);
+      // seul l'hôte vérifie ; un coup qu'il renvoie est toujours rejoué tel quel
+      if (m.t === 'req') {
+        if (!k || !this.c.canPlay(k) || this.c.phase !== 'joueur') ok = false;
+        else if (args[1] !== undefined && !this.c.aliveEnemies().some((e) => e.uid === args[1])) args[1] = this.c.aliveEnemies()[0]?.uid;
+      }
     }
+    if (fn === 'end' && this.done[actor]) ok = false;
+    this.swapTo(this.me);
+    if (!ok) return;
+    if (m.t === 'req') this.link.send({ t: 'cb', k: this.key, actor, fn, args, pre: m.pre });
     this.applying = true;
     try {
-      this.asActor(this.other, () => {
+      this.asActor(actor, () => {
+        const pre = m.pre as { gribouillePick?: number | null } | undefined;
+        if (pre && 'gribouillePick' in pre) this.c.gribouillePick = pre.gribouillePick ?? null;
         if (fn === 'end') this.turnEnd(); else c[fn](...args);
       });
     } catch (e) { console.error('coop', e); } finally { this.applying = false; }
     this.home();
-    if (played) this.c.events.unshift({ type: 'show-card', def: played, label: this.partnerName });
+    if (played && actor !== this.me) this.cardQueue.push(played); // petite carte au-dessus de ton partenaire (sans cacher le terrain)
     this.refresh();
     if (fn === 'end' && this.c.phase === 'ennemi') await this.enemyPhase();
     this.updateTurn();
@@ -383,6 +411,7 @@ export class CoopCombat implements CoopHook {
   }
 
   private fxQueue: { text: string; cls: string }[] = [];
+  private cardQueue: import('../core/model').CardDef[] = [];
   private partnerFx(e: CombatEvent): void {
     const n = (e as { amount?: number }).amount ?? 0;
     if (e.type === 'damage' && n > 0) this.fxQueue.push({ text: `−${n}`, cls: 'dmg' });
@@ -426,7 +455,7 @@ export class CoopCombat implements CoopHook {
     const pKo = !this.alive(this.other);
     let el = field.querySelector<HTMLElement>('.coop-partner');
     if (!el) { el = document.createElement('div'); el.className = 'fighter allie coop-partner'; field.appendChild(el); }
-    const theirTurn = this.c.phase === 'joueur' && this.active === this.other && !pKo;
+    const theirTurn = this.c.phase === 'joueur' && !this.done[this.other] && !pKo;
     el.classList.toggle('their-turn', theirTurn);
     el.classList.toggle('dead', pKo);
     const st = Object.entries(p.statuses ?? {}).filter(([, v]) => (v ?? 0) > 0).slice(0, 5);
@@ -440,12 +469,27 @@ export class CoopCombat implements CoopHook {
         <div class="hp-text">${p.hp}/${p.maxHp}</div>
       </div>
       ${st.length ? `<div class="coop-status">${st.map(([k, v]) => `<span>${esc(k)} ${v}</span>`).join('')}</div>` : ''}`}`;
+    // Les effets vont dans la couche d'animations (elle n'est pas redessinée), au-dessus de ton partenaire
+    const fxLayer = (this.view as unknown as { fx?: HTMLElement }).fx;
+    const host = fxLayer ?? el;
+    const pr = el.getBoundingClientRect(), hr = host.getBoundingClientRect();
+    const place = (n: HTMLElement) => { if (fxLayer) { n.style.position = 'absolute'; n.style.left = `${pr.left - hr.left + pr.width / 2}px`; n.style.top = `${pr.top - hr.top}px`; } };
+    for (const d of this.cardQueue.splice(0)) {
+      const box = document.createElement('div');
+      box.className = 'coop-played';
+      box.innerHTML = renderCard(d);
+      place(box);
+      host.appendChild(box);
+      setTimeout(() => box.classList.add('out'), 1300);
+      setTimeout(() => box.remove(), 1700);
+    }
     for (const f of this.fxQueue.splice(0)) {
       const d = document.createElement('div');
       d.className = `coop-fx ${f.cls}`;
       d.textContent = f.text;
-      d.style.left = `${20 + Math.random() * 60}%`;
-      el.appendChild(d);
+      place(d);
+      if (fxLayer) d.style.left = `${pr.left - hr.left + pr.width * (0.2 + Math.random() * 0.6)}px`; else d.style.left = `${20 + Math.random() * 60}%`;
+      host.appendChild(d);
       setTimeout(() => d.remove(), 1600);
     }
     // Attaques de zone : un badge sur l'intention des ennemis qui toucheront les deux joueurs
@@ -461,8 +505,8 @@ export class CoopCombat implements CoopHook {
     ban.className = `coop-turn ${this.myTurn() ? 'mine' : ''}`;
     ban.textContent = !this.alive(this.me) ? `Tu es K.O. : ${this.partnerName} continue le combat !`
       : this.c.phase === 'ennemi' ? 'Tour des ennemis…'
-      : this.myTurn() ? 'À toi de jouer !'
-      : `Tour de ${this.partnerName}…`;
+      : this.myTurn() ? (theirTurn ? `À vous deux de jouer ! (${this.partnerName} joue aussi)` : 'À toi de jouer !')
+      : `Tour terminé : ${this.partnerName} finit le sien…`;
     root.classList.toggle('coop-wait', !this.myTurn() && !over);
     root.classList.toggle('coop-me-ko', !this.alive(this.me) && !over);
   }
@@ -470,17 +514,21 @@ export class CoopCombat implements CoopHook {
   /** Le partenaire est parti : s'il jouait, son tour se termine ; tu continues seul. */
   private partnerLeft(): void {
     if (this.gone || !this.c) return;
-    const wasActive = this.active === this.other && this.c.phase === 'joueur';
-    if (wasActive) {
-      this.applying = true;
-      try { this.asActor(this.other, () => this.turnEnd()); } finally { this.applying = false; }
-      this.home();
-    }
+    const playing = this.c.phase === 'joueur';
+    // Son tour se termine (s'il n'avait pas fini), et ta fin de tour demandée s'applique ici
+    this.applying = true;
+    try {
+      if (playing && !this.done[this.other]) this.asActor(this.other, () => this.turnEnd());
+      if (this.c.phase === 'joueur' && this.endSent && !this.done[this.me]) this.asActor(this.me, () => this.turnEnd());
+    } finally { this.applying = false; }
+    this.home();
     this.gone = true;
     this.ko[this.other] = true;
-    if (this.c.phase === 'joueur' && this.active === this.other) this.active = this.me;
+    this.endSent = false;
+    this.queue = this.queue.filter(() => false);
     this.refresh();
-    if (wasActive && this.c.phase === 'ennemi') void this.enemyPhase().then(() => this.updateTurn());
+    if (this.c.phase === 'ennemi') void this.enemyPhase().then(() => this.updateTurn());
     else this.updateTurn();
   }
+
 }
