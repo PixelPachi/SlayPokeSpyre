@@ -148,6 +148,12 @@ export class CoopCombat implements CoopHook {
       this.anim = true;
       try { await endTurn(); } finally { this.anim = false; this.updateTurn(); void this.pump(); }
     };
+    // Voir la main du partenaire (lecture seule)
+    (view as unknown as { el?: HTMLElement }).el?.addEventListener('click', (ev) => {
+      if (!(ev.target as HTMLElement).closest('.coop-peek')) return;
+      ev.stopPropagation();
+      this.showPartnerHand();
+    });
     const destroy = v.destroy.bind(v);
     v.destroy = () => { this.detach(); destroy(); };
     this.unlisten = this.link.listen((m) => {
@@ -460,6 +466,7 @@ export class CoopCombat implements CoopHook {
     el.classList.toggle('dead', pKo);
     const st = Object.entries(p.statuses ?? {}).filter(([, v]) => (v ?? 0) > 0).slice(0, 5);
     el.innerHTML = `
+      ${pKo ? '' : `<button class="coop-peek" data-tip="Voir la main de ${esc(this.partnerName)}">👁 Main</button>`}
       <div class="coop-name">${esc(this.partnerName)}${this.gone ? ' <small>(parti)</small>' : ''}</div>
       <img class="sprite allie-sprite" src="${asset(this.partnerSprite)}" alt="">
       ${pKo ? `<span class="bebe-ko">${this.gone ? 'Déconnecté' : 'K.O.'}</span>` : `
@@ -509,6 +516,26 @@ export class CoopCombat implements CoopHook {
       : `Tour terminé : ${this.partnerName} finit le sien…`;
     root.classList.toggle('coop-wait', !this.myTurn() && !over);
     root.classList.toggle('coop-me-ko', !this.alive(this.me) && !over);
+  }
+
+  /** La main de ton partenaire, ses PA et ses piles (pour vous coordonner). */
+  private showPartnerHand(): void {
+    if (this.applying || this.loaded !== this.me) return;
+    this.swapTo(this.other);
+    const c = this.c;
+    const cards = c.hand.map((k) => c.def(k));
+    const info = { energy: c.player.energy, max: c.player.maxEnergy, draw: c.drawPile.length, discard: c.discardPile.length, exhaust: c.exhaustPile.length };
+    this.swapTo(this.me);
+    const root = (this.view as unknown as { root: HTMLElement }).root;
+    root.querySelector('.coop-hand')?.remove();
+    const box = document.createElement('div');
+    box.className = 'coop-hand';
+    box.innerHTML = `<div class="coop-hand-panel"><h3>La main de ${esc(this.partnerName)}</h3>
+      <p>⚡ ${info.energy} / ${info.max} PA · Pioche ${info.draw} · Défausse ${info.discard}${info.exhaust ? ` · Épuisées ${info.exhaust}` : ''}${this.done[this.other] ? ' · <b>a fini son tour</b>' : ''}</p>
+      <div class="coop-hand-cards">${cards.length ? cards.map((d) => renderCard(d)).join('') : '<i>Aucune carte en main.</i>'}</div>
+      <button class="btn coop-hand-close">Fermer</button></div>`;
+    box.addEventListener('click', (e) => { e.stopPropagation(); if (e.target === box || (e.target as HTMLElement).closest('.coop-hand-close')) box.remove(); });
+    root.appendChild(box);
   }
 
   /** Le partenaire est parti : s'il jouait, son tour se termine ; tu continues seul. */

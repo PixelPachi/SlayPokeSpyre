@@ -31,7 +31,7 @@ import { dailySetup, startRelicPool, type CustomSetup, type DailySetup } from '.
 
 /** Réglages de la dernière partie personnalisée / Run du jour (pour « Rejouer »). */
 let lastCustom: CustomSetup | DailySetup | null = null;
-import { asset, fitStage, installTooltips, showAchievement, toast } from './ui/util';
+import { asset, esc, fitStage, installTooltips, showAchievement, toast } from './ui/util';
 import { installMobile } from './ui/mobile';
 import { checkAchievements, setSkinCounter, type AchievementDef } from './core/achievements';
 import { CHARACTERS } from './data/characters';
@@ -41,7 +41,7 @@ import { expBreakdown } from './data/unlocks';
 import { ENEMY_DEFS } from './data/enemies';
 import { BERRY_DEFS, boostBerryFx, boostedBerryText, poisonedBerry } from './data/berries';
 import type { EventFight } from './data/events';
-import { berrySlots, relicTrayHtml } from './ui/run-ui';
+import { berryIcon, berrySlots, relicIcon, relicTrayHtml } from './ui/run-ui';
 import { setCardSkin } from './ui/card-assets';
 import { setStatusAlias } from './ui/labels';
 import { coopLink, setCoopLink, type CoopLink } from './coop/link';
@@ -147,17 +147,41 @@ setInterval(() => {
 stage.addEventListener('click', (ev) => {
   const slot = (ev.target as HTMLElement).closest<HTMLElement>('.berry-slot[data-berry-index]');
   document.querySelector('.berry-menu')?.remove();
+  document.querySelector('.berry-bag')?.remove();
+  // Téléphone : les baies sont trop petites au doigt, toucher la barre des baies ouvre le sac en grand
+  const bagEl = (ev.target as HTMLElement).closest<HTMLElement>('.tb-berries');
+  if (bagEl && activeRun?.berries.length && document.documentElement.classList.contains('mobile')) { ev.stopPropagation(); return openBerryBag(activeRun); }
   if (!slot || !activeRun) return;
-  const run = activeRun;
-  const i = Number(slot.dataset.berryIndex);
+  openBerryMenu(activeRun, Number(slot.dataset.berryIndex), slot);
+});
+
+/** Téléphone : le sac de baies en grand, une ligne par baie. */
+function openBerryBag(run: Run): void {
+  const bag = document.createElement('div');
+  bag.className = 'berry-bag';
+  bag.innerHTML = `<div class="berry-bag-panel"><b class="berry-bag-title">Sac de baies</b>${run.berries.map((id, i) => `<button class="berry-bag-row" data-i="${i}">${berryIcon(id, 'berry-bag-icon')}<span><b>${BERRY_DEFS[id].name}</b><small>${BERRY_DEFS[id].text}</small></span></button>`).join('')}<button class="btn berry-bag-close">Fermer</button></div>`;
+  bag.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const row = (e.target as HTMLElement).closest<HTMLElement>('.berry-bag-row');
+    if (row) { bag.remove(); return openBerryMenu(run, Number(row.dataset.i), null); }
+    if ((e.target as HTMLElement).closest('.berry-bag-close') || e.target === bag) bag.remove();
+  });
+  stage.appendChild(bag);
+}
+
+/** Le petit menu d'une baie (Manger, Jeter…) ; sans case d'origine, il s'ouvre au centre (téléphone). */
+function openBerryMenu(run: Run, i: number, slot: HTMLElement | null): void {
+  {
   const b0 = BERRY_DEFS[run.berries[i]];
   // Cuillère en Argent (Crèmy) : effets des baies +50 %
   const b = run.relics.includes('cuillere-argent') ? { ...b0, fx: boostBerryFx(b0.fx), text: boostedBerryText(b0) } : b0;
   const menu = document.createElement('div');
   menu.className = 'berry-menu';
-  const r = slot.getBoundingClientRect(), s = stage.getBoundingClientRect(), k = s.width / 1280;
-  menu.style.left = `${(r.left - s.left) / k - 40}px`;
-  menu.style.top = `${(r.bottom - s.top) / k + 6}px`;
+  if (slot) {
+    const r = slot.getBoundingClientRect(), s = stage.getBoundingClientRect(), k = s.width / 1280;
+    menu.style.left = `${(r.left - s.left) / k - 40}px`;
+    menu.style.top = `${(r.bottom - s.top) / k + 6}px`;
+  } else menu.classList.add('big');
   const inCombat = !!view && document.contains(stage.querySelector('.combat'));
   const canEat = inCombat || !b.combatOnly;
   // Duo hors combat : on choisit qui mange la baie (seul lui gagne les PV ou les PV max)
@@ -223,7 +247,8 @@ stage.addEventListener('click', (ev) => {
   });
   menu.addEventListener('click', (e) => e.stopPropagation());
   stage.appendChild(menu);
-});
+  }
+}
 const save = loadSave();
 saveHooks.encounter = (list) => {
   // Album photo : première rencontre de chaque Pokémon chromatique
@@ -1280,7 +1305,7 @@ let coopMapOff: (() => void) | null = null;
 function startCoopRun(link: CoopLink, character: CharacterId, seed: string, skin?: string): void {
   setCoopLink(link);
   (window as unknown as { __coopLink?: CoopLink }).__coopLink = link; // tests automatisés
-  if (new URLSearchParams(location.search).has('coop-test')) (window as unknown as { __coopEvent?: (id: string) => void }).__coopEvent = (id) => { const r = activeRun; if (r?.pos) coopNodeGo(r, r.pos.row, r.pos.col, { what: 'evenement', ev: id }); };
+  if (new URLSearchParams(location.search).has('coop-test')) (window as unknown as { __coopEvent?: (id: string) => void }).__coopEvent = (id) => { const r = activeRun; if (r?.pos) coopNodeGo(r, r.pos.row, r.pos.col, { what: 'evenement', ev: id }); }; (window as unknown as { __coopGo?: (w: string) => void }).__coopGo = (w) => { const r = activeRun; if (r?.pos) { const nd = r.nodeAt(r.pos.row, r.pos.col); if (nd) nd.type = w as typeof nd.type; coopNodeGo(r, r.pos.row, r.pos.col, { what: w }); } }; (window as unknown as { __run?: () => Run | null }).__run = () => activeRun;
   const run = new Run(seed, character, characterUnlocks(save, character), characterRelics(save, character));
   if (skin) run.applySkin(skin, skinDef(character, skin));
   run.coop = true;
@@ -1293,6 +1318,32 @@ function startCoopRun(link: CoopLink, character: CharacterId, seed: string, skin
   run.universalCards = playableCharacters(save).flatMap((c) => characterUnlocks(save, c));
   run.unlockedSkins = (Object.keys(SKINS) as CharacterId[]).flatMap((c) => SKINS[c].filter((k) => skinUnlocked(save, c, k)).map((k) => `${c}:${k.id}`));
   link.onDead((why) => { if (activeRun === run && why) toast(`${why} Tu continues seul.`); });
+  // Coupure de connexion : un bandeau pendant la reconnexion (la partie continue, rien n'est perdu)
+  link.onState((st) => {
+    document.querySelector('.coop-lag')?.remove();
+    if (st === 'lost') {
+      const ban = document.createElement('div');
+      ban.className = 'coop-lag';
+      ban.innerHTML = `📡 Connexion perdue avec ${esc(partnerName(link))}… reconnexion en cours`;
+      stage.appendChild(ban);
+    } else toast(`📡 Connexion rétablie avec ${partnerName(link)} !`);
+  });
+  link.onDead(() => document.querySelector('.coop-lag')?.remove());
+  if (new URLSearchParams(location.search).has('coop-test')) (window as unknown as { __coopDrop?: (ms: number) => void }).__coopDrop = (ms) => link.net.simulateDrop(ms);
+  // Cadeaux du partenaire (₽, baies, objets tenus) : reçus à tout moment
+  link.listen((m) => {
+    if (m.t !== 'gift' || activeRun !== run) return false;
+    const who = partnerName(link);
+    if (m.kind === 'money') { run.money += Number(m.n); toast(`🎁 ${who} t'envoie ${m.n} ₽ !`); }
+    else if (m.kind === 'berry') {
+      const id = String(m.id);
+      if (run.addBerry(id)) toast(`🎁 ${who} t'envoie une ${BERRY_DEFS[id]?.name ?? 'baie'} !`);
+      else { run.money += 15; toast(`🎁 ${who} t'envoie une ${BERRY_DEFS[id]?.name ?? 'baie'}, mais ton sac est plein : tu la revends 15 ₽.`); }
+    } else if (m.kind === 'relic') { run.addRelic(String(m.id)); toast(`🎁 ${who} te donne ${RELIC_DEFS[String(m.id)]?.name ?? 'un objet'} !`); }
+    sfx('baie');
+    refreshTopbars(run);
+    return true;
+  });
   showMap(run);
 }
 
@@ -1401,6 +1452,68 @@ function coopNodeGo(run: Run, row: number, col: number, w: { what: string; ev?: 
       if (w.ev === 'team-rocket') { run.rocketDone = true; playTheme('repaire-rocket'); }
       return renderEvent(screen, run, back, w.ev, (f, both) => duel(run, f, both), evc);
   }
-  // Les autres cases (Centre, Marché, Coffre…) : chacun de son côté
-  return enterNode(run, row, col, { what: '__local' });
+  // Les autres cases (Centre, Marché, Coffre…) : chacun de son côté ; au Centre et au Marché, on peut faire un cadeau
+  enterNode(run, row, col, { what: '__local' });
+  if (link && !link.dead && (w.what === 'centre' || w.what === 'boutique')) coopGiftButton(run, link);
+}
+
+/** Met à jour les ₽, les baies et les objets tenus de la barre du haut (cadeaux reçus ou donnés). */
+function refreshTopbars(run: Run): void {
+  document.querySelectorAll('.tb-money').forEach((el) => (el.textContent = `${run.money} ₽`));
+  document.querySelectorAll('.tb-berries').forEach((el) => (el.innerHTML = berrySlots(run)));
+  document.querySelectorAll('.tb-relics').forEach((el) => (el.innerHTML = relicTrayHtml(run)));
+}
+
+/** Multijoueur : au Centre et au Marché, un bouton pour donner des ₽, une baie ou un objet tenu à son partenaire. */
+function coopGiftButton(run: Run, link: CoopLink): void {
+  const host = screen.querySelector('.node-screen') ?? screen;
+  const btn = document.createElement('button');
+  btn.className = 'btn coop-gift-btn';
+  btn.textContent = `🎁 Faire un cadeau à ${partnerName(link)}`;
+  btn.addEventListener('click', (e) => { e.stopPropagation(); openGift(run, link); });
+  host.appendChild(btn);
+}
+
+function openGift(run: Run, link: CoopLink): void {
+  screen.querySelector('.coop-gift')?.remove();
+  const starter = CHARACTERS[run.character].starterRelic;
+  const giftable = run.relics.filter((id) => { const d = RELIC_DEFS[id]; return d && d.owner !== run.character && id !== starter && !['togepi', 'oeuf-togepi'].includes(id); });
+  const box = document.createElement('div');
+  box.className = 'coop-gift';
+  const draw = () => {
+    box.innerHTML = `<div class="coop-gift-panel"><h3>🎁 Un cadeau pour ${esc(partnerName(link))}</h3>
+      <h4>Pokédollars <small>(tu as ${run.money} ₽)</small></h4>
+      <div class="coop-gift-row">${[10, 25, 50, 100].map((n) => `<button class="btn gift-money" data-n="${n}" ${run.money >= n ? '' : 'disabled'}>${n} ₽</button>`).join('')}</div>
+      <h4>Baies</h4>
+      <div class="coop-gift-row">${run.berries.length ? run.berries.map((id, i) => `<button class="gift-item gift-berry" data-i="${i}" data-tip="<b>${esc(BERRY_DEFS[id].name)}</b><br>${esc(BERRY_DEFS[id].text)}">${berryIcon(id)}<span>${esc(BERRY_DEFS[id].name)}</span></button>`).join('') : '<i>Ton sac est vide.</i>'}</div>
+      <h4>Objets tenus</h4>
+      <div class="coop-gift-row">${giftable.length ? giftable.map((id) => `<button class="gift-item gift-relic" data-id="${id}" data-tip="<b>${esc(RELIC_DEFS[id].name)}</b><br>${esc(RELIC_DEFS[id].text)}">${relicIcon(id)}<span>${esc(RELIC_DEFS[id].name)}</span></button>`).join('') : '<i>Aucun objet à donner (les objets de départ et ceux de ton Pokémon restent avec toi).</i>'}</div>
+      <button class="btn primary coop-gift-close">Fermer</button></div>`;
+  };
+  const send = (m: Record<string, unknown>, label: string) => {
+    if (link.dead) { toast(`${partnerName(link)} n'est plus là…`); return; }
+    link.send({ t: 'gift', ...m });
+    sfx('baie');
+    toast(`🎁 Tu donnes ${label} à ${partnerName(link)}.`);
+    refreshTopbars(run);
+    draw();
+  };
+  box.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const t = e.target as HTMLElement;
+    const money = t.closest<HTMLElement>('.gift-money');
+    if (money) { const n = Number(money.dataset.n); if (run.money < n) return; run.money -= n; return send({ kind: 'money', n }, `${n} ₽`); }
+    const berry = t.closest<HTMLElement>('.gift-berry');
+    if (berry) { const [id] = run.berries.splice(Number(berry.dataset.i), 1); return send({ kind: 'berry', id }, BERRY_DEFS[id].name); }
+    const relic = t.closest<HTMLElement>('.gift-relic');
+    if (relic) {
+      const id = relic.dataset.id!;
+      run.relics = run.relics.filter((x) => x !== id);
+      giftable.splice(giftable.indexOf(id), 1);
+      return send({ kind: 'relic', id }, RELIC_DEFS[id].name);
+    }
+    if (t.closest('.coop-gift-close') || t === box) box.remove();
+  });
+  draw();
+  screen.appendChild(box);
 }

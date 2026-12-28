@@ -77,6 +77,7 @@ export function renderCoopLobby(root: HTMLElement, save: SaveData, a: LobbyActio
         if (m.t === 'go' && !l.host && mine) return a.onStart(l, mine, String(m.seed), mySkin);
         l.receive(m);
       },
+      state: (st) => l.netState(st),
       fail: (why) => {
         if (l.dead) return;
         l.kill(why);

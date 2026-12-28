@@ -3102,3 +3102,40 @@ html[lang="en"] .field.drop-zone::after { content: 'Release to play'; }
 .coop-played { position: absolute; transform: translate(-50%, -100%) scale(0.5); transform-origin: bottom center; z-index: 30; pointer-events: none; animation: coop-played-in 0.25s ease-out; transition: opacity 0.4s, transform 0.4s; filter: drop-shadow(0 6px 10px #000a); }
 .coop-played.out { opacity: 0; transform: translate(-50%, -110%) scale(0.5); }
 @keyframes coop-played-in { from { opacity: 0; transform: translate(-50%, -90%) scale(0.4); } }
+/* Téléphone : le sac de baies en grand, et le menu d'une baie au centre */
+.berry-bag { position: absolute; inset: 0; z-index: 950; display: flex; align-items: center; justify-content: center; background: #000a; }
+.berry-bag-panel { display: flex; flex-direction: column; gap: 10px; min-width: 520px; padding: 22px; border-radius: 18px; background: var(--panel); border: 2px solid #ffffff2a; }
+.berry-bag-title { font-family: var(--font-title); font-size: 30px; color: var(--gold); text-align: center; }
+.berry-bag-row { display: flex; align-items: center; gap: 16px; padding: 12px 18px; border-radius: 14px; border: 2px solid #5b4a7a; background: #1a1428; color: #fff; text-align: left; cursor: pointer; }
+.berry-bag-row b { display: block; font-size: 24px; }
+.berry-bag-row small { font-size: 18px; color: #c9d0dc; }
+.berry-bag-icon { width: 64px; height: 64px; image-rendering: pixelated; }
+.berry-bag-close { align-self: center; font-size: 22px; padding: 10px 30px; }
+.berry-menu.big { left: 50% !important; top: 50% !important; transform: translate(-50%, -50%) scale(1.6); transform-origin: center; z-index: 960; }
+/* Le bouton « Installer » ne s'affiche que sur l'écran titre (il cachait le menu ☰ en jeu) */
+html.mobile body:not(:has(.title-screen)) .m-install { display: none; }
+.coop-peek { position: absolute; top: -26px; left: 50%; transform: translateX(-50%); z-index: 4; padding: 3px 10px; border-radius: 10px; border: 2px solid #6fb6ff; background: #1c2a4ae6; color: #dbeaff; font-weight: 900; font-size: 13px; cursor: pointer; white-space: nowrap; pointer-events: auto; }
+.coop-peek:hover { background: #2a3f6e; }
+html.mobile .coop-peek { font-size: 18px; padding: 6px 14px; top: -40px; }
+.coop-hand { position: absolute; inset: 0; z-index: 940; display: flex; align-items: center; justify-content: center; background: #000b; }
+.coop-hand-panel { display: flex; flex-direction: column; align-items: center; gap: 10px; max-width: 1220px; padding: 20px 26px; border-radius: 18px; background: var(--panel); border: 2px solid #6fb6ff88; }
+.coop-hand-panel h3 { margin: 0; font-family: var(--font-title); color: #cfe3ff; font-size: 28px; }
+.coop-hand-panel p { margin: 0; color: #b9c0cf; font-weight: 800; }
+.coop-hand-cards { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.coop-hand-cards .card { position: relative; transform: none; }
+html.mobile .tb-berries { padding: 12px 8px; margin: -12px -2px; }
+.coop-gift-btn { position: absolute; left: 20px; bottom: 20px; z-index: 40; border-color: #6fb6ff; }
+.coop-gift { position: absolute; inset: 0; z-index: 945; display: flex; align-items: center; justify-content: center; background: #000b; }
+.coop-gift-panel { display: flex; flex-direction: column; gap: 8px; width: 780px; max-height: 660px; overflow-y: auto; padding: 22px 26px; border-radius: 18px; background: var(--panel); border: 2px solid #6fb6ff88; }
+.coop-gift-panel h3 { margin: 0 0 4px; font-family: var(--font-title); font-size: 28px; color: var(--gold); text-align: center; }
+.coop-gift-panel h4 { margin: 8px 0 0; color: #cfe3ff; }
+.coop-gift-panel h4 small { color: #9fb0cc; font-weight: 700; }
+.coop-gift-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.coop-gift-row i { color: #9fb0cc; }
+.gift-item { display: flex; align-items: center; gap: 6px; padding: 4px 12px 4px 4px; border-radius: 10px; border: 2px solid #ffffff22; background: #0b0f1caa; color: #fff; font-weight: 800; cursor: pointer; }
+.gift-item:hover { border-color: var(--gold); }
+.gift-item img, .gift-item .berry-icon, .gift-item .relic-icon { width: 36px; height: 36px; image-rendering: pixelated; }
+.coop-gift-close { align-self: center; margin-top: 8px; }
+html.mobile .gift-item { padding: 8px 16px 8px 8px; font-size: 18px; }
+html.mobile .gift-item img { width: 48px; height: 48px; }
+.coop-lag { position: absolute; left: 50%; top: 110px; transform: translateX(-50%); z-index: 990; padding: 10px 22px; border-radius: 12px; background: #4a1c1ce6; border: 2px solid #ff8a7a; color: #ffe1dc; font-weight: 900; font-size: 18px; pointer-events: none; animation: node-pulse 1.4s infinite; }

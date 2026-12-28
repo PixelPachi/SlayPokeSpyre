@@ -4,6 +4,16 @@ export interface PatchNote { date: string; title: string; items: string[] }
 export const PATCH_NOTES: PatchNote[] = [
   {
     date: '28 décembre 2026',
+    title: 'Multijoueur : reconnexion, main de l’ami et cadeaux',
+    items: [
+      'Multijoueur : reconnexion automatique. Si la connexion saute (Wi-Fi, 4G…), un bandeau l’indique et le jeu se reconnecte tout seul avec le même code ; les coups joués pendant la coupure sont rattrapés et la partie continue (jusqu’à 90 secondes de coupure).',
+      'Multijoueur : le bouton « 👁 Main » au-dessus de ton partenaire montre ses cartes en main, ses PA et ses piles, pour préparer vos combos.',
+      'Multijoueur : au Centre Pokémon et au Marché Kecleon, le bouton « 🎁 Faire un cadeau » donne des ₽, une baie ou un objet tenu à ton partenaire (sauf ton objet de départ et ceux propres à ton Pokémon).',
+      'Téléphone : toucher la barre des baies ouvre le sac en grand, avec de gros boutons pour manger ou jeter une baie. Le bouton « Installer » ne s’affiche plus que sur l’écran titre (il cachait le menu).',
+    ],
+  },
+  {
+    date: '28 décembre 2026',
     title: 'Multijoueur : tours simultanés',
     items: [
       'Multijoueur : les deux joueurs jouent maintenant leur tour en même temps ! Les ennemis agissent quand vous avez tous les deux cliqué sur « Fin du tour ».',

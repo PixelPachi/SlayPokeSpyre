@@ -16,6 +16,9 @@ export class CoopLink {
   private waiters: Waiter[] = [];
   private listeners = new Set<(m: Msg) => boolean | void>();
   private deadListeners = new Set<(why: string) => void>();
+  private stateListeners = new Set<(s: 'lost' | 'ok') => void>();
+  /** La connexion est coupée en ce moment (reconnexion en cours). */
+  lagging = false;
 
   constructor(readonly net: Net, host: boolean) { this.me = host ? 0 : 1; }
 
@@ -47,6 +50,9 @@ export class CoopLink {
     for (const m of kept) if (!f(m)) this.box.push(m);
     return () => this.listeners.delete(f);
   }
+
+  onState(f: (s: 'lost' | 'ok') => void): () => void { this.stateListeners.add(f); return () => this.stateListeners.delete(f); }
+  netState(s: 'lost' | 'ok'): void { this.lagging = s === 'lost'; for (const f of [...this.stateListeners]) f(s); }
 
   onDead(f: (why: string) => void): () => void { this.deadListeners.add(f); return () => this.deadListeners.delete(f); }
 
