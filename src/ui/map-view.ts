@@ -21,6 +21,14 @@ let ROWS = MAP_ROWS;
 let HEIGHT = BOTTOM + (ROWS - 1) * ROW_H + BOSS_GAP + 150;
 
 /** Nom d'une case : en anglais, « Combat » se traduirait par le type Combat (« Fighting »), alors la case devient « Battle ». */
+/** Légende de la carte repliée ou dépliée (gardé d'une run à l'autre). */
+const legendOpen = (): boolean => { try { return localStorage.getItem('slaypokespyre-legend') !== '0'; } catch { return true; } };
+/** Couleur principale de chaque Pokémon : le chemin survolé sur la carte prend sa couleur. */
+const PATH_COLOR: Record<string, string> = {
+  riolu: '#4a9dff', vipelierre: '#5ccf5a', kangourex: '#c9935a', caninos: '#ff8a2a', mew: '#ff9ad6', quelorior: '#b98bff', duo: '#ffd94a',
+  mime: '#ff6fa8', munja: '#e0c060', zorua: '#a46cff', evoli: '#d9a066', zeraora: '#ffe04a', brindibou: '#8fd36a', cremy: '#ffa6cf', porygon: '#ff5f8f',
+};
+
 export function nodeLabel(t: NodeType): string {
   return t === 'combat' && lang() === 'en' ? 'Battle' : NODE_INFO[t].label;
 }
@@ -78,7 +86,7 @@ export function renderMap(root: HTMLElement, run: Run, onPick: (row: number, col
       targets.forEach((b, i) => {
         const walked = visited(n.row, n.col) && (n.row === ROWS - 1 ? visited(BOSS_ROW, 0) : visited(n.row + 1, nextCols[i]));
         const fromHere = current && current.row === n.row && current.col === n.col;
-        lines.push(`<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" class="path ${walked ? 'walked' : ''} ${fromHere ? 'open' : ''}"/>`);
+        lines.push(`<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" data-from="${n.row}-${n.col}" data-to="${n.row === ROWS - 1 ? `${BOSS_ROW}-0` : `${n.row + 1}-${nextCols[i]}`}" class="path ${walked ? 'walked' : ''} ${fromHere ? 'open' : ''}"/>`);
       });
     }
   }
@@ -87,7 +95,7 @@ export function renderMap(root: HTMLElement, run: Run, onPick: (row: number, col
   const startPos = { x: LEFT + ((MAP_COLS - 1) / 2) * COL_W, y: HEIGHT - BOTTOM - 10 };
   if (START) for (const n of run.map[0] ?? []) {
     const b = pos(n);
-    lines.unshift(`<line x1="${startPos.x}" y1="${startPos.y}" x2="${b.x}" y2="${b.y}" class="path ${!run.needsWelcome && visited(0, n.col) ? 'walked' : ''} ${run.needsWelcome ? '' : !current ? 'open' : ''}"/>`);
+    lines.unshift(`<line x1="${startPos.x}" y1="${startPos.y}" x2="${b.x}" y2="${b.y}" data-from="start" data-to="0-${n.col}" class="path ${!run.needsWelcome && visited(0, n.col) ? 'walked' : ''} ${run.needsWelcome ? '' : !current ? 'open' : ''}"/>`);
   }
   const cell = (n: MapNode) => zone.rule === 'zygarde' && run.zygardeCells.includes(`${n.row}-${n.col}`);
   // Team Rocket : la montgolfière Miaouss plane au-dessus d'une case (une seule fois par run)
@@ -111,6 +119,15 @@ export function renderMap(root: HTMLElement, run: Run, onPick: (row: number, col
   nodes.push(`<button class="map-node node-boss ${bossAvail ? 'available' : ''}" style="left:${BOSS_POS.x}px;top:${BOSS_POS.y}px"
       data-row="${BOSS_ROW}" data-col="0" data-tip="<b>Gardien${bossIds.length > 1 ? "s" : ""} : ${bossName}</b><br>Le boss de la zone ${zone.name}.">${boss.look === 'primal' ? `<img src="${asset('sprites/pokemon/dialga-primal.png')}" alt="">` : bossIds.length > 1 ? `<span class="duo-boss">${bossIds.map((id) => `<img src="${asset(`sprites/pokemon/front/${ENEMY_DEFS[id].dex}.png`)}" alt="">`).join('')}</span>` : boss.sprite ? `<img src="${asset(`sprites/pokemon/front/${boss.sprite}.png`)}" alt="">` : nodeIcon('boss', boss.dex)}</button>`);
 
+  // Conditions de la zone (météo, Téracristal, Safari…) : dans leur propre encadré, sous la légende
+  const conditions = [
+    zone.rule === 'ultra' ? `<p class="zone-rule" data-tip="${ULTRA_RULES[run.ultraRule].text}"><b>⚠ ${ULTRA_RULES[run.ultraRule].name}</b><br><small>${ULTRA_RULES[run.ultraRule].text}</small></p>` : '',
+    zone.rule === 'safari' ? '<p class="zone-rule"><b>🎯 Parc Safari</b><br><small>À chaque combat, un Appât (l’ennemi qui allait attaquer se met en défense) et un Caillou (3 dégâts, 0 PA) en main.</small></p>' : '',
+    zone.rule === 'tera' ? `<p class="zone-rule"><b>💎 Téracristal</b><br><small>À chaque combat, un ennemi se Téracristallise. Chacun vaincu donne un Éclat Téra ; 3 Éclats changent le type d’une carte.</small><br><b>Éclats Téra : ${run.teraShards} / 3</b>${run.teraShards >= 3 ? '<br><button class="btn tera-use">Téracristalliser une carte</button>' : ''}</p>` : '',
+    zone.rule === 'zygarde' ? `<p class="zone-rule"><b>🟩 Cellules Zygarde : ${run.cellsGot} / ${CELLS_FOR_CARD}</b><br><small>Chaque Cellule donne +${CELL_HP} PV max. À ${CELLS_FOR_CARD}, la carte signature de Zygarde rejoint ton deck.</small></p>` : '',
+    zone.rule === 'meteo-sauvage' ? '<p class="zone-rule"><b>🌦 Météo sauvage</b><br><small>Pluie, tempête de sable ou neige : la météo change à chaque combat.</small></p>' : '',
+  ].join('');
+
   root.innerHTML = `
     <div class="map-screen">
       ${topbar(run, run.mode === 'nuit' ? zone.name : `${zone.name} · ${run.act > 4 ? "acte secret" : `acte ${run.act}`}`)}
@@ -121,17 +138,18 @@ export function renderMap(root: HTMLElement, run: Run, onPick: (row: number, col
           ${nodes.join('')}
         </div>
       </div>
-      <div class="map-legend">
+      <div class="map-side">
+      <div class="map-legend ${legendOpen() ? '' : 'folded'}">
         <h3>${run.mode === 'nuit' ? 'La Nuit Noire' : run.act > 4 ? 'Au-delà du temps' : 'Tour du Temps'}</h3>
         <p>${run.mode === 'nuit' ? (run.nuitAlly ? `Vers Éthernatos, avec ${run.nuitAlly === 'zacian' ? 'Zacian' : 'Zamazenta'}` : 'Choisis ton chemin : Zacian ou Zamazenta') : run.act > 4 ? 'Acte secret' : `Acte ${run.act}`} · ${zone.name}<br><small>${zone.inverted ? 'La gravité est inversée : on descend vers Giratina' : run.act > 4 ? 'L’escalier qui monte vers Arceus' : `Une faille venue de ${zone.region}`}</small></p>
-        ${zone.rule === 'ultra' ? `<p class="zone-rule" data-tip="${ULTRA_RULES[run.ultraRule].text}"><b>⚠ ${ULTRA_RULES[run.ultraRule].name}</b><br><small>${ULTRA_RULES[run.ultraRule].text}</small></p>` : ''}
-        ${zone.rule === 'safari' ? '<p class="zone-rule"><b>🎯 Parc Safari</b><br><small>À chaque combat, un Appât (l’ennemi qui allait attaquer se met en défense) et un Caillou (3 dégâts, 0 PA) en main.</small></p>' : ''}
-        ${zone.rule === 'tera' ? `<p class="zone-rule"><b>💎 Téracristal</b><br><small>À chaque combat, un ennemi se Téracristallise. Chacun vaincu donne un Éclat Téra ; 3 Éclats changent le type d’une carte.</small><br><b>Éclats Téra : ${run.teraShards} / 3</b>${run.teraShards >= 3 ? '<br><button class="btn tera-use">Téracristalliser une carte</button>' : ''}</p>` : ''}
-        ${zone.rule === 'zygarde' ? `<p class="zone-rule"><b>🟩 Cellules Zygarde : ${run.cellsGot} / ${CELLS_FOR_CARD}</b><br><small>Chaque Cellule donne +${CELL_HP} PV max. À ${CELLS_FOR_CARD}, la carte signature de Zygarde rejoint ton deck.</small></p>` : ''}
-        ${zone.rule === 'meteo-sauvage' ? '<p class="zone-rule"><b>🌦 Météo sauvage</b><br><small>Pluie, tempête de sable ou neige : la météo change à chaque combat.</small></p>' : ''}
+        <button class="legend-toggle">Légende <span>${legendOpen() ? '▴' : '▾'}</span></button>
+        <div class="legend-body">
         ${(['combat', 'evenement', 'centre', 'boutique', 'elite', 'tresor', 'coffre', 'pension', 'ct'] as NodeType[])
           .map((t) => `<div class="legend-row"><span class="legend-icon node-${t}">${nodeIcon(t)}</span>${nodeLabel(t)}</div>`).join('')}
-        <p class="legend-hint">Clique sur un nœud qui brille pour avancer.</p>
+          <p class="legend-hint">Clique sur un nœud qui brille pour avancer.</p>
+        </div>
+      </div>
+      ${conditions ? `<div class="map-conditions"><h4>Conditions de la zone</h4>${conditions}</div>` : ''}
       </div>
     </div>`;
 
@@ -139,6 +157,34 @@ export function renderMap(root: HTMLElement, run: Run, onPick: (row: number, col
   const scroll = root.querySelector<HTMLElement>('.map-scroll')!;
   const focusY = current ? pos({ row: Math.min(current.row, ROWS - 1), col: 0 }).y : HEIGHT + 60;
   scroll.scrollTop = INV ? (current ? Math.max(0, focusY - 160) : 0) : Math.max(0, focusY - scroll.clientHeight + 160);
+
+  // Survol d'une case : le chemin depuis ta position s'allume, à la couleur de ton Pokémon
+  const canvas = root.querySelector<HTMLElement>('.map-canvas')!;
+  canvas.style.setProperty('--path-hl', PATH_COLOR[run.character] ?? '#f5c84c');
+  const allLines = [...root.querySelectorAll<SVGLineElement>('.map-lines line')];
+  const clearHl = () => allLines.forEach((l) => l.classList.remove('hl'));
+  const findPath = (to: string): SVGLineElement[] | null => {
+    const from = current ? `${current.row}-${current.col}` : 'start';
+    const seen = new Set<string>();
+    const dfs = (k: string): SVGLineElement[] | null => {
+      if (k === to) return [];
+      if (seen.has(k)) return null;
+      seen.add(k);
+      for (const l of allLines) if (l.dataset.from === k) { const r = dfs(l.dataset.to!); if (r) return [l, ...r]; }
+      return null;
+    };
+    return dfs(from);
+  };
+  root.querySelectorAll<HTMLElement>('.map-node[data-row]').forEach((b) => {
+    b.addEventListener('mouseenter', () => { clearHl(); const p = findPath(`${b.dataset.row}-${b.dataset.col}`); p?.forEach((l) => l.classList.add('hl')); });
+    b.addEventListener('mouseleave', clearHl);
+  });
+  root.querySelector('.legend-toggle')?.addEventListener('click', () => {
+    const lg = root.querySelector('.map-legend')!;
+    const open = lg.classList.toggle('folded') === false;
+    try { localStorage.setItem('slaypokespyre-legend', open ? '1' : '0'); } catch { /* stockage indisponible */ }
+    root.querySelector('.legend-toggle span')!.textContent = open ? '▴' : '▾';
+  });
 
   root.onclick = (ev) => {
     const t = ev.target as HTMLElement;

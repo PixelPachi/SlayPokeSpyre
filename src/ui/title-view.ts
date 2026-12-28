@@ -111,13 +111,13 @@ export function confirmBox(root: HTMLElement, title: string, text: string, ok: s
   root.appendChild(box);
 }
 
-type Tab = 'cartes' | 'motscles' | 'objets' | 'baies' | 'pokemon' | 'succes' | 'completion' | 'historique' | 'champions' | 'rush' | 'album';
-const TAB_LABELS: Record<Tab, string> = { cartes: 'Cartes', motscles: 'Mots-clés', objets: 'Objets tenus', baies: 'Baies', pokemon: 'Pokémon', succes: 'Succès', completion: 'Complétion', historique: 'Parties', album: 'Album photo', champions: 'Galerie des champions', rush: 'Boss Rush' };
+type Tab = 'cartes' | 'motscles' | 'objets' | 'baies' | 'pokemon' | 'succes' | 'completion' | 'historique' | 'champions' | 'rush' | 'album' | 'stats';
+const TAB_LABELS: Record<Tab, string> = { cartes: 'Cartes', motscles: 'Mots-clés', objets: 'Objets tenus', baies: 'Baies', pokemon: 'Pokémon', succes: 'Succès', completion: 'Complétion', historique: 'Parties', album: 'Album photo', champions: 'Galerie des champions', rush: 'Boss Rush', stats: 'Statistiques' };
 /** Écrans ouverts depuis l'écran titre : le Glossaire, les Succès (avec la Complétion) et l'Historique. */
 const SECTIONS = {
   glossaire: { title: 'Glossaire', tabs: ['cartes', 'motscles', 'objets', 'baies', 'pokemon'] as Tab[] },
   succes: { title: 'Succès', tabs: ['succes', 'completion'] as Tab[] },
-  historique: { title: 'Historique', tabs: ['historique', 'album', 'rush', 'champions'] as Tab[] },
+  historique: { title: 'Historique', tabs: ['historique', 'stats', 'album', 'rush', 'champions'] as Tab[] },
 };
 
 export function renderGlossary(root: HTMLElement, save: SaveData, onBack: () => void, section: keyof typeof SECTIONS = 'glossaire'): void {
@@ -151,6 +151,7 @@ export function renderGlossary(root: HTMLElement, save: SaveData, onBack: () => 
     }
     if (tab === 'historique') return historyHtml(save, openDeck);
     if (tab === 'album') return albumHtml(save);
+    if (tab === 'stats') return statsHtml(save);
     if (tab === 'champions') return historyHtml(save, openDeck, true);
     if (tab === 'rush') return rushRecordsHtml(save) + historyHtml(save, openDeck, false, true);
     if (tab === 'completion') return completionHtml(save);
@@ -476,6 +477,56 @@ function historyHtml(save: SaveData, openDeck: number, gallery = false, rush = f
 }
 
 /** Boss Rush : meilleur score et meilleur chrono (en victoire) de chaque Pokémon. */
+/** Statistiques : victoires par Pokémon, cartes les plus jouées, Pokémon les plus coriaces, gardiens vaincus. */
+function statsHtml(save: SaveData): string {
+  const ps = save.playStats;
+  const life = save.stats ?? {};
+  const sum = (k: string) => Object.values(life).reduce((a, st) => a + ((st as Record<string, number> | undefined)?.[k] ?? 0), 0);
+  const chars = (Object.keys(CHARACTERS) as CharacterId[]).filter((c) => ps?.chars[c]?.runs || life[c]?.combats);
+  const runs = Object.values(ps?.chars ?? {}).reduce((a, c) => a + (c?.runs ?? 0), 0);
+  const wins = Object.values(ps?.chars ?? {}).reduce((a, c) => a + (c?.wins ?? 0), 0);
+  const pct = (w: number, n: number) => (n ? Math.round((w / n) * 100) : 0);
+  const tile = (icon: string, v: string | number, label: string) => `<div class="st-tile"><span class="st-ic">${icon}</span><b>${v}</b><small>${label}</small></div>`;
+  const tiles = `<div class="st-tiles">
+    ${tile('🎮', runs, 'parties jouées')}
+    ${tile('🏆', wins, 'victoires')}
+    ${tile('📈', `${pct(wins, runs)} %`, 'de victoires')}
+    ${tile('⚔️', sum('combats') + sum('elites') + sum('bosses'), 'combats gagnés')}
+    ${tile('👑', sum('bosses'), 'gardiens vaincus')}
+    ${tile('✨', sum('shinies'), 'chromatiques vaincus')}
+  </div>`;
+  if (!chars.length) return `${tiles}<p class="gl-note">Termine une partie pour voir tes statistiques ici.</p>`;
+  const rows = chars.map((c) => {
+    const p = ps?.chars[c] ?? { runs: 0, wins: 0, best: 0 };
+    const l = life[c] ?? {};
+    const r = pct(p.wins, p.runs);
+    return `<div class="st-row">
+      <img src="${asset(skinSprite(CHARACTERS[c].dex[0]))}" alt="">
+      <b class="st-name">${esc(CHARACTERS[c].name)}</b>
+      <span class="st-bar" data-tip="${p.wins} victoire${p.wins > 1 ? 's' : ''} sur ${p.runs} partie${p.runs > 1 ? 's' : ''}"><i style="width:${r}%"></i><em>${p.runs ? `${r} %` : '—'}</em></span>
+      <span>${p.wins} / ${p.runs}</span>
+      <span data-tip="Meilleur étage atteint">🗼 ${p.best || '—'}</span>
+      <span data-tip="Combats gagnés">⚔️ ${(l.combats ?? 0) + (l.elites ?? 0) + (l.bosses ?? 0)}</span>
+      <span data-tip="Gardiens vaincus">👑 ${l.bosses ?? 0}</span>
+    </div>`;
+  }).join('');
+  const topCards = Object.entries(ps?.cards ?? {}).filter(([id]) => { try { return !!cardDef(id); } catch { return false; } }).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  const killers = Object.entries(ps?.killers ?? {}).sort((a, b) => b[1].n - a[1].n).slice(0, 5);
+  const bosses = Object.entries(ps?.bosses ?? {}).filter(([id]) => ENEMY_DEFS[id]).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  const modeName: Record<string, string> = { ascension: 'Ascension', rush: 'Boss Rush', tournoi: 'Tournoi', nuit: 'Nuit Noire', jour: 'Run du jour' };
+  const modes = Object.entries(ps?.modes ?? {}).filter(([m]) => modeName[m]);
+  const mon = (name: string, dex: number, n: number, unit: string) => `<div class="st-mon"><img src="${asset(`sprites/pokemon/front/${dex}.png`)}" alt=""><b>${esc(name)}</b><small>${n} ${unit}</small></div>`;
+  return `${tiles}
+    <h3>Par Pokémon</h3><div class="st-table">${rows}</div>
+    ${topCards.length ? `<h3>Cartes les plus jouées</h3><div class="st-cards">${topCards.map(([id, n], i) => `<div class="st-card"><span class="st-rank">${i + 1}</span>${renderCard(cardDef(id))}<b>${n} fois</b></div>`).join('')}</div>` : ''}
+    <div class="st-cols">
+      ${killers.length ? `<div><h3>Les plus coriaces</h3><p class="gl-note">Les Pokémon qui t'ont le plus souvent mis K.O.</p><div class="st-mons">${killers.map(([name, k]) => mon(name, k.dex, k.n, k.n > 1 ? 'défaites' : 'défaite')).join('')}</div></div>` : ''}
+      ${bosses.length ? `<div><h3>Gardiens vaincus</h3><p class="gl-note">Ceux que tu as calmés le plus souvent.</p><div class="st-mons">${bosses.map(([id, n]) => mon(ENEMY_DEFS[id].name, ENEMY_DEFS[id].dex, n, 'fois')).join('')}</div></div>` : ''}
+      ${modes.length ? `<div><h3>Par mode</h3><div class="st-modes">${modes.map(([m, v]) => `<div class="st-mode"><b>${modeName[m]}</b><span>${v.wins} / ${v.runs}</span><small>${pct(v.wins, v.runs)} % de victoires</small></div>`).join('')}</div></div>` : ''}
+    </div>
+    ${ps ? `<p class="gl-note">Parties et cartes jouées comptées depuis le ${new Date(ps.since).toLocaleDateString('fr-FR')} ; combats et gardiens depuis le début.</p>` : '<p class="gl-note">Les parties et les cartes jouées seront comptées à partir de ta prochaine partie.</p>'}`;
+}
+
 function rushRecordsHtml(save: SaveData): string {
   const best = save.rushBest ?? {};
   const chars = (Object.keys(CHARACTERS) as CharacterId[]).filter((c) => best[c]);

@@ -270,6 +270,7 @@ export class CombatView {
     // Renforts arrivés pendant le combat (et formes prises en cours de route) : notés eux aussi dans le Glossaire
     saveHooks.encounter?.(this.combat.enemies.filter((e) => !e.zorua).map((e) => ({ dex: e.dex, shiny: e.shiny })));
     runHooks.fightEnded?.(this.run);
+    for (const [id, n] of Object.entries(this.combat.playedCount)) this.run.played[id] = (this.run.played[id] ?? 0) + n;
     // Duo : on garde les PV de chacun pour la suite de la run
     if (this.combat.duo && this.run.duoHp) this.run.duoHp = this.combat.duoHp();
     this.onEnd({

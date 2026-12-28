@@ -31,7 +31,7 @@ import { QUEST_EVENTS, QUEST_FOLLOWUPS, pendingQuest, rocketEvent } from '../dat
 /** Illustrations de scène des événements (src/assets/evenements/<id>.webp). */
 const EVENT_SCENES = new Map(Object.entries(import.meta.glob<string>('../assets/evenements/*.{webp,png,jpg}', { eager: true, query: '?url', import: 'default' }))
   .map(([path, url]) => [path.split('/').pop()!.replace(/\.(webp|png|jpg)$/, ''), url]));
-import { renderCard } from './card';
+import { renderCard, upDiff } from './card';
 import { tagOptions, tagPicker } from './tag-picker';
 import { cardText } from './labels';
 import { ENCHANTS } from '../data/cards';
@@ -423,6 +423,7 @@ export function renderShop(root: HTMLElement, run: Run, done: Done, onAttack?: (
   // Quelorior : toiles vendues ici (3 au plus) ; les autres : l'Étal de Quelorior (ses 3 dernières toiles, d'une run à l'autre)
   let artSold = 0;
   let stallOpen = false;
+  let seeUp = false; // « Voir améliorées » : aperçu des cartes améliorées sur le tapis
   const toiles = () => (run.character === 'quelorior' || run.mode === 'rush' ? [] : saveHooks.toiles?.list() ?? []);
   const toileBuyPrice = (t: { defId: string; upgraded: boolean }) => price(cardPrice(t.defId) + (t.upgraded ? 25 : 0) + TAG_BUY * (cardDef(t.defId).tags?.length ?? 0));
   let carpetScroll = 0;
@@ -437,6 +438,7 @@ export function renderShop(root: HTMLElement, run: Run, done: Done, onAttack?: (
       <div class="carpet-head">
         <h2>${looted ? 'Sers-toi : tout est gratuit !' : shiny ? `★ Tout est à moitié prix !${member ? ' Et −20 % de plus (Carte Membre) !' : ''}` : member ? '💳 Carte Membre : −20 % sur tout, et Kecleon remplace tout ce que tu achètes !' : run.gambler && rebate() ? `💼 Ristourne de l’associé : −${Math.round(rebate() * 100)} % !` : 'Les articles de Kecleon'}</h2>
         <span class="carpet-money">${run.money} ₽</span>
+        <label class="see-up" data-tip="Montre les cartes comme elles seraient une fois améliorées (on achète toujours la version normale)."><input type="checkbox" class="see-up-box" ${seeUp ? 'checked' : ''}> Voir améliorées</label>
         <button class="btn close-carpet">← Retour à l’échoppe</button>
       </div>
 `;
@@ -446,7 +448,7 @@ export function renderShop(root: HTMLElement, run: Run, done: Done, onAttack?: (
         ${offers.map((o, i) => `
           <div class="shop-item ${o.sold ? 'sold' : ''} ${locked(o) || (!o.sold && run.money < o.price) ? 'poor' : ''} ${locked(o) ? 'locked-card' : ''} ${o.own ? 'own-art' : ''} ${picked === i ? 'picked' : ''}" data-i="${i}" ${locked(o) ? 'data-tip="Quelorior n’apprend pas de capacités : il ne peut que les copier avec Gribouille."' : o.own ? 'data-tip="<b>Œuvre originale</b><br>Édition limitée : une de tes propres cartes débloquées. Une seule par marché."' : ''}>
             ${o.own ? '<div class="own-art-tag">🎨 Œuvre originale</div>' : ''}
-            ${renderCard(cardDef(o.id))}
+            ${seeUp && Object.keys(cardDef(o.id).upgrade ?? {}).length ? `<div class="up-view">${upDiff(cardDef(o.id), cardDef(o.id, true))}</div>` : renderCard(cardDef(o.id))}
             ${locked(o) ? '<div class="price too-expensive">Indisponible</div>' : priceTag(o, i === sale && !o.sold ? ' <span class="sale">-50 %</span>' : '')}
             ${!locked(o) && picked === i && !o.sold && run.money >= o.price ? '<button class="btn primary buy">Acheter</button>' : ''}
           </div>`).join('')}
@@ -578,6 +580,7 @@ export function renderShop(root: HTMLElement, run: Run, done: Done, onAttack?: (
     });
     bindDeck(root, run);
     // Un premier clic choisit la carte, le bouton « Acheter » confirme (pas d'achat par erreur)
+    root.querySelector('.see-up-box')?.addEventListener('change', (ev) => { seeUp = (ev.target as HTMLInputElement).checked; draw(); });
     root.querySelectorAll<HTMLElement>('.shop-item').forEach((el) =>
       el.addEventListener('click', (ev) => {
         const i = Number(el.dataset.i);

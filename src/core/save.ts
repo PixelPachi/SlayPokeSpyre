@@ -19,6 +19,8 @@ export interface SaveData {
   seenShiny?: number[];
   /** Statistiques cumulées sur toutes les runs, par personnage (objectifs des skins). */
   stats?: Partial<Record<CharacterId, Partial<Record<SkinStat, number>>>>;
+  /** Statistiques de l'Historique : parties et victoires par Pokémon, cartes jouées, Pokémon qui t'ont mis K.O. */
+  playStats?: PlayStats;
   /** Skin choisi pour chaque personnage. */
   skins?: Partial<Record<CharacterId, string>>;
   /** Gardiens vaincus par personnage (ids). */
@@ -70,6 +72,38 @@ export interface SaveData {
   persoWins?: number;
   /** Cartes Solaires ou Lunaires jouées, tous Pokémon confondus (skin Évoli Éclipse). */
   astralPlayed?: number;
+}
+
+export interface PlayStats {
+  chars: Partial<Record<CharacterId, { runs: number; wins: number; best: number }>>;
+  modes: Record<string, { runs: number; wins: number }>;
+  /** Nombre de fois que chaque carte a été jouée. */
+  cards: Record<string, number>;
+  /** Pokémon du combat perdu (nom) : combien de fois ils ont mis fin à une partie. */
+  killers: Record<string, { n: number; dex: number }>;
+  /** Gardiens vaincus (id ennemi). */
+  bosses: Record<string, number>;
+  /** Totaux */
+  combats: number;
+  floors: number;
+  since: number;
+}
+
+/** Note une partie terminée dans les Statistiques (hors partie personnalisée). */
+export function recordPlayStats(s: SaveData, r: RunRecord, played: Record<string, number>, bossIds: string[], combats: number): void {
+  if (r.mode === 'perso') return;
+  const st = (s.playStats ??= { chars: {}, modes: {}, cards: {}, killers: {}, bosses: {}, combats: 0, floors: 0, since: Date.now() });
+  const won = r.victory || !!r.cleared;
+  const c = (st.chars[r.character] ??= { runs: 0, wins: 0, best: 0 });
+  c.runs++; if (won) c.wins++; c.best = Math.max(c.best, r.floor);
+  const m = (st.modes[r.mode ?? 'ascension'] ??= { runs: 0, wins: 0 });
+  m.runs++; if (won) m.wins++;
+  for (const [id, n] of Object.entries(played)) st.cards[id] = (st.cards[id] ?? 0) + n;
+  if (!r.victory) for (const k of r.killedBy) { const e = (st.killers[k.name] ??= { n: 0, dex: k.dex }); e.n++; }
+  for (const id of bossIds) st.bosses[id] = (st.bosses[id] ?? 0) + 1;
+  st.combats += combats;
+  st.floors += r.floor;
+  writeSave(s);
 }
 
 export interface RunRecord {

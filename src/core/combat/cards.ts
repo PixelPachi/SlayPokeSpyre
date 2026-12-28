@@ -206,6 +206,7 @@ export function playCard(self: Combat, cardUid: number, targetUid?: number): boo
   const byZorua = !!card0 && self.def(card0).character === 'zorua';
   const uid0 = self.nextTempUid;
   const ok = playCardInner(self, cardUid, targetUid);
+  if (ok && card0) self.playedCount[card0.defId] = (self.playedCount[card0.defId] ?? 0) + 1;
   if (byZorua) for (let u = uid0; u < self.nextTempUid; u++) self.copyUids.add(u);
   return ok;
 }

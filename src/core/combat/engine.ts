@@ -151,6 +151,8 @@ export class Combat {
   /** Aura au moment où la carte en cours a été jouée. */
   auraAtPlay = 0;
   /** @internal */ nextTempUid = 100000;
+  /** Cartes jouées pendant ce combat (par carte) : pour les Statistiques de l'Historique. */
+  playedCount: Record<string, number> = {};
   /** Objets tenus consommés pendant ce combat (à retirer de la run). */
   consumedRelics: string[] = [];
   /** Cartes copiées par Gribouille : elles rejoignent le deck de la run. */

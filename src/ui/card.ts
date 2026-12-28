@@ -261,3 +261,39 @@ function withStatusTips(html: string): string {
 // Rare / légendaire : filigrane doré discret (fins coins ciselés, petit losange), sans clignotement
 const LEGEND_CORNER = '<svg viewBox="0 0 40 40"><path d="M3 30V12Q3 3 12 3h18" fill="none" stroke="#f6dc8c" stroke-width="1.6"/><path d="M7 26V13q0-6 6-6h13" fill="none" stroke="#b8862c" stroke-width="1"/><path d="M3 3l3.2 3.2" stroke="#f6dc8c" stroke-width="1.2"/><rect x="1.2" y="1.2" width="4" height="4" transform="rotate(45 3.2 3.2)" fill="#fff1bf" stroke="#9a6b1c" stroke-width=".6"/></svg>';
 const LEGEND_DECO = `<div class="legend-deco"><i class="tl">${LEGEND_CORNER}</i><i class="tr">${LEGEND_CORNER}</i><i class="bl">${LEGEND_CORNER}</i><i class="br">${LEGEND_CORNER}</i><b class="gem"></b><span class="shine"></span></div>`;
+
+/** Version améliorée d'une carte, avec ce qui change surligné en vert (chiffres du texte, coût). */
+export function upDiff(base: CardDef, up: CardDef): string {
+  const html = renderCard(up, { classes: 'up-diffed' });
+  if (typeof document === 'undefined') return html;
+  const mk = (h: string) => { const t = document.createElement('template'); t.innerHTML = h.trim(); return t.content.firstElementChild as HTMLElement; };
+  const a = mk(renderCard(base)), b = mk(html);
+  const nums = (el: Element | null) => (el?.textContent ?? '').match(/\d+/g) ?? [];
+  const na = nums(a.querySelector('.card-text'));
+  const textB = b.querySelector('.card-text');
+  const sameText = (a.querySelector('.card-text')?.textContent ?? '').replace(/\d+/g, '#') === (textB?.textContent ?? '').replace(/\d+/g, '#');
+  if (textB) {
+    if (!sameText) textB.classList.add('up-changed');
+    else {
+      let k = 0;
+      const walker = document.createTreeWalker(textB, NodeFilter.SHOW_TEXT);
+      const nodes: Text[] = [];
+      while (walker.nextNode()) nodes.push(walker.currentNode as Text);
+      for (const n of nodes) {
+        const parts = n.data.split(/(\d+)/);
+        if (parts.length === 1) continue;
+        const frag = document.createDocumentFragment();
+        parts.forEach((p, i) => {
+          if (i % 2 === 1) {
+            const old = na[k++];
+            if (old !== p) { const s = document.createElement('span'); s.className = 'up-num'; s.textContent = p; frag.appendChild(s); return; }
+          }
+          if (p) frag.appendChild(document.createTextNode(p));
+        });
+        n.replaceWith(frag);
+      }
+    }
+  }
+  if (up.cost !== base.cost) b.querySelector('.card-cost')?.classList.add('up-cost');
+  return b.outerHTML;
+}

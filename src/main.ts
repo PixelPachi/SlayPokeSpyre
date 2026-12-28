@@ -35,7 +35,7 @@ import { asset, fitStage, installTooltips, showAchievement, toast } from './ui/u
 import { installMobile } from './ui/mobile';
 import { checkAchievements, setSkinCounter, type AchievementDef } from './core/achievements';
 import { CHARACTERS } from './data/characters';
-import { testMode, addHistory, beatenBosses, equippedSkin, skinUnlocked, recordRunStats, characterRelics, characterUnlocks, playableCharacters, clearRun, exportAll, grantExp, importAll, loadRunData, loadSave, recordEncounter, saveHooks, addAlbum, saveRun, unlockCharacters, writeSave } from './core/save';
+import { testMode, addHistory, recordPlayStats, beatenBosses, equippedSkin, skinUnlocked, recordRunStats, characterRelics, characterUnlocks, playableCharacters, clearRun, exportAll, grantExp, importAll, loadRunData, loadSave, recordEncounter, saveHooks, addAlbum, saveRun, unlockCharacters, writeSave } from './core/save';
 import { confirmBox, renderGlossary, renderSaveScreen, renderTitle } from './ui/title-view';
 import { expBreakdown } from './data/unlocks';
 import { ENEMY_DEFS } from './data/enemies';
@@ -1105,14 +1105,16 @@ function endRun(run: Run, victory: boolean): void {
   // Boss Rush : score et chrono (records par Pokémon dans l'onglet Boss Rush de l'Historique)
   const rs = run.mode === 'rush' ? rushScore(run, victory) : null;
   const prevBest = save.rushBest?.[run.character];
-  addHistory(save, {
+  const record: Parameters<typeof addHistory>[1] = {
     date: Date.now(), character: run.character, form: run.form?.name ?? CHARACTERS[run.character].name, skin: run.skin, victory, cleared,
     floor: run.floor, act: run.act, zone: run.zone.name,
     killedBy: run.lastEnemies.map((id) => ({ name: ENEMY_DEFS[id]?.name ?? id, dex: ENEMY_DEFS[id]?.dex ?? 0 })),
     deck: run.deck.map((c) => ({ id: c.defId, up: c.upgraded })), relics: [...run.relics], berries: [...run.berries],
     exp, seed: run.seed, maxHp: run.maxHp, mode: run.mode,
     ...(rs ? { rushScore: rs.total, rushTime: Math.round(run.rushTime), rushStep: run.rushStep } : {}),
-  });
+  };
+  addHistory(save, record);
+  recordPlayStats(save, record, run.played ?? {}, run.bossIds, run.combatsWon + run.elitesDefeated + run.bossesDefeated);
   // Boss Rush remporté : compteur (succès) et case de complétion du Pokémon, quel que soit le skin
   // Tournoi gagné : case de complétion, 4 cartes et le Ruban de Champion débloqués pour tous les modes
   if (run.mode === 'tournoi' && victory) {

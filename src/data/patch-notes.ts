@@ -4,6 +4,16 @@ export interface PatchNote { date: string; title: string; items: string[] }
 export const PATCH_NOTES: PatchNote[] = [
   {
     date: '28 décembre 2026',
+    title: 'Carte, Kecleon et Statistiques',
+    items: [
+      'Carte : en survolant une case, le chemin pour y aller s’allume à la couleur de ton Pokémon (bleu pour Riolu, orange pour Caninos…).',
+      'La légende de la carte se replie (et le jeu s’en souvient). Les conditions de la zone (météo sauvage, Téracristal, Parc Safari, Cellules Zygarde, Ultra-Brèche) ont leur propre encadré en dessous.',
+      'Marché Kecleon : la case « Voir améliorées » montre les capacités en vente une fois améliorées. Quand tu améliores une carte, ce qui change est surligné en vert.',
+      'Historique : nouvel onglet Statistiques (victoires par Pokémon, meilleur étage, cartes les plus jouées, Pokémon les plus coriaces, gardiens vaincus, résultats par mode).',
+    ],
+  },
+  {
+    date: '28 décembre 2026',
     title: 'Crèmy : skins Wagashi et Chocolatière',
     items: [
       'Nouveau skin Wagashi (devenir 2 fois Charmilly Crème Matcha) : ses sucreries deviennent des pâtisseries japonaises (Mochi Fraise, Dorayaki, Nerikiri, Konpeitō, Dango, Sakura Mochi, Taiyaki). Cérémonie du Thé : déguster 3 sortes de sucreries dans le même tour pioche 2 cartes et donne 1 PA.',

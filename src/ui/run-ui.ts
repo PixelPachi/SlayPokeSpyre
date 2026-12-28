@@ -7,7 +7,7 @@ import { fmtChrono } from '../core/run';
 import { cardDef } from '../data/cards';
 import { relicDef } from '../data/relics';
 import { asset } from './util';
-import { renderCard } from './card';
+import { renderCard, upDiff } from './card';
 import { esc } from './util';
 import { CHARACTERS } from '../data/characters';
 import { skinDef, skinSprite } from '../data/skins';
@@ -221,7 +221,7 @@ export function openDeckOverlay(host: HTMLElement, o: DeckPickOptions, run: Run)
         <div class="up-row">
           <div class="up-col"><small>Actuelle</small>${renderCard(cardDef(c.defId, false))}</div>
           <div class="up-arrow">➜</div>
-          <div class="up-col"><small>Améliorée</small>${renderCard(cardDef(c.defId, true))}</div>
+          <div class="up-col"><small>Améliorée</small>${upDiff(cardDef(c.defId, false), cardDef(c.defId, true))}</div>
         </div>
         <div class="up-actions"><button class="btn primary up-confirm">Améliorer</button><button class="btn up-other">Choisir une autre carte</button></div>`;
       el.appendChild(box);
