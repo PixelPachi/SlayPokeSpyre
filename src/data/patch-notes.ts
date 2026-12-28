@@ -4,6 +4,14 @@ export interface PatchNote { date: string; title: string; items: string[] }
 export const PATCH_NOTES: PatchNote[] = [
   {
     date: '28 décembre 2026',
+    title: 'Multijoueur : événements partagés',
+    items: [
+      'Multijoueur : les cases « ? » et les événements sont maintenant les mêmes pour les deux joueurs. Chaque choix se vote ; si vous choisissez différemment, une pièce décide, et chacun reçoit l’effet du choix retenu (les récompenses au hasard restent propres à chacun).',
+      'Les combats lancés par un événement (Team Rocket, duels, échos de gardien…) et les embuscades des « ? » se jouent à deux quand vous combattez tous les deux.',
+    ],
+  },
+  {
+    date: '28 décembre 2026',
     title: 'Multijoueur : difficulté, attaques de zone et cartes de coopération',
     items: [
       'Multijoueur, difficulté revue après simulations : les ennemis gardent ×1,7 PV, et leurs attaques font 80 % de dégâts en plus (sinon, avec les coups répartis entre vous deux, c’était bien plus facile qu’en solo).',

@@ -2,11 +2,11 @@ import { chromium } from 'playwright-core';
 export async function setup(chars=['riolu','caninos'], extra='') {
   const b=await chromium.launch({executablePath:'/usr/bin/google-chrome'});
   const ctx=await b.newContext({viewport:{width:1600,height:900}});
-  await ctx.addInitScript(()=>{ if(!localStorage.getItem('slaypokespyre-save-v1')) localStorage.setItem('slaypokespyre-save-v1', JSON.stringify({exp:{},runs:0,characters:['riolu','vipelierre','caninos','mew','cremy','zeraora','kangourex','quelorior','duo','mime','munja','zorua','evoli','brindibou','porygon']})); });
+  await ctx.addInitScript(()=>{ const sl = new URLSearchParams(location.search).get('slot'); const K = 'slaypokespyre-save-v1' + (sl ? '-' + sl : ''); if(!localStorage.getItem('slaypokespyre-run-v1-' + sl)) localStorage.setItem('slaypokespyre-run-v1-' + sl, JSON.stringify({ marker: 'RUN-SOLO-TEST' })); if(!localStorage.getItem(K)) localStorage.setItem(K, JSON.stringify({exp:{},runs:0,characters:['riolu','vipelierre','caninos','mew','cremy','zeraora','kangourex','quelorior','duo','mime','munja','zorua','evoli','brindibou','porygon']})); });
   const A=await ctx.newPage(), B=await ctx.newPage();
   const errs=[]; for (const [n,p] of [['A',A],['B',B]]) { p.on('pageerror',e=>errs.push(n+': '+e.message+' '+(e.stack||'').split('\n').slice(1,3).join(' | '))); p.on('console',m=>{ if(m.type()==='error') errs.push(n+' console: '+m.text()); }); }
   const U='http://localhost:4173/?coop-test'+extra;
-  await A.goto(U); await B.goto(U); await A.waitForTimeout(1500);
+  await A.goto(U + '&slot=a'); await B.goto(U + '&slot=b'); await A.waitForTimeout(1500);
   await A.click('.t-coop'); await B.click('.t-coop'); await A.waitForTimeout(400);
   await A.click('.coop-host'); await A.waitForTimeout(400);
   const code = await A.$eval('.coop-bigcode', e=>e.textContent.trim());

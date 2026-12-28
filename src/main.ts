@@ -24,7 +24,7 @@ import { CombatView } from './ui/combat-view';
 import { renderMap } from './ui/map-view';
 import { renderZoneChoice } from './ui/zone-choice';
 import { renderCremeChoice } from './ui/node-views';
-import { renderActIntro, renderSummit, renderCentre, renderEvent, renderReward, renderRunEnd, renderShop, renderTreasure } from './ui/node-views';
+import { renderActIntro, renderSummit, renderCentre, renderEvent, renderReward, renderRunEnd, renderShop, renderTreasure, type EventCoop } from './ui/node-views';
 import { renderSelect } from './ui/select-view';
 import { renderCustomConfig, renderCustomHub } from './ui/custom-view';
 import { dailySetup, startRelicPool, type CustomSetup, type DailySetup } from './core/daily';
@@ -860,14 +860,19 @@ function showActIntro(root: HTMLElement, run: Run, done: () => void): void {
 }
 
 /** Ouvre le nœud de la carte où se trouve le joueur. */
-function enterNode(run: Run, row: number, col: number): void {
+function enterNode(run: Run, row: number, col: number, coopWhat?: { what: string; ev?: string }): void {
   {
     if (row === BOSS_ROW) return fight(run, 'boss', true);
+    // Multijoueur : l'hôte décide de ce que cache la case (Team Rocket, « ? », événement) ; l'invité suit
+    const cLink = coopLink();
+    const cNode = run.nodeAt(row, col)!;
+    if (run.coop && cLink && !cLink.dead && !coopWhat && !['combat', 'elite', 'boss'].includes(cNode.type)) return coopEnterNode(cLink, run, row, col);
+    if (coopWhat && coopWhat.what !== '__local') return coopNodeGo(run, row, col, coopWhat);
     const node = run.nodeAt(row, col)!;
     const back = () => showMap(run);
     clear();
     // Team Rocket : la montgolfière plane au-dessus de cette case (une fois par run)
-    if (rocketSpot(run) === `${row}-${col}`) {
+    if (rocketSpot(run) === `${row}-${col}` && !coopWhat) {
       run.rocketDone = true;
       playTheme('repaire-rocket');
       return renderEvent(screen, run, back, 'team-rocket', (f) => duel(run, f));
@@ -1068,16 +1073,23 @@ function kecleonFight(run: Run, onWin: () => void): void {
 }
 
 /** Duel lancé par un arcane (« Défier ») : le Pokémon de la carte, plus fort à chaque acte. */
-function duel(run: Run, f: EventFight): void {
+function duel(run: Run, f: EventFight, coopFight = false, co?: { enemies: string[]; partner: Record<string, unknown>; key: string }): void {
   clear();
+  // Multijoueur : le combat d'un événement se joue à deux si vous combattez tous les deux
+  const link = coopLink();
+  if (run.coop && coopFight && !co && link && !link.dead) {
+    waitScreen(screen, `En attente de ${partnerName(link)}…`, () => coopQuit());
+    void fightSync(link, run, 'duel', () => f.enemies ?? [f.fight]).then((r) => { if (activeRun === run) duel(run, f, !!r, r ?? undefined); });
+    return;
+  }
   const scale = (a: number) => [1, 1, 1.7, 2.3, 2.6][a] ?? 2.6;
   // Écho d'un gardien : puissance relative à son acte d'origine (un gardien de l'acte 1 croisé à l'acte 2 = ×1,7)
   const power = (f.echo ? scale(run.act) / scale(f.echo.bossAct) : scale(run.act)) * (f.power ?? 1);
-  const foes = f.enemies ?? [f.fight];
+  const foes = co ? co.enemies : f.enemies ?? [f.fight];
   run.lastEnemies = foes;
   view = new CombatView(
     screen, run,
-    { seed: `${run.seed}-${run.floor}-duel`, enemies: foes, label: f.echo ? 'Fantôme du gardien' : 'Duel', enemyPower: power, echo: !!f.echo },
+    { seed: `${run.seed}-${run.floor}-duel`, enemies: foes, label: f.echo ? 'Fantôme du gardien' : 'Duel', enemyPower: power, echo: !!f.echo, coop: co && link ? new CoopCombat(link, co.partner, co.key) : undefined },
     (r) => {
       clear();
       run.hp = r.hp;
@@ -1324,4 +1336,69 @@ function coopMapBanner(link: CoopLink): void {
     }
     return false;
   });
+}
+
+/** Multijoueur : ce que cache une case hors combat, décidé par l'hôte (Team Rocket, contenu d'un « ? »). */
+function coopEnterNode(link: CoopLink, run: Run, row: number, col: number): void {
+  const node = run.nodeAt(row, col)!;
+  const key = `${run.act}-${run.floor}-${row}.${col}`;
+  if (link.host) {
+    const what = rocketSpot(run) === `${row}-${col}` ? 'rocket' : node.type === 'evenement' ? run.rollMystery() : node.type;
+    if (what !== 'rocket' && what !== 'evenement') link.send({ t: 'node', k: key, what });
+    return coopNodeGo(run, row, col, { what });
+  }
+  clear();
+  waitScreen(screen, `En attente de ${partnerName(link)}…`, () => coopQuit());
+  void link.wait((m) => m.t === 'node' && m.k === key).then((m) => {
+    if (activeRun !== run) return;
+    if (!m) return enterNode(run, row, col, { what: node.type === 'evenement' ? run.rollMystery() : node.type });
+    coopNodeGo(run, row, col, { what: String(m.what), ev: m.ev as string | undefined });
+  });
+}
+
+/** Vote des choix d'un événement et combat à deux s'il y en a un. */
+function eventCoop(link: CoopLink, key: string): EventCoop {
+  return {
+    partner: partnerName(link),
+    onPicked: link.host ? (id, rev) => link.send({ t: 'node', k: key, what: 'evenement', ev: rev ? `${id}-inverse` : id }) : undefined,
+    choose: async (n, i) => {
+      const k = `${key}#${n}`;
+      link.send({ t: 'evc', k, i });
+      const m = await link.wait((x) => x.t === 'evc' && x.k === k);
+      if (!m || Number(m.i) === i) return i;
+      let h = 0;
+      for (const ch of k) h = (h * 31 + ch.charCodeAt(0)) | 0;
+      return (Math.abs(h) % 2 === 0) === link.host ? i : Number(m.i);
+    },
+    outcome: async (fight) => {
+      link.send({ t: 'evo', k: key, fight });
+      const m = await link.wait((x) => x.t === 'evo' && x.k === key);
+      return fight && !!m?.fight;
+    },
+  };
+}
+
+function coopNodeGo(run: Run, row: number, col: number, w: { what: string; ev?: string }): void {
+  const back = () => showMap(run);
+  const link = coopLink();
+  const key = `${run.act}-${run.floor}-${row}.${col}`;
+  const evc = link && !link.dead ? eventCoop(link, key) : undefined;
+  clear();
+  switch (w.what) {
+    case 'rocket':
+      run.rocketDone = true;
+      playTheme('repaire-rocket');
+      return renderEvent(screen, run, back, 'team-rocket', (f, both) => duel(run, f, both), evc);
+    case 'combat':
+      return mysteryIntro(run, 'Une embuscade !', 'Des Pokémon sauvages surgissent des fourrés !', () => fight(run, 'combat', true));
+    case 'tresor':
+      return mysteryIntro(run, 'Une trouvaille !', 'Quelque chose brille derrière un rocher…', () => renderTreasure(screen, run, back));
+    case 'marche-noir':
+      return mysteryIntro(run, 'Une échoppe dans l’ombre…', 'Un Kecleon violet te fait signe depuis une ruelle.', () => renderBlackMarket(screen, run, back));
+    case 'evenement':
+      run.eventsSeen++;
+      return renderEvent(screen, run, back, w.ev, (f, both) => duel(run, f, both), evc);
+  }
+  // Les autres cases (Centre, Marché, Coffre…) : chacun de son côté
+  return enterNode(run, row, col, { what: '__local' });
 }

@@ -720,7 +720,18 @@ export function shopScene(o: { keeper: string; keeperCls?: string; bubble: strin
 }
 
 /** Événement mystère. */
-export function renderEvent(root: HTMLElement, run: Run, done: Done, forcedId?: string, onFight?: (f: EventFight) => void): void {
+/** Multijoueur : l'événement est le même pour les deux joueurs, et chaque choix se vote. */
+export interface EventCoop {
+  /** L'hôte annonce l'événement tiré (l'invité reçoit le même en forcedId). */
+  onPicked?(id: string, reversed: boolean): void;
+  /** Vote d'un choix (n = étape de l'événement) : renvoie le choix retenu pour les deux. */
+  choose(n: number, i: number): Promise<number>;
+  /** Issue de l'événement pour ce joueur : un combat ? Renvoie true si le partenaire combat aussi. */
+  outcome(fight: boolean): Promise<boolean>;
+  partner: string;
+}
+
+export function renderEvent(root: HTMLElement, run: Run, done: Done, forcedId?: string, onFight?: (f: EventFight, coop?: boolean) => void, coop?: EventCoop): void {
   // Environ 4 événements sur 10 sont des arcanes majeurs, les autres des rencontres Pokémon ; jamais deux fois le même dans une run
   const fresh = (list: GameEvent[]) => list.filter((e) => !run.seenEvents.includes(e.id));
   const tarot = fresh(TAROT_EVENTS), classic = fresh(EVENTS).filter((e) => (!e.zone || e.zone === run.zone.id) && (!e.acts || e.acts.includes(run.act)) && (!e.when || e.when(run)) && (!e.chance || run.rng.next() < e.chance)); // les événements de zone restent dans leur zone
@@ -740,6 +751,7 @@ export function renderEvent(root: HTMLElement, run: Run, done: Done, forcedId?: 
   run.seenEvents.push(ev.id);
   // Arcane inversé (1 chance sur 4) : la carte est retournée, avec des effets extrêmes
   const reversed = !!ev.reversed && (forcedId ? forcedId.endsWith('-inverse') : run.rng.next() < 0.25);
+  coop?.onPicked?.(ev.id, reversed);
   const built = ev.build?.(run);
   const text = reversed ? ev.reversed!.text : built?.text ?? ev.text;
   const baseChoices = reversed ? ev.reversed!.choices : built?.choices ?? ev.choices;
@@ -963,7 +975,9 @@ export function renderEvent(root: HTMLElement, run: Run, done: Done, forcedId?: 
     }, run);
   };
   // Infobulle : la carte proposée par le choix, au survol
+  let stepCount = 0;
   const wire = (choices: EventChoice[]) => {
+  const list = choices, stepN = stepCount++;
   root.querySelectorAll<HTMLElement>('.event-choices .choice').forEach((b) => {
     const id = choices[Number(b.dataset.i)]?.card;
     if (!id) return;
@@ -995,12 +1009,29 @@ export function renderEvent(root: HTMLElement, run: Run, done: Done, forcedId?: 
       if (chosen) return;
       chosen = true;
       root.querySelectorAll<HTMLButtonElement>('.event-choices .choice').forEach((x) => { x.disabled = true; });
-      const r = choices[Number(b.dataset.i)].apply(run);
+      const mine = Number(b.dataset.i);
+      if (!coop) return go(mine);
+      // Multijoueur : on attend le choix du partenaire (si vous n'êtes pas d'accord, une pièce décide)
+      b.classList.add('coop-my-choice');
+      const wait = document.createElement('p');
+      wait.className = 'coop-choice-wait';
+      wait.textContent = `En attente du choix de ${coop.partner}…`;
+      root.querySelector('.event-choices')!.appendChild(wait);
+      void coop.choose(stepN, mine).then((j) => {
+        wait.remove();
+        if (j !== mine) toast(`${coop.partner} a choisi « ${list[j].label} » et la pièce lui donne raison !`);
+        if (!choiceOk(list[j], run)) { void coop.outcome(false); return showResult('Tu ne peux pas suivre ce choix : tu passes ton chemin.'); }
+        go(j);
+      });
+    }));
+  const go = (idx: number): void => {
+      const r = list[idx].apply(run);
       refreshBar();
-      if (typeof r === 'string') return showResult(r);
+      if (typeof r === 'string') { void coop?.outcome(false); return showResult(r); }
       if ('fight' in r) {
         root.querySelector('.event-choices')!.innerHTML = `<p class="event-result">${esc(r.text)}</p><button class="btn primary leave">Combattre !</button>`;
-        root.querySelector('.leave')!.addEventListener('click', () => (onFight ? onFight(r) : done()));
+        const both = coop ? coop.outcome(true) : Promise.resolve(false);
+        root.querySelector('.leave')!.addEventListener('click', () => { void both.then((together) => (onFight ? onFight(r, together) : done())); });
         return;
       }
       // Événement à plusieurs étapes : nouveau texte, nouveaux choix
@@ -1012,6 +1043,7 @@ export function renderEvent(root: HTMLElement, run: Run, done: Done, forcedId?: 
       }
       // Choisis 1 carte parmi plusieurs
       if ('offer' in r) {
+        void coop?.outcome(false);
         const box = root.querySelector('.event-choices')!;
         box.innerHTML = `<p class="event-result">${esc(r.text)}</p><div class="card-row card-choice-row event-offer">${r.offer.map((id) => renderCard(cardDef(id, !!r.upgraded), { classes: 'pickable' }).replace('<div class="card', `<div data-pick="${id}" class="card`)).join('')}</div><button class="btn leave-offer">Ne rien prendre</button>`;
         box.querySelectorAll<HTMLElement>('[data-pick]').forEach((c) => c.addEventListener('click', () => {
@@ -1022,8 +1054,9 @@ export function renderEvent(root: HTMLElement, run: Run, done: Done, forcedId?: 
         box.querySelector('.leave-offer')!.addEventListener('click', () => showResult('Tu laisses les cartes et reprends ta route.'));
         return;
       }
+      void coop?.outcome(false);
       doPick(r, r.count ?? 1);
-    }));
+  };
   };
   wire(choices);
 }

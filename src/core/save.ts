@@ -7,7 +7,9 @@ import { nuitCards } from '../data/cards-nuit';
 import { rushCards } from '../data/cards-rush';
 import { SKINS, killKey, type SkinDef, type SkinStat } from '../data/skins';
 
-const KEY = 'slaypokespyre-save-v1';
+/** Tests du Multijoueur dans deux onglets : « ?coop-test&slot=b » donne à chaque onglet sa propre sauvegarde. */
+const SLOT = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('slot') : null;
+const KEY = `slaypokespyre-save-v1${SLOT ? `-${SLOT}` : ''}`;
 
 export interface SaveData {
   exp: Partial<Record<CharacterId, number>>;
@@ -253,7 +255,7 @@ export function recordRunStats(s: SaveData, c: CharacterId, add: Partial<Record<
   return (SKINS[c] ?? []).filter((k) => skinUnlocked(s, c, k) && !before.includes(k.id));
 }
 
-const RUN_KEY = 'slaypokespyre-run-v1';
+const RUN_KEY = `slaypokespyre-run-v1${SLOT ? `-${SLOT}` : ''}`;
 
 /** Sauvegarde automatique de la run en cours. */
 export function saveRun(data: unknown): void {

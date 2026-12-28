@@ -1,4 +1,3 @@
-// Bot Multijoueur : npm run build && npx vite preview --port 4173, puis node scripts/smoke-coop.mjs riolu,caninos 300
 // Bot Multijoueur : deux onglets jouent la même run à deux (votes, combats synchronisés, nœuds chacun de son côté).
 import { setup, full, sleep, dbg } from './smoke-coop-lib.mjs';
 const chars = (process.argv[2]||'riolu,caninos').split(',');
@@ -22,6 +21,10 @@ const step = (p) => p.evaluate(async () => {
     if (c.phase === 'joueur' && !c.pendingChoice && !c.pendingPick && !t.busy) { void t.endTurn(); return 'turn ' + n; }
     return 'combat-wait';
   }
+  const up = document.querySelector('.up-confirm'); if (up && vis(up)) { up.click(); return 'up-confirm'; }
+  const ovc = [...document.querySelectorAll('.overlay .card[data-uid]')].find(vis); if (ovc && /à améliorer|améliorer \?/.test(document.querySelector('.overlay h2, .overlay h3, .overlay .overlay-title')?.textContent || '')) { ovc.click(); return 'overlay-card'; }
+  const evt = document.querySelector('.event-panel .node-title, .welcome-dialog b'); if (evt && document.querySelector('.event-choices .choice:not([disabled])')) window.__lastEvent = evt.textContent;
+  if (document.querySelector('.coop-choice-wait')) return 'event-vote-wait';
   const sels = ['.relic-pick', '.pool-pick', '.relic-choice-row button', '.loot-panel button:not(.taken)', '.loot-list > *:not(.taken)', '.eevee-opt', '.event-choices button.choice', '.map-node.available:not(.coop-my-vote)', '.btn.primary.go', '.btn.go-on', '.btn.skip-cards', '.steal-skip', '.btn.skip', '.leave-p', '.btn.primary.leave', '.btn.leave', '.leave-chest', '.keep-ok', '.cer-ok', '.btn.primary', '.choice', '.btn'];
   if (document.querySelector('.map-node.coop-my-vote')) return 'voted';
   for (const sel of sels) { const el = [...document.querySelectorAll(sel)].find((e) => vis(e) && !/^tb-|danger|attack-kecleon|coop-quit/.test(e.className || '') && !/abandon|retour au titre|écran titre|Quitter la partie|☰|🔊|Sac plein/i.test(e.textContent || '')); if (el) { el.click(); return 'click ' + sel + ' «' + (el.textContent || '').trim().slice(0, 30) + '»'; } }
@@ -35,6 +38,8 @@ let desync = 0, fights = 0, lastSig = '', same = 0, cwA = 0, cwB = 0;
 const log = [];
 for (let s = 0; s < STEPS; s++) {
   const ra = await step(A).catch(e=>'ERR '+e.message.slice(0,80)); const rb = await step(B).catch(e=>'ERR '+e.message.slice(0,80));
+  const evA = await A.evaluate(()=>window.__lastEvent||''), evB = await B.evaluate(()=>window.__lastEvent||'');
+  if (evA && evB && (ra+rb).includes('event-choices')) log.push(`EVENTS ${evA === evB ? 'SAME' : 'DIFF'} ${evA} / ${evB}`);
   log.push(`${s} ${ra} | ${rb} ${await A.evaluate(()=>window.__test?.opts?.coop ? 'C' : '-')}${await B.evaluate(()=>window.__test?.opts?.coop ? 'C' : '-')}`);
   cwA = ra === 'combat-wait' ? cwA + 1 : 0; cwB = rb === 'combat-wait' ? cwB + 1 : 0;
   if (cwA >= 8 || cwB >= 8) { log.push('CW-STUCK'); log.push('A ' + await dbg(A)); log.push('B ' + await dbg(B)); await A.screenshot({path:'/tmp/fr/coop/cw-a.jpg',quality:50}); await B.screenshot({path:'/tmp/fr/coop/cw-b.jpg',quality:50}); break; }
@@ -53,6 +58,7 @@ for (let s = 0; s < STEPS; s++) {
 await A.screenshot({path:'/tmp/fr/coop/smoke-a.jpg',quality:50}); await B.screenshot({path:'/tmp/fr/coop/smoke-b.jpg',quality:50});
 const where = async (p) => p.evaluate(() => document.querySelector('.topbar')?.textContent?.replace(/\s+/g,' ').slice(0, 90) ?? '');
 console.log('A:', await where(A)); console.log('B:', await where(B));
-console.log('desync', desync, 'steps', log.length); console.log(log.slice(-15).join('\n'));
+console.log('desync', desync, 'steps', log.length);
+console.log(log.filter(l=>l.startsWith('EVENTS')).join('\n')); console.log(log.slice(-15).join('\n'));
 console.log('ERR', errs.slice(0,10).join('\n'));
 await b.close();
