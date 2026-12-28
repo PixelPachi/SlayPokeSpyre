@@ -22,7 +22,7 @@ let HEIGHT = BOTTOM + (ROWS - 1) * ROW_H + BOSS_GAP + 150;
 
 /** Nom d'une case : en anglais, « Combat » se traduirait par le type Combat (« Fighting »), alors la case devient « Battle ». */
 export function nodeLabel(t: NodeType): string {
-  return t === 'combat' && lang() === 'en' ? 'Battle' : nodeLabel(t);
+  return t === 'combat' && lang() === 'en' ? 'Battle' : NODE_INFO[t].label;
 }
 export const NODE_INFO: Record<NodeType, { label: string; text: string }> = {
   combat: { label: 'Combat', text: 'Des Pokémon sauvages de la zone.' },
