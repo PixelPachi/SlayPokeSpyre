@@ -155,7 +155,7 @@ export const COOP_CARDS: CardDef[] = [
   co('garde-large', 'Garde Large', 'roche', 'technique', 'commune', 1, 'soi', [nx('coop-garde-large', 7)], { effects: [nx('coop-garde-large', 10)] }),
   co('apres-vous', 'Après Vous', 'normal', 'technique', 'commune', 0, 'soi', [nx('coop-apres-vous', 2), draw(1)], { effects: [nx('coop-apres-vous', 3), draw(1)] }),
   co('combinee', 'Attaque Combinée', 'combat', 'attaque', 'commune', 1, 'ennemi', [nx('coop-combinee', 7)], { effects: [nx('coop-combinee', 10)] }),
-  co('voeu', 'Vœu', 'normal', 'technique', 'peu-commune', 1, 'soi', [nx('coop-voeu', 10)], { effects: [nx('coop-voeu', 15)] }),
+  co('voeu', 'Vœu', 'normal', 'technique', 'peu-commune', 1, 'soi', [nx('coop-voeu', 10)], { effects: [nx('coop-voeu', 15)] }, ['epuisee']),
   co('assistance', 'Assistance', 'normal', 'technique', 'rare', 1, 'soi', [nx('coop-assistance', 2)], { effects: [nx('coop-assistance', 3)] }, ['epuisee']),
   co('releve', 'Second Souffle', 'fee', 'technique', 'rare', 1, 'soi', [nx('coop-releve', 30)], { effects: [nx('coop-releve', 50)] }, ['epuisee']),
 ];
