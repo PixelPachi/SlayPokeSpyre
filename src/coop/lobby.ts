@@ -1,33 +1,41 @@
 // Multijoueur : le salon (créer ou rejoindre une partie, choisir son Pokémon, se mettre prêt).
 import type { CharacterId } from '../core/model';
-import { equippedSkin, playableCharacters, type SaveData } from '../core/save';
+import { equippedSkin, playableCharacters, skinUnlocked, type SaveData } from '../core/save';
 import { randomSeed } from '../core/rng';
 import { CHARACTERS } from '../data/characters';
-import { skinSprite } from '../data/skins';
+import { SKINS, skinSprite } from '../data/skins';
 import { asset, esc } from '../ui/util';
 import { CoopLink, setCoopLink } from './link';
 import { Net, newCode, type Msg } from './net';
 
 /** Pokémon qu'on ne peut pas jouer à deux (le Bébé de Kangourex ne se partage pas l'écran). */
+const BG = `style="background-image:linear-gradient(#0b0f1c99, #0b0f1ce0), url('${asset('backgrounds/coop-salon.webp')}')"`;
+
 export const COOP_BANNED: CharacterId[] = ['kangourex'];
 
 export interface LobbyActions {
-  onStart(link: CoopLink, character: CharacterId, seed: string): void;
+  onStart(link: CoopLink, character: CharacterId, seed: string, skin: string | undefined): void;
   onBack(): void;
+  /** Rouages débloqués (Dialga Primal apaisé avec 3 Pokémon) : l'acte secret est possible si les deux les ont. */
+  cogs: boolean;
 }
 
 export function renderCoopLobby(root: HTMLElement, save: SaveData, a: LobbyActions): void {
   let link: CoopLink | null = null;
   let mine: CharacterId | null = null;
+  let mySkin: string | undefined;
   let ready = false, theirReady = false;
   let status = '';
 
   const chars = playableCharacters(save).filter((c) => !COOP_BANNED.includes(c));
-  const sprite = (c: CharacterId) => asset(skinSprite(CHARACTERS[c].dex[0], equippedSkin(save, c)));
+  const skinDex = (c: CharacterId, sk?: string) => SKINS[c].find((k) => k.id === sk)?.dex?.[0] ?? CHARACTERS[c].dex[0];
+  const sprite = (c: CharacterId, sk = equippedSkin(save, c)) => asset(skinSprite(skinDex(c, sk), sk));
+  const skinsOf = (c: CharacterId) => SKINS[c].filter((k) => skinUnlocked(save, c, k));
+  const sendPick = () => { if (mine) link?.send({ t: 'pick', character: mine, skin: mySkin, dex: skinDex(mine, mySkin), cogs: a.cogs }); };
   const quit = () => { link?.close(); setCoopLink(null); a.onBack(); };
 
   const home = () => {
-    root.innerHTML = `<div class="coop-lobby">
+    root.innerHTML = `<div class="coop-lobby" ${BG}>
       <h1>Multijoueur</h1>
       <p class="coop-lead">Grimpez la Tour du Temps à deux ! Même carte, mêmes combats : chacun joue son Pokémon et son deck, à tour de rôle contre des ennemis plus coriaces. Les boutiques, événements et récompenses, chacun les fait de son côté. L’EXP, les niveaux, les skins et les succès comptent pour ta sauvegarde.</p>
       <div class="coop-choices">
@@ -46,7 +54,7 @@ export function renderCoopLobby(root: HTMLElement, save: SaveData, a: LobbyActio
   };
 
   const connecting = (code: string, host: boolean) => {
-    root.innerHTML = `<div class="coop-lobby">
+    root.innerHTML = `<div class="coop-lobby" ${BG}>
       <h1>Multijoueur</h1>
       ${host ? `<p class="coop-lead">Donne ce code à ton ami :</p><div class="coop-bigcode">${code}</div><p class="coop-lead">En attente de ton ami…</p>` : `<p class="coop-lead">Connexion à la partie ${code}…</p>`}
       <div class="coop-spinner"></div>
@@ -64,9 +72,9 @@ export function renderCoopLobby(root: HTMLElement, save: SaveData, a: LobbyActio
       open: () => { setCoopLink(l); picker(); },
       msg: (m: Msg) => {
         if (m.t === 'bye' || m.t === 'fin') return l.kill('Ton partenaire a quitté la partie.');
-        if (m.t === 'pick') { l.partner = { name: CHARACTERS[m.character as CharacterId].name, character: m.character as CharacterId, skin: m.skin as string | undefined, dex: Number(m.dex) }; theirReady = false; if (root.querySelector('.coop-picker')) picker(); return; }
+        if (m.t === 'pick') { l.partner = { name: CHARACTERS[m.character as CharacterId].name, character: m.character as CharacterId, skin: m.skin as string | undefined, dex: Number(m.dex), cogs: !!m.cogs }; theirReady = false; if (root.querySelector('.coop-picker')) picker(); return; }
         if (m.t === 'ready') { theirReady = !!m.on; if (root.querySelector('.coop-picker')) picker(); maybeGo(); return; }
-        if (m.t === 'go' && !l.host && mine) return a.onStart(l, mine, String(m.seed));
+        if (m.t === 'go' && !l.host && mine) return a.onStart(l, mine, String(m.seed), mySkin);
         l.receive(m);
       },
       fail: (why) => {
@@ -83,20 +91,21 @@ export function renderCoopLobby(root: HTMLElement, save: SaveData, a: LobbyActio
     if (!link?.host || !ready || !theirReady || !mine || !link.partner) return;
     const seed = randomSeed();
     link.send({ t: 'go', seed });
-    a.onStart(link, mine, seed);
+    a.onStart(link, mine, seed, mySkin);
   };
 
   const picker = () => {
     const p = link?.partner;
-    root.innerHTML = `<div class="coop-lobby coop-picker">
+    root.innerHTML = `<div class="coop-lobby coop-picker" ${BG}>
       <h1>Choisis ton Pokémon</h1>
       <div class="coop-pair">
-        <div class="coop-slot"><small>Toi</small>${mine ? `<img src="${sprite(mine)}" alt=""><b>${esc(CHARACTERS[mine].name)}</b>` : '<i>?</i>'}${ready ? '<span class="coop-ok">Prêt !</span>' : ''}</div>
+        <div class="coop-slot"><small>Toi</small>${mine ? `<img src="${sprite(mine, mySkin)}" alt=""><b>${esc(CHARACTERS[mine].name)}</b>` : '<i>?</i>'}${ready ? '<span class="coop-ok">Prêt !</span>' : ''}</div>
         <div class="coop-vs">🤝</div>
         <div class="coop-slot"><small>Ton ami</small>${p ? `<img src="${asset(skinSprite(p.dex, p.skin))}" alt=""><b>${esc(p.name)}</b>` : '<i>?</i>'}${theirReady ? '<span class="coop-ok">Prêt !</span>' : ''}</div>
       </div>
       <div class="coop-roster">${chars.map((c) => `<button class="coop-mon ${mine === c ? 'on' : ''}" data-c="${c}" ${ready ? 'disabled' : ''}><img src="${sprite(c)}" alt=""><span>${esc(CHARACTERS[c].name)}</span></button>`).join('')}</div>
-      <p class="coop-note">Kangourex ne peut pas être joué en Multijoueur.</p>
+      ${mine && skinsOf(mine).length ? `<div class="coop-skins"><span>Skin :</span><button class="coop-skin ${!mySkin ? 'on' : ''}" data-s="" ${ready ? 'disabled' : ''}><img src="${sprite(mine, undefined)}" alt="">Normal</button>${skinsOf(mine).map((k) => `<button class="coop-skin ${mySkin === k.id ? 'on' : ''}" data-s="${k.id}" ${ready ? 'disabled' : ''}><img src="${sprite(mine!, k.id)}" alt="">${esc(k.name)}</button>`).join('')}</div>` : ''}
+      <p class="coop-note">${p ? (a.cogs && p.cogs ? '⚙ Vous avez tous les deux les Rouages : l’acte secret est possible !' : '⚙ Acte secret : il faut que vous ayez tous les deux débloqué les Rouages (Dialga Primal apaisé avec 3 Pokémon).') : ''}<br>Kangourex ne peut pas être joué en Multijoueur.</p>
       <div class="coop-actions">
         <button class="btn coop-back">Quitter</button>
         <button class="btn primary coop-ready" ${mine ? '' : 'disabled'}>${ready ? 'Pas encore prêt' : 'Prêt !'}</button>
@@ -105,7 +114,13 @@ export function renderCoopLobby(root: HTMLElement, save: SaveData, a: LobbyActio
     root.querySelector('.coop-back')!.addEventListener('click', quit);
     root.querySelectorAll<HTMLElement>('.coop-mon').forEach((b) => b.addEventListener('click', () => {
       mine = b.dataset.c as CharacterId;
-      link?.send({ t: 'pick', character: mine, skin: equippedSkin(save, mine), dex: CHARACTERS[mine].dex[0] });
+      mySkin = equippedSkin(save, mine);
+      sendPick();
+      picker();
+    }));
+    root.querySelectorAll<HTMLElement>('.coop-skin').forEach((b) => b.addEventListener('click', () => {
+      mySkin = b.dataset.s || undefined;
+      sendPick();
       picker();
     }));
     root.querySelector('.coop-ready')!.addEventListener('click', () => {

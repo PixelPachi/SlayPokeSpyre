@@ -3037,7 +3037,7 @@ html[lang="en"] .field.drop-zone::after { content: 'Release to play'; }
 .st-mode small { grid-column: 1 / -1; color: #b9c0cf; }
 
 /* ——— Multijoueur (coop) ——— */
-.coop-lobby { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 30px;
+.coop-lobby { background-size: cover; background-position: center; position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 30px;
   background: radial-gradient(circle at 50% 30%, #23305a, #0b0f1c 70%); }
 .coop-lobby h1 { margin: 0; font-family: var(--font-title); font-size: 52px; color: var(--gold); text-shadow: 0 4px 0 #000; }
 .coop-lead { max-width: 760px; text-align: center; color: #cfd6e4; font-size: 17px; line-height: 1.45; margin: 0; }
@@ -3064,7 +3064,7 @@ html[lang="en"] .field.drop-zone::after { content: 'Release to play'; }
 .coop-mon:disabled { opacity: 0.6; cursor: default; }
 .coop-note { margin: 0; color: #9fb0cc; font-size: 14px; }
 .coop-actions { display: flex; gap: 14px; }
-.coop-wait-screen { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: #0b0f1cee; z-index: 50; }
+.coop-wait-screen { background-size: cover; background-position: center; position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: #0b0f1cee; z-index: 50; }
 .coop-wait-screen h2 { margin: 0; font-family: var(--font-title); color: var(--gold); font-size: 34px; }
 .coop-wait-screen p { margin: 0; color: #b9c0cf; }
 /* Combat : le partenaire, le bandeau du tour */
@@ -3088,3 +3088,8 @@ html[lang="en"] .field.drop-zone::after { content: 'Release to play'; }
 .map-node.coop-their-vote { box-shadow: 0 0 0 6px #6fb6ff, 0 0 24px #6fb6ff !important; animation: node-pulse 1s infinite; }
 .map-node.coop-my-vote.coop-their-vote { box-shadow: 0 0 0 6px #7fe08a, 0 0 24px #7fe08a !important; }
 .combat.coop-me-ko .fighter.player .player-sprite { filter: grayscale(1) brightness(0.55); }
+.coop-skins { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; max-width: 1100px; }
+.coop-skins > span { font-weight: 900; color: var(--gold); }
+.coop-skin { display: flex; align-items: center; gap: 6px; padding: 3px 12px 3px 4px; border-radius: 10px; border: 2px solid #ffffff22; background: #0b0f1caa; color: #fff; font-weight: 800; cursor: pointer; }
+.coop-skin img { width: 40px; height: 40px; image-rendering: pixelated; }
+.coop-skin.on { border-color: var(--gold); background: #ffd94a33; }

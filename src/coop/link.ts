@@ -2,7 +2,7 @@
 import type { CharacterId } from '../core/model';
 import { Net, type Msg } from './net';
 
-export interface PartnerInfo { name: string; character: CharacterId; skin?: string; dex: number }
+export interface PartnerInfo { name: string; character: CharacterId; skin?: string; dex: number; cogs?: boolean }
 
 type Waiter = { pred: (m: Msg) => boolean; ok: (m: Msg | null) => void };
 

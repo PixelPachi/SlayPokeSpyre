@@ -47,7 +47,7 @@ import { setStatusAlias } from './ui/labels';
 import { coopLink, setCoopLink, type CoopLink } from './coop/link';
 import { CoopCombat } from './coop/combat';
 import { renderCoopLobby } from './coop/lobby';
-import { fightSync, partnerName, syncAct, vote, waitScreen } from './coop/flow';
+import { cogsCheck, fightSync, partnerName, syncAct, vote, waitScreen } from './coop/flow';
 
 const stage = document.getElementById('stage')!;
 const screen = document.getElementById('screen')!;
@@ -382,7 +382,7 @@ function title(): void {
     onSave: saveScreen,
     onCoop: () => {
       clear();
-      renderCoopLobby(screen, save, { onStart: startCoopRun, onBack: title });
+      renderCoopLobby(screen, save, { onStart: startCoopRun, onBack: title, cogs: coopCogs() });
     },
   });
 }
@@ -977,8 +977,16 @@ function fight(run: Run, type: 'combat' | 'elite' | 'boss', coopFight = false, c
         run.bossIds.push(...enemies);
         if (run.mode === 'nuit') return endRun(run, true); // Éthernatos est vaincu : la Nuit Noire se dissipe
         if (run.act > LAST_ACT) return endRun(run, true); // Arceus est vaincu : la vraie fin
+        const cLink = coopLink();
+        if (run.act === LAST_ACT && run.coop && cLink && !cLink.dead && run.cogsUnlocked) {
+          // Multijoueur : si l'un des deux porte les Rouages, l'escalier s'ouvre pour les deux
+          waitScreen(screen, `En attente de ${partnerName(cLink)}…`, () => coopQuit());
+          void cogsCheck(cLink, run).then((ok) => { if (activeRun !== run) return; clear(); if (!ok) return endRun(run, true); secretStairs(); });
+          return;
+        }
         if (run.act === LAST_ACT && !run.hasCogs) return endRun(run, true); // Dialga Primal est apaisé
-        if (run.act === LAST_ACT) {
+        if (run.act === LAST_ACT) return secretStairs();
+        function secretStairs(): void {
           // Les deux Rouages résonnent : un escalier de lumière s'ouvre vers la Salle Originelle
           return renderReward(screen, run, {
             money: run.moneyReward('boss', r.shinies), cards: run.cardChoices('boss'), shinyUp: r.shinies > 0, label: labels.boss,
@@ -1209,13 +1217,13 @@ function endRun(run: Run, victory: boolean): void {
   if (victory) {
     const who = CHARACTERS[run.character].name, sk = run.skin ? skinDef(run.character, run.skin)?.name : undefined;
     const title = run.mode === 'tournoi' ? 'Champion du Tournoi !' : run.mode === 'rush' ? 'Boss Rush terminé !' : run.mode === 'nuit' ? 'La Nuit Noire est dissipée !' : run.bossIds.includes('arceus') ? 'Arceus vaincu !' : 'La Tour du Temps conquise !';
-    addAlbum(save, { kind: 'victoire', title, text: `Avec ${who}${sk ? ` (${sk})` : ''}${run.mode === 'jour' ? ' · Run du jour' : run.mode === 'perso' ? ' · Partie personnalisée' : ''}`, img: heroSprite(run), char: run.character });
+    addAlbum(save, { kind: 'victoire', title, text: `Avec ${who}${sk ? ` (${sk})` : ''}${run.mode === 'jour' ? ' · Run du jour' : run.mode === 'perso' ? ' · Partie personnalisée' : run.coop ? ` · 🤝 avec ${run.coopWith}` : ''}`, img: heroSprite(run), char: run.character, ...(run.coop ? { scene: 'coop' } : {}) });
   }
   albumAfter(run, charsBefore);
   writeSave(save);
   announce(checkAchievements({ save, run, runEnd: { victory: cleared } }));
   if (fresh.length) toast(`Nouveau Pokémon jouable : ${fresh.map((c) => CHARACTERS[c].name).join(', ')} !`);
-  renderRunEnd(screen, run, victory, { exp, lines, ...result, total: save.exp[run.character] ?? 0 }, title, () => (run.mode === 'jour' ? startRun(run.character, 'jour', dailySetup(run.dailyDate ?? undefined)) : run.mode === 'perso' ? customConfig(run.character, lastCustom ?? undefined) : startRun(run.character, run.mode)),
+  renderRunEnd(screen, run, victory, { exp, lines, ...result, total: save.exp[run.character] ?? 0 }, title, () => (run.mode === 'jour' ? startRun(run.character, 'jour', dailySetup(run.dailyDate ?? undefined)) : run.mode === 'perso' ? customConfig(run.character, lastCustom ?? undefined) : run.coop ? (clear(), renderCoopLobby(screen, save, { onStart: startCoopRun, onBack: title, cogs: coopCogs() })) : startRun(run.character, run.mode)),
     rs ? { score: rs.total, time: run.rushTime, newScore: rs.total > 0 && rs.total > (prevBest?.score ?? 0), newTime: victory && (!prevBest?.time || run.rushTime < prevBest.time) } : undefined);
   // Skin débloqué : un grand cadre avec le visuel du skin, par-dessus l'écran de fin
   for (const k of newSkins) addAlbum(save, { kind: 'skin', title: 'Nouveau skin !', text: `${CHARACTERS[run.character].name} · ${k.name}`, img: skinSprite(k.dex?.[0] ?? CHARACTERS[run.character].dex[0], k.id), char: run.character });
@@ -1257,14 +1265,14 @@ else title();
 let coopMapOff: (() => void) | null = null;
 
 /** Nouvelle run à deux : comme une Ascension, avec la graine de l'hôte. */
-function startCoopRun(link: CoopLink, character: CharacterId, seed: string): void {
+function startCoopRun(link: CoopLink, character: CharacterId, seed: string, skin?: string): void {
   setCoopLink(link);
   (window as unknown as { __coopLink?: CoopLink }).__coopLink = link; // tests automatisés
   const run = new Run(seed, character, characterUnlocks(save, character), characterRelics(save, character));
-  run.applySkin(equippedSkin(save, character), skinDef(character, equippedSkin(save, character)));
+  if (skin) run.applySkin(skin, skinDef(character, skin));
   run.coop = true;
   run.coopWith = partnerName(link);
-  run.cogsUnlocked = false; // pas d'acte secret à deux : la run s'arrête à Dialga Primal
+  run.cogsUnlocked = coopCogs() && !!link.partner?.cogs; // acte secret : les deux joueurs doivent avoir débloqué les Rouages
   activeRun = run;
   syncSkinLabels(run);
   run.sharedRelics = sharedRelics();
@@ -1273,6 +1281,11 @@ function startCoopRun(link: CoopLink, character: CharacterId, seed: string): voi
   run.unlockedSkins = (Object.keys(SKINS) as CharacterId[]).flatMap((c) => SKINS[c].filter((k) => skinUnlocked(save, c, k)).map((k) => `${c}:${k.id}`));
   link.onDead((why) => { if (activeRun === run && why) toast(`${why} Tu continues seul.`); });
   showMap(run);
+}
+
+/** Rouages débloqués : Dialga Primal apaisé avec au moins 3 Pokémon différents. */
+function coopCogs(): boolean {
+  return (['riolu', 'vipelierre', 'kangourex', 'caninos', 'mew', 'quelorior', 'duo', 'mime', 'munja', 'zorua', 'evoli', 'zeraora', 'brindibou', 'cremy', 'porygon'] as CharacterId[]).filter((c) => beatenBosses(save, c).includes('dialga-primal')).length >= 3 || new URLSearchParams(location.search).has('rouages');
 }
 
 /** Quitter la partie à deux (retour à l'écran titre). */

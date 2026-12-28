@@ -1,7 +1,7 @@
 // Multijoueur (coop) : ce qui se synchronise pendant la run (la carte de l'acte, le choix du chemin, les combats).
 import type { Run } from '../core/run';
 import { ZONES } from '../data/zones';
-import { esc } from '../ui/util';
+import { asset, esc } from '../ui/util';
 import type { CoopLink } from './link';
 
 /** Nom affiché du partenaire. */
@@ -47,9 +47,16 @@ export async function fightSync(link: CoopLink, run: Run, type: string, enemies:
   return { enemies: link.host ? mine! : (m.enemies as string[]), partner: m.run as Record<string, unknown>, key };
 }
 
+/** Dialga Primal apaisé : l'acte secret s'ouvre si l'un de vous deux porte les deux Rouages. */
+export async function cogsCheck(link: CoopLink, run: Run): Promise<boolean> {
+  link.send({ t: 'cogs', has: run.hasCogs });
+  const m = await link.wait((x) => x.t === 'cogs');
+  return run.hasCogs || !!m?.has;
+}
+
 /** Écran d'attente (le partenaire n'a pas encore fini son étape). */
 export function waitScreen(root: HTMLElement, text: string, onQuit: () => void): void {
-  root.innerHTML = `<div class="coop-wait-screen"><div class="coop-spinner"></div><h2>${esc(text)}</h2>
+  root.innerHTML = `<div class="coop-wait-screen" style="background-image:linear-gradient(#0b0f1c88, #0b0f1cd0), url('${asset('backgrounds/coop-attente.webp')}')"><div class="coop-spinner"></div><h2>${esc(text)}</h2>
     <p>Ton partenaire termine son étape (boutique, événement, récompenses…).</p>
     <button class="btn coop-quit">Quitter la partie</button></div>`;
   root.querySelector('.coop-quit')!.addEventListener('click', onQuit);

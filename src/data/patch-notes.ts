@@ -10,7 +10,9 @@ export const PATCH_NOTES: PatchNote[] = [
       'Même carte pour les deux : vous votez pour la prochaine case (si vous n’êtes pas d’accord, une pièce décide). Les combats, Pokémon dominants et gardiens se jouent ensemble, à tour de rôle : l’hôte, son ami, puis les ennemis, qui ont plus de PV et visent l’un ou l’autre.',
       'Si un joueur est K.O., l’autre continue le combat et le relève en cas de victoire. Si ton ami se déconnecte, tu continues seul.',
       'Boutiques, événements, Centres et récompenses : chacun les fait de son côté. L’EXP, les niveaux, les skins, les succès, l’Album et les Statistiques comptent pour ta sauvegarde, et ta run solo sauvegardée n’est pas touchée.',
-      'En Multijoueur, Kangourex n’est pas jouable, la quête de l’Œuf de Togepi n’apparaît pas, et la run s’arrête à Dialga Primal (pas d’acte secret).',
+      'En Multijoueur, Kangourex n’est pas jouable (ses déblocages se font en solo) et la quête de l’Œuf de Togepi n’apparaît pas.',
+      'Acte secret à deux : si vous avez tous les deux débloqué les Rouages, il suffit que l’un de vous porte les deux Rouages en apaisant Dialga Primal pour emmener l’équipe dans la Salle Originelle.',
+      'Dans le salon, chacun choisit son Pokémon et un de ses skins débloqués. Nouvelles illustrations pour le salon, l’écran d’attente, et une photo d’Album pour les victoires à deux.',
     ],
   },
   {
