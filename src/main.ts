@@ -866,7 +866,7 @@ function enterNode(run: Run, row: number, col: number, coopWhat?: { what: string
     // Multijoueur : l'hôte décide de ce que cache la case (Team Rocket, « ? », événement) ; l'invité suit
     const cLink = coopLink();
     const cNode = run.nodeAt(row, col)!;
-    if (run.coop && cLink && !cLink.dead && !coopWhat && !['combat', 'elite', 'boss'].includes(cNode.type)) return coopEnterNode(cLink, run, row, col);
+    if (run.coop && cLink && !cLink.dead && !coopWhat && (!['combat', 'elite', 'boss'].includes(cNode.type) || rocketSpot(run) === `${row}-${col}`)) return coopEnterNode(cLink, run, row, col);
     if (coopWhat && coopWhat.what !== '__local') return coopNodeGo(run, row, col, coopWhat);
     const node = run.nodeAt(row, col)!;
     const back = () => showMap(run);
@@ -1280,6 +1280,7 @@ let coopMapOff: (() => void) | null = null;
 function startCoopRun(link: CoopLink, character: CharacterId, seed: string, skin?: string): void {
   setCoopLink(link);
   (window as unknown as { __coopLink?: CoopLink }).__coopLink = link; // tests automatisés
+  if (new URLSearchParams(location.search).has('coop-test')) (window as unknown as { __coopEvent?: (id: string) => void }).__coopEvent = (id) => { const r = activeRun; if (r?.pos) coopNodeGo(r, r.pos.row, r.pos.col, { what: 'evenement', ev: id }); };
   const run = new Run(seed, character, characterUnlocks(save, character), characterRelics(save, character));
   if (skin) run.applySkin(skin, skinDef(character, skin));
   run.coop = true;
@@ -1397,6 +1398,7 @@ function coopNodeGo(run: Run, row: number, col: number, w: { what: string; ev?: 
       return mysteryIntro(run, 'Une échoppe dans l’ombre…', 'Un Kecleon violet te fait signe depuis une ruelle.', () => renderBlackMarket(screen, run, back));
     case 'evenement':
       run.eventsSeen++;
+      if (w.ev === 'team-rocket') { run.rocketDone = true; playTheme('repaire-rocket'); }
       return renderEvent(screen, run, back, w.ev, (f, both) => duel(run, f, both), evc);
   }
   // Les autres cases (Centre, Marché, Coffre…) : chacun de son côté

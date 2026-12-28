@@ -1321,5 +1321,9 @@
 "Tu ne peux pas suivre ce choix : tu passes ton chemin.": "You can’t follow this choice: you move on.",
 "Multijoueur : événements partagés": "Multiplayer: shared events",
 "Multijoueur : les cases « ? » et les événements sont maintenant les mêmes pour les deux joueurs. Chaque choix se vote ; si vous choisissez différemment, une pièce décide, et chacun reçoit l’effet du choix retenu (les récompenses au hasard restent propres à chacun).": "Multiplayer: “?” nodes and events are now the same for both players. Each choice is voted on; if you choose differently, a coin decides, and both get the effect of the chosen option (random rewards stay unique to each player).",
-"Les combats lancés par un événement (Team Rocket, duels, échos de gardien…) et les embuscades des « ? » se jouent à deux quand vous combattez tous les deux.": "Fights started by an event (Team Rocket, duels, guardian echoes…) and “?” ambushes are played together when you both fight."
+"Les combats lancés par un événement (Team Rocket, duels, échos de gardien…) et les embuscades des « ? » se jouent à deux quand vous combattez tous les deux.": "Fights started by an event (Team Rocket, duels, guardian echoes…) and “?” ambushes are played together when you both fight.",
+"Multijoueur : corrections": "Multiplayer: fixes",
+"Multijoueur : la Team Rocket se combat à deux, même quand sa montgolfière plane au-dessus d’une case de combat.": "Multiplayer: Team Rocket is fought together, even when their balloon floats over a battle node.",
+"Multijoueur : Carton Rouge fait bien 5 dégâts (les PV en plus des ennemis le grossissaient), et les objets de début de combat de ton partenaire touchent aussi les ennemis.": "Multiplayer: Red Card deals exactly 5 damage (the enemies’ extra HP inflated it), and your partner’s start-of-battle held items also hit the enemies.",
+"Multijoueur : le bouton « Fin du tour » se débloque dès que c’est ton tour, sans devoir jouer une carte.": "Multiplayer: the “End turn” button unlocks as soon as it’s your turn, without having to play a card."
 }

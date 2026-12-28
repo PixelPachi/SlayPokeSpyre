@@ -4,6 +4,15 @@ export interface PatchNote { date: string; title: string; items: string[] }
 export const PATCH_NOTES: PatchNote[] = [
   {
     date: '28 décembre 2026',
+    title: 'Multijoueur : corrections',
+    items: [
+      'Multijoueur : la Team Rocket se combat à deux, même quand sa montgolfière plane au-dessus d’une case de combat.',
+      'Multijoueur : Carton Rouge fait bien 5 dégâts (les PV en plus des ennemis le grossissaient), et les objets de début de combat de ton partenaire touchent aussi les ennemis.',
+      'Multijoueur : le bouton « Fin du tour » se débloque dès que c’est ton tour, sans devoir jouer une carte.',
+    ],
+  },
+  {
+    date: '28 décembre 2026',
     title: 'Multijoueur : événements partagés',
     items: [
       'Multijoueur : les cases « ? » et les événements sont maintenant les mêmes pour les deux joueurs. Chaque choix se vote ; si vous choisissez différemment, une pièce décide, et chacun reçoit l’effet du choix retenu (les récompenses au hasard restent propres à chacun).',

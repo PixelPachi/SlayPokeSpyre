@@ -117,7 +117,17 @@ export class CoopCombat implements CoopHook {
     this.c = a;
     this.ctx = [this.snapshot(a), this.snapshot(b)];
     this.loaded = 0;
-    for (const e of a.enemies) { e.maxHp = Math.round(e.maxHp * COOP_HP); e.hp = Math.round(e.hp * COOP_HP); }
+    // Les effets de début de combat du partenaire (Carton Rouge, statuts posés…) touchent aussi les ennemis partagés :
+    // on compare ses ennemis à ceux d'un combat sans ses objets tenus, et on reporte la différence
+    const base = new Combat({ ...combatOptions(runs[1], opts), relics: [] });
+    a.enemies.forEach((e, k) => {
+      const eb = b.enemies[k], e0 = base.enemies[k];
+      if (!eb || !e0) return;
+      e.hp = Math.max(1, e.hp - Math.max(0, e0.hp - eb.hp));
+      for (const [st, v] of Object.entries(eb.statuses)) { const d = (v ?? 0) - (e0.statuses[st as keyof typeof e0.statuses] ?? 0); if (d) e.statuses[st as keyof typeof e.statuses] = (e.statuses[st as keyof typeof e.statuses] ?? 0) + d; }
+    });
+    // Plus de PV à deux : les dégâts déjà subis (Carton Rouge…) restent les mêmes, ils ne grossissent pas avec les PV
+    for (const e of a.enemies) { const lost = e.maxHp - e.hp; e.maxHp = Math.round(e.maxHp * COOP_HP); e.hp = Math.max(1, e.maxHp - lost); }
     this.patch();
     (a as unknown as { coop: CoopApi }).coop = this.api();
     if (this.me === 1) { a.events.length = 0; this.swapTo(1); }

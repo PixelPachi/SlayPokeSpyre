@@ -111,6 +111,16 @@ describe('Multijoueur : combat à deux', () => {
     const all: CharacterId[] = ['riolu', 'vipelierre', 'caninos', 'mew', 'quelorior', 'duo', 'mime', 'munja', 'zorua', 'evoli', 'zeraora', 'brindibou', 'cremy', 'porygon'];
     for (let i = 0; i < all.length; i++) await duel([all[i], all[(i + 5) % all.length]], ['rattatac', 'zigzaton'], 8);
   }, 60000);
+  it('Carton Rouge fait 5 dégâts (pas plus) et celui du partenaire compte aussi', () => {
+    for (const who of [0, 1]) {
+      const [l0] = pair();
+      const runs = [new Run('COOP-T', 'riolu'), new Run('COOP-T', 'caninos')];
+      runs[who].relics.push('carton-rouge');
+      const co = new CoopCombat(l0, runs[1].toJSON(), 'k');
+      const c = co.build(runs[0], { seed: 'S', enemies: ['rattatac'], label: 'T' });
+      expect(c.enemies[0].maxHp - c.enemies[0].hp).toBe(5);
+    }
+  });
   it('les ennemis ont plus de PV à deux', () => {
     const [l0] = pair();
     const run = new Run('COOP-T', 'riolu');
