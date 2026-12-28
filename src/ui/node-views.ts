@@ -984,8 +984,14 @@ export function renderEvent(root: HTMLElement, run: Run, done: Done, forcedId?: 
     b.addEventListener('mouseleave', hide);
     b.addEventListener('click', hide);
   });
+  // Un seul choix par étape : un double-clic (ou un clic pendant que la carte à choisir est ouverte) ne doit pas
+  // appliquer l'effet deux fois (ex. PV max perdus en boucle)
+  let chosen = false;
   root.querySelectorAll<HTMLElement>('.event-choices .choice').forEach((b) =>
     b.addEventListener('click', () => {
+      if (chosen) return;
+      chosen = true;
+      root.querySelectorAll<HTMLButtonElement>('.event-choices .choice').forEach((x) => { x.disabled = true; });
       const r = choices[Number(b.dataset.i)].apply(run);
       refreshBar();
       if (typeof r === 'string') return showResult(r);

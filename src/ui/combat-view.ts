@@ -120,6 +120,7 @@ export class CombatView {
     this.fx = root.querySelector('.fx-layer')!;
     this.bind();
     this.render();
+    (window as unknown as { __test: unknown }).__test = this; // tests automatisés : le combat en cours
     if (this.combat.pendingChoice) setTimeout(() => this.showChoice(), 600); // Coffret de Pralinés dès le premier tour
     // Le fond Gemini de la zone remplace le décor de secours dès qu'il existe
     const bg = this.run.zone.background;
