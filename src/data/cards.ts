@@ -12,7 +12,7 @@ import { KANGOUREX_CARDS } from './cards-kangourex';
 import { CANINOS_CARDS } from './cards-caninos';
 import { MEW_CARDS } from './cards-mew';
 import { RIOLU_CARDS } from './cards-riolu';
-import { NEUTRAL_CARDS } from './cards-neutres';
+import { COOP_CARDS, NEUTRAL_CARDS } from './cards-neutres';
 import { RONDOUDOU_CARDS } from './cards-rondoudou';
 import { LAC_CARDS } from './cards-lacs';
 import { CHROMA_CARDS } from './cards-chroma';
@@ -157,7 +157,7 @@ CARDS.push(
   // Plaine Obsidienne : apaise le Seigneur frénétique pour ce tour
   zoneCard({ id: 'z-baume', name: 'Baume', pokeType: 'plante', category: 'technique', cost: 1, target: 'ennemi', effects: [{ kind: 'baume' }] }, { cost: 0 }),
 );
-CARDS.push(...RIOLU_CARDS, ...VIPELIERRE_CARDS, ...KANGOUREX_CARDS, ...CANINOS_CARDS, ...MEW_CARDS, ...NEUTRAL_CARDS, ...RONDOUDOU_CARDS, ...QUELORIOR_CARDS, ...DUO_CARDS, ...SKIN_CARDS, ...LAC_CARDS, ...CHROMA_CARDS, ...MIME_CARDS, ...MUNJA_CARDS, ...ZORUA_CARDS, ...ZERAORA_CARDS, ...BRINDIBOU_CARDS, ...CREMY_CARDS, ...WAGASHI_CARDS, ...CHOCOLATIERE_CARDS, ...PRALINE_CARDS, ...PORYGON_CARDS, ...EVOLI_CARDS, ...EVOLUTION_CARDS, ...PRIMORDIAL_CARDS, ...SPIRITOMB_CARDS, ...QUEST_CARDS, ...TOURNOI_CARDS, ...NUIT_CARDS, ...RUSH_CARDS);
+CARDS.push(...RIOLU_CARDS, ...VIPELIERRE_CARDS, ...KANGOUREX_CARDS, ...CANINOS_CARDS, ...MEW_CARDS, ...NEUTRAL_CARDS, ...COOP_CARDS, ...RONDOUDOU_CARDS, ...QUELORIOR_CARDS, ...DUO_CARDS, ...SKIN_CARDS, ...LAC_CARDS, ...CHROMA_CARDS, ...MIME_CARDS, ...MUNJA_CARDS, ...ZORUA_CARDS, ...ZERAORA_CARDS, ...BRINDIBOU_CARDS, ...CREMY_CARDS, ...WAGASHI_CARDS, ...CHOCOLATIERE_CARDS, ...PRALINE_CARDS, ...PORYGON_CARDS, ...EVOLI_CARDS, ...EVOLUTION_CARDS, ...PRIMORDIAL_CARDS, ...SPIRITOMB_CARDS, ...QUEST_CARDS, ...TOURNOI_CARDS, ...NUIT_CARDS, ...RUSH_CARDS);
 // Ronflement et Blabla Dodo ne se jouent qu'endormi
 for (const d of CARDS) if (/-(ronflement|blabla-dodo)$/.test(d.id) || ['n-devoreve', 'n-cauchemar', 'n-baillement'].includes(d.id)) d.requires = { ...d.requires, asleep: true };
 

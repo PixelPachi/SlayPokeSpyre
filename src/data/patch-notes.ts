@@ -4,6 +4,15 @@ export interface PatchNote { date: string; title: string; items: string[] }
 export const PATCH_NOTES: PatchNote[] = [
   {
     date: '28 décembre 2026',
+    title: 'Multijoueur : difficulté, attaques de zone et cartes de coopération',
+    items: [
+      'Multijoueur, difficulté revue après simulations : les ennemis gardent ×1,7 PV, et leurs attaques font 80 % de dégâts en plus (sinon, avec les coups répartis entre vous deux, c’était bien plus facile qu’en solo).',
+      'Attaques de zone : Séisme, Surf, Météores, Blizzard, Éruption, Hurle-Temps et les grandes attaques des gardiens touchent les deux joueurs. Un badge rouge « ⚠ Les deux » prévient sur l’intention de l’ennemi.',
+      '7 cartes de coopération illustrées, qui ne tombent qu’en Multijoueur : Coup d’Main (ton allié gagne de l’Attaque), Garde Large (Protection pour vous deux), Après Vous (ton allié pioche), Attaque Combinée (double si ton allié a attaqué), Vœu (soigne ton allié), Assistance (joue 2 cartes du deck de ton allié) et Second Souffle (relève ton allié K.O.).',
+    ],
+  },
+  {
+    date: '28 décembre 2026',
     title: 'Multijoueur : la Tour du Temps à deux',
     items: [
       'Nouveau mode Multijoueur (bouton sur l’écran titre) : grimpez la Tour du Temps à deux ! Un joueur crée la partie et donne son code de 4 lettres, l’autre le rejoint.',

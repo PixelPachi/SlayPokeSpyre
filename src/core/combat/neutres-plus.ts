@@ -5,6 +5,9 @@ import type { PokeType } from '../types';
 import type { WeatherId } from '../weather';
 import type { Combat } from './engine';
 import type { EffectHandlers } from './effects/types';
+import { coopOf } from './coop-api';
+import { togepiPool } from './nuit';
+import { cardDef } from '../../data/cards';
 
 /** Ball'Météo : type et effet selon la météo active. */
 const BALL_METEO: Partial<Record<WeatherId, { type: PokeType; mult?: number; fx?: Effect[] }>> = {
@@ -67,6 +70,52 @@ export const NEUTRES_PLUS_EFFECTS: EffectHandlers = {
         c.pendingPick = { from: 'main', count: 1, title: 'Mémento : épuise une carte (la cible perd de l’Attaque selon son coût)', memento: { uid: t.uid, per: eff.n } };
         break;
       }
+      // ——— Multijoueur : cartes de coopération ———
+      case 'coop-coup-de-main': { // ton allié gagne de l'Attaque
+        if (!coopOf(c)?.withAlly(() => c.addStatus(c.player, 'player', 'attaque', eff.n))) c.events.push({ type: 'player-move', name: 'Coup d’Main : pas d’allié…' });
+        else c.events.push({ type: 'player-move', name: `Coup d’Main : ton allié gagne ${eff.n} Attaque !` });
+        break;
+      }
+      case 'coop-garde-large': { // toi et ton allié gagnez de la Protection
+        c.gainBlock(p, 'player', eff.n);
+        coopOf(c)?.withAlly(() => c.gainBlock(c.player, 'player', eff.n));
+        break;
+      }
+      case 'coop-voeu': { // ton allié récupère des PV (toi, s'il n'y a pas d'allié)
+        if (!coopOf(c)?.withAlly(() => c.healPlayer(eff.n))) c.healPlayer(Math.ceil(eff.n / 2));
+        break;
+      }
+      case 'coop-apres-vous': { // ton allié pioche
+        if (!coopOf(c)?.withAlly(() => c.draw(eff.n))) c.draw(1);
+        break;
+      }
+      case 'coop-assistance': { // joue des cartes au hasard du deck de ton allié
+        const ok = new Set(togepiPool().map((x) => x.id));
+        const mine = (coopOf(c)?.allyCards() ?? []).filter((k) => ok.has(k.defId));
+        for (let i = 0; i < eff.n; i++) {
+          if (c.phase !== 'joueur' || !c.aliveEnemies().length) break;
+          const k = mine.length ? c.rng.pick(mine) : undefined;
+          const pick = k ? cardDef(k.defId, k.upgraded) : c.rng.pick(togepiPool());
+          c.events.push({ type: 'show-card', def: pick, label: 'Assistance' });
+          const tt = c.rng.pick(c.aliveEnemies());
+          for (const f of pick.effects) { if (c.phase !== 'joueur') break; c.resolve(f, pick, tt && tt.hp > 0 ? tt : c.aliveEnemies()[0]); }
+          c.checkEnd();
+        }
+        break;
+      }
+      case 'coop-combinee': { // dégâts doublés si l'allié a attaqué à son dernier tour
+        if (!t) break;
+        const twice = (coopOf(c)?.allyLastAttacks() ?? 0) > 0;
+        if (twice) c.events.push({ type: 'player-move', name: 'Attaque Combinée !' });
+        c.resolve({ kind: 'degats', amount: eff.n * (twice ? 2 : 1) }, d, t);
+        break;
+      }
+      case 'coop-releve': { // relève l'allié K.O., sinon le soigne
+        const api = coopOf(c);
+        if (api?.allyKo()) { api.reviveAlly(eff.n); c.events.push({ type: 'player-move', name: 'Ton allié se relève !' }); }
+        else if (!api?.withAlly(() => c.healPlayer(Math.round(eff.n / 4)))) c.healPlayer(Math.round(eff.n / 8));
+        break;
+      }
       case 'rayon-simple': {
         if (!t) break;
         c.addStatus(t, t.uid, 'simple', c.boss ? 2 : 99);
@@ -93,6 +142,13 @@ export function neutresPlusText(e: Extract<Effect, { kind: 'neutre' }>): string 
     case 'renversement': return `Inverse l’Attaque et la Défense de la cible.${e.n ? ' Retire sa Protection.' : ''}`;
     case 'partage-force': return e.n ? 'Ton Attaque et ta Défense deviennent la moyenne des tiennes et de celles de la cible (pour elle aussi).' : 'Ton Attaque et celle de la cible deviennent la moyenne des deux.';
     case 'memento': return `Épuise une carte de ta main : la cible perd ${e.n} Attaque par PA de cette carte (au moins ${e.n}).`;
+    case 'coop-coup-de-main': return `Ton allié gagne ${e.n} Attaque.`;
+    case 'coop-garde-large': return `Toi et ton allié gagnez ${e.n} Protection.`;
+    case 'coop-voeu': return `Ton allié récupère ${e.n} PV (toi, ${Math.ceil(e.n / 2)} PV si tu es seul).`;
+    case 'coop-apres-vous': return `Ton allié pioche ${e.n} cartes (toi, 1 carte si tu es seul).`;
+    case 'coop-assistance': return `Joue ${e.n} cartes au hasard du deck de ton allié, gratuitement.`;
+    case 'coop-combinee': return `Inflige ${e.n} dégâts, le double si ton allié a joué une attaque à son dernier tour.`;
+    case 'coop-releve': return `Si ton allié est K.O., il se relève avec ${e.n} % de ses PV. Sinon, il récupère ${Math.round(e.n / 4)} PV.`;
     case 'rayon-simple': return 'Annule le talent d’un dominant pour tout le combat, ou celui d’un gardien pendant 2 tours.';
   }
   return '';

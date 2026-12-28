@@ -6,6 +6,8 @@
 import { Combat } from '../core/combat/engine';
 import type { CombatEvent } from '../core/combat/types';
 import { tickWalls } from '../core/combat/statuses/walls';
+import type { CoopApi } from '../core/combat/coop-api';
+import type { Card } from '../core/model';
 import { Run } from '../core/run';
 import { CHARACTERS } from '../data/characters';
 import { skinSprite } from '../data/skins';
@@ -22,11 +24,22 @@ const SHARED = new Set([
 ]);
 /** Gestes du joueur envoyés au partenaire (tout le reste se déduit de ces gestes). */
 const ACTIONS = ['play', 'pickCard', 'finishPick', 'chooseType', 'chooseTop', 'chooseTag', 'chooseCard', 'useBerry', 'disguiseAs', 'imitateCard', 'dynamax'] as const;
-const PATCHED = ['endPlayerTurn', 'enemyAct', 'endEnemyTurn', 'startPlayerTurn', 'checkEnd', ...ACTIONS];
+const PATCHED = ['endPlayerTurn', 'enemyAct', 'endEnemyTurn', 'startPlayerTurn', 'checkEnd', 'runMove', 'moveBonus', ...ACTIONS];
 for (const k of PATCHED) SHARED.add(k);
+SHARED.add('coop');
+
+/** Attaques ennemies qui touchent les deux joueurs (Séisme, Surf, Météores, Hurle-Temps…). */
+const AOE = ['ampleur', 'blizzard', 'eboulement', 'eclat-magique', 'eruption', 'detonation', 'destruction', 'meteores', 'seisme', 'surf', 'vent-glace', 'danse-glace',
+  'onde-boreale', 'onde-glace', 'onde-originelle', 'pietisol', 'pietinement', 'tempete-florale', 'tempete-verte', 'tranch-herbe', 'vent-violent', 'vent-argente',
+  'vent-feerique', 'rayon-infinimax', 'hurle-temps', 'spatio-rift', 'jugement', 'myria-fleches', 'force-chtonienne', 'magma-storm', 'ruee-du-troupeau', 'canon-dynamax',
+  'hydromax', 'pyromax', 'lithomax', 'aeromax', 'metallomax', 'choc-meteore', 'draco-meteore', 'tornade', 'telluriforce', 'deflagration', 'surchauffe'];
+export const isAoe = (m: { id: string; damage?: number } | undefined): boolean => !!m && m.damage !== undefined && AOE.some((a) => m.id === a || m.id.startsWith(`${a}-`));
 
 /** Les ennemis ont plus de PV à deux. */
 export const COOP_HP = 1.7;
+/** … et frappent un peu plus fort (dégâts de leurs attaques). */
+export let COOP_DMG = 1.8;
+export const setCoopDmg = (x: number): void => { COOP_DMG = x; };
 
 type Ctx = Record<string, unknown>;
 type AnyFn = (...a: unknown[]) => unknown;
@@ -49,6 +62,8 @@ export class CoopCombat implements CoopHook {
   private anim = false;
   private pumping = false;
   private queue: Msg[] = [];
+  private lastAttacks = [0, 0];
+  private inEnemy = false;
   private orig: Record<string, AnyFn> = {};
   private unlisten: (() => void) | null = null;
   private unDead: (() => void) | null = null;
@@ -104,6 +119,7 @@ export class CoopCombat implements CoopHook {
     this.loaded = 0;
     for (const e of a.enemies) { e.maxHp = Math.round(e.maxHp * COOP_HP); e.hp = Math.round(e.hp * COOP_HP); }
     this.patch();
+    (a as unknown as { coop: CoopApi }).coop = this.api();
     if (this.me === 1) { a.events.length = 0; this.swapTo(1); }
     return a;
   }
@@ -148,6 +164,7 @@ export class CoopCombat implements CoopHook {
         let r: unknown;
         try { r = this.orig[name](...args); } finally { this.depth--; }
         this.link.send({ t: 'cb', k: this.key, fn: name, args });
+        this.victoryRevive();
         return r;
       };
     }
@@ -157,6 +174,7 @@ export class CoopCombat implements CoopHook {
         this.link.send({ t: 'cb', k: this.key, fn: 'end', args: [] });
       }
       this.turnEnd();
+      this.victoryRevive();
     };
     c.checkEnd = () => {
       const cb = this.c;
@@ -173,8 +191,20 @@ export class CoopCombat implements CoopHook {
       const alive = ([0, 1] as const).filter((i) => this.alive(i));
       if (!alive.length) return;
       const t = alive.length > 1 ? (this.c.rng.next() < 0.5 ? 0 : 1) : alive[0];
-      this.asActor(t, () => this.orig.enemyAct(uid));
+      this.inEnemy = true;
+      try { this.asActor(t, () => this.orig.enemyAct(uid)); } finally { this.inEnemy = false; }
       this.home();
+    };
+    c.moveBonus = (e: unknown, m: unknown) => (this.orig.moveBonus(e, m) as number) + Math.round(((m as { damage?: number }).damage ?? 0) * (COOP_DMG - 1));
+    c.runMove = (e: unknown, uid: unknown, mv: unknown, frozen: unknown) => {
+      this.orig.runMove(e, uid, mv, frozen);
+      const m = mv as { id: string; damage?: number };
+      if (!this.inEnemy || !isAoe(m) || this.c.phase !== 'ennemi') return;
+      const cur = this.loaded, o: 0 | 1 = cur === 0 ? 1 : 0;
+      if (!this.alive(o)) return;
+      const strip = { ...(mv as object), block: undefined, heal: undefined, mega: undefined, talent: undefined, meteo: undefined, escalate: undefined };
+      this.asActor(o, () => this.orig.runMove(e, uid, strip, frozen));
+      this.swapTo(cur);
     };
     c.endEnemyTurn = () => {
       const cb = this.c as unknown as Record<string, unknown>;
@@ -201,25 +231,63 @@ export class CoopCombat implements CoopHook {
     };
   }
 
+  /** Les cartes de coopération : agir sur l'allié de celui qui joue. */
+  private api(): CoopApi {
+    const ally = (): 0 | 1 => (this.loaded === 0 ? 1 : 0);
+    return {
+      withAlly: (fn) => {
+        const a = ally(), cur = this.loaded;
+        if (!this.alive(a)) return false;
+        this.asActor(a, fn);
+        this.swapTo(cur);
+        return true;
+      },
+      allyKo: () => this.ko[ally()] && !(this.gone && ally() === this.other),
+      reviveAlly: (pct) => {
+        const a = ally(), cur = this.loaded;
+        if (!this.ko[ally()] || (this.gone && a === this.other)) return false;
+        this.swapTo(a);
+        this.c.player.hp = Math.max(1, Math.ceil(this.c.player.maxHp * pct / 100));
+        this.swapTo(cur);
+        this.ko[a] = false;
+        this.done[a] = true; // il reprend la main au prochain tour
+        return true;
+      },
+      allyCards: () => {
+        const a = ally();
+        const ctx = this.loaded === a ? (this.c as unknown as Ctx) : this.ctx[a];
+        return [...(ctx.hand as Card[]), ...(ctx.drawPile as Card[]), ...(ctx.discardPile as Card[])];
+      },
+      allyLastAttacks: () => this.lastAttacks[ally()],
+    };
+  }
+
   /** Fait agir un joueur : on charge son contexte, et ses effets visuels vont sur son Pokémon. */
   private asActor(i: 0 | 1, f: () => void): void {
     this.swapTo(i);
     const start = this.c.events.length;
     f();
     if (i !== this.me) this.convertEvents(start);
+    else for (const e of this.c.events.slice(start)) (e as { mine?: boolean }).mine = true; // les tiens, même au milieu d'une action du partenaire
   }
 
   /** Retour à son propre contexte (au repos, l'écran montre toujours ton Pokémon). */
   private home(): void {
     this.swapTo(this.me);
-    // Victoire alors que tu étais K.O. : ton partenaire te relève
-    if (this.c.phase === 'victoire' && this.c.player.hp <= 0) this.c.player.hp = Math.max(1, Math.ceil(this.c.player.maxHp * 0.3));
+    this.victoryRevive();
+  }
+
+  /** Victoire alors que l'un de vous était K.O. : son partenaire le relève (pareil sur les deux écrans). */
+  private victoryRevive(): void {
+    if (this.c.phase !== 'victoire' || this.loaded !== this.me) return;
+    for (const p of [this.c.player, this.ctx[this.other].player as typeof this.c.player]) if (p && p.hp <= 0) p.hp = Math.max(1, Math.ceil(p.maxHp * 0.3));
   }
 
   /** Fin du tour du joueur chargé : au tour du partenaire, ou aux ennemis si tout le monde a joué. */
   private turnEnd(): void {
     const i = this.loaded;
     const blocks = this.c.enemies.map((e) => e.block);
+    this.lastAttacks[i] = this.c.attacksThisTurn;
     this.orig.endPlayerTurn();
     if (this.c.phase === 'victoire' || this.c.phase === 'defaite') return;
     this.done[i] = true;
@@ -295,6 +363,7 @@ export class CoopCombat implements CoopHook {
     const ev = this.c.events;
     const mine = ev.splice(start);
     for (const e of mine) {
+      if ((e as { mine?: boolean }).mine) { ev.push(e); continue; }
       const t = (e as { target?: unknown }).target;
       if (t === 'player' || t === 'bebe' || t === 'allie') { this.partnerFx(e); continue; }
       if (e.type === 'player-move') { this.partnerFx(e); continue; }
@@ -364,6 +433,11 @@ export class CoopCombat implements CoopHook {
       d.style.left = `${20 + Math.random() * 60}%`;
       el.appendChild(d);
       setTimeout(() => d.remove(), 1600);
+    }
+    // Attaques de zone : un badge sur l'intention des ennemis qui toucheront les deux joueurs
+    for (const e of this.c.enemies) {
+      const el2 = root.querySelector(`.fighter.enemy[data-who="${e.uid}"] .intent`);
+      if (el2 && e.hp > 0 && isAoe(e.intent) && !el2.querySelector('.coop-aoe')) el2.insertAdjacentHTML('beforeend', '<em class="coop-aoe" data-tip="Attaque de zone : elle touche les deux joueurs !">⚠ Les deux</em>');
     }
     // Bandeau du tour
     let ban = root.querySelector<HTMLElement>('.coop-turn');

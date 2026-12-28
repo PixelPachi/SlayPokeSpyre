@@ -3093,3 +3093,4 @@ html[lang="en"] .field.drop-zone::after { content: 'Release to play'; }
 .coop-skin { display: flex; align-items: center; gap: 6px; padding: 3px 12px 3px 4px; border-radius: 10px; border: 2px solid #ffffff22; background: #0b0f1caa; color: #fff; font-weight: 800; cursor: pointer; }
 .coop-skin img { width: 40px; height: 40px; image-rendering: pixelated; }
 .coop-skin.on { border-color: var(--gold); background: #ffd94a33; }
+.coop-aoe { margin-left: 6px; font-style: normal; font-size: 12px; font-weight: 900; color: #fff; background: #c0392b; border-radius: 6px; padding: 1px 6px; box-shadow: 0 0 8px #ff6b5b; }

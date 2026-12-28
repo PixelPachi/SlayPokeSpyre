@@ -12,6 +12,7 @@ import { Rng } from './rng';
 import { BERRIES, MAX_BERRIES } from '../data/berries';
 import { copyId, isCopy } from '../data/copies';
 import { allCards, cardDef, chromaId, CURSES as CURSES_RUN, ENCHANTS, enchantId, isBadEgg, neutralPool, randomBadEgg, rewardPool, rollEnchant } from '../data/cards';
+import { COOP_CARDS } from '../data/cards-neutres';
 import { CHARACTERS, PORYGON_FORMS } from '../data/characters';
 import { type ZoneDef, ZONES, zonesOfAct, RUSH_ZONE, TOURNOI_ZONE, NUIT_ZONE } from '../data/zones';
 import { drawFoes } from './tournoi';
@@ -961,6 +962,14 @@ export class Run {
       if (!options.length && rarity === 'legendaire') options = pool.filter((c) => c.rarity === 'rare' && !out.includes(c.id));
       const pick = options.length ? this.rng.pick(options) : this.rng.pick(pool.filter((c) => !out.includes(c.id) && c.rarity !== 'rare' && c.rarity !== 'legendaire'));
       if (pick) out.push(pick.id);
+    }
+    // Multijoueur : une carte de coopération remplace parfois la dernière proposée
+    if (this.coop && kind !== 'boutique' && out.length && this.rng.next() < (kind === 'combat' ? 0.3 : 0.5)) {
+      const rarity = this.rollRarity(kind);
+      const pool = COOP_CARDS.filter((c) => !out.includes(c.id));
+      const opts = pool.filter((c) => c.rarity === rarity);
+      const pick = opts.length ? this.rng.pick(opts) : this.rng.pick(pool.filter((c) => c.rarity === 'commune'));
+      if (pick) out[out.length - 1] = pick.id;
     }
     return out.map((id) => this.maybeChroma(id));
   }

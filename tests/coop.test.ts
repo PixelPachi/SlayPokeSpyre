@@ -70,6 +70,34 @@ async function duel(chars: [CharacterId, CharacterId], enemies: string[], rounds
   return { a: snap(0), b: snap(1) };
 }
 
+describe('Multijoueur : cartes de coopération', () => {
+  it('Garde Large, Coup d’Main et Second Souffle agissent sur l’allié, pareil sur les deux écrans', async () => {
+    const [l0, l1] = pair();
+    const runs = [new Run('COOP-C', 'riolu'), new Run('COOP-C', 'caninos')];
+    const opts = { seed: 'COOP-C-1', enemies: ['rattatac'], label: 'Test' };
+    const co = [new CoopCombat(l0, runs[1].toJSON(), 'k'), new CoopCombat(l1, runs[0].toJSON(), 'k')];
+    const cs = [co[0].build(runs[0], opts), co[1].build(runs[1], opts)];
+    const views = [fakeView(() => cs[0]), fakeView(() => cs[1])];
+    co[0].attach(views[0] as never); co[1].attach(views[1] as never);
+    const pf = (i: number) => (co[i] as unknown as { partnerFighter(): { hp: number; block: number; statuses: Record<string, number> } }).partnerFighter();
+    const give = (defId: string) => { const k = { uid: 9000 + cs[0].hand.length, defId, upgraded: false }; cs[0].hand.push(k); cs[0].player.energy = 5; return k.uid; };
+    // l'invité reçoit les mêmes cartes en main côté hôte (même état sur les deux écrans)
+    const mirror = (uid: number, defId: string) => { const k1 = co[1] as unknown as { ctx: Record<string, unknown>[] }; (k1.ctx[0].hand as unknown[]).push({ uid, defId, upgraded: false }); ((k1.ctx[0].player as { energy: number })).energy = 5; };
+    let u = give('n-coop-garde-large'); mirror(u, 'n-coop-garde-large'); cs[0].play(u); await tick();
+    expect(pf(0).block).toBe(7);
+    expect(cs[1].player.block).toBe(7);
+    u = give('n-coop-coup-de-main'); mirror(u, 'n-coop-coup-de-main'); cs[0].play(u); await tick();
+    expect(pf(0).statuses.attaque).toBe(2);
+    expect(cs[1].player.statuses.attaque).toBe(2);
+    // l'allié est K.O. : Second Souffle le relève
+    pf(0).hp = 0; cs[1].player.hp = 0;
+    (co[0] as unknown as { ko: boolean[] }).ko[1] = true; (co[1] as unknown as { ko: boolean[] }).ko[1] = true;
+    u = give('n-coop-releve'); mirror(u, 'n-coop-releve'); cs[0].play(u); await tick();
+    expect(pf(0).hp).toBeGreaterThan(0);
+    expect(cs[1].player.hp).toBe(pf(0).hp);
+  });
+});
+
 describe('Multijoueur : combat à deux', () => {
   it('les deux écrans restent identiques tour après tour', async () => {
     const r = await duel(['riolu', 'caninos'], ['rattata', 'zigzaton'], 12);
