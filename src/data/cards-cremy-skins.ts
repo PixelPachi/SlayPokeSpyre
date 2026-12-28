@@ -1,5 +1,5 @@
 // Cartes des skins de Crèmy : Wagashi (la Cérémonie du Thé, la variété des sucreries) et Chocolatière
-// (le Coffret de Pralinés : on choisit ses sucreries). 4 cartes de départ + 25 cartes chacun.
+// (les cartes Coffret : on choisit ses pralinés). 4 cartes de départ + 25 cartes chacun.
 import type { CardDef, Effect } from '../core/model';
 import { cardMaker, dmg, draw, heal, multi, pa, power, prot, st } from './card-kit';
 
@@ -72,7 +72,7 @@ export const CHOCOLATIERE_CARDS: CardDef[] = skin('chocolatiere', [
   c('chocolat-chaud', 'Chocolat Chaud', 'feu', 'technique', 'peu-commune', 1, 'soi', [heal(4), deg()], { effects: [heal(6), deg()] }),
   c('fontaine-de-chocolat', 'Fontaine de Chocolat', 'fee', 'attaque', 'peu-commune', 2, 'aleatoire', [multi(3, 4)], { effects: [multi(4, 4)] }),
   c('palet-d-or', 'Palet d’Or', 'fee', 'technique', 'peu-commune', 2, 'soi', [pose('trefle')], { cost: 1 }),
-  c('coffret-garni', 'Coffret Garni', 'fee', 'technique', 'peu-commune', 1, 'soi', [pose('hasard', 2), prot(3)], { effects: [pose('hasard', 2), prot(6)] }),
+  c('coffret-garni', 'Coffret Garni', 'fee', 'technique', 'peu-commune', 1, 'soi', [cr('coffret', 3), prot(4)], { effects: [cr('coffret', 3), prot(7)] }),
   c('fil-de-caramel', 'Fil de Caramel', 'normal', 'attaque', 'peu-commune', 1, 'ennemi', [dmg(6), pose('ruban')], { effects: [dmg(9), pose('ruban')] }),
   c('praline-croquant', 'Praliné Croquant', 'normal', 'attaque', 'peu-commune', 1, 'ennemi', [dmg(5), cr('par-arome', 3)], { effects: [dmg(8), cr('par-arome', 3)] }),
   // ——— Rares ———

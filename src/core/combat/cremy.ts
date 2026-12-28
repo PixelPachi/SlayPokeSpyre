@@ -121,7 +121,6 @@ export function cremyStart(c: Combat, creme: CremeId | null | undefined, fav: Or
   if (!isCremy(c)) c.crem.slots = c.drawPile.some((k) => usesSweets(c, k.defId, k.upgraded)) ? 1 : 0;
   if (c.has('vitrine-sucree') && (isCremy(c) || c.crem.slots > 0)) c.crem.slots += 1;
   if (!isCremy(c)) return;
-  if (c.skin === 'chocolatiere') c.crem.slots -= 1; // Coffret de Pralinés : un emplacement de moins
   const start: OrnId[] = [];
   switch (creme) {
     case undefined: case null: start.push('etoile'); break;
@@ -240,10 +239,8 @@ export function offerPralines(c: Combat, n = 3, title = 'Coffret de Pralinés : 
   c.pendingChoice = { ids, upgraded: false, title, hint: 'Le praliné choisi rejoint ta main : 0 PA, il pose sa sucrerie.' };
 }
 
-/** Après la pioche : Chocolatière, le Coffret de Pralinés. */
-export function cremyAfterDraw(c: Combat): void {
-  if (isCremy(c) && c.skin === 'chocolatiere' && !c.pendingChoice && c.phase === 'joueur') offerPralines(c);
-}
+/** Après la pioche (rien pour l'instant : le Coffret de Pralinés est un effet de carte). */
+export function cremyAfterDraw(_c: Combat): void { /* réservé */ }
 
 /** Sucreries des skins : effet dégusté. */
 function skinEat(c: Combat, sk: 'wagashi' | 'chocolatiere', o: OrnId, v: number, charge?: number): void {
@@ -444,7 +441,7 @@ export const CREMY_EFFECTS: EffectHandlers = {
       case 'poser-diff': { const pool = ORN_IDS.filter((x) => !c.crem.orbs.includes(x)); for (let i = 0; i < eff.n; i++) { const from = pool.length ? pool : [...ORN_IDS]; const x = from.splice(c.rng.int(0, from.length - 1), 1)[0]; poser(c, x); } break; }
       // ——— Chocolatière : le Coffret ———
       case 'coffret': offerPralines(c, eff.n, `${d.name} : choisis un praliné`); break;
-      case 'praline': c.achAdd('choc-praline'); for (let i = 0; i < 1 + (p.powers['choc-chocolaterie'] ?? 0); i++) poser(c, o ?? 'hasard'); break;
+      case 'praline': c.achAdd('choc-praline'); for (let i = 0; i < 1 + (p.powers['choc-chocolaterie'] ?? 0); i++) poser(c, o ?? 'hasard'); if (isCremy(c) && c.skin === 'chocolatiere' && c.phase === 'joueur') c.draw(1); break; // Écrin Doré : le praliné pioche 1
       case 'par-arome': { const k = p.statuses.arome ?? 0; if (k > 0 && target && target.hp > 0) { c.strike(target, eff.n * k, d); c.checkEnd(); } break; }
       case 'si-orn': if (c.crem.orbs.length >= eff.n) for (const f of eff.fx ?? []) if (c.phase === 'joueur') c.resolve(f, d, target && target.hp > 0 ? target : c.aliveEnemies()[0]); break;
       // ——— Le Four ———

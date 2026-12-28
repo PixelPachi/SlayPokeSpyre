@@ -61,17 +61,20 @@ describe('Crèmy Wagashi et Chocolatière', () => {
     expect(c.crem.ceremonies).toBe(1);
   });
 
-  it('Coffret de Pralinés : 2 emplacements, 3 pralinés proposés après la pioche, le praliné pose sa sucrerie', () => {
+  it('Chocolatière : 3 emplacements, pas de Coffret automatique ; la Boîte de Chocolats propose 3 pralinés qui posent et piochent 1', () => {
     const { c } = setup(['choc-boite-de-chocolats'], 'chocolatiere');
-    expect(c.crem.slots).toBe(2);
+    expect(c.crem.slots).toBe(3);
+    expect(c.pendingChoice).toBeFalsy();
+    c.playCard(1);
     expect(c.pendingChoice?.ids).toHaveLength(3);
     const id = c.pendingChoice!.ids[0];
     c.chooseCard(id);
     const k = c.hand.find((x) => x.defId === id)!;
-    const n = c.crem.orbs.length;
+    const n = c.crem.orbs.length, h = c.hand.length;
     c.playCard(k.uid);
-    expect(c.crem.orbs.length).toBe(Math.min(2, n + 1));
+    expect(c.crem.orbs.length).toBe(Math.min(3, n + 1));
     expect(c.crem.orbs.at(-1)).toBe(id.replace('choc-praline-', ''));
+    expect(c.hand.length).toBe(h - 1 + 1);
   });
 
   it('Harmonie des Saveurs : dégâts par sorte de sucrerie posée', () => {
@@ -93,7 +96,6 @@ describe('Sucreries des skins : leurs propres effets', () => {
   });
   it('Chocolatière : Truffe Noire empoisonne, Étoile Dorée rapporte des ₽', () => {
     const { c, e } = setup(['choc-degustation-de-pralines'], 'chocolatiere');
-    c.pendingChoice = null;
     c.crem.orbs = ['baie']; c.crem.charges = [0];
     c.playCard(1);
     expect(e.statuses.poison).toBe(8);

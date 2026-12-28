@@ -190,8 +190,8 @@ export const SKINS: Record<CharacterId, SkinDef[]> = {
     deck: ['wag-coup-d-eventail', 'wag-coup-d-eventail', 'wag-coup-d-eventail', 'wag-coup-d-eventail', 'wag-garde-du-salon', 'wag-garde-du-salon', 'wag-garde-du-salon', 'wag-garde-du-salon', 'wag-plateau-de-the', 'wag-degustation-du-the'],
   }, {
     id: 'chocolatiere', name: 'Chocolatière', stat: 'elites', goal: 15, dex: [868, 86970, 86971, 86972, 86973, 86974, 86975, 86976, 86900, 86901, 86902, 86903, 86904, 86905, 86906, 86950, 86951, 86952, 86953, 86954, 86955, 86956],
-    goalText: 'Vaincre 15 Pokémon dominants avec Crèmy. Ses sucreries deviennent des pralinés (Praliné Cerise, Truffe Noire, Cœur Praliné, Étoile Dorée, Palet Menthe, Fleur de Cacao, Ruban Caramel), et c’est toi qui choisis lesquels poser.',
-    talent: { name: 'Coffret de Pralinés', text: 'Garde Voile Sucré, avec un emplacement de moins (2). Au début de ton tour, choisis 1 praliné parmi 3 : il rejoint ta main (0 PA) et pose sa sucrerie. Charmilly a le choix entre 3 crèmes : Chocolat Noir, au Lait et Blanc.' },
+    goalText: 'Vaincre 15 Pokémon dominants avec Crèmy. Ses sucreries deviennent des pralinés (Praliné Cerise, Truffe Noire, Cœur Praliné, Étoile Dorée, Palet Menthe, Fleur de Cacao, Ruban Caramel), et ses cartes Coffret te laissent choisir lesquels poser.',
+    talent: { name: 'Écrin Doré', text: 'Garde Voile Sucré. Les pralinés que tu choisis dans un Coffret (Boîte de Chocolats, Papillote…) piochent aussi 1 carte. Charmilly a le choix entre 3 crèmes : Chocolat Noir, au Lait et Blanc.' },
     perks: ['Ses sucreries sont des pralinés : mêmes effets, nouveaux noms et nouvelles orbes.', 'Charmilly Chocolatière : Chocolat Noir, au Lait ou Blanc.'],
     deck: ['choc-coup-de-spatule', 'choc-coup-de-spatule', 'choc-coup-de-spatule', 'choc-coup-de-spatule', 'choc-garde-cacao', 'choc-garde-cacao', 'choc-garde-cacao', 'choc-garde-cacao', 'choc-boite-de-chocolats', 'choc-degustation-de-pralines'],
   }],
