@@ -388,7 +388,11 @@ export class CoopCombat implements CoopHook {
   }
 
   private setBusy(b: boolean): void {
-    (this.view as unknown as { busy: boolean }).busy = b;
+    const v = this.view as unknown as { busy: boolean; el?: HTMLElement };
+    v.busy = b;
+    // Le bouton « Fin du tour » suit tout de suite (sans attendre le prochain affichage complet)
+    const btn = v.el?.querySelector<HTMLButtonElement>('.end-turn');
+    if (btn && this.c.phase === 'joueur') btn.disabled = b;
   }
 
   /** Après chaque changement de tour : bloque ou débloque tes cartes, et le bandeau du tour. */
