@@ -131,6 +131,8 @@ export interface RunRecord {
   rushScore?: number;
   rushTime?: number;
   rushStep?: number;
+  /** Multijoueur : le Pokémon du partenaire. */
+  coopWith?: string;
 }
 
 export function addHistory(s: SaveData, r: RunRecord): void {

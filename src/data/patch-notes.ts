@@ -4,6 +4,17 @@ export interface PatchNote { date: string; title: string; items: string[] }
 export const PATCH_NOTES: PatchNote[] = [
   {
     date: '28 décembre 2026',
+    title: 'Multijoueur : la Tour du Temps à deux',
+    items: [
+      'Nouveau mode Multijoueur (bouton sur l’écran titre) : grimpez la Tour du Temps à deux ! Un joueur crée la partie et donne son code de 4 lettres, l’autre le rejoint.',
+      'Même carte pour les deux : vous votez pour la prochaine case (si vous n’êtes pas d’accord, une pièce décide). Les combats, Pokémon dominants et gardiens se jouent ensemble, à tour de rôle : l’hôte, son ami, puis les ennemis, qui ont plus de PV et visent l’un ou l’autre.',
+      'Si un joueur est K.O., l’autre continue le combat et le relève en cas de victoire. Si ton ami se déconnecte, tu continues seul.',
+      'Boutiques, événements, Centres et récompenses : chacun les fait de son côté. L’EXP, les niveaux, les skins, les succès, l’Album et les Statistiques comptent pour ta sauvegarde, et ta run solo sauvegardée n’est pas touchée.',
+      'En Multijoueur, Kangourex n’est pas jouable, la quête de l’Œuf de Togepi n’apparaît pas, et la run s’arrête à Dialga Primal (pas d’acte secret).',
+    ],
+  },
+  {
+    date: '28 décembre 2026',
     title: 'Carte, Kecleon et Statistiques',
     items: [
       'Carte : en survolant une case, le chemin pour y aller s’allume à la couleur de ton Pokémon (bleu pour Riolu, orange pour Caninos…).',

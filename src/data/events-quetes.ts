@@ -76,7 +76,7 @@ export const QUEST_EVENTS: GameEvent[] = [
     ],
   },
   {
-    id: 'quete-togepi-1', rare: true, acts: [1, 2], title: 'L’œuf abandonné', image: 'sprites/pokemon/front/175.png',
+    id: 'quete-togepi-1', rare: true, acts: [1, 2], when: (r) => !r.coop /* pas en Multijoueur */, title: 'L’œuf abandonné', image: 'sprites/pokemon/front/175.png',
     text: 'Dans un nid de paille, au pied d’un escalier, un œuf blanc couvert de taches rouges et bleues est resté tout seul. Il est encore tiède… et il vient de bouger. Personne ne semble revenir le chercher.',
     choices: [
       {

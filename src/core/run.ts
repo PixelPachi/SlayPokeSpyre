@@ -199,6 +199,12 @@ export class Run {
   duelsWon = 0;
   /** Mode de jeu : l'Ascension (la Tour du Temps) ou le Boss Rush. */
   mode: 'ascension' | 'rush' | 'tournoi' | 'nuit' | 'perso' | 'jour' = 'ascension';
+  /** Multijoueur (coop) : la run se joue à deux (jamais sauvegardée dans l'emplacement de la run solo). */
+  coop = false;
+  /** Multijoueur : dernier acte dont la carte a été partagée. */
+  coopAct = 0;
+  /** Multijoueur : le Pokémon du partenaire (Historique). */
+  coopWith = '';
   /** Partie personnalisée / Run du jour : zones imposées des actes 1 à 3, Pokémon final (à la place de Dialga Primal). */
   customZones: (string | null)[] | null = null;
   finalBoss: string | null = null;

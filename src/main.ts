@@ -44,6 +44,10 @@ import type { EventFight } from './data/events';
 import { berrySlots, relicTrayHtml } from './ui/run-ui';
 import { setCardSkin } from './ui/card-assets';
 import { setStatusAlias } from './ui/labels';
+import { coopLink, setCoopLink, type CoopLink } from './coop/link';
+import { CoopCombat } from './coop/combat';
+import { renderCoopLobby } from './coop/lobby';
+import { fightSync, partnerName, syncAct, vote, waitScreen } from './coop/flow';
 
 const stage = document.getElementById('stage')!;
 const screen = document.getElementById('screen')!;
@@ -301,6 +305,7 @@ saveHooks.toiles = {
 function persist(run: Run, inNode: boolean): void {
   run.inNode = inNode;
   run.maxMoney = Math.max(run.maxMoney ?? 0, run.money);
+  if (run.coop) return; // Multijoueur : la run solo sauvegardée reste intacte
   saveRun(run.toJSON());
 }
 
@@ -320,6 +325,7 @@ function savedRunSummary(): string | null {
 stage.addEventListener('click', (ev) => {
   if (!(ev.target as HTMLElement).closest('.tb-menu') || !activeRun) return;
   ev.stopPropagation();
+  if (activeRun.coop) return confirmBox(screen, 'Pause', 'Quitter la partie à deux ? La run multijoueur s’arrête ici (l’EXP et les déblocages déjà gagnés sont gardés).', 'Quitter la partie', () => coopQuit(), 'Reprendre');
   confirmBox(screen, 'Pause', 'Ta run est sauvegardée automatiquement. En quittant pendant un combat ou un événement, tu le reprendras depuis son début.', 'Sauvegarder et quitter', () => {
     activeRun = null;
     title();
@@ -337,6 +343,8 @@ screen.addEventListener('click', (ev) => {
 }, true);
 
 function clear(): void {
+  coopMapOff?.();
+  coopMapOff = null;
   view?.destroy();
   view = null;
   screen.onclick = null;
@@ -372,6 +380,10 @@ function title(): void {
       renderGlossary(screen, save, title, 'historique');
     },
     onSave: saveScreen,
+    onCoop: () => {
+      clear();
+      renderCoopLobby(screen, save, { onStart: startCoopRun, onBack: title });
+    },
   });
 }
 
@@ -632,6 +644,16 @@ function showMap(run: Run): void {
     if (run.capsulePending && !capsuleOpen) promptCapsule(run);
     return showRush(run);
   }
+  // Multijoueur : au début de chaque acte, les deux joueurs prennent la même carte (celle de l'hôte)
+  const link = coopLink();
+  if (run.coop && run.coopAct !== run.act) {
+    run.coopAct = run.act;
+    if (link && !link.dead) {
+      if (!link.host) waitScreen(screen, `En attente de ${partnerName(link)}…`, () => coopQuit());
+      void syncAct(link, run).then(() => { if (activeRun === run) showMap(run); });
+      return;
+    }
+  }
   // Début de run et début de chaque acte : fondu au noir avec le numéro de l'acte, la zone et le cri d'Arceus
   if (run.introAct !== run.act) {
     run.introAct = run.act;
@@ -643,13 +665,17 @@ function showMap(run: Run): void {
   playTheme(run.act === LAST_ACT ? 'sommet-tour-du-temps' : run.mode === 'nuit' ? 'terres-sauvages' : run.zone.id);
   if (run.act === LAST_ACT) return showSummit(run);
   persist(run, false);
-  renderMap(screen, run, (row, col) => {
-    const cells = run.cellsGot;
-    run.moveTo(row, col);
-    // Grotte Termi : une Cellule Zygarde ramassée en passant
-    if (run.cellsGot > cells) toast(run.cellsGot === CELLS_FOR_CARD ? `${CELLS_FOR_CARD} Cellules Zygarde réunies ! ${cardDef(ZYGARDE_CARD).name} rejoint ton deck.` : `Cellule Zygarde : +${CELL_HP} PV max (${run.cellsGot} / ${CELLS_FOR_CARD})`);
-    persist(run, true);
-    enterNode(run, row, col);
+  let voting = false;
+  renderMap(screen, run, (row0, col0) => {
+    // Multijoueur : chacun vote pour la case suivante
+    if (run.coop && link && !link.dead) {
+      if (voting) return;
+      voting = true;
+      coopVoteUi(run, row0, col0, link);
+      void vote(link, run, row0, col0).then((p) => { if (activeRun === run) go(p.row, p.col); });
+      return;
+    }
+    go(row0, col0);
   }, () => {
     // Première case : l'accueil de la Guilde de Grodoudou (acte 1), Célébi (acte 2)
     clear();
@@ -658,6 +684,15 @@ function showMap(run: Run): void {
     playTheme('guilde-grodoudou');
     renderEvent(screen, run, () => { run.welcomeDone = true; showMap(run); }, 'accueil', (f) => duel(run, f));
   });
+  if (run.coop && link && !link.dead) coopMapBanner(link);
+  function go(row: number, col: number): void {
+    const cells = run.cellsGot;
+    run.moveTo(row, col);
+    // Grotte Termi : une Cellule Zygarde ramassée en passant
+    if (run.cellsGot > cells) toast(run.cellsGot === CELLS_FOR_CARD ? `${CELLS_FOR_CARD} Cellules Zygarde réunies ! ${cardDef(ZYGARDE_CARD).name} rejoint ton deck.` : `Cellule Zygarde : +${CELL_HP} PV max (${run.cellsGot} / ${CELLS_FOR_CARD})`);
+    persist(run, true);
+    enterNode(run, row, col);
+  }
 }
 
 /** Boss Rush : la grande carte des Colonnes Lances (et, au tout début, le choix des 5 cartes). */
@@ -827,7 +862,7 @@ function showActIntro(root: HTMLElement, run: Run, done: () => void): void {
 /** Ouvre le nœud de la carte où se trouve le joueur. */
 function enterNode(run: Run, row: number, col: number): void {
   {
-    if (row === BOSS_ROW) return fight(run, 'boss');
+    if (row === BOSS_ROW) return fight(run, 'boss', true);
     const node = run.nodeAt(row, col)!;
     const back = () => showMap(run);
     clear();
@@ -840,7 +875,7 @@ function enterNode(run: Run, row: number, col: number): void {
     switch (node.type) {
       case 'combat':
       case 'elite':
-        return fight(run, node.type);
+        return fight(run, node.type, true);
       case 'centre':
         return renderCentre(screen, run, back);
       case 'boutique':
@@ -862,7 +897,7 @@ function enterNode(run: Run, row: number, col: number): void {
       case 'ct':
         return renderTmShop(screen, run, back);
       case 'boss':
-        return fight(run, 'boss');
+        return fight(run, 'boss', true);
       case 'legende':
         return legendFight(run, node.legend ?? 'zacian');
     }
@@ -898,12 +933,23 @@ function mysteryIntro(run: Run, title: string, text: string, go: () => void): vo
   mysteryScreen(screen, run, title, text, go);
 }
 
-function fight(run: Run, type: 'combat' | 'elite' | 'boss'): void {
+function fight(run: Run, type: 'combat' | 'elite' | 'boss', coopFight = false, co?: { enemies: string[]; partner: Record<string, unknown>; key: string }): void {
   clear();
+  // Multijoueur : on attend le partenaire, puis le combat se joue à deux
+  const link = coopLink();
+  if (run.coop && coopFight && !co && link && !link.dead) {
+    waitScreen(screen, `En attente de ${partnerName(link)}…`, () => coopQuit());
+    void fightSync(link, run, type, () => run.encounter(type)).then((r) => {
+      if (activeRun !== run) return;
+      if (!r) { toast(`${partnerName(link)} est parti : tu continues seul.`); return fight(run, type); }
+      fight(run, type, true, r);
+    });
+    return;
+  }
   const labels = { combat: lang() === 'en' ? 'Battle' : 'Combat', elite: run.zone.eliteLabel ?? 'Pokémon dominant', boss: 'Gardien' };
   // Run du jour : un Pokémon jouable peut remplacer Dialga Primal, comme un champion du tournoi (en plus costaud)
   const champ = type === 'boss' && run.act === LAST_ACT && run.finalChampion ? finalChampionSetup(run) : undefined;
-  const enemies = champ ? championEnemies(run.finalChampion!) : run.encounter(type);
+  const enemies = co ? co.enemies : champ ? championEnemies(run.finalChampion!) : run.encounter(type);
   if (champ) playTheme('tournoi-champion');
   else if (type === 'boss') playTheme(enemies.some((id) => id.startsWith('dialga')) ? 'dialga' : enemies.includes('giratina-originel') ? 'giratina' : run.act > LAST_ACT ? 'arceus' : run.mode === 'nuit' ? 'gardien-3' : `gardien-${Math.min(3, run.act)}`);
   else {
@@ -914,7 +960,7 @@ function fight(run: Run, type: 'combat' | 'elite' | 'boss'): void {
   view = new CombatView(
     screen,
     run,
-    { seed: `${run.seed}-${run.floor}`, enemies, label: champ ? 'Champion du sommet' : labels[type], boss: type === 'boss', elite: type === 'elite', oneHp: run.zenFights > 0, champion: champ },
+    { seed: `${run.seed}-${run.floor}`, enemies, label: champ ? 'Champion du sommet' : labels[type], boss: type === 'boss', elite: type === 'elite', oneHp: co ? false : run.zenFights > 0, champion: champ, coop: co && link ? new CoopCombat(link, co.partner, co.key) : undefined },
     (r) => {
       clear();
       run.hp = r.hp;
@@ -1069,12 +1115,13 @@ function summitStep(run: Run): void {
   clear();
   if (step === 'centre') return renderCentre(screen, run, back);
   if (step === 'boutique') return renderShop(screen, run, back);
-  return fight(run, step);
+  return fight(run, step, true);
 }
 
 /** Fin de run : EXP pour le Pokémon, niveaux et cartes débloquées. */
 function endRun(run: Run, victory: boolean): void {
-  clearRun();
+  if (!run.coop) clearRun();
+  if (run.coop) coopEnd(run, victory);
   activeRun = null;
   const charsBefore = new Set<string>(save.characters ?? []);
   // Dialga Primal apaisé : la run compte comme terminée (succès, complétion, déblocages) même si on tombe dans l'acte secret
@@ -1110,7 +1157,7 @@ function endRun(run: Run, victory: boolean): void {
     floor: run.floor, act: run.act, zone: run.zone.name,
     killedBy: run.lastEnemies.map((id) => ({ name: ENEMY_DEFS[id]?.name ?? id, dex: ENEMY_DEFS[id]?.dex ?? 0 })),
     deck: run.deck.map((c) => ({ id: c.defId, up: c.upgraded })), relics: [...run.relics], berries: [...run.berries],
-    exp, seed: run.seed, maxHp: run.maxHp, mode: run.mode,
+    exp, seed: run.seed, maxHp: run.maxHp, mode: run.mode, ...(run.coop ? { coopWith: run.coopWith } : {}),
     ...(rs ? { rushScore: rs.total, rushTime: Math.round(run.rushTime), rushStep: run.rushStep } : {}),
   };
   addHistory(save, record);
@@ -1204,3 +1251,64 @@ else if (dev.has('jour')) { const d = dailySetup(dev.get('jour') || undefined); 
 else if (dev.has('perso')) customHub();
 else if (['tous', 'seed', 'acte', 'evenement', 'boutique', 'combat', 'bossrush', 'tournoi', 'nuit'].some((k) => dev.has(k))) menu();
 else title();
+
+// ——— Multijoueur (coop) ———
+
+let coopMapOff: (() => void) | null = null;
+
+/** Nouvelle run à deux : comme une Ascension, avec la graine de l'hôte. */
+function startCoopRun(link: CoopLink, character: CharacterId, seed: string): void {
+  setCoopLink(link);
+  (window as unknown as { __coopLink?: CoopLink }).__coopLink = link; // tests automatisés
+  const run = new Run(seed, character, characterUnlocks(save, character), characterRelics(save, character));
+  run.applySkin(equippedSkin(save, character), skinDef(character, equippedSkin(save, character)));
+  run.coop = true;
+  run.coopWith = partnerName(link);
+  run.cogsUnlocked = false; // pas d'acte secret à deux : la run s'arrête à Dialga Primal
+  activeRun = run;
+  syncSkinLabels(run);
+  run.sharedRelics = sharedRelics();
+  if (skinDef(character, run.skin)?.typeCardsUnlocked) run.extraUnlocked = (['riolu', 'vipelierre', 'kangourex', 'caninos', 'mew', 'quelorior', 'duo', 'mime', 'munja', 'zorua', 'evoli', 'zeraora', 'brindibou', 'cremy'] as CharacterId[]).flatMap((c) => characterUnlocks(save, c));
+  run.universalCards = playableCharacters(save).flatMap((c) => characterUnlocks(save, c));
+  run.unlockedSkins = (Object.keys(SKINS) as CharacterId[]).flatMap((c) => SKINS[c].filter((k) => skinUnlocked(save, c, k)).map((k) => `${c}:${k.id}`));
+  link.onDead((why) => { if (activeRun === run && why) toast(`${why} Tu continues seul.`); });
+  showMap(run);
+}
+
+/** Quitter la partie à deux (retour à l'écran titre). */
+function coopQuit(): void {
+  coopLink()?.close();
+  setCoopLink(null);
+  activeRun = null;
+  title();
+}
+
+/** Fin de la run à deux : le partenaire, s'il joue encore, continue seul. */
+function coopEnd(_run: Run, _victory: boolean): void {
+  const link = coopLink();
+  if (link && !link.dead) { link.send({ t: 'fin' }); link.kill(''); }
+  setCoopLink(null);
+}
+
+/** Carte : ton vote et celui du partenaire. */
+function coopVoteUi(run: Run, row: number, col: number, link: CoopLink): void {
+  screen.querySelector(`.map-node[data-row="${row}"][data-col="${col}"]`)?.classList.add('coop-my-vote');
+  const ban = screen.querySelector('.coop-map-banner');
+  if (ban) ban.textContent = `Ton vote est noté. En attente de ${partnerName(link)}…`;
+  void run;
+}
+
+function coopMapBanner(link: CoopLink): void {
+  const ban = document.createElement('div');
+  ban.className = 'coop-map-banner';
+  ban.textContent = `🤝 Avec ${partnerName(link)} : choisissez ensemble la prochaine case (si vous votez différemment, une pièce décide).`;
+  screen.querySelector('.map-screen')?.appendChild(ban);
+  coopMapOff = link.listen((m) => {
+    if (m.t === 'vote') {
+      const el = screen.querySelector(`.map-node[data-row="${m.row}"][data-col="${m.col}"]`);
+      el?.classList.add('coop-their-vote');
+      if (!screen.querySelector('.coop-my-vote')) ban.textContent = `${partnerName(link)} a voté pour la case qui clignote en bleu.`;
+    }
+    return false;
+  });
+}

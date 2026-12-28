@@ -39,12 +39,14 @@ export interface TitleActions {
   onAchievements: () => void;
   onHistory: () => void;
   onSave: () => void;
+  onCoop?: () => void;
 }
 
 export function renderTitle(root: HTMLElement, a: TitleActions): void {
   const items: { cls: string; label: string; sub?: string }[] = [
     ...(a.resume ? [{ cls: 't-continue', label: 'Continuer', sub: a.resume }] : []),
     { cls: 't-play', label: a.resume ? 'Nouvelle partie' : 'Jouer' },
+    ...(a.onCoop ? [{ cls: 't-coop', label: 'Multijoueur' }] : []),
     { cls: 't-glossary', label: 'Glossaire' },
     { cls: 't-achievements', label: 'Succès' },
     { cls: 't-history', label: 'Historique' },
@@ -79,6 +81,7 @@ export function renderTitle(root: HTMLElement, a: TitleActions): void {
       if (a.resume) return confirmBox(root, 'Commencer une nouvelle partie ?', 'La run en cours sera perdue (ta progression et tes niveaux sont gardés).', 'Nouvelle partie', a.onPlay);
       return a.onPlay();
     }
+    if (t.closest('.t-coop')) return a.onCoop?.();
     if (t.closest('.t-glossary')) return a.onGlossary();
     if (t.closest('.t-achievements')) return a.onAchievements();
     if (t.closest('.t-history')) return a.onHistory();
@@ -463,7 +466,7 @@ function historyHtml(save: SaveData, openDeck: number, gallery = false, rush = f
         <div class="hist-top">
           <img class="hist-sprite" src="${asset(skinSprite(dex, r.skin))}" alt="">
           <div class="hist-main">
-            <div class="hist-title">${gallery ? `${i === 0 ? '👑 Champion en titre' : '🏆 Champion'} · ${esc(r.form)}${r.skin ? ` <small>(${esc(SKINS[r.character]?.find((k) => k.id === r.skin)?.name ?? r.skin)})</small>` : ''}` : `${r.victory ? '🏆 Victoire' : '💀 Défaite'} · ${esc(r.form)}`}</div>
+            <div class="hist-title">${gallery ? `${i === 0 ? '👑 Champion en titre' : '🏆 Champion'} · ${esc(r.form)}${r.skin ? ` <small>(${esc(SKINS[r.character]?.find((k) => k.id === r.skin)?.name ?? r.skin)})</small>` : ''}` : `${r.victory ? '🏆 Victoire' : '💀 Défaite'} · ${esc(r.form)}${r.coopWith ? ` <small class="hist-coop">🤝 avec ${esc(r.coopWith)}</small>` : ''}`}</div>
             ${rush ? `<div class="hist-rush"><span>Score <b>${r.rushScore !== undefined ? r.rushScore.toLocaleString('fr-FR') : '—'}</b></span><span>⏱ <b>${r.rushTime ? fmtChrono(r.rushTime) : '—'}</b></span><span>Étape <b>${r.victory ? RUSH_STEPS.length : Math.min(RUSH_STEPS.length, (r.rushStep ?? r.floor) + 1)} / ${RUSH_STEPS.length}</b></span></div>` : ''}
             <div class="hist-sub">${date} · ${gallery ? 'Tournoi des Champions' : rush ? 'Boss Rush · Colonnes Lances' : `étage ${r.floor} · ${esc(r.zone)}`} · ${r.deck.length} cartes · ${r.maxHp} PV max · +${r.exp} EXP</div>
             <div class="hist-killer">${r.victory ? 'Dernier adversaire :' : 'Mis K.O. par :'} ${r.killedBy.map((k) => `<span><img src="${asset(`sprites/pokemon/front/${k.dex}.png`)}" alt="">${esc(k.name)}</span>`).join('') || '—'}</div>

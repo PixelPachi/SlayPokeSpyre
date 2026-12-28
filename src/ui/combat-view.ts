@@ -73,6 +73,16 @@ export interface CombatResult {
   stolenUid?: number;
 }
 
+
+export { combatOptions, type CombatViewOpts } from '../core/combat-options';
+import { combatOptions, type CombatViewOpts } from '../core/combat-options';
+
+/** Mode Multijoueur (coop) : construit le combat à deux et se branche sur l'écran de combat. */
+export interface CoopHook {
+  build(run: Run, opts: CombatViewOpts): Combat;
+  attach(view: CombatView): void;
+}
+
 export class CombatView {
   private combat: Combat;
   private selected: number | null = null; // uid de la carte choisie
@@ -85,20 +95,12 @@ export class CombatView {
   constructor(
     private root: HTMLElement,
     private run: Run,
-    private opts: { seed: string; enemies: string[]; label: string; enemyPower?: number; boss?: boolean; elite?: boolean; oneHp?: boolean; echo?: boolean; champion?: import('../core/combat/champion').ChampionSetup },
+    private opts: { seed: string; enemies: string[]; label: string; enemyPower?: number; boss?: boolean; elite?: boolean; oneHp?: boolean; echo?: boolean; champion?: import('../core/combat/champion').ChampionSetup; coop?: CoopHook },
     private onEnd: (r: CombatResult) => void,
   ) {
     (window as unknown as { __cv?: unknown }).__cv = this; // tests automatisés (parcours complets)
     run.syncDuo();
-    this.combat = new Combat({
-      duoHp: run.duoHp ?? undefined, duoMax: run.duoHp ? { posipi: run.duoMaxOf('posipi'), negapi: run.duoMaxOf('negapi') } : undefined, relicOwner: run.relicOwner, duoFused: run.duoFused,
-      cremyCreme: run.cremyCreme, cremyFav: run.cremyFav,
-      character: run.character, deck: run.deck, enemies: opts.enemies, seed: opts.seed,
-      hp: run.hp, maxHp: run.maxHp, relics: run.relics,
-      form: run.form, disguise: run.disguise?.enemyId, disguiseCards: run.disguise?.cards, capsule: run.capsule, act: run.act, money: run.money, familiarBonus: (run.act - 1) * 3, dragonEgg: run.dragonEgg, eeveeEvo: run.eeveeEvo, eeveeTalent: run.eeveeTalent, eeveeStayed: run.eeveeStayed, eeveePlus: run.eeveePlus, enemyPower: opts.enemyPower, boss: opts.boss, elite: opts.elite, skin: run.skin, oneHp: opts.oneHp, echo: opts.echo, champion: opts.champion,
-      ally: run.mode === 'nuit' ? run.nuitAlly ?? undefined : undefined, dynamax: opts.enemies.includes('ethernatos') || (!!opts.boss && run.relics.includes('champignon-dynamax')),
-      zoneRule: run.zone.rule === 'meteo-sauvage' || run.zone.rule === 'glitch' || run.zone.rule === 'safari' || run.zone.rule === 'tera' ? run.zone.rule : run.zone.rule === 'ultra' ? run.ultraRule : undefined,
-    });
+    this.combat = opts.coop ? opts.coop.build(run, opts) : new Combat(combatOptions(run, opts));
     // Test : ?meteo=neige,champ-herbu installe une météo / un champ dès le début
     for (const id of (new URLSearchParams(location.search).get('meteo') ?? '').split(',').filter(Boolean)) this.combat.setField(id as never);
     this.combat.drainEvents();
@@ -122,6 +124,7 @@ export class CombatView {
     this.render();
     (window as unknown as { __test: unknown }).__test = this; // tests automatisés : le combat en cours
     if (this.combat.pendingChoice) setTimeout(() => this.showChoice(), 600); // Coffret de Pralinés dès le premier tour
+    opts.coop?.attach(this);
     // Le fond Gemini de la zone remplace le décor de secours dès qu'il existe
     const bg = this.run.zone.background;
     if (!BG_LOADED.has(bg)) {
