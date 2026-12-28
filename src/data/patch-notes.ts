@@ -6,7 +6,7 @@ export const PATCH_NOTES: PatchNote[] = [
     date: '28 décembre 2026',
     title: 'Crèmy : skins Wagashi et Chocolatière',
     items: [
-      'Nouveau skin Wagashi (gagner 2 parties avec Crèmy) : ses sucreries deviennent des pâtisseries japonaises (Mochi Fraise, Dorayaki, Nerikiri, Konpeitō, Dango, Sakura Mochi, Taiyaki). Cérémonie du Thé : déguster 3 sortes de sucreries dans le même tour pioche 2 cartes et donne 1 PA.',
+      'Nouveau skin Wagashi (devenir 2 fois Charmilly Crème Matcha) : ses sucreries deviennent des pâtisseries japonaises (Mochi Fraise, Dorayaki, Nerikiri, Konpeitō, Dango, Sakura Mochi, Taiyaki). Cérémonie du Thé : déguster 3 sortes de sucreries dans le même tour pioche 2 cartes et donne 1 PA.',
       'Nouveau skin Chocolatière (vaincre 15 Pokémon dominants avec Crèmy) : ses sucreries deviennent des pralinés (Praliné Cerise, Truffe Noire, Cœur Praliné, Étoile Dorée, Palet Menthe, Fleur de Cacao, Ruban Caramel). Ses cartes Coffret (Boîte de Chocolats, Papillote) te font choisir 1 praliné parmi 3 ; avec Écrin Doré, chaque praliné pioche aussi 1 carte.',
       'Les sucreries des skins ont leurs propres effets : Mochi Fraise (soin selon la variété), Dorayaki (Protection selon les sucreries posées), Nerikiri (Attraction sur tous, puis dégâts), Konpeitō (3 petits coups), Dango (pioche, puis PA), Sakura Mochi (Vampigraine qui soigne), Taiyaki (dégâts à tous) ; Praliné Cerise (soin et Arôme), Truffe Noire (Poison), Cœur Praliné (soin), Étoile Dorée (₽), Palet Menthe (pioche), Fleur de Cacao (Brûlure), Ruban Caramel (baisse l’Attaque).',
       'Il paraît qu’un festin légendaire attend les Crèmy les plus gourmands… (secret)',

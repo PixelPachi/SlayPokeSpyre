@@ -120,3 +120,13 @@ describe('Secret de Crèmy', () => {
     expect((c.player.statuses.attaque ?? 0) - atk).toBe(50);
   });
 });
+
+describe('Déblocage du skin Wagashi', () => {
+  it('2 parties en Charmilly Crème Matcha débloquent Wagashi', async () => {
+    const { recordRunStats, newSave } = await import('../src/core/save') as never as { recordRunStats: (s: unknown, c: string, st: Record<string, number>) => { id: string }[]; newSave?: () => unknown };
+    const { loadSave } = await import('../src/core/save') as never as { loadSave: () => unknown };
+    const s = (newSave ?? loadSave)() as never;
+    expect(recordRunStats(s, 'cremy', { 'ko-matcha': 1 }).map((k) => k.id)).not.toContain('wagashi');
+    expect(recordRunStats(s, 'cremy', { 'ko-matcha': 1 }).map((k) => k.id)).toContain('wagashi');
+  });
+});

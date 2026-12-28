@@ -183,8 +183,8 @@ export const SKINS: Record<CharacterId, SkinDef[]> = {
     deck: ['noe-ball-glace', 'noe-ball-glace', 'noe-ball-glace', 'noe-guirlande', 'noe-guirlande', 'noe-guirlande', 'noe-faux-chage', 'noe-faux-chage', 'noe-depit-mere-noel', 'noe-depit-mere-noel'],
   }],
   cremy: [shinyPassive('Crème Scintillante : garde Voile Sucré ; +1 Étincelle par sucrerie dégustée ; une carte chromatique pose une sucrerie au hasard.'), primordial('Crèmy', [868, 869], { perks: ['Gagne le type Dragon.', 'Charmilly Primordial n’a qu’une seule forme, quelle que soit sa crème.'] }), {
-    id: 'wagashi', name: 'Wagashi', stat: 'wins', goal: 2, dex: [868, 86910, 86911, 86912, 86913, 86914, 86915, 86916, 86920, 86921, 86922, 86923, 86924, 86925, 86926, 86940, 86941, 86942, 86943, 86944, 86945, 86946],
-    goalText: 'Gagner 2 parties avec Crèmy. Ses sucreries deviennent des pâtisseries japonaises (Mochi Fraise, Dorayaki, Nerikiri, Konpeitō, Dango, Sakura Mochi, Taiyaki), et la Cérémonie du Thé récompense la variété.',
+    id: 'wagashi', name: 'Wagashi', stat: 'ko-matcha', goal: 2, dex: [868, 86910, 86911, 86912, 86913, 86914, 86915, 86916, 86920, 86921, 86922, 86923, 86924, 86925, 86926, 86940, 86941, 86942, 86943, 86944, 86945, 86946],
+    goalText: 'Devenir 2 fois Charmilly Crème Matcha (dans 2 parties). Ses sucreries deviennent des pâtisseries japonaises (Mochi Fraise, Dorayaki, Nerikiri, Konpeitō, Dango, Sakura Mochi, Taiyaki), et la Cérémonie du Thé récompense la variété.',
     talent: { name: 'Cérémonie du Thé', text: 'Garde Voile Sucré. La première fois de chaque tour que tu dégustes 3 sortes de sucreries différentes : pioche 2 cartes et gagne 1 PA. Charmilly a le choix entre 3 crèmes : Sakura, Matcha et Yuzu.' },
     perks: ['Ses sucreries sont des wagashi : mêmes effets, nouveaux noms et nouvelles orbes.', 'Charmilly Wagashi : crème Sakura, Matcha ou Yuzu.'],
     deck: ['wag-coup-d-eventail', 'wag-coup-d-eventail', 'wag-coup-d-eventail', 'wag-coup-d-eventail', 'wag-garde-du-salon', 'wag-garde-du-salon', 'wag-garde-du-salon', 'wag-garde-du-salon', 'wag-plateau-de-the', 'wag-degustation-du-the'],

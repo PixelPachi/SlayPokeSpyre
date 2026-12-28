@@ -1145,6 +1145,8 @@ function endRun(run: Run, victory: boolean): void {
     shinies: run.shiniesMet, elites: run.elitesDefeated, bosses: run.bossesDefeated, combats: run.combatsWon, wins: cleared ? 1 : 0,
     ...Object.fromEntries(Object.entries(run.typeKills ?? {}).map(([t, n]) => [`ko-${t}`, n])),
     maxMoney: Math.max(run.maxMoney ?? 0, run.money),
+    // Crèmy : parties où il est devenu Charmilly Crème Matcha (débloque le skin Wagashi)
+    ...(run.character === 'cremy' && run.cremyCreme === 'matcha' ? { 'ko-matcha': 1 } : {}),
   }, run.bossIds);
   // Mew Onirique : les Pokémon endormis comptent quel que soit le personnage joué
   if (run.mode !== 'perso' && run.character !== 'mew' && (run.typeKills.sommeil || run.typeKills.glitch)) {
