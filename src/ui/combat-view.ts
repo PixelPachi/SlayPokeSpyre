@@ -484,10 +484,11 @@ export class CombatView {
   /** Crèmy : sucreries posées au-dessus de sa tête (la première est la prochaine dégustée). */
   private sweetsGauge(): string {
     const c = this.combat;
-    // en arc de cercle au-dessus de sa tête, comme les orbes du Défectueux (la première à gauche)
+    // en arc de cercle au-dessus de sa tête, comme les orbes du Défectueux : de droite à gauche (la première,
+    // prochaine dégustée, à droite ; les nouvelles arrivent à gauche)
     const n = c.crem.slots;
     const spread = Math.min(150, 34 * (n - 1));
-    const pos = (i: number) => { const a = ((n > 1 ? -spread / 2 + (spread * i) / (n - 1) : 0) * Math.PI) / 180; return `left:calc(50% + ${Math.round(Math.sin(a) * 96) - 22}px);top:${Math.round(-Math.cos(a) * 96) + 96}px`; };
+    const pos = (i: number) => { const a = ((n > 1 ? spread / 2 - (spread * i) / (n - 1) : 0) * Math.PI) / 180; return `left:calc(50% + ${Math.round(Math.sin(a) * 96) - 22}px);top:${Math.round(-Math.cos(a) * 96) + 96}px`; };
     const slots = Array.from({ length: n }, (_, i) => {
       const o = c.crem.orbs[i];
       if (!o) return `<span class="sweet orb empty" style="${pos(i)}" data-tip="Emplacement de sucrerie libre"><img class="orb-shell" src="${asset(orbImage('vide'))}" alt=""></span>`;
