@@ -32,6 +32,8 @@ export interface CremState {
   ceremonies: number;
   /** Maître de Thé : Arôme gagné pour le tour, retiré au tour suivant. */
   teaArome: number;
+  /** Secret : le Grand Buffet (les 7 sucreries posées en même temps) est déjà arrivé ce combat. */
+  buffet?: boolean;
 }
 export const newCremState = (): CremState => ({ orbs: [], slots: 3, eaten: 0, creme: null, fav: null, spoon: false, tempArome: 0, charges: [], oven: [], baked: 0, turnEaten: [], ceremonies: 0, teaArome: 0 });
 export const MAX_SLOTS = 8;
@@ -148,6 +150,14 @@ export function poser(c: Combat, o: OrnId | 'hasard', counts = true): void {
   if (counts) c.achAdd(`crem-${id}`); // l'ornement le plus posé à l'acte 1 devient le favori de Charmilly
   if (counts) c.achAdd('crem-pose');
   c.achPeak('crem-orbs', c.crem.orbs.length);
+  // Secret : les 7 sucreries posées en même temps → Grand Buffet (+50 Attaque, +50 Défense), une fois par combat
+  if (isCremy(c) && !c.crem.buffet && ORN_IDS.every((x) => c.crem.orbs.includes(x))) {
+    c.crem.buffet = true;
+    c.addStatus(c.player, 'player', 'attaque', 50);
+    c.addStatus(c.player, 'player', 'defense', 50);
+    c.events.push({ type: 'player-move', name: '✨ Grand Buffet ! Les 7 sucreries réunies : +50 Attaque, +50 Défense !' });
+    c.achAdd('crem-buffet');
+  }
   c.events.push({ type: 'player-move', name: `${ORNS[id].icon} ${ORNS[id].name} posé${ornMasc(id) ? '' : 'e'}` });
 }
 

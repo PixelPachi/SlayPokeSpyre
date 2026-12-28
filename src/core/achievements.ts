@@ -153,6 +153,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   { id: 'brin-execution', name: 'Flèche du destin', icon: '☠️', char: 'brindibou', text: 'Exécuter un gardien ou un Pokémon dominant Cloué.', check: (c) => n(c, 'brindibou', 'brinExecBoss') >= 1 },
   { id: 'crem-gourmet', name: 'Fin gourmet', icon: '🍰', char: 'cremy', text: 'Déguster 10 sucreries dans un même combat avec Crèmy.', check: (c) => n(c, 'cremy', 'crem-deguste') >= 10 },
   { id: 'crem-vitrine', name: 'Vitrine complète', icon: '🍬', char: 'cremy', text: 'Avoir 5 sucreries posées en même temps avec Crèmy.', check: (c) => n(c, 'cremy', 'crem-orbs') >= 5 },
+  { id: 'crem-buffet', name: 'Grand Buffet', icon: '🍱', char: 'cremy', hard: true, text: 'Préparer un festin légendaire avec Crèmy… (secret)', check: (c) => n(c, 'cremy', 'crem-buffet') >= 1 },
   { id: 'crem-charmilly', name: 'Chef pâtissier', icon: '🎂', char: 'cremy', hard: true, text: 'Apaiser Dialga Primal avec Charmilly.', check: (c) => won(c) && c.run!.character === 'cremy' },
   { id: 'crem-tricolore', name: 'Mélange parfait', icon: '🌈', char: 'cremy', hard: true, text: 'Apaiser Dialga Primal avec Charmilly Mélange Tricolore.', check: (c) => won(c) && c.run!.character === 'cremy' && c.run!.cremyCreme === 'tricolore' },
   // ——— Porygon ———

@@ -104,3 +104,17 @@ describe('Sucreries des skins : leurs propres effets', () => {
     expect(c.moneyGained - m).toBe(10);
   });
 });
+
+describe('Secret de Crèmy', () => {
+  it('Grand Buffet : les 7 sucreries posées en même temps → +50 Attaque et +50 Défense, une seule fois', () => {
+    const { c } = setup([], 'shiny');
+    c.crem.slots = 8; c.crem.orbs = ['fraise', 'baie', 'coeur', 'etoile', 'trefle', 'fleur']; c.crem.charges = [0, 0, 0, 0, 0, 0];
+    const atk = c.player.statuses.attaque ?? 0;
+    c.resolve({ kind: 'cremy', id: 'poser', n: 1, o: 'ruban' } as never, cardDef('crem-noeud-ruban'), undefined);
+    expect((c.player.statuses.attaque ?? 0) - atk).toBe(50);
+    expect(c.player.statuses.defense).toBe(50);
+    c.crem.orbs.shift(); c.crem.charges.shift();
+    c.resolve({ kind: 'cremy', id: 'poser', n: 1, o: 'fraise' } as never, cardDef('crem-noeud-ruban'), undefined);
+    expect((c.player.statuses.attaque ?? 0) - atk).toBe(50);
+  });
+});
