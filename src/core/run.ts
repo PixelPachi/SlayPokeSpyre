@@ -964,7 +964,7 @@ export class Run {
       if (pick) out.push(pick.id);
     }
     // Multijoueur : une carte de coopération remplace parfois la dernière proposée
-    if (this.coop && kind !== 'boutique' && out.length && this.rng.next() < (kind === 'combat' ? 0.3 : 0.5)) {
+    if (this.coop && kind !== 'boutique' && out.length && this.rng.next() < (kind === 'combat' ? 0.1 : 0.2)) {
       const rarity = this.rollRarity(kind);
       const pool = COOP_CARDS.filter((c) => !out.includes(c.id));
       const opts = pool.filter((c) => c.rarity === rarity);

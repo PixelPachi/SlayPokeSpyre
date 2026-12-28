@@ -1325,5 +1325,8 @@
 "Multijoueur : corrections": "Multiplayer: fixes",
 "Multijoueur : la Team Rocket se combat à deux, même quand sa montgolfière plane au-dessus d’une case de combat.": "Multiplayer: Team Rocket is fought together, even when their balloon floats over a battle node.",
 "Multijoueur : Carton Rouge fait bien 5 dégâts (les PV en plus des ennemis le grossissaient), et les objets de début de combat de ton partenaire touchent aussi les ennemis.": "Multiplayer: Red Card deals exactly 5 damage (the enemies’ extra HP inflated it), and your partner’s start-of-battle held items also hit the enemies.",
-"Multijoueur : le bouton « Fin du tour » se débloque dès que c’est ton tour, sans devoir jouer une carte.": "Multiplayer: the “End turn” button unlocks as soon as it’s your turn, without having to play a card."
+"Multijoueur : le bouton « Fin du tour » se débloque dès que c’est ton tour, sans devoir jouer une carte.": "Multiplayer: the “End turn” button unlocks as soon as it’s your turn, without having to play a card.",
+"Multijoueur : équilibrage": "Multiplayer: balance",
+"Multijoueur : les ennemis ont maintenant ×2 PV, et leurs attaques font 40 % de dégâts en plus (au lieu de 80 %) : les coups super efficaces de l’acte 1 piquaient vraiment trop.": "Multiplayer: enemies now have ×2 HP, and their attacks deal 40% more damage (instead of 80%): act 1 super-effective hits stung way too much.",
+"Multijoueur : les cartes de coopération tombent moins souvent (10 % des récompenses de combat, 20 % après un dominant ou un gardien).": "Multiplayer: co-op cards drop less often (10% of battle rewards, 20% after a Totem Pokémon or a guardian)."
 }

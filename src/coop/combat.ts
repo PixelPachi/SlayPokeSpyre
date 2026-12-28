@@ -36,9 +36,9 @@ const AOE = ['ampleur', 'blizzard', 'eboulement', 'eclat-magique', 'eruption', '
 export const isAoe = (m: { id: string; damage?: number } | undefined): boolean => !!m && m.damage !== undefined && AOE.some((a) => m.id === a || m.id.startsWith(`${a}-`));
 
 /** Les ennemis ont plus de PV à deux. */
-export const COOP_HP = 1.7;
+export const COOP_HP = 2;
 /** … et frappent un peu plus fort (dégâts de leurs attaques). */
-export let COOP_DMG = 1.8;
+export let COOP_DMG = 1.4;
 export const setCoopDmg = (x: number): void => { COOP_DMG = x; };
 
 type Ctx = Record<string, unknown>;

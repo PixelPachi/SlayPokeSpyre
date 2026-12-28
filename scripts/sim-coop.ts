@@ -10,7 +10,7 @@ import type { Net } from '../src/coop/net';
 import type { CharacterId } from '../src/core/model';
 
 coopTiming.scale = 0;
-const DMG = Number(process.argv[2] ?? 1.8);
+const DMG = Number(process.argv[2] ?? 1.4);
 coopMod.setCoopDmg(DMG);
 const RUNS = Number(process.argv[3] ?? 6);
 const tick = async (n = 20) => { for (let i = 0; i < n; i++) await new Promise((r) => setTimeout(r, 0)); };
@@ -97,7 +97,7 @@ for (let k = 0; k < RUNS; k++) {
   }
 }
 const avg = (a: number[]) => a.reduce((x, y) => x + y, 0) / Math.max(1, a.length);
-console.log(`Dégâts ennemis ×${DMG} (PV ×1,7)`);
+console.log(`Dégâts ennemis ×${DMG} (PV ×2)`);
 console.log('situation        | solo : PV perdus  victoires  tours | duo : PV perdus/joueur  victoires  tours');
 for (const [k, v] of Object.entries(stats)) {
   console.log(`${k.padEnd(16)} | ${(avg(v.s) * 100).toFixed(0).padStart(5)} %   ${(v.sw / v.s.length * 100).toFixed(0).padStart(5)} %  ${avg(v.st).toFixed(1).padStart(5)} | ${(avg(v.c) * 100).toFixed(0).padStart(5)} %   ${(v.cw / v.c.length * 100).toFixed(0).padStart(5)} %  ${avg(v.ct).toFixed(1).padStart(5)}`);

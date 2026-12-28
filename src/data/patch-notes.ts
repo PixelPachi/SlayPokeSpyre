@@ -4,6 +4,14 @@ export interface PatchNote { date: string; title: string; items: string[] }
 export const PATCH_NOTES: PatchNote[] = [
   {
     date: '28 décembre 2026',
+    title: 'Multijoueur : équilibrage',
+    items: [
+      'Multijoueur : les ennemis ont maintenant ×2 PV, et leurs attaques font 40 % de dégâts en plus (au lieu de 80 %) : les coups super efficaces de l’acte 1 piquaient vraiment trop.',
+      'Multijoueur : les cartes de coopération tombent moins souvent (10 % des récompenses de combat, 20 % après un dominant ou un gardien).',
+    ],
+  },
+  {
+    date: '28 décembre 2026',
     title: 'Multijoueur : corrections',
     items: [
       'Multijoueur : la Team Rocket se combat à deux, même quand sa montgolfière plane au-dessus d’une case de combat.',
