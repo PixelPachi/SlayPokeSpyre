@@ -99,7 +99,7 @@ function openSettings(): void {
   const v = volumes();
   const st = settings();
   const speeds: [number, string][] = [[1, 'Normale'], [1.6, 'Rapide'], [2.5, 'Très rapide']];
-  const toggle = (k: 'endTurnHint' | 'bigCards' | 'reduceFx', title: string, sub: string) =>
+  const toggle = (k: 'endTurnHint' | 'reduceFx', title: string, sub: string) =>
     `<label class="st-toggle"><input type="checkbox" data-t="${k}" ${st[k] ? 'checked' : ''}><div><b>${title}</b><small>${sub}</small></div></label>`;
   const panel = document.createElement('div');
   panel.className = 'settings-panel';
@@ -113,7 +113,6 @@ function openSettings(): void {
     <div class="st-seg">${speeds.map(([k, l]) => `<button data-speed="${k}" class="${st.speed === k ? 'on' : ''}">${l}</button>`).join('')}</div>
     <h3>Confort</h3>
     ${toggle('endTurnHint', 'Rappel de fin de tour', 'Le bouton « Fin du tour » s’illumine quand tu n’as plus aucune carte jouable.')}
-    ${toggle('bigCards', 'Cartes en grand', 'Les cartes de ta main s’agrandissent beaucoup plus au survol, pour mieux les lire.')}
     ${toggle('reduceFx', 'Moins d’effets', 'Pas de flashs, d’éclairs ni de tremblements d’écran.')}
     <button class="btn primary st-close">Fermer</button>
   </div>`;
@@ -138,7 +137,7 @@ function openSettings(): void {
     panel.querySelectorAll('[data-speed]').forEach((x) => x.classList.toggle('on', x === btn));
   }));
   panel.querySelectorAll<HTMLInputElement>('[data-t]').forEach((inp) => inp.addEventListener('change', () => {
-    setSetting(inp.dataset.t as 'endTurnHint' | 'bigCards' | 'reduceFx', inp.checked);
+    setSetting(inp.dataset.t as 'endTurnHint' | 'reduceFx', inp.checked);
   }));
 }
 

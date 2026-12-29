@@ -3168,7 +3168,6 @@ html.mobile .gift-item img { width: 48px; height: 48px; }
 /* Réglages : rappel de fin de tour, cartes en grand, moins d'effets, vitesse */
 .end-turn.nothing-left:not(:disabled) { animation: endHint 1.3s ease-in-out infinite; }
 @keyframes endHint { 50% { box-shadow: 0 0 0 3px #fff8, 0 0 24px 6px #ffd34acc; transform: scale(1.06); } }
-html.big-cards .hand .card:hover, html.big-cards .hand .card.selected { transform: translateY(-95px) scale(1.5); z-index: 30; }
 html.reduce-fx .lightning, html.reduce-fx .vfx-flash, html.reduce-fx .mi-flash, html.reduce-fx .grudge-flash { display: none !important; }
 html.reduce-fx .vfx-shake, html.reduce-fx .loot-row.shake, html.reduce-fx .chest-shake * { animation: none !important; }
 html.reduce-fx .end-turn.nothing-left:not(:disabled) { animation: none; box-shadow: 0 0 0 3px #ffd34a; }

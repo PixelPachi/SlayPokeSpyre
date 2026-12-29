@@ -10,7 +10,6 @@ export const PATCH_NOTES: PatchNote[] = [
       'Son : volume de la musique et des effets, couper le son.',
       'Vitesse des combats : Normale, Rapide ou Très rapide (le tour ennemi et ses cartes passent plus vite).',
       'Rappel de fin de tour : le bouton « Fin du tour » s’illumine quand tu n’as plus aucune carte jouable.',
-      'Cartes en grand : les cartes de ta main s’agrandissent davantage au survol.',
       'Moins d’effets : plus de flashs, d’éclairs ni de tremblements d’écran.',
     ],
   },
