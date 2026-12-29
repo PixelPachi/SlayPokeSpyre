@@ -1454,8 +1454,8 @@ function coopEnd(run: Run, victory: boolean): void {
 function coopHead(link: CoopLink, i: number): string {
   const p = link.players[i];
   if (!p) return '';
-  const base = asset(`ui/tetes/${p.character}.png?v=5`);
-  const src = p.skin ? asset(`ui/tetes/${p.character}-${p.skin}.png?v=5`) : base;
+  const base = asset(`ui/tetes/${p.character}.png?v=6`);
+  const src = p.skin ? asset(`ui/tetes/${p.character}-${p.skin}.png?v=6`) : base;
   return `<img class="coop-vote-head" data-p="${i}" src="${src}" onerror="if(this.src!=='${base}')this.src='${base}'" alt="" data-tip="Vote de ${esc(i === link.me ? 'toi' : p.name)}">`;
 }
 /** Ajoute la tête du joueur i sur un élément (case de la carte, choix d'événement), une seule fois. */
