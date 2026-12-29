@@ -13,7 +13,7 @@ import { hasTrack, installAudioUnlock, playCry, playTheme, setSoundMode, setVolu
 import '@fontsource/lilita-one/400.css';
 import './ui/style.css';
 import type { CharacterId } from './core/model';
-import { randomSeed } from './core/rng';
+import { randomSeed, Rng } from './core/rng';
 import { BOSS_ROW, CELL_HP, CELLS_FOR_CARD, ZYGARDE_CARD, LAST_ACT, Run, runHooks, SECRET_ACT, SUMMIT_STEPS, RUSH_STEPS, fmtChrono, rushScore } from './core/run';
 import { SIGNATURE_CARDS, SKIN_SIGNATURE_CARDS } from './data/events-celebi';
 import { renderModeSelect, renderRushMap, renderRushDraft, renderRushIntro, type GameMode } from './ui/rush-view';
@@ -945,6 +945,12 @@ function enterNode(run: Run, row: number, col: number, coopWhat?: { what: string
       case 'tresor':
         return renderTreasure(screen, run, back);
       case 'coffre':
+        if (run.coop && coopLink() && !coopLink()!.dead) {
+          // Multijoueur : voleur ou trésor, c'est pareil pour tout le monde (même tirage partout) ; le voleur se combat ensemble
+          const r = new Rng(`${run.seed}-coffre-${run.act}-${run.floor}-${run.pos ? `${run.pos.row}.${run.pos.col}` : 's'}`);
+          const thief = r.next() < 0.25 ? (r.next() < 0.1 ? 'gromago' : 'mordudor') : null;
+          return renderChest(screen, run, back, (who, onWin) => thiefFight(run, who, onWin, true), { thief });
+        }
         return renderChest(screen, run, back, (who, onWin) => thiefFight(run, who, onWin));
       case 'pension':
         return renderPension(screen, run, back);
@@ -1081,13 +1087,20 @@ function fight(run: Run, type: 'combat' | 'elite' | 'boss', coopFight = false, c
 }
 
 /** Coffre mystère piégé : Mordudor (vole une carte rare et s'enfuit) ou Gromago (vole des Pokédollars). */
-function thiefFight(run: Run, who: string, onWin: () => void): void {
+function thiefFight(run: Run, who: string, onWin: () => void, coopFight = false, co?: { enemies: string[]; partners: Record<number, Record<string, unknown>>; key: string }): void {
   clear();
+  // Multijoueur : tout le monde affronte le voleur ensemble (chacun arrive quand il a ouvert son coffre)
+  const link = coopLink();
+  if (run.coop && coopFight && !co && link && !link.dead) {
+    waitScreen(screen, `En attente de ${partnerName(link)}…`, () => coopQuit());
+    void fightSync(link, run, 'coffre', () => [who]).then((r) => { if (activeRun === run) thiefFight(run, who, onWin, !!r, r ?? undefined); });
+    return;
+  }
   const power = [1, 1, 1.5, 2.1, 2.4][run.act] ?? 2.4;
   run.lastEnemies = [who];
   view = new CombatView(
     screen, run,
-    { seed: `${run.seed}-${run.floor}-coffre`, enemies: [who], label: 'Pokémon dominant', elite: true, enemyPower: power },
+    { seed: `${run.seed}-${run.floor}-coffre`, enemies: co ? co.enemies : [who], label: 'Pokémon dominant', elite: true, enemyPower: power, coop: co && link ? new CoopCombat(link, co.partners, co.key) : undefined },
     (r) => {
       clear();
       run.hp = r.hp;

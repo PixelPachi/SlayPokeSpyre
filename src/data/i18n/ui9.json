@@ -1512,5 +1512,9 @@
 "Multijoueur : un choix encore ouvert au moment de la victoire (ex. une carte Bad Egg de Porygon) ne bloque plus l’écran des récompenses.": "Multiplayer: a choice still open at the moment of victory (e.g. one of Porygon’s Bad Egg cards) no longer blocks the rewards screen.",
 "Multijoueur : une coche ✅ s’affiche au-dessus de chaque Pokémon qui a cliqué sur « Fin du tour » (le tien aussi), pour voir d’un coup d’œil qui joue encore.": "Multiplayer: a ✅ check mark appears above every Pokémon that clicked “End turn” (yours too), so you can see at a glance who is still playing.",
 "* a fini son tour": "* has finished their turn",
-"Tu as fini ton tour": "You have finished your turn"
+"Tu as fini ton tour": "You have finished your turn",
+"Multijoueur : coffres mystère partagés": "Multiplayer: shared mystery chests",
+"Multijoueur : le contenu d’un coffre mystère est le même pour tout le monde. Soit chacun reçoit son trésor, soit Mordudor (ou Gromago) surgit, et vous le combattez tous ensemble.": "Multiplayer: a mystery chest holds the same thing for everyone. Either everyone gets their treasure, or Gimmighoul (or Gholdengo) jumps out and you all fight it together.",
+"Si c’est un voleur, il ne laisse partir personne : « Le laisser » lance aussi le combat. Après la victoire, chacun reçoit le butin.": "If it’s a thief, it won’t let anyone leave: “Leave it” starts the fight too. After the victory, everyone gets the loot.",
+"Le coffre bondit vers toi… impossible de le laisser !": "The chest leaps at you… no way to leave it!"
 }

@@ -4,6 +4,14 @@ export interface PatchNote { date: string; title: string; items: string[] }
 export const PATCH_NOTES: PatchNote[] = [
   {
     date: '29 décembre 2026',
+    title: 'Multijoueur : coffres mystère partagés',
+    items: [
+      'Multijoueur : le contenu d’un coffre mystère est le même pour tout le monde. Soit chacun reçoit son trésor, soit Mordudor (ou Gromago) surgit, et vous le combattez tous ensemble.',
+      'Si c’est un voleur, il ne laisse partir personne : « Le laisser » lance aussi le combat. Après la victoire, chacun reçoit le butin.',
+    ],
+  },
+  {
+    date: '29 décembre 2026',
     title: 'Multijoueur : deux blocages corrigés',
     items: [
       'Multijoueur : une coche ✅ s’affiche au-dessus de chaque Pokémon qui a cliqué sur « Fin du tour » (le tien aussi), pour voir d’un coup d’œil qui joue encore.',

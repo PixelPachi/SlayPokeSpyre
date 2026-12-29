@@ -22,7 +22,10 @@ const refreshBar = (root: HTMLElement, run: Run, label: string) => {
 };
 
 /** Coffre mystère : ton Pokémon à gauche, le coffre (Mordudor ?) à droite ; on clique dessus pour l'ouvrir. */
-export function renderChest(root: HTMLElement, run: Run, done: Done, thief?: (enemy: string, onWin: () => void) => void): void {
+/** Multijoueur : ce qu'il y a dans le coffre est le même pour tout le monde (tiré à l'entrée de la case). */
+export interface ChestShared { thief: 'mordudor' | 'gromago' | null }
+
+export function renderChest(root: HTMLElement, run: Run, done: Done, thief?: (enemy: string, onWin: () => void) => void, shared?: ChestShared): void {
   const big = run.rng.next() < 0.25;
   const openSrc = asset('ui/coffre/scene-ouvert.webp');
   new Image().src = openSrc;
@@ -33,7 +36,11 @@ export function renderChest(root: HTMLElement, run: Run, done: Done, thief?: (en
   }), 'shop-screen shop-place');
   bindDeck(root, run);
   const scene = root.querySelector<HTMLElement>('.shop-scene')!;
-  root.querySelector('.leave-chest')!.addEventListener('click', done);
+  // Multijoueur : si c'est un voleur, il ne laisse partir personne (le combat se fait à plusieurs)
+  root.querySelector('.leave-chest')!.addEventListener('click', () => {
+    if (shared?.thief && thief && !opened) { opened = true; root.querySelector<HTMLButtonElement>('.leave-chest')!.disabled = true; bubble('Le coffre bondit vers toi… impossible de le laisser !'); scene.classList.add('chest-shake'); window.setTimeout(() => openChest(), 700); return; }
+    done();
+  });
   let opened = false;
   root.querySelector('.shop-keeper')!.addEventListener('click', () => {
     if (opened) return;
@@ -46,8 +53,9 @@ export function renderChest(root: HTMLElement, run: Run, done: Done, thief?: (en
   const openChest = () => {
     scene.classList.remove('chest-shake');
     // 1 chance sur 4 : le coffre était un Mordudor ! (1 fois sur 10, c'est Gromago)
-    if (thief && run.rng.next() < 0.25) {
-      const who = run.rng.next() < 0.1 ? 'gromago' : 'mordudor';
+    const isThief = shared ? !!shared.thief : !!thief && run.rng.next() < 0.25;
+    if (thief && isThief) {
+      const who = shared?.thief ?? (run.rng.next() < 0.1 ? 'gromago' : 'mordudor');
       scene.style.backgroundImage = `url('${openSrc}')`; // il bondit hors du coffre
       scene.insertAdjacentHTML('beforeend', `<img class="chest-thief-pop" src="${asset(`sprites/pokemon/front/${who === 'gromago' ? 1000 : 999}.png`)}" alt="">`);
       root.querySelector('.shop-title .node-title')!.textContent = who === 'gromago' ? 'Gromago surgit du coffre !' : 'Le coffre était un Mordudor !';
