@@ -1,3 +1,4 @@
+import { coopOf } from '../coop-api';
 // Moteur générique des statuts : pose (avec règles de filtrage), cycle de vie (début / fin de tour),
 // modificateurs de dégâts et réactions aux coups. Le comportement propre à chaque statut vit dans les
 // fichiers de famille (dots, durations, walls, shields, skip-turn, stats) ou dans un fichier dédié
@@ -63,7 +64,10 @@ export function addStatus(c: Combat, f: Fighter, who: Who, status: StatusId, sta
   const x: ApplyCtx = { c, f, who, status, stacks, requested: stacks };
   for (const rule of BEFORE_APPLY) if (rule(x)) return;
   STATUS_DEFS[x.status]?.beforeStack?.(x);
-  const v = (f.statuses[x.status] ?? 0) + x.stacks;
+  const before = f.statuses[x.status] ?? 0;
+  const v = before + x.stacks;
+  // Multijoueur : on retient qui a posé le Poison, la Brûlure, la Vampigraine… sur cet ennemi
+  if (typeof who === 'number' && x.stacks > 0 && DOT_ORDER.includes(x.status)) coopOf(c)?.markDot(who, x.status, before <= 0);
   if (v === 0) delete f.statuses[x.status];
   else f.statuses[x.status] = v;
   STATUS_DEFS[x.status]?.afterStack?.(x, v);
@@ -98,6 +102,21 @@ export function tickDots(c: Combat, f: Fighter, who: Who): void {
     const n = f.statuses[s] ?? 0;
     if (n <= 0 || f.hp <= 0) continue;
     const def = DOT_DEFS[s] ?? {};
+    // Multijoueur : sur un ennemi, ce sont les objets et talents de ceux qui ont posé le statut qui comptent
+    // (et la Vampigraine soigne chacun d'eux)
+    const co = typeof who === 'number' ? coopOf(c) : null;
+    const owners = co?.dotOwners(who as number, s) ?? [];
+    if (co && owners.length) {
+      const each = <T>(fn: () => T): T[] => owners.map((o) => co.asPlayer(o, fn));
+      if (def.replaceTick && each(() => def.replaceTick!(c, f, who, n)).some(Boolean)) continue;
+      const hpBefore = f.hp;
+      c.loseHp(f, who, n + Math.max(0, ...each(() => def.extraDamage?.(c, who) ?? 0)), s);
+      const drained = Math.min(n, Math.max(0, hpBefore - f.hp));
+      if (def.afterTick) for (const o of owners) if (co.playerAlive(o)) co.asPlayer(o, () => def.afterTick!(c, f, who, drained)); // un joueur K.O. ne récupère rien
+      if (each(() => !!def.keepsStacks?.(c, who)).some(Boolean)) continue;
+      decrement(f, s);
+      continue;
+    }
     if (def.replaceTick?.(c, f, who, n)) continue;
     const hpBefore = f.hp;
     c.loseHp(f, who, n + (def.extraDamage?.(c, who) ?? 0), s);

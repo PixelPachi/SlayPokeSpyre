@@ -205,4 +205,23 @@ describe('Multijoueur : objets de coopération', () => {
     await duel(['riolu', 'caninos'], ['rattatac', 'zigzaton'], 10, true, [all, all]);
     await duel(['cremy', 'zorua'], ['rattatac', 'zigzaton'], 10, false, [all, []]);
   }, 30000);
+  it('Vampigraine : seul celui qui l’a posée se soigne, ou les deux s’ils l’ont posée tous les deux', () => {
+    const run = (both: boolean) => {
+      const { co, cs } = setup([[], []]);
+      const k = co[0] as unknown as { swapTo(i: number): void; ctx: { player: { hp: number; maxHp: number } }[] };
+      const c = cs[0], e = c.enemies[0];
+      e.hp = e.maxHp = 200;
+      k.swapTo(0); c.player.hp = 10; c.addStatus(e, e.uid, 'vampigraine', 6);
+      k.swapTo(1); c.player.hp = 10; if (both) c.addStatus(e, e.uid, 'vampigraine', 6);
+      // l'ennemi agit en visant l'invité : c'est quand même celui qui a posé la graine qui récupère les PV
+      c.tickDots(e, e.uid);
+      const guest = c.player.hp;
+      k.swapTo(0);
+      return { host: c.player.hp, guest };
+    };
+    expect(run(false)).toEqual({ host: 13, guest: 10 });
+    const r = run(true);
+    expect(r.host).toBeGreaterThan(10);
+    expect(r.guest).toBeGreaterThan(10);
+  });
 });

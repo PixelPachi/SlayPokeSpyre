@@ -5,6 +5,7 @@
 // on n'échange que les coups joués. Les deux joueurs jouent en même temps : l'hôte fixe l'ordre des coups
 // (ceux de l'invité passent par lui), puis les ennemis agissent quand vous avez tous les deux fini votre tour.
 import { paced } from '../core/settings';
+import { DOT_ORDER } from '../core/combat/statuses/dots';
 import { Combat } from '../core/combat/engine';
 import type { CombatEvent } from '../core/combat/types';
 import { tickWalls } from '../core/combat/statuses/walls';
@@ -67,6 +68,14 @@ export class CoopCombat implements CoopHook {
   private pumping = false;
   private queue: Msg[] = [];
   private lastAttacks = [0, 0];
+  /** Qui a posé chaque statut de dégâts sur chaque ennemi (« uid:statut »). */
+  private dots = new Map<string, Set<0 | 1>>();
+  private addDot(uid: number, status: string, who: 0 | 1): void {
+    const k = `${uid}:${status}`;
+    const set = this.dots.get(k) ?? new Set<0 | 1>();
+    set.add(who);
+    this.dots.set(k, set);
+  }
   /** Bonbon Cœur déjà utilisé ce combat (par son porteur). */
   private heartUsed = [false, false];
   private inEnemy = false;
@@ -129,9 +138,15 @@ export class CoopCombat implements CoopHook {
     // Les effets de début de combat du partenaire (Carton Rouge, statuts posés…) touchent aussi les ennemis partagés :
     // on compare ses ennemis à ceux d'un combat sans ses objets tenus, et on reporte la différence
     const base = new Combat({ ...combatOptions(runs[1], opts), relics: [] });
+    const base0 = new Combat({ ...combatOptions(runs[0], opts), relics: [] });
     a.enemies.forEach((e, k) => {
       const eb = b.enemies[k], e0 = base.enemies[k];
       if (!eb || !e0) return;
+      // Qui a posé les statuts de dégâts de départ (Pierre Plante…) : pour savoir qui en profite
+      for (const st of DOT_ORDER) {
+        if ((e.statuses[st] ?? 0) > (base0.enemies[k]?.statuses[st] ?? 0)) this.addDot(e.uid, st, 0);
+        if ((eb.statuses[st] ?? 0) > (e0.statuses[st] ?? 0)) this.addDot(e.uid, st, 1);
+      }
       e.hp = Math.max(1, e.hp - Math.max(0, e0.hp - eb.hp));
       for (const [st, v] of Object.entries(eb.statuses)) { const d = (v ?? 0) - (e0.statuses[st as keyof typeof e0.statuses] ?? 0); if (d) e.statuses[st as keyof typeof e.statuses] = (e.statuses[st as keyof typeof e.statuses] ?? 0) + d; }
     });
@@ -301,6 +316,20 @@ export class CoopCombat implements CoopHook {
         return [...(ctx.hand as Card[]), ...(ctx.drawPile as Card[]), ...(ctx.discardPile as Card[])];
       },
       allyLastAttacks: () => this.lastAttacks[ally()],
+      markDot: (uid, status, fresh) => {
+        if (fresh) this.dots.delete(`${uid}:${status}`);
+        this.addDot(uid, status, this.loaded);
+      },
+      dotOwners: (uid, status) => [...(this.dots.get(`${uid}:${status}`) ?? [])].sort(),
+      playerAlive: (i) => this.alive(i),
+      asPlayer: <T,>(i: 0 | 1, fn: () => T): T => {
+        if (i === this.loaded) return fn();
+        const cur = this.loaded;
+        let out!: T;
+        this.asActor(i, () => { out = fn(); });
+        this.swapTo(cur);
+        return out;
+      },
       allyAttacksNow: () => {
         const a = ally();
         const ctx = this.loaded === a ? (this.c as unknown as Ctx) : this.ctx[a];

@@ -1442,5 +1442,8 @@
 "Vitesse des combats : Normale, Rapide ou Très rapide (le tour ennemi et ses cartes passent plus vite).": "Combat speed: Normal, Fast or Very fast (the enemy turn and its cards go by faster).",
 "Rappel de fin de tour : le bouton « Fin du tour » s’illumine quand tu n’as plus aucune carte jouable.": "End-of-turn reminder: the “End turn” button lights up when you have no playable card left.",
 "Cartes en grand : les cartes de ta main s’agrandissent davantage au survol.": "Big cards: cards in your hand grow bigger on hover.",
-"Moins d’effets : plus de flashs, d’éclairs ni de tremblements d’écran.": "Fewer effects: no more flashes, lightning or screen shake."
+"Moins d’effets : plus de flashs, d’éclairs ni de tremblements d’écran.": "Fewer effects: no more flashes, lightning or screen shake.",
+"Multijoueur : Vampigraine, Poison et Brûlure": "Multiplayer: Leech Seed, Poison and Burn",
+"Multijoueur : la Vampigraine soigne celui qui l’a posée (et plus le joueur que l’ennemi attaque). Si vous l’avez posée tous les deux, vous récupérez des PV tous les deux.": "Multiplayer: Leech Seed now heals whoever planted it (no longer the player the enemy attacks). If you both planted it, you both recover HP.",
+"Multijoueur : pour la Vampigraine, le Poison et la Brûlure, ce sont les objets et talents de celui qui a posé le statut qui comptent (Bande Étreinte, Charbon, Brasier Éternel…).": "Multiplayer: for Leech Seed, Poison and Burn, the held items and talents of whoever applied the status are the ones that count (Binding Band, Charcoal, Eternal Blaze…)."
 }
