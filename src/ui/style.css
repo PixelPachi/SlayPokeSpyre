@@ -3224,4 +3224,4 @@ html.fast-anim .enemy-card { animation-duration: calc(1.5s / var(--anim-speed)) 
 .event-choices .choice:disabled:has(.coop-vote-heads) { opacity: 1; filter: none; }
 .event-choices .choice:disabled:has(.coop-vote-heads):not(.coop-my-choice) { border-color: #6fb6ff99; }
 /* Charmilly (rond et tout en largeur) paraît énorme à la taille des autres Pokémon : un peu plus petit quand on le joue */
-.player .sprite.player-sprite.charmilly:not(.dyna) { transform: scale(0.78); transform-origin: 50% 88%; }
+.player .sprite.player-sprite.charmilly:not(.dyna) { transform: scaleX(-1) scale(0.78); transform-origin: 50% 88%; }
