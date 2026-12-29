@@ -2,7 +2,6 @@ import { lang, setLang, type Lang } from '../core/i18n';
 import { PATCH_NOTES } from '../data/patch-notes';
 import { SIGNATURE_CARDS } from '../data/events-celebi';
 import { EEVEE_EVOS } from '../data/evoli';
-import { soundIcon } from '../audio/audio';
 // Écran titre et Glossaire (objets tenus, baies, Pokémon croisés et leur version chromatique).
 import type { SaveData, AlbumEntry } from '../core/save';
 import { allRelics } from '../data/relics';
@@ -72,7 +71,7 @@ export function renderTitle(root: HTMLElement, a: TitleActions): void {
       <div class="title-foot">Fan-game Pokémon non officiel</div>
       <button class="title-lang" data-tip="Langue / Language (English: bêta, traduction en cours)"><span class="${lang() === 'fr' ? 'on' : ''}" data-lang="fr">FR</span><span class="${lang() === 'en' ? 'on' : ''}" data-lang="en">EN</span></button>
       <button class="title-patch"><b>📜</b><span>Notes de mise à jour</span><small>${esc(PATCH_NOTES[0].date)}</small></button>
-      <button class="tb-sound title-sound" data-tip="Régler le son">${soundIcon()}</button>
+      <button class="tb-sound title-sound" data-tip="Réglages : son, vitesse, confort">⚙️</button>
     </div>`;
   root.onclick = (ev) => {
     const t = ev.target as HTMLElement;

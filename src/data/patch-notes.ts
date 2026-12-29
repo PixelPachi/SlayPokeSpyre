@@ -4,6 +4,18 @@ export interface PatchNote { date: string; title: string; items: string[] }
 export const PATCH_NOTES: PatchNote[] = [
   {
     date: '29 décembre 2026',
+    title: 'Nouveau panneau Réglages',
+    items: [
+      'Le bouton ⚙️ (écran titre et barre du haut) ouvre un panneau Réglages au centre de l’écran : il ne sort plus de l’écran sur l’écran titre.',
+      'Son : volume de la musique et des effets, couper le son.',
+      'Vitesse des combats : Normale, Rapide ou Très rapide (le tour ennemi et ses cartes passent plus vite).',
+      'Rappel de fin de tour : le bouton « Fin du tour » s’illumine quand tu n’as plus aucune carte jouable.',
+      'Cartes en grand : les cartes de ta main s’agrandissent davantage au survol.',
+      'Moins d’effets : plus de flashs, d’éclairs ni de tremblements d’écran.',
+    ],
+  },
+  {
+    date: '29 décembre 2026',
     title: 'Multijoueur : succès, récap de fin et objets de coopération',
     items: [
       'Multijoueur : 9 nouveaux succès à deux (gagner un combat, vaincre un gardien, apaiser Dialga Primal, relever ton allié, le protéger, lui faire des cadeaux…), dont 2 difficiles : « Inséparables » et « Amis pour la vie ».',

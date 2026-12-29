@@ -49,7 +49,7 @@ let window_end = 0;
 let desync = 0, fights = 0, lastSig = '', same = 0, cwA = 0, cwB = 0;
 const log = [];
 for (let s = 0; s < STEPS; s++) {
-  if (s === 2 || s === 6) for (const p of [A, B]) await p.evaluate(()=>{ const r = window.__run?.(); if (r && !r.relics.includes('copain-ball')) r.relics.push('copain-ball','lettre-coeur','love-ball','bonbon-coeur'); });
+  if (process.env.REL && (s === 2 || s === 6)) for (const p of [A, B]) await p.evaluate(()=>{ const r = window.__run?.(); if (r && !r.relics.includes('copain-ball')) r.relics.push('copain-ball','lettre-coeur','love-ball','bonbon-coeur'); });
   if (CHEAT) await cheatBoth();
   const ra = await step(A).catch(e=>'ERR '+e.message.slice(0,80)); const rb = await step(B).catch(e=>'ERR '+e.message.slice(0,80));
   const evA = await A.evaluate(()=>window.__lastEvent||''), evB = await B.evaluate(()=>window.__lastEvent||'');

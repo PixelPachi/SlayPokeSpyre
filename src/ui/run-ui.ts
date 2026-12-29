@@ -1,4 +1,3 @@
-import { soundIcon } from '../audio/audio';
 // Éléments communs aux écrans d'une run : barre du haut et fenêtre du deck.
 import { BERRY_DEFS, MAX_BERRIES } from '../data/berries';
 import type { Card } from '../core/model';
@@ -42,7 +41,7 @@ export function topbar(run: Run, label: string, hp = run.hp, duo?: { posipi: num
       <button class="tb-deck" data-tip="Voir ton deck">Deck ${run.deck.length}</button>
       <span class="tb-berries">${berrySlots(run)}</span>
       <button class="tb-log" data-tip="Historique du combat">📜</button>
-      <button class="tb-sound" data-tip="Régler le son">${soundIcon()}</button>
+      <button class="tb-sound" data-tip="Réglages : son, vitesse, confort">⚙️</button>
       <button class="tb-menu" data-tip="Menu : sauvegarder et quitter">☰</button>
     </div>
     <div class="tb-relics relic-tray ${run.duoHp && !run.duoFused ? 'duo-tray' : ''}">${relicTrayHtml(run)}</div>`;

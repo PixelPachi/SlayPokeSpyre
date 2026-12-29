@@ -9,7 +9,7 @@ import { RELIC_DEFS, allRelics, COOP_RELIC_UNLOCKS } from './data/relics';
 import { rocketSpot } from './data/events-quetes';
 import { mysteryScreen, renderBlackMarket, renderChest, renderPension, renderTmShop } from './ui/nodes-extra';
 import { ZONES } from './data/zones';
-import { hasTrack, installAudioUnlock, playCry, playTheme, setSoundMode, setVolume, sfx, soundIcon, soundMode, volumes } from './audio/audio';
+import { hasTrack, installAudioUnlock, playCry, playTheme, setSoundMode, setVolume, sfx, soundMode, volumes } from './audio/audio';
 import '@fontsource/lilita-one/400.css';
 import './ui/style.css';
 import type { CharacterId } from './core/model';
@@ -46,6 +46,7 @@ import { setCardSkin } from './ui/card-assets';
 import { setStatusAlias } from './ui/labels';
 import { coopLink, setCoopLink, type CoopLink } from './coop/link';
 import { CoopCombat } from './coop/combat';
+import { applySettings, setSetting, settings } from './core/settings';
 import { buildRecap, showRecap, type CoopRecap } from './coop/recap';
 import { renderCoopLobby } from './coop/lobby';
 import { cogsCheck, fightSync, partnerName, syncAct, vote, waitScreen } from './coop/flow';
@@ -79,33 +80,47 @@ fitStage(stage);
 installTooltips(stage);
 installMobile(stage);
 installAudioUnlock();
+applySettings();
 installTranslator(); // anglais : traduit le texte affiché (le français n'est pas touché)
 
 // Bouton son (barre du haut, écran titre) : musique + effets → effets seuls → muet
 // Réglages du son : un petit panneau avec le volume de la musique et des effets
-const refreshSoundButtons = () => document.querySelectorAll<HTMLElement>('.tb-sound').forEach((el) => { el.textContent = soundIcon(); });
+const refreshSoundButtons = () => { /* le bouton ⚙️ ne change pas : l'état du son est dans le panneau */ };
 stage.addEventListener('click', (ev) => {
-  const target = ev.target as HTMLElement;
-  const open = stage.querySelector('.sound-panel');
-  if (open && !target.closest('.sound-panel') && !target.closest('.tb-sound')) { open.remove(); return; }
-  const b = target.closest('.tb-sound');
+  const b = (ev.target as HTMLElement).closest('.tb-sound');
   if (!b) return;
   ev.stopPropagation();
-  if (open) { open.remove(); return; }
+  openSettings();
+}, true);
+
+/** Panneau Réglages (au centre de l'écran) : son, vitesse, rappel de fin de tour, lecture, effets. */
+function openSettings(): void {
+  stage.querySelector('.settings-panel')?.remove();
   const v = volumes();
-  const muted = soundMode() === 'muet';
+  const st = settings();
+  const speeds: [number, string][] = [[1, 'Normale'], [1.6, 'Rapide'], [2.5, 'Très rapide']];
+  const toggle = (k: 'endTurnHint' | 'bigCards' | 'reduceFx', title: string, sub: string) =>
+    `<label class="st-toggle"><input type="checkbox" data-t="${k}" ${st[k] ? 'checked' : ''}><div><b>${title}</b><small>${sub}</small></div></label>`;
   const panel = document.createElement('div');
-  panel.className = 'sound-panel';
-  panel.innerHTML = `
-    <div class="sp-title">Son</div>
-    <label>🎵 Musique <input type="range" min="0" max="100" step="5" data-k="musique" value="${Math.round(v.musique * 100)}"><span>${Math.round(v.musique * 100)} %</span></label>
-    <label>💥 Effets <input type="range" min="0" max="100" step="5" data-k="effets" value="${Math.round(v.effets * 100)}"><span>${Math.round(v.effets * 100)} %</span></label>
-    <button class="sp-mute">${muted ? '🔊 Remettre le son' : '🔇 Couper le son'}</button>`;
-  const r = b.getBoundingClientRect(), sr = stage.getBoundingClientRect();
-  const scale = sr.width / stage.offsetWidth || 1;
-  panel.style.top = `${(r.bottom - sr.top) / scale + 6}px`;
-  panel.style.right = `${Math.max(8, (sr.right - r.right) / scale)}px`;
+  panel.className = 'settings-panel';
+  panel.innerHTML = `<div class="settings-card">
+    <h2>Réglages</h2>
+    <h3>Son</h3>
+    <label class="st-row">🎵 Musique <input type="range" min="0" max="100" step="5" data-k="musique" value="${Math.round(v.musique * 100)}"><span>${Math.round(v.musique * 100)} %</span></label>
+    <label class="st-row">💥 Effets <input type="range" min="0" max="100" step="5" data-k="effets" value="${Math.round(v.effets * 100)}"><span>${Math.round(v.effets * 100)} %</span></label>
+    <button class="sp-mute">${soundMode() === 'muet' ? '🔊 Remettre le son' : '🔇 Couper le son'}</button>
+    <h3>Vitesse des combats</h3>
+    <div class="st-seg">${speeds.map(([k, l]) => `<button data-speed="${k}" class="${st.speed === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+    <h3>Confort</h3>
+    ${toggle('endTurnHint', 'Rappel de fin de tour', 'Le bouton « Fin du tour » s’illumine quand tu n’as plus aucune carte jouable.')}
+    ${toggle('bigCards', 'Cartes en grand', 'Les cartes de ta main s’agrandissent beaucoup plus au survol, pour mieux les lire.')}
+    ${toggle('reduceFx', 'Moins d’effets', 'Pas de flashs, d’éclairs ni de tremblements d’écran.')}
+    <button class="btn primary st-close">Fermer</button>
+  </div>`;
   stage.appendChild(panel);
+  const close = () => panel.remove();
+  panel.addEventListener('click', (e) => { if (e.target === panel) close(); });
+  panel.querySelector('.st-close')!.addEventListener('click', close);
   panel.querySelectorAll<HTMLInputElement>('input[type=range]').forEach((inp) => inp.addEventListener('input', () => {
     if (soundMode() !== 'tout') setSoundMode('tout');
     setVolume(inp.dataset.k as 'musique' | 'effets', Number(inp.value) / 100);
@@ -118,7 +133,14 @@ stage.addEventListener('click', (ev) => {
     panel.querySelector('.sp-mute')!.textContent = soundMode() === 'muet' ? '🔊 Remettre le son' : '🔇 Couper le son';
     refreshSoundButtons();
   });
-}, true);
+  panel.querySelectorAll<HTMLButtonElement>('[data-speed]').forEach((btn) => btn.addEventListener('click', () => {
+    setSetting('speed', Number(btn.dataset.speed));
+    panel.querySelectorAll('[data-speed]').forEach((x) => x.classList.toggle('on', x === btn));
+  }));
+  panel.querySelectorAll<HTMLInputElement>('[data-t]').forEach((inp) => inp.addEventListener('change', () => {
+    setSetting(inp.dataset.t as 'endTurnHint' | 'bigCards' | 'reduceFx', inp.checked);
+  }));
+}
 
 /** Textes des cartes selon le skin équipé (Alchimiste : la Vampigraine s'affiche comme du Poison). */
 function syncSkinLabels(run: Run): void {

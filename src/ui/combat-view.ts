@@ -30,6 +30,7 @@ import { openDeckOverlay, topbar } from './run-ui';
 import { relicDef } from '../data/relics';
 import { openCombatLog } from './combat-log-view';
 import { asset, esc, sleep, toast } from './util';
+import { paced, settings } from '../core/settings';
 import { ALLY_STATS, DYNAMAX_TURNS } from '../core/combat/nuit';
 import { tagPicker } from './tag-picker';
 
@@ -356,7 +357,7 @@ export class CombatView {
           <span>${c.discardPile.length}</span><small>Défausse</small>
         </div>
         ${c.canDynamax ? `<button class="dyna-btn ${c.dynaTurns > 0 ? 'on' : ''}" ${c.dynaUsed || c.phase !== 'joueur' || this.busy ? 'disabled' : ''} data-tip="<b>Dynamax</b> (une fois par combat)<br>Pendant ${DYNAMAX_TURNS} tours, tes attaques deviennent des capacités Dynamax : dégâts ×1,5 et un effet selon leur type (Pyromax : Zénith, Hydromax : Pluie, Végémax : Champ Herbu…). Seules les attaques Dynamax blessent vraiment Éthernatos Infinimax.">${c.dynaTurns > 0 ? `DYNAMAX · ${c.dynaTurns}` : c.dynaUsed ? 'Dynamax utilisé' : 'DYNAMAX'}</button>` : ''}
-        <button class="end-turn" ${c.phase !== 'joueur' || this.busy ? 'disabled' : ''}>${c.phase === 'ennemi' ? 'Tour ennemi…' : 'Fin du tour <kbd>E</kbd>'}</button>
+        <button class="end-turn ${c.phase === 'joueur' && !this.busy && settings().endTurnHint && !c.hand.some((x) => c.canPlay(x)) ? 'nothing-left' : ''}" ${c.phase !== 'joueur' || this.busy ? 'disabled' : ''}>${c.phase === 'ennemi' ? 'Tour ennemi…' : 'Fin du tour <kbd>E</kbd>'}</button>
       </div>
       ${(c.phase === 'victoire' && !c.fled) ? '' : c.phase === 'victoire' || c.phase === 'defaite' ? this.endOverlay() : ''}
     `;
@@ -983,11 +984,11 @@ export class CombatView {
     const now = performance.now();
     if (!queued && this.enemyCardFreeAt > now) {
       const wait = this.enemyCardFreeAt - now;
-      this.enemyCardFreeAt += 1300;
+      this.enemyCardFreeAt += paced(1300);
       setTimeout(() => this.showEnemyCard(uid, m, dmg, true), wait);
       return;
     }
-    if (!queued) this.enemyCardFreeAt = now + 1300;
+    if (!queued) this.enemyCardFreeAt = now + paced(1300);
     const e = this.combat.enemy(uid);
     const { def, text, orig } = this.enemyMoveCard(m, dmg);
     this.fx.querySelector('.enemy-card')?.remove();
@@ -1000,7 +1001,7 @@ export class CombatView {
     if (orig) box.classList.add('mirror');
     this.fx.appendChild(box);
     this.lastEnemyCard = performance.now();
-    setTimeout(() => box.remove(), 1500);
+    setTimeout(() => box.remove(), paced(1500));
   }
 
   /** La carte d'une capacité ennemie (affichée quand il l'utilise, et au survol de son intention). */
@@ -1517,20 +1518,20 @@ export class CombatView {
     c.endPlayerTurn();
     this.refresh();
     for (const e of c.aliveEnemies()) {
-      await sleep(ENEMY_STEP_MS);
+      await sleep(paced(ENEMY_STEP_MS));
       if ((c.phase as string) !== 'ennemi') break;
       const t0 = performance.now();
       c.enemyAct(e.uid);
       this.refresh();
-      if (this.lastEnemyCard >= t0) await sleep(650); // le temps de lire la carte de l'attaque
+      if (this.lastEnemyCard >= t0) await sleep(paced(650)); // le temps de lire la carte de l'attaque
     }
-    await sleep(ENEMY_STEP_MS * 0.6);
+    await sleep(paced(ENEMY_STEP_MS * 0.6));
     c.endEnemyTurn();
     this.busy = false;
     this.refresh();
     // Étourdi : le tour du joueur est passé automatiquement
     if (c.skipTurn && c.phase === 'joueur') {
-      await sleep(900);
+      await sleep(paced(900));
       return this.endTurn();
     }
   }

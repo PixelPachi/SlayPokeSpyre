@@ -4,6 +4,7 @@
 // Les deux écrans font exactement le même calcul (même graine, mêmes coups dans le même ordre) :
 // on n'échange que les coups joués. Les deux joueurs jouent en même temps : l'hôte fixe l'ordre des coups
 // (ceux de l'invité passent par lui), puis les ennemis agissent quand vous avez tous les deux fini votre tour.
+import { paced } from '../core/settings';
 import { Combat } from '../core/combat/engine';
 import type { CombatEvent } from '../core/combat/types';
 import { tickWalls } from '../core/combat/statuses/walls';
@@ -47,7 +48,7 @@ type Ctx = Record<string, unknown>;
 type AnyFn = (...a: unknown[]) => unknown;
 /** Rythme des animations du tour ennemi (0 dans les tests). */
 export const coopTiming = { scale: 1 };
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms * coopTiming.scale));
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, paced(ms) * coopTiming.scale));
 
 export class CoopCombat implements CoopHook {
   private c!: Combat;
