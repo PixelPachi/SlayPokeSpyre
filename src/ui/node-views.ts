@@ -347,7 +347,7 @@ export function renderCentre(root: HTMLElement, run: Run, done: Done): void {
 
 /** Marché Kecleon : 5 cartes du personnage, 2 objets tenus, oublier une carte.
  *  Kecleon peut être chromatique (même chance que les ennemis) : tous les prix sont alors divisés par deux. */
-export function renderShop(root: HTMLElement, run: Run, done: Done, onAttack?: (onWin: () => void) => void): void {
+export function renderShop(root: HTMLElement, run: Run, done: Done, onAttack?: (onWin: () => void) => void, bindAttack?: (attackNow: () => void) => void): void {
   // Kecleon n'a pas oublié : après une attaque, les marchés suivants sont vides
   if (run.kecleonHostile) {
     root.innerHTML = shell(run, 'Marché Kecleon', `
@@ -427,6 +427,15 @@ export function renderShop(root: HTMLElement, run: Run, done: Done, onAttack?: (
   const toiles = () => (run.character === 'quelorior' || run.mode === 'rush' ? [] : saveHooks.toiles?.list() ?? []);
   const toileBuyPrice = (t: { defId: string; upgraded: boolean }) => price(cardPrice(t.defId) + (t.upgraded ? 25 : 0) + TAG_BUY * (cardDef(t.defId).tags?.length ?? 0));
   let carpetScroll = 0;
+  // Kecleon vaincu : les étals sont à toi
+  const attackNow = () => onAttack?.(() => {
+    looted = true;
+    carpetOpen = true; // les étals s'ouvrent directement après la victoire
+    for (const o of [...offers, ...items, ...berries]) o.price = 0;
+    draw();
+  });
+  // Multijoueur : un ami a proposé d'attaquer et le vote est passé (le combat se lance de ce marché-ci)
+  bindAttack?.(attackNow);
   const draw = () => {
     if (!looted && run.gambler) for (const o of [...offers, ...items, ...berries]) if (!o.sold) o.price = price(o.base); // la ristourne grandit avec les placements
     const removeCost = looted ? 0 : price(75 + 25 * run.removals);
@@ -571,12 +580,7 @@ export function renderShop(root: HTMLElement, run: Run, done: Done, onAttack?: (
         b.textContent = 'Vraiment ? Combat très dur, et plus aucun marché ensuite';
         return;
       }
-      onAttack!(() => {
-        looted = true;
-        carpetOpen = true; // les étals s'ouvrent directement après la victoire
-        for (const o of [...offers, ...items, ...berries]) o.price = 0;
-        draw();
-      });
+      attackNow();
     });
     bindDeck(root, run);
     // Un premier clic choisit la carte, le bouton « Acheter » confirme (pas d'achat par erreur)

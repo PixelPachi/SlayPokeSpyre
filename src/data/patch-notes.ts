@@ -4,6 +4,15 @@ export interface PatchNote { date: string; title: string; items: string[] }
 export const PATCH_NOTES: PatchNote[] = [
   {
     date: '29 décembre 2026',
+    title: 'Multijoueur : attaquer Kecleon ensemble',
+    items: [
+      'Multijoueur : attaquer Kecleon passe maintenant par un vote. Tes amis reçoivent la proposition (30 s pour répondre) ; si la majorité est d’accord, vous le combattez tous ensemble, et chacun récupère son marché gratuit après la victoire.',
+      'Si le vote est contre, ou si un ami a déjà quitté le marché, Kecleon reste en paix.',
+      'Le bouton « Faire un cadeau » est passé en bas à droite : il ne cache plus « Attaquer Kecleon ».',
+    ],
+  },
+  {
+    date: '29 décembre 2026',
     title: 'Multijoueur : jusqu’à 3 joueurs',
     items: [
       'Multijoueur : on peut jouer à trois ! L’hôte donne le même code à 1 ou 2 amis, chacun choisit son Pokémon, puis l’hôte lance la partie quand tout le monde est prêt.',

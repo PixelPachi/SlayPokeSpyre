@@ -1491,5 +1491,20 @@
 "Cartes et objets de coopération à trois : Garde Large protège tous tes alliés ; Coup d’Main, Vœu, Après Vous, Copain Ball et Second Souffle (soin) vont à l’allié le plus mal en point ; Assistance pioche dans les decks de tes deux alliés.": "Co-op cards and items with three: Wide Guard protects all your allies; Helping Hand, Wish, After You, Friend Ball and Second Wind (heal) go to the most hurt ally; Assist draws from both allies’ decks.",
 "Cadeaux : tu choisis à qui tu fais ton cadeau. Le récap de fin compare les trois joueurs.": "Gifts: you choose who gets your gift. The end recap compares all three players.",
 "Si un invité quitte la partie, les deux autres continuent ensemble ; si l’hôte part, chacun continue seul.": "If a guest leaves, the other two keep playing together; if the host leaves, everyone continues alone.",
-"Nouveau succès : « Trio de légende » (apaiser Dialga Primal à trois).": "New achievement: “Legendary Trio” (calm Primal Dialga with three players)."
+"Nouveau succès : « Trio de légende » (apaiser Dialga Primal à trois).": "New achievement: “Legendary Trio” (calm Primal Dialga with three players).",
+"Multijoueur : attaquer Kecleon ensemble": "Multiplayer: attack Kecleon together",
+"Multijoueur : attaquer Kecleon passe maintenant par un vote. Tes amis reçoivent la proposition (# s pour répondre) ; si la majorité est d’accord, vous le combattez tous ensemble, et chacun récupère son marché gratuit après la victoire.": "Multiplayer: attacking Kecleon now goes through a vote. Your friends get the proposal (# s to answer); if the majority agrees, you all fight him together, and everyone gets their free market after the victory.",
+"Si le vote est contre, ou si un ami a déjà quitté le marché, Kecleon reste en paix.": "If the vote is against, or a friend has already left the market, Kecleon is left in peace.",
+"Le bouton « Faire un cadeau » est passé en bas à droite : il ne cache plus « Attaquer Kecleon ».": "The “Give a gift” button moved to the bottom right: it no longer hides “Attack Kecleon”.",
+"🦎 Attaquer Kecleon": "🦎 Attack Kecleon",
+"Tu as voté pour l’attaque. En attente du vote de *… (la majorité décide)": "You voted for the attack. Waiting for *’s vote… (the majority decides)",
+"Tu as voté contre. En attente du vote de *… (la majorité décide)": "You voted against. Waiting for *’s vote… (the majority decides)",
+"🦎 * veut attaquer Kecleon !": "🦎 * wants to attack Kecleon!",
+"Un combat très dur, à # contre lui, et plus aucun marché ensuite. Tu es d’accord ?": "A very hard fight, # against him, and no more markets afterwards. Do you agree?",
+"Attaquer ensemble": "Attack together",
+"Non merci": "No thanks",
+"* a déjà quitté le marché : pas d’attaque.": "* has already left the market: no attack.",
+"Le vote est contre : Kecleon reste en paix.": "The vote is against: Kecleon is left in peace.",
+"🦎 Le vote est pour : vous attaquez Kecleon ensemble !": "🦎 The vote passed: you attack Kecleon together!",
+"Le vote a déjà eu lieu : Kecleon reste en paix.": "The vote already took place: Kecleon is left in peace."
 }

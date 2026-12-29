@@ -47,6 +47,7 @@ import { setStatusAlias } from './ui/labels';
 import { coopLink, setCoopLink, type CoopLink } from './coop/link';
 import { CoopCombat } from './coop/combat';
 import { applySettings, setSetting, settings } from './core/settings';
+import type { Msg } from './coop/net';
 import { buildRecap, showRecap, type CoopRecap } from './coop/recap';
 import { renderCoopLobby } from './coop/lobby';
 import { cogsCheck, fightSync, partnerName, syncAct, tally, vote, waitScreen } from './coop/flow';
@@ -931,6 +932,7 @@ function enterNode(run: Run, row: number, col: number, coopWhat?: { what: string
       case 'centre':
         return renderCentre(screen, run, back);
       case 'boutique':
+        if (run.coop && coopLink() && !coopLink()!.dead) return coopShop(run, back);
         return renderShop(screen, run, back, (onWin) => kecleonFight(run, onWin));
       case 'evenement': {
         const q = run.rollMystery();
@@ -1101,13 +1103,20 @@ function thiefFight(run: Run, who: string, onWin: () => void): void {
 }
 
 /** Attaquer Kecleon pour piller son marché : combat difficile ; ensuite, plus aucun marché ne t'accueille. */
-function kecleonFight(run: Run, onWin: () => void): void {
+function kecleonFight(run: Run, onWin: () => void, coopFight = false, co?: { enemies: string[]; partners: Record<number, Record<string, unknown>>; key: string }): void {
   clear();
+  // Multijoueur : vous attaquez Kecleon ensemble (le vote est passé)
+  const link = coopLink();
+  if (run.coop && coopFight && !co && link && !link.dead) {
+    waitScreen(screen, `En attente de ${partnerName(link)}…`, () => coopQuit());
+    void fightSync(link, run, 'kecleon', () => ['kecleon']).then((r) => { if (activeRun === run) kecleonFight(run, onWin, !!r, r ?? undefined); });
+    return;
+  }
   run.kecleonHostile = true;
   const power = [1, 1, 1.6, 2.2, 2.5][run.act] ?? 2.5;
   view = new CombatView(
     screen, run,
-    { seed: `${run.seed}-${run.floor}-kecleon`, enemies: ['kecleon'], label: 'Kecleon furieux', enemyPower: power },
+    { seed: `${run.seed}-${run.floor}-kecleon`, enemies: co ? co.enemies : ['kecleon'], label: 'Kecleon furieux', enemyPower: power, coop: co && link ? new CoopCombat(link, co.partners, co.key) : undefined },
     (r) => {
       clear();
       run.hp = r.hp;
@@ -1357,6 +1366,9 @@ function startCoopRun(link: CoopLink, character: CharacterId, seed: string, skin
   });
   link.onDead(() => document.querySelector('.coop-lag')?.remove());
   if (new URLSearchParams(location.search).has('coop-test')) (window as unknown as { __coopDrop?: (ms: number) => void }).__coopDrop = (ms) => link.net.simulateDrop?.(ms);
+  // Attaque de Kecleon proposée par un ami (vote)
+  link.listen((m) => { if (m.t !== 'kec' || activeRun !== run) return false; onKec(run, link, m); return true; });
+  link.onLeft(() => { if (kec && activeRun === run) kecCheck(run, link, kec); });
   // Cadeaux du partenaire (₽, baies, objets tenus) : reçus à tout moment
   link.listen((m) => {
     if (m.t !== 'gift' || activeRun !== run) return false;
@@ -1513,6 +1525,104 @@ function coopNodeGo(run: Run, row: number, col: number, w: { what: string; ev?: 
   // Les autres cases (Centre, Marché, Coffre…) : chacun de son côté ; au Centre et au Marché, on peut faire un cadeau
   enterNode(run, row, col, { what: '__local' });
   if (link && !link.dead && (w.what === 'centre' || w.what === 'boutique')) coopGiftButton(run, link);
+}
+
+/** Multijoueur : l'attaque de Kecleon se vote (majorité), puis tout le monde le combat ensemble. */
+interface KecVote { key: string; inShop: boolean; attack: (() => void) | null; onWin: (() => void) | null; started: boolean; mine?: boolean; votes: Map<number, Msg>; go: boolean; over: boolean; asker?: number }
+let kec: KecVote | null = null;
+const kecLeft = new Set<string>();
+const kecPending: Msg[] = [];
+
+function coopShop(run: Run, back: () => void): void {
+  const link = coopLink()!;
+  const key = `${run.act}-${run.floor}-${run.pos ? `${run.pos.row}.${run.pos.col}` : 's'}`;
+  // Marché vide (Kecleon déjà attaqué) : tu ne peux pas suivre une attaque
+  const st: KecVote = { key, inShop: !run.kecleonHostile, attack: null, onWin: null, started: false, votes: new Map(), go: false, over: false };
+  kec = st;
+  renderShop(screen, run, () => { st.inShop = false; kecLeft.add(key); kecOverlay(null); back(); }, (onWin) => {
+    st.onWin = onWin;
+    if (st.go) return kecleonFight(run, onWin, true);
+    if (st.over) { toast('Le vote a déjà eu lieu : Kecleon reste en paix.'); return; }
+    kecVote(run, link, st, true);
+  }, (attackNow) => { st.attack = attackNow; });
+  // Une proposition arrivée avant que tu entres dans le marché
+  for (const m of kecPending.splice(0)) if (m.k === key) onKec(run, link, m);
+}
+
+/** Ton vote (le premier clic sur « Attaquer » vaut un oui). */
+function kecVote(run: Run, link: CoopLink, st: KecVote, yes: boolean, gone = false): void {
+  if (st.mine !== undefined || st.over) return;
+  st.mine = yes && !gone;
+  link.send({ t: 'kec', k: st.key, yes: st.mine, gone });
+  if (!st.started) st.started = true;
+  if (st.inShop) kecOverlay(`<h3>🦎 Attaquer Kecleon</h3><p>${yes ? 'Tu as voté pour l’attaque.' : 'Tu as voté contre.'} En attente du vote de ${esc(partnerName(link))}… (la majorité décide)</p>`);
+  kecCheck(run, link, st);
+}
+
+/** Une proposition ou un vote d'un ami. */
+function onKec(run: Run, link: CoopLink, m: Msg): void {
+  const st = kec;
+  if (!st || st.key !== m.k) {
+    // Déjà reparti de ce marché : tu ne peux pas suivre ; pas encore arrivé : on garde la proposition
+    if (kecLeft.has(String(m.k))) link.send({ t: 'kec', k: m.k, yes: false, gone: true });
+    else kecPending.push(m);
+    return;
+  }
+  st.votes.set(Number(m.from), m);
+  if (st.mine === undefined && !st.over) {
+    if (!st.inShop) kecVote(run, link, st, false, true);
+    else if (m.yes) {
+      st.started = true;
+      st.asker ??= Number(m.from);
+      const who = link.players[Number(m.from)]?.name ?? partnerName(link);
+      let left = 30;
+      kecOverlay(`<h3>🦎 ${esc(who)} veut attaquer Kecleon !</h3><p>Un combat très dur, à ${link.others().length + 1} contre lui, et plus aucun marché ensuite. Tu es d’accord ? <small class="kec-timer">(${left} s)</small></p>
+        <div class="kec-vote-btns"><button class="btn danger kec-yes">Attaquer ensemble</button><button class="btn kec-no">Non merci</button></div>`);
+      const box = stage.querySelector('.kec-vote');
+      box?.querySelector('.kec-yes')?.addEventListener('click', () => { if (st.attack) st.attack(); else kecVote(run, link, st, true); });
+      box?.querySelector('.kec-no')?.addEventListener('click', () => kecVote(run, link, st, false));
+      const t = setInterval(() => {
+        left--;
+        const el = stage.querySelector('.kec-timer');
+        if (el) el.textContent = `(${left} s)`;
+        if (st.mine !== undefined || st.over || kec !== st) return clearInterval(t);
+        if (left <= 0) { clearInterval(t); kecVote(run, link, st, false); }
+      }, 1000);
+    }
+  }
+  kecCheck(run, link, st);
+}
+
+/** Tous les votes sont là : la majorité décide (le même résultat sur tous les écrans). */
+function kecCheck(run: Run, link: CoopLink, st: KecVote): void {
+  if (st.over || st.mine === undefined) return;
+  const others = link.others();
+  if (others.some((i) => !st.votes.has(i))) return;
+  st.over = true;
+  const votes = others.map((i) => st.votes.get(i)!);
+  const goneVote = votes.find((v) => v.gone);
+  const yes = votes.filter((v) => v.yes).length + (st.mine ? 1 : 0);
+  const pass = !goneVote && yes * 2 > others.length + 1;
+  kecOverlay(null);
+  if (!pass) {
+    if (st.inShop) toast(goneVote ? `${link.players[Number(goneVote.from)]?.name ?? 'Un ami'} a déjà quitté le marché : pas d’attaque.` : 'Le vote est contre : Kecleon reste en paix.');
+    screen.querySelector('.attack-kecleon')?.remove();
+    return;
+  }
+  st.go = true;
+  if (!st.inShop) return;
+  toast('🦎 Le vote est pour : vous attaquez Kecleon ensemble !');
+  if (st.onWin) kecleonFight(run, st.onWin, true);
+  else st.attack?.();
+}
+
+function kecOverlay(html: string | null): void {
+  stage.querySelector('.kec-vote')?.remove();
+  if (!html) return;
+  const box = document.createElement('div');
+  box.className = 'kec-vote';
+  box.innerHTML = `<div class="kec-vote-panel">${html}</div>`;
+  stage.appendChild(box);
 }
 
 /** Met à jour les ₽, les baies et les objets tenus de la barre du haut (cadeaux reçus ou donnés). */
