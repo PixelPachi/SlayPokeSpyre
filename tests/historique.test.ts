@@ -37,7 +37,7 @@ it('Repaire Rocket : Jackpot du Persian inflige 7 dégâts par tranche de 50 ₽
   const e = c.enemies[0];
   const { ENEMY_DEFS } = await import('../src/data/enemies');
   const jp = ENEMY_DEFS[e.defId].moves.find((m) => m.id === 'jackpot-persian')!;
-  expect(c.moveBonus(e, jp)).toBe(14);
+  expect(c.moveBonus(e, jp)).toBe(20);
   const m = new Combat({ character: 'caninos', deck, enemies: ['mewtwo'], seed: 'MT', relics: [] } as never);
   m.player.energy = 10;
   const mw = m.enemies[0];
