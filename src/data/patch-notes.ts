@@ -6,6 +6,7 @@ export const PATCH_NOTES: PatchNote[] = [
     date: '29 décembre 2026',
     title: 'Multijoueur : le Miroir Originel d’Arceus',
     items: [
+      'Correction : apaiser Dialga Primal avec Porygon compte maintenant pour débloquer les Rouages (il faut toujours l’avoir fait avec 3 Pokémon différents).',
       'Crèmy : nouvelles têtes de Tournoi pour les skins Wagashi et Chocolatière (aussi utilisées pour les votes en multijoueur), et Crèmy Primordial redessiné (tête, sprite et illustration) pour ressembler davantage à Crèmy. Les illustrations de sélection de Wagashi et Chocolatière ne sont plus cachées par la fiche.',
       'Multijoueur : Arceus copie maintenant une carte du deck de chaque joueur encore debout : 2 cartes à deux, 3 cartes à trois (avant, il copiait seulement le deck de l’hôte). Le nom du propriétaire de chaque carte copiée est indiqué.',
     ],

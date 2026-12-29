@@ -546,8 +546,7 @@ function startRun(character: CharacterId, mode: GameMode = new URLSearchParams(l
   if (mode === 'tournoi') run.setupTournoi(save.tournoiChampion);
   if (mode === 'nuit') run.setupNuit();
   // Rouages du Temps et de l'Espace : seulement après avoir apaisé Dialga Primal avec au moins 3 Pokémon différents
-  const dialgaWins = (['riolu', 'vipelierre', 'kangourex', 'caninos', 'mew', 'quelorior', 'duo', 'mime', 'munja', 'zorua', 'evoli', 'zeraora', 'brindibou', 'cremy'] as CharacterId[]).filter((c) => beatenBosses(save, c).includes('dialga-primal')).length;
-  run.cogsUnlocked = dialgaWins >= 3 || params.has('rouages') || params.has('tous');
+  run.cogsUnlocked = coopCogs() || params.has('tous');
   if ((mode === 'perso' || mode === 'jour') && custom) run.setupCustom(mode, custom); // zones, objets, cartes, Pokémon final
   // Pour tester : ?acte=2 commence directement à l'acte 2 (?acte=5 : la Salle Originelle)
   const startAct = Math.min(SECRET_ACT, Number(params.get('acte') ?? 1));
@@ -1402,7 +1401,7 @@ function startCoopRun(link: CoopLink, character: CharacterId, seed: string, skin
 
 /** Rouages débloqués : Dialga Primal apaisé avec au moins 3 Pokémon différents. */
 function coopCogs(): boolean {
-  return (['riolu', 'vipelierre', 'kangourex', 'caninos', 'mew', 'quelorior', 'duo', 'mime', 'munja', 'zorua', 'evoli', 'zeraora', 'brindibou', 'cremy', 'porygon'] as CharacterId[]).filter((c) => beatenBosses(save, c).includes('dialga-primal')).length >= 3 || new URLSearchParams(location.search).has('rouages');
+  return (['riolu', 'vipelierre', 'kangourex', 'caninos', 'mew', 'quelorior', 'duo', 'mime', 'munja', 'zorua', 'evoli', 'zeraora', 'brindibou', 'cremy', 'porygon'] as CharacterId[]).filter((c) => beatenBosses(save, c).includes('dialga-primal')).length >= 3 || new URLSearchParams(location.search).has('rouages') || new URLSearchParams(location.search).has('tous');
 }
 
 /** Quitter la partie à deux (retour à l'écran titre). */
