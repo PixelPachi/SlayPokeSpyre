@@ -65,7 +65,7 @@ export const ROCKET_ENEMIES: EnemyDef[] = [
   {
     id: 'persian-rocket', name: 'Persian (du Boss)', dex: 53, types: ['normal'], hp: [112, 118],
     moves: [
-      { id: 'jackpot-persian', name: 'Jackpot', weight: 25, intent: 'attaque', pokeType: 'normal', damage: 0, perMoney: 3, signature: true },
+      { id: 'jackpot-persian', name: 'Jackpot', weight: 25, intent: 'attaque', pokeType: 'normal', damage: 0, perMoney: 7, moneyStep: 50, copyPerMoney: 3, signature: true },
       { id: 'tranche-persian', name: 'Tranche', weight: 25, intent: 'attaque', pokeType: 'normal', damage: 17 },
       { id: 'feinte-persian', name: 'Feinte', weight: 25, intent: 'attaque', pokeType: 'tenebres', damage: 6, hits: 3 },
       { id: 'machination-persian', name: 'Machination', weight: 25, intent: 'boost', selfStatus: { status: 'attaque', stacks: 3 }, block: 12 },

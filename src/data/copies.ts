@@ -141,7 +141,7 @@ export function copyDef(defId: string, upgraded: boolean): CardDef | undefined {
   const stk = (n: number) => { const s = sig ? n + Math.sign(n) * (Math.abs(n) >= 6 ? 1 : 0) : n; return s + (upgraded && s > 0 ? 1 : 0); };
   const effects: Effect[] = [];
   // Gladius Maximus / Aegis Maxima : l'Attaque ou la Défense du lanceur s'ajoute encore aux dégâts
-  if (m.damage !== undefined) effects.push({ kind: 'degats', amount: up(m.damage), hits: m.hits, drain: m.drain, ...(m.perMoney ? { parArgent: m.perMoney } : {}), ...(m.bonusAttaque ? { parSoi: 'attaque' as const } : m.bonusDefense ? { parSoi: 'defense' as const } : {}) });
+  if (m.damage !== undefined) effects.push({ kind: 'degats', amount: up(m.damage), hits: m.hits, drain: m.drain, ...(m.perMoney ? { parArgent: m.copyPerMoney ?? m.perMoney } : {}), ...(m.bonusAttaque ? { parSoi: 'attaque' as const } : m.bonusDefense ? { parSoi: 'defense' as const } : {}) });
   if (m.recoil) effects.push({ kind: 'perte-pv', amount: m.recoil });
   if (m.playerStatus) effects.push({ kind: 'statut', status: m.playerStatus.status, stacks: stk(m.playerStatus.stacks), on: 'cible' });
   // Mur Lumière / Protection : la copie pose le vrai mur

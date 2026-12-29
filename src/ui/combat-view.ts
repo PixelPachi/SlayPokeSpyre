@@ -1022,7 +1022,7 @@ export class CombatView {
     const extra: string[] = [];
     if (m.talent) extra.push(`<b>Talent</b> : ${esc(ENEMY_TALENTS[m.talent].text)}`);
     if (m.pierce) extra.push('<b>Ignore ta Protection.</b>');
-    if (m.perMoney) extra.push(`(${m.perMoney} dégâts par tranche de 10 ₽ que tu as)`);
+    if (m.perMoney) extra.push(`(${m.perMoney} dégâts par tranche de ${m.moneyStep ?? 10} ₽ que tu as)`);
     if (m.addCards) extra.push(`Ajoute ${m.addCards.count} <b>${esc(cardDef(m.addCards.id).name)}</b> à ta ${m.addCards.to === 'main' ? 'main' : m.addCards.to === 'defausse' ? 'défausse' : 'pioche'}.`);
     if (m.discard) extra.push(`Épuise ${m.discard > 1 ? `${m.discard} de tes cartes` : 'une de tes cartes'} au hasard.`);
     if (m.summon) extra.push('Appelle une ouvrière en renfort.');

@@ -545,6 +545,10 @@ export interface EnemyMove {
   escalate?: number;
   /** Jackpot (Persian du Boss) : dégâts en plus par tranche de 10 ₽ que tu as. */
   perMoney?: number;
+  /** Tranche de ₽ pour perMoney (10 par défaut). */
+  moneyStep?: number;
+  /** Copie par le joueur (Quelorior…) : dégâts par tranche de 50 ₽ (perMoney par défaut). */
+  copyPerMoney?: number;
   /** Puissance Cachée (Zarbi) : un type tiré au hasard à chaque utilisation. */
   randomType?: boolean;
   /** Copiée par Quelorior, elle frappe tous les ennemis (Onde Originelle). */

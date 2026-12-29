@@ -27,7 +27,7 @@ it('l’historique note les cartes jouées, les dégâts et les tours ; les stat
   expect(run.fightStats.dealt).toBe(2 * c.stats.dealt);
 });
 
-it('Repaire Rocket : Jackpot du Persian inflige 3 dégâts par tranche de 10 ₽, Pression renforce Mewtwo à la 3e carte', async () => {
+it('Repaire Rocket : Jackpot du Persian inflige 7 dégâts par tranche de 50 ₽, Pression renforce Mewtwo à la 3e carte', async () => {
   const { ZONES } = await import('../src/data/zones');
   const z = ZONES.find((x) => x.id === 'repaire-rocket')!;
   expect(z.act).toBe(3);
@@ -37,7 +37,7 @@ it('Repaire Rocket : Jackpot du Persian inflige 3 dégâts par tranche de 10 ₽
   const e = c.enemies[0];
   const { ENEMY_DEFS } = await import('../src/data/enemies');
   const jp = ENEMY_DEFS[e.defId].moves.find((m) => m.id === 'jackpot-persian')!;
-  expect(c.moveBonus(e, jp)).toBe(36);
+  expect(c.moveBonus(e, jp)).toBe(14);
   const m = new Combat({ character: 'caninos', deck, enemies: ['mewtwo'], seed: 'MT', relics: [] } as never);
   m.player.energy = 10;
   const mw = m.enemies[0];
