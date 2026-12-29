@@ -9,6 +9,7 @@ export const PATCH_NOTES: PatchNote[] = [
       'Multijoueur : tes amis apparaissent sous leur vraie forme : évolutions (Lucario, Zoroark…), Charmilly avec sa crème et son ornement, skins.',
       'La coche ✅ de fin de tour est maintenant petite, à côté du nom du Pokémon.',
       'Le nom et les PV de tes amis se placent selon la taille de leur sprite : un Pokémon évolué ne les cache plus.',
+      'Charmilly s’affiche un peu plus petit quand tu le joues (il paraissait énorme à côté des autres).',
       'Votes : la tête de chaque joueur s’affiche au-dessus de la case de la carte qu’il a choisie, et sur le choix qu’il a pris dans un événement.',
     ],
   },

@@ -324,7 +324,7 @@ export class CombatView {
         <div class="fighter player ${p.block > 0 ? 'has-block' : ''} ${(p.statuses.sommeil ?? 0) > 0 ? 'asleep' : ''}" data-who="player">
           ${this.statusRow(p, true)}
           <div class="platform"></div>
-          <img class="sprite player-sprite ${c.duo && Date.now() - this.duoSlideAt < 700 ? 'duo-in' : ''} ${c.dynaTurns > 0 ? 'dyna' : ''}" src="${asset(this.playerSpriteUrl())}" alt="${esc(p.name)}" style="top:${footOffset(asset(this.playerSpriteUrl()), 340, () => this.render())}px">
+          <img class="sprite player-sprite ${c.duo && Date.now() - this.duoSlideAt < 700 ? 'duo-in' : ''} ${c.dynaTurns > 0 ? 'dyna' : ''} ${p.dex === 869 || (p.dex >= 86900 && p.dex < 87000) ? 'charmilly' : ''}" src="${asset(this.playerSpriteUrl())}" alt="${esc(p.name)}" style="top:${footOffset(asset(this.playerSpriteUrl()), 340, () => this.render())}px">
           ${this.hpBar(p)}
           ${p.character === 'zeraora' ? this.courantGauge() : ''}
           ${p.character === 'brindibou' || c.brin.arrows !== 1 || (p.statuses.visee ?? 0) > 0 ? this.quiverGauge() : ''}

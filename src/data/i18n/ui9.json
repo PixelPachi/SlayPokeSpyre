@@ -1523,5 +1523,6 @@
 "Votes : la tête de chaque joueur s’affiche au-dessus de la case de la carte qu’il a choisie, et sur le choix qu’il a pris dans un événement.": "Votes: each player’s head appears above the map node they chose, and on the choice they picked in an event.",
 "Vote de *": "*’s vote",
 "Vote de toi": "Your vote",
-"Le nom et les PV de tes amis se placent selon la taille de leur sprite : un Pokémon évolué ne les cache plus.": "Your friends’ name and HP now follow the size of their sprite: an evolved Pokémon no longer hides them."
+"Le nom et les PV de tes amis se placent selon la taille de leur sprite : un Pokémon évolué ne les cache plus.": "Your friends’ name and HP now follow the size of their sprite: an evolved Pokémon no longer hides them.",
+"Charmilly s’affiche un peu plus petit quand tu le joues (il paraissait énorme à côté des autres).": "Alcremie is now shown a bit smaller when you play it (it looked huge next to the others)."
 }
