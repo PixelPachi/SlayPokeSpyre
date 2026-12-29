@@ -4,6 +4,15 @@ export interface PatchNote { date: string; title: string; items: string[] }
 export const PATCH_NOTES: PatchNote[] = [
   {
     date: '29 décembre 2026',
+    title: 'Multijoueur : votes et Pokémon des amis plus lisibles',
+    items: [
+      'Multijoueur : tes amis apparaissent sous leur vraie forme : évolutions (Lucario, Zoroark…), Charmilly avec sa crème et son ornement, skins.',
+      'La coche ✅ de fin de tour est maintenant petite, à côté du nom du Pokémon.',
+      'Votes : la tête de chaque joueur s’affiche au-dessus de la case de la carte qu’il a choisie, et sur le choix qu’il a pris dans un événement.',
+    ],
+  },
+  {
+    date: '29 décembre 2026',
     title: 'Multijoueur : coffres mystère partagés',
     items: [
       'Multijoueur : le contenu d’un coffre mystère est le même pour tout le monde. Soit chacun reçoit son trésor, soit Mordudor (ou Gromago) surgit, et vous le combattez tous ensemble.',

@@ -97,6 +97,7 @@ export class CoopCombat implements CoopHook {
   }
   private names: string[] = [];
   private sprites: string[] = [];
+  private skins: (string | undefined)[] = [];
 
   /** partnerRuns : la run de chaque autre joueur, par place (0 = hôte). */
   constructor(private link: CoopLink, private partnerRuns: Record<number, Record<string, unknown>>, private key: string) {
@@ -112,10 +113,18 @@ export class CoopCombat implements CoopHook {
       const form = pr.form as { dex: number; name: string } | null | undefined;
       this.names[i] = link.players[i]?.name ?? form?.name ?? CHARACTERS[ch].name;
       this.sprites[i] = skinSprite(form?.dex ?? CHARACTERS[ch].dex[0], pr.skin as string | undefined);
+      this.skins[i] = pr.skin as string | undefined;
     }
   }
 
   private get me(): number { return this.link.me; }
+  /** Le sprite d'un partenaire tel qu'il est maintenant (évolution, Charmilly avec sa crème et son ornement, Méga…). */
+  private spriteOf(o: number): string {
+    const p = this.ctx[o] ? (this.ctxOf(o).player as { dex?: number } | undefined) : undefined;
+    const mega = this.ctx[o] && (this.ctxOf(o) as { playerMega?: boolean }).playerMega;
+    if (mega && p?.dex === 235) return 'sprites/pokemon/mega-quelorior.png';
+    return p?.dex ? skinSprite(p.dex, this.skins[o]) : this.sprites[o] ?? '';
+  }
   /** Les autres joueurs du combat (encore là ou non). */
   private get others(): number[] { return [...Array(this.n).keys()].filter((i) => i !== this.me && (this.partnerRuns[i] || this.left.has(i))); }
   private get all(): number[] { return [...Array(this.n).keys()].filter((i) => i === this.me || this.partnerRuns[i]); }
@@ -594,13 +603,12 @@ export class CoopCombat implements CoopHook {
       el.classList.toggle('their-turn', theirTurn);
       el.classList.toggle('dead', pKo);
       const st = Object.entries(p?.statuses ?? {}).filter(([, v]) => (v ?? 0) > 0).slice(0, 5);
-      const name = this.names[o] ?? '';
+      const name = (p as { name?: string } | undefined)?.name ?? this.names[o] ?? '';
       const finished = this.c.phase === 'joueur' && this.done[o] && !pKo;
       el.innerHTML = `
-        ${finished ? `<div class="coop-done" data-tip="${esc(name)} a fini son tour">✅</div>` : ''}
         ${pKo ? '' : `<button class="coop-peek" data-p="${o}" data-tip="Voir la main de ${esc(name)}">👁 Main</button>`}
-        <div class="coop-name">${esc(name)}${gone ? ' <small>(parti)</small>' : ''}</div>
-        <img class="sprite allie-sprite" src="${asset(this.sprites[o] ?? '')}" alt="">
+        <div class="coop-name">${esc(name)}${finished ? `<span class="coop-done" data-tip="${esc(name)} a fini son tour">✅</span>` : ''}${gone ? ' <small>(parti)</small>' : ''}</div>
+        <img class="sprite allie-sprite" src="${asset(this.spriteOf(o))}" alt="">
         ${pKo || !p ? `<span class="bebe-ko">${gone ? 'Déconnecté' : 'K.O.'}</span>` : `
         <div class="hpbar small">
           ${p.block > 0 ? `<div class="block-badge">${p.block}</div>` : ''}
@@ -634,11 +642,11 @@ export class CoopCombat implements CoopHook {
     this.cardQueue = this.cardQueue.filter((x) => !this.others.includes(x.who));
     this.fxQueue = this.fxQueue.filter((x) => !this.others.includes(x.who));
     // Ton Pokémon aussi : la coche quand tu as fini ton tour (en attendant les autres)
-    const meEl = root.querySelector<HTMLElement>('.fighter.player');
+    const meEl = root.querySelector<HTMLElement>('.fighter.player .nameplate .fname');
     if (meEl) {
       const mineDone = this.c.phase === 'joueur' && this.done[this.me] && this.alive(this.me);
-      const badge = meEl.querySelector('.coop-done');
-      if (mineDone && !badge) meEl.insertAdjacentHTML('afterbegin', '<div class="coop-done" data-tip="Tu as fini ton tour">✅</div>');
+      const badge = meEl.parentElement!.querySelector('.coop-done');
+      if (mineDone && !badge) meEl.insertAdjacentHTML('afterend', '<span class="coop-done" data-tip="Tu as fini ton tour">✅</span>');
       else if (!mineDone) badge?.remove();
     }
     // Attaques de zone : un badge sur l'intention des ennemis qui toucheront tous les joueurs

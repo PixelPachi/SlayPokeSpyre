@@ -1516,5 +1516,11 @@
 "Multijoueur : coffres mystère partagés": "Multiplayer: shared mystery chests",
 "Multijoueur : le contenu d’un coffre mystère est le même pour tout le monde. Soit chacun reçoit son trésor, soit Mordudor (ou Gromago) surgit, et vous le combattez tous ensemble.": "Multiplayer: a mystery chest holds the same thing for everyone. Either everyone gets their treasure, or Gimmighoul (or Gholdengo) jumps out and you all fight it together.",
 "Si c’est un voleur, il ne laisse partir personne : « Le laisser » lance aussi le combat. Après la victoire, chacun reçoit le butin.": "If it’s a thief, it won’t let anyone leave: “Leave it” starts the fight too. After the victory, everyone gets the loot.",
-"Le coffre bondit vers toi… impossible de le laisser !": "The chest leaps at you… no way to leave it!"
+"Le coffre bondit vers toi… impossible de le laisser !": "The chest leaps at you… no way to leave it!",
+"Multijoueur : votes et Pokémon des amis plus lisibles": "Multiplayer: clearer votes and friends’ Pokémon",
+"Multijoueur : tes amis apparaissent sous leur vraie forme : évolutions (Lucario, Zoroark…), Charmilly avec sa crème et son ornement, skins.": "Multiplayer: your friends now appear in their real form: evolutions (Lucario, Zoroark…), Alcremie with its cream and decoration, skins.",
+"La coche ✅ de fin de tour est maintenant petite, à côté du nom du Pokémon.": "The ✅ end-of-turn check mark is now small, next to the Pokémon’s name.",
+"Votes : la tête de chaque joueur s’affiche au-dessus de la case de la carte qu’il a choisie, et sur le choix qu’il a pris dans un événement.": "Votes: each player’s head appears above the map node they chose, and on the choice they picked in an event.",
+"Vote de *": "*’s vote",
+"Vote de toi": "Your vote"
 }

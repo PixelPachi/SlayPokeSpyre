@@ -1450,8 +1450,27 @@ function coopEnd(run: Run, victory: boolean): void {
 }
 
 /** Carte : ton vote et celui du partenaire. */
+/** Multijoueur : la petite tête d'un joueur (comme au Tournoi), pour montrer ses votes. */
+function coopHead(link: CoopLink, i: number): string {
+  const p = link.players[i];
+  if (!p) return '';
+  const base = asset(`ui/tetes/${p.character}.png?v=5`);
+  const src = p.skin ? asset(`ui/tetes/${p.character}-${p.skin}.png?v=5`) : base;
+  return `<img class="coop-vote-head" data-p="${i}" src="${src}" onerror="if(this.src!=='${base}')this.src='${base}'" alt="" data-tip="Vote de ${esc(i === link.me ? 'toi' : p.name)}">`;
+}
+/** Ajoute la tête du joueur i sur un élément (case de la carte, choix d'événement), une seule fois. */
+function addVoteHead(el: Element | null, link: CoopLink, i: number): void {
+  if (!el) return;
+  for (const old of document.querySelectorAll(`.coop-vote-heads .coop-vote-head[data-p="${i}"]`)) if (!el.contains(old)) old.remove();
+  let box = el.querySelector('.coop-vote-heads');
+  if (!box) { box = document.createElement('div'); box.className = 'coop-vote-heads'; el.appendChild(box); }
+  if (!box.querySelector(`[data-p="${i}"]`)) box.insertAdjacentHTML('beforeend', coopHead(link, i));
+}
+
 function coopVoteUi(run: Run, row: number, col: number, link: CoopLink): void {
-  screen.querySelector(`.map-node[data-row="${row}"][data-col="${col}"]`)?.classList.add('coop-my-vote');
+  const node = screen.querySelector(`.map-node[data-row="${row}"][data-col="${col}"]`);
+  node?.classList.add('coop-my-vote');
+  addVoteHead(node, link, link.me);
   const ban = screen.querySelector('.coop-map-banner');
   if (ban) ban.textContent = `Ton vote est noté. En attente de ${partnerName(link)}…`;
   void run;
@@ -1467,6 +1486,7 @@ function coopMapBanner(link: CoopLink): void {
     if (m.t === 'vote') {
       const el = screen.querySelector(`.map-node[data-row="${m.row}"][data-col="${m.col}"]`);
       el?.classList.add('coop-their-vote');
+      addVoteHead(el, link, Number(m.from));
       const who = link.players[Number(m.from)]?.name ?? partnerName(link);
       if (!screen.querySelector('.coop-my-vote')) ban.textContent = `${who} a voté pour la case qui clignote en bleu.`;
     }
@@ -1493,14 +1513,38 @@ function coopEnterNode(link: CoopLink, run: Run, row: number, col: number): void
 }
 
 /** Vote des choix d'un événement et combat à deux s'il y en a un. */
+let evcOff: (() => void) | null = null;
 function eventCoop(link: CoopLink, key: string): EventCoop {
+  // Les votes de chacun sur les choix de l'événement : la tête du joueur sur le choix qu'il a pris
+  evcOff?.();
+  let shown = 0;
+  const votes = new Map<string, Map<number, number>>();
+  const paint = () => {
+    const vs = votes.get(`${key}#${shown}`);
+    if (!vs) return;
+    for (const [who, i] of vs) addVoteHead(screen.querySelector(`.event-choices .choice[data-i="${i}"]`), link, who);
+  };
+  const note = (k: string, who: number, i: number) => {
+    if (!votes.has(k)) votes.set(k, new Map());
+    votes.get(k)!.set(who, i);
+    paint();
+  };
+  evcOff = link.listen((m) => { if (m.t === 'evc' && String(m.k).startsWith(`${key}#`)) note(String(m.k), Number(m.from), Number(m.i)); return false; });
+  // Un vote reçu avant que l'écran de l'événement soit affiché (ou après un nouvel affichage)
+  const tick = setInterval(() => { if (!screen.querySelector('.event-choices')) return; paint(); }, 600);
+  const offL = evcOff;
+  evcOff = () => { offL(); clearInterval(tick); };
+  setTimeout(() => { clearInterval(tick); }, 10 * 60 * 1000);
   return {
     partner: partnerName(link),
     onPicked: link.host ? (id, rev) => link.send({ t: 'node', k: key, what: 'evenement', ev: rev ? `${id}-inverse` : id }) : undefined,
     choose: async (n, i) => {
       const k = `${key}#${n}`;
+      shown = n;
       link.send({ t: 'evc', k, i });
+      note(k, link.me, i);
       const got = await link.waitAll((x) => x.t === 'evc' && x.k === k);
+      shown = n + 1;
       const votes = new Map<number, number>([[link.me, i]]);
       for (const [j, m] of got) votes.set(j, Number(m.i));
       return tally(votes, (v) => String(v), k);
