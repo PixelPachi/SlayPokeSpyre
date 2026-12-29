@@ -4,6 +4,13 @@ export interface PatchNote { date: string; title: string; items: string[] }
 export const PATCH_NOTES: PatchNote[] = [
   {
     date: '29 décembre 2026',
+    title: 'Multijoueur : le Miroir Originel d’Arceus',
+    items: [
+      'Multijoueur : Arceus copie maintenant une carte du deck de chaque joueur encore debout : 2 cartes à deux, 3 cartes à trois (avant, il copiait seulement le deck de l’hôte). Le nom du propriétaire de chaque carte copiée est indiqué.',
+    ],
+  },
+  {
+    date: '29 décembre 2026',
     title: 'Multijoueur : votes et Pokémon des amis plus lisibles',
     items: [
       'Multijoueur : tes amis apparaissent sous leur vraie forme : évolutions (Lucario, Zoroark…), Charmilly avec sa crème et son ornement, skins.',

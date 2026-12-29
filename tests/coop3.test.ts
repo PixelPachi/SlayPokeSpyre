@@ -185,4 +185,19 @@ describe('Multijoueur à trois', () => {
   it('Porygon, Zorua et Riolu restent synchronisés sur plusieurs graines', async () => {
     for (let k = 0; k < 6; k++) await trio(['porygon', 'zorua', 'riolu'], ['rattatac', 'zigzaton', 'chenipan'], 10, { seed: `PZR-${k}` });
   }, 120000);
+  it('Arceus copie une carte du deck de chaque joueur (3 cartes à trois, 2 à deux)', async () => {
+    for (const chars of [['riolu', 'caninos', 'vipelierre'], ['riolu', 'caninos']] as CharacterId[][]) {
+      const links = group(chars);
+      const runs = chars.map((c) => new Run('ARC', c));
+      const others: Record<number, Record<string, unknown>> = {};
+      runs.forEach((r, j) => { if (j) others[j] = r.toJSON(); });
+      const c = new CoopCombat(links[0], others, 'k').build(runs[0], { seed: 'ARC-1', enemies: ['arceus'], label: 'T' });
+      const e = c.enemies[0];
+      const all = [e.intent, ...(e.extraIntents ?? [])];
+      expect(all.length).toBe(chars.length);
+      const names = chars.map((ch) => CHARACTERS[ch].name);
+      for (const n of names) expect(all.some((m) => m.name.endsWith(`(${n})`))).toBe(true);
+    }
+    await trio(['riolu', 'caninos', 'vipelierre'], ['arceus'], 6);
+  }, 60000);
 });

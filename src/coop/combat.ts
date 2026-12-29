@@ -11,6 +11,7 @@ import type { CombatEvent } from '../core/combat/types';
 import { tickWalls } from '../core/combat/statuses/walls';
 import type { CoopApi } from '../core/combat/coop-api';
 import type { Card } from '../core/model';
+import { ENEMY_DEFS } from '../data/enemies';
 import { Run } from '../core/run';
 import { CHARACTERS } from '../data/characters';
 import { skinSprite } from '../data/skins';
@@ -235,6 +236,8 @@ export class CoopCombat implements CoopHook {
     for (const e of a.enemies) { const lost = e.maxHp - e.hp; e.maxHp = Math.round(e.maxHp * hpMul); e.hp = Math.max(1, e.maxHp - lost); }
     this.patch();
     (a as unknown as { coop: CoopApi }).coop = this.api();
+    // Arceus : sa première intention a été tirée avant que le combat soit à plusieurs ; on la refait avec les decks de tous
+    for (const e of a.enemies) if (e.hp > 0 && ENEMY_DEFS[e.defId]?.gimmick?.id === 'miroir-originel') { e.step = Math.max(0, e.step - 1); e.intent = a.mirrorMove(e); }
     if (this.me !== this.loaded) { a.events.length = 0; this.swapTo(this.me); }
     return a;
   }
@@ -430,6 +433,11 @@ export class CoopCombat implements CoopHook {
         this.swapTo(cur);
         return out;
       },
+      mirrorDecks: () => this.aliveList().map((i) => {
+        const ctx = this.ctxOf(i);
+        const pl = ctx.player as { name?: string } | undefined;
+        return { name: pl?.name ?? this.names[i] ?? '', cards: [...(ctx.hand as Card[]), ...(ctx.drawPile as Card[]), ...(ctx.discardPile as Card[]), ...(ctx.exhaustPile as Card[])] };
+      }),
       allyAttacksNow: () => allies().reduce((n, a) => n + Number(this.ctxOf(a).attacksThisTurn ?? 0), 0),
     };
   }

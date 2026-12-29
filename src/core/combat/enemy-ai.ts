@@ -2,6 +2,7 @@
 import { activateTalent, talentOnTurn } from './enemy-talents';
 import { championMove, GRIBOUILLE, resolveGribouille } from './champion';
 import type { Combat } from './engine';
+import { coopOf } from './coop-api';
 import { teraIntent, zones4EnemyTurn } from './zones4';
 import { hitAlly, togepiTakesHit, hitTogepi } from './nuit';
 import { thawEnemy, enemyIncapacitated } from './statuses/skip-turn';
@@ -243,6 +244,17 @@ export function mirrorMove(self: Combat, e: EnemyState): EnemyMove {
   e.extraIntents = [];
   // Jugement prend le type de la plaque actuelle d'Arceus
   if (e.step % 4 === 0) return { ...def.moves.find((m) => m.id === 'jugement')!, pokeType: e.types[0] ?? 'normal' };
+  // Multijoueur : il copie une carte du deck de chacun (deux à deux, trois à trois), avec le nom de son propriétaire
+  const decks = coopOf(self)?.mirrorDecks();
+  if (decks && decks.length >= 2) {
+    const moves = decks.filter((d) => d.cards.length).map((d) => {
+      const useful = d.cards.filter((c) => self.mirrorUseful(self.cardAsMove(c, e, false)));
+      const card = self.rng.pick(useful.length ? useful : d.cards);
+      const m = self.cardAsMove(card, e);
+      return { ...m, name: `${m.name} (${d.name})` };
+    });
+    if (moves.length) { e.extraIntents = moves.slice(1); return moves[0]; }
+  }
   // Il joue deux de tes cartes, avec exactement leurs effets (version améliorée comprise)
   const all = [...self.hand, ...self.drawPile, ...self.discardPile, ...self.exhaustPile];
   if (!all.length) return def.moves[0];

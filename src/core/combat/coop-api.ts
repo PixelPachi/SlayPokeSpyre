@@ -18,6 +18,8 @@ export interface CoopApi {
   allyLastAttacks(): number;
   /** Attaques jouées par l'allié pendant le tour en cours. */
   allyAttacksNow(): number;
+  /** Arceus (Miroir Originel) : le deck complet de chaque joueur encore debout, dans l'ordre des places. */
+  mirrorDecks(): { name: string; cards: import('../model').Card[] }[];
   /** Retient que le joueur actif a posé ce statut (Poison, Brûlure, Vampigraine…) sur l'ennemi uid. */
   markDot(uid: number, status: string, fresh: boolean): void;
   /** Qui a posé ce statut sur l'ennemi (0 hôte, 1 invité) ; vide si on ne sait pas. */
