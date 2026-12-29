@@ -1522,5 +1522,6 @@
 "La coche ✅ de fin de tour est maintenant petite, à côté du nom du Pokémon.": "The ✅ end-of-turn check mark is now small, next to the Pokémon’s name.",
 "Votes : la tête de chaque joueur s’affiche au-dessus de la case de la carte qu’il a choisie, et sur le choix qu’il a pris dans un événement.": "Votes: each player’s head appears above the map node they chose, and on the choice they picked in an event.",
 "Vote de *": "*’s vote",
-"Vote de toi": "Your vote"
+"Vote de toi": "Your vote",
+"Le nom et les PV de tes amis se placent selon la taille de leur sprite : un Pokémon évolué ne les cache plus.": "Your friends’ name and HP now follow the size of their sprite: an evolved Pokémon no longer hides them."
 }

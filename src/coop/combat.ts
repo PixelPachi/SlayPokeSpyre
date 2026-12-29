@@ -54,6 +54,31 @@ type AnyFn = (...a: unknown[]) => unknown;
 export const coopTiming = { scale: 1 };
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, paced(ms) * coopTiming.scale));
 
+/** Vide transparent au-dessus et en dessous du Pokémon dans son image (fractions), calculé une fois par image. */
+const BOX = new Map<string, [number, number]>();
+function spriteBox(src: string, onReady: () => void): [number, number] {
+  const known = BOX.get(src);
+  if (known) return known;
+  BOX.set(src, [0.22, 0.2]);
+  const img = new Image();
+  img.onload = () => {
+    try {
+      const cv = document.createElement('canvas');
+      cv.width = img.width; cv.height = img.height;
+      const g = cv.getContext('2d')!;
+      g.drawImage(img, 0, 0);
+      const d = g.getImageData(0, 0, img.width, img.height).data;
+      const rowHas = (y: number) => { for (let x = 0; x < img.width; x++) if (d[(y * img.width + x) * 4 + 3] > 20) return true; return false; };
+      let top = 0; while (top < img.height - 1 && !rowHas(top)) top++;
+      let bot = img.height - 1; while (bot > top && !rowHas(bot)) bot--;
+      BOX.set(src, [top / img.height, (img.height - 1 - bot) / img.height]);
+      onReady();
+    } catch { /* image d'une autre origine : valeurs par défaut */ }
+  };
+  img.src = src;
+  return BOX.get(src)!;
+}
+
 export class CoopCombat implements CoopHook {
   private c!: Combat;
   private view!: CombatView;
@@ -118,6 +143,14 @@ export class CoopCombat implements CoopHook {
   }
 
   private get me(): number { return this.link.me; }
+  /** Marges du sprite d'un partenaire : son nom juste au-dessus de sa tête et ses PV juste sous ses pieds,
+   *  quelle que soit sa taille (un Pokémon évolué remplit bien plus son image qu'un bébé). */
+  private spriteMargins(src: string): string {
+    const SIZE = 170;
+    const b = spriteBox(src, () => this.decorate());
+    return `margin:${Math.round(-b[0] * SIZE + 4)}px -10px ${Math.round(-b[1] * SIZE + 2)}px`;
+  }
+
   /** Le sprite d'un partenaire tel qu'il est maintenant (évolution, Charmilly avec sa crème et son ornement, Méga…). */
   private spriteOf(o: number): string {
     const p = this.ctx[o] ? (this.ctxOf(o).player as { dex?: number } | undefined) : undefined;
@@ -608,7 +641,7 @@ export class CoopCombat implements CoopHook {
       el.innerHTML = `
         ${pKo ? '' : `<button class="coop-peek" data-p="${o}" data-tip="Voir la main de ${esc(name)}">👁 Main</button>`}
         <div class="coop-name">${esc(name)}${finished ? `<span class="coop-done" data-tip="${esc(name)} a fini son tour">✅</span>` : ''}${gone ? ' <small>(parti)</small>' : ''}</div>
-        <img class="sprite allie-sprite" src="${asset(this.spriteOf(o))}" alt="">
+        <img class="sprite allie-sprite" src="${asset(this.spriteOf(o))}" alt="" style="${this.spriteMargins(asset(this.spriteOf(o)))}">
         ${pKo || !p ? `<span class="bebe-ko">${gone ? 'Déconnecté' : 'K.O.'}</span>` : `
         <div class="hpbar small">
           ${p.block > 0 ? `<div class="block-badge">${p.block}</div>` : ''}
