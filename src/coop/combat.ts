@@ -88,6 +88,13 @@ export class CoopCombat implements CoopHook {
   private orig: Record<string, AnyFn> = {};
   private unlisten: (() => void) | null = null;
   private unDead: (() => void) | null = null;
+  /** Trace des coups (pour retrouver une désynchronisation en test) : coup, joueur, état après. */
+  trace: string[] = [];
+  private mark(fn: string, actor: number, args: unknown[]): void {
+    if (this.trace.length > 400) this.trace.splice(0, 100);
+    const c = this.c;
+    this.trace.push(`${actor}:${fn}(${JSON.stringify(args)}) ph=${c.phase} en=${c.enemies.map((e) => `${e.hp}/${e.block}`).join(',')} rng=${JSON.stringify(c.rng.snapshot)} hp=${this.all.map((i) => (this.ctxOf(i).player as { hp: number }).hp).join(',')}`);
+  }
   private names: string[] = [];
   private sprites: string[] = [];
 
@@ -234,6 +241,8 @@ export class CoopCombat implements CoopHook {
     for (const name of ACTIONS) {
       c[name] = (...args: unknown[]) => {
         if (this.applying || this.depth > 0) return this.orig[name](...args);
+        // Combat fini (ex. un choix encore ouvert au moment de la victoire) : on le règle chez soi, rien à synchroniser
+        if (this.c.phase === 'victoire' || this.c.phase === 'defaite') return this.orig[name](...args);
         const yes = name === 'play' || name === 'useBerry' || name === 'disguiseAs' || name === 'imitateCard';
         if (!this.myTurn()) return yes ? false : undefined;
         const pre = { gribouillePick: this.c.gribouillePick };
@@ -243,7 +252,9 @@ export class CoopCombat implements CoopHook {
         let r: unknown;
         try { r = this.orig[name](...args); } finally { this.depth--; }
         this.link.send({ t: 'cb', k: this.key, actor: this.me, fn: name, args, pre });
+        this.mark(name, this.me, args);
         this.victoryRevive();
+        if (this.afterAction()) setTimeout(() => { if (!this.anim) void this.enemyPhase().then(() => this.updateTurn()); }, 0);
         return r;
       };
     }
@@ -254,6 +265,7 @@ export class CoopCombat implements CoopHook {
         this.link.send({ t: 'cb', k: this.key, actor: this.me, fn: 'end', args: [] });
       }
       this.turnEnd();
+      if (!this.applying) this.mark('end', this.me, []);
       this.victoryRevive();
     };
     c.checkEnd = () => {
@@ -271,6 +283,7 @@ export class CoopCombat implements CoopHook {
           return;
         }
         this.ko[this.loaded] = true;
+        this.done[this.loaded] = true; // son tour s'arrête là
         cb.achAdd('coop-ko');
         if (!this.aliveList().length) cb.phase = 'defaite';
         else if (cb.aliveEnemies().length === 0) cb.phase = 'victoire';
@@ -476,10 +489,21 @@ export class CoopCombat implements CoopHook {
       });
     } catch (e) { console.error('coop', e); } finally { this.applying = false; }
     this.home();
+    this.mark(fn, actor, args);
     if (played && actor !== this.me) this.cardQueue.push({ who: actor, d: played }); // petite carte au-dessus de ton partenaire (sans cacher le terrain)
     this.refresh();
-    if (fn === 'end' && this.c.phase === 'ennemi') await this.enemyPhase();
+    if (fn !== 'end') this.afterAction();
+    if (this.c.phase === 'ennemi') await this.enemyPhase();
     this.updateTurn();
+  }
+
+  /** Après un coup : si celui qui jouait encore vient de tomber K.O. et que les autres ont fini, c'est aux ennemis. */
+  private afterAction(): boolean {
+    if (this.c.phase !== 'joueur') return false;
+    const alive = this.aliveList();
+    if (!alive.length || alive.some((i) => !this.done[i])) return false;
+    this.c.phase = 'ennemi';
+    return true;
   }
 
   /** Tour des ennemis lancé par la fin de tour du partenaire (le même déroulé que l'écran de combat). */
@@ -496,6 +520,7 @@ export class CoopCombat implements CoopHook {
       }
       await sleep(420);
       this.c.endEnemyTurn();
+      this.mark('ENEMIES', -1, []);
       this.refresh();
     } finally { this.anim = false; }
   }

@@ -44,12 +44,12 @@ function fakeView(combat: () => import('../src/core/combat/engine').Combat) {
   };
 }
 
-async function trio(chars: CharacterId[], enemies: string[], rounds: number, opts2: { relics?: string[][]; leaveAt?: number } = {}) {
+async function trio(chars: CharacterId[], enemies: string[], rounds: number, opts2: { relics?: string[][]; leaveAt?: number; hp?: number; power?: number; seed?: string } = {}) {
   const links = group(chars);
   const n = chars.length;
-  const runs = chars.map((c) => new Run('COOP3', c));
-  runs.forEach((r, i) => r.relics.push(...(opts2.relics?.[i] ?? [])));
-  const opts = { seed: 'COOP3-1', enemies, label: 'Test' };
+  const runs = chars.map((c) => new Run(opts2.seed ?? 'COOP3', c));
+  runs.forEach((r, i) => { r.relics.push(...(opts2.relics?.[i] ?? [])); if (opts2.hp) r.hp = opts2.hp + i * 7; });
+  const opts = { seed: `${opts2.seed ?? 'COOP3'}-1`, enemies, label: 'Test', enemyPower: opts2.power };
   const co = links.map((l, i) => {
     const others: Record<number, Record<string, unknown>> = {};
     runs.forEach((r, j) => { if (j !== i) others[j] = r.toJSON(); });
@@ -87,6 +87,8 @@ async function trio(chars: CharacterId[], enemies: string[], rounds: number, opt
     const ref = snap(0);
     for (const i of live.slice(1)) {
       const s = snap(i);
+      expect(s.phase).toBe(ref.phase);
+      expect(JSON.stringify((co[i] as unknown as { ko: boolean[] }).ko)).toBe(JSON.stringify((co[0] as unknown as { ko: boolean[] }).ko));
       expect(s.enemies).toBe(ref.enemies);
       expect(s.rng).toBe(ref.rng);
       expect(s.hp).toBe(ref.hp);
@@ -111,6 +113,13 @@ describe('Multijoueur à trois', () => {
   it('si un joueur part, les deux autres continuent ensemble', async () => {
     await trio(['riolu', 'caninos', 'vipelierre'], ['rattatac', 'zigzaton', 'rattata'], 8, { leaveAt: 2 });
   }, 30000);
+  it('défaite à trois : tout le monde tombe K.O. pareil sur les trois écrans', async () => {
+    const combos: CharacterId[][] = [['porygon', 'zorua', 'riolu'], ['mew', 'caninos', 'cremy'], ['zeraora', 'evoli', 'duo'], ['munja', 'mime', 'brindibou'], ['quelorior', 'vipelierre', 'zorua']];
+    for (const ch of combos) {
+      const r = await trio(ch, ['rattatac', 'zigzaton', 'rattatac'], 25, { hp: 12, power: 3 });
+      expect(['defaite', 'victoire', 'joueur']).toContain(r.snap.phase);
+    }
+  }, 120000);
   it('les ennemis ont plus de PV à trois qu’à deux', () => {
     const mk = (n: number) => {
       const chars = (['riolu', 'caninos', 'vipelierre'] as CharacterId[]).slice(0, n);
@@ -149,4 +158,31 @@ describe('Multijoueur à trois', () => {
     expect(at(2) - before[1]).toBe(2);
     expect(at(1) - before[0]).toBe(0);
   });
+  it('un joueur qui tombe K.O. pendant son propre tour (dernier à jouer) : les ennemis jouent quand même', async () => {
+    const chars: CharacterId[] = ['riolu', 'caninos', 'vipelierre'];
+    const links = group(chars);
+    const runs = chars.map((c) => new Run('KO3', c));
+    const co = links.map((l, i) => { const o: Record<number, Record<string, unknown>> = {}; runs.forEach((r, j) => { if (j !== i) o[j] = r.toJSON(); }); return new CoopCombat(l, o, 'k'); });
+    const cs = co.map((x, i) => x.build(runs[i], { seed: 'KO3-1', enemies: ['rattatac'], label: 'T' }));
+    const views = cs.map((c) => fakeView(() => c));
+    co.forEach((x, i) => x.attach(views[i] as never));
+    const k = (i: number) => co[i] as unknown as { ctxOf(j: number): { player: { hp: number; energy: number }; hand: { uid: number; defId: string; upgraded: boolean }[] }; done: boolean[]; ko: boolean[]; myTurn(): boolean };
+    await views[0].endTurn(); await tick(40);
+    await views[2].endTurn(); await tick(40);
+    // Caninos (joueur 1) n'a plus qu'1 PV et joue une carte qui lui coûte des PV
+    for (let i = 0; i < 3; i++) { const x = k(i).ctxOf(1); x.player.hp = 1; x.player.energy = 3; x.hand.push({ uid: 9900, defId: 'n-rapace', upgraded: false }); }
+    cs[1].play(9900, cs[1].aliveEnemies()[0]?.uid);
+    await tick(80);
+    const st = (i: number) => `${cs[i].phase}|${JSON.stringify(k(i).ko)}|${JSON.stringify(k(i).done)}|${cs[i].enemies.map((e) => e.hp).join(',')}|${cs[i].rng.snapshot}`;
+    expect(st(1)).toBe(st(0));
+    expect(st(2)).toBe(st(0));
+    expect(k(0).ko[1]).toBe(true);
+    // pas bloqué : le tour ennemi est passé, c'est un nouveau tour pour ceux qui restent
+    expect(cs[0].phase === 'joueur' ? k(0).done.slice(0) : []).not.toEqual([true, true, true]);
+    expect(cs[0].turn).toBeGreaterThan(1);
+    expect(cs[2].turn).toBeGreaterThan(1);
+  });
+  it('Porygon, Zorua et Riolu restent synchronisés sur plusieurs graines', async () => {
+    for (let k = 0; k < 6; k++) await trio(['porygon', 'zorua', 'riolu'], ['rattatac', 'zigzaton', 'chenipan'], 10, { seed: `PZR-${k}` });
+  }, 120000);
 });

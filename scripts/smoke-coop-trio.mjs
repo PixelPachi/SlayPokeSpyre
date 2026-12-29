@@ -69,7 +69,13 @@ for (let s = 0; s < STEPS; s++) {
   }
   let sig = ''; for (const p of pages) sig += await p.evaluate(()=>document.body.innerText.slice(0,300));
   if (sig === lastSig) same++; else same = 0; lastSig = sig;
-  if (same >= 12) { log.push('STUCK'); for (const p of pages) log.push(await dbg(p)); break; }
+  if (same >= 12) { log.push('STUCK'); for (const p of pages) log.push(await dbg(p));
+    const tr = []; for (const p of pages) tr.push(await p.evaluate(()=> (window.__test?.opts?.coop?.trace ?? []).filter(x=>!x.includes('ENEMIES'))));
+    const n = Math.min(...tr.map(t=>t.length)); let first = -1;
+    for (let i=0;i<Math.max(...tr.map(t=>t.length));i++) if (tr.some(t=>t[i] !== tr[0][i])) { first = i; break; }
+    log.push('TRACE lens ' + tr.map(t=>t.length).join(',') + ' first diff ' + first);
+    if (first >= 0) for (let i=Math.max(0,first-3); i<=first+1; i++) tr.forEach((t,j)=>log.push(`T${j}[${i}] ${t[i]}`));
+    break; }
   if (rs.every(r=>r.startsWith('RECAP'))) { log.push('ALLRECAP'); rs.forEach(r=>console.log(r)); break; }
   if (rs.every(r=>r === 'RUNEND') && ++window_end > 25) { log.push('NO-RECAP'); break; }
 }
@@ -77,6 +83,6 @@ for (let i=0;i<pages.length;i++) await pages[i].screenshot({path:`/tmp/fr/coop/t
 console.log('desync', desync, 'steps', log.length);
 const dump = async (p) => p.evaluate(()=>{ const sl = new URLSearchParams(location.search).get('slot'); const s = JSON.parse(localStorage.getItem('slaypokespyre-save-v1-' + sl)); return { runs: s.runs, history: (s.history||[]).map(h=>({c:h.character, v:h.victory, cleared:h.cleared, coopWith:h.coopWith})), ach: Object.keys(s.achievements||{}).filter(a=>a.startsWith('coop')) }; });
 for (const p of pages) console.log('SAVE', JSON.stringify(await dump(p)));
-console.log(log.slice(-18).join('\n'));
+console.log(log.slice(-40).join('\n'));
 console.log('ERR', errs.slice(0,10).join('\n'));
 await b.close();
