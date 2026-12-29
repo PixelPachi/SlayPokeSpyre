@@ -1509,5 +1509,8 @@
 "Le vote a déjà eu lieu : Kecleon reste en paix.": "The vote already took place: Kecleon is left in peace.",
 "Multijoueur : deux blocages corrigés": "Multiplayer: two freezes fixed",
 "Multijoueur : si le dernier joueur à jouer tombe K.O. pendant son propre tour (une carte qui coûte des PV), le tour des ennemis se lance au lieu de bloquer le combat.": "Multiplayer: if the last player still playing faints during their own turn (a card that costs HP), the enemy turn now starts instead of the fight freezing.",
-"Multijoueur : un choix encore ouvert au moment de la victoire (ex. une carte Bad Egg de Porygon) ne bloque plus l’écran des récompenses.": "Multiplayer: a choice still open at the moment of victory (e.g. one of Porygon’s Bad Egg cards) no longer blocks the rewards screen."
+"Multijoueur : un choix encore ouvert au moment de la victoire (ex. une carte Bad Egg de Porygon) ne bloque plus l’écran des récompenses.": "Multiplayer: a choice still open at the moment of victory (e.g. one of Porygon’s Bad Egg cards) no longer blocks the rewards screen.",
+"Multijoueur : une coche ✅ s’affiche au-dessus de chaque Pokémon qui a cliqué sur « Fin du tour » (le tien aussi), pour voir d’un coup d’œil qui joue encore.": "Multiplayer: a ✅ check mark appears above every Pokémon that clicked “End turn” (yours too), so you can see at a glance who is still playing.",
+"* a fini son tour": "* has finished their turn",
+"Tu as fini ton tour": "You have finished your turn"
 }

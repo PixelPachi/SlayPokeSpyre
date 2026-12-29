@@ -54,11 +54,14 @@ const log = [];
 for (let s = 0; s < STEPS; s++) {
   if (CHEAT) await cheatAll();
   if (process.env.LEAVE && s === Number(process.env.LEAVE)) { await pages[2].close(); pages.pop(); log.push('C LEFT'); }
+  if (process.env.DONE2) { const ok = await Promise.all(pages.map(p=>p.evaluate(()=>{ const co=window.__test?.opts?.coop; return !!(co && window.__test.combat.phase==='joueur' && !co.anim && co.done.every(d=>!d) && document.querySelector('.end-turn:not([disabled])')); })));
+    if (ok.every(Boolean)) { await pages[0].click('.end-turn'); await sleep(1200); await pages[1].click('.end-turn'); await sleep(1200); for (let i=0;i<N;i++) await pages[i].screenshot({path:`/tmp/fr/coop/done-${i}.jpg`,quality:70}); console.log('SHOT2'); break; } }
   const rs = [];
   for (const p of pages) rs.push(await step(p).catch(e=>'ERR '+e.message.slice(0,80)));
   const cs = []; for (const p of pages) cs.push(await p.evaluate(()=>window.__test?.opts?.coop ? 'C' : '-'));
   log.push(`${s} ${rs.join(' | ')} ${cs.join('')}`);
   if (process.env.SHOT && rs.some(r=>/^turn/.test(r))) { await sleep(9000); for (let i=0;i<N;i++) await pages[i].screenshot({path:`/tmp/fr/coop/c3-${i}.jpg`,quality:70}); console.log('SHOT'); break; }
+  if (process.env.DONE && (await Promise.all(pages.map(p=>p.evaluate(()=>document.querySelectorAll('.coop-done').length)))).some(n=>n>=1)) { for (let i=0;i<N;i++) await pages[i].screenshot({path:`/tmp/fr/coop/done-${i}.jpg`,quality:70}); console.log('SHOT', rs.join(' | ')); break; }
   rs.forEach((r,i)=>{ cw[i] = r === 'combat-wait' ? cw[i]+1 : 0; });
   if (cw.some(x=>x>=8)) { log.push('CW-STUCK'); for (const p of pages) log.push(await dbg(p)); break; }
   await sleep(/turn|enemy|partner/.test(rs.join('')) ? 1300 : 600);

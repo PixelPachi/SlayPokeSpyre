@@ -595,7 +595,9 @@ export class CoopCombat implements CoopHook {
       el.classList.toggle('dead', pKo);
       const st = Object.entries(p?.statuses ?? {}).filter(([, v]) => (v ?? 0) > 0).slice(0, 5);
       const name = this.names[o] ?? '';
+      const finished = this.c.phase === 'joueur' && this.done[o] && !pKo;
       el.innerHTML = `
+        ${finished ? `<div class="coop-done" data-tip="${esc(name)} a fini son tour">✅</div>` : ''}
         ${pKo ? '' : `<button class="coop-peek" data-p="${o}" data-tip="Voir la main de ${esc(name)}">👁 Main</button>`}
         <div class="coop-name">${esc(name)}${gone ? ' <small>(parti)</small>' : ''}</div>
         <img class="sprite allie-sprite" src="${asset(this.sprites[o] ?? '')}" alt="">
@@ -631,6 +633,14 @@ export class CoopCombat implements CoopHook {
     });
     this.cardQueue = this.cardQueue.filter((x) => !this.others.includes(x.who));
     this.fxQueue = this.fxQueue.filter((x) => !this.others.includes(x.who));
+    // Ton Pokémon aussi : la coche quand tu as fini ton tour (en attendant les autres)
+    const meEl = root.querySelector<HTMLElement>('.fighter.player');
+    if (meEl) {
+      const mineDone = this.c.phase === 'joueur' && this.done[this.me] && this.alive(this.me);
+      const badge = meEl.querySelector('.coop-done');
+      if (mineDone && !badge) meEl.insertAdjacentHTML('afterbegin', '<div class="coop-done" data-tip="Tu as fini ton tour">✅</div>');
+      else if (!mineDone) badge?.remove();
+    }
     // Attaques de zone : un badge sur l'intention des ennemis qui toucheront tous les joueurs
     const allTxt = this.all.length > 2 ? 'Tous' : 'Les deux';
     for (const e of this.c.enemies) {

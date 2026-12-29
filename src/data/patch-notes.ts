@@ -6,6 +6,7 @@ export const PATCH_NOTES: PatchNote[] = [
     date: '29 décembre 2026',
     title: 'Multijoueur : deux blocages corrigés',
     items: [
+      'Multijoueur : une coche ✅ s’affiche au-dessus de chaque Pokémon qui a cliqué sur « Fin du tour » (le tien aussi), pour voir d’un coup d’œil qui joue encore.',
       'Multijoueur : si le dernier joueur à jouer tombe K.O. pendant son propre tour (une carte qui coûte des PV), le tour des ennemis se lance au lieu de bloquer le combat.',
       'Multijoueur : un choix encore ouvert au moment de la victoire (ex. une carte Bad Egg de Porygon) ne bloque plus l’écran des récompenses.',
     ],

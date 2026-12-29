@@ -3208,3 +3208,7 @@ html.fast-anim .enemy-card { animation-duration: calc(1.5s / var(--anim-speed)) 
 .kec-vote-panel p { font-weight: 700; color: #e6dbe0; }
 .kec-vote-panel small { color: #b9a9b0; }
 .kec-vote-btns { display: flex; gap: 12px; justify-content: center; margin-top: 10px; }
+/* Multijoueur : coche au-dessus d'un Pokémon qui a fini son tour */
+.coop-done { position: absolute; top: -70px; left: 50%; z-index: 6; transform: translateX(-50%); font-size: 30px; line-height: 1; filter: drop-shadow(0 2px 3px #000c); animation: coop-done-pop .35s ease-out; pointer-events: auto; }
+.fighter.player .coop-done { top: -46px; }
+@keyframes coop-done-pop { from { transform: translateX(-50%) scale(0); } 70% { transform: translateX(-50%) scale(1.25); } }
