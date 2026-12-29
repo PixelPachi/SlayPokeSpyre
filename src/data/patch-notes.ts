@@ -6,6 +6,7 @@ export const PATCH_NOTES: PatchNote[] = [
     date: '29 décembre 2026',
     title: 'Multijoueur : le Miroir Originel d’Arceus',
     items: [
+      'Multijoueur : l’Encens Zen de Grodoudou marche maintenant à plusieurs : si un joueur l’a, les ennemis n’ont qu’1 PV pour tout le monde pendant ses 3 combats.',
       'Persian (du Boss) : Jackpot affaibli, il inflige maintenant 10 dégâts par tranche de 50 ₽ que tu as (avant : 3 dégâts par tranche de 10 ₽).',
       'Correction : apaiser Dialga Primal avec Porygon compte maintenant pour débloquer les Rouages (il faut toujours l’avoir fait avec 3 Pokémon différents).',
       'Crèmy : nouvelles têtes de Tournoi pour les skins Wagashi et Chocolatière (aussi utilisées pour les votes en multijoueur), et Crèmy Primordial redessiné (tête, sprite et illustration) pour ressembler davantage à Crèmy. Les illustrations de sélection de Wagashi et Chocolatière ne sont plus cachées par la fiche.',

@@ -200,4 +200,19 @@ describe('Multijoueur à trois', () => {
     }
     await trio(['riolu', 'caninos', 'vipelierre'], ['arceus'], 6);
   }, 60000);
+  it('Encens Zen : si un joueur l’a, les ennemis n’ont qu’1 PV pour tout le monde', () => {
+    const chars = ['riolu', 'caninos'] as CharacterId[];
+    for (const holder of [0, 1]) {
+      const links = group(chars);
+      const runs = chars.map((c) => new Run('ZEN', c));
+      runs[holder].addRelic('encens-zen'); runs[holder].zenFights = 3;
+      const js = runs.map((r) => r.toJSON());
+      const views = [0, 1].map((me) => {
+        const others: Record<number, Record<string, unknown>> = {};
+        js.forEach((j, k) => { if (k !== me) others[k] = j; });
+        return new CoopCombat(links[me], others, 'z').build(Run.fromJSON(js[me]), { seed: 'ZEN-1', enemies: ['rattata', 'rattata'], label: 'T' });
+      });
+      for (const c of views) expect(c.enemies.every((e) => e.hp === 1)).toBe(true);
+    }
+  });
 });

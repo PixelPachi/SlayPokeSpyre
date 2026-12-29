@@ -234,6 +234,8 @@ export class CoopCombat implements CoopHook {
     // Plus de PV à plusieurs : les dégâts déjà subis (Carton Rouge…) restent les mêmes, ils ne grossissent pas avec les PV
     const hpMul = coopHp(this.all.length);
     for (const e of a.enemies) { const lost = e.maxHp - e.hp; e.maxHp = Math.round(e.maxHp * hpMul); e.hp = Math.max(1, e.maxHp - lost); }
+    // Encens Zen (Grodoudou) : si un joueur en a un allumé, les ennemis n'ont qu'1 PV pour tout le monde
+    if (runs.some((r) => r && r.zenFights > 0)) for (const e of a.enemies) e.hp = 1;
     this.patch();
     (a as unknown as { coop: CoopApi }).coop = this.api();
     // Arceus : sa première intention a été tirée avant que le combat soit à plusieurs ; on la refait avec les decks de tous
