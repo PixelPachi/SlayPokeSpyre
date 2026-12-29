@@ -54,7 +54,8 @@ function score(r: CoopRecap): number {
 /** Un titre pour chacun, d'après ce qu'il a fait de mieux que les autres (comparé à la moyenne des autres). */
 function title(me: CoopRecap, others: CoopRecap[]): string {
   const avg = (f: (r: CoopRecap) => number) => others.reduce((n, r) => n + f(r), 0) / Math.max(1, others.length);
-  const rel = (f: (r: CoopRecap) => number) => (f(me) + 1) / (avg(f) + 1);
+  // Un titre ne se gagne que si tu as vraiment fait quelque chose dans ce domaine (pas pour des 0 partout)
+  const rel = (f: (r: CoopRecap) => number) => (f(me) > 0 ? (f(me) + 1) / (avg(f) + 1) : 0);
   const cands: [number, string][] = [
     [rel((r) => r.dealt), 'Le Bulldozer'],
     [rel((r) => r.blocked), 'Le Roc'],
