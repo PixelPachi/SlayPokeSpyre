@@ -208,6 +208,8 @@ export class Run {
   coopWith = '';
   /** Multijoueur : objets de coopération débloqués par les succès multi. */
   coopRelics: string[] = [];
+  /** Multijoueur : nombre de joueurs de la partie (2 ou 3). */
+  coopN = 2;
   /** Multijoueur : ce que tu as fait pour ton allié pendant la run (récap de fin, succès). */
   coopStats: Record<string, number> = {};
   /** Partie personnalisée / Run du jour : zones imposées des actes 1 à 3, Pokémon final (à la place de Dialga Primal). */

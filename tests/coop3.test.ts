@@ -1,0 +1,152 @@
+// Multijoueur à trois : l'hôte relaie les messages, les trois écrans font exactement le même combat.
+import { describe, it, expect } from 'vitest';
+import { Run } from '../src/core/run';
+import { CoopLink } from '../src/coop/link';
+import { CoopCombat, coopTiming } from '../src/coop/combat';
+import { tally } from '../src/coop/flow';
+import type { Msg, Transport } from '../src/coop/net';
+import type { CharacterId } from '../src/core/model';
+import { CHARACTERS } from '../src/data/characters';
+
+coopTiming.scale = 0;
+const tick = async (n = 30) => { for (let i = 0; i < n; i++) await new Promise((r) => setTimeout(r, 0)); };
+const clone = (m: Msg) => JSON.parse(JSON.stringify(m)) as Msg;
+
+/** Un hôte et des invités reliés en mémoire, en étoile (l'hôte relaie). */
+function group(chars: CharacterId[]): CoopLink[] {
+  const links: CoopLink[] = [];
+  const n = chars.length;
+  const hostNet: Transport = { send: (m, except) => { for (let s = 1; s < n; s++) if (s !== except) { const g = links[s]; queueMicrotask(() => g.receive(clone(m))); } }, close() {} };
+  links[0] = new CoopLink(hostNet, true);
+  for (let s = 1; s < n; s++) {
+    const slot = s;
+    links[s] = new CoopLink({ send: (m) => queueMicrotask(() => links[0].fromGuest(slot, clone(m))), close() {} }, false);
+    links[s].me = s;
+    links[0].slotToIdx.set(s, s);
+  }
+  for (const l of links) { l.n = n; l.players = chars.map((c) => ({ name: CHARACTERS[c].name, character: c, dex: CHARACTERS[c].dex[0] })); }
+  return links;
+}
+
+function fakeView(combat: () => import('../src/core/combat/engine').Combat) {
+  return {
+    busy: false, el: undefined,
+    render() {}, refresh() {}, destroy() {},
+    async endTurn() {
+      const c = combat();
+      if (this.busy || c.phase !== 'joueur') return;
+      this.busy = true;
+      c.endPlayerTurn();
+      for (const e of c.aliveEnemies()) { if ((c.phase as string) !== 'ennemi') break; c.enemyAct(e.uid); }
+      c.endEnemyTurn();
+      this.busy = false;
+    },
+  };
+}
+
+async function trio(chars: CharacterId[], enemies: string[], rounds: number, opts2: { relics?: string[][]; leaveAt?: number } = {}) {
+  const links = group(chars);
+  const n = chars.length;
+  const runs = chars.map((c) => new Run('COOP3', c));
+  runs.forEach((r, i) => r.relics.push(...(opts2.relics?.[i] ?? [])));
+  const opts = { seed: 'COOP3-1', enemies, label: 'Test' };
+  const co = links.map((l, i) => {
+    const others: Record<number, Record<string, unknown>> = {};
+    runs.forEach((r, j) => { if (j !== i) others[j] = r.toJSON(); });
+    return new CoopCombat(l, others, 'k');
+  });
+  const cs = co.map((x, i) => x.build(runs[i], opts));
+  const views = cs.map((c) => fakeView(() => c));
+  co.forEach((x, i) => x.attach(views[i] as never));
+  const hpOf = (i: number, who: number) => {
+    const k = co[i] as unknown as { ctxOf(j: number): { player: { hp: number } } };
+    return k.ctxOf(who).player.hp;
+  };
+  const snap = (i: number) => ({ phase: cs[i].phase, enemies: cs[i].enemies.map((e) => `${e.hp}/${e.block}`).join(' '), rng: cs[i].rng.snapshot, hp: [...Array(n).keys()].map((j) => hpOf(i, j)).join(',') });
+  for (let r = 0; r < rounds; r++) {
+    if (opts2.leaveAt === r) { links[2].kill(''); links[0].markGone(2); await tick(); }
+    const live = [...Array(n).keys()].filter((i) => !(opts2.leaveAt !== undefined && r >= opts2.leaveAt && i === 2));
+    // Tout le monde joue en même temps, les cartes s'entremêlent
+    for (let k = 0; k < 6; k++) {
+      for (const i of [...live].reverse()) {
+        const c = cs[i], kk = co[i] as unknown as { myTurn(): boolean };
+        if (!kk.myTurn() || c.pendingPick || c.pendingChoice) continue;
+        const card = c.hand.find((x) => c.canPlay(x));
+        if (card) c.play(card.uid, c.aliveEnemies()[0]?.uid);
+      }
+      await tick(4);
+    }
+    for (const i of live) if (cs[i].pendingPick) cs[i].finishPick();
+    await tick(4);
+    for (const i of live) {
+      const kk = co[i] as unknown as { myTurn(): boolean };
+      if (kk.myTurn()) await views[i].endTurn();
+      await tick();
+    }
+    await tick(40);
+    const ref = snap(0);
+    for (const i of live.slice(1)) {
+      const s = snap(i);
+      expect(s.enemies).toBe(ref.enemies);
+      expect(s.rng).toBe(ref.rng);
+      expect(s.hp).toBe(ref.hp);
+    }
+    if (ref.phase === 'victoire' || ref.phase === 'defaite') break;
+  }
+  return { snap: snap(0), cs, co };
+}
+
+describe('Multijoueur à trois', () => {
+  it('les trois écrans restent identiques tour après tour (cartes jouées en même temps)', async () => {
+    await trio(['riolu', 'caninos', 'vipelierre'], ['rattatac', 'zigzaton'], 10);
+  }, 30000);
+  it('tous les Pokémon jouables à trois restent synchronisés', async () => {
+    const all: CharacterId[] = ['riolu', 'vipelierre', 'caninos', 'mew', 'quelorior', 'duo', 'mime', 'munja', 'zorua', 'evoli', 'zeraora', 'brindibou', 'cremy', 'porygon'];
+    for (let i = 0; i < all.length; i += 2) await trio([all[i], all[(i + 3) % all.length], all[(i + 7) % all.length]], ['rattatac', 'zigzaton'], 6);
+  }, 90000);
+  it('avec les objets de coopération aussi', async () => {
+    const r = ['copain-ball', 'lettre-coeur', 'love-ball', 'bonbon-coeur'];
+    await trio(['riolu', 'caninos', 'cremy'], ['rattatac', 'zigzaton'], 8, { relics: [r, r, []] });
+  }, 30000);
+  it('si un joueur part, les deux autres continuent ensemble', async () => {
+    await trio(['riolu', 'caninos', 'vipelierre'], ['rattatac', 'zigzaton', 'rattata'], 8, { leaveAt: 2 });
+  }, 30000);
+  it('les ennemis ont plus de PV à trois qu’à deux', () => {
+    const mk = (n: number) => {
+      const chars = (['riolu', 'caninos', 'vipelierre'] as CharacterId[]).slice(0, n);
+      const links = group(chars);
+      const runs = chars.map((c) => new Run('HP', c));
+      const others: Record<number, Record<string, unknown>> = {};
+      runs.forEach((r, j) => { if (j) others[j] = r.toJSON(); });
+      return new CoopCombat(links[0], others, 'k').build(runs[0], { seed: 'HP-1', enemies: ['rattatac'], label: 'T' }).enemies[0].maxHp;
+    };
+    expect(mk(3)).toBeGreaterThan(mk(2));
+  });
+  it('vote : la case la plus votée l’emporte, et à égalité tout le monde tire la même', () => {
+    const v = new Map([[0, 'a'], [1, 'b'], [2, 'b']]);
+    expect(tally(v, (x) => x, 's')).toBe('b');
+    const tie = new Map([[0, 'a'], [1, 'b'], [2, 'c']]);
+    const pick = tally(tie, (x) => x, 'graine');
+    expect(['a', 'b', 'c']).toContain(pick);
+    expect(tally(new Map([[2, 'c'], [1, 'b'], [0, 'a']]), (x) => x, 'graine')).toBe(pick);
+  });
+  it('Garde Large protège tous les alliés ; Coup d’Main va à l’allié le plus mal en point', async () => {
+    // (Vipélierre a Contestation : ses changements d'Attaque sont inversés, donc on prend Caninos comme allié blessé)
+    const links = group(['riolu', 'vipelierre', 'caninos']);
+    const runs = (['riolu', 'vipelierre', 'caninos'] as CharacterId[]).map((c) => new Run('GL', c));
+    const co = new CoopCombat(links[0], { 1: runs[1].toJSON(), 2: runs[2].toJSON() }, 'k');
+    const c = co.build(runs[0], { seed: 'GL-1', enemies: ['rattatac'], label: 'T' });
+    co.attach(fakeView(() => c) as never);
+    const k = co as unknown as { ctxOf(j: number): { player: { hp: number; maxHp: number; block: number; statuses: Record<string, number> } } };
+    const give = (defId: string) => { const card = { uid: 9100 + c.hand.length, defId, upgraded: false }; c.hand.push(card); c.player.energy = 5; return card.uid; };
+    c.play(give('n-coop-garde-large')); await tick();
+    expect(k.ctxOf(1).player.block).toBe(7);
+    expect(k.ctxOf(2).player.block).toBe(7);
+    k.ctxOf(2).player.hp = 5;
+    const at = (j: number) => k.ctxOf(j).player.statuses.attaque ?? 0;
+    const before = [at(1), at(2)];
+    c.play(give('n-coop-coup-de-main')); await tick();
+    expect(at(2) - before[1]).toBe(2);
+    expect(at(1) - before[0]).toBe(0);
+  });
+});

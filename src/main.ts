@@ -49,7 +49,7 @@ import { CoopCombat } from './coop/combat';
 import { applySettings, setSetting, settings } from './core/settings';
 import { buildRecap, showRecap, type CoopRecap } from './coop/recap';
 import { renderCoopLobby } from './coop/lobby';
-import { cogsCheck, fightSync, partnerName, syncAct, vote, waitScreen } from './coop/flow';
+import { cogsCheck, fightSync, partnerName, syncAct, tally, vote, waitScreen } from './coop/flow';
 
 const stage = document.getElementById('stage')!;
 const screen = document.getElementById('screen')!;
@@ -372,7 +372,7 @@ function savedRunSummary(): string | null {
 stage.addEventListener('click', (ev) => {
   if (!(ev.target as HTMLElement).closest('.tb-menu') || !activeRun) return;
   ev.stopPropagation();
-  if (activeRun.coop) return confirmBox(screen, 'Pause', 'Quitter la partie à deux ? La run multijoueur s’arrête ici (l’EXP et les déblocages déjà gagnés sont gardés).', 'Quitter la partie', () => coopQuit(), 'Reprendre');
+  if (activeRun.coop) return confirmBox(screen, 'Pause', 'Quitter la partie multijoueur ? La run multijoueur s’arrête ici (l’EXP et les déblocages déjà gagnés sont gardés).', 'Quitter la partie', () => coopQuit(), 'Reprendre');
   confirmBox(screen, 'Pause', 'Ta run est sauvegardée automatiquement. En quittant pendant un combat ou un événement, tu le reprendras depuis son début.', 'Sauvegarder et quitter', () => {
     activeRun = null;
     title();
@@ -985,7 +985,7 @@ function mysteryIntro(run: Run, title: string, text: string, go: () => void): vo
   mysteryScreen(screen, run, title, text, go);
 }
 
-function fight(run: Run, type: 'combat' | 'elite' | 'boss', coopFight = false, co?: { enemies: string[]; partner: Record<string, unknown>; key: string }): void {
+function fight(run: Run, type: 'combat' | 'elite' | 'boss', coopFight = false, co?: { enemies: string[]; partners: Record<number, Record<string, unknown>>; key: string }): void {
   clear();
   // Multijoueur : on attend le partenaire, puis le combat se joue à deux
   const link = coopLink();
@@ -1012,7 +1012,7 @@ function fight(run: Run, type: 'combat' | 'elite' | 'boss', coopFight = false, c
   view = new CombatView(
     screen,
     run,
-    { seed: `${run.seed}-${run.floor}`, enemies, label: champ ? 'Champion du sommet' : labels[type], boss: type === 'boss', elite: type === 'elite', oneHp: co ? false : run.zenFights > 0, champion: champ, coop: co && link ? new CoopCombat(link, co.partner, co.key) : undefined },
+    { seed: `${run.seed}-${run.floor}`, enemies, label: champ ? 'Champion du sommet' : labels[type], boss: type === 'boss', elite: type === 'elite', oneHp: co ? false : run.zenFights > 0, champion: champ, coop: co && link ? new CoopCombat(link, co.partners, co.key) : undefined },
     (r) => {
       clear();
       run.hp = r.hp;
@@ -1120,7 +1120,7 @@ function kecleonFight(run: Run, onWin: () => void): void {
 }
 
 /** Duel lancé par un arcane (« Défier ») : le Pokémon de la carte, plus fort à chaque acte. */
-function duel(run: Run, f: EventFight, coopFight = false, co?: { enemies: string[]; partner: Record<string, unknown>; key: string }): void {
+function duel(run: Run, f: EventFight, coopFight = false, co?: { enemies: string[]; partners: Record<number, Record<string, unknown>>; key: string }): void {
   clear();
   // Multijoueur : le combat d'un événement se joue à deux si vous combattez tous les deux
   const link = coopLink();
@@ -1136,7 +1136,7 @@ function duel(run: Run, f: EventFight, coopFight = false, co?: { enemies: string
   run.lastEnemies = foes;
   view = new CombatView(
     screen, run,
-    { seed: `${run.seed}-${run.floor}-duel`, enemies: foes, label: f.echo ? 'Fantôme du gardien' : 'Duel', enemyPower: power, echo: !!f.echo, coop: co && link ? new CoopCombat(link, co.partner, co.key) : undefined },
+    { seed: `${run.seed}-${run.floor}-duel`, enemies: foes, label: f.echo ? 'Fantôme du gardien' : 'Duel', enemyPower: power, echo: !!f.echo, coop: co && link ? new CoopCombat(link, co.partners, co.key) : undefined },
     (r) => {
       clear();
       run.hp = r.hp;
@@ -1333,9 +1333,10 @@ function startCoopRun(link: CoopLink, character: CharacterId, seed: string, skin
   if (skin) run.applySkin(skin, skinDef(character, skin));
   run.coop = true;
   run.coopWith = partnerName(link);
+  run.coopN = link.n;
   // Objets de coopération débloqués par les succès multi
   run.coopRelics = Object.entries(COOP_RELIC_UNLOCKS).filter(([, ach]) => !!save.achievements?.[ach]).map(([id]) => id);
-  run.cogsUnlocked = coopCogs() && !!link.partner?.cogs; // acte secret : les deux joueurs doivent avoir débloqué les Rouages
+  run.cogsUnlocked = coopCogs() && link.players.every((p, i) => i === link.me || !!p?.cogs); // acte secret : tout le monde doit avoir débloqué les Rouages
   activeRun = run;
   syncSkinLabels(run);
   run.sharedRelics = sharedRelics();
@@ -1343,22 +1344,24 @@ function startCoopRun(link: CoopLink, character: CharacterId, seed: string, skin
   run.universalCards = playableCharacters(save).flatMap((c) => characterUnlocks(save, c));
   run.unlockedSkins = (Object.keys(SKINS) as CharacterId[]).flatMap((c) => SKINS[c].filter((k) => skinUnlocked(save, c, k)).map((k) => `${c}:${k.id}`));
   link.onDead((why) => { if (activeRun === run && why) toast(`${why} Tu continues seul.`); });
+  link.onLeft((who) => { if (activeRun === run && !link.dead) toast(`${link.players[who]?.name ?? 'Un joueur'} a quitté la partie : vous continuez sans lui.`); });
   // Coupure de connexion : un bandeau pendant la reconnexion (la partie continue, rien n'est perdu)
   link.onState((st) => {
     document.querySelector('.coop-lag')?.remove();
     if (st === 'lost') {
       const ban = document.createElement('div');
       ban.className = 'coop-lag';
-      ban.innerHTML = `📡 Connexion perdue avec ${esc(partnerName(link))}… reconnexion en cours`;
+      ban.innerHTML = `📡 Connexion perdue ${link.host ? `avec ${esc(partnerName(link))}` : 'avec l’hôte'}… reconnexion en cours`;
       stage.appendChild(ban);
-    } else toast(`📡 Connexion rétablie avec ${partnerName(link)} !`);
+    } else toast(`📡 Connexion rétablie !`);
   });
   link.onDead(() => document.querySelector('.coop-lag')?.remove());
-  if (new URLSearchParams(location.search).has('coop-test')) (window as unknown as { __coopDrop?: (ms: number) => void }).__coopDrop = (ms) => link.net.simulateDrop(ms);
+  if (new URLSearchParams(location.search).has('coop-test')) (window as unknown as { __coopDrop?: (ms: number) => void }).__coopDrop = (ms) => link.net.simulateDrop?.(ms);
   // Cadeaux du partenaire (₽, baies, objets tenus) : reçus à tout moment
   link.listen((m) => {
     if (m.t !== 'gift' || activeRun !== run) return false;
-    const who = partnerName(link);
+    if (m.to !== undefined && Number(m.to) !== link.me) return true; // un cadeau pour quelqu'un d'autre
+    const who = link.players[Number(m.from)]?.name ?? partnerName(link);
     if (m.kind === 'money') { run.money += Number(m.n); toast(`🎁 ${who} t'envoie ${m.n} ₽ !`); }
     else if (m.kind === 'berry') {
       const id = String(m.id);
@@ -1394,16 +1397,27 @@ function coopEnd(run: Run, victory: boolean): void {
   const mine = buildRecap(run);
   link.ending = true;
   if (!link.dead) link.send({ t: 'fin', recap: mine });
-  const got = link.fin ? Promise.resolve(link.fin) : Promise.race([link.wait((m) => m.t === 'fin'), new Promise<null>((ok) => setTimeout(() => ok(null), 25000))]);
-  void got.then((m) => {
+  // Les récaps des autres (déjà reçus, ou à venir dans les 25 s)
+  const want = link.others();
+  const got = new Promise<CoopRecap[]>((ok) => {
+    const t0 = Date.now();
+    const tick = () => {
+      const have = want.filter((i) => link.fins.has(i));
+      if (have.length === want.length || Date.now() - t0 > 25000 || (link.dead && Date.now() - t0 > 4000)) {
+        return ok(have.map((i) => link.fins.get(i)!.recap as CoopRecap));
+      }
+      setTimeout(tick, 300);
+    };
+    tick();
+  });
+  void got.then((theirs) => {
     setTimeout(() => link.kill(''), 3000); // le temps que ton récap parte
-    const theirs = m?.recap as CoopRecap | undefined;
     const end = screen.querySelector('.run-end');
-    if (!theirs || !end) return;
-    const open = () => showRecap(screen, mine, theirs, victory);
+    if (!theirs.length || !end) return;
+    const open = () => showRecap(screen, [mine, ...theirs], victory);
     const btn = document.createElement('button');
     btn.className = 'btn coop-recap-btn';
-    btn.textContent = '🤝 Récap à deux';
+    btn.textContent = theirs.length > 1 ? '🤝 Récap à trois' : '🤝 Récap à deux';
     btn.addEventListener('click', open);
     end.querySelector('h1')?.after(btn);
     setTimeout(open, 900);
@@ -1421,13 +1435,15 @@ function coopVoteUi(run: Run, row: number, col: number, link: CoopLink): void {
 function coopMapBanner(link: CoopLink): void {
   const ban = document.createElement('div');
   ban.className = 'coop-map-banner';
-  ban.textContent = `🤝 Avec ${partnerName(link)} : choisissez ensemble la prochaine case (si vous votez différemment, une pièce décide).`;
+  ban.textContent = link.n > 2 ? `🤝 Avec ${partnerName(link)} : votez pour la prochaine case (la plus votée l’emporte ; à égalité, un tirage décide).`
+    : `🤝 Avec ${partnerName(link)} : choisissez ensemble la prochaine case (si vous votez différemment, une pièce décide).`;
   screen.querySelector('.map-screen')?.appendChild(ban);
   coopMapOff = link.listen((m) => {
     if (m.t === 'vote') {
       const el = screen.querySelector(`.map-node[data-row="${m.row}"][data-col="${m.col}"]`);
       el?.classList.add('coop-their-vote');
-      if (!screen.querySelector('.coop-my-vote')) ban.textContent = `${partnerName(link)} a voté pour la case qui clignote en bleu.`;
+      const who = link.players[Number(m.from)]?.name ?? partnerName(link);
+      if (!screen.querySelector('.coop-my-vote')) ban.textContent = `${who} a voté pour la case qui clignote en bleu.`;
     }
     return false;
   });
@@ -1459,16 +1475,15 @@ function eventCoop(link: CoopLink, key: string): EventCoop {
     choose: async (n, i) => {
       const k = `${key}#${n}`;
       link.send({ t: 'evc', k, i });
-      const m = await link.wait((x) => x.t === 'evc' && x.k === k);
-      if (!m || Number(m.i) === i) return i;
-      let h = 0;
-      for (const ch of k) h = (h * 31 + ch.charCodeAt(0)) | 0;
-      return (Math.abs(h) % 2 === 0) === link.host ? i : Number(m.i);
+      const got = await link.waitAll((x) => x.t === 'evc' && x.k === k);
+      const votes = new Map<number, number>([[link.me, i]]);
+      for (const [j, m] of got) votes.set(j, Number(m.i));
+      return tally(votes, (v) => String(v), k);
     },
     outcome: async (fight) => {
       link.send({ t: 'evo', k: key, fight });
-      const m = await link.wait((x) => x.t === 'evo' && x.k === key);
-      return fight && !!m?.fight;
+      const got = await link.waitAll((x) => x.t === 'evo' && x.k === key);
+      return fight && got.size > 0 && [...got.values()].every((m) => !!m.fight);
     },
   };
 }
@@ -1512,7 +1527,7 @@ function coopGiftButton(run: Run, link: CoopLink): void {
   const host = screen.querySelector('.node-screen') ?? screen;
   const btn = document.createElement('button');
   btn.className = 'btn coop-gift-btn';
-  btn.textContent = `🎁 Faire un cadeau à ${partnerName(link)}`;
+  btn.textContent = link.others().length > 1 ? '🎁 Faire un cadeau' : `🎁 Faire un cadeau à ${partnerName(link)}`;
   btn.addEventListener('click', (e) => { e.stopPropagation(); openGift(run, link); });
   host.appendChild(btn);
 }
@@ -1523,8 +1538,12 @@ function openGift(run: Run, link: CoopLink): void {
   const giftable = run.relics.filter((id) => { const d = RELIC_DEFS[id]; return d && d.owner !== run.character && id !== starter && !['togepi', 'oeuf-togepi'].includes(id); });
   const box = document.createElement('div');
   box.className = 'coop-gift';
+  let to = link.others()[0] ?? -1;
+  const toName = () => link.players[to]?.name ?? partnerName(link);
   const draw = () => {
-    box.innerHTML = `<div class="coop-gift-panel"><h3>🎁 Un cadeau pour ${esc(partnerName(link))}</h3>
+    const choices = link.others();
+    box.innerHTML = `<div class="coop-gift-panel"><h3>🎁 Un cadeau pour ${esc(toName())}</h3>
+      ${choices.length > 1 ? `<div class="coop-gift-row gift-to">${choices.map((i) => `<button class="btn gift-who ${i === to ? 'primary' : ''}" data-i="${i}">${esc(link.players[i]?.name ?? '?')}</button>`).join('')}</div>` : ''}
       <h4>Pokédollars <small>(tu as ${run.money} ₽)</small></h4>
       <div class="coop-gift-row">${[10, 25, 50, 100].map((n) => `<button class="btn gift-money" data-n="${n}" ${run.money >= n ? '' : 'disabled'}>${n} ₽</button>`).join('')}</div>
       <h4>Baies</h4>
@@ -1534,18 +1553,20 @@ function openGift(run: Run, link: CoopLink): void {
       <button class="btn primary coop-gift-close">Fermer</button></div>`;
   };
   const send = (m: Record<string, unknown>, label: string) => {
-    if (link.dead) { toast(`${partnerName(link)} n'est plus là…`); return; }
-    link.send({ t: 'gift', ...m });
+    if (link.dead || link.gone.has(to)) { toast(`${toName()} n'est plus là…`); return; }
+    link.send({ t: 'gift', to, ...m });
     run.coopStats['coop-cadeaux'] = (run.coopStats['coop-cadeaux'] ?? 0) + 1;
     announce(checkAchievements({ save, run }));
     sfx('baie');
-    toast(`🎁 Tu donnes ${label} à ${partnerName(link)}.`);
+    toast(`🎁 Tu donnes ${label} à ${toName()}.`);
     refreshTopbars(run);
     draw();
   };
   box.addEventListener('click', (e) => {
     e.stopPropagation();
     const t = e.target as HTMLElement;
+    const who = t.closest<HTMLElement>('.gift-who');
+    if (who) { to = Number(who.dataset.i); return draw(); }
     const money = t.closest<HTMLElement>('.gift-money');
     if (money) { const n = Number(money.dataset.n); if (run.money < n) return; run.money -= n; return send({ kind: 'money', n }, `${n} ₽`); }
     const berry = t.closest<HTMLElement>('.gift-berry');

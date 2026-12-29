@@ -85,6 +85,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   { id: 'coop-bouclier', name: 'Garde rapprochée', icon: '🛡️', text: 'Donner 30 Protection à ton allié dans un même combat.', check: (c) => !!c.run?.coop && (c.fight?.c?.['coop-bouclier'] ?? 0) >= 30 },
   { id: 'coop-cartes', name: 'Esprit d’équipe', icon: '🙌', text: 'Jouer 4 cartes de coopération dans un même combat.', check: (c) => !!c.run?.coop && (c.fight?.c?.['coop-cartes-combat'] ?? 0) >= 4 },
   { id: 'coop-cadeaux', name: 'Cœur sur la main', icon: '🎁', text: 'Faire 5 cadeaux à ton allié dans une même run.', check: (c) => (c.run?.coop && (c.run.coopStats?.['coop-cadeaux'] ?? 0) >= 5) || false },
+  { id: 'coop-trio', name: 'Trio de légende', icon: '🔱', text: 'Apaiser Dialga Primal à trois en multijoueur.', check: (c) => won(c) && !!c.run!.coop && (c.run!.coopN ?? 2) >= 3 },
   { id: 'coop-inseparables', name: 'Inséparables', icon: '💎', hard: true, text: 'Apaiser Dialga Primal en multijoueur sans jamais tomber K.O.', check: (c) => won(c) && !!c.run!.coop && !(c.run!.coopStats?.['coop-ko']) },
   { id: 'coop-5', name: 'Amis pour la vie', icon: '🌟', hard: true, text: 'Apaiser Dialga Primal 5 fois en multijoueur.', check: (c) => (c.save.coopWins ?? 0) >= 5 },
   { id: 'pokedex', name: 'Pokédex bien rempli', icon: '📕', text: 'Croiser 150 Pokémon différents.', check: (c) => (c.save.seen?.length ?? 0) >= 150 },

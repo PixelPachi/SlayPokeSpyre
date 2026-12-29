@@ -4,6 +4,19 @@ export interface PatchNote { date: string; title: string; items: string[] }
 export const PATCH_NOTES: PatchNote[] = [
   {
     date: '29 décembre 2026',
+    title: 'Multijoueur : jusqu’à 3 joueurs',
+    items: [
+      'Multijoueur : on peut jouer à trois ! L’hôte donne le même code à 1 ou 2 amis, chacun choisit son Pokémon, puis l’hôte lance la partie quand tout le monde est prêt.',
+      'À trois : les ennemis ont ×3,5 PV et frappent un peu plus fort (réglé par simulations). Chaque ennemi vise un joueur au hasard ; les attaques de zone (« ⚠ Tous ») touchent tout le monde.',
+      'Votes de la carte et des événements : le choix le plus voté l’emporte ; à égalité, un tirage commun décide.',
+      'Cartes et objets de coopération à trois : Garde Large protège tous tes alliés ; Coup d’Main, Vœu, Après Vous, Copain Ball et Second Souffle (soin) vont à l’allié le plus mal en point ; Assistance pioche dans les decks de tes deux alliés.',
+      'Cadeaux : tu choisis à qui tu fais ton cadeau. Le récap de fin compare les trois joueurs.',
+      'Si un invité quitte la partie, les deux autres continuent ensemble ; si l’hôte part, chacun continue seul.',
+      'Nouveau succès : « Trio de légende » (apaiser Dialga Primal à trois).',
+    ],
+  },
+  {
+    date: '29 décembre 2026',
     title: 'Multijoueur : Vampigraine, Poison et Brûlure',
     items: [
       'Multijoueur : la Vampigraine soigne celui qui l’a posée (et plus le joueur que l’ennemi attaque). Si vous l’avez posée tous les deux, vous récupérez des PV tous les deux.',

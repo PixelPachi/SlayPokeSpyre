@@ -39,7 +39,7 @@ async function duel(chars: [CharacterId, CharacterId], enemies: string[], rounds
   const runs = [new Run('COOP-T', chars[0]), new Run('COOP-T', chars[1])];
   runs[0].relics.push(...relics[0]); runs[1].relics.push(...relics[1]);
   const opts = { seed: 'COOP-T-1', enemies, label: 'Test' };
-  const co = [new CoopCombat(l0, runs[1].toJSON(), 'k'), new CoopCombat(l1, runs[0].toJSON(), 'k')];
+  const co = [new CoopCombat(l0, { 1: runs[1].toJSON() }, 'k'), new CoopCombat(l1, { 0: runs[0].toJSON() }, 'k')];
   const cs = [co[0].build(runs[0], opts), co[1].build(runs[1], opts)];
   const views = [fakeView(() => cs[0]), fakeView(() => cs[1])];
   co[0].attach(views[0] as never); co[1].attach(views[1] as never);
@@ -91,7 +91,7 @@ describe('Multijoueur : cartes de coopération', () => {
     const [l0, l1] = pair();
     const runs = [new Run('COOP-C', 'riolu'), new Run('COOP-C', 'caninos')];
     const opts = { seed: 'COOP-C-1', enemies: ['rattatac'], label: 'Test' };
-    const co = [new CoopCombat(l0, runs[1].toJSON(), 'k'), new CoopCombat(l1, runs[0].toJSON(), 'k')];
+    const co = [new CoopCombat(l0, { 1: runs[1].toJSON() }, 'k'), new CoopCombat(l1, { 0: runs[0].toJSON() }, 'k')];
     const cs = [co[0].build(runs[0], opts), co[1].build(runs[1], opts)];
     const views = [fakeView(() => cs[0]), fakeView(() => cs[1])];
     co[0].attach(views[0] as never); co[1].attach(views[1] as never);
@@ -132,7 +132,7 @@ describe('Multijoueur : combat à deux', () => {
       const [l0] = pair();
       const runs = [new Run('COOP-T', 'riolu'), new Run('COOP-T', 'caninos')];
       runs[who].relics.push('carton-rouge');
-      const co = new CoopCombat(l0, runs[1].toJSON(), 'k');
+      const co = new CoopCombat(l0, { 1: runs[1].toJSON() }, 'k');
       const c = co.build(runs[0], { seed: 'S', enemies: ['rattatac'], label: 'T' });
       expect(c.enemies[0].maxHp - c.enemies[0].hp).toBe(5);
     }
@@ -144,7 +144,7 @@ describe('Multijoueur : combat à deux', () => {
   it('les ennemis ont plus de PV à deux', () => {
     const [l0] = pair();
     const run = new Run('COOP-T', 'riolu');
-    const co = new CoopCombat(l0, new Run('COOP-T', 'caninos').toJSON(), 'k');
+    const co = new CoopCombat(l0, { 1: new Run('COOP-T', 'caninos').toJSON() }, 'k');
     const c = co.build(run, { seed: 'S', enemies: ['rattatac'], label: 'T' });
     expect(c.enemies[0].maxHp).toBeGreaterThanOrEqual(Math.round(44 * 1.7));
   });
@@ -156,7 +156,7 @@ describe('Multijoueur : objets de coopération', () => {
     const runs = [new Run('COOP-R', 'riolu'), new Run('COOP-R', 'caninos')];
     runs[0].relics.push(...relics[0]); runs[1].relics.push(...relics[1]);
     const opts = { seed: 'COOP-R-1', enemies: ['rattatac'], label: 'Test' };
-    const co = [new CoopCombat(l0, runs[1].toJSON(), 'k'), new CoopCombat(l1, runs[0].toJSON(), 'k')];
+    const co = [new CoopCombat(l0, { 1: runs[1].toJSON() }, 'k'), new CoopCombat(l1, { 0: runs[0].toJSON() }, 'k')];
     const cs = [co[0].build(runs[0], opts), co[1].build(runs[1], opts)];
     const views = [fakeView(() => cs[0]), fakeView(() => cs[1])];
     co[0].attach(views[0] as never); co[1].attach(views[1] as never);

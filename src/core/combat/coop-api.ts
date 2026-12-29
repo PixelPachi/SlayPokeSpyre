@@ -6,6 +6,8 @@ import type { Combat } from './engine';
 export interface CoopApi {
   /** Fait agir l'allié (son Pokémon, sa main, ses PV) le temps de fn ; false s'il n'y a pas d'allié debout. */
   withAlly(fn: () => void): boolean;
+  /** Agit sur chacun de tes alliés debout ; renvoie leur nombre. */
+  withAllies(fn: () => void): number;
   /** L'allié est K.O. (mais toujours dans la partie). */
   allyKo(): boolean;
   /** Relève l'allié K.O. avec ce pourcentage de ses PV max. */
@@ -19,11 +21,11 @@ export interface CoopApi {
   /** Retient que le joueur actif a posé ce statut (Poison, Brûlure, Vampigraine…) sur l'ennemi uid. */
   markDot(uid: number, status: string, fresh: boolean): void;
   /** Qui a posé ce statut sur l'ennemi (0 hôte, 1 invité) ; vide si on ne sait pas. */
-  dotOwners(uid: number, status: string): (0 | 1)[];
+  dotOwners(uid: number, status: string): number[];
   /** Exécute fn comme si c'était ce joueur (ses objets, ses PV), puis revient. */
-  asPlayer<T>(i: 0 | 1, fn: () => T): T;
+  asPlayer<T>(i: number, fn: () => T): T;
   /** Ce joueur est-il encore debout ? */
-  playerAlive(i: 0 | 1): boolean;
+  playerAlive(i: number): boolean;
 }
 
 export const coopOf = (c: Combat): CoopApi | undefined => (c as unknown as { coop?: CoopApi }).coop;

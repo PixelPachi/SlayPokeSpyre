@@ -3190,3 +3190,14 @@ html.fast-anim .enemy-card { animation-duration: calc(1.5s / var(--anim-speed)) 
 .st-toggle small { color: #b9c0cf; font-weight: 600; }
 .settings-card .st-close { display: block; margin: 16px auto 0; }
 .settings-card .sp-mute { padding: 6px 10px; border-radius: 8px; border: 1px solid #fff3; background: #ffffff14; color: #fff; cursor: pointer; font-weight: 700; }
+/* Multijoueur à trois */
+.coop-recap-card.n3 { width: 880px; }
+.coop-recap-card.n3 .cr-row span.cr-label { text-align: left; }
+.coop-recap-card.n3 .cr-head img { width: 80px; height: 80px; }
+.coop-pair.n3 .coop-slot, .coop-pair.n5 .coop-slot { min-width: 170px; }
+.coop-slot.empty { opacity: .5; border-style: dashed; }
+.coop-codeline { margin: 0 0 6px; text-align: center; font-weight: 700; color: #c9d2e3; }
+.coop-bigcode.small { display: inline-block; font-size: 30px; padding: 2px 14px; vertical-align: middle; }
+.coop-wait-host { align-self: center; color: #c9d2e3; font-weight: 700; }
+.fighter.allie.coop-partner.pos1 { left: 520px; bottom: 360px; z-index: 2; }
+.gift-to { margin-bottom: 4px; }

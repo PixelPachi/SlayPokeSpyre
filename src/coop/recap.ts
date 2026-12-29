@@ -51,44 +51,49 @@ function score(r: CoopRecap): number {
   return r.dealt + r.blocked * 0.6 + r.healed * 0.5 + r.bouclier * 1.5 + r.releve * 60 + r.cadeaux * 15 + r.coop * 10 - r.ko * 40;
 }
 
-/** Un titre pour chacun, d'après ce qu'il a fait de mieux que l'autre. */
-function title(me: CoopRecap, other: CoopRecap): string {
-  const rel = (a: number, b: number) => (a + 1) / (b + 1);
+/** Un titre pour chacun, d'après ce qu'il a fait de mieux que les autres (comparé à la moyenne des autres). */
+function title(me: CoopRecap, others: CoopRecap[]): string {
+  const avg = (f: (r: CoopRecap) => number) => others.reduce((n, r) => n + f(r), 0) / Math.max(1, others.length);
+  const rel = (f: (r: CoopRecap) => number) => (f(me) + 1) / (avg(f) + 1);
   const cands: [number, string][] = [
-    [rel(me.dealt, other.dealt), 'Le Bulldozer'],
-    [rel(me.blocked, other.blocked), 'Le Roc'],
-    [rel(me.bouclier + me.releve * 30, other.bouclier + other.releve * 30) * 1.1, 'L’Ange Gardien'],
-    [rel(me.healed, other.healed) * 0.9, 'L’Increvable'],
-    [rel(me.cadeaux, other.cadeaux) * 0.8, 'Le Cœur Généreux'],
-    [rel(me.maxHit, other.maxHit) * 0.95, 'Le Coup de Massue'],
-    [rel(me.coop, other.coop) * 0.8, 'L’Esprit d’Équipe'],
+    [rel((r) => r.dealt), 'Le Bulldozer'],
+    [rel((r) => r.blocked), 'Le Roc'],
+    [rel((r) => r.bouclier + r.releve * 30) * 1.1, 'L’Ange Gardien'],
+    [rel((r) => r.healed) * 0.9, 'L’Increvable'],
+    [rel((r) => r.cadeaux) * 0.8, 'Le Cœur Généreux'],
+    [rel((r) => r.maxHit) * 0.95, 'Le Coup de Massue'],
+    [rel((r) => r.coop) * 0.8, 'L’Esprit d’Équipe'],
   ];
   cands.sort((a, b) => b[0] - a[0]);
   return cands[0][0] > 1.05 ? cands[0][1] : 'Le Fidèle Compagnon';
 }
 
-/** Le grand récap, par-dessus l'écran de fin. */
-export function showRecap(root: HTMLElement, me: CoopRecap, other: CoopRecap, victory: boolean): void {
+/** Le grand récap, par-dessus l'écran de fin (toi d'abord, puis tes amis). */
+export function showRecap(root: HTMLElement, pair: CoopRecap[], victory: boolean): void {
   root.querySelector('.coop-recap')?.remove();
-  const mvp = score(me) >= score(other) ? 0 : 1;
-  const pair = [me, other];
+  const scores = pair.map(score);
+  const mvp = scores.indexOf(Math.max(...scores));
+  const n = pair.length;
   const star = (row: typeof ROWS[number], i: number) => {
-    const a = Number(pair[i][row.k]), b = Number(pair[1 - i][row.k]);
-    return a !== b && (row.low ? a < b : a > b) ? ' best' : '';
+    const vals = pair.map((r) => Number(r[row.k]));
+    const best = row.low ? Math.min(...vals) : Math.max(...vals);
+    return vals[i] === best && vals.some((v) => v !== best) && vals.filter((v) => v === best).length === 1 ? ' best' : '';
   };
   const box = document.createElement('div');
   box.className = 'coop-recap';
-  box.innerHTML = `<div class="coop-recap-card">
-      <h2>${victory ? 'Victoire à deux !' : 'Fin de l’aventure à deux'}</h2>
+  box.innerHTML = `<div class="coop-recap-card n${n}">
+      <h2>${victory ? (n > 2 ? 'Victoire à trois !' : 'Victoire à deux !') : (n > 2 ? 'Fin de l’aventure à trois' : 'Fin de l’aventure à deux')}</h2>
       <div class="cr-heads">${pair.map((r, i) => `
         <div class="cr-head ${i === mvp ? 'mvp' : ''}">
           ${i === mvp ? '<span class="cr-mvp">⭐ MVP</span>' : ''}
           <img src="${asset(r.sprite)}" alt="">
           <b>${esc(r.name)}</b><small>${i === 0 ? 'Toi' : 'Ton allié'}</small>
-          <em>${esc(title(r, pair[1 - i]))}</em>
+          <em>${esc(title(r, pair.filter((_, j) => j !== i)))}</em>
         </div>`).join('<div class="cr-vs">🤝</div>')}</div>
       <div class="cr-rows">${ROWS.map((row) => `
-        <div class="cr-row"><b class="${star(row, 0)}">${Number(me[row.k])}</b><span>${row.label}</span><b class="${star(row, 1)}">${Number(other[row.k])}</b></div>`).join('')}
+        <div class="cr-row" style="grid-template-columns:${n > 2 ? '1fr 70px 70px 70px' : '90px 1fr 90px'}">${n > 2
+          ? `<span class="cr-label">${row.label}</span>${pair.map((r, i) => `<b class="${star(row, i)}">${Number(r[row.k])}</b>`).join('')}`
+          : `<b class="${star(row, 0)}">${Number(pair[0][row.k])}</b><span>${row.label}</span><b class="${star(row, 1)}">${Number(pair[1][row.k])}</b>`}</div>`).join('')}
       </div>
       <div class="cr-mvps">${pair.map((r) => `<div><small>Carte MVP</small>${r.mvp ? `<b>${esc(r.mvp.name)}</b><span>${r.mvp.dmg} dégâts · ×${r.mvp.n}</span>` : '<b>—</b>'}</div>`).join('')}</div>
       <button class="btn primary cr-ok">Super !</button>

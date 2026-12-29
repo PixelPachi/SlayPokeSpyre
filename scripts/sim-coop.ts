@@ -78,7 +78,7 @@ const fakeView = (combat: () => Combat) => ({ busy: false, el: undefined, render
 async function duo(runs: [Run, Run], enemies: string[], seed: string): Promise<{ won: boolean; lost: [number, number]; turns: number }> {
   const [l0, l1] = pair();
   const opts = { seed, enemies, label: 'C' };
-  const co = [new CoopCombat(l0, runs[1].toJSON(), 'k'), new CoopCombat(l1, runs[0].toJSON(), 'k')];
+  const co = [new CoopCombat(l0, { 1: runs[1].toJSON() }, 'k'), new CoopCombat(l1, { 0: runs[0].toJSON() }, 'k')];
   const cs = [co[0].build(runs[0], opts), co[1].build(runs[1], opts)];
   const vs = [fakeView(() => cs[0]), fakeView(() => cs[1])];
   co[0].attach(vs[0] as never); co[1].attach(vs[1] as never);

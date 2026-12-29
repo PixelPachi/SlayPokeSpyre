@@ -78,7 +78,8 @@ export const NEUTRES_PLUS_EFFECTS: EffectHandlers = {
       }
       case 'coop-garde-large': { // toi et ton allié gagnez de la Protection
         c.gainBlock(p, 'player', eff.n);
-        if (coopOf(c)?.withAlly(() => c.gainBlock(c.player, 'player', eff.n))) c.achAdd('coop-bouclier', eff.n);
+        const n = coopOf(c)?.withAllies(() => c.gainBlock(c.player, 'player', eff.n)) ?? 0;
+        if (n) c.achAdd('coop-bouclier', eff.n * n);
         break;
       }
       case 'coop-voeu': { // ton allié récupère des PV (toi, s'il n'y a pas d'allié)
@@ -143,7 +144,7 @@ export function neutresPlusText(e: Extract<Effect, { kind: 'neutre' }>): string 
     case 'partage-force': return e.n ? 'Ton Attaque et ta Défense deviennent la moyenne des tiennes et de celles de la cible (pour elle aussi).' : 'Ton Attaque et celle de la cible deviennent la moyenne des deux.';
     case 'memento': return `Épuise une carte de ta main : la cible perd ${e.n} Attaque par PA de cette carte (au moins ${e.n}).`;
     case 'coop-coup-de-main': return `Ton allié gagne ${e.n} Attaque.`;
-    case 'coop-garde-large': return `Toi et ton allié gagnez ${e.n} Protection.`;
+    case 'coop-garde-large': return `Toi et tes alliés gagnez ${e.n} Protection.`;
     case 'coop-voeu': return `Ton allié récupère ${e.n} PV (toi, ${Math.ceil(e.n / 2)} PV si tu es seul).`;
     case 'coop-apres-vous': return `Ton allié pioche ${e.n} cartes (toi, 1 carte si tu es seul).`;
     case 'coop-assistance': return `Joue ${e.n} cartes au hasard du deck de ton allié, gratuitement.`;

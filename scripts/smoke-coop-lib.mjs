@@ -3,17 +3,21 @@ export async function setup(chars=['riolu','caninos'], extra='') {
   const b=await chromium.launch({executablePath:'/usr/bin/google-chrome'});
   const ctx=await b.newContext({viewport:{width:1600,height:900}});
   await ctx.addInitScript(()=>{ const sl = new URLSearchParams(location.search).get('slot'); const K = 'slaypokespyre-save-v1' + (sl ? '-' + sl : ''); if(!localStorage.getItem('slaypokespyre-run-v1-' + sl)) localStorage.setItem('slaypokespyre-run-v1-' + sl, JSON.stringify({ marker: 'RUN-SOLO-TEST' })); if(!localStorage.getItem(K)) localStorage.setItem(K, JSON.stringify({exp:{},runs:0,characters:['riolu','vipelierre','caninos','mew','cremy','zeraora','kangourex','quelorior','duo','mime','munja','zorua','evoli','brindibou','porygon']})); });
-  const A=await ctx.newPage(), B=await ctx.newPage();
-  const errs=[]; for (const [n,p] of [['A',A],['B',B]]) { p.on('pageerror',e=>errs.push(n+': '+e.message+' '+(e.stack||'').split('\n').slice(1,3).join(' | '))); p.on('console',m=>{ if(m.type()==='error') errs.push(n+' console: '+m.text()); }); }
+  const pages=[]; for (let i=0;i<chars.length;i++) pages.push(await ctx.newPage());
+  const [A,B,C]=pages; const names=['A','B','C'];
+  const errs=[]; pages.forEach((p,i)=>{ const n=names[i]; p.on('pageerror',e=>errs.push(n+': '+e.message+' '+(e.stack||'').split('\n').slice(1,3).join(' | '))); p.on('console',m=>{ if(m.type()==='error') errs.push(n+' console: '+m.text()); }); });
   const U='http://localhost:4173/?coop-test'+extra;
-  await A.goto(U + '&slot=a'); await B.goto(U + '&slot=b'); await A.waitForTimeout(1500);
-  await A.click('.t-coop'); await B.click('.t-coop'); await A.waitForTimeout(400);
+  for (let i=0;i<pages.length;i++) await pages[i].goto(U + '&slot=' + 'abc'[i]);
+  await A.waitForTimeout(1500);
+  for (const p of pages) await p.click('.t-coop');
+  await A.waitForTimeout(400);
   await A.click('.coop-host'); await A.waitForTimeout(400);
   const code = await A.$eval('.coop-bigcode', e=>e.textContent.trim());
-  await B.fill('.coop-code', code); await B.click('.coop-join'); await A.waitForTimeout(800);
-  await A.click(`.coop-mon[data-c=${chars[0]}]`); await B.click(`.coop-mon[data-c=${chars[1]}]`); await A.waitForTimeout(300);
-  await B.click('.coop-ready'); await A.click('.coop-ready'); await A.waitForTimeout(5500);
-  return { b, A, B, errs };
+  for (const p of pages.slice(1)) { await p.fill('.coop-code', code); await p.click('.coop-join'); await A.waitForTimeout(900); }
+  for (let i=0;i<pages.length;i++) { await pages[i].click(`.coop-mon[data-c=${chars[i]}]`); await A.waitForTimeout(300); }
+  for (const p of [...pages.slice(1), A]) { await p.click('.coop-ready'); await A.waitForTimeout(400); }
+  await A.click('.coop-launch'); await A.waitForTimeout(5500);
+  return { b, A, B, C, pages, errs };
 }
 export const sleep = (ms) => new Promise(r=>setTimeout(r,ms));
 /** Passe l'accueil de la Guilde (choix 1) */
