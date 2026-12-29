@@ -78,7 +78,7 @@ export const NEUTRES_PLUS_EFFECTS: EffectHandlers = {
       }
       case 'coop-garde-large': { // toi et ton allié gagnez de la Protection
         c.gainBlock(p, 'player', eff.n);
-        coopOf(c)?.withAlly(() => c.gainBlock(c.player, 'player', eff.n));
+        if (coopOf(c)?.withAlly(() => c.gainBlock(c.player, 'player', eff.n))) c.achAdd('coop-bouclier', eff.n);
         break;
       }
       case 'coop-voeu': { // ton allié récupère des PV (toi, s'il n'y a pas d'allié)

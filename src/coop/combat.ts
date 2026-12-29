@@ -66,6 +66,8 @@ export class CoopCombat implements CoopHook {
   private pumping = false;
   private queue: Msg[] = [];
   private lastAttacks = [0, 0];
+  /** Bonbon Cœur déjà utilisé ce combat (par son porteur). */
+  private heartUsed = [false, false];
   private inEnemy = false;
   private orig: Record<string, AnyFn> = {};
   private unlisten: (() => void) | null = null;
@@ -117,6 +119,9 @@ export class CoopCombat implements CoopHook {
     // Toujours dans le même ordre (hôte puis invité) : les deux écrans obtiennent exactement le même combat
     const a = new Combat(combatOptions(runs[0], opts));
     const b = new Combat(combatOptions(runs[1], opts));
+    // Lettre Cœur : l'allié de celui qui le tient pioche 1 carte de plus au début du combat
+    const link = (x: Combat, holder: Run) => { if (holder.relics.includes('lettre-coeur')) { x.handDraw = true; x.draw(1); x.handDraw = false; } };
+    link(a, runs[1]); link(b, runs[0]);
     this.c = a;
     this.ctx = [this.snapshot(a), this.snapshot(b)];
     this.loaded = 0;
@@ -204,7 +209,18 @@ export class CoopCombat implements CoopHook {
       const cb = this.c;
       if (cb.phase === 'victoire' || cb.phase === 'defaite') return;
       if (cb.player.hp <= 0) {
+        // Bonbon Cœur (objet de ton allié) : une fois par combat, tu te relèves aussitôt
+        const o: 0 | 1 = this.loaded === 0 ? 1 : 0;
+        const oc = this.ctx[o] as { relics?: Set<string>; stats?: { ach?: Record<string, number> } };
+        if (!this.heartUsed[o] && this.alive(o) && oc.relics?.has('bonbon-coeur')) {
+          this.heartUsed[o] = true;
+          cb.player.hp = Math.max(1, Math.ceil(cb.player.maxHp * 0.25));
+          cb.events.push({ type: 'player-move', name: 'Bonbon Cœur : relevé par ton allié !' });
+          const a = (oc.stats!.ach ??= {}); a['coop-releve'] = (a['coop-releve'] ?? 0) + 1;
+          return;
+        }
         this.ko[this.loaded] = true;
+        cb.achAdd('coop-ko');
         if (![0, 1].some((i) => this.alive(i))) cb.phase = 'defaite';
         else if (cb.aliveEnemies().length === 0) cb.phase = 'victoire';
         return;
@@ -275,6 +291,7 @@ export class CoopCombat implements CoopHook {
         this.swapTo(cur);
         this.ko[a] = false;
         this.done[a] = true; // il reprend la main au prochain tour
+        this.c.achAdd('coop-releve');
         return true;
       },
       allyCards: () => {
@@ -283,6 +300,11 @@ export class CoopCombat implements CoopHook {
         return [...(ctx.hand as Card[]), ...(ctx.drawPile as Card[]), ...(ctx.discardPile as Card[])];
       },
       allyLastAttacks: () => this.lastAttacks[ally()],
+      allyAttacksNow: () => {
+        const a = ally();
+        const ctx = this.loaded === a ? (this.c as unknown as Ctx) : this.ctx[a];
+        return Number(ctx.attacksThisTurn ?? 0);
+      },
     };
   }
 
@@ -312,6 +334,11 @@ export class CoopCombat implements CoopHook {
     const i = this.loaded;
     const blocks = this.c.enemies.map((e) => e.block);
     this.lastAttacks[i] = this.c.attacksThisTurn;
+    // Copain Ball : ton allié gagne de la Protection à la fin de ton tour
+    if (this.c.has('copain-ball')) {
+      const a: 0 | 1 = i === 0 ? 1 : 0;
+      if (this.alive(a)) { this.asActor(a, () => this.c.gainBlock(this.c.player, 'player', 4)); this.swapTo(i); this.c.achAdd('coop-bouclier', 4); }
+    }
     this.orig.endPlayerTurn();
     if (this.c.phase === 'victoire' || this.c.phase === 'defaite') return;
     this.done[i] = true;

@@ -19,6 +19,8 @@ export interface RelicDef {
   champion?: boolean;
   /** Objet exclusif disponible tout de suite (sans déblocage par niveau). */
   free?: boolean;
+  /** Objet de coopération : il ne tombe qu'en multijoueur (certains se débloquent par un succès multi). */
+  coop?: boolean;
 }
 
 export const RELICS: RelicDef[] = [
@@ -457,7 +459,19 @@ export const RELICS: RelicDef[] = [
     text: 'Ta première attaque de chaque combat inflige le double de dégâts.' },
   { id: 'rappel-max', name: 'Rappel Max', sprite: 'max-revive', rarity: 'rare', owner: 'evenement',
     text: 'Vœu exaucé par Jirachi. Si ton Pokémon tombe K.O., il revient avec 33 % de ses PV max. L’objet disparaît ensuite.' },
+  // ——— Multijoueur : objets de coopération (ils ne tombent qu'en partie à deux) ———
+  { id: 'copain-ball', name: 'Copain Ball', sprite: 'friend-ball', rarity: 'commun', owner: 'commun', coop: true,
+    text: 'Multijoueur : à la fin de ton tour, ton allié gagne 4 Protection.' },
+  { id: 'lettre-coeur', name: 'Lettre Cœur', sprite: 'heart-mail', rarity: 'peu-commun', owner: 'commun', coop: true,
+    text: 'Multijoueur : au début de chaque combat, ton allié pioche 1 carte de plus.' },
+  { id: 'love-ball', name: 'Love Ball', sprite: 'love-ball', rarity: 'peu-commun', owner: 'commun', coop: true,
+    text: 'Multijoueur : si ton allié a déjà joué une attaque ce tour-ci, tes attaques infligent 3 dégâts de plus.' },
+  { id: 'bonbon-coeur', name: 'Bonbon Cœur', sprite: 'sweet-heart', rarity: 'rare', owner: 'commun', coop: true,
+    text: 'Multijoueur : une fois par combat, quand ton allié tombe K.O., il se relève aussitôt avec 25 % de ses PV.' },
 ];
+
+/** Objets de coopération débloqués par un succès multi (les autres sont disponibles tout de suite). */
+export const COOP_RELIC_UNLOCKS: Record<string, string> = { 'love-ball': 'coop-gardien', 'bonbon-coeur': 'coop-releve' };
 
 export const RELIC_DEFS: Record<string, RelicDef> = Object.fromEntries(RELICS.map((r) => [r.id, r]));
 

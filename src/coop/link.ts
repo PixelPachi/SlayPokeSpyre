@@ -19,6 +19,9 @@ export class CoopLink {
   private stateListeners = new Set<(s: 'lost' | 'ok') => void>();
   /** La connexion est coupée en ce moment (reconnexion en cours). */
   lagging = false;
+  /** Fin de run : le récap du partenaire (reçu avec son message de fin) ; tu as fini toi aussi. */
+  fin: Msg | null = null;
+  ending = false;
 
   constructor(readonly net: Net, host: boolean) { this.me = host ? 0 : 1; }
 

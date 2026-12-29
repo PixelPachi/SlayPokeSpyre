@@ -34,9 +34,10 @@ function fakeView(combat: () => import('../src/core/combat/engine').Combat) {
   };
 }
 
-async function duel(chars: [CharacterId, CharacterId], enemies: string[], rounds: number, mixed = false) {
+async function duel(chars: [CharacterId, CharacterId], enemies: string[], rounds: number, mixed = false, relics: [string[], string[]] = [[], []]) {
   const [l0, l1] = pair();
   const runs = [new Run('COOP-T', chars[0]), new Run('COOP-T', chars[1])];
+  runs[0].relics.push(...relics[0]); runs[1].relics.push(...relics[1]);
   const opts = { seed: 'COOP-T-1', enemies, label: 'Test' };
   const co = [new CoopCombat(l0, runs[1].toJSON(), 'k'), new CoopCombat(l1, runs[0].toJSON(), 'k')];
   const cs = [co[0].build(runs[0], opts), co[1].build(runs[1], opts)];
@@ -147,4 +148,61 @@ describe('Multijoueur : combat à deux', () => {
     const c = co.build(run, { seed: 'S', enemies: ['rattatac'], label: 'T' });
     expect(c.enemies[0].maxHp).toBeGreaterThanOrEqual(Math.round(44 * 1.7));
   });
+});
+
+describe('Multijoueur : objets de coopération', () => {
+  const setup = (relics: [string[], string[]]) => {
+    const [l0, l1] = pair();
+    const runs = [new Run('COOP-R', 'riolu'), new Run('COOP-R', 'caninos')];
+    runs[0].relics.push(...relics[0]); runs[1].relics.push(...relics[1]);
+    const opts = { seed: 'COOP-R-1', enemies: ['rattatac'], label: 'Test' };
+    const co = [new CoopCombat(l0, runs[1].toJSON(), 'k'), new CoopCombat(l1, runs[0].toJSON(), 'k')];
+    const cs = [co[0].build(runs[0], opts), co[1].build(runs[1], opts)];
+    const views = [fakeView(() => cs[0]), fakeView(() => cs[1])];
+    co[0].attach(views[0] as never); co[1].attach(views[1] as never);
+    const pf = (i: number) => (co[i] as unknown as { partnerFighter(): { hp: number; block: number } }).partnerFighter();
+    return { co, cs, pf, views };
+  };
+  it('Lettre Cœur : l’allié pioche 1 carte de plus au début du combat', () => {
+    const base = setup([[], []]), withIt = setup([['lettre-coeur'], []]);
+    expect(withIt.cs[1].hand.length).toBe(base.cs[1].hand.length + 1);
+    expect(withIt.cs[0].hand.length).toBe(base.cs[0].hand.length);
+  });
+  it('Copain Ball : l’allié gagne 4 Protection à la fin de ton tour (sur les deux écrans)', async () => {
+    const { cs, pf } = setup([['copain-ball'], []]);
+    cs[0].endPlayerTurn(); await tick();
+    expect(pf(0).block).toBe(4);
+    expect(cs[1].player.block).toBe(4);
+  });
+  it('Bonbon Cœur : l’allié se relève une fois par combat', async () => {
+    const { co, cs } = setup([['bonbon-coeur'], []]);
+    const k = co[0] as unknown as { swapTo(i: number): void; ko: boolean[] };
+    k.swapTo(1); cs[0].player.hp = 0; cs[0].checkEnd();
+    expect(cs[0].player.hp).toBeGreaterThan(0);
+    expect(k.ko[1]).toBe(false);
+    cs[0].player.hp = 0; cs[0].checkEnd();
+    expect(k.ko[1]).toBe(true);
+    k.swapTo(0);
+  });
+  it('Love Ball : +3 dégâts quand l’allié a déjà attaqué ce tour', () => {
+    const { co, cs } = setup([['love-ball'], []]);
+    const api = (cs[0] as unknown as { coop: { allyAttacksNow(): number } }).coop;
+    expect(api.allyAttacksNow()).toBe(0);
+    (co[0] as unknown as { ctx: Record<string, unknown>[] }).ctx[1].attacksThisTurn = 1;
+    expect(api.allyAttacksNow()).toBe(1);
+  });
+  it('les objets de coopération ne tombent qu’en multi, et certains après leur succès', () => {
+    const solo = new Run('R', 'riolu');
+    expect(solo.relicPool()).not.toContain('copain-ball');
+    const duo = new Run('R', 'riolu'); duo.coop = true;
+    expect(duo.relicPool()).toContain('copain-ball');
+    expect(duo.relicPool()).not.toContain('love-ball');
+    duo.coopRelics = ['love-ball'];
+    expect(duo.relicPool()).toContain('love-ball');
+  });
+  it('les deux écrans restent identiques avec les objets de coopération', async () => {
+    const all = ['copain-ball', 'lettre-coeur', 'love-ball', 'bonbon-coeur'];
+    await duel(['riolu', 'caninos'], ['rattatac', 'zigzaton'], 10, true, [all, all]);
+    await duel(['cremy', 'zorua'], ['rattatac', 'zigzaton'], 10, false, [all, []]);
+  }, 30000);
 });

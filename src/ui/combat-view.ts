@@ -1,4 +1,6 @@
 import { orbImage, ORNS } from '../data/cremy';
+import { COOP_CARDS } from '../data/cards-neutres';
+const COOP_NAMES = new Set(COOP_CARDS.map((d) => d.name));
 import { sweetText } from '../core/combat/cremy';
 import { ENEMY_TALENTS } from '../data/enemy-openers';
 import { plasmaCards } from '../core/combat/zeraora';
@@ -249,6 +251,14 @@ export class CombatView {
     if (slept) this.run.typeKills.sommeil = (this.run.typeKills.sommeil ?? 0) + slept;
     this.run.addFightStats(this.combat.stats, this.combat.turn);
     const st = this.combat.stats;
+    // Multijoueur : ce que tu as fait pour ton allié (récap de fin de run, succès)
+    if (this.run.coop) {
+      const cs = (this.run.coopStats ??= {});
+      for (const [k, v] of Object.entries(st.ach ?? {})) if (k.startsWith('coop-')) cs[k] = (cs[k] ?? 0) + v;
+      const cards = Object.entries(st.cards).filter(([name]) => COOP_NAMES.has(name)).reduce((n, [, v]) => n + v.n, 0);
+      cs['coop-cartes'] = (cs['coop-cartes'] ?? 0) + cards;
+      (st.ach ??= {})['coop-cartes-combat'] = cards;
+    }
     const hpNow = this.combat.duo ? this.combat.duoHp().posipi + this.combat.duoHp().negapi : this.combat.player.hp;
     this.run.lastFight = {
       won: this.combat.phase === 'victoire' && !this.combat.fled, boss: !!this.opts.boss, turns: this.combat.turn, hpLost: Math.max(0, this.run.hp - hpNow), hpLeft: hpNow,

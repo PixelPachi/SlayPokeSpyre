@@ -11,6 +11,7 @@ import { PLATES, GEMS } from './constants';
 import { BAD_STATUSES } from '../../data/berries';
 import { baseName, hasAnyStatus, stacksOf } from './utils';
 import { isWeather, FIELD_TURNS } from '../weather';
+import { coopOf } from './coop-api';
 
 /** Dégâts d'un coup : base + Attaque → bonus de type → table des types → Paralysie/Brûlure/Peur → arrondi. */
 export function computeDamage(base: number, attacker: Fighter, defender: Fighter, type: PokeType) {
@@ -59,6 +60,7 @@ export function relicFlat(c: Combat, d: CardDef): number {
   // Roulette : +2 dégâts par tranche de 100 Pokédollars
   if (c.has('roulette')) b += 2 * Math.floor((c.moneyStart + c.moneyGained) / 100);
   if (c.has('loupe') && d.target === 'tous') b += 2;
+  if (c.has('love-ball') && (coopOf(c)?.allyAttacksNow() ?? 0) > 0) b += 3; // Love Ball (multi) : ton allié a déjà attaqué ce tour
   // Plus (Posipi) : la prochaine carte Négapi frappe plus fort
   if (c.duo && !c.nectar && d.duoSide === (c.shinySkin ? 'posipi' : 'negapi') && c.duoBoth()) b += c.duo.plus;
   if (c.fused) b += c.fusedPlus;

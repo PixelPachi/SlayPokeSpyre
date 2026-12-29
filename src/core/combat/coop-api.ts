@@ -14,6 +14,8 @@ export interface CoopApi {
   allyCards(): Card[];
   /** Attaques jouées par l'allié à son dernier tour. */
   allyLastAttacks(): number;
+  /** Attaques jouées par l'allié pendant le tour en cours. */
+  allyAttacksNow(): number;
 }
 
 export const coopOf = (c: Combat): CoopApi | undefined => (c as unknown as { coop?: CoopApi }).coop;

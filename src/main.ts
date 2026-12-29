@@ -5,7 +5,7 @@ import { setCremySkin, setShownCreme } from './data/cremy';
 import { setAdaptableOwner, setEeveeForm } from './data/evoli';
 import { UNREMOVABLE } from './data/cards-spiritomb';
 import { SKINS, skinDef, skinSprite } from './data/skins';
-import { RELIC_DEFS, allRelics } from './data/relics';
+import { RELIC_DEFS, allRelics, COOP_RELIC_UNLOCKS } from './data/relics';
 import { rocketSpot } from './data/events-quetes';
 import { mysteryScreen, renderBlackMarket, renderChest, renderPension, renderTmShop } from './ui/nodes-extra';
 import { ZONES } from './data/zones';
@@ -46,6 +46,7 @@ import { setCardSkin } from './ui/card-assets';
 import { setStatusAlias } from './ui/labels';
 import { coopLink, setCoopLink, type CoopLink } from './coop/link';
 import { CoopCombat } from './coop/combat';
+import { buildRecap, showRecap, type CoopRecap } from './coop/recap';
 import { renderCoopLobby } from './coop/lobby';
 import { cogsCheck, fightSync, partnerName, syncAct, vote, waitScreen } from './coop/flow';
 
@@ -1229,6 +1230,7 @@ function endRun(run: Run, victory: boolean): void {
     d.tries++; d.victory ||= victory; d.floor = Math.max(d.floor, run.floor);
     writeSave(save);
   }
+  if (run.coop && cleared) { save.coopWins = (save.coopWins ?? 0) + 1; writeSave(save); }
   if (run.mode === 'rush' && victory) {
     save.rushWins = (save.rushWins ?? 0) + 1;
     (save.completions ??= {})[`${run.character}:boss-rush`] ??= Date.now();
@@ -1310,6 +1312,8 @@ function startCoopRun(link: CoopLink, character: CharacterId, seed: string, skin
   if (skin) run.applySkin(skin, skinDef(character, skin));
   run.coop = true;
   run.coopWith = partnerName(link);
+  // Objets de coopération débloqués par les succès multi
+  run.coopRelics = Object.entries(COOP_RELIC_UNLOCKS).filter(([, ach]) => !!save.achievements?.[ach]).map(([id]) => id);
   run.cogsUnlocked = coopCogs() && !!link.partner?.cogs; // acte secret : les deux joueurs doivent avoir débloqué les Rouages
   activeRun = run;
   syncSkinLabels(run);
@@ -1361,10 +1365,28 @@ function coopQuit(): void {
 }
 
 /** Fin de la run à deux : le partenaire, s'il joue encore, continue seul. */
-function coopEnd(_run: Run, _victory: boolean): void {
+function coopEnd(run: Run, victory: boolean): void {
   const link = coopLink();
-  if (link && !link.dead) { link.send({ t: 'fin' }); link.kill(''); }
   setCoopLink(null);
+  if (!link) return;
+  // Récap à deux : chacun envoie ce qu'il a fait, et l'écran de fin montre les deux
+  const mine = buildRecap(run);
+  link.ending = true;
+  if (!link.dead) link.send({ t: 'fin', recap: mine });
+  const got = link.fin ? Promise.resolve(link.fin) : Promise.race([link.wait((m) => m.t === 'fin'), new Promise<null>((ok) => setTimeout(() => ok(null), 25000))]);
+  void got.then((m) => {
+    setTimeout(() => link.kill(''), 3000); // le temps que ton récap parte
+    const theirs = m?.recap as CoopRecap | undefined;
+    const end = screen.querySelector('.run-end');
+    if (!theirs || !end) return;
+    const open = () => showRecap(screen, mine, theirs, victory);
+    const btn = document.createElement('button');
+    btn.className = 'btn coop-recap-btn';
+    btn.textContent = '🤝 Récap à deux';
+    btn.addEventListener('click', open);
+    end.querySelector('h1')?.after(btn);
+    setTimeout(open, 900);
+  });
 }
 
 /** Carte : ton vote et celui du partenaire. */
@@ -1493,6 +1515,8 @@ function openGift(run: Run, link: CoopLink): void {
   const send = (m: Record<string, unknown>, label: string) => {
     if (link.dead) { toast(`${partnerName(link)} n'est plus là…`); return; }
     link.send({ t: 'gift', ...m });
+    run.coopStats['coop-cadeaux'] = (run.coopStats['coop-cadeaux'] ?? 0) + 1;
+    announce(checkAchievements({ save, run }));
     sfx('baie');
     toast(`🎁 Tu donnes ${label} à ${partnerName(link)}.`);
     refreshTopbars(run);

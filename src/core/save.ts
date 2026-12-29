@@ -56,6 +56,8 @@ export interface SaveData {
   pensionCard?: PensionCard;
   /** Boss Rush remportés (Palkia vaincu), tous Pokémon confondus. */
   rushWins?: number;
+  /** Multijoueur : runs gagnées à deux (Dialga Primal apaisé). */
+  coopWins?: number;
   /** Paralysie infligée aux ennemis, toutes runs confondues (déblocage de Zeraora à 30). */
   paralysisInflicted?: number;
   /** Pokémon de type Vol mis K.O. (toutes runs) : débloque Brindibou à 20. */

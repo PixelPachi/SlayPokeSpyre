@@ -77,6 +77,16 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   { id: 'equipe-complete', name: 'Équipe au complet', icon: '🎒', text: 'Débloquer tous les Pokémon jouables.', check: (c) => ALL_CHARS.every((ch) => c.save.characters?.includes(ch)) },
   { id: 'dresseur-accompli', name: 'Dresseur accompli', icon: '🏆', hard: true, text: 'Apaiser Dialga Primal avec chacun des Pokémon jouables.', check: (c) => ALL_CHARS.every((ch) => beatenBosses(c.save, ch).includes('dialga-primal')) },
   { id: 'collectionneur', name: 'Collectionneur de skins', icon: '👗', text: 'Débloquer 10 skins.', check: (c) => skinCount(c.save) >= 10 },
+  // ——— Multijoueur ———
+  { id: 'coop-premier', name: 'Main dans la main', icon: '🤝', text: 'Gagner un combat en multijoueur.', check: (c) => !!c.run?.coop && !!c.fight?.won },
+  { id: 'coop-gardien', name: 'Tandem de choc', icon: '⚔️', text: 'Vaincre un gardien en multijoueur. Récompense : la Love Ball peut tomber en multi.', check: (c) => !!c.run?.coop && !!c.fight?.won && !!c.fight.boss },
+  { id: 'coop-victoire', name: 'Duo légendaire', icon: '🏆', text: 'Apaiser Dialga Primal en multijoueur.', check: (c) => won(c) && !!c.run!.coop },
+  { id: 'coop-releve', name: 'Jamais sans toi', icon: '💞', text: 'Relever ton allié K.O. 3 fois dans une même run. Récompense : le Bonbon Cœur peut tomber en multi.', check: (c) => (c.run?.coop && (c.run.coopStats?.['coop-releve'] ?? 0) >= 3) || false },
+  { id: 'coop-bouclier', name: 'Garde rapprochée', icon: '🛡️', text: 'Donner 30 Protection à ton allié dans un même combat.', check: (c) => !!c.run?.coop && (c.fight?.c?.['coop-bouclier'] ?? 0) >= 30 },
+  { id: 'coop-cartes', name: 'Esprit d’équipe', icon: '🙌', text: 'Jouer 4 cartes de coopération dans un même combat.', check: (c) => !!c.run?.coop && (c.fight?.c?.['coop-cartes-combat'] ?? 0) >= 4 },
+  { id: 'coop-cadeaux', name: 'Cœur sur la main', icon: '🎁', text: 'Faire 5 cadeaux à ton allié dans une même run.', check: (c) => (c.run?.coop && (c.run.coopStats?.['coop-cadeaux'] ?? 0) >= 5) || false },
+  { id: 'coop-inseparables', name: 'Inséparables', icon: '💎', hard: true, text: 'Apaiser Dialga Primal en multijoueur sans jamais tomber K.O.', check: (c) => won(c) && !!c.run!.coop && !(c.run!.coopStats?.['coop-ko']) },
+  { id: 'coop-5', name: 'Amis pour la vie', icon: '🌟', hard: true, text: 'Apaiser Dialga Primal 5 fois en multijoueur.', check: (c) => (c.save.coopWins ?? 0) >= 5 },
   { id: 'pokedex', name: 'Pokédex bien rempli', icon: '📕', text: 'Croiser 150 Pokémon différents.', check: (c) => (c.save.seen?.length ?? 0) >= 150 },
   { id: 'chasseur-chromatique', name: 'Chasseur de chromatiques', icon: '⭐', text: 'Croiser 20 Pokémon chromatiques différents.', check: (c) => (c.save.seenShiny?.length ?? 0) >= 20 },
   // ——— Combat ———

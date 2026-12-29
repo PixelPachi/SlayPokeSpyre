@@ -71,7 +71,9 @@ export function renderCoopLobby(root: HTMLElement, save: SaveData, a: LobbyActio
     void net.open(code, host, {
       open: () => { setCoopLink(l); picker(); },
       msg: (m: Msg) => {
-        if (m.t === 'bye' || m.t === 'fin') return l.kill('Ton partenaire a quitté la partie.');
+        if (m.t === 'bye') return l.kill('Ton partenaire a quitté la partie.');
+        // Fin de run du partenaire : on garde son récap ; s'il ne te rejoint pas à la fin, tu continues seul
+        if (m.t === 'fin') { l.fin = m; l.receive(m); setTimeout(() => { if (!l.ending) l.kill('Ton partenaire a quitté la partie.'); }, 20000); return; }
         if (m.t === 'pick') { l.partner = { name: CHARACTERS[m.character as CharacterId].name, character: m.character as CharacterId, skin: m.skin as string | undefined, dex: Number(m.dex), cogs: !!m.cogs }; theirReady = false; if (root.querySelector('.coop-picker')) picker(); return; }
         if (m.t === 'ready') { theirReady = !!m.on; if (root.querySelector('.coop-picker')) picker(); maybeGo(); return; }
         if (m.t === 'go' && !l.host && mine) return a.onStart(l, mine, String(m.seed), mySkin);

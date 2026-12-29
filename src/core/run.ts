@@ -17,7 +17,7 @@ import { CHARACTERS, PORYGON_FORMS } from '../data/characters';
 import { type ZoneDef, ZONES, zonesOfAct, RUSH_ZONE, TOURNOI_ZONE, NUIT_ZONE } from '../data/zones';
 import { drawFoes } from './tournoi';
 import { ULTRA_RULES, ultraRuleOf, type UltraRuleId } from '../data/zone-rules';
-import { allRelics, type RelicRarity } from '../data/relics';
+import { allRelics, COOP_RELIC_UNLOCKS, type RelicRarity } from '../data/relics';
 
 export type NodeType = 'combat' | 'evenement' | 'centre' | 'boutique' | 'elite' | 'tresor' | 'coffre' | 'pension' | 'ct' | 'boss' | 'legende';
 
@@ -206,6 +206,10 @@ export class Run {
   coopAct = 0;
   /** Multijoueur : le Pokémon du partenaire (Historique). */
   coopWith = '';
+  /** Multijoueur : objets de coopération débloqués par les succès multi. */
+  coopRelics: string[] = [];
+  /** Multijoueur : ce que tu as fait pour ton allié pendant la run (récap de fin, succès). */
+  coopStats: Record<string, number> = {};
   /** Partie personnalisée / Run du jour : zones imposées des actes 1 à 3, Pokémon final (à la place de Dialga Primal). */
   customZones: (string | null)[] | null = null;
   finalBoss: string | null = null;
@@ -1119,6 +1123,7 @@ export class Run {
       .filter((r) => !this.relics.includes(r.id))
       .filter((r) => !r.champion || r.owner === this.character) // Rubans de Champion : seulement pour leur Pokémon
       .filter((r) => r.id !== 'pointeau-adn' || this.dnaLuck)
+      .filter((r) => !r.coop || (this.coop && (!COOP_RELIC_UNLOCKS[r.id] || this.coopRelics.includes(r.id)))) // objets de coopération : en multi seulement
       .map((r) => r.id);
   }
 

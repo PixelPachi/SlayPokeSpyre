@@ -3,6 +3,16 @@ export interface PatchNote { date: string; title: string; items: string[] }
 
 export const PATCH_NOTES: PatchNote[] = [
   {
+    date: '29 décembre 2026',
+    title: 'Multijoueur : succès, récap de fin et objets de coopération',
+    items: [
+      'Multijoueur : 9 nouveaux succès à deux (gagner un combat, vaincre un gardien, apaiser Dialga Primal, relever ton allié, le protéger, lui faire des cadeaux…), dont 2 difficiles : « Inséparables » et « Amis pour la vie ».',
+      'Multijoueur : à la fin de la run, un récap à deux compare ce que chacun a fait (dégâts, Protection, soins, allié relevé, cadeaux…), désigne le MVP, donne un titre à chacun et montre sa carte MVP.',
+      'Multijoueur : 4 objets tenus de coopération, qui ne tombent qu’en partie à deux : Copain Ball (ton allié gagne 4 Protection à la fin de ton tour), Lettre Cœur (ton allié pioche 1 carte de plus au début du combat), Love Ball (+3 dégâts si ton allié a déjà attaqué ce tour) et Bonbon Cœur (ton allié se relève une fois par combat).',
+      'La Love Ball se débloque avec le succès « Tandem de choc », le Bonbon Cœur avec « Jamais sans toi ».',
+    ],
+  },
+  {
     date: '28 décembre 2026',
     title: 'Multijoueur : reconnexion, main de l’ami et cadeaux',
     items: [

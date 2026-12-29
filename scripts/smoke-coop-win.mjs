@@ -13,6 +13,8 @@ const cheatBoth = async () => {
 const saveA0 = await A.evaluate(()=>localStorage.getItem('slaypokespyre-save-v1'));
 const step = (p) => p.evaluate(async () => {
   const vis = (e) => { const r = e.getBoundingClientRect(); const st = getComputedStyle(e); return r.width > 2 && r.height > 2 && st.visibility !== 'hidden' && st.display !== 'none' && !e.disabled && !e.closest('[disabled]'); };
+  if (document.querySelector('.coop-recap')) return 'RECAP ' + document.querySelector('.coop-recap-card').innerText.replace(/\s+/g,' ').slice(0,500);
+  if (document.querySelector('.run-end')) return 'RUNEND';
   if (document.querySelector('.coop-wait-screen')) return 'wait-screen';
   const t = window.__test;
   const pick = document.querySelector('.card-choice [data-pick], .pick-choice [data-pick]');
@@ -43,9 +45,11 @@ const step = (p) => p.evaluate(async () => {
   if (pick2) { pick2.click(); return 'ptr ' + (typeof pick2.className === 'string' ? pick2.className : pick2.tagName) + ' «' + (pick2.textContent || '').trim().slice(0, 25) + '»'; }
   return 'none';
 });
+let window_end = 0;
 let desync = 0, fights = 0, lastSig = '', same = 0, cwA = 0, cwB = 0;
 const log = [];
 for (let s = 0; s < STEPS; s++) {
+  if (s === 2 || s === 6) for (const p of [A, B]) await p.evaluate(()=>{ const r = window.__run?.(); if (r && !r.relics.includes('copain-ball')) r.relics.push('copain-ball','lettre-coeur','love-ball','bonbon-coeur'); });
   if (CHEAT) await cheatBoth();
   const ra = await step(A).catch(e=>'ERR '+e.message.slice(0,80)); const rb = await step(B).catch(e=>'ERR '+e.message.slice(0,80));
   const evA = await A.evaluate(()=>window.__lastEvent||''), evB = await B.evaluate(()=>window.__lastEvent||'');
@@ -64,6 +68,8 @@ for (let s = 0; s < STEPS; s++) {
   const endA = await A.evaluate(()=>/\bEXP\b/.test(document.body.innerText) && /Victoire|Défaite|Fin/.test(document.body.innerText));
   const endB = await B.evaluate(()=>/\bEXP\b/.test(document.body.innerText) && /Victoire|Défaite|Fin/.test(document.body.innerText));
   if (endA && endB) { log.push('END'); break; }
+  if (ra.startsWith('RECAP') && rb.startsWith('RECAP')) { log.push('BOTHRECAP'); console.log(ra); console.log(rb); break; }
+  if (ra === 'RUNEND' && rb === 'RUNEND' && ++window_end > 20) { log.push('NO-RECAP'); break; }
 }
 await A.screenshot({path:'/tmp/fr/coop/smoke-a.jpg',quality:50}); await B.screenshot({path:'/tmp/fr/coop/smoke-b.jpg',quality:50});
 const where = async (p) => p.evaluate(() => document.querySelector('.topbar')?.textContent?.replace(/\s+/g,' ').slice(0, 90) ?? '');
@@ -74,4 +80,7 @@ const dump = async (p) => p.evaluate(()=>{ const sl = new URLSearchParams(locati
 console.log('SAVE A', JSON.stringify(await dump(A), null, 1));
 console.log('SAVE B', JSON.stringify(await dump(B), null, 1)); console.log(log.slice(-15).join('\n'));
 console.log('ERR', errs.slice(0,10).join('\n'));
+const rc = async (p) => p.evaluate(()=>({ recap: !!document.querySelector('.coop-recap'), btn: !!document.querySelector('.coop-recap-btn'), txt: document.querySelector('.coop-recap-card')?.innerText.replace(/\s+/g,' ').slice(0,400) }));
+await sleep(3000); console.log('RECAP A', JSON.stringify(await rc(A))); console.log('RECAP B', JSON.stringify(await rc(B)));
+await A.screenshot({path:'/tmp/fr/coop/recap-a.jpg',quality:60}); await B.screenshot({path:'/tmp/fr/coop/recap-b.jpg',quality:60});
 await b.close();
