@@ -94,7 +94,7 @@ export const EVOLUTION_CARDS: CardDef[] = [
   ...evoCards('pyroli', 'pyr', [
     c('flammeche-vive', 'Flammèche Vive', 'feu', 'attaque', 'commune', 0, 'ennemi', [dmg(3), st('brulure', 1)], { effects: [dmg(4), st('brulure', 2)] }),
     c('fournaise', 'Fournaise', 'feu', 'attaque', 'rare', 2, 'tous', [dmg(8), st('brulure', 2, 'tous')], { effects: [dmg(11), st('brulure', 3, 'tous')] }),
-    c('crocs-ardents', 'Crocs Ardents', 'feu', 'attaque', 'commune', 1, 'ennemi', [dmg(6), st('brulure', 2)], { effects: [dmg(8), st('brulure', 3)] }),
+    c('crocs-ardents', 'Crocs Ardents', 'feu', 'attaque', 'commune', 1, 'ennemi', [dmg(5), { kind: 'detonation', status: 'brulure', per: 2 }], { effects: [dmg(7), { kind: 'detonation', status: 'brulure', per: 3 }] }),
     c('boutefeu', 'Boutefeu', 'feu', 'attaque', 'rare', 2, 'ennemi', [dmg(18), { kind: 'perte-pv', amount: 3 }], { effects: [dmg(24), { kind: 'perte-pv', amount: 3 }] }),
     c('combustion', 'Combustion', 'feu', 'attaque', 'peu-commune', 1, 'ennemi', [{ kind: 'detonation', status: 'brulure', per: 3 }], { effects: [{ kind: 'detonation', status: 'brulure', per: 4 }] }),
     c('rugissement-ardent', 'Rugissement Ardent', 'feu', 'technique', 'commune', 1, 'tous', [st('brulure', 2, 'tous')], { effects: [st('brulure', 3, 'tous')] }),

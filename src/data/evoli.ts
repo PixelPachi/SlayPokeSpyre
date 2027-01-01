@@ -20,7 +20,7 @@ export interface EeveeEvoDef {
 export const EEVEE_EVOS: EeveeEvoDef[] = [
   { id: 'aquali', name: 'Aquali', dex: 134, type: 'eau', evoCard: 'evo-thalasso', adaptable: 'gagne 3 Protection', color: '#3b8fe0',
     talent: { name: 'Absorb Eau', text: 'Tes attaques Eau te soignent de 3 PV.' } },
-  { id: 'pyroli', name: 'Pyroli', dex: 136, type: 'feu', evoCard: 'evo-flambo', adaptable: 'déclenche la Détonation de la Brûlure de la cible (2 dégâts par Brûlure)', color: '#e8622c',
+  { id: 'pyroli', name: 'Pyroli', dex: 136, type: 'feu', evoCard: 'evo-flambo', adaptable: 'inflige 2 Brûlure', color: '#e8622c',
     talent: { name: 'Torche', text: 'Immunisé aux attaques Feu. Tes attaques Normal infligent 1 Brûlure.' } },
   { id: 'voltali', name: 'Voltali', dex: 135, type: 'electrik', evoCard: 'evo-dynamo', adaptable: 'inflige 4 dégâts', color: '#f2c531',
     talent: { name: 'Absorb Volt', text: 'Tes attaques Électrik te soignent de 3 PV. +25 % de dégâts contre un ennemi paralysé.' } },
