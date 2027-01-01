@@ -44,7 +44,7 @@ function fakeView(combat: () => import('../src/core/combat/engine').Combat) {
   };
 }
 
-async function trio(chars: CharacterId[], enemies: string[], rounds: number, opts2: { relics?: string[][]; leaveAt?: number; hp?: number; power?: number; seed?: string } = {}) {
+async function trio(chars: CharacterId[], enemies: string[], rounds: number, opts2: { relics?: string[][]; leaveAt?: number; hp?: number; power?: number; seed?: string; render?: boolean } = {}) {
   const links = group(chars);
   const n = chars.length;
   const runs = chars.map((c) => new Run(opts2.seed ?? 'COOP3', c));
@@ -62,7 +62,8 @@ async function trio(chars: CharacterId[], enemies: string[], rounds: number, opt
     const k = co[i] as unknown as { ctxOf(j: number): { player: { hp: number } } };
     return k.ctxOf(who).player.hp;
   };
-  const snap = (i: number) => ({ phase: cs[i].phase, enemies: cs[i].enemies.map((e) => `${e.hp}/${e.block}`).join(' '), rng: cs[i].rng.snapshot, hp: [...Array(n).keys()].map((j) => hpOf(i, j)).join(',') });
+  const handSig = (i: number) => [...Array(n).keys()].map((j) => { const k = co[i] as unknown as { ctxOf(j: number): { hand: { uid: number; defId: string }[]; glitchDefs: Map<number, { cost: number }> } }; const x = k.ctxOf(j); return x.hand.map((h) => `${h.defId}:${x.glitchDefs.get(h.uid)?.cost ?? '-'}`).join(','); }).join(' | ');
+  const snap = (i: number) => ({ hand: handSig(i), phase: cs[i].phase, enemies: cs[i].enemies.map((e) => `${e.hp}/${e.block}`).join(' '), rng: cs[i].rng.snapshot, hp: [...Array(n).keys()].map((j) => hpOf(i, j)).join(',') });
   for (let r = 0; r < rounds; r++) {
     if (opts2.leaveAt === r) { links[2].kill(''); links[0].markGone(2); await tick(); }
     const live = [...Array(n).keys()].filter((i) => !(opts2.leaveAt !== undefined && r >= opts2.leaveAt && i === 2));
@@ -75,6 +76,12 @@ async function trio(chars: CharacterId[], enemies: string[], rounds: number, opt
         if (card) c.play(card.uid, c.aliveEnemies()[0]?.uid);
       }
       await tick(4);
+      // Comme l'interface : chaque écran relit ses propres cartes (main, pioche, défausse…) à n'importe quel moment
+      if (opts2.render) for (const i of live) {
+        const c = cs[i], kk = co[i] as unknown as { ctxOf(j: number): { hand: never[]; drawPile: never[]; discardPile: never[]; exhaustPile: never[] } };
+        // ses propres cartes, et celles des alliés (carte jouée affichée au-dessus d'eux, même numéro possible)
+        for (const j of live) { const x = kk.ctxOf(j); for (const k of [...x.hand, ...x.drawPile, ...x.discardPile, ...x.exhaustPile]) c.def(k); }
+      }
     }
     for (const i of live) if (cs[i].pendingPick) cs[i].finishPick();
     await tick(4);
@@ -92,6 +99,7 @@ async function trio(chars: CharacterId[], enemies: string[], rounds: number, opt
       expect(s.enemies).toBe(ref.enemies);
       expect(s.rng).toBe(ref.rng);
       expect(s.hp).toBe(ref.hp);
+      expect(s.hand).toBe(ref.hand);
     }
     if (ref.phase === 'victoire' || ref.phase === 'defaite') break;
   }
@@ -215,4 +223,10 @@ describe('Multijoueur à trois', () => {
       for (const c of views) expect(c.enemies.every((e) => e.hp === 1)).toBe(true);
     }
   });
+  it('Disque Étrange à plusieurs : les cartes glitchées restent les mêmes sur tous les écrans', async () => {
+    for (const seed of ['DQ1', 'DQ2', 'DQ3', 'DQ4']) {
+      await trio(['riolu', 'caninos'], ['rattata', 'rattata', 'rattata'], 8, { seed, relics: [['disque-etrange'], ['disque-etrange']], render: true });
+      await trio(['riolu', 'porygon', 'caninos'], ['rattata', 'rattata'], 8, { seed, relics: [['disque-etrange'], ['disque-etrange'], []], render: true });
+    }
+  }, 120000);
 });

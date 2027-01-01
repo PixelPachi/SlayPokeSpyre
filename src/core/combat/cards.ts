@@ -6,6 +6,7 @@ import { addPlumes, brindibouHit, observedDiscard, PLUME_ID } from './brindibou'
 import { poser } from './cremy';
 import { zoneGuard } from './damage';
 import type { Combat } from './engine';
+import { Rng } from '../rng';
 import { mementoPicked } from './neutres-plus';
 import type { CardDef, Card, DuoSide, Effect, StatusId } from '../model';
 import { cardDef, scaleX, scaleValues, CARD_DEFS, CURSES, enchantId, isBadEgg, withEnchantBonus } from '../../data/cards';
@@ -65,13 +66,20 @@ function defBase(c: Combat, card: Card): CardDef {
   const up = card.upgraded || c.goldUids.has(card.uid); // Dorée (le Four de Crèmy) : améliorée pour le combat
   // Carte Rêve (Mew Onirique) : valeurs doublées
   // Carte glitchée (MissingNo.) : la version tirée au hasard à la pioche
-  if (c.tempGlitch.has(card.uid) && !c.hand.includes(card) && c.playingCard !== card) { c.tempGlitch.delete(card.uid); c.glitchDefs.delete(card.uid); } // Disque Étrange : redevient normale
+  const coop = !!(c as unknown as { coop?: unknown }).coop;
+  if (c.tempGlitch.has(card.uid) && !c.hand.includes(card) && c.playingCard !== card) {
+    // Disque Étrange : redevient normale. À plusieurs, l'affichage ne doit rien changer (chaque écran affiche des choses différentes,
+    // et une carte d'un allié peut avoir le même numéro) : la carte est juste montrée normale, le tour l'efface pour tout le monde.
+    if (coop) return cardDef(card.defId, up);
+    c.tempGlitch.delete(card.uid); c.glitchDefs.delete(card.uid);
+  }
   const g = c.glitchDefs.get(card.uid); if (g) return g;
   // Carte Glitchée arrivée en main sans passer par la pioche (copiée, ajoutée, ramenée de la défausse…) : elle tire ses valeurs maintenant
   if (!c.glitchFixed.has(card.uid) && (c.playingCard === card || c.hand.includes(card))) {
     const b = cardDef(card.defId, up);
     if (b.glitch) {
-      let r = glitchRoll(c, b);
+      // À plusieurs : tirage propre à la carte (pas le hasard partagé, que seul l'écran qui affiche la carte consommerait)
+      let r = coop ? glitchRoll(c, b, false, new Rng(`glitch:${c.turn}:${card.uid}:${card.defId}:${c.enemies.map((e) => e.defId).join()}`)) : glitchRoll(c, b);
       if (c.dreamUids.has(card.uid)) r = scaleX({ ...r, name: `${r.name} (Rêve)`, dream: true, artName: r.artName ?? r.name.replace(/\+$/, '') }, 2, true);
       c.glitchDefs.set(card.uid, r);
       return r;
@@ -1004,19 +1012,19 @@ const GLITCH_FOE: StatusId[] = ['brulure', 'poison', 'peur', 'gel', 'paralysie',
 const GLITCH_SELF: StatusId[] = ['attaque', 'defense'];
 /** MissingNo. : coût de 0 à 3, chaque valeur et chaque statut tirés au hasard (le type d'effet reste le même). */
 /** better (Porygon-Z) : les valeurs ne baissent jamais, et le coût non plus ne monte pas. */
-export function glitchRoll(c: Combat, d: CardDef, better = false): CardDef {
+export function glitchRoll(c: Combat, d: CardDef, better = false, rng: Rng = c.rng): CardDef {
   // Erreur Fatale : chaque cumul élargit encore la plage (jusqu'à ×3, ×4…)
   const amp = c.player.powers['glitch-amplifie'] ?? 0;
-  const r = (v: number) => (v > 0 ? (better ? c.rng.int(v + 1, Math.max(v + 2, Math.round(v * (2 + amp)))) : c.rng.int(1, Math.max(3 + amp, Math.round(v * (2 + amp))))) : v);
+  const r = (v: number) => (v > 0 ? (better ? rng.int(v + 1, Math.max(v + 2, Math.round(v * (2 + amp)))) : rng.int(1, Math.max(3 + amp, Math.round(v * (2 + amp))))) : v);
   const fx = (e: Effect): Effect => {
     const o: Record<string, unknown> = { ...e };
     for (const k of ['amount', 'stacks', 'per', 'count']) if (typeof o[k] === 'number') o[k] = r(o[k] as number);
-    if (typeof o.hits === 'number') o.hits = better ? c.rng.int(o.hits as number, (o.hits as number) + 2) : c.rng.int(1, 4 + amp);
-    if (e.kind === 'statut') o.status = c.rng.pick(e.on === 'soi' ? GLITCH_SELF : GLITCH_FOE);
+    if (typeof o.hits === 'number') o.hits = better ? rng.int(o.hits as number, (o.hits as number) + 2) : rng.int(1, 4 + amp);
+    if (e.kind === 'statut') o.status = rng.pick(e.on === 'soi' ? GLITCH_SELF : GLITCH_FOE);
     for (const k of ['protection', 'lumiere', 'effects', 'then']) if (Array.isArray(o[k])) o[k] = (o[k] as Effect[]).map(fx);
     return o as Effect;
   };
   // … et un type tiré au hasard parmi les 18
-  return { ...d, cost: better ? (d.xCost ? d.cost : c.rng.int(0, Math.max(0, d.cost))) : c.rng.int(0, 3), xCost: better ? d.xCost : false, pokeType: c.rng.pick(ALL_TYPES), effects: d.effects.map(fx), glitch: true, keywords: [...(d.keywords ?? []).filter((k) => k !== 'glitchee'), 'glitchee'] };
+  return { ...d, cost: better ? (d.xCost ? d.cost : rng.int(0, Math.max(0, d.cost))) : rng.int(0, 3), xCost: better ? d.xCost : false, pokeType: rng.pick(ALL_TYPES), effects: d.effects.map(fx), glitch: true, keywords: [...(d.keywords ?? []).filter((k) => k !== 'glitchee'), 'glitchee'] };
 }
 

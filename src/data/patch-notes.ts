@@ -3,6 +3,13 @@ export interface PatchNote { date: string; title: string; items: string[] }
 
 export const PATCH_NOTES: PatchNote[] = [
   {
+    date: '1er janvier 2027',
+    title: 'Multijoueur : correction du Disque Étrange',
+    items: [
+      'Multijoueur : le Disque Étrange (et les autres cartes Glitchées) ne désynchronise plus la partie. Avant, une carte Glitchée pouvait redevenir normale sur un seul écran quand quelqu’un jouait une carte, et ensuite seul l’hôte pouvait encore jouer.',
+    ],
+  },
+  {
     date: '29 décembre 2026',
     title: 'Multijoueur : le Miroir Originel d’Arceus',
     items: [
