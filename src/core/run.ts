@@ -603,6 +603,7 @@ export class Run {
     if (act === this.act) return;
     this.act = act;
     if (this.character === 'cremy' && act >= 2 && !this.cremyCreme) { this.cremyFav = this.favouriteOrn(); this.cremyChoicePending = true; } // Boss Rush : Crèmy évolue aussi
+    if (this.character === 'evoli' && act >= 2 && !this.eeveeEvo && !this.eeveeStayed) this.eeveeChoicePending = true; // … et Évoli, après le premier gardien
     if (this.duoHp) { this.maxHp += 6; this.duoHp = { posipi: this.duoMaxOf('posipi'), negapi: this.duoMaxOf('negapi') }; }
     else if (this.duoFused) this.maxHp += 6;
   }

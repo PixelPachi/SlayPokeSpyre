@@ -23,7 +23,7 @@ import { championEnemies, TOURNOI_ROUNDS } from './data/champions';
 import { CombatView } from './ui/combat-view';
 import { renderMap } from './ui/map-view';
 import { renderZoneChoice } from './ui/zone-choice';
-import { renderCremeChoice } from './ui/node-views';
+import { renderCremeChoice, renderEeveeChoice } from './ui/node-views';
 import { renderActIntro, renderSummit, renderCentre, renderEvent, renderReward, renderRunEnd, renderShop, renderTreasure, type EventCoop } from './ui/node-views';
 import { renderSelect } from './ui/select-view';
 import { renderCustomConfig, renderCustomHub } from './ui/custom-view';
@@ -832,6 +832,7 @@ function rushEnter(run: Run): void {
   run.rushNextSection();
   persist(run, true);
   if (run.cremyChoicePending) { clear(); return renderCremeChoice(screen, run, () => { persist(run, true); rushEnter(run); }); }
+  if (run.eeveeChoicePending) { clear(); return renderEeveeChoice(screen, run, () => { setEeveeForm(run.eeveeEvo); persist(run, true); rushEnter(run); }); }
   const back = () => showMap(run);
   clear();
   switch (s.type) {

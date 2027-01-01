@@ -194,4 +194,14 @@ describe('Évoli Éclipse', () => {
     expect(ecl.filter((d) => d.eeveeForm === 'mentali').length).toBe(6);
     expect(ecl.filter((d) => d.eeveeForm === 'noctali').length).toBe(6);
   });
+  it('Boss Rush : Évoli évolue après le premier gardien', async () => {
+    const { RUSH_STEPS } = await import('../src/core/run');
+    const r = new Run('RUSHEV', 'evoli');
+    r.mode = 'rush';
+    const firstAct2 = RUSH_STEPS.findIndex((s) => s.act >= 2);
+    r.rushStep = firstAct2 - 1; r.rushNextSection();
+    expect(r.eeveeChoicePending).toBeFalsy();
+    r.rushStep = firstAct2; r.rushNextSection();
+    expect(r.eeveeChoicePending).toBe(true);
+  });
 });
