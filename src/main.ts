@@ -707,6 +707,9 @@ function showMap(run: Run): void {
     persist(run, false);
     return showActIntro(screen, run, () => showMap(run));
   }
+  // Évolution en attente (Évoli, Crèmy) : la Nuit Noire change d'acte sans écran d'acte, et une partie rechargée peut en avoir une
+  if (run.eeveeChoicePending) { clear(); return renderEeveeChoice(screen, run, () => { setEeveeForm(run.eeveeEvo); persist(run, false); showMap(run); }); }
+  if (run.cremyChoicePending) { clear(); return renderCremeChoice(screen, run, () => { persist(run, false); showMap(run); }); }
   // Capsule Mémoire : choix encore en attente (ex. partie rechargée avant d'avoir choisi)
   if (run.capsulePending && !capsuleOpen) { promptCapsule(run); }
   playTheme(run.act === LAST_ACT ? 'sommet-tour-du-temps' : run.mode === 'nuit' ? 'terres-sauvages' : run.zone.id);

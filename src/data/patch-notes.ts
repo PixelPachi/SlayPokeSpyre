@@ -6,6 +6,7 @@ export const PATCH_NOTES: PatchNote[] = [
     date: '1er janvier 2027',
     title: 'Multijoueur : correction du Disque Étrange',
     items: [
+      'La Nuit Noire : Évoli et Crèmy évoluent bien après le légendaire de l’embranchement (le choix de leur forme ne s’affichait jamais).',
       'Boss Rush : Évoli évolue maintenant après le premier gardien (choix de sa forme au début de la deuxième section), comme Crèmy.',
       'Pyroli : son effet Adaptable inflige maintenant 2 Brûlure à la cible (avant : Détonation de la Brûlure). Crocs Ardents déclenche à la place la Détonation : 5 dégâts puis 2 dégâts par Brûlure de la cible (amélioré : 7 dégâts puis 3 par Brûlure).',
       'Multijoueur : le Disque Étrange (et les autres cartes Glitchées) ne désynchronise plus la partie. Avant, une carte Glitchée pouvait redevenir normale sur un seul écran quand quelqu’un jouait une carte, et ensuite seul l’hôte pouvait encore jouer.',
