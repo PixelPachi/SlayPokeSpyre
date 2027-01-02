@@ -3228,3 +3228,13 @@ html.fast-anim .enemy-card { animation-duration: calc(1.5s / var(--anim-speed)) 
 
 .reward-see-up { margin: 0 auto 8px; }
 .sweet-pate { top: 122px; color: #ffd9a0; }
+
+/* Ascension */
+.tb-asc { font-weight: 900; color: #ff8a5c; background: #ff6a3a22; border: 1px solid #ff8a5c88; border-radius: 8px; padding: 1px 8px; cursor: help; }
+.asc-pick { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 0 0 10px; font-weight: 800; color: #ffd9c4; }
+.asc-pick.asc-none { font-size: 13px; font-weight: 700; color: #ffffff99; cursor: help; }
+.asc-pick .asc-step { width: 34px; height: 34px; border-radius: 50%; border: 2px solid #ff8a5c; background: #2a1410; color: #ffb08a; font-size: 15px; cursor: pointer; }
+.asc-pick .asc-step:disabled { opacity: 0.3; cursor: default; }
+.asc-pick .asc-label { display: flex; flex-direction: column; align-items: center; min-width: 230px; max-width: 320px; text-align: center; font-size: 18px; }
+.asc-pick.on .asc-label { color: #ff8a5c; }
+.asc-pick .asc-label small { font-size: 12px; font-weight: 600; color: #ffffffcc; }

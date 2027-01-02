@@ -4,6 +4,14 @@ export interface PatchNote { date: string; title: string; items: string[] }
 export const PATCH_NOTES: PatchNote[] = [
   {
     date: '2 janvier 2027',
+    title: 'Ascension : 20 niveaux de difficulté',
+    items: [
+      'Aventure : choisis un niveau d’Ascension sur la fiche du Pokémon (◀ ▶), de 1 à 20, comme dans Slay the Spire. Chaque niveau garde ceux d’avant : plus de Pokémon dominants, ennemis plus forts et plus résistants, moins de soins, le Fardeau de l’Ascension, une baie de moins, Marché plus cher… et au niveau 20, deux gardiens d’affilée à la fin de l’acte 3.',
+      'Apaiser Dialga Primal au plus haut niveau atteint débloque le suivant (par Pokémon). Chaque niveau donne +5 % d’EXP en fin de run, et le niveau s’affiche en haut de l’écran pendant la run.',
+    ],
+  },
+  {
+    date: '2 janvier 2027',
     title: 'Crèmy : la Pâte remplace le Four',
     items: [
       'Le 2e archétype de Crèmy change : le Four disparaît, place à la Pâte. Certaines cartes donnent de la Pâte (Enfourner, Pâte Feuilletée, Fournée Express, Préchauffage, Pain Perdu), d’autres la dépensent toute pour de gros effets : Croûte Dorée (3 dégâts par Pâte), Fournée Royale (3 dégâts à tous par Pâte), Pièce de Résistance (4 Protection par Pâte), Tarte Tatin (une sucrerie par 2 Pâte). La Pâte reste tout le combat et s’affiche à côté de Crèmy.',

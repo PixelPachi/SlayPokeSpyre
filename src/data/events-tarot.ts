@@ -1,6 +1,6 @@
 import { eventCards, rollSigs } from './signatures';
 import { copyId } from './copies';
-import { BERRY_DEFS, MAX_BERRIES } from './berries';
+import { BERRY_DEFS } from './berries';
 // Les 22 arcanes majeurs du tarot : des événements mystères avec la carte à gauche et les choix à droite.
 // Chaque arcane a son thème (le Diable : pactes contre des PV max, la Roue : le hasard, la Mort : oublier…).
 import type { Run } from '../core/run';
@@ -478,7 +478,7 @@ const REVERSED: Record<string, NonNullable<GameEvent['reversed']>> = {
       } },
       { label: 'Dévaliser son jardin', detail: 'Remplis ton sac de baies, mais 1 malédiction', apply: (r) => {
         const got: string[] = [];
-        while (r.berries.length < MAX_BERRIES) { const b = r.rollBerry(); r.addBerry(b); got.push(BERRY_DEFS[b].name); }
+        while (r.berries.length < r.maxBerries) { const b = r.rollBerry(); r.addBerry(b); got.push(BERRY_DEFS[b].name); }
         addCurses(r, 1);
         return got.length ? `Tu remplis ton sac (${got.join(', ')})… et une malédiction te suit.` : 'Ton sac était déjà plein… mais la malédiction te suit quand même.';
       } },

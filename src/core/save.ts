@@ -13,6 +13,9 @@ const KEY = `slaypokespyre-save-v1${SLOT ? `-${SLOT}` : ''}`;
 
 export interface SaveData {
   exp: Partial<Record<CharacterId, number>>;
+  /** Ascension : plus haut niveau débloqué par Pokémon (0 = seulement la difficulté normale), et dernier niveau choisi. */
+  ascension?: Partial<Record<CharacterId, number>>;
+  ascChosen?: Partial<Record<CharacterId, number>>;
   runs: number;
   /** Personnages jouables (Riolu au départ). */
   characters?: CharacterId[];

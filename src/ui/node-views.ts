@@ -35,7 +35,7 @@ import { renderCard, upDiff } from './card';
 import { tagOptions, tagPicker } from './tag-picker';
 import { cardText } from './labels';
 import { ENCHANTS } from '../data/cards';
-import { MAX_BERRIES, berryPrice } from '../data/berries';
+import { berryPrice } from '../data/berries';
 import { TYPE_LABELS } from '../core/types';
 import { TYPE_COLORS } from './labels';
 import { SHINY_CHANCE } from '../core/combat';
@@ -81,7 +81,7 @@ export function renderReward(
   if (nice) run.niceReward = false;
   const santa = run.santaVerdict;
   run.santaVerdict = undefined;
-  const upIdx = o.shinyUp || nice ? o.cards.findIndex((id) => Object.keys(cardDef(id).upgrade ?? {}).length > 0) : -1;
+  const upIdx = (o.shinyUp && run.ascension < 12) || nice ? o.cards.findIndex((id) => Object.keys(cardDef(id).upgrade ?? {}).length > 0) : -1;
   const row = (l: typeof loot[number]): string => {
     switch (l.kind) {
       case 'money':
@@ -94,7 +94,7 @@ export function renderReward(
         return `<span class="loot-icon relics">${o.relicPools!.flat().slice(0, 3).map((id) => relicIcon(id)).join('')}</span><span><b>Choisis un lot d’objets tenus</b><small>${o.relicPools!.length} lots de ${o.relicPools![0].length} objets : tu gardes tout le lot choisi</small></span>`;
       case 'berry': {
         const b = BERRY_DEFS[l.berry!];
-        const full = run.berries.length >= MAX_BERRIES;
+        const full = run.berries.length >= run.maxBerries;
         return full
           ? `${berryIcon(l.berry!, 'loot-icon')}<span><b>${esc(b.name)} <em class="bag-full">🎒 Sac plein</em></b><small>Jette d’abord une baie (clique sur une baie en haut de l’écran) pour pouvoir la ramasser.</small></span>`
           : `${berryIcon(l.berry!, 'loot-icon')}<span><b>${esc(b.name)}</b><small>${esc(b.text)}</small></span>`;
@@ -118,7 +118,7 @@ export function renderReward(
       <div class="loot-panel">
         ${santa ? `<div class="santa-verdict ${santa}"><img src="${asset(`ui/noel-${santa === 'sage' ? 'sage' : 'turbulent'}.png`)}" alt=""><span><b>${santa === 'sage' ? 'Sage' : 'Turbulent'}</b><small>${santa === 'sage' ? 'Une des capacités proposées est déjà améliorée.' : 'Un Charbon rejoint ton deck…'}</small></span></div>` : ''}
         <h1 class="node-title">${esc(o.title)}</h1>
-        <div class="loot-list">${loot.map((l, i) => l.taken ? '' : `<button class="loot-row ${l.kind === 'berry' && run.berries.length >= MAX_BERRIES ? 'full' : ''}" data-i="${i}">${row(l)}</button>`).join('') || '<p class="node-sub">Tout est ramassé !</p>'}</div>
+        <div class="loot-list">${loot.map((l, i) => l.taken ? '' : `<button class="loot-row ${l.kind === 'berry' && run.berries.length >= run.maxBerries ? 'full' : ''}" data-i="${i}">${row(l)}</button>`).join('') || '<p class="node-sub">Tout est ramassé !</p>'}</div>
         <button class="btn primary proceed">Continuer ›</button>
       </div>`;
   const draw = () => {
@@ -207,7 +207,7 @@ const TAG_SELL = 25;
 const TAG_BUY = 30;
 
 export function renderCentre(root: HTMLElement, run: Run, done: Done): void {
-  const pct = run.mode === 'rush' ? 40 : 30; // Boss Rush : le Centre soigne 40 %
+  const pct = run.mode === 'rush' ? 40 : run.ascension >= 15 ? 25 : 30; // Boss Rush : le Centre soigne 40 % ; Ascension 15 : 25 %
   const heal = Math.floor(run.maxHp * pct / 100);
   const upgradable = run.deck.filter((c) => !c.upgraded);
   // Bombe de Peinture Blanche (Quelorior Tagueur) : toiles qui peuvent encore recevoir une couleur
@@ -381,7 +381,7 @@ export function renderShop(root: HTMLElement, run: Run, done: Done, onAttack?: (
   // Kecleon chromatique : moitié prix ; Flambeur : la ristourne de ses placements
   // Carte Membre : −20 % sur tout le marché, et chaque article acheté est aussitôt remplacé
   const member = run.relics.includes('carte-membre');
-  const price = (p: number) => Math.floor(p * (shiny ? 0.5 : 1) * (1 - rebate()) * (member ? 0.8 : 1));
+  const price = (p: number) => Math.floor(p * (shiny ? 0.5 : 1) * (1 - rebate()) * (member ? 0.8 : 1) * (run.ascension >= 16 ? 1.1 : 1)); // Ascension 16 : +10 %
   // Quelorior : les cartes sont exposées mais grisées, il ne peut pas les acheter
   // Boss Rush : Quelorior trouve chez Kecleon des capacités d'ennemis copiées (et, rarement, une signature)
   const rushCopies = run.mode === 'rush' && run.noCardGain;
@@ -449,7 +449,7 @@ export function renderShop(root: HTMLElement, run: Run, done: Done, onAttack?: (
     if (!looted && run.gambler) for (const o of [...offers, ...items, ...berries]) if (!o.sold) o.price = price(o.base); // la ristourne grandit avec les placements
     const removeCost = looted ? 0 : price(75 + 25 * run.removals);
     const upCost = looted ? 0 : price(50 + 25 * run.rushUpgrades); // Boss Rush : Kecleon améliore les cartes
-    const full = run.berries.length >= MAX_BERRIES;
+    const full = run.berries.length >= run.maxBerries;
     const tip = (name: string, text: string) => `data-tip="<b>${esc(name)}</b><br>${esc(text)}"`;
     const priceTag = (o: { price: number; sold: boolean }, extra = '') => `<div class="price ${!o.sold && run.money < o.price ? 'too-expensive' : ''}">${o.sold ? 'Vendu' : `${o.price} ₽`}${extra}</div>`;
     const carpetHead = `
@@ -570,7 +570,7 @@ export function renderShop(root: HTMLElement, run: Run, done: Done, onAttack?: (
         const o = berries[i];
         if (o.sold) return;
         if ((ev.target as HTMLElement).closest('.buy-berry')) {
-          if (run.money < o.price || run.berries.length >= MAX_BERRIES) return;
+          if (run.money < o.price || run.berries.length >= run.maxBerries) return;
           run.money -= o.price;
           run.addBerry(o.id);
           o.sold = true;
@@ -796,7 +796,7 @@ export function renderEvent(root: HTMLElement, run: Run, done: Done, forcedId?: 
       const box = document.createElement('div');
       box.className = 'loot-list event-loot';
       const drawLoot = () => {
-        box.innerHTML = list.map((id, i) => `<button class="loot-row ${run.berries.length >= MAX_BERRIES ? 'full' : ''}" data-i="${i}">${berryIcon(id, 'loot-icon')}<span><b>${esc(BERRY_DEFS[id].name)}</b><small>${run.berries.length >= MAX_BERRIES ? 'Sac plein : jette une baie (clic sur une baie en haut) pour la prendre' : 'Clique pour la ranger dans ton sac'}</small></span></button>`).join('');
+        box.innerHTML = list.map((id, i) => `<button class="loot-row ${run.berries.length >= run.maxBerries ? 'full' : ''}" data-i="${i}">${berryIcon(id, 'loot-icon')}<span><b>${esc(BERRY_DEFS[id].name)}</b><small>${run.berries.length >= run.maxBerries ? 'Sac plein : jette une baie (clic sur une baie en haut) pour la prendre' : 'Clique pour la ranger dans ton sac'}</small></span></button>`).join('');
       };
       box.addEventListener('click', (ev) => {
         const b = (ev.target as HTMLElement).closest<HTMLElement>('.loot-row');

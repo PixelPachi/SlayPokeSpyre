@@ -1,5 +1,6 @@
 // Éléments communs aux écrans d'une run : barre du haut et fenêtre du deck.
-import { BERRY_DEFS, MAX_BERRIES } from '../data/berries';
+import { BERRY_DEFS } from '../data/berries';
+import { ASC_LEVELS } from '../data/ascension';
 import type { Card } from '../core/model';
 import type { Run } from '../core/run';
 import { fmtChrono } from '../core/run';
@@ -38,6 +39,7 @@ export function topbar(run: Run, label: string, hp = run.hp, duo?: { posipi: num
       <span class="tb-zone">${esc(label)}</span>
       ${run.mode === 'rush' ? `<span class="tb-chrono" data-tip="Chrono du Boss Rush (en pause quand le jeu est caché)">⏱ ${fmtChrono(run.rushTime ?? 0)}</span>` : ''}
       ${run.mode === 'tournoi' ? '' : `<span class="tb-floor" data-tip="Étage de la Tour du Temps">Étage ${run.floor}</span>`}
+      ${run.ascension ? `<span class="tb-asc" data-tip="${esc(`<b>Ascension ${run.ascension}</b><br>${ASC_LEVELS.filter((l) => l.n <= run.ascension).map((l) => `${l.n}. ${l.text}`).join('<br>')}`)}">A${run.ascension}</span>` : ''}
       <button class="tb-deck" data-tip="Voir ton deck">Deck ${run.deck.length}</button>
       <span class="tb-berries">${berrySlots(run)}</span>
       <button class="tb-log" data-tip="Historique du combat">📜</button>
@@ -59,7 +61,7 @@ export function relicTrayHtml(run: Run): string {
 
 /** Les 3 emplacements de baies (cliquer une baie : voir son effet ou la jeter). */
 export function berrySlots(run: Run): string {
-  return Array.from({ length: MAX_BERRIES }, (_, i) => {
+  return Array.from({ length: run.maxBerries }, (_, i) => {
     const id = run.berries[i];
     if (!id) return '<span class="berry-slot empty" data-tip="Emplacement de baie vide"></span>';
     return `<button class="berry-slot" data-berry-index="${i}">${berryIcon(id)}</button>`;

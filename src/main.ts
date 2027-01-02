@@ -4,6 +4,7 @@ import { openDeckOverlay } from './ui/run-ui';
 import { setCremySkin, setShownCreme } from './data/cremy';
 import { setAdaptableOwner, setEeveeForm } from './data/evoli';
 import { UNREMOVABLE } from './data/cards-spiritomb';
+import { MAX_ASC } from './data/ascension';
 import { SKINS, skinDef, skinSprite } from './data/skins';
 import { RELIC_DEFS, allRelics, COOP_RELIC_UNLOCKS } from './data/relics';
 import { rocketSpot } from './data/events-quetes';
@@ -529,10 +530,15 @@ function continueRun(): void {
 function menu(mode: GameMode = new URLSearchParams(location.search).has('bossrush') ? 'rush' : new URLSearchParams(location.search).has('tournoi') ? 'tournoi' : new URLSearchParams(location.search).has('nuit') ? 'nuit' : 'ascension'): void {
   clear();
   playTheme('titre');
-  renderSelect(screen, save, (id) => startRun(id, mode), title, mode === 'rush' ? 'Lancer le Boss Rush' : mode === 'tournoi' ? 'Entrer dans le tournoi' : mode === 'nuit' ? 'Affronter la Nuit Noire' : undefined);
+  const asc = mode === 'ascension' ? {
+    max: (c: CharacterId) => (new URLSearchParams(location.search).has('tous') ? MAX_ASC : save.ascension?.[c] ?? 0),
+    get: (c: CharacterId) => save.ascChosen?.[c] ?? 0,
+    set: (c: CharacterId, n: number) => { (save.ascChosen ??= {})[c] = n; writeSave(save); },
+  } : undefined;
+  renderSelect(screen, save, (id) => startRun(id, mode, undefined, asc ? Math.min(asc.get(id), asc.max(id)) : 0), title, mode === 'rush' ? 'Lancer le Boss Rush' : mode === 'tournoi' ? 'Entrer dans le tournoi' : mode === 'nuit' ? 'Affronter la Nuit Noire' : undefined, false, asc);
 }
 
-function startRun(character: CharacterId, mode: GameMode = new URLSearchParams(location.search).has('bossrush') ? 'rush' : new URLSearchParams(location.search).has('tournoi') ? 'tournoi' : new URLSearchParams(location.search).has('nuit') ? 'nuit' : 'ascension', custom?: CustomSetup | DailySetup): void {
+function startRun(character: CharacterId, mode: GameMode = new URLSearchParams(location.search).has('bossrush') ? 'rush' : new URLSearchParams(location.search).has('tournoi') ? 'tournoi' : new URLSearchParams(location.search).has('nuit') ? 'nuit' : 'ascension', custom?: CustomSetup | DailySetup, ascLevel = 0): void {
   const params = new URLSearchParams(location.search);
   lastCustom = custom ?? null;
   // Run du jour : la même pour tout le monde (graine du jour, toutes les cartes et tous les objets du Pokémon, sans skin)
@@ -545,6 +551,7 @@ function startRun(character: CharacterId, mode: GameMode = new URLSearchParams(l
   if (mode === 'rush') run.setupRush();
   if (mode === 'tournoi') run.setupTournoi(save.tournoiChampion);
   if (mode === 'nuit') run.setupNuit();
+  if (mode === 'ascension') run.setupAscension(Number(params.get('asc') ?? ascLevel)); // test : ?asc=20
   // Rouages du Temps et de l'Espace : seulement après avoir apaisé Dialga Primal avec au moins 3 Pokémon différents
   run.cogsUnlocked = coopCogs() || params.has('tous');
   if ((mode === 'perso' || mode === 'jour') && custom) run.setupCustom(mode, custom); // zones, objets, cartes, Pokémon final
@@ -1035,6 +1042,18 @@ function fight(run: Run, type: 'combat' | 'elite' | 'boss', coopFight = false, c
       if (type === 'elite') run.elitesDefeated++;
       if (type === 'combat') run.combatsWon++;
       if (type === 'boss') {
+        // Ascension 20 : à la fin de l'acte 3, un deuxième gardien t'attend juste après le premier (sans récompense entre les deux)
+        if (run.ascension >= 20 && run.act === 3 && run.mode === 'ascension' && !run.ascBoss2Done && !run.coop) {
+          if (!run.ascBoss2) {
+            run.bossesDefeated++;
+            run.bossNames.push(ENEMY_DEFS[enemies[0]]?.name ?? 'Gardien');
+            run.bossIds.push(...enemies);
+            run.ascBoss2 = run.pickAscBoss2();
+            persist(run, true);
+            return mysteryIntro(run, 'Ascension 20', `Un deuxième gardien surgit : ${ENEMY_DEFS[run.ascBoss2]?.name ?? 'un gardien'} !`, () => fight(run, 'boss'));
+          }
+          run.ascBoss2 = null; run.ascBoss2Done = true;
+        }
         run.bossesDefeated++;
         run.bossNames.push(ENEMY_DEFS[enemies[0]]?.name ?? 'Gardien');
         run.bossIds.push(...enemies);
@@ -1219,6 +1238,8 @@ function endRun(run: Run, victory: boolean): void {
   // Dialga Primal apaisé : la run compte comme terminée (succès, complétion, déblocages) même si on tombe dans l'acte secret
   const cleared = run.mode === 'rush' || run.mode === 'tournoi' || run.mode === 'nuit' || run.mode === 'perso' || run.mode === 'jour' ? false : victory || run.bossIds.includes('dialga-primal');
   let { lines, total: exp } = expBreakdown(run, victory);
+  // Ascension : +5 % d'EXP par niveau
+  if (run.ascension > 0 && exp > 0 && run.mode === 'ascension') { const b = Math.floor(exp * 0.05 * run.ascension); if (b) { lines.push({ label: `Ascension ${run.ascension} (+${5 * run.ascension} %)`, amount: b }); exp += b; } }
   // Tournoi des Champions : 40 EXP par champion, 250 pour la victoire
   if (run.mode === 'tournoi') {
     const beaten = run.tournoiRound;
@@ -1277,6 +1298,11 @@ function endRun(run: Run, victory: boolean): void {
     writeSave(save);
   }
   if (run.coop && cleared) { save.coopWins = (save.coopWins ?? 0) + 1; writeSave(save); }
+  // Ascension : apaiser Dialga Primal au plus haut niveau atteint débloque le suivant
+  if (cleared && run.mode === 'ascension' && !run.coop) {
+    const top = (save.ascension ??= {})[run.character] ?? 0;
+    if (run.ascension >= top && top < MAX_ASC) { save.ascension[run.character] = run.ascension + 1; writeSave(save); setTimeout(() => toast(`Ascension ${run.ascension + 1} débloquée pour ${CHARACTERS[run.character].name} !`), 1500); }
+  }
   if (run.mode === 'rush' && victory) {
     save.rushWins = (save.rushWins ?? 0) + 1;
     (save.completions ??= {})[`${run.character}:boss-rush`] ??= Date.now();

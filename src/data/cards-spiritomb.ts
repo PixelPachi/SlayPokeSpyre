@@ -14,4 +14,4 @@ export const SPIRITOMB_CARDS: CardDef[] = [
   },
 ];
 /** Cartes qu'on ne peut jamais retirer du deck. */
-export const UNREMOVABLE = ['ame-tourmentee'];
+export const UNREMOVABLE = ['ame-tourmentee', 'fardeau-ascension'];

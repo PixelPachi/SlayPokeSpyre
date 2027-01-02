@@ -2,6 +2,7 @@ import { SKINS, skinDef, skinSprite, primordialTypes } from '../data/skins';
 import { equipSkin, equippedSkin, skinDetail, skinProgress, skinUnlocked } from '../core/save';
 // Écran de sélection du personnage (section 9 du GDD : illustration plein écran + fiche à gauche).
 import type { CharacterId } from '../core/model';
+import { ASC_LEVELS } from '../data/ascension';
 import { TYPE_LABELS } from '../core/types';
 import { cardDef, randomBadEgg } from '../data/cards';
 import { Rng } from '../core/rng';
@@ -59,7 +60,10 @@ const UNLOCK_TEXT: Record<CharacterId, string> = {
   porygon: 'Gagner une partie personnalisée avec Porygon',
 };
 
-export function renderSelect(root: HTMLElement, save: SaveData, onStart: (c: CharacterId) => void, onBack?: () => void, startLabel = 'Grimper la Tour du Temps', custom = false): void {
+/** Choix du niveau d'Ascension (aventure classique). */
+export interface AscPick { max: (c: CharacterId) => number; get: (c: CharacterId) => number; set: (c: CharacterId, n: number) => void }
+
+export function renderSelect(root: HTMLElement, save: SaveData, onStart: (c: CharacterId) => void, onBack?: () => void, startLabel = 'Grimper la Tour du Temps', custom = false, asc?: AscPick): void {
   let current: CharacterId = 'riolu';
   let page = 0; // page du bandeau de portraits (11 par page)
   let lastStarter: string[] = [];
@@ -103,6 +107,7 @@ export function renderSelect(root: HTMLElement, save: SaveData, onStart: (c: Cha
             ${expBlock(save, current)}
             </div></div>
             <div class="sheet-actions">
+              ${asc ? ascBlock(asc, current) : ''}
               <button class="btn primary start">${startLabel}</button>
             </div>`}
         </div>
@@ -155,6 +160,8 @@ export function renderSelect(root: HTMLElement, save: SaveData, onStart: (c: Cha
       root.onclick = null;
       return onBack();
     }
+    const ab = t.closest<HTMLElement>('.asc-step');
+    if (ab && asc) { asc.set(current, Math.max(0, Math.min(asc.max(current), asc.get(current) + Number(ab.dataset.d)))); return draw(); }
     if (t.closest('.start')) {
       root.onclick = null;
       onStart(current);
@@ -210,4 +217,18 @@ function skinBlock(save: SaveData, c: CharacterId): string {
       </button>`;
     }).join('')}
   </div></div>`;
+}
+
+/** Bloc Ascension de la fiche : niveau choisi (◀ ▶) et ce qu'il ajoute. */
+function ascBlock(asc: AscPick, c: CharacterId): string {
+  const max = asc.max(c);
+  if (!max) return '<div class="asc-pick asc-none" data-tip="Apaise Dialga Primal avec ce Pokémon pour débloquer l’Ascension 1 : 20 niveaux de difficulté, comme dans Slay the Spire.">Ascension : apaise Dialga Primal pour la débloquer</div>';
+  const n = Math.min(asc.get(c), max);
+  const lv = ASC_LEVELS.find((l) => l.n === n);
+  const all = ASC_LEVELS.filter((l) => l.n <= n).map((l) => `<b>${l.n}.</b> ${esc(l.text)}`).join('<br>');
+  return `<div class="asc-pick ${n ? 'on' : ''}" ${n ? `data-tip="${esc(`<b>Ascension ${n}</b><br>${all}`)}"` : ''}>
+    <button class="asc-step" data-d="-1" ${n <= 0 ? 'disabled' : ''}>◀</button>
+    <span class="asc-label">${n ? `Ascension ${n}` : 'Normal'}<small>${lv ? esc(lv.text) : `Jusqu’à l’Ascension ${max} débloquée`}</small></span>
+    <button class="asc-step" data-d="1" ${n >= max ? 'disabled' : ''}>▶</button>
+  </div>`;
 }

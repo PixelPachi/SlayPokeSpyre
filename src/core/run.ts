@@ -68,7 +68,7 @@ const WEIGHTS: [NodeType, number][] = [
 ];
 
 /** Carte à embranchements façon Slay the Spire : chemins qui montent sans se croiser. */
-export function generateMap(rng: Rng, ROWS = MAP_ROWS): MapNode[][] {
+export function generateMap(rng: Rng, ROWS = MAP_ROWS, eliteMul = 1): MapNode[][] {
   const grid: (MapNode | null)[][] = Array.from({ length: ROWS }, () => Array(MAP_COLS).fill(null));
   const edges: [number, number, number][] = []; // [rang, colonne de départ, colonne d'arrivée]
   const node = (r: number, c: number) =>
@@ -104,7 +104,7 @@ export function generateMap(rng: Rng, ROWS = MAP_ROWS): MapNode[][] {
       else if (n.row === ROWS - 1) n.type = 'centre';
       else {
         for (let tries = 0; tries < 30; tries++) {
-          const t = rng.weighted(WEIGHTS.map(([type, weight]) => ({ type, weight }))).type;
+          const t = rng.weighted(WEIGHTS.map(([type, weight]) => ({ type, weight: type === 'elite' ? weight * eliteMul : weight }))).type;
           if ((t === 'elite' || t === 'centre') && n.row < (ROWS === MAP_ROWS ? 5 : 2)) continue; // pas avant le 6e étage
           if ((t === 'pension' || t === 'ct') && n.row < 3) continue;
           if (t === 'coffre' && chests >= 2) continue; // 2 coffres au plus par acte
@@ -200,6 +200,11 @@ export class Run {
   duelsWon = 0;
   /** Mode de jeu : l'Ascension (la Tour du Temps) ou le Boss Rush. */
   mode: 'ascension' | 'rush' | 'tournoi' | 'nuit' | 'perso' | 'jour' = 'ascension';
+  /** Niveau d'Ascension (0 à 20, aventure en solo seulement). */
+  ascension = 0;
+  /** Ascension 20 : le deuxième gardien de la fin de l'acte 3 (en attente), et s'il a déjà été affronté. */
+  ascBoss2: string | null = null;
+  ascBoss2Done = false;
   /** Multijoueur (coop) : la run se joue à deux (jamais sauvegardée dans l'emplacement de la run solo). */
   coop = false;
   /** Multijoueur : dernier acte dont la carte a été partagée. */
@@ -436,7 +441,7 @@ export class Run {
 
   /** Ajoute une baie si un emplacement est libre ; renvoie false sinon. */
   addBerry(id: string): boolean {
-    if (this.berries.length >= MAX_BERRIES) return false;
+    if (this.berries.length >= this.maxBerries) return false;
     this.berries.push(id);
     return true;
   }
@@ -520,14 +525,37 @@ export class Run {
     const forced = this.act <= 3 ? this.customZones?.[this.act - 1] : null; // partie personnalisée : zone imposée
     this.zone = (forced && pool.find((z) => z.id === forced)) || (zoneId && pool.find((z) => z.id === zoneId)) || this.rng.pick(pool.length ? pool : zonesOfAct(this.act));
     // Acte secret (Salle Originelle) : une carte plus courte
-    this.map = generateMap(this.rng, this.act > LAST_ACT ? SECRET_ROWS : MAP_ROWS);
+    this.map = generateMap(this.rng, this.act > LAST_ACT ? SECRET_ROWS : MAP_ROWS, this.ascension >= 1 ? 1.6 : 1);
     this.setupZone();
     this.pos = null;
     this.visited = [];
     // Duo : Posipi et Négapi gagnent chacun 3 PV max par acte, et un partenaire K.O. se relève
     if (this.duoHp) { this.maxHp += 6; this.duoHp = { posipi: this.duoMaxOf('posipi'), negapi: this.duoMaxOf('negapi') }; }
     else if (this.duoFused) this.maxHp += 6;
-    this.hp = this.maxHp;
+    // Ascension 5 : on ne récupère que 75 % des PV perdus entre deux actes
+    this.hp = this.ascension >= 5 && !this.duoHp ? Math.min(this.maxHp, this.hp + Math.round((this.maxHp - this.hp) * 0.75)) : this.maxHp;
+  }
+
+  /** Aventure en Ascension : applique les règles du niveau choisi au début de la run. */
+  setupAscension(level: number): void {
+    this.ascension = Math.max(0, Math.min(20, Math.floor(level)));
+    if (!this.ascension) return;
+    if (this.ascension >= 1 && this.act === 1) this.map = generateMap(this.rng, MAP_ROWS, 1.6); // plus de dominants
+    if (!this.duoHp) {
+      if (this.ascension >= 14) this.maxHp = Math.max(1, Math.round(this.maxHp * 0.94));
+      this.hp = this.ascension >= 6 ? Math.max(1, Math.round(this.maxHp * 0.9)) : this.maxHp;
+    }
+    if (this.ascension >= 10) this.addCard('fardeau-ascension');
+  }
+
+  /** Places de baie (une de moins en Ascension 11). */
+  get maxBerries(): number { return MAX_BERRIES - (this.ascension >= 11 ? 1 : 0); }
+
+  /** Ascension 20 : un autre gardien de l'acte 3, affronté juste après le premier. */
+  pickAscBoss2(): string {
+    const first = this.bossId;
+    const pool = zonesOfAct(3).flatMap((z) => [z.boss, ...(z.altBosses ?? [])]).filter((b) => b !== first && !b.includes('+') && !b.startsWith('necrozma'));
+    return pool.length ? new Rng(`${this.seed}:asc20`).pick(pool) : first;
   }
 
   /** Tournoi des Champions : 7 champions tirés d'avance, dans l'Arène des Champions. */
@@ -1090,7 +1118,7 @@ export class Run {
 
   encounter(type: 'combat' | 'elite' | 'boss'): string[] {
     if (this.mode === 'rush' && type === 'elite') return [...(this.rushElites[this.rushStep] ?? ['tranchodon'])];
-    if (type === 'boss') return this.bossId.split('+');
+    if (type === 'boss') return this.ascBoss2 ? [this.ascBoss2] : this.bossId.split('+');
     if (type === 'elite' && this.act === LAST_ACT) return [...this.summitElite];
     const z = this.mode === 'nuit' && this.act >= 2 && this.zone.late ? { ...this.zone, ...this.zone.late } : this.zone;
     if (type === 'elite') {
@@ -1113,7 +1141,7 @@ export class Run {
 
   moneyReward(type: 'combat' | 'elite' | 'boss', shinies: number): number {
     const [a, b] = type === 'boss' ? [95, 105] : type === 'elite' ? [25, 35] : [10, 20];
-    const base = this.rng.int(a, b) * (shinies > 0 ? 2 : 1);
+    const base = Math.round(this.rng.int(a, b) * (shinies > 0 ? 2 : 1) * (type === 'boss' && this.ascension >= 13 ? 0.75 : 1)); // Ascension 13
     if (this.relics.includes('relique-or')) return 0; // Relique Or
     return this.relics.includes('piece-rune') ? Math.floor(base * 1.5) : base;
   }

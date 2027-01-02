@@ -398,6 +398,7 @@ export function previewIntentDamage(c: Combat, e: EnemyState): number | null {
 export function moveBonus(c: Combat, e: EnemyState, m: EnemyMove): number {
   return (c.zoneRule === 'soleil-noir' && m.damage !== undefined ? 3 : 0)
     + (m.bonusAttaque ? Math.max(0, e.statuses.attaque ?? 0) : 0) + (m.bonusDefense ? Math.max(0, e.statuses.defense ?? 0) : 0) // Gladius Maximus, Aegis Maxima
+    + (c.ascDmg && m.damage ? Math.round(m.damage * c.ascDmg) : 0) // Ascension
     + (m.escalate ? (e.flags[m.id] ?? 0) * m.escalate : 0) + (m.perMoney ? m.perMoney * Math.floor((c.moneyStart + c.moneyGained) / (m.moneyStep ?? 10)) : 0);
 }
 

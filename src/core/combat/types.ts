@@ -163,6 +163,8 @@ export interface CombatOptions {
   act?: number;
   /** Combat contre un gardien (Hurlement ne fait pas fuir, le Gel ne fait pas passer le tour). */
   boss?: boolean;
+  /** Niveau d'Ascension (aventure en solo) : ennemis plus forts. */
+  ascension?: number;
   /** Combat contre un Pokémon dominant. */
   elite?: boolean;
   /** Pokédollars au début du combat (Roulette du Flambeur). */

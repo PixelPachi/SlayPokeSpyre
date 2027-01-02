@@ -9,6 +9,7 @@ import { teraStart } from './zones4';
 import { newAlly, dynamax as dynamaxFn, maxMove, type AllyState } from './nuit';
 import type { Card, CardDef, DuoSide, EnemyMove, Effect, StatusId } from '../model';
 import { Rng } from '../rng';
+import { ascCombat } from '../../data/ascension';
 import { ENEMY_DEFS } from '../../data/enemies';
 import { type Effectiveness, type PokeType } from '../types';
 import { CARD_DEFS, cardDef } from '../../data/cards';
@@ -158,6 +159,8 @@ export class Combat {
   /** Cartes copiées par Gribouille : elles rejoignent le deck de la run. */
   copiedCards: string[] = [];
   /** @internal */ enemyPower?: number;
+  /** Ascension : dégâts en plus des attaques ennemies (fraction). */
+  ascDmg = 0;
   /** @internal */ lastPlayed: CardDef | null = null;
   /** Dernière carte jouée par le joueur (Gribouille du champion Quelorior). */
   lastPlayedCard: Card | null = null;
@@ -277,6 +280,16 @@ export class Combat {
     if (this.boss) for (const e of this.enemies) {
       e.maxHp = e.hp = Math.round(e.hp * 1.2);
       e.statuses.attaque = (e.statuses.attaque ?? 0) + 2 + Math.max(0, (opts.act ?? 1) - 1);
+    }
+    // Ascension : plus de dégâts, de PV, d'Attaque (et de Protection pour les gardiens) selon le niveau
+    if (opts.ascension) {
+      const a = ascCombat(opts.ascension, opts.boss ? 'boss' : opts.elite ? 'elite' : 'normal');
+      this.ascDmg = a.dmg;
+      for (const e of this.enemies) {
+        if (a.hp) e.maxHp = e.hp = Math.round(e.hp * (1 + a.hp));
+        if (a.atk) e.statuses.attaque = (e.statuses.attaque ?? 0) + a.atk;
+        if (a.block) e.block = (e.block ?? 0) + a.block;
+      }
     }
     // Fantôme du gardien : un écho spectral, plus fragile mais devenu Spectre
     if (opts.echo) for (const e of this.enemies) {
