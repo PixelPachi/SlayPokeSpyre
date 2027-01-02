@@ -3238,3 +3238,12 @@ html.fast-anim .enemy-card { animation-duration: calc(1.5s / var(--anim-speed)) 
 .asc-pick .asc-label { display: flex; flex-direction: column; align-items: center; min-width: 230px; max-width: 320px; text-align: center; font-size: 18px; }
 .asc-pick.on .asc-label { color: #ff8a5c; }
 .asc-pick .asc-label small { font-size: 12px; font-weight: 600; color: #ffffffcc; }
+
+/* Multijoueur : choix du mode (hôte) */
+.coop-modes { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 4px 0 10px; }
+.coop-mode { display: flex; flex-direction: column; align-items: center; min-width: 150px; padding: 6px 12px; border-radius: 10px; border: 2px solid #ffffff33; background: #10182cc0; color: #fff; cursor: pointer; }
+.coop-mode small { font-size: 11px; color: #ffffffaa; }
+.coop-mode.on { border-color: #ffd35a; background: #3a2c0ad0; box-shadow: 0 0 12px #ffd35a66; }
+.coop-mode:disabled { cursor: default; }
+.coop-mode:disabled:not(.on) { opacity: 0.45; }
+.coop-mode-note { margin: -4px 0 6px; }

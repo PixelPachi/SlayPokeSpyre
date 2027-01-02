@@ -563,12 +563,12 @@ export class Run {
 
 
   /** Tournoi des Champions : 7 champions tirés d'avance, dans l'Arène des Champions. */
-  setupTournoi(holder?: import('./tournoi').TournoiChampion): void {
+  setupTournoi(holder?: import('./tournoi').TournoiChampion, rng: Rng = this.rng, me: CharacterId = this.character): void {
     this.mode = 'tournoi';
     this.zone = TOURNOI_ZONE;
     this.act = 1;
     this.tournoiRound = 0;
-    this.tournoiFoes = drawFoes(this.rng, this.character, holder);
+    this.tournoiFoes = drawFoes(rng, me, holder);
   }
 
   /** Partie personnalisée ou Run du jour : zones, objets tenus, cartes et Pokémon final. */
@@ -586,11 +586,11 @@ export class Run {
   }
 
   /** La Nuit Noire : la grande carte de Galar, avec l'embranchement Zacian / Zamazenta. */
-  setupNuit(): void {
+  setupNuit(rng: Rng = this.rng): void {
     this.mode = 'nuit';
     this.zone = NUIT_ZONE;
     this.act = 1;
-    this.map = generateNuitMap(this.rng);
+    this.map = generateNuitMap(rng);
     this.pos = null;
     this.visited = [];
     this.nuitAlly = null;
@@ -610,7 +610,7 @@ export class Run {
   }
 
   /** Boss Rush : les Colonnes Lances, les 9 dominants et les 3 gardiens de la run sont tirés d'avance. */
-  setupRush(): void {
+  setupRush(rng: Rng = this.rng): void {
     this.mode = 'rush';
     this.zone = RUSH_ZONE;
     this.act = 1;
@@ -622,10 +622,10 @@ export class Run {
       const zones = zonesOfAct(act).filter((z) => !z.rule);
       const groups = [...new Map(zones.flatMap((z) => z.elites).map((g) => [g.join('+'), g])).values()];
       const first = RUSH_STEPS.findIndex((s) => s.act === act && s.type === 'elite');
-      for (let k = 0; k < 3; k++) this.rushElites[first + k] = groups.length ? groups.splice(this.rng.int(0, groups.length - 1), 1)[0] : ['tranchodon'];
+      for (let k = 0; k < 3; k++) this.rushElites[first + k] = groups.length ? groups.splice(rng.int(0, groups.length - 1), 1)[0] : ['tranchodon'];
       const bosses = zones.flatMap((z) => [z.boss, ...(z.altBosses ?? [])]);
-      this.rushBosses.push(this.rng.pick(bosses));
-      this.rushRelicAt.push(first + this.rng.int(0, 2));
+      this.rushBosses.push(rng.pick(bosses));
+      this.rushRelicAt.push(first + rng.int(0, 2));
     }
   }
 

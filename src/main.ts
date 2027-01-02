@@ -50,7 +50,7 @@ import { CoopCombat } from './coop/combat';
 import { applySettings, setSetting, settings } from './core/settings';
 import type { Msg } from './coop/net';
 import { buildRecap, showRecap, type CoopRecap } from './coop/recap';
-import { renderCoopLobby } from './coop/lobby';
+import { renderCoopLobby, type CoopMode } from './coop/lobby';
 import { cogsCheck, fightSync, partnerName, syncAct, tally, vote, waitScreen } from './coop/flow';
 
 const stage = document.getElementById('stage')!;
@@ -779,7 +779,7 @@ function showTournoi(run: Run): void {
 }
 
 /** Tournoi des Champions : présentation du match, puis le combat contre le champion du tour. */
-function tournoiFight(run: Run, skipIntro = false): void {
+function tournoiFight(run: Run, skipIntro = false, co?: CoopFightInfo): void {
   if (!skipIntro && run.tournoiFoes[run.tournoiRound]) {
     run.inNode = true;
     persist(run, true);
@@ -790,17 +790,22 @@ function tournoiFight(run: Run, skipIntro = false): void {
   const round = run.tournoiRound;
   const foe = run.tournoiFoes[round];
   if (!foe) return endRun(run, true);
+  if (coopSync(run, `tournoi${round}`, () => championEnemies(foe.character), (r) => tournoiFight(run, true, r ?? { enemies: [], partners: {}, key: '' }), co)) return;
+  if (co && !co.key) co = undefined;
   run.inNode = true;
   persist(run, true);
   clear();
   const enemies = championEnemies(foe.character);
   run.lastEnemies = enemies;
   playTheme(round >= 6 ? 'tournoi-champion' : 'tournoi');
-  const me = run.form ?? { dex: CHARACTERS[run.character].dex[0], name: CHARACTERS[run.character].name };
-  const setup = championSetup(run.seed, round, foe, run.deck, { name: me.name, sprite: skinSprite(me.dex, run.skin) });
+  // Multijoueur : le champion est construit comme chez l'hôte (son deck et son nom), pour que tout le monde affronte le même
+  const host = co && !coopLink()?.host ? co.partners[0] : null;
+  const hostRun = host ? Run.fromJSON(host) : run;
+  const me = hostRun.form ?? { dex: CHARACTERS[hostRun.character].dex[0], name: CHARACTERS[hostRun.character].name };
+  const setup = championSetup(run.seed, round, foe, hostRun.deck, { name: me.name, sprite: skinSprite(me.dex, hostRun.skin) });
   view = new CombatView(
     screen, run,
-    { seed: `${run.seed}-tournoi-${round}`, enemies, label: TOURNOI_ROUNDS[round].name, elite: true, champion: setup, oneHp: run.zenFights > 0 },
+    { seed: `${run.seed}-tournoi-${round}`, enemies, label: TOURNOI_ROUNDS[round].name, elite: true, champion: setup, oneHp: co ? false : run.zenFights > 0, coop: coopOf(co) },
     (r) => {
       clear();
       run.hp = r.hp;
@@ -855,22 +860,24 @@ function rushEnter(run: Run): void {
         return mysteryIntro(run, 'Un peu de répit…', 'Un Leveinard de passage te tend deux Baies Oran avant d’affronter le gardien !', () => rushFight(run, s.type as 'boss'));
       }
       return rushFight(run, s.type);
-    case 'boutique': return renderShop(screen, run, back, (onWin) => kecleonFight(run, onWin));
+    case 'boutique': if (run.coop && coopLink() && !coopLink()!.dead) return coopShop(run, back); return renderShop(screen, run, back, (onWin) => kecleonFight(run, onWin));
     case 'centre': return renderCentre(screen, run, back);
     case 'evenement': run.eventsSeen++; return renderEvent(screen, run, back, undefined, (f) => duel(run, f));
   }
 }
 
 /** Boss Rush : combats de dominants (baie, 80 ₽, 3 cartes ; un par section donne un objet), de gardiens et contre Palkia. */
-function rushFight(run: Run, kind: 'elite' | 'boss' | 'final'): void {
+function rushFight(run: Run, kind: 'elite' | 'boss' | 'final', co?: CoopFightInfo): void {
+  if (coopSync(run, `rush${run.rushStep}`, () => (kind === 'final' ? ['palkia-rush'] : run.encounter(kind)), (r) => rushFight(run, kind, r ?? { enemies: [], partners: {}, key: '' }), co)) return;
+  if (co && !co.key) co = undefined;
   clear();
-  const enemies = kind === 'final' ? ['palkia-rush'] : run.encounter(kind);
+  const enemies = co ? co.enemies : kind === 'final' ? ['palkia-rush'] : run.encounter(kind);
   playTheme(kind === 'final' ? 'dialga' : kind === 'boss' ? `gardien-${Math.min(3, run.act)}` : run.zone.id);
   run.lastEnemies = enemies;
   const label = kind === 'final' ? 'Maître de l’espace' : kind === 'boss' ? 'Gardien' : 'Pokémon dominant';
   view = new CombatView(
     screen, run,
-    { seed: `${run.seed}-rush-${run.rushStep}`, enemies, label, boss: kind !== 'elite', elite: kind === 'elite', oneHp: run.zenFights > 0 },
+    { seed: `${run.seed}-rush-${run.rushStep}`, enemies, label, boss: kind !== 'elite', elite: kind === 'elite', oneHp: co ? false : run.zenFights > 0, coop: coopOf(co) },
     (r) => {
       clear();
       run.hp = r.hp;
@@ -974,13 +981,31 @@ function enterNode(run: Run, row: number, col: number, coopWhat?: { what: string
   }
 }
 
-/** La Nuit Noire : Zacian ou Zamazenta à l'embranchement ; vaincu, il rejoint ton camp. */
-function legendFight(run: Run, kind: 'zacian' | 'zamazenta'): void {
+/** Multijoueur : attend que tout le monde arrive au même combat (l'hôte choisit les ennemis), puis le lance à plusieurs. */
+type CoopFightInfo = { enemies: string[]; partners: Record<number, Record<string, unknown>>; key: string };
+function coopSync(run: Run, type: string, enemies: () => string[], go: (co?: CoopFightInfo) => void, co?: CoopFightInfo): boolean {
+  const link = coopLink();
+  if (co || !run.coop || !link || link.dead) return false;
   clear();
-  const id = `${kind}-nuit`;
+  waitScreen(screen, `En attente de ${partnerName(link)}…`, () => coopQuit());
+  void fightSync(link, run, type, enemies).then((r) => {
+    if (activeRun !== run) return;
+    if (!r) { toast(`${partnerName(link)} est parti : tu continues seul.`); return go(); }
+    go(r);
+  });
+  return true;
+}
+const coopOf = (co?: CoopFightInfo) => { const link = coopLink(); return co && link ? new CoopCombat(link, co.partners, co.key) : undefined; };
+
+/** La Nuit Noire : Zacian ou Zamazenta à l'embranchement ; vaincu, il rejoint ton camp. */
+function legendFight(run: Run, kind: 'zacian' | 'zamazenta', co?: CoopFightInfo): void {
+  if (coopSync(run, 'legende', () => [`${kind}-nuit`], (r) => legendFight(run, kind, r ?? { enemies: [`${kind}-nuit`], partners: {}, key: '' }), co)) return;
+  if (co && !co.key) co = undefined;
+  clear();
+  const id = co?.enemies[0] ?? `${kind}-nuit`;
   playTheme('gardien-2');
   run.lastEnemies = [id];
-  view = new CombatView(screen, run, { seed: `${run.seed}-${run.floor}-legende`, enemies: [id], label: 'Légendaire', boss: true }, (r) => {
+  view = new CombatView(screen, run, { seed: `${run.seed}-${run.floor}-legende`, enemies: [id], label: 'Légendaire', boss: true, coop: coopOf(co) }, (r) => {
     clear();
     run.hp = r.hp;
     if (r.consumed?.length) run.relics = run.relics.filter((x) => !r.consumed!.includes(x));
@@ -989,7 +1014,7 @@ function legendFight(run: Run, kind: 'zacian' | 'zamazenta'): void {
     run.bossesDefeated++;
     run.bossNames.push(ENEMY_DEFS[id].name);
     run.bossIds.push(id);
-    run.nuitMidpoint(kind);
+    run.nuitMidpoint(id.startsWith('zamazenta') ? 'zamazenta' : 'zacian');
     renderReward(screen, run, {
       money: run.moneyReward('boss', r.shinies), cards: run.cardChoices('boss'), shinyUp: r.shinies > 0, label: 'Légendaire',
       title: `${ENEMY_DEFS[id].name} est vaincu… et rejoint ton camp !`, relicPools: run.nuitRelicPools(), berry: run.rollBerry(),
@@ -1376,7 +1401,7 @@ else title();
 let coopMapOff: (() => void) | null = null;
 
 /** Nouvelle run à deux : comme une Ascension, avec la graine de l'hôte. */
-function startCoopRun(link: CoopLink, character: CharacterId, seed: string, skin?: string): void {
+function startCoopRun(link: CoopLink, character: CharacterId, seed: string, skin?: string, mode: CoopMode = 'ascension'): void {
   setCoopLink(link);
   (window as unknown as { __coopLink?: CoopLink }).__coopLink = link; // tests automatisés
   if (new URLSearchParams(location.search).has('coop-test')) (window as unknown as { __coopEvent?: (id: string) => void }).__coopEvent = (id) => { const r = activeRun; if (r?.pos) coopNodeGo(r, r.pos.row, r.pos.col, { what: 'evenement', ev: id }); }; (window as unknown as { __coopGo?: (w: string) => void }).__coopGo = (w) => { const r = activeRun; if (r?.pos) { const nd = r.nodeAt(r.pos.row, r.pos.col); if (nd) nd.type = w as typeof nd.type; coopNodeGo(r, r.pos.row, r.pos.col, { what: w }); } }; (window as unknown as { __run?: () => Run | null }).__run = () => activeRun;
@@ -1385,6 +1410,13 @@ function startCoopRun(link: CoopLink, character: CharacterId, seed: string, skin
   run.coop = true;
   run.coopWith = partnerName(link);
   run.coopN = link.n;
+  // Mode choisi par l'hôte : même graine, donc même Boss Rush, même tournoi, même Nuit Noire pour tout le monde
+  { // un tirage propre au mode, identique pour tout le monde (les adversaires du tournoi sont tirés comme pour l'hôte)
+    const mr = new Rng(`${seed}:coop-${mode}`);
+    if (mode === 'rush') run.setupRush(mr);
+    if (mode === 'tournoi') run.setupTournoi(undefined, mr, link.players[0]?.character ?? character);
+    if (mode === 'nuit') run.setupNuit(mr);
+  }
   // Objets de coopération débloqués par les succès multi
   run.coopRelics = Object.entries(COOP_RELIC_UNLOCKS).filter(([, ach]) => !!save.achievements?.[ach]).map(([id]) => id);
   run.cogsUnlocked = coopCogs() && link.players.every((p, i) => i === link.me || !!p?.cogs); // acte secret : tout le monde doit avoir débloqué les Rouages

@@ -4,6 +4,14 @@ export interface PatchNote { date: string; title: string; items: string[] }
 export const PATCH_NOTES: PatchNote[] = [
   {
     date: '2 janvier 2027',
+    title: 'Multijoueur : tous les modes',
+    items: [
+      'Dans le salon, l’hôte choisit le mode de jeu : Aventure, La Nuit Noire, Boss Rush ou Tournoi des Champions. Tous se jouent à deux ou à trois : mêmes combats, mêmes adversaires, chacun son deck.',
+      'La Nuit Noire : le légendaire de l’embranchement (Zacian ou Zamazenta) se combat ensemble, puis il rejoint chaque joueur jusqu’à Éthernatos. Boss Rush : les dominants, les gardiens et Palkia se combattent ensemble ; brouillon, boutique et Centre, chacun de son côté. Tournoi : tout le monde affronte le même champion à chaque tour.',
+    ],
+  },
+  {
+    date: '2 janvier 2027',
     title: 'Ascension 20 : les némésis',
     items: [
       'Le Fardeau de l’Ascension a maintenant son illustration.',

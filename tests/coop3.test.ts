@@ -44,12 +44,12 @@ function fakeView(combat: () => import('../src/core/combat/engine').Combat) {
   };
 }
 
-async function trio(chars: CharacterId[], enemies: string[], rounds: number, opts2: { relics?: string[][]; leaveAt?: number; hp?: number; power?: number; seed?: string; render?: boolean } = {}) {
+async function trio(chars: CharacterId[], enemies: string[], rounds: number, opts2: { relics?: string[][]; leaveAt?: number; hp?: number; power?: number; seed?: string; render?: boolean; extra?: Record<string, unknown> } = {}) {
   const links = group(chars);
   const n = chars.length;
   const runs = chars.map((c) => new Run(opts2.seed ?? 'COOP3', c));
   runs.forEach((r, i) => { r.relics.push(...(opts2.relics?.[i] ?? [])); if (opts2.hp) r.hp = opts2.hp + i * 7; });
-  const opts = { seed: `${opts2.seed ?? 'COOP3'}-1`, enemies, label: 'Test', enemyPower: opts2.power };
+  const opts = { seed: `${opts2.seed ?? 'COOP3'}-1`, enemies, label: 'Test', enemyPower: opts2.power, ...(opts2.extra ?? {}) };
   const co = links.map((l, i) => {
     const others: Record<number, Record<string, unknown>> = {};
     runs.forEach((r, j) => { if (j !== i) others[j] = r.toJSON(); });
@@ -229,4 +229,19 @@ describe('Multijoueur à trois', () => {
       await trio(['riolu', 'porygon', 'caninos'], ['rattata', 'rattata'], 8, { seed, relics: [['disque-etrange'], ['disque-etrange'], []], render: true });
     }
   }, 120000);
+  it('tous les modes à plusieurs : champion du tournoi, allié de la Nuit Noire, gardiens du Boss Rush', async () => {
+    const { championSetup, drawFoes } = await import('../src/core/tournoi');
+    const { championEnemies } = await import('../src/data/champions');
+    const { Rng } = await import('../src/core/rng');
+    const foes = drawFoes(new Rng('T:coop-tournoi'), 'riolu');
+    for (const round of [0, 3, 6]) {
+      const foe = foes[round];
+      const setup = championSetup('TOURNOI', round, foe, new Run('TOURNOI', 'riolu').deck, { name: 'Riolu', sprite: '447' });
+      await trio(['riolu', 'caninos'], championEnemies(foe.character), 8, { seed: `TOUR${round}`, extra: { champion: setup, elite: true } });
+      await trio(['riolu', 'caninos', 'vipelierre'], championEnemies(foe.character), 6, { seed: `TOUR3${round}`, extra: { champion: setup, elite: true } });
+    }
+    await trio(['riolu', 'caninos'], ['zacian-nuit'], 8, { seed: 'NUIT1', extra: { boss: true } });
+    await trio(['riolu', 'caninos', 'zorua'], ['ethernatos'], 8, { seed: 'NUIT2', extra: { boss: true, ally: 'zacian', dynamax: true } });
+    await trio(['riolu', 'caninos'], ['palkia-rush'], 8, { seed: 'RUSH1', extra: { boss: true } });
+  }, 240000);
 });

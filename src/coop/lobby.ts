@@ -13,8 +13,17 @@ const BG = `style="background-image:linear-gradient(#0b0f1c99, #0b0f1ce0), url('
 /** Pokémon qu'on ne peut pas jouer à plusieurs (le Bébé de Kangourex ne se partage pas l'écran). */
 export const COOP_BANNED: CharacterId[] = ['kangourex'];
 
+/** Modes jouables à plusieurs (l'hôte choisit). */
+export type CoopMode = 'ascension' | 'nuit' | 'rush' | 'tournoi';
+export const COOP_MODES: { id: CoopMode; name: string; text: string }[] = [
+  { id: 'ascension', name: 'Aventure', text: 'La Tour du Temps, jusqu’à Dialga Primal' },
+  { id: 'nuit', name: 'La Nuit Noire', text: 'Zacian ou Zamazenta, puis Éthernatos' },
+  { id: 'rush', name: 'Boss Rush', text: 'Les gardiens à la suite, jusqu’à Palkia' },
+  { id: 'tournoi', name: 'Tournoi des Champions', text: 'Les champions du tournoi, ensemble' },
+];
+
 export interface LobbyActions {
-  onStart(link: CoopLink, character: CharacterId, seed: string, skin: string | undefined): void;
+  onStart(link: CoopLink, character: CharacterId, seed: string, skin: string | undefined, mode: CoopMode): void;
   onBack(): void;
   /** Rouages débloqués (Dialga Primal apaisé avec 3 Pokémon) : l'acte secret est possible si tout le monde les a. */
   cogs: boolean;
@@ -33,6 +42,7 @@ export function renderCoopLobby(root: HTMLElement, save: SaveData, a: LobbyActio
   let status = '';
   let code = '';
   let started = false;
+  let mode: CoopMode = 'ascension';
 
   const chars = playableCharacters(save).filter((c) => !COOP_BANNED.includes(c));
   const skinDex = (c: CharacterId, sk?: string) => SKINS[c].find((k) => k.id === sk)?.dex?.[0] ?? CHARACTERS[c].dex[0];
@@ -43,7 +53,7 @@ export function renderCoopLobby(root: HTMLElement, save: SaveData, a: LobbyActio
   const onPicker = () => !!root.querySelector('.coop-picker');
 
   /** Hôte : le salon a changé, tout le monde reçoit la liste des places. */
-  const broadcast = () => { if (hostNet) link?.send({ t: 'roster', seats }); if (onPicker()) picker(); };
+  const broadcast = () => { if (hostNet) link?.send({ t: 'roster', seats, mode }); if (onPicker()) picker(); };
   /** Ton choix (Pokémon, skin, prêt) : l'hôte le note directement, un invité le lui envoie. */
   const update = (patch: Partial<Seat>) => {
     const s = me();
@@ -135,7 +145,7 @@ export function renderCoopLobby(root: HTMLElement, save: SaveData, a: LobbyActio
       open: () => { setCoopLink(l); },
       msg: (m: Msg) => {
         if (m.t === 'welcome') { mySlot = Number(m.slot); return; }
-        if (m.t === 'roster') { seats = m.seats as Seat[]; picker(); return; }
+        if (m.t === 'roster') { seats = m.seats as Seat[]; if (m.mode) mode = m.mode as CoopMode; picker(); return; }
         if (m.t === 'go' && !started) return go(l, m);
         if (m.t === 'bye') { if (Number(m.from) === 0) return l.kill('L’hôte a quitté la partie.'); return l.markGone(Number(m.from)); }
         if (m.t === 'fin') l.fins.set(Number(m.from), m);
@@ -158,7 +168,7 @@ export function renderCoopLobby(root: HTMLElement, save: SaveData, a: LobbyActio
     l.me = idx;
     l.n = list.length;
     l.players = infos(list);
-    a.onStart(l, mine, String(m.seed), mySkin);
+    a.onStart(l, mine, String(m.seed), mySkin, (m.mode as CoopMode) ?? 'ascension');
   };
 
   /** Hôte : tout le monde est prêt, on lance. */
@@ -172,8 +182,8 @@ export function renderCoopLobby(root: HTMLElement, save: SaveData, a: LobbyActio
     link.players = infos(list);
     list.forEach((s, i) => link!.slotToIdx.set(s.slot, i));
     const seed = randomSeed();
-    link.send({ t: 'go', seed, seats: list });
-    a.onStart(link, mine!, seed, mySkin);
+    link.send({ t: 'go', seed, seats: list, mode });
+    a.onStart(link, mine!, seed, mySkin, mode);
   };
 
   const picker = () => {
@@ -188,6 +198,8 @@ export function renderCoopLobby(root: HTMLElement, save: SaveData, a: LobbyActio
     root.innerHTML = `<div class="coop-lobby coop-picker" ${BG}>
       <h1>Choisis ton Pokémon</h1>
       ${hostNet ? `<p class="coop-codeline">Code de la partie : <b class="coop-bigcode small">${esc(code)}</b> <span>(à donner à 1 ou 2 amis)</span></p>` : ''}
+      <div class="coop-modes">${COOP_MODES.map((x) => `<button class="coop-mode ${mode === x.id ? 'on' : ''}" data-m="${x.id}" ${hostNet ? '' : 'disabled'}><b>${esc(x.name)}</b><small>${esc(x.text)}</small></button>`).join('')}</div>
+      ${hostNet ? '' : '<p class="coop-note coop-mode-note">L’hôte choisit le mode de jeu.</p>'}
       <div class="coop-pair n${slots.length}">${slots.join('<div class="coop-vs">🤝</div>')}</div>
       <div class="coop-roster">${chars.map((c) => `<button class="coop-mon ${mine === c ? 'on' : ''}" data-c="${c}" ${ready ? 'disabled' : ''}><img src="${sprite(c)}" alt=""><span>${esc(CHARACTERS[c].name)}</span></button>`).join('')}</div>
       ${mine && skinsOf(mine).length ? `<div class="coop-skins"><span>Skin :</span><button class="coop-skin ${!mySkin ? 'on' : ''}" data-s="" ${ready ? 'disabled' : ''}><img src="${sprite(mine, undefined)}" alt="">Normal</button>${skinsOf(mine).map((k) => `<button class="coop-skin ${mySkin === k.id ? 'on' : ''}" data-s="${k.id}" ${ready ? 'disabled' : ''}><img src="${sprite(mine!, k.id)}" alt="">${esc(k.name)}</button>`).join('')}</div>` : ''}
@@ -211,6 +223,7 @@ export function renderCoopLobby(root: HTMLElement, save: SaveData, a: LobbyActio
     }));
     root.querySelector('.coop-ready')!.addEventListener('click', () => { if (mine) update({ ready: !ready }); });
     root.querySelector('.coop-launch')?.addEventListener('click', launch);
+    root.querySelectorAll<HTMLElement>('.coop-mode').forEach((b) => b.addEventListener('click', () => { if (!hostNet) return; mode = b.dataset.m as CoopMode; broadcast(); }));
   };
 
   home();
