@@ -879,7 +879,6 @@ export class Combat {
     /** Fresque Murale : la carte choisie reçoit un tag (choix de la bombe ensuite). */
     tagHand?: boolean;
     /** Le Four (Crèmy) : la carte choisie part au four. */
-    bake?: boolean;
   } | null = null;
   /** Imposteur : la carte src devient une copie de la carte target de la main. */
   imitateCard(srcUid: number, targetUid: number): boolean { return imitateCardFn(this, srcUid, targetUid); }

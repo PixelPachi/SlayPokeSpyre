@@ -1,6 +1,5 @@
 // Cartes : coût, jouabilité, jouer une carte, pioche, choix, baies, PA.
 import { REVANCHE_ID, nextRancune } from '../../data/cards-quetes';
-import { bake } from './cremy';
 import { zeraoraCardPlayed } from './zeraora';
 import { addPlumes, brindibouHit, observedDiscard, PLUME_ID } from './brindibou';
 import { poser } from './cremy';
@@ -759,16 +758,6 @@ export function pickCard(c: Combat, uid: number): void {
     c.pendingPick = null;
     const have = c.def(k).tags ?? [];
     c.pendingTag = { inner: k.defId, options: Object.keys(TAG_COLORS).filter((fx) => WEAVE_FX[fx] && !TRAME_EXCLUDE.includes(fx) && !have.includes(fx)), upgraded: k.upgraded, uid: k.uid };
-    return;
-  }
-  if (p.bake) { // Le Four : la carte choisie (main ou défausse) part au four
-    const pile = p.from === 'defausse' ? c.discardPile : c.hand;
-    const i = pile.findIndex((x) => x.uid === uid);
-    if (i < 0) return;
-    const [k] = pile.splice(i, 1);
-    bake(c, k);
-    p.count--;
-    if (p.count <= 0 || !pile.length) finishPick(c);
     return;
   }
   if (p.scry) { // Observer : la carte choisie est défaussée

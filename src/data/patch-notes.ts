@@ -4,6 +4,15 @@ export interface PatchNote { date: string; title: string; items: string[] }
 export const PATCH_NOTES: PatchNote[] = [
   {
     date: '2 janvier 2027',
+    title: 'Crèmy : la Pâte remplace le Four',
+    items: [
+      'Le 2e archétype de Crèmy change : le Four disparaît, place à la Pâte. Certaines cartes donnent de la Pâte (Enfourner, Pâte Feuilletée, Fournée Express, Préchauffage, Pain Perdu), d’autres la dépensent toute pour de gros effets : Croûte Dorée (3 dégâts par Pâte), Fournée Royale (3 dégâts à tous par Pâte), Pièce de Résistance (4 Protection par Pâte), Tarte Tatin (une sucrerie par 2 Pâte). La Pâte reste tout le combat et s’affiche à côté de Crèmy.',
+      'Coup de Rouleau frappe plus fort si tu as de la Pâte, Mie Dorée protège selon ta Pâte sans la dépenser, Minuteur double ta Pâte. Talents : Four à Bois (+1 Pâte par tour), Grand Four (la Pâte dépensée compte double), Chef Pâtissier (+1 Pâte par sucrerie dégustée).',
+      'Skins Wagashi et Chocolatière : la sucrerie qui s’envole quand on la pose ou la déguste a maintenant l’image du skin (avant, c’était la sucrerie classique).',
+    ],
+  },
+  {
+    date: '2 janvier 2027',
     title: 'Voir les cartes améliorées en récompense',
     items: [
       'Choix de carte en récompense : nouvelle case « Voir améliorées » pour voir chaque carte telle qu’elle sera une fois améliorée (tu prends toujours la version normale). La case reste cochée d’une récompense à l’autre.',

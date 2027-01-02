@@ -329,7 +329,6 @@ export class CombatView {
           ${p.character === 'zeraora' ? this.courantGauge() : ''}
           ${p.character === 'brindibou' || c.brin.arrows !== 1 || (p.statuses.visee ?? 0) > 0 ? this.quiverGauge() : ''}
           ${p.character === 'cremy' || c.crem.slots > 0 ? this.sweetsGauge() : ''}
-          ${p.character === 'cremy' || c.crem.oven.length ? this.ovenGauge() : ''}
           ${c.duo ? this.duoBackHtml() : ''}
         </div>
         ${p.familiar ? this.babyHtml(p.familiar) : ''}
@@ -488,14 +487,6 @@ export class CombatView {
     </div>`;
   }
 
-  /** Crèmy : le Four, avec les cartes qui cuisent (elles reviennent Dorées au début de ton prochain tour). */
-  private ovenGauge(): string {
-    const c = this.combat;
-    const list = c.crem.oven.map((x) => `${esc(c.def(x.card).name)}${x.turns > 1 ? ` (encore ${x.turns} tours)` : ''}`);
-    const tip = `<b>Le Four</b><br>${list.length ? `En train de cuire : ${list.join(', ')}.<br>Elles reviennent dans ta main au début de ton prochain tour, <b>Dorées</b> : améliorées pour le combat, et 1 PA de moins.` : 'Vide. Enfourne une carte : elle cuit pendant un tour et revient Dorée (améliorée pour le combat, 1 PA de moins).'}${c.crem.baked ? `<br>Cartes sorties du four ce combat : ${c.crem.baked}.` : ''}`;
-    return `<div class="cremy-oven ${list.length ? 'on' : ''}" data-tip="${esc(tip)}"><img class="oven-ico" src="${asset('ui/cremy/four.webp')}" alt=""><b class="oven-num">${list.length}</b></div>`;
-  }
-
   /** Crèmy : sucreries posées au-dessus de sa tête (la première est la prochaine dégustée). */
   private sweetsGauge(): string {
     const c = this.combat;
@@ -513,7 +504,7 @@ export class CombatView {
       return `<span class="sweet orb ${i === 0 ? 'next' : ''} ${fav ? 'fav' : ''}" style="--c:${d.color};--i:${i};${pos(i)}" data-tip="${esc(tip)}"><img class="orb-shell" src="${asset(orbImage(o))}" alt="">${o === 'ruban' ? `<b class="sweet-charge">${c.crem.charges[i] ?? 0}</b>` : ''}</span>`;
     }).join('');
     const ar = c.player.statuses.arome ?? 0;
-    return `<div class="sweets-gauge">${slots}${ar ? `<span class="sweet-arome" data-tip="<b>Arôme ${ar}</b><br>Les effets de tes sucreries gagnent ${ar > 0 ? '+' : ''}${ar} (sauf Trèfle).">✿ ${ar}</span>` : ''}</div>`;
+    return `<div class="sweets-gauge">${slots}${ar ? `<span class="sweet-arome" data-tip="<b>Arôme ${ar}</b><br>Les effets de tes sucreries gagnent ${ar > 0 ? '+' : ''}${ar} (sauf Trèfle).">✿ ${ar}</span>` : ''}${c.crem.pate ? `<span class="sweet-arome sweet-pate" data-tip="<b>Pâte ${c.crem.pate}</b><br>Gagnée par certaines cartes, dépensée par d’autres pour de gros effets. Elle reste tout le combat.">🥐 ${c.crem.pate}</span>` : ''}</div>`;
   }
 
   /** Pas de Flèche-Plume : l'arc tremble. */
@@ -914,7 +905,7 @@ export class CombatView {
           break;
         case 'sweet': { // Crèmy : la sucrerie quitte l'arc au-dessus de sa tête et file vers sa cible
           const d = ORNS[ev.o];
-          const img = asset(`ui/cremy/orbe-${ev.o}.webp`);
+          const img = asset(orbImage(ev.o)); // orbe du skin (Wagashi, Chocolatière) si Crèmy en porte un
           this.fxAt('player', (px, py) => this.fxAt(ev.target, (tx, ty) => {
             const sx = px, sy = py - 150;
             playSweet(this.fx, sx, sy, ev.target === 'player' ? px : tx, ev.target === 'player' ? py : ty, img, d.color, ev.eaten);

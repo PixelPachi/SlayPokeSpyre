@@ -23,10 +23,8 @@ export interface CremState {
   tempArome: number;
   /** Rubans en Sucre (comme l'orbe Obscure du Défectueux) : dégâts accumulés, alignés sur `orbs`. */
   charges: number[];
-  /** Le Four : cartes qui cuisent (elles reviennent Dorées au début d'un de tes tours). */
-  oven: { card: import('../model').Card; turns: number }[];
-  /** Cartes sorties du four ce combat. */
-  baked: number;
+  /** La Pâte (2e archétype) : gagnée par certaines cartes, dépensée par d'autres pour de gros effets. Reste tout le combat. */
+  pate: number;
   /** Wagashi : sucreries différentes dégustées ce tour (Cérémonie du Thé) et Cérémonies faites ce tour. */
   turnEaten: OrnId[];
   ceremonies: number;
@@ -35,7 +33,7 @@ export interface CremState {
   /** Secret : le Grand Buffet (les 7 sucreries posées en même temps) est déjà arrivé ce combat. */
   buffet?: boolean;
 }
-export const newCremState = (): CremState => ({ orbs: [], slots: 3, eaten: 0, creme: null, fav: null, spoon: false, tempArome: 0, charges: [], oven: [], baked: 0, turnEaten: [], ceremonies: 0, teaArome: 0 });
+export const newCremState = (): CremState => ({ orbs: [], slots: 3, eaten: 0, creme: null, fav: null, spoon: false, tempArome: 0, charges: [], pate: 0, turnEaten: [], ceremonies: 0, teaArome: 0 });
 export const MAX_SLOTS = 8;
 
 const isCremy = (c: Combat) => c.player.character === 'cremy';
@@ -174,6 +172,7 @@ export function eatEffect(c: Combat, o: OrnId, charge?: number): void {
   const v = ornValue(c, o, 'deguste');
   c.crem.eaten++;
   c.achAdd('crem-deguste');
+  if (p.powers['crem-chef']) gainPate(c, p.powers['crem-chef'], 'Chef Pâtissier'); // Chef Pâtissier : chaque sucrerie dégustée donne de la Pâte
   if (c.shinySkin && isCremy(c)) c.gainSpark(1); // Crème Scintillante
   c.events.push({ type: 'player-move', name: `${ORNS[o].icon} ${ORNS[o].name} dégusté${ornMasc(o) ? '' : 'e'} !` });
   const sk = sweetSkin(c);
@@ -327,8 +326,8 @@ export function cremyTurnEnd(c: Combat): void {
 /** Début de ton tour : Trèfles (+1 PA), Recette de la Maison, Crème Montée, Double Crème, Pièce Montée. */
 export function cremyTurnStart(c: Combat): void {
   const p = c.player;
-  ovenTurnStart(c); // le Four : les cartes cuites reviennent Dorées
   const pw = p.powers;
+  if (pw['crem-four-bois']) gainPate(c, pw['crem-four-bois'], 'Four à Bois'); // Four à Bois : +1 Pâte par tour
   c.crem.turnEaten = [];
   c.crem.ceremonies = 0;
   if (c.crem.teaArome) { c.addStatus(p, 'player', 'arome', -Math.min(c.crem.teaArome, p.statuses.arome ?? 0)); c.crem.teaArome = 0; }
@@ -370,42 +369,23 @@ function mostCharmed(c: Combat): EnemyState | undefined {
   return [...a].sort((x, y) => (y.statuses.attraction ?? 0) - (x.statuses.attraction ?? 0))[0];
 }
 
-// ——— Le Four : la carte enfournée cuit pendant un tour, puis revient Dorée (améliorée pour le combat, 1 PA de moins) ———
-const MAX_HAND_OVEN = 10;
-/** Met une carte au four. */
-export function bake(c: Combat, card: import('../model').Card, turns = 1): void {
-  c.crem.oven.push({ card, turns });
-  c.events.push({ type: 'player-move', name: `🔥 ${c.def(card).name} cuit au four` });
-  c.achAdd('crem-four');
+// ——— La Pâte : certaines cartes en donnent, d'autres la dépensent toute pour de gros effets ———
+/** Gagne de la Pâte. */
+export function gainPate(c: Combat, n: number, from?: string): void {
+  if (n <= 0) return;
+  c.crem.pate = (c.crem.pate ?? 0) + n;
+  c.events.push({ type: 'player-move', name: `🥐 ${from ? `${from} : ` : ''}+${n} Pâte` });
+  c.achAdd('crem-pate');
 }
-/** Sort du four les cartes cuites (ou toutes, avec le Minuteur). */
-export function ovenRelease(c: Combat, all = false): void {
-  const p = c.player;
-  const ready = c.crem.oven.filter((x) => all || x.turns <= 0);
-  if (!ready.length) return;
-  c.crem.oven = c.crem.oven.filter((x) => !ready.includes(x));
-  for (const { card } of ready) {
-    c.goldUids.add(card.uid); // Dorée : améliorée pour ce combat, et 1 PA de moins
-    c.crem.baked++;
-    if (p.powers['crem-grand-four']) c.freeUids.add(card.uid); // Grand Four : gratuite ce tour
-    if (c.hand.length < MAX_HAND_OVEN) c.hand.push(card); else c.discardPile.push(card);
-    c.events.push({ type: 'player-move', name: `✨ ${c.def(card).name} sort du four, Dorée !` });
-    if (p.powers['crem-four-bois']) c.gainBlock(p, 'player', 4 * p.powers['crem-four-bois']); // Four à Bois
-  }
-}
-/** Début de ton tour : les cartes cuisent, puis le Chef Pâtissier enfourne une carte au hasard. */
-export function ovenTurnStart(c: Combat): void {
-  for (const x of c.crem.oven) x.turns--;
-  ovenRelease(c);
-}
-/** Chef Pâtissier : après la pioche, une carte de ta main au hasard part au four. */
-export function ovenAfterDraw(c: Combat): void {
-  const n = c.player.powers['crem-chef'] ?? 0;
-  for (let i = 0; i < n && c.hand.length; i++) {
-    const k = c.rng.pick(c.hand);
-    c.hand.splice(c.hand.indexOf(k), 1);
-    bake(c, k);
-  }
+/** Dépense toute la Pâte ; renvoie combien elle compte (double avec le Grand Four). */
+function spendPate(c: Combat, step = 1): number {
+  const have = c.crem.pate ?? 0;
+  const used = have - (have % step);
+  if (!used) { c.events.push({ type: 'player-move', name: 'Pas assez de Pâte' }); return 0; }
+  c.crem.pate = have - used;
+  const k = used * (c.player.powers['crem-grand-four'] ? 2 : 1);
+  c.events.push({ type: 'player-move', name: `🥐 ${used} Pâte dépensée${c.player.powers['crem-grand-four'] ? ' (Grand Four : compte double)' : ''}` });
+  return k;
 }
 
 export const CREMY_EFFECTS: EffectHandlers = {
@@ -444,17 +424,16 @@ export const CREMY_EFFECTS: EffectHandlers = {
       case 'praline': c.achAdd('choc-praline'); for (let i = 0; i < 1 + (p.powers['choc-chocolaterie'] ?? 0); i++) poser(c, o ?? 'hasard'); if (isCremy(c) && c.skin === 'chocolatiere' && c.phase === 'joueur') c.draw(1); break; // Écrin Doré : le praliné pioche 1
       case 'par-arome': { const k = p.statuses.arome ?? 0; if (k > 0 && target && target.hp > 0) { c.strike(target, eff.n * k, d); c.checkEnd(); } break; }
       case 'si-orn': if (c.crem.orbs.length >= eff.n) for (const f of eff.fx ?? []) if (c.phase === 'joueur') c.resolve(f, d, target && target.hp > 0 ? target : c.aliveEnemies()[0]); break;
-      // ——— Le Four ———
-      case 'enfourner': if (c.hand.length) c.pendingPick = { from: 'main', count: Math.min(eff.n, c.hand.length), title: `${d.name} : quelle carte enfourner ?`, bake: true }; break;
-      case 'enfourner-defausse': if (c.discardPile.length) c.pendingPick = { from: 'defausse', count: 1, title: `${d.name} : quelle carte de ta défausse enfourner ?`, bake: true }; else c.events.push({ type: 'player-move', name: 'Ta défausse est vide' }); break;
-      case 'enfourner-copie': if (!c.playingCard || c.playingCard.uid < 100000) bake(c, { uid: c.nextTempUid++, defId: d.id.replace(/\+$/, ''), upgraded: false }); else c.events.push({ type: 'player-move', name: 'Une copie ne s’enfourne pas elle-même' }); break;
-      case 'enfourner-main': { const k = c.hand.length; for (const x of c.hand.splice(0)) bake(c, x); if (k && eff.fx) for (let i = 0; i < k; i++) for (const f of eff.fx) if (c.phase === 'joueur') c.resolve(f, d, target); break; }
-      case 'prechauffe': for (const x of c.crem.oven) x.turns -= eff.n; ovenRelease(c); break;
-      case 'minuteur': ovenRelease(c, true); break;
-      case 'si-four': if (c.crem.oven.length) for (const f of eff.fx ?? []) if (c.phase === 'joueur') c.resolve(f, d, target && target.hp > 0 ? target : c.aliveEnemies()[0]); break;
-      case 'par-cuite': { const k = c.crem.baked; if (k && target && target.hp > 0) { c.strike(target, eff.n * k, d); c.checkEnd(); } break; }
-      case 'par-cuite-tous': { const k = c.crem.baked; if (k) { for (const e of c.aliveEnemies()) c.strike(e, eff.n * k, d); c.checkEnd(); } break; }
-      case 'par-doree': { const k = c.hand.filter((x) => c.goldUids.has(x.uid)).length; for (let i = 0; i < k; i++) for (const f of eff.fx ?? []) if (c.phase === 'joueur') c.resolve(f, d, target && target.hp > 0 ? target : c.aliveEnemies()[0]); break; }
+      // ——— La Pâte ———
+      case 'pate': gainPate(c, eff.n); break;
+      case 'pate-defausse': { gainPate(c, Math.min(eff.n, c.discardPile.length)); break; }
+      case 'pate-double': gainPate(c, c.crem.pate ?? 0, 'Pâte doublée'); break;
+      case 'si-pate': if ((c.crem.pate ?? 0) > 0) for (const f of eff.fx ?? []) if (c.phase === 'joueur') c.resolve(f, d, target && target.hp > 0 ? target : c.aliveEnemies()[0]); break;
+      case 'par-pate': { const k = Math.min(eff.n, c.crem.pate ?? 0); for (let i = 0; i < k; i++) for (const f of eff.fx ?? []) if (c.phase === 'joueur') c.resolve(f, d, target && target.hp > 0 ? target : c.aliveEnemies()[0]); break; }
+      case 'depense-dmg': { const k = spendPate(c); if (k && target && target.hp > 0) { c.strike(target, eff.n * k, d); c.checkEnd(); } break; }
+      case 'depense-dmg-tous': { const k = spendPate(c); if (k) { for (const e of c.aliveEnemies()) c.strike(e, eff.n * k, d); c.checkEnd(); } break; }
+      case 'depense-prot': { const k = spendPate(c); if (k) c.gainBlock(p, 'player', eff.n * k); break; }
+      case 'depense-sucrerie': { const k = spendPate(c, 2) / 2; for (let i = 0; i < k && c.phase === 'joueur'; i++) poser(c, 'hasard'); break; }
       case 'par-type': { // pioche / Protection selon le nombre de sucreries d'un type
         const k = c.crem.orbs.filter((x) => x === o).length;
         for (let i = 0; i < k; i++) for (const f of eff.fx ?? []) if (c.phase === 'joueur') c.resolve(f, d, target && target.hp > 0 ? target : c.aliveEnemies()[0]);
@@ -496,16 +475,15 @@ export function cremyFxText(e: Extract<Effect, { kind: 'cremy' }>, sub: (fx: Eff
     case 'praline': return `<b>Pose</b> ${o && o !== 'hasard' ? `${MASC.has(o) ? 'un ' : 'une '}${sweetName(o as OrnId)}` : 'une sucrerie au hasard'}.`;
     case 'par-arome': return `Inflige ${e.n} dégâts par <b>Arôme</b>.`;
     case 'si-orn': return `${e.n <= 1 ? 'Si au moins une sucrerie est posée' : `Si tu as ${e.n} sucreries posées ou plus`} : ${sub(e.fx ?? [])}`;
-    case 'enfourner': return `<b>Enfourne</b> ${e.n > 1 ? `${e.n} cartes` : 'une carte'} de ta main.`;
-    case 'enfourner-defausse': return '<b>Enfourne</b> une carte de ta défausse.';
-    case 'enfourner-copie': return '<b>Enfourne</b> une copie de cette carte (pas les copies).';
-    case 'enfourner-main': return `<b>Enfourne</b> toute ta main.${e.fx ? ` Par carte enfournée : ${sub(e.fx)}` : ''}`;
-    case 'prechauffe': return `Tes cartes au four cuisent ${e.n > 1 ? `${e.n} tours` : 'un tour'} plus vite.`;
-    case 'minuteur': return 'Toutes tes cartes au four sortent tout de suite, Dorées.';
-    case 'si-four': return `Si une carte est au four : ${sub(e.fx ?? [])}`;
-    case 'par-cuite': return `Inflige ${e.n} dégâts par carte sortie du four ce combat.`;
-    case 'par-cuite-tous': return `Inflige ${e.n} dégâts à tous les ennemis par carte sortie du four ce combat.`;
-    case 'par-doree': return `Par carte <b>Dorée</b> dans ta main : ${sub(e.fx ?? [])}`;
+    case 'pate': return `+${e.n} Pâte.`;
+    case 'pate-defausse': return `+1 Pâte par carte de ta défausse (${e.n} max).`;
+    case 'pate-double': return 'Double ta Pâte.';
+    case 'si-pate': return `Si tu as de la Pâte : ${sub(e.fx ?? [])}`;
+    case 'par-pate': return `Par Pâte (${e.n} max, sans la dépenser) : ${sub(e.fx ?? [])}`;
+    case 'depense-dmg': return `Dépense toute ta Pâte : ${e.n} dégâts par Pâte.`;
+    case 'depense-dmg-tous': return `Dépense toute ta Pâte : ${e.n} dégâts à tous les ennemis par Pâte.`;
+    case 'depense-prot': return `Dépense toute ta Pâte : ${e.n} Protection par Pâte.`;
+    case 'depense-sucrerie': return 'Dépense ta Pâte : pose une sucrerie au hasard par 2 Pâte.';
     case 'par-type': return `Par ${o && o !== 'hasard' ? sweetName(o as OrnId) : ornName(o)} posé${MASC.has(o ?? '') ? '' : 'e'} : ${sub(e.fx ?? [])}`;
     default: return '';
   }

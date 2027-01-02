@@ -162,54 +162,50 @@ describe('Crèmy', () => {
   });
 });
 
-describe('Crèmy : le Four', () => {
+describe('Crèmy : la Pâte', () => {
   const nextTurn = (c: Combat) => {
     c.endPlayerTurn();
     for (const e of c.aliveEnemies()) if (c.phase === 'ennemi') c.enemyAct(e.uid);
     if (c.phase === 'ennemi') c.endEnemyTurn();
   };
-  it('Enfourner : la carte cuit un tour puis revient Dorée (améliorée, 1 PA de moins)', () => {
-    const { c } = setup(['crem-enfourner', 'crem-eclat-sucre']);
+  it('Enfourner donne 2 Pâte ; Croûte Dorée dépense toute la Pâte (3 dégâts par Pâte)', () => {
+    const { c, e } = setup(['crem-enfourner', 'crem-croute-doree']);
     c.playCard(1);
-    expect(c.pendingPick?.bake).toBe(true);
-    c.pickCard(2);
-    expect(c.crem.oven.map((x) => x.card.uid)).toEqual([2]);
-    expect(c.hand.some((k) => k.uid === 2)).toBe(false);
-    nextTurn(c);
-    const k = c.hand.find((x) => x.uid === 2)!;
-    expect(k).toBeTruthy();
-    expect(c.goldUids.has(2)).toBe(true);
-    expect(c.def(k).name).toBe('Éclat Sucré+');
-    expect(c.costOf(k)).toBe(1);
-    expect(k.upgraded).toBe(false); // le deck de la run ne change pas
-    expect(c.crem.baked).toBe(1);
-  });
-  it('Minuteur : sortie immédiate ; Fournée Express frappe selon les cartes cuites', () => {
-    const { c, e } = setup(['crem-pate-feuilletee', 'crem-charge', 'crem-minuteur', 'crem-fournee-express']);
-    c.playCard(1); c.pickCard(2);
-    c.playCard(3);
-    expect(c.crem.oven).toHaveLength(0);
-    expect(c.goldUids.has(2)).toBe(true);
+    expect(c.crem.pate).toBe(2);
     const hp = e.hp;
+    c.playCard(2, e.uid);
+    expect(hp - e.hp).toBe(10 + 6);
+    expect(c.crem.pate).toBe(0);
+  });
+  it('Coup de Rouleau frappe plus fort avec de la Pâte, Mie Dorée protège par Pâte sans la dépenser', () => {
+    const { c, e } = setup(['crem-coup-de-rouleau', 'crem-pate-feuilletee', 'crem-coup-de-rouleau', 'crem-mie-doree']);
+    let hp = e.hp; c.playCard(1, e.uid); expect(hp - e.hp).toBe(7);
+    c.playCard(2);
+    hp = e.hp; c.playCard(3, e.uid); expect(hp - e.hp).toBe(11);
+    c.crem.pate = 3; c.player.block = 0;
     c.playCard(4);
-    expect(hp - e.hp).toBe(7); // 5 + 2 × 1 carte cuite
+    expect(c.player.block).toBe(4 + 6);
+    expect(c.crem.pate).toBe(3);
   });
-  it('Tarte Tatin : enfourne une copie d’elle-même, mais pas les copies', () => {
-    const { c } = setup(['crem-tarte-tatin']);
-    c.playCard(1, c.enemies[0].uid);
-    expect(c.crem.oven).toHaveLength(1);
-    const copy = c.crem.oven[0].card;
-    expect(copy.defId).toBe('crem-tarte-tatin');
-    nextTurn(c);
-    c.player.energy = 9;
-    c.playCard(copy.uid, c.enemies[0].uid);
-    expect(c.crem.oven).toHaveLength(0);
+  it('Minuteur double la Pâte, Grand Four la fait compter double, Tarte Tatin pose 1 sucrerie par 2 Pâte', () => {
+    const { c, e } = setup(['crem-minuteur', 'crem-grand-four', 'crem-fournee-royale', 'crem-tarte-tatin']);
+    c.crem.pate = 2;
+    c.playCard(1); expect(c.crem.pate).toBe(4);
+    c.playCard(2);
+    const hp = e.hp; c.playCard(3); expect(hp - e.hp).toBe(8 + 3 * 8); // 4 Pâte × 2 (Grand Four) × 3
+    c.crem.pate = 5; c.crem.orbs = [];
+    c.playCard(4, e.uid);
+    expect(c.crem.orbs.length).toBe(3); // Grand Four : 4 Pâte → 8 → 4 sucreries, mais 3 emplacements
+    expect(c.crem.pate).toBe(1);
   });
-  it('Chef Pâtissier : une carte de la main part au four après la pioche', () => {
-    const { c } = setup(['crem-chef-patissier', 'crem-charge', 'crem-charge', 'crem-charge', 'crem-charge', 'crem-charge', 'crem-charge', 'crem-charge']);
-    c.playCard(1);
+  it('Four à Bois : +1 Pâte par tour ; Chef Pâtissier : +1 Pâte par sucrerie dégustée', () => {
+    const { c } = setup(['crem-four-a-bois', 'crem-chef-patissier', 'crem-etoile-sucre', 'crem-degustation', 'crem-charge', 'crem-charge', 'crem-charge', 'crem-charge']);
+    c.playCard(1); c.playCard(2); c.playCard(3);
+    const before = c.crem.pate;
+    c.playCard(4); // Dégustation : la sucrerie est dégustée 2 fois
+    expect(c.crem.pate).toBe(before + 2);
     nextTurn(c);
-    expect(c.crem.oven).toHaveLength(1);
+    expect(c.crem.pate).toBe(before + 3);
   });
   it('Pièce Montée est un talent', () => {
     expect(CREMY_CARDS.find((d) => d.id === 'crem-piece-montee')!.category).toBe('talent');
