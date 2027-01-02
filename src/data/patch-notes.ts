@@ -3,6 +3,13 @@ export interface PatchNote { date: string; title: string; items: string[] }
 
 export const PATCH_NOTES: PatchNote[] = [
   {
+    date: '2 janvier 2027',
+    title: 'Voir les cartes améliorées en récompense',
+    items: [
+      'Choix de carte en récompense : nouvelle case « Voir améliorées » pour voir chaque carte telle qu’elle sera une fois améliorée (tu prends toujours la version normale). La case reste cochée d’une récompense à l’autre.',
+    ],
+  },
+  {
     date: '1er janvier 2027',
     title: 'Multijoueur : correction du Disque Étrange',
     items: [

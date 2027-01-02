@@ -1690,7 +1690,7 @@ img.sprite, .roster img { image-rendering: pixelated; }
 @keyframes suSpinBack { to { transform: rotate(-360deg); } }
 .deck-up-toggle { display: flex; align-items: center; justify-content: center; gap: 8px; margin: -4px 0 10px; font-weight: 800; color: #ffe7a0; cursor: pointer; }
 .deck-up-toggle input { width: 18px; height: 18px; accent-color: #ffbf3a; }
-.deck-grid .card.preview-up { box-shadow: 0 0 0 3px #7dff9a, 0 0 14px #7dff9a88; }
+.card-choice .card.preview-up, .deck-grid .card.preview-up { box-shadow: 0 0 0 3px #7dff9a, 0 0 14px #7dff9a88; }
 /* Carte ajoutée au deck : apparaît puis glisse vers sa pile */
 .added-card { position: absolute; left: 50%; top: 42%; z-index: 60; transform: translate(-50%, -50%); pointer-events: none; animation: addedIn .35s ease-out; transition: transform .55s cubic-bezier(.5,0,.8,.4), opacity .55s; }
 .added-card .card { width: 170px; }
@@ -3225,3 +3225,5 @@ html.fast-anim .enemy-card { animation-duration: calc(1.5s / var(--anim-speed)) 
 .event-choices .choice:disabled:has(.coop-vote-heads):not(.coop-my-choice) { border-color: #6fb6ff99; }
 /* Charmilly (rond et tout en largeur) paraît énorme à la taille des autres Pokémon : un peu plus petit quand on le joue */
 .player .sprite.player-sprite.charmilly:not(.dyna) { transform: scaleX(-1) scale(0.78); transform-origin: 50% 88%; }
+
+.reward-see-up { margin: 0 auto 8px; }

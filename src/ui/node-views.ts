@@ -58,6 +58,9 @@ export function bindDeck(root: HTMLElement, run: Run): void {
 }
 
 /** Récompenses après un combat : Pokédollars puis 1 carte parmi 3 (ou passer). */
+/** Case « Voir améliorées » du choix de carte (gardée d'une récompense à l'autre). */
+let rewardSeeUp = false;
+
 export function renderReward(
   root: HTMLElement, run: Run, o: { money: number; cards: string[]; ownArt?: boolean; shinyUp?: boolean; title: string; label: string; relic?: string; relicChoices?: string[]; relicPools?: string[][]; berry?: string }, done: Done,
 ): void {
@@ -172,11 +175,17 @@ export function renderReward(
     if (o.cards.some((id) => id.includes('chroma:'))) sfx('shiny'); // une carte chromatique est proposée
     const box = document.createElement('div');
     box.className = 'card-choice';
+    // « Voir améliorées » : montre les cartes telles qu'elles seraient une fois améliorées (on prend toujours la version normale)
+    const canUp = (id: string, i: number) => i !== upIdx && Object.keys(cardDef(id).upgrade ?? {}).length > 0;
+    const row = () => o.cards.map((id, i) => { const pv = rewardSeeUp && canUp(id, i); return renderCard(cardDef(id, i === upIdx || pv), { classes: `pickable ${i === upIdx ? 'shiny-up' : ''} ${pv ? 'preview-up' : ''}` }).replace('<div class="card', `<div data-pick="${id}" data-i="${i}" class="card`); }).join('');
     box.innerHTML = `<div class="card-choice-title">Choisis une capacité</div>
-      <div class="card-row card-choice-row">${o.cards.map((id, i) => renderCard(cardDef(id, i === upIdx), { classes: `pickable ${i === upIdx ? 'shiny-up' : ''}` }).replace('<div class="card', `<div data-pick="${id}" data-i="${i}" class="card`)).join('')}</div>
+      ${o.cards.some(canUp) ? `<label class="see-up reward-see-up" data-tip="Montre les cartes comme elles seraient une fois améliorées (tu prends toujours la version normale)."><input type="checkbox" class="see-up-box" ${rewardSeeUp ? 'checked' : ''}> Voir améliorées</label>` : ''}
+      <div class="card-row card-choice-row">${row()}</div>
       <button class="btn skip-cards">Passer</button>`;
+    box.querySelector('.see-up-box')?.addEventListener('change', (ev) => { rewardSeeUp = (ev.target as HTMLInputElement).checked; box.querySelector('.card-choice-row')!.innerHTML = row(); });
     box.addEventListener('click', (ev) => {
       const t = ev.target as HTMLElement;
+      if (t.closest('.see-up')) return;
       const c = t.closest<HTMLElement>('[data-pick]');
       if (c) { run.addCard(c.dataset.pick!, Number(c.dataset.i) === upIdx); l.taken = true; sfx('carte'); box.remove(); return draw(); }
       if (t.closest('.skip-cards')) box.remove();
