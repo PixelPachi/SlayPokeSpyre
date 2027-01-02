@@ -7,6 +7,7 @@ export const PATCH_NOTES: PatchNote[] = [
     title: 'Ascension 20 : les némésis',
     items: [
       'Le Fardeau de l’Ascension a maintenant son illustration.',
+      'Les 15 némésis ont maintenant leur capacité signature (copiable par Quelorior, volable avec le Masque Kitsune) : Aurasphère Noire, Don Céleste, Crocs Rocheux, Feu Sacré Arc-en-ciel, Rayon Mutant, Illusion Nocturne, Champ Mental, Vortex Cauchemar, Prémonition Funeste, Triple Morsure, Roc Tonnerre, Bouclier de Plumes, Festin Géant, Poing Analyse et Champ Magnétique.',
       'Au niveau 20 d’Ascension, le deuxième gardien de la fin de l’acte 3 est maintenant la némésis de ton Pokémon : un gardien qui contre sa mécanique. Lucario Obscur (pas d’Aura en perdant des PV pour Riolu), Shaymin (immunisé à la Vampigraine), Lougaroc (ignore le Bébé Kangourex), Ho-Oh (immunisé à la Brûlure), Deoxys, Zoroark, Gardevoir, Darkrai, Absol, Trioxhydre, Rhinastoc, Airmure, Ronflex Glouton, Métalosse et Magnézone.',
     ],
   },
