@@ -346,6 +346,7 @@ type RunOut = { ch: string; won: boolean; act: number; floor: number; prog: numb
 export function simulate(ch: CharacterId, s: number, skin?: string, init?: (run: Run) => Run | void, seedBase = 'SIM'): RunOut {
   let seed = `${seedBase}-${ch}-${skin ?? 'base'}-${s}`;
   let run = new Run(seed, ch);
+  if (process.env.ASC) run.setupAscension(Number(process.env.ASC));
   const made = init?.(run); if (made) { run = made; seed = run.seed; }
   run.welcomeDone = true; run.celebiDone = true; run.lacsDone = true;
   if (skin) run.applySkin(skin, skinDef(ch, skin));
@@ -363,6 +364,13 @@ export function simulate(ch: CharacterId, s: number, skin?: string, init?: (run:
       logFight(ids, `gardien acte ${run.act}`, r, mh);
       if (r.stalled) stalls++;
       if (!r.victory) return done(false, ids.join('+'));
+      // Ascension 20 : la némésis juste après le gardien de l'acte 3
+      if (run.ascension >= 20 && run.act === 3 && run.mode === 'ascension') {
+        const ids2 = [run.pickAscBoss2()];
+        const r2 = playFight(run, ids2, `${seed}-boss2-${run.act}`, true, false);
+        logFight(ids2, 'némésis', r2, run.maxHp);
+        if (!r2.victory) return done(false, ids2.join('+'));
+      }
       if (run.act >= LAST_ACT) return done(true);
       const rel = run.bossRelicChoices()[0]; if (rel) run.addRelic(rel);
       run.addBerry(run.rollBerry());

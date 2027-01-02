@@ -6,6 +6,7 @@ export const PATCH_NOTES: PatchNote[] = [
     date: '2 janvier 2027',
     title: 'Ascension 20 : les némésis',
     items: [
+      'Le Fardeau de l’Ascension a maintenant son illustration.',
       'Au niveau 20 d’Ascension, le deuxième gardien de la fin de l’acte 3 est maintenant la némésis de ton Pokémon : un gardien qui contre sa mécanique. Lucario Obscur (pas d’Aura en perdant des PV pour Riolu), Shaymin (immunisé à la Vampigraine), Lougaroc (ignore le Bébé Kangourex), Ho-Oh (immunisé à la Brûlure), Deoxys, Zoroark, Gardevoir, Darkrai, Absol, Trioxhydre, Rhinastoc, Airmure, Ronflex Glouton, Métalosse et Magnézone.',
     ],
   },

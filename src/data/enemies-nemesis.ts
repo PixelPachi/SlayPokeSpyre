@@ -54,9 +54,9 @@ export const NEMESIS_ENEMIES: EnemyDef[] = [
     { id: 'hypnose', name: 'Hypnose', weight: 25, intent: 'handicap', playerStatus: { status: 'confusion', stacks: 2 } },
   ]),
   nem('munja', 'darkrai-nemesis', 'Darkrai', 491, ['tenebres'], 230, ['Cauchemar', 'Chacun de ses coups arrache 2 Mues au lieu d’une.'], [
-    atk('vibrobscur', 'Vibrobscur', 30, 'tenebres', 10, { hits: 2 }),
-    atk('ball-ombre', 'Ball’Ombre', 25, 'spectre', 9, { hits: 2 }),
-    atk('trou-noir', 'Trou Noir', 20, 'tenebres', 6, { hits: 3 }),
+    atk('vibrobscur', 'Vibrobscur', 30, 'tenebres', 16),
+    atk('ball-ombre', 'Ball’Ombre', 25, 'spectre', 14, { playerStatus: { status: 'defense', stacks: -1 } }),
+    atk('trou-noir', 'Trou Noir', 20, 'tenebres', 7, { hits: 2 }),
     boost('machination', 'Machination', 25, { selfStatus: { status: 'attaque', stacks: 2 }, block: 12 }),
   ]),
   nem('zorua', 'absol-nemesis', 'Absol', 359, ['tenebres'], 228, ['Intuition', 'Immunisé à la Rancœur.'], [
