@@ -1,4 +1,5 @@
 import { wallCut } from './statuses/walls';
+import { nemesisUp } from './nemesis';
 import { frenzied } from './zones4';
 import { CURSES, cardDef, scaleX } from '../../data/cards';
 // Dégâts : calcul pur d'un coup, bonus des objets, prévisualisations affichées sur les cartes et les intentions.
@@ -94,6 +95,7 @@ export function playerDamage(c: Combat, base: number, d: CardDef, t: Fighter) {
   let tech = 1;
   if (c.adaptability && c.player.types.includes(d.pokeType)) tech *= 1.35; // Adaptabilité (Évoli)
   if (d.peauFeerique) tech *= 1.25; // Peau Féerique (Nymphali)
+  if (nemesisUp(c, 'porygon')) tech *= 0.75; // Némésis de Porygon : Antivirus
   const amount = Math.floor(r.amount * tech * c.relicMult(r.effectiveness === 'super') * c.fieldMult(d.pokeType, c.has('lunettes-filtre')) + 1e-9);
   if (c.player.evoTalent === 'voltali' && (t.statuses.paralysie ?? 0) > 0) c.achPeak('voltParalyse', amount); // succès Voltali
   if (d.peauFeerique) c.achPeak('peauFeerique', amount); // succès Nymphali
@@ -249,6 +251,7 @@ function previewCardDamageIn(c: Combat, _card: Card, targetUid: number | undefin
     if (c.player.types.includes(d.pokeType)) dmg *= SAME_TYPE_BONUS;
     if (c.adaptability && c.player.types.includes(d.pokeType)) dmg *= 1.35;
     if (d.peauFeerique) dmg *= 1.25;
+    if (nemesisUp(c, 'porygon')) dmg *= 0.75;
     if ((c.player.statuses.brulure ?? 0) > 0) dmg *= 0.75;
     return Math.floor(Math.floor(dmg + 1e-9) * c.relicMult(false) + 1e-9);
   }

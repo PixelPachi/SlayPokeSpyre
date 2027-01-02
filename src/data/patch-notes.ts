@@ -4,6 +4,13 @@ export interface PatchNote { date: string; title: string; items: string[] }
 export const PATCH_NOTES: PatchNote[] = [
   {
     date: '2 janvier 2027',
+    title: 'Ascension 20 : les némésis',
+    items: [
+      'Au niveau 20 d’Ascension, le deuxième gardien de la fin de l’acte 3 est maintenant la némésis de ton Pokémon : un gardien qui contre sa mécanique. Lucario Obscur (pas d’Aura en perdant des PV pour Riolu), Shaymin (immunisé à la Vampigraine), Lougaroc (ignore le Bébé Kangourex), Ho-Oh (immunisé à la Brûlure), Deoxys, Zoroark, Gardevoir, Darkrai, Absol, Trioxhydre, Rhinastoc, Airmure, Ronflex Glouton, Métalosse et Magnézone.',
+    ],
+  },
+  {
+    date: '2 janvier 2027',
     title: 'Ascension : 20 niveaux de difficulté',
     items: [
       'Aventure : choisis un niveau d’Ascension sur la fiche du Pokémon (◀ ▶), de 1 à 20, comme dans Slay the Spire. Chaque niveau garde ceux d’avant : plus de Pokémon dominants, ennemis plus forts et plus résistants, moins de soins, le Fardeau de l’Ascension, une baie de moins, Marché plus cher… et au niveau 20, deux gardiens d’affilée à la fin de l’acte 3.',

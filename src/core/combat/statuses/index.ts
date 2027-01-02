@@ -1,3 +1,5 @@
+import { nemesisImmune } from '../nemesis';
+import type { EnemyState } from '../types';
 import { coopOf } from '../coop-api';
 // Moteur générique des statuts : pose (avec règles de filtrage), cycle de vie (début / fin de tour),
 // modificateurs de dégâts et réactions aux coups. Le comportement propre à chaque statut vit dans les
@@ -59,6 +61,7 @@ export function addStatus(c: Combat, f: Fighter, who: Who, status: StatusId, sta
   if (f === c.player && f.evoTalent === 'phyllali' && (status === 'attaque' || status === 'defense') && stacks < 0) { c.achAdd('feuilleGarde'); return; }
   // Ligoté infligé au joueur : jamais plus de 2 cumuls
   if (f === c.player && status === 'ligote' && stacks > 0) { stacks = Math.min(stacks, 2 - (f.statuses.ligote ?? 0)); if (stacks <= 0) return; }
+  if (f !== c.player && stacks > 0 && nemesisImmune(c, f as EnemyState, status)) return; // Némésis (Ascension 20)
   stacks = zeraoraStacks(c, f, status, stacks); // Absorb-Volt (Paralysie → Courant), Méga-Zeraora (+1 Courant)
   if (!stacks) return;
   const x: ApplyCtx = { c, f, who, status, stacks, requested: stacks };

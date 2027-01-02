@@ -22,7 +22,7 @@ export const ASC_LEVELS: { n: number; text: string }[] = [
   { n: 17, text: 'Les Pokémon sauvages commencent le combat avec +1 Attaque.' },
   { n: 18, text: 'Les Pokémon dominants commencent le combat avec +2 Attaque.' },
   { n: 19, text: 'Les gardiens commencent le combat avec +2 Attaque et 10 Protection.' },
-  { n: 20, text: 'À la fin de l’acte 3, un deuxième gardien t’attend juste après le premier.' },
+  { n: 20, text: 'À la fin de l’acte 3, ta némésis (un gardien qui contre ton Pokémon) t’attend juste après le premier gardien.' },
 ];
 
 /** Bonus d'Ascension pour un combat : dégâts en plus (fraction), PV en plus (fraction), Attaque et Protection de départ. */

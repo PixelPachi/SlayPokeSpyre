@@ -10,6 +10,7 @@ import { newAlly, dynamax as dynamaxFn, maxMove, type AllyState } from './nuit';
 import type { Card, CardDef, DuoSide, EnemyMove, Effect, StatusId } from '../model';
 import { Rng } from '../rng';
 import { ascCombat } from '../../data/ascension';
+import { nemesisUp } from './nemesis';
 import { ENEMY_DEFS } from '../../data/enemies';
 import { type Effectiveness, type PokeType } from '../types';
 import { CARD_DEFS, cardDef } from '../../data/cards';
@@ -707,7 +708,7 @@ export class Combat {
   /** Talent d'évolution actif (Célébi : « accepter sa nouvelle forme »). */
   evoTalent(e: import('../model').EeveeEvo): boolean { return this.eeveeTalent && this.eeveeEvo === e; }
   /** Adaptabilité (Évoli, sans talent d'évolution) : +35 % aux attaques de son type. */
-  get adaptability(): boolean { return this.player.character === 'evoli' && !this.eeveeTalent; }
+  get adaptability(): boolean { return this.player.character === 'evoli' && !this.eeveeTalent && !nemesisUp(this, 'evoli'); }
   /** Couvées de l'Œuf de Dragon : le Bébé commence le combat avec autant de Puissance et de Protection en plus. */
   eggArmor = 0;
   /** Stade effectif (Éveil du Dragon le fait passer à Drattak pour le combat). */

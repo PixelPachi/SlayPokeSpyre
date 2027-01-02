@@ -1,4 +1,5 @@
 // Statuts défensifs : Abri, Clonage, Épine, Ténacité.
+import { isNemesis } from '../nemesis';
 import type { Combat } from '../engine';
 import type { EnemyState, Fighter, Who } from '../types';
 
@@ -41,7 +42,7 @@ export function expireTenace(c: Combat): void {
 export function absorbWithMue(c: Combat, f: Fighter, who: Who): boolean {
   if ((f.statuses.mue ?? 0) <= 0) return false;
   if (who === 'player' && c.ninja) return false; // Ningale : les Mues donnent de l'Attaque, elles n'annulent rien
-  f.statuses.mue! -= 1;
+  f.statuses.mue! -= who === 'player' && isNemesis(c, c.attacker) ? Math.min(2, f.statuses.mue!) : 1; // Némésis de Munja : chaque coup arrache 2 Mues
   if (!f.statuses.mue) delete f.statuses.mue;
   c.events.push({ type: 'status', target: who, status: 'mue', stacks: -1 });
   if (who === 'player') espritFrappeur(c);

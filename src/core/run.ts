@@ -10,6 +10,7 @@ import { charmillyDex, ORN_IDS, type CremeId, type OrnId } from '../data/cremy';
 export const runHooks: { porygon?: (run: Run) => void; relicPicked?: (run: Run, id: string) => void; fightEnded?: (run: Run) => void; capsule?: (run: Run) => void } = {};
 import { Rng } from './rng';
 import { BERRIES, MAX_BERRIES } from '../data/berries';
+import { NEMESIS_OF } from '../data/enemies-nemesis';
 import { copyId, isCopy } from '../data/copies';
 import { allCards, cardDef, chromaId, CURSES as CURSES_RUN, ENCHANTS, enchantId, isBadEgg, neutralPool, randomBadEgg, rewardPool, rollEnchant } from '../data/cards';
 import { COOP_CARDS } from '../data/cards-neutres';
@@ -553,10 +554,13 @@ export class Run {
 
   /** Ascension 20 : un autre gardien de l'acte 3, affronté juste après le premier. */
   pickAscBoss2(): string {
+    const nem = NEMESIS_OF[this.character];
+    if (nem) return nem; // sa némésis : le gardien qui contre ce Pokémon
     const first = this.bossId;
     const pool = zonesOfAct(3).flatMap((z) => [z.boss, ...(z.altBosses ?? [])]).filter((b) => b !== first && !b.includes('+') && !b.startsWith('necrozma'));
     return pool.length ? new Rng(`${this.seed}:asc20`).pick(pool) : first;
   }
+
 
   /** Tournoi des Champions : 7 champions tirés d'avance, dans l'Arène des Champions. */
   setupTournoi(holder?: import('./tournoi').TournoiChampion): void {

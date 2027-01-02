@@ -1,4 +1,5 @@
 // Ennemis : action du tour, intentions, Miroir Originel d'Arceus, gardiens (talents, phases, invocations).
+import { isNemesis } from './nemesis';
 import { activateTalent, talentOnTurn } from './enemy-talents';
 import { championMove, GRIBOUILLE, resolveGribouille } from './champion';
 import type { Combat } from './engine';
@@ -25,6 +26,8 @@ export function enemyAct(c: Combat, uid: number): void {
   c.tickDots(e, uid);
   if (e.hp <= 0) return c.checkEnd();
   talentOnTurn(c, e); // talents des Pokémon sauvages
+  // Némésis de Crèmy (Ronflex Glouton) : il dévore ta première sucrerie, sans son effet
+  if (isNemesis(c, e) && c.player.character === 'cremy' && c.crem.orbs.length) { c.crem.orbs.shift(); c.crem.charges.shift(); c.events.push({ type: 'enemy-move', uid, name: `${e.name} dévore une de tes sucreries !` }); }
   if (c.gimmickOf(e) === 'clair-de-lune' && e.hp < e.maxHp) c.healEnemy(e, 4);
   if (c.gimmickOf(e) === 'ailes-aurore' && e.hp < e.maxHp) c.healEnemy(e, 8); // Ailes de l'Aurore
   if (e.flags.vanished) { e.flags.vanished = 0; c.events.push({ type: 'enemy-move', uid, name: `${e.name} ressurgit du Monde Distorsion !` }); }
@@ -143,7 +146,7 @@ export function runMove(c: Combat, e: EnemyState, uid: number, mv: EnemyMove, fr
     for (let i = 0; i < (m.hits ?? 1) && c.phase === 'ennemi'; i++) {
       if (c.player.statuses.intangible) { c.events.push({ type: 'enemy-move', uid, name: 'Ça passe à travers !' }); break; } // Pierre Nuit : Intangible en plein enchaînement
       // Le Bébé fait bouclier : tant qu'il est debout, il encaisse les coups ; le surplus touche Kangourex
-      if (fam && fam.hp > 0) {
+      if (fam && fam.hp > 0 && !isNemesis(c, e)) { // la némésis de Kangourex passe à côté du Bébé
         const { amount, effectiveness } = computeDamage(m.damage + extra, e, BABY_FIGHTER, m.pokeType ?? 'normal');
         let hitAmount = Math.floor(amount * c.fieldMult(m.pokeType ?? 'normal', c.has('lunettes-filtre')));
         // La Protection de Kangourex est consommée avant que le Bébé soit touché (sauf attaque qui perce la Protection)

@@ -1,4 +1,5 @@
 // Effets sur les cartes : pioche, ajout, épuisement, amélioration, copies, cartes jouées par d'autres cartes.
+import { isNemesis } from '../nemesis';
 import type { EffectHandlers } from './types';
 import type { CardDef } from '../../model';
 import { CARD_DEFS, CURSES, rollEnchant, enchantId, ENCHANTS, cardDef, randomBadEgg } from '../../../data/cards';
@@ -411,6 +412,7 @@ export const CARDS_FLOW_EFFECTS: EffectHandlers = {
     if (!target) return;
     const def = ENEMY_DEFS[target.defId];
     if (!def) return;
+    if (isNemesis(c, target)) { c.events.push({ type: 'player-move', name: `${target.name} brouille son image : rien à copier !` }); return; } // Némésis de Quelorior
     // la capacité qu'il prépare, sinon une de ses capacités au hasard
     // Champion (ou Arceus) : il prépare une vraie carte → Gribouille copie cette carte
     const shown = c.gimmickOf(target) === 'champion' ? [target.intent, ...(target.extraIntents ?? [])].filter((m) => m?.mirrorOf) : [];

@@ -571,7 +571,7 @@ export type GimmickId =
   | 'mur-roc' | 'decharge' | 'multiecaille' | 'tempete-sable' | 'air-lock' | 'torche' | 'teravolt' | 'turbobrasier' | 'distorsion' | 'fantome-inconnu' | 'miroir-originel' | 'champion' | 'pression' | 'double-tete' | 'glaciation'
   | 'mer-primaire' | 'dynamax' | 'lame-indomptable' | 'bouclier-tenace' | 'orichalque' | 'moteur-hadron' | 'deguisement'
   | 'prisme-armure' | 'criniere-couchant' | 'ailes-aurore' | 'revenant' | 'voleur' | 'corps-en-or' | 'corrompu'
-  | 'motif-changeant' | 'mega-evolution' | 'renaissance'
+  | 'motif-changeant' | 'mega-evolution' | 'renaissance' | 'nemesis'
   | 'troupeau' | 'decalquage' | 'frenetique' | 'rassemblement' | 'forme-parfaite' | 'eternatos' | 'infinimax';
 
 export interface EnemyDef {
@@ -597,4 +597,6 @@ export interface EnemyDef {
   /** Agit même endormi (un futur gardien Ronflex…). */
   actsAsleep?: boolean;
   gimmick?: { id: GimmickId; name: string; text: string };
+  /** Némésis (Ascension 20) : gardien qui contre ce Pokémon jouable. */
+  nemesis?: CharacterId;
 }

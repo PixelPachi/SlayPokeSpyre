@@ -1,4 +1,5 @@
 // Cartes : coût, jouabilité, jouer une carte, pioche, choix, baies, PA.
+import { nemesisUp } from './nemesis';
 import { REVANCHE_ID, nextRancune } from '../../data/cards-quetes';
 import { zeraoraCardPlayed } from './zeraora';
 import { addPlumes, brindibouHit, observedDiscard, PLUME_ID } from './brindibou';
@@ -111,7 +112,7 @@ function defBase(c: Combat, card: Card): CardDef {
   }
   if (c.nectar && !d.duoSide && d.character !== 'duo' && (d.pokeType === 'fee' || d.pokeType === 'poison')) return { ...d, duoSide: d.pokeType === 'fee' ? 'posipi' : 'negapi' };
   // Technicien (M. Mime) : +2 à toutes les valeurs des cartes à 0 PA (y compris celles qui coûtent 0 PA pour le moment)
-  if (c.player.character === 'mime' && !c.iceWalls && !d.xCost && d.category !== 'statut' && (d.cost === 0 || (c.hand.includes(card) && costOf(c, card, d) === 0))) return { ...d, effects: technicien(d.effects) };
+  if (c.player.character === 'mime' && !c.iceWalls && !nemesisUp(c, 'mime') && !d.xCost && d.category !== 'statut' && (d.cost === 0 || (c.hand.includes(card) && costOf(c, card, d) === 0))) return { ...d, effects: technicien(d.effects) };
   return d;
 }
 
@@ -131,6 +132,8 @@ export function costOf(c: Combat, card: Card, dIn?: CardDef): number {
   if (d.freeIfEnemyStatus && c.aliveEnemies().some((e) => (e.statuses[d.freeIfEnemyStatus!] ?? 0) > 0)) return 0; // Illusion Ultime
   let cost = Math.max(0, d.cost - (c.turnDiscount.get(card.uid) ?? 0)); // Contrefaçon
   if (c.goldUids.has(card.uid)) cost = Math.max(0, cost - 1); // Dorée (le Four de Crèmy)
+  // Némésis de Mew : la première carte d'un autre Pokémon jouée chaque tour coûte 1 PA de plus
+  if (c.cardsThisTurn === 0 && d.character !== 'mew' && d.character !== 'normal' && d.category !== 'statut' && nemesisUp(c, 'mew')) cost += 1;
   // Rêve Lucide (Mew Onirique) : les cartes Rêve coûtent moins
   if (c.dreamUids.has(card.uid) && c.player.powers['reve-lucide']) cost = Math.max(0, cost - c.player.powers['reve-lucide']);
   // Zorua : capacités imitées (Herbe Miroir : la première de chaque tour est gratuite ; Fausse Identité : moins chères)

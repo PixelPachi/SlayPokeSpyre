@@ -1,4 +1,5 @@
 // Brindibou (→ Efflèche → Archéduc) : la Flèche-Plume et la Visée (façon Fool de Slay the Spire 2),
+import { isNemesis } from './nemesis';
 // la Vision Nocturne (Observer : regarder le dessus de la pioche et défausser) et les Plumes Spectrales.
 // Aucun import d'exécution vers engine.ts (seulement `import type`) : pas de dépendance circulaire.
 import type { CardDef, Effect } from '../model';
@@ -79,6 +80,7 @@ export function afterShot(c: Combat, t: EnemyState | undefined, hadArrow: boolea
   c.brin.arrows--;
   if (c.player.powers['brin-tisse-ombre']) addPlumes(c, c.player.powers['brin-tisse-ombre'], 'Tisse Ombre');
   if (!t || t.hp <= 0) { c.brin.arrows++; c.events.push({ type: 'player-move', name: 'La Flèche-Plume revient !' }); return; } // cible K.O. : la Flèche se récupère aussitôt
+  if (isNemesis(c, t)) { c.brin.arrows++; c.events.push({ type: 'enemy-move', uid: t.uid, name: 'La Flèche-Plume ricoche sur son plumage d’acier !' }); return; } // Némésis : pas de Cloué
   t.statuses.cloue = (t.statuses.cloue ?? 0) + 1;
   t.flags.brinHits = 0;
   t.flags.cloueTurn = c.turn;

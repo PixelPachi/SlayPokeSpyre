@@ -1,4 +1,5 @@
 import { ENEMY_DEFS } from '../../data/enemies';
+import { nemesisUp } from './nemesis';
 import { brindibouKo } from './brindibou';
 // PV et Protection : dégâts reçus, pertes de PV, soins, Protection, Aura.
 import type { Combat } from './engine';
@@ -92,7 +93,7 @@ export function applyHpLoss(c: Combat, f: Fighter, who: Who, amount: number): vo
   if (who === 'player' && lost > 0 && c.ninja && (c.player.statuses.mue ?? 0) > 0) c.addStatus(c.player, 'player', 'mue', -1); // Ningale : une perte de PV coûte une Mue
   if (who === 'player' && lost > 0) {
     c.ceintureBonus = true;
-    c.gainAura(lost); // Aura : les PV perdus renforcent la prochaine attaque
+    if (!nemesisUp(c, 'riolu')) c.gainAura(lost); // Aura : les PV perdus renforcent la prochaine attaque (pas face à Lucario Obscur)
     c.ceintureBonus = false;
     if (c.phase === 'ennemi') c.player.hpLostEnemyTurn += lost;
     if (wasAboveHalf && f.hp < f.maxHp / 2 && f.hp > 0 && c.has('bandeau') && !c.used.has('bandeau')) {
